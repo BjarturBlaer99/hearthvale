@@ -1,8 +1,9 @@
 class_name UiParts
 extends RefCounted
-## Layout of ui/art/ui_parts.png: a box's wooden frame in nine pieces, cut from the Ninja Adventure
-## pack's wood panel (the farm look's phase C), and the clock's dial (new art, step 4, from
-## PixelLab's UI sheet: the pack has no dial). Read by PanelFrame and ClockDial.
+## Layout of ui/art/ui_parts.png: a box's wooden frame in nine pieces and the clock's dial, both
+## PixelLab's since the PixelLab art plan's phase G (2026-11-28): the frame drawn by script in the
+## layers of a PixelLab panel (outline, two woods, gold), the dial one of PixelLab's. Read by
+## PanelFrame and ClockDial.
 
 const TEXTURE_PATH: String = "res://ui/art/ui_parts.png"
 ## A corner's side, and how deep an edge is (px). An edge piece is EDGE_LONG along.

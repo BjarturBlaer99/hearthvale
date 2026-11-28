@@ -10,13 +10,12 @@ art/
   README.md           this how-to
   sheets.json         every art PNG: size, frames in order, rows, flash row, pivot (tests read it)
   palettes/
-    hearthvale.gpl    the master palette: 48 colours from PixelLab's art (PixelLab art plan, P4, phase A)
-    ninja_adventure.gpl  the art pack's own 53, the master palette until then (the axes' test reads it)
+    hearthvale.gpl    the master palette: 168 colours from PixelLab's art (PixelLab art plan, P4,
+                      phases A to E), each phase's after a comment line; the first ones never change
     <sheet>.gpl       each sheet's own colours, exactly
   pixellab/           PixelLab's raw output, the style pictures and every call (prompts.md)
   aseprite/           your .aseprite files, named after their PNG (player_sheet.aseprite)
-  packs/<pack>/       an art pack, untouched, with its licence (docs/ASSETS.md says which, and on
-                      what terms); never edit or run anything in it: cut from it with a script
+  incoming/           the user's own PixelLab sheets of 2026-11-20 and 2026-11-23, kept as they came
 ```
 
 ## The workflow
@@ -35,8 +34,8 @@ art/
   edges; keep to what is there.)
 - **Exact sizes, frames in the order `sheets.json` lists them.** Never move a frame or a tile; add new
   ones at the end, and tell the code (a frame name in the script that draws it).
-- **Hearthvale's look:** colours from `hearthvale.gpl` (the art pack's palette); the pack's outlines
-  in its near black (`141b1b`); light from the top left (the north-west), shadows to the
+- **Hearthvale's look:** PixelLab's, in the colours of `hearthvale.gpl`; dark warm outlines
+  (`2c1917`, `372517` and the like); light from the top left (the north-west), shadows to the
   south-east. Never another game's art.
 - **The flash row:** every sheet in `gameplay/art/` is two frames tall: the frames, and under them the
   same frames as white silhouettes (the hit flash). In Aseprite: duplicate the frames' layer, lock its
@@ -49,8 +48,8 @@ art/
 
 | Kind | File | Export | Pivot |
 |---|---|---|---|
-| Hero | `gameplay/player/player_sheet.png` | 800x96: 25 frames of 32x32 a row (the art pack's frame, since phase E), rows facing down, up, left (right is the left row mirrored). Columns: idle, blink, walk 1 to 6, windup, slash, follow, hold (seen from the front in every row), fallen (the same in every row), breathe, hurt, run 1 to 6, raise, strike, pour, reach. A short person (about 15x15) in the middle of the frame. No flash row. | his feet, (16, 24): soles on row 23, centred; a lunge or a fall may reach a row or three lower |
-| Tools in his hands | `gameplay/art/held_tools.png` | 2280x112: 57 frames of 40x56 + flash row, order in `sheets.json` | his feet at (20, 40); the tool where his work pose's hands are (the pack's pickaxe layer is a 64x64 cell with his feet at (32, 40): cut at (12, 0)) |
+| Hero | `gameplay/player/player_sheet.png` | 800x96: 25 frames of 32x32 a row (since the farm look's phase E; the hero PixelLab's 16 px wanderer since the PixelLab art plan's phase A), rows facing down, up, left (right is the left row mirrored). Columns: idle, blink, walk 1 to 6, windup, slash, follow, hold (seen from the front in every row), fallen (the same in every row), breathe, hurt, run 1 to 6, raise, strike, pour, reach. A short person (about 15x15) in the middle of the frame. No flash row. | his feet, (16, 24): soles on row 23, centred; a lunge or a fall may reach a row or three lower |
+| Tools in his hands | `gameplay/art/held_tools.png` | 3000x112: 75 frames of 40x56 + flash row, order in `sheets.json` | his feet at (20, 40); the tool where his work pose's hands are |
 | Villagers | `gameplay/art/villager.png` | 384x64: 24 frames of 16x32 + flash row: eight figures (Bram, Tilda, Wenna, Pip, Rolf, Oda, Edda, Henrik), each resting, breathing and blinking; each a short person (16x16) at the foot of the frame, in their own colours. A villager names theirs (`figure` in their scene) | feet on the last row |
 | Slime, wisp, bat | `slime.png`, `wisp.png`, `bat.png` | 16x16, 3 frames each + flash row | slime (8, 15); wisp (8, 18); bat (8, 8) |
 | Goblin | `goblin.png` | 16x24, 5 frames + flash row; side frames face left | (8, 23) |
@@ -66,8 +65,8 @@ art/
 | Items | `items.png` 16x16 x74 | + flash row; one icon per item | the cell's top-left |
 | Placed things, furnishings, rocks, breakables, forage | `placed`, `crafted`, `rocks`, `breakables`, `forage`, 16x16 | + flash row | the cell's top-left |
 | Title | `ui/title/backdrop.png` 640x360 | the keep's window, the stars and the cherry trees must stay where `ui/title_picture.gd` says | the screen |
-| UI: frames, dial | `ui/art/ui_parts.png` 104x32: four corners of 5, the top, bottom, left and right edges (5 deep, 6 long, outline outermost; the pack's wood panel), the dial 32x32; places in `ui/ui_parts.gd` | each piece's top-left |
-| UI: the rest | the hearts, bars, slots and the dial's hand are drawn in code, in the pack's colours (hearts, energy bar, item bar slots, the boxes' rule) and the dial's; the fonts are made in code | | |
+| UI: frames, dial | `ui/art/ui_parts.png` 104x32: four corners of 5, the top, bottom, left and right edges (5 deep, 6 long, outline outermost; the layers of PixelLab's wood panel), the dial 32x32; places in `ui/ui_parts.gd` | each piece's top-left |
+| UI: the rest | the hearts, bars, slots and the dial's hand are drawn in code, in the master palette's colours (hearts, energy bar, item bar slots, the boxes' rule and wood) and the dial's; the fonts are made in code | | |
 
 **Ground details** (`world/tiles/ground_details.png`, the warm-ground plan, step 3) are small
 still touches drawn on the ground under everything else: clover and flowers on grass, pebbles on
@@ -103,25 +102,17 @@ these too, or a seam shows. The grass's fringe over a path, the water's bank and
 are pictures since 2026-11-25 (`ground_edges.png`): repaint the grass and repaint its fringe
 pieces in the same colours (`tests/art/ground_edges_sheet_test.gd` checks them).
 
-**Art from a pack** (`docs/progress/farm-look-plan.md`): the ground, the trees, the ground details
-and the ground's edges (phase A), the buildings, interiors and props (phase B: the atlas's
-house, furniture and prop rows, `relief.png`, `placed`, `crafted`, `rocks`, `breakables`, `forage`
-and `torch`, but the sprinkler and the hand), and the crops, soil, item icons and the boxes' frame
-(phase C: `crops`, `soil`, `items` but four icons, `ui_parts` but the dial), and the villagers,
-the slime, the bat, the Bogwisp, the goblin, the hens and the cow (phase D: `villager`, `slime`,
-`bat`, `wisp`, `goblin`, `critters` but the butterflies, `animals` but the sheep), and the hero and
-the tools in his hands (phase E: `player_sheet`, `held_tools` but the sprinkler) are Ninja
-Adventure's (CC0), fitted by cutting, moving, mirroring and recolouring. Their colours are the
-pack's own, and since phase E `hearthvale.gpl` is the pack's palette (its `Palette.png`); the
-pieces the pack did not cover (the sheep, the butterflies, the Warden, the Shade, the dial, four
-icons, the sprinkler, the hand, the title picture) still use their older colours. Their outlines
-are the pack's near black, and the grass and the marsh are flat colour. Keep a new piece to one
-style: the pack's, where the pack has it, drawn in `hearthvale.gpl`. **Since the PixelLab art plan
-(2026-11-28; `docs/progress/pixellab-art-plan.md`) much of this is PixelLab's instead:** the hero and
-villagers (its phase A), the creatures (B), the items and small things (C), and the ground, its
-edges, its details and the trees (D: the grass and the marsh a quiet grain on a plain colour, no
-longer flat), every call in `art/pixellab/prompts.md`; `hearthvale.gpl` is PixelLab's master
-palette.
+**Art from PixelLab** (`docs/progress/pixellab-art-plan.md`, 2026-11-28): every picture the game
+shows is PixelLab's, made with the user's account and fitted by one-off scripts that cut, move,
+mirror, recolour and stand each picture on its pivot (kept with the sessions' notes, not here): the
+hero and the villagers (phase A), the creatures (B), the items and small things (C), the ground,
+its edges, details and trees (D), the buildings, interiors, props and the walls' relief (E), the
+tools in his hands (F), and the title picture and the UI's parts (G). Every call, its words, its
+settings and what each picture came from is in `art/pixellab/prompts.md`; the raw output and the
+style pictures are under `art/pixellab/`. A new piece is made the same way: PixelLab with the
+style pictures (the wanderer, the approved people, the items sheet), no palette in the call, then
+brought onto `hearthvale.gpl` by the fitting script. The Ninja Adventure pack the farm look used
+(2026-11-25/26) was taken out of the working tree in phase G; it is in git history.
 
 ## Asking an AI tool
 

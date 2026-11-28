@@ -28,7 +28,7 @@ recommended".** All fourteen stand as section 8 recommends them:
   stops and asks; **P14** near misses are put right by hand edits, and `docs/ASSETS.md` says so.
 
 **How far it has come:** step 1 (this plan and the probes) written and committed (`f249833`), approved
-2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28 (`87e5bfc`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start C". **Phase C (items, crops and the small things of the world): built on 2026-11-28 (`2c14495`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start D". **Phase D (the ground, the water, the edges and the trees): its first stop shown on 2026-11-28 (one pro tileset in a mock scene), the user said "Yes, quiet grass"; built the same day (`e5a487e`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start E". **Phase E (buildings, interiors and the walls' relief): built on 2026-11-28 in the phase D session, at the user's word ("start phase E here") (`6036aef`), and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start F". **Phase F (the tools in his hands): built on 2026-11-28 in the same session (`39dc010`) and approved the same day.** Shown the summary and the before-and-after films, the user said: "Approve, start G". Phase G (the title, the UI, and the pack taken out) is built next, in the same session.
+2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28 (`87e5bfc`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start C". **Phase C (items, crops and the small things of the world): built on 2026-11-28 (`2c14495`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start D". **Phase D (the ground, the water, the edges and the trees): its first stop shown on 2026-11-28 (one pro tileset in a mock scene), the user said "Yes, quiet grass"; built the same day (`e5a487e`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start E". **Phase E (buildings, interiors and the walls' relief): built on 2026-11-28 in the phase D session, at the user's word ("start phase E here") (`6036aef`), and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start F". **Phase F (the tools in his hands): built on 2026-11-28 in the same session (`39dc010`) and approved the same day.** Shown the summary and the before-and-after films, the user said: "Approve, start G". **Phase G (the title, the UI, and the pack taken out): built on 2026-11-28 in the same session and waiting for the user's review; with it every phase of the plan is built.**
 
 ## 0. In short
 
@@ -1145,3 +1145,88 @@ waiting for review).
 **For the review:** whether the tools in his hands suit (any can be another of F1's candidates, or
 placed a pixel elsewhere: numbers in the script, no generation); and whether to go on to phase G,
 the title, the UI, and the pack taken out.
+
+## Phase G as built (2026-11-28): the title, the UI, and the pack taken out
+
+Built in the phase D session, at the user's word ("Approve, start G"). **Two PNGs changed:**
+`ui/title/backdrop.png` (640x360) and `ui/art/ui_parts.png` (the box's frame in nine pieces and the
+clock's dial, each where `UiParts` says). **The pack is out:** `art/packs/ninja-adventure/` (2,046
+files), `art/packs/README.md` and `art/palettes/ninja_adventure.gpl` are removed from the working
+tree and stay in git history (P7). With this phase every picture the game shows is PixelLab's.
+Every call is in `art/pixellab/prompts.md` (G1 to G3), the raw output under `art/pixellab/phase-g/`;
+the fitting script is kept with the session's notes (`pixellab-phase-g/fit_phase_g.py`).
+
+**Generations: 45** of the estimate's 70 with retries (cap 110): the title 25, the panel 10, the
+dials 10. The balance is 1,670 of 2,000; **the whole plan spent 330** (the probes 24, A 50, B 51,
+C 30, D 70, E 50, F 10, G 45) of the estimate's 800 with retries.
+
+**The title (P12).** `create_image_pro` at 640x360, the old picture as its layout and a shot of the
+new village as its style: an evening over Hearthvale, a night-blue sky over warm light on the
+purple hills, the old keep on its hill to the right, dark woods, the half-timbered village with
+thatch, clay and slate roofs, the road, cherry trees in blossom. **By script (P14):** the keep's lit
+windows painted its own dark (the screen lights the one it names), fourteen dim stars painted in
+the dark sky. `TitlePicture` moved to it: `SKY_TOP` `1c1b47` (warmed, the painted top row), `HORIZON`
+130, `WINDOW` (537, 91, 3, 4) in the right tower, the stars, and the cherry trees' feet (eight now,
+where there were seven). The title test's point of "the last light low in the sky" moved from
+(40, 168) to (40, 110): the new picture's woods begin higher than the old sky reached.
+
+**The UI.** `create_ui_asset` drew a dark wooden panel with a gold trim and gold corner caps; the
+nine pieces are drawn by script in its layers (each edge the outline, two woods, the gold and its
+dark, outline outermost; each corner a gold cap), since the game's frame is five pixels deep and the
+panel's border twice that. The dial is one of 64 drawn at 32 px: a brass rim, day with a sun on its
+left half and night with a moon on its right, as before. "Dark wood, light text" (F8) holds.
+
+**In code (colours only):** `PanelFrame.GOLD` `dda121`, `GOLD_LIGHT` `fedb60`, `RULE` the gold at
+0.6, `WOOD` `2d1a11` (the panel's own); `HeartsBar` the heart icon's red `b9301a` and the master
+palette's nearest to the rest; `EnergyBar` green `63a148`, its gold frame `dda121`, its red the
+hearts'; `ItemBar` the master palette's greys and the gold light. Every one is a master palette
+colour. Nothing else changed.
+
+**The pack taken out.** No test, tool or script read it any more (phases C and F rewrote the two
+tests that did). `art/README.md` ("Art from PixelLab" in place of "Art from a pack"),
+`docs/ASSETS.md` (each row, and the pack's section says when it was taken out), `art/sheets.json`'s
+words and the comments of `UiParts`, `HeldTools`, `SceneryAtlas`, `EdgeAtlas` no longer say the
+pack's art is in the game. **The pack's `Audio` folder** (188 files, 96 MB) was never in git (it is
+`.gitignore`d) and is still on disk in `art/packs/ninja-adventure/`: removing it cannot be undone
+from git, so it waits for the user's word. `art/incoming/` (the user's own PixelLab sheets) is kept.
+
+**Gaps.**
+
+1. **The pack's `Audio` folder is still on disk** (above).
+2. **The frame is drawn by script** in the panel's colours, not cut from it: the panel's border is
+   twice the frame's depth.
+3. **CLAUDE.md still describes the pack** ("Most of the art is the pack's") until the coordinator
+   replaces that section (P8).
+
+**What fits badly, said plainly.**
+
+- **The title's village is busier** than the old one: more houses and trees, the menu's box over
+  them.
+- **The boxes' frame is gold where it was orange-brown,** brighter at the corners.
+- **The dial's halves are its own drawing,** a little rounder and softer than the old one.
+
+**Verified:** the whole suite, 1,344 cases, exit 0 (headless, `--continue`). Seen in 17 capture shots
+before and after (1, 8, 15, 16, 48 to 51, 61, 87, 92, 101, 135, 150, 210, 222, 223: the title before
+and after the ending, the pause menu, settings, the ending, a conversation, Tilda's shop, the item
+bar, the quest log, the friends page, the workbench, the Tab menu, the bar's screen, the village by
+day and night, out of energy), kept with the session's notes (`pixellab-phase-g/compare/`). **The check
+of the whole:** `tools/play_days.gd -- <dir> days=2 speed=4` played two days from the title's New game by real
+keys in about two and a half minutes (Tilda's lists, the tools taken, five turnips, the quarry's hall
+and floors 1 and 4, ore mined, the furnace made and lit, a night's sleep), with nothing failed
+(`pixellab-phase-g/play_days.log`), and phases D and E's shots cover every area by day and by night. Not played by
+hand.
+
+**For CLAUDE.md (the coordinator's, P8):** replace "Most of the art is the pack's" with a section on
+PixelLab's art: every picture is PixelLab's (the plan's phases A to G, every call in
+`art/pixellab/prompts.md`), fitted by one-off scripts kept with the sessions' notes, the style
+pictures in `art/pixellab/style/`, the master palette `hearthvale.gpl` 168 colours (A 48, B 24, C 32,
+D 32, E 32; each phase's after a comment, the first never changed), a new picture made with the style
+pictures and no palette, then brought onto the palette; the pack is out of the working tree (its
+`Audio` folder still on disk until the user says); "Still today's (gaps)" is empty; "Colours in code
+that match the art" keeps its list with the new values (the hearts, the energy bar, the item bar,
+`PanelFrame.GOLD` `dda121`, `TitlePicture.SKY_TOP` `1c1b47`); the rules naming `art/packs/` ("never
+edit it or run anything in it") go; and the plan's status (phase G built, waiting for review: the
+plan's last phase).
+
+**For the review:** whether the title, the frame and the dial suit; whether to delete the pack's
+`Audio` folder from the disk; and the plan as a whole.

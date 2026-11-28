@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## The boxes' frame and the plot's soil as the farm-look plan's phase C left them (cut from the
-## Ninja Adventure pack). A sheet edited or brought anew must keep to this: every piece of the
+## The boxes' frame and the plot's soil (the farm-look plan's phase C; PixelLab's since the
+## PixelLab art plan's phases C and G). A sheet edited or brought anew must keep to this: every piece of the
 ## frame where UiParts says, its edges whole and outlined on the box's outside, the dial in its
 ## place; and the soil darker as it is worked: bare, then tilled, then watered.
 

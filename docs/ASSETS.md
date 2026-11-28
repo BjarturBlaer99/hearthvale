@@ -42,8 +42,8 @@ painted each picture from ASCII art written for this game (no outside art) and a
 | `world/tiles/relief.png` | wall faces and tops, pillar, ridges | **PixelLab since 2026-11-28** (PixelLab art plan, phase E): the faces and tops of the dungeon's stone, the inner walls and the ruin from `create_tiles_pro` (E2), each face 24 tall by script (its own top rows above it, lit along its top, dark at its foot), the inner walls' top the floor's planks in a dark stain; the pillar one of E4's columns; the ridges each roof's cap made by script from its own surface. Until then Ninja Adventure's (farm-look plan, phase B) | 2026-11-28 | PixelLab: see "PixelLab" below |
 | `world/tiles/ground_details.png` | small still details on the ground: 26 frames of 16x16, in the order of `art/sheets.json` (ten for grass, six for the path, four for the dungeon floor and the ledge, three for the quarry's earth, three for the marsh) | **PixelLab since 2026-11-28** (PixelLab art plan, phase D; P6): one `create_1_direction_object` call of 64 at 16 px (D5): clover, daisies, buttercups, blades, sunlit and shaded grass, pebbles, a worn spot, the path's pebbles, ruts, sprig, sand, flat stone and specks, cracks, moss and dust on stone, the quarry's grit, crumbs and cracks, the marsh's moss, damp and sprig. **By script (P14):** each with its dark outline, or the square of ground it was drawn on, taken off, shrunk by whole steps to 44 pixels at most in the cell's middle, and brought onto its own ground's colours (the petals the master palette's white and yellow). Until then Ninja Adventure's (farm-look plan, phase A) | 2026-11-28 | PixelLab: see "PixelLab" below |
 | `world/tiles/ground_edges.png` | the ground's edges: grass lapping over a path (eight heights, fifteen pieces for the sides and four for corners), the water's bank (the same nineteen), a cliff's face in earth and in cut stone | **PixelLab since 2026-11-28** (PixelLab art plan, phase D; P6): **cut by script (P14) from the corner tiles of two pro tilesets** (`create_topdown_tileset`, D1 grass to path and D2 grass to water with a bank): each piece made by quarters, each quarter from the Wang tile of its own two sides moved out toward them, so the grass laps about five pixels over a path and the bank's earth begins on the water's edge; the fringe keeps only the green, toned for each height as the grass; the bank brought to its earth and its foam, never deeper than five pixels, a south bank given a broken line of foam. The faces are the lowest twelve rows of D4's earth bank and D3's cut stone face. Until then Ninja Adventure's (farm-look plan, phase A) | 2026-11-28 | PixelLab: see "PixelLab" below |
-| `ui/title/backdrop.png` | the title screen's picture | code: `make_title.gd` | 2026-11-12 | Hearthvale's own |
-| `ui/art/ui_parts.png` | the boxes' wooden frame (nine pieces) and the clock's dial | **the frame is Ninja Adventure's since 2026-11-26** (farm-look plan, phase C): its wood panel (`Ui/Theme/Theme Wood/nine_path_panel_2.png`) cut into four corners of 5 and four edges 5 deep by a one-off script; **the dial is still the one drawn by a script from PixelLab's `art/incoming/ui.png`** (new-art plan, step 4: the pack has no dial) | 2026-11-26 | the frame CC0 (see "Ninja Adventure" below); the dial PixelLab, free plan, made 2026-11-20: see "PixelLab" below |
+| `ui/title/backdrop.png` | the title screen's picture | **PixelLab since 2026-11-28** (PixelLab art plan, phase G; P12): one `create_image_pro` call at 640x360 (G1), today's picture as its layout and a shot of the new village as its style (`art/pixellab/prompts.md`). **By script (P14):** the keep's lit windows painted its own dark (the screen lights the one `TitlePicture.WINDOW` names), fourteen dim stars where `TitlePicture.STARS` says; `TitlePicture`'s window, stars, horizon and cherry feet and `SKY_TOP` moved to the new picture. Until then `make_title.gd`'s (2026-11-12, Hearthvale's own) | 2026-11-28 | PixelLab: see "PixelLab" below |
+| `ui/art/ui_parts.png` | the boxes' wooden frame (nine pieces) and the clock's dial | **PixelLab since 2026-11-28** (PixelLab art plan, phase G): the frame drawn by script in the layers of a PixelLab panel (`create_ui_asset`, G2: an outline, two woods, a gold trim, gold corner caps), each corner a gold cap; the dial one of 64 drawn by `create_1_direction_object` at 32 px (G3, its candidate 1). Until then the frame Ninja Adventure's (farm-look plan, phase C) and the dial drawn from PixelLab's `art/incoming/ui.png` | 2026-11-28 | PixelLab: see "PixelLab" below |
 
 The dates are each PNG's last commit before the switch; the PNGs are the ones the tools baked at
 the switch (each byte for byte what was in the repo).
@@ -66,7 +66,9 @@ the switch (each byte for byte what was in the repo).
   pack's update 8 of 2026-03-29; 94,022,790 bytes; SHA-256
   `95a06f4fdcfd1882f061a45ff313b7c905dbe2de1e8512b281d7937df62a7b15`). Nothing was paid and no
   account or details were given.
-- **Where it is:** untouched in `art/packs/ninja-adventure/` (Godot ignores `art/`), with its
+- **Taken out of the working tree on 2026-11-28** (PixelLab art plan, phase G; P7): nothing the
+  game shows is the pack's any more. It is in git history (the last commit with it is the one
+  before phase G's). **Until then:** untouched in `art/packs/ninja-adventure/` (Godot ignores `art/`), with its
   `LICENSE.txt`. **Committed without its `Audio` folder** (the user's word, 2026-11-25: "Yes,
   without audio"): 2,046 files, 9.9 MB, byte for byte as downloaded (`.gitattributes` keeps git
   from converting line endings there). The `Audio` folder (188 files, 100.1 MB of the pack's
@@ -151,6 +153,12 @@ made by an AI may not be protected by copyright at all.
 - **Phase F (2026-11-28):** `held_tools.png`, its row above. 10 generations (one object call at
   16 px); the rest is phase C's icons, turned and laid at his hands by script. No colour added: the
   master palette stays 168. `art/palettes/ninja_adventure.gpl` is no longer read by any test.
+- **Phase G (2026-11-28):** `ui/title/backdrop.png` and `ui/art/ui_parts.png`, their rows above. 45
+  generations (the title 25, the panel 10, the dials 10). The colours in code of the boxes
+  (`PanelFrame`), the hearts, the energy bar and the item bar's slots are the master palette's
+  (the gold and wood the panel's, the hearts' red the heart icon's). **The Ninja Adventure pack and
+  `art/palettes/ninja_adventure.gpl` are taken out of the working tree** (P7), kept in git history.
+  With this phase every picture the game shows is PixelLab's.
 
 ## Made in code, and still made in code
 

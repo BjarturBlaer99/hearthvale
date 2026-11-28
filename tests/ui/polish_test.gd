@@ -142,8 +142,9 @@ func test_the_title_shows_a_painted_evening_with_the_keeps_window_lit() -> void:
 	assert_that(Vector2(TitlePicture.SIZE)).is_equal(SCREEN)
 	var image: Image = picture.get_image()
 	var top: Color = image.get_pixel(320, 0)
-	# Above the far hills (the highest of them tops out below this), clear of the clouds.
-	var low_sky: Color = image.get_pixel(40, 168)
+	# Above the far hills, in the last light low in the sky (PixelLab's picture since the PixelLab
+	# art plan's phase G: its hills top out lower down than the old picture's sky reached).
+	var low_sky: Color = image.get_pixel(40, 110)
 	var foot: Color = image.get_pixel(300, 300)
 	var same_sky: int = 0
 	for x: int in TitlePicture.SIZE.x:

@@ -10,13 +10,13 @@ extends ColorRect
 ## - under a heading (`rule_y`), a rule across the box with a small diamond in its middle, in the
 ##   frame's orange
 
-const GOLD: Color = Color("f06733")
-const GOLD_LIGHT: Color = Color("ffad55")
-const RULE: Color = Color(Color("f06733"), 0.6)
+const GOLD: Color = Color("dda121")
+const GOLD_LIGHT: Color = Color("fedb60")
+const RULE: Color = Color(Color("dda121"), 0.6)
 const SHEEN: Color = Color(1.0, 0.95, 0.85, 0.05)
 const SHADOW: Color = Color(0.03, 0.02, 0.06, 0.45)
 ## The box's inside: the dark wood of the sheet's slots (its own alpha is kept).
-const WOOD: Color = Color(0.25, 0.16, 0.12)
+const WOOD: Color = Color("2d1a11")
 ## How far the heading's rule stops short of the box's sides, how far its diamond reaches from
 ## its middle, and the gap left between the two (px).
 const RULE_MARGIN: float = 8.0

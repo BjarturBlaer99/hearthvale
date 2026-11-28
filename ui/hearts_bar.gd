@@ -18,12 +18,12 @@ const PER_ROW: int = 10
 ## The colours of the Ninja Adventure pack's hearts (the farm look's phase C): a red heart lit
 ## at its top left, an empty one in its dark slate, outlined in its near black; the piece heart
 ## in its gold.
-const FULL: Color = Color("e0394c")
-const SHINE: Color = Color("fe9d80")
-const EMPTY: Color = Color("3b3643")
-const OUTLINE: Color = Color("141b1b")
-const PIECE: Color = Color("f1c471")
-const PIECE_EMPTY: Color = Color("695953")
+const FULL: Color = Color("b9301a")
+const SHINE: Color = Color("cf7048")
+const EMPTY: Color = Color("31313b")
+const OUTLINE: Color = Color("0f1b1b")
+const PIECE: Color = Color("f7d179")
+const PIECE_EMPTY: Color = Color("5f4b47")
 ## The pixel of a heart that catches the light (its left lobe), when that half is full.
 const SHINE_AT: Vector2i = Vector2i(1, 1)
 

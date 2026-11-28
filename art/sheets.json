@@ -321,7 +321,7 @@
 		},
 		{
 			"path": "res://ui/art/ui_parts.png",
-			"what": "the boxes' frame (the Ninja Adventure pack's wood panel, farm look phase C) and the clock's dial (new art, step 4)",
+			"what": "the boxes' frame and the clock's dial (PixelLab's since the PixelLab art plan's phase G: the frame drawn by script in the layers of a PixelLab panel, the dial one of its candidates)",
 			"kind": "atlas",
 			"size": [104, 32],
 			"pivot": [0, 0],

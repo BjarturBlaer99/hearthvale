@@ -417,3 +417,27 @@ head rows 26 to 32 and his hands about row 34; the side row faces left (the game
 
 Not used: F1's other cans, the tools seen head-on (12, 13, 16, 17, 20, 21: foreshortened, they read
 as a stick with a blob), the sprinklers (24 to 26: bottles), and the tool's own fill.
+
+## Phase G: the title, the UI, and the pack taken out (2026-11-28)
+
+Built in the phase D session, at the user's word ("Approve, start G").
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| G1 | `create_image_pro` | "Title screen picture for a cosy medieval farming RPG: an evening over a small village. A deep night-blue sky at the top fading to violet, then warm orange and gold low over the far purple hills; a crescent moon and a few faint stars; an old dark stone keep with two towers on a round hill on the right side; dark pine woods along the hills; in the foreground a green meadow with a small village of half-timbered houses with thatch, clay and slate roofs, warm lit windows, a dirt road winding up from the bottom, and pink cherry trees in blossom among the houses. Pixel art, calm and cosy, the same layout as the reference picture." | 640x360, no transparent background; `reference_images` the old title picture (usage: "the layout: where the keep, the hills, the woods, the houses, the road, the cherry trees, the moon and the sky's colours are"); `style_image_url` the village square after phase E brought to 640x360 (`phase-g/style_world.png`) | 25 | job `5ade14df-7d3a-4c68-a4b6-cdd611e559ea`, `phase-g/G1/title.png` |
+| G2 | `create_ui_asset` | "a cosy medieval RPG dialogue box frame: a thin border of dark brown carved wood with a narrow warm gold trim along its inner edge, small gold cap ornaments on the four corners, the inside plain dark brown wood, pixel art, crisp 1 px dark outline on the outside" | 256x256, `color_palette` "dark brown wood and warm gold", no background | 10 | ui asset `e2dd9e26-20c6-49f0-bad7-f34a304440b0`, `phase-g/G2/panel.png` (drawn two pixels to one) |
+| G3 | `create_1_direction_object` | "a round clock dial for a cosy medieval farming RPG, filling the canvas: a brass rim, the left half a pale blue day sky with a golden sun, the right half a deep blue night sky with a cream crescent moon and stars, the lower quarter of each half a band of land, seen straight on, pixel art, dark outline" | 32 px, no style pictures | 10 | object `bb0ca6f3-9d85-4b29-b51d-07e2673ad335`, all 64 in `phase-g/G3/` |
+
+**Spent in phase G: 45 generations** (the plan's estimate 70 with retries, cap 110). The balance before was 1,715; after, 1,670.
+
+## What phase G used (the fitting script: hand edits in **bold**)
+
+| Picture | From |
+|---|---|
+| `ui/title/backdrop.png` | G1 as drawn; **the keep's five lit windows painted the tower's own dark** (the screen lights the one `TitlePicture.WINDOW` names, in the right tower, until the game is finished); **fourteen dim stars painted where `TitlePicture.STARS` says**, in the dark sky |
+| `ui/art/ui_parts.png`, the frame | **drawn by script in G2's layers** (read across its border: the outline `140e0b`, the woods `6b3e24` and `4e2c19`, the gold `dda121` and its dark `a76a15`, the gold's light `fedb60`): each edge the five layers outline outermost, each corner a gold cap |
+| `ui/art/ui_parts.png`, the dial | G3's candidate 1, as drawn |
+
+`TitlePicture` moved to the picture: `SKY_TOP` `1c1b47` (warmed by `PixelGrade.warm()` it is the
+painted top row's `191849`), `HORIZON` 130 (the far hills' tops), `WINDOW` (537, 91, 3, 4), the
+stars, and eight cherry trees' feet (each crown's middle 26 rows above its foot).
