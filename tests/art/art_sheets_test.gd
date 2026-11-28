@@ -115,7 +115,8 @@ func test_no_sprite_has_half_clear_pixels() -> void:
 ## The sheets of the PixelLab art plan's phase C (2026-11-28): drawn by PixelLab and brought onto
 ## the master palette (art/palettes/hearthvale.gpl), so no colour of the pack's is left in them, and
 ## each frame has a picture. The copper and iron tools are the plain ones recoloured onto it too.
-const SMALL_THINGS: Array[String] = ["items", "crops", "soil", "forage", "rocks", "breakables", "crafted", "placed", "crystal", "torch"]
+## Since phase F the tools in his hands (`held_tools`) are held to the same.
+const SMALL_THINGS: Array[String] = ["items", "crops", "soil", "forage", "rocks", "breakables", "crafted", "placed", "crystal", "torch", "held_tools"]
 
 
 func test_the_items_and_the_small_things_of_the_world_are_in_the_master_palette() -> void:

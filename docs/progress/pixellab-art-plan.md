@@ -28,7 +28,7 @@ recommended".** All fourteen stand as section 8 recommends them:
   stops and asks; **P14** near misses are put right by hand edits, and `docs/ASSETS.md` says so.
 
 **How far it has come:** step 1 (this plan and the probes) written and committed (`f249833`), approved
-2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28 (`87e5bfc`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start C". **Phase C (items, crops and the small things of the world): built on 2026-11-28 (`2c14495`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start D". **Phase D (the ground, the water, the edges and the trees): its first stop shown on 2026-11-28 (one pro tileset in a mock scene), the user said "Yes, quiet grass"; built the same day (`e5a487e`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start E". **Phase E (buildings, interiors and the walls' relief): built on 2026-11-28 in the phase D session, at the user's word ("start phase E here") (`6036aef`), and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start F". Phase F (the tools in his hands) is built next, in the same session.
+2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28 (`87e5bfc`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start C". **Phase C (items, crops and the small things of the world): built on 2026-11-28 (`2c14495`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start D". **Phase D (the ground, the water, the edges and the trees): its first stop shown on 2026-11-28 (one pro tileset in a mock scene), the user said "Yes, quiet grass"; built the same day (`e5a487e`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start E". **Phase E (buildings, interiors and the walls' relief): built on 2026-11-28 in the phase D session, at the user's word ("start phase E here") (`6036aef`), and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start F". **Phase F (the tools in his hands): built on 2026-11-28 in the same session and waiting for the user's review.**
 
 ## 0. In short
 
@@ -1066,3 +1066,82 @@ colours (A 48, B 24, C 32, D 32, E 32); and the plan's status (phase E built, wa
 call's candidates: a number in the script, no generation; a roof's edges are a few lines of the
 script); the half-timbered houses where the pack's were flat and bright; the darker dungeons; and
 whether to go on to phase F, the tools in his hands.
+
+## Phase F as built (2026-11-28): the tools in his hands
+
+Built in the phase D session, at the user's word ("Approve, start F"), from this plan as approved.
+**One PNG changed:** `gameplay/art/held_tools.png` (75 frames of 40x56 and the flash row made from
+their shape), with its own palette written again. It keeps its size, its frames in their order and
+its pivot (his feet at (20, 40)); no timing, hit, reach or code changed (`held_tools.gd` only says
+whose the pictures are). The call is in `art/pixellab/prompts.md` (F1, with each slot's words and
+the table of what each frame came from), the raw output under `art/pixellab/phase-f/F1/`. The
+fitting script is kept with the session's notes (`pixellab-phase-f/fit_phase_f.py`, with
+`composite.py`, which lays each frame over the hero's matching work pose), not in the project.
+
+**Generations: 10** of the estimate's 40 with retries (cap 70): one object call of 64 at 16 px.
+The balance is 1,715 of 2,000.
+
+**How.** The plan's way was the tools drawn at 24 px in every angle; phase C's icons are already
+the tools in the right size and style, so they are used themselves where a turn serves, and one
+16 px call drew what a turn cannot: the hoe, pickaxe and axe held straight up (F1's 15, 18, 22),
+the can tipped seen from the side (0, 11), from the front (4) and from behind (9). Each picture is
+laid in the frame by its middle at the new hero's hands for its pose (`composite.py` shows them
+together): the tools raised over his shoulder and brought down before him facing down, over his
+head and out before him facing up (behind him), behind his back and to the ground before him to
+the side (the icon as drawn, and turned round); the can before him, tipped; the sprinkler (its
+icon) low before him. **The copper and iron frames** are the plain ones with each grey taken to the
+metal colour phase C's icons give it, so the three tiers are one shape.
+
+| Tool | Now | Before |
+|---|---|---|
+| hoe, pickaxe, axe | the icons' tools, held upright over his shoulder and brought down before him, about 16 pixels long, at his hands | the pack's tool layers, laid for its bigger hero: raised, they floated a few pixels above the wanderer's head |
+| can | the icon's grey tin can, tipped and pouring, from the side, the front and behind | the pack's can |
+| sprinkler | the icon's brass sprinkler, low before him | `make_sprites.gd`'s |
+
+**Hand edits (P14), by the script:** the upright tools turned upside down for the blow facing down;
+the icons turned round for the blow to the side; the cans mirrored to pour to the left; every
+picture placed at his hands; the copper and iron tiers recoloured from the icons' own recolouring;
+the flash row from the shape.
+
+**The palette (P4).** No colour added: every pixel is the master palette's (168), and the test of
+the small things now holds `held_tools` too. `art/palettes/ninja_adventure.gpl` is no longer read
+by any test (phase G takes the pack out).
+
+**Gaps.**
+
+1. **The strokes facing up and down are upright tools, not foreshortened:** PixelLab's tools seen
+   head-on read as a stick with a blob, so a blow toward or away from the viewer is the tool upright
+   or upside down.
+2. **The side poses are the icon's own angle** (its handle diagonal), not drawn for the pose.
+3. **The sprinkler is its icon,** the same in his hands as on the item bar.
+
+**What fits badly, said plainly.**
+
+- **The tools are as long as he is tall:** at 16 px a tool the icon's size reaches from his hands
+  to above his head; smaller would not read.
+- **Facing up, the tools are mostly behind him** and show only above his head, as before.
+- **The can tipped toward the viewer** is a grey shape over his body, seen from the front.
+
+**Verified:** the whole suite, 1,344 cases (one fewer: the axe test's three checks against the pack became two), exit 0 (headless, `--continue`), after the last change
+(see `LOG.md`). Seen in 14 capture films before and after, from the same spots (the hoe to the side,
+down and up; the can pouring to the side, down and up, and filling at the pond; the sprinkler set
+down and facing down; the pickaxe at a rock and at a boulder; the axe at a stump to the side and at
+logs up and down), kept with the session's notes (`pixellab-phase-f/compare/`), and every frame
+over its pose (`pixellab-phase-f/view/after.png`). Not played by hand.
+
+**Tests:** `tests/art/axe_art_test.gd` rewritten for the held frames (the held axes in the master
+palette; the copper and iron ones the plain one's shape with only its grey iron changed, as the
+icons are), where it checked them against the pack's axe layer; `held_tools` added to the master
+palette test of `art_sheets_test.gd`. As they stand: the order of the frames (`axe_art_test.gd`),
+`art_sheets_test.gd` (sizes, flash rows), the held-tool and hero tests.
+
+**For CLAUDE.md (the coordinator's):** in "Most of the art is the pack's", `held_tools` is no longer
+the pack's but PixelLab's (phase F): with it the only pack art left in the game is the boxes' frame
+in `ui_parts` (phase G); the axe's paragraph ("18 frames at the end of `held_tools.png`") stands, the
+frames now PixelLab's; "The tools in his hands are 40x56 with his feet at (20, 40)" stands;
+`axe_art_test.gd` no longer reads `ninja_adventure.gpl`; and the plan's status (phase F built,
+waiting for review).
+
+**For the review:** whether the tools in his hands suit (any can be another of F1's candidates, or
+placed a pixel elsewhere: numbers in the script, no generation); and whether to go on to phase G,
+the title, the UI, and the pack taken out.

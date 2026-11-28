@@ -4,7 +4,9 @@ extends RefCounted
 ## (art/sheets.json lists its frames). Each frame is SIZE, with the hero's feet at FEET,
 ## and is "<item>_<facing>_<pose>": the plain hoe, pickaxe and can, then the sprinkler, then
 ## the copper and iron ones, then the axes added after them (icons-axe-bar plan, step A1), plain,
-## copper and iron. A test checks the order against art/sheets.json.
+## copper and iron. A test checks the order against art/sheets.json. The pictures are PixelLab's
+## since the PixelLab art plan's phase F (2026-11-28): phase C's icons and the tools it drew
+## upright, laid at the hero's hands for each pose by script.
 
 const SHEET: Texture2D = preload("res://gameplay/art/held_tools.png")
 const SIZE: Vector2i = Vector2i(40, 56)

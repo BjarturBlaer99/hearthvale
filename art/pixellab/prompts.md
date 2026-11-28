@@ -381,3 +381,39 @@ counter tile: the relief's and the furniture's come from the others); E3's secon
 **The palette.** The roofs' reds, slates and straw, the plaster's creams, the barn's reds and the
 furniture's woods lie far from the 136: the fitting script adds 32 colours they draw (the same
 k-means), after a `# phase E:` line. The master palette is 168; the first 136 are as they were.
+
+## Phase F: the tools in his hands (2026-11-28)
+
+Built in the phase D session, at the user's word ("Approve, start F"). The tools in his hands are
+phase C's icons where the icon's own angle serves (the side poses: the icon as drawn, and turned
+round for the blow) and one call for what a turn of the icon cannot give: the can tipped and seen
+from each side, and the hoe, pickaxe and axe held straight up. **The style pictures:** the
+wanderer's south and phase C's icons of the hoe, the can, the pickaxe, the sprinkler and the axe,
+16x16 each. No palette.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| F1 | `create_1_direction_object` | shared "a farm tool held in a hand, small and clear, the same tool as the icons," + the style sentence; 36 `item_descriptions` (below), the rest of the 64 the tool's own | 16 px, top-down, six style pictures | 10 | object `c33e4e57-73a5-452c-a412-5211d147ab76`, all 64 in `phase-f/F1/` |
+
+**F1's words, slot by slot:** 0 "grey tin watering can tipped forward, spout pointing down to the right, pouring a few drops, side view"; 1 "grey tin watering can tipped forward pouring water, side view, spout low on the right"; 2 "grey tin watering can tipped so its spout points down, a trickle of water falling"; 3 "grey tin watering can tilted forward, spout down, side view"; 4 "grey tin watering can seen from the front, tipped toward the viewer, spout pointing down at us"; 5 "grey tin watering can seen from the front, held low, handle on top"; 6 "grey tin watering can seen from the front, tilted forward, water dripping"; 7 "grey tin watering can seen from the front, spout toward the viewer"; 8 "grey tin watering can seen from behind, held up, handle on top"; 9 "grey tin watering can seen from behind, tilted away, spout hidden"; 10 "grey tin watering can seen from behind, its back and handle"; 11 "grey tin watering can upside down, mouth down, dipped to fill, side view"; 12 "farming hoe swung down toward the viewer, flat iron blade at the bottom, handle pointing up and away, foreshortened, seen from the front"; 13 "farming hoe seen from the front, blade down at the bottom, handle short and straight up"; 14 "farming hoe raised straight up over the head, blade at the top, handle straight down, seen from behind"; 15 "farming hoe held straight up, blade at the top, front view"; 16 "mining pickaxe swung down toward the viewer, iron head across the bottom, handle pointing up, seen from the front, foreshortened"; 17 "mining pickaxe seen from the front, head at the bottom, handle up"; 18 "mining pickaxe held straight up, iron head across the top, handle straight down, front view"; 19 "mining pickaxe raised high over the head, head across the top, seen from behind"; 20 "wood axe swung down toward the viewer, iron blade at the bottom, handle up, seen from the front, foreshortened"; 21 "wood axe seen from the front, blade at the bottom, handle up"; 22 "wood axe held straight up, iron blade at the top, handle straight down, front view"; 23 "wood axe raised high over the head, blade at the top, seen from behind"; 24 "small brass garden sprinkler on a round base, held low, side view"; 25 "small brass garden sprinkler, front view, nozzle on top"; 26 "small brass garden sprinkler seen from behind"; 27 "grey tin watering can tipped forward, spout pointing down to the right, side view, simple"; 28 "grey tin watering can seen from the front tipped toward the viewer, simple"; 29 "grey tin watering can seen from behind, simple"; 30 "farming hoe seen from the front, blade at the bottom, simple"; 31 "mining pickaxe seen from the front, head at the bottom, simple"; 32 "wood axe seen from the front, blade at the bottom, simple"; 33 "farming hoe held straight up, blade at the top, simple"; 34 "mining pickaxe held straight up, head at the top, simple"; 35 "wood axe held straight up, blade at the top, simple".
+
+**Spent in phase F: 10 generations** (the plan's estimate 40 with retries, cap 70). The balance before was 1,725; after, 1,715.
+
+## What phase F used (the fitting script: hand edits in **bold**)
+
+Each picture is laid in the 40x56 frame by the middle of its picture, his feet at (20, 40), his
+head rows 26 to 32 and his hands about row 34; the side row faces left (the game mirrors it).
+
+| Frames | From |
+|---|---|
+| hoe, pickaxe, axe, facing down: raised, struck | F1's 15, 18, 22 over his right shoulder (centre (24, 22)); **the same turned upside down** before him (20, 42) |
+| the same, facing up (drawn behind him): raised, struck | F1's 15, 18, 22 over his head (21, 25); swung out before him, up the screen (20, 19) |
+| the same, facing left: raised, struck | **phase C's icons as drawn** behind his back (26, 26); **the icon turned round**, its head to the ground before him (12, 38) |
+| the can, facing down: pour, dip | F1's 4 before him (20, 37), lower (20, 41) |
+| the can, facing up: pour, dip | F1's 9 before him, up the screen (20, 24), (20, 22) |
+| the can, facing left: pour, dip | F1's 0 and 11, **mirrored** to pour to the left (12, 35), (13, 39) |
+| the sprinkler: reach | **phase C's sprinkler icon**, low before him (20, 39), (20, 26), (12, 38) |
+| copper and iron | **the plain frames with each grey the icon's recolouring changed taken to its metal colour** (another grey to the change of the icon's grey nearest it in lightness), so the three tiers are one shape, as the icons are |
+
+Not used: F1's other cans, the tools seen head-on (12, 13, 16, 17, 20, 21: foreshortened, they read
+as a stick with a blob), the sprinklers (24 to 26: bottles), and the tool's own fill.
