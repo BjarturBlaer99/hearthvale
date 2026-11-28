@@ -91,7 +91,8 @@ dark inside and light writing in the pack's frame), F9 what is drawn in code sta
 "Short, the pack's" (villagers and hero), F5 "Eight faces" (a pack figure for each villager), F4
 "Replace both" (the pack's slime and bat), F11 "Blue, brown hood" (the hero is the pack's animated
 character, recoloured). What each phase built, its gaps and what fits badly are the plan's
-sections 11 to 15. Seen in capture shots, not played by hand. Nothing further is planned.
+sections 11 to 15. Seen in capture shots, not played by hand. **Replaced by PixelLab's art
+(below): the pack is out of the working tree, in git history.**
 **Icons, an axe and the item bar (the user's request, 2026-11-26; `docs/progress/icons-axe-bar-plan.md`,
 approved as recommended):** six steps, each stopped for review: I1 icons in the lists, I2 the Tab
 menu's "Pack", A1 the axe's pictures, A2 the axe in play (the sword stops cutting wood: D5 changed),
@@ -99,9 +100,22 @@ B1 each item keeps its bar slot, B2 the screen to arrange the bar. **I1 and I2 a
 approved (2026-11-26, "Approve, go on" each); A1 is built and approved (2026-11-27, "okay
 continue"); A2 and B1 are built and approved (2026-11-27, "Approve, go on" each); B2 is built
 and approved (2026-11-27, "Approve and push"): the plan is finished. The user played it by hand
-the same day: "it feels right".** Nothing further is planned: ask before building more. The axe's pictures are the pack's: three icons at the end of `items.png` (after the hen,
-sheep and cow, so a test wanting the last icons gets the axes) and 18 frames at the end of
-`held_tools.png` (`HeldTools.ADDED`: plain, copper, iron). Build nothing beyond the plan's list.
+the same day: "it feels right".** Nothing further is planned: ask before building more. The axe's pictures are PixelLab's since the
+PixelLab art plan (phases C and F): three icons at the end of `items.png` (after the hen, sheep and
+cow, so a test wanting the last icons gets the axes) and 18 frames at the end of `held_tools.png`
+(`HeldTools.ADDED`: plain, copper, iron). Build nothing beyond the plan's list.
+**All the art from PixelLab (the user's request, 2026-11-28: "Lets ditch the pack and use pixellab to
+generate all the art"; `docs/progress/pixellab-art-plan.md`, approved as recommended, P1 to P14):**
+seven phases, each stopped for review: A the hero and the villagers, B monsters, animals and
+critters, C items, crops and the small things of the world, D the ground, the water, the edges and
+the trees (opened with one pro tileset shown first: the user's "Yes, quiet grass"), E buildings,
+interiors and the walls' relief, F the tools in his hands, G the title, the UI and the pack taken
+out. **All seven are built and approved (2026-11-28)**, A to C in sessions of their own, D to G in
+one; the work is merged into `main` (pull request 1). Generations: 330 of the month's 2,000 (Pixel
+Apprentice, until 2026-12-28). What each phase built, its gaps and what fits badly are the plan's
+"Phase A as built" to "Phase G as built". Seen in capture shots and films and in two days played
+by `tools/play_days.gd`, **not yet played by hand.** Nothing further is planned: ask before
+building more.
 
 It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
 
@@ -123,26 +137,31 @@ in `docs/DECISIONS.md` are superseded.
   brings, AI-made art included; each is listed in `docs/ASSETS.md` with where it came from. **New art
   fits as the old does:** the size, frames, order, rows and pivot in `art/sheets.json` (tests in
   `tests/art/` check them), a white flash row under every sheet of `gameplay/art/`, colours from
-  `art/palettes/hearthvale.gpl` (the art pack's own 53 colours since the farm look's phase E), and
+  `art/palettes/hearthvale.gpl` (PixelLab's master palette, 168 colours: see below), and
   tiles in their atlas places (an older tile never changes place; new tiles go at the end).
   How-to: `art/README.md`. Art never changes timing, hits or collisions. Hearthvale's own look: never
   another game's art. The six tools that painted the art until then are retired in `tools/retired/`
   (Godot ignores it): never run them, they would paint over the PNGs.
-- **Most of the art is the pack's (the farm look, 2026-11-25/26):** Ninja Adventure lies untouched in
-  `art/packs/ninja-adventure/` with its licence, without its `Audio` folder: never edit it or run
-  anything in it. Its art is fitted by one-off scripts that cut, move, mirror and recolour, kept out
-  of the project (the PNGs are the source); nothing is generated from it, and a piece the pack does
-  not cover keeps today's art (one style, never a second). The pack's: the ground, the trees, the
-  ground details and `world/tiles/ground_edges.png` (laid out by `EdgeAtlas`); the atlas's buildings,
-  furniture and props, `relief.png`, `placed`, `crafted`, `rocks`, `breakables`, `forage`, `torch`;
-  `crops`, `soil`, `items`, the boxes' frame in `ui_parts`; `villager`, `slime`, `bat`, `wisp`,
-  `goblin`, the hens of `critters`, the cow of `animals`; `player_sheet` and `held_tools`. **Still
-  today's (gaps):** the sheep (and its icon in Oda's list), the butterflies, the Iron Warden, the Crypt Shade, the clock's dial,
-  four icons (the shuttle, the cattail root, the wisp ember, the sprinkler), the sprinkler and the
-  hand on the ground, the sprinkler in his hands, and the title picture. `art/sheets.json` lists 30
-  PNGs. **Each villager is a figure of their own** on `villager.png` (24 frames: eight figures, each
-  resting, breathing, blinking), named by `figure` in their scene (`Villager.FIGURES`); nothing is
-  recoloured.
+- **All the art is PixelLab's (the PixelLab art plan, 2026-11-28):** every picture the game shows was
+  made with PixelLab (pixellab.ai, the user's own account) and fitted by one-off scripts that cut,
+  move, mirror, recolour and stand each picture on its pivot, kept with the sessions' notes, not in
+  the project (the PNGs are the source). **Every call** (tool, exact words, settings, cost, result id,
+  and which candidate became which frame) is in `art/pixellab/prompts.md`; the raw output is under
+  `art/pixellab/phase-a/` to `phase-g/` and the style pictures in `art/pixellab/style/` (the 16 px
+  wanderer, the approved villagers, the items sheet). Godot ignores `art/`. **A new picture is made
+  the same way:** PixelLab with those style pictures and the style sentence (in `prompts.md`), no
+  palette in the call (with one the art came out noisier), then brought onto the master palette by
+  script, its call logged in `prompts.md` and its source in `docs/ASSETS.md`. Near misses are put
+  right by script or by hand (P14) and `docs/ASSETS.md` says so. **The master palette**
+  (`hearthvale.gpl`) is 168 colours: phase A's 48, then B's 24, C's 32, D's 32 and E's 32, each
+  after a comment line; **the colours already there never change**, a phase adds after them. The
+  tests hold the sheets of `gameplay/art/`, the whole atlas (but the marker rows and the grass at
+  heights 1 to 7, the meadow's tile in another tone), `relief.png`, the trees and the ground details
+  to it. **Each villager is a figure of their own** on `villager.png` (24 frames: eight figures,
+  each resting, breathing, blinking), named by `figure` in their scene (`Villager.FIGURES`). The
+  Ninja Adventure pack the farm look used is out of the working tree (P7), in git history;
+  `art/incoming/` (the user's own PixelLab sheets of 2026-11-20 and 2026-11-23) is kept as it came.
+  `art/sheets.json` lists 30 PNGs. PixelLab's terms as read on 2026-11-28 are in `docs/ASSETS.md`.
 - **Drawn in code, and kept in code:** shadows, cast shadows and soft edges (`HeightShading`), bursts
   and sparks, the sword's blade, lights and darkness (`AreaLighting`, `Ambience`), the water's movement
   and reflections, mist, the boxes' frames (`PanelFrame`, from the frame's pieces in `ui_parts`), the
@@ -160,32 +179,36 @@ in `docs/DECISIONS.md` are superseded.
 - **Sound and fonts are made in code:** `tools/audio/make_audio.gd` bakes `audio/` (edit the tool,
   never the WAVs); `tools/art/make_font.gd` bakes the two pixel faces and the theme. No external audio
   or fonts.
-- **What the art passes left, still true:** the hero is the art pack's short character (farm look,
-  phase E) in its 32x32 frames (`PlayerAnimator.FRAME_SIZE`), his feet at `PlayerAnimator.FEET`
+- **What the art passes left, still true:** the hero is PixelLab's 16 px wanderer (the PixelLab art
+  plan, phase A; the frame since the farm look's phase E) in its 32x32 frames (`PlayerAnimator.FRAME_SIZE`), his feet at `PlayerAnimator.FEET`
   (16, 24): soles on row 23, and a lunge or a fall reaches up to three rows lower. 25 frames a row in
   three rows (walk and run of six, a three-frame swing, four work poses), his feet and collisions
-  where they always were, and the sword's reach measured from his feet (`Sword.HAND`, his belt at
-  (0, -6), only says where the blade is drawn from; the reach is `CombatRules.SWORD_REACH`, 28 px
+  where they always were, and the sword's reach measured from his feet (`Sword.HAND`, his hands at
+  (0, -4), only says where the blade is drawn from; the reach is `CombatRules.SWORD_REACH`, 28 px
   since the user's word of 2026-11-25, was 20, and a blow never passes a wall, a closed door or
   higher ground: `TerrainQuery.stops_blow`). What he holds up is drawn at
   `PlayerController.HOLD_OFFSET` (-8, -31), and his reflection is laid from his soles. The animator
   only picks pictures, and swing timing and hits belong to the motor. The tools in his hands are
-  40x56 with his feet at (20, 40) (`HeldTools`). Villagers are the pack's short people too, each
+  40x56 with his feet at (20, 40) (`HeldTools`), phase C's icons and PixelLab's upright tools laid at
+  his hands. Villagers are PixelLab's short people too (about 14 rows tall), each
   16x16 at the foot of a 16x32 frame (feet and cell as before), and breathe and blink (`Idling`).
   Trees stand up from their cell (`Scenery`, the hero walks behind them, a crown fades when
   anything that matters is behind it) and block only that cell; their pictures are 48x48 in cells
   of 56x56, the trunk's foot at (24, 45) (`SceneryAtlas`); cherry trees are `"cherry"` blocks in
-  `build_maps.gd`. The grass and the marsh's ground are flat colour: the ground details carry the
-  texture. The houses are the pack's clay, thatch and board roofs, stone below and paper panels
-  above, built from the same tiles; the window glass (`WindowGlow`) did not move. Walls have faces
-  and tops (`WallRelief`, the pack's interior walls), pillars stand taller, roofs have a ridge;
+  `build_maps.gd`. The grass and the marsh's ground are a quiet grain on a plain colour (the plain
+  colour most of the tile): the ground details carry the tufts and flowers. The houses are
+  PixelLab's thatch, clay and slate roofs (each roof's gables, ridge and eave drawn by script on one
+  surface tile) over a half-timbered upper floor and pale stone below, built from the same tiles;
+  the window glass is painted where `WindowGlow` says, which did not move. Walls have faces and tops
+  (`WallRelief`; a face is lit along its top and dark at its foot), pillars stand taller, roofs have
+  a ridge;
   no map is re-baked for looks. Lamps, hearths, torches and crystals glow (`AreaLighting`); houses and
   dungeons are dim away from their lights (for show only; the crypt's dark is the only light that
   matters to play). Labels are whole multiples of 8, boxes wear `PanelFrame`, headings use the
   `Heading` face (`ui/font/hearth_heading.tres`). The marsh's tiles are two rows at the end of the
   atlas, and a map names the ground its props stand on (`"prop_ground"`). The plans of each pass are
   in `docs/progress/` (`art-pass-2-plan.md` to `art-pass-4-plan.md`, `hero-pass-plan.md`, `P1c` to
-  `P1f`, and `farm-look-plan.md` for the pack).
+  `P1f`, `farm-look-plan.md` for the pack, and `pixellab-art-plan.md` for PixelLab's art).
 - **A still world (user's request, 2026-11-13):** the scenery doesn't move, except the water (its tile,
   its surface, its reflections). Grass, flowers, washing and trees stand still, fallen petals lie where
   they are, the mist doesn't drift, chimney smoke is one picture, and there are no specks in the air
@@ -826,7 +849,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   - **The save is still version 6:** `homestead` gains `"animals"`, written only when there is one. The
     fixture `tests/fixtures/saves/v6_buildings_before_animals.json` was written by the game at the end
     of phase 3.
-  - **Pictures and tools:** `animals.png` (the sheep and the cow; the hen is `critters.png`'s chicken; the cow and the hen are the pack's since the farm look's phase D),
+  - **Pictures and tools:** `animals.png` (the sheep and the cow; the hen is `critters.png`'s chicken; all PixelLab's since its art plan's phase B),
     seven icons, the blanket in `crafted.png`; Oda's stall is the market stall's tiles, re-baked in the
     village at (16..18, 30..31); `tools/playtest.gd -- animals`; capture shots 192 to 203.
   - **Do not** let an animal die, run off, block anyone or use a door, sell one back, give a product the
