@@ -28,7 +28,7 @@ recommended".** All fourteen stand as section 8 recommends them:
   stops and asks; **P14** near misses are put right by hand edits, and `docs/ASSETS.md` says so.
 
 **How far it has come:** step 1 (this plan and the probes) written and committed (`f249833`), approved
-2026-11-28. Phase A is next, in a session of its own.
+2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". Phase B is next, in a session of its own.
 
 ## 0. In short
 
