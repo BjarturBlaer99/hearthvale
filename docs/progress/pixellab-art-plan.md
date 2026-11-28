@@ -28,7 +28,7 @@ recommended".** All fourteen stand as section 8 recommends them:
   stops and asks; **P14** near misses are put right by hand edits, and `docs/ASSETS.md` says so.
 
 **How far it has come:** step 1 (this plan and the probes) written and committed (`f249833`), approved
-2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28 (`87e5bfc`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start C". **Phase C (items, crops and the small things of the world): built on 2026-11-28 (Phase C built, waiting for the user's review).**
+2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28 (`87e5bfc`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start C". **Phase C (items, crops and the small things of the world): built on 2026-11-28 (`2c14495`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start D". Phase D (the ground, the water, the edges and the trees) is next, in a session of its own.
 
 ## 0. In short
 
