@@ -116,7 +116,12 @@ pack's own, and since phase E `hearthvale.gpl` is the pack's palette (its `Palet
 pieces the pack did not cover (the sheep, the butterflies, the Warden, the Shade, the dial, four
 icons, the sprinkler, the hand, the title picture) still use their older colours. Their outlines
 are the pack's near black, and the grass and the marsh are flat colour. Keep a new piece to one
-style: the pack's, where the pack has it, drawn in `hearthvale.gpl`.
+style: the pack's, where the pack has it, drawn in `hearthvale.gpl`. **Since the PixelLab art plan
+(2026-11-28; `docs/progress/pixellab-art-plan.md`) much of this is PixelLab's instead:** the hero and
+villagers (its phase A), the creatures (B), the items and small things (C), and the ground, its
+edges, its details and the trees (D: the grass and the marsh a quiet grain on a plain colour, no
+longer flat), every call in `art/pixellab/prompts.md`; `hearthvale.gpl` is PixelLab's master
+palette.
 
 ## Asking an AI tool
 

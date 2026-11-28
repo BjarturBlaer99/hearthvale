@@ -144,6 +144,53 @@ func test_the_items_and_the_small_things_of_the_world_are_in_the_master_palette(
 			assert_int(painted).override_failure_message("%s %s has a picture" % [file, entry["frames"][index]]).is_greater(4)
 
 
+## The ground of the PixelLab art plan's phase D (2026-11-28) is in the master palette too: the
+## trees, the ground details, and every tile it painted as drawn (the meadow's grass and its
+## path, stairs and ledge at height 0, the dungeon's floors, pits, wall and pillar, the water and
+## its lily pad, the closed canopy, the marsh's and the quarry's tiles). The grass at the heights
+## above 0 is the meadow's in another tone, and is not.
+const PHASE_D_TILES: Array[Vector2i] = [
+	Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 8), Vector2i(0, 10),
+	Vector2i(5, 3), Vector2i(4, 4), Vector2i(5, 4), Vector2i(6, 4), Vector2i(7, 4), Vector2i(6, 5), Vector2i(7, 5),
+	Vector2i(7, 6), Vector2i(0, 11), Vector2i(1, 11), Vector2i(2, 11), Vector2i(3, 11), Vector2i(2, 22),
+	Vector2i(0, 23), Vector2i(1, 23), Vector2i(2, 23), Vector2i(3, 23), Vector2i(4, 23), Vector2i(5, 23),
+	Vector2i(0, 25), Vector2i(1, 25), Vector2i(2, 25), Vector2i(3, 25), Vector2i(4, 25), Vector2i(5, 25), Vector2i(6, 25),
+]
+
+
+func test_the_ground_and_the_trees_are_in_the_master_palette() -> void:
+	var palette: Dictionary = {}
+	for line: String in FileAccess.get_file_as_string("res://art/palettes/hearthvale.gpl").split("\n"):
+		var parts: PackedStringArray = line.strip_edges().replace("\t", " ").split(" ", false)
+		if parts.size() >= 3 and parts[0].is_valid_int():
+			palette[Color8(int(parts[0]), int(parts[1]), int(parts[2])).to_html(false)] = true
+	var pictures: Dictionary = {}
+	for file: String in ["scenery", "ground_details"]:
+		var image: Image = ArtSheets.image(ArtSheets.sheet(file))
+		pictures[file] = Rect2i(Vector2i.ZERO, image.get_size())
+	var atlas: Image = (load(GreyboxTiles.TEXTURE_PATH) as Texture2D).get_image()
+	var size: int = GreyboxTiles.TILE_SIZE
+	var checks: Array = []
+	for file: String in pictures:
+		checks.append([file, ArtSheets.image(ArtSheets.sheet(file)), pictures[file]])
+	for tile: Vector2i in PHASE_D_TILES:
+		checks.append(["tile %s" % tile, atlas, Rect2i(tile * size, Vector2i(size, size))])
+	for check: Array in checks:
+		var image: Image = check[1]
+		var rect: Rect2i = check[2]
+		var painted: int = 0
+		for y: int in range(rect.position.y, rect.end.y):
+			for x: int in range(rect.position.x, rect.end.x):
+				var colour: Color = image.get_pixel(x, y)
+				if colour.a <= 0.0:
+					continue
+				painted += 1
+				if not palette.has(colour.to_html(false)):
+					assert_bool(false).override_failure_message("%s (%d, %d): %s is the master palette's" % [check[0], x, y, colour.to_html(false)]).is_true()
+					return
+		assert_int(painted).override_failure_message("%s has a picture" % check[0]).is_greater(4)
+
+
 ## The ground the hero sets down or works is whole: soil, paths and floors fill their cell.
 func test_the_grounds_tiles_fill_their_cells() -> void:
 	var tiles: Dictionary = {"soil": ["bare", "bare_b", "tilled", "watered"],

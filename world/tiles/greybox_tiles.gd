@@ -239,21 +239,23 @@ const DATA_HEIGHT: String = "height"
 const DATA_RAMP: String = "ramp"
 const DATA_SOLID: String = "solid"
 
-## The ground's colour at each height, exactly as its tile is painted (the farm-look plan,
-## phase A: the art pack's flat grass): its green in the meadow, its yellow-green on the second
-## rise and a blend between; above them, where no map goes, its olive, its mud and its sands.
+## The ground's colour at each height: the plain colour of its tile, which is most of it (the
+## PixelLab art plan, phase D: PixelLab's quiet grass, its tufts left to the ground details). Its
+## green in the meadow, a little lighter on each rise; above them, where no map goes, it turns
+## olive, then sand and pale stone. Each height's tile is the meadow's with every colour brought
+## by the same ratio, which GroundDetail.tint_of() gives the details on a rise.
 const GROUND_COLORS: Array[Color] = [
-	Color("74a334"),
-	Color("91b037"),
-	Color("adbc3a"),
-	Color("a8a129"),
-	Color("b3957f"),
-	Color("f2ad7d"),
-	Color("ffcb8d"),
-	Color("ffcba9"),
+	Color("86a151"),
+	Color("98af58"),
+	Color("aabc64"),
+	Color("b4b46c"),
+	Color("baaa7c"),
+	Color("c8b48e"),
+	Color("d6c2a2"),
+	Color("e2d2b6"),
 ]
-const STAIRS_COLOR: Color = Color("f2ad7d")
-const PATH_COLOR: Color = Color("d3865f")
+const STAIRS_COLOR: Color = Color("7e756c")
+const PATH_COLOR: Color = Color("b18960")
 
 
 ## Atlas coordinates for a kind of tile: "ground", "stairs" or "path" at `height`, or a

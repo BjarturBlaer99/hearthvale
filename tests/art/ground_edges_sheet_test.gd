@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
-## The ground's edge sheet (the farm-look plan, phase A): pictures cut from the art pack's edge
-## tiles, in the places EdgeAtlas names. A sheet edited or brought anew must keep to this: every
-## fringe piece is the grass of its height and lies along the sides it stands for, every bank
+## The ground's edge sheet (the farm-look plan, phase A; PixelLab's since the PixelLab art plan's
+## phase D, cut from the corner tiles of its two pro tilesets): pictures in the places EdgeAtlas
+## names. A sheet edited or brought anew must keep to this: every fringe piece is the grass of its
+## height with the few dark marks of its edge and lies along the sides it stands for, every bank
 ## piece is earth and foam along its sides, and a cliff's face is a whole strip.
 
 const SHEET: String = "res://world/tiles/ground_edges.png"
@@ -9,6 +10,8 @@ const T: int = GreyboxTiles.TILE_SIZE
 ## How far into a cell a corner piece may reach, and how far a bank may lie over the water.
 const CORNER_REACH: int = 8
 const BANK_REACH: int = 6
+## The most colours a fringe piece has: the grass's plain colour and grain, and its edge's marks.
+const FRINGE_COLOURS: int = 5
 
 
 func test_the_sheet_is_the_size_edge_atlas_lays_out() -> void:
@@ -36,7 +39,7 @@ func test_every_fringe_piece_is_the_grass_of_its_height_along_its_sides() -> voi
 		for sides: int in range(1, 16):
 			var at: Vector2i = Vector2i(EdgeAtlas.fringe(sides, height).position)
 			var counts: Dictionary = _counts(sheet, at)
-			assert_int(counts.size()).override_failure_message("height %d, sides %d: the grass and its marks, no more" % [height, sides]).is_between(1, 2)
+			assert_int(counts.size()).override_failure_message("height %d, sides %d: the grass and its marks, no more" % [height, sides]).is_between(1, FRINGE_COLOURS)
 			# (A lane's thin fringe is more mark than grass, so it need not be the commonest.)
 			assert_bool(counts.has(grass.to_html(false))).override_failure_message("height %d, sides %d: the grass of its tile" % [height, sides]).is_true()
 			for side: Vector2i in EdgeAtlas.SIDES:

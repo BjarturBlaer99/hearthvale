@@ -3,9 +3,9 @@ extends RefCounted
 ## Layout of the tall scenery atlas (P1c): trees that stand up from the ground, taller and
 ## wider than a cell, so the hero can walk behind them. Read by Scenery. Each picture sits in its own cell with clear padding round it, so a
 ## picture swaying in the wind never shows its neighbour.
-## Since the farm-look plan's phase A the trees are the art pack's, at its own sizes: a picture
-## is 48x48 (it was 32x40), which the pack's large trees fill; its 32x32 trees stand at the
-## picture's foot. A tree still fills only its own cell.
+## Since the farm-look plan's phase A a picture is 48x48 (it was 32x40); since the PixelLab art
+## plan's phase D the trees are PixelLab's, drawn at 48 px and stood with the trunk's foot on FOOT
+## by script. A tree still fills only its own cell.
 
 const TEXTURE_PATH: String = "res://world/tiles/scenery.png"
 ## The pictures, in atlas order.

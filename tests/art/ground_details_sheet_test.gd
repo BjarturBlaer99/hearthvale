@@ -1,14 +1,15 @@
 extends GdUnitTestSuite
-## The ground details' sheet (the warm-ground plan, step 3; the art pack's small ground pieces
-## since the farm-look plan's phase A): small, quiet pictures in the ground's own colours, so
-## nothing on it looks like something to pick up, break or cut. A sheet painted anew (or brought
-## from a tool) must keep to this.
+## The ground details' sheet (the warm-ground plan, step 3; PixelLab's small ground pieces since
+## the PixelLab art plan's phase D, each shrunk and brought onto its ground's colours by script):
+## small, quiet pictures in the ground's own colours, so nothing on it looks like something to
+## pick up, break or cut. A sheet painted anew (or brought from a tool) must keep to this.
 
 const SHEET: String = "res://world/tiles/ground_details.png"
 const ATLAS: String = "res://world/tiles/greybox_tiles.png"
 const EDGES: String = "res://world/tiles/ground_edges.png"
-## The pack's petals and pebbles: the three colours of its small pieces that no ground tile has.
-const SMALL_PIECES: Array[String] = ["fff7d7", "abc2bc", "f2eaf1"]
+## The petals: the two colours of the daisies and buttercups that no ground tile has (the master
+## palette's white and yellow).
+const SMALL_PIECES: Array[String] = ["fcf8ef", "e8cb44"]
 const SIZE: int = GreyboxTiles.TILE_SIZE
 ## The most of a frame's 256 pixels a detail may paint: it is a touch on the ground, not a thing.
 const MOST_PAINTED: int = 48

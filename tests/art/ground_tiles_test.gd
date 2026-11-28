@@ -1,9 +1,10 @@
 extends GdUnitTestSuite
-## The ground tiles (the art pack's since the farm-look plan's phase A, each in its old place).
+## The ground tiles (PixelLab's since the PixelLab art plan's phase D, each in its old place).
 ## They are calm and whole: each ground's heights share one pattern, a solid twin is its ground's
 ## picture, and the plain colour is still most of a tile, so pickups, crops and debris read on it.
-## The pack's grass is one flat colour, as its artist drew it, and so is the marsh's ground: their
-## texture is the ground details' (a flat tile has no grain of its own to check).
+## The grass and the marsh's ground are quiet: a fine grain of two or three colours on a plain one
+## that keeps most of the tile (the user's "quiet grass" at phase D's first stop), their tufts and
+## flowers left to the ground details.
 
 const SIZE: int = GreyboxTiles.TILE_SIZE
 ## Rows whose eight columns (heights 0 to 7) are one pattern in eight sets of colours.
@@ -19,8 +20,11 @@ const TWINS: Array = [
 const PLAIN_AT_LEAST: Dictionary = {
 	Vector2i(0, 2): 151, Vector2i(4, 4): 100, Vector2i(0, 10): 100, Vector2i(0, 25): 151,
 }
-## The flat tiles: the grass a map uses (heights 0 to 2) and the marsh's ground.
-const FLAT: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 23)]
+## The quiet tiles: the grass a map uses (heights 0 to 2) and the marsh's ground, how many of
+## their 256 pixels the plain colour keeps at the least, and how many colours they have at most.
+const QUIET: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 23)]
+const QUIET_PLAIN: int = 190
+const QUIET_COLOURS: int = 4
 
 
 func test_each_grounds_heights_share_one_pattern() -> void:
@@ -54,14 +58,19 @@ func test_the_plain_colour_is_still_most_of_each_grained_tile() -> void:
 		assert_int(busy).override_failure_message("%s: there is grain" % tile).is_greater(0)
 
 
-func test_the_grass_and_the_marsh_are_one_flat_colour_each_its_own() -> void:
+func test_the_grass_and_the_marsh_are_quiet_each_its_own_plain_colour() -> void:
 	var image: Image = _atlas()
 	var seen: Dictionary = {}
-	for tile: Vector2i in FLAT:
+	for tile: Vector2i in QUIET:
 		var counts: Dictionary = _counts(image, tile)
-		assert_int(counts.size()).override_failure_message("%s is one colour" % tile).is_equal(1)
-		assert_bool(seen.has(counts.keys()[0])).override_failure_message("%s has a colour of its own" % tile).is_false()
-		seen[counts.keys()[0]] = true
+		var top: String = ""
+		for key: String in counts:
+			if top == "" or int(counts[key]) > int(counts[top]):
+				top = key
+		assert_int(int(counts[top])).override_failure_message("%s: the plain colour keeps %d pixels" % [tile, counts[top]]).is_greater_equal(QUIET_PLAIN)
+		assert_int(counts.size()).override_failure_message("%s: a fine grain, %d colours" % [tile, counts.size()]).is_between(2, QUIET_COLOURS)
+		assert_bool(seen.has(top)).override_failure_message("%s has a plain colour of its own" % tile).is_false()
+		seen[top] = true
 
 
 func _atlas() -> Image:

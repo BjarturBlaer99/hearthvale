@@ -1,8 +1,9 @@
 class_name EdgeAtlas
 extends RefCounted
 ## Layout of the ground's edge sheet (world/tiles/ground_edges.png; the farm-look plan, phase A):
-## the pictures HeightShading draws where two kinds of ground meet, cut from the art pack's own
-## edge tiles. Pure: which piece goes where is worked out here, and HeightShading only draws.
+## the pictures HeightShading draws where two kinds of ground meet, cut by script from the corner
+## tiles of PixelLab's two pro tilesets (the PixelLab art plan, phase D; the art pack's until then).
+## Pure: which piece goes where is worked out here, and HeightShading only draws.
 ## - Fringe: grass lapping over a path. Eight rows, one for each height (the grass's colours at
 ##   that height); nineteen pieces to a row: one for each set of sides the grass is on (SIDES:
 ##   north 1, east 2, south 4, west 8; the piece for a set stands in column set - 1), then four

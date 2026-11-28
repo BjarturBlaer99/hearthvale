@@ -28,7 +28,7 @@ recommended".** All fourteen stand as section 8 recommends them:
   stops and asks; **P14** near misses are put right by hand edits, and `docs/ASSETS.md` says so.
 
 **How far it has come:** step 1 (this plan and the probes) written and committed (`f249833`), approved
-2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28 (`87e5bfc`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start C". **Phase C (items, crops and the small things of the world): built on 2026-11-28 (`2c14495`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start D". Phase D (the ground, the water, the edges and the trees) is next, in a session of its own.
+2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28 (`87e5bfc`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start C". **Phase C (items, crops and the small things of the world): built on 2026-11-28 (`2c14495`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start D". **Phase D (the ground, the water, the edges and the trees): its first stop shown on 2026-11-28 (one pro tileset in a mock scene), the user said "Yes, quiet grass"; built the same day and waiting for the user's review.**
 
 ## 0. In short
 
@@ -798,3 +798,155 @@ candidates: a number in the script, no generation); the darker overgrowth and qu
 lightening by script, as the brambles had, costs nothing); the sandy bare soil; and whether to go on
 to phase D, the ground, the water, the edges and the trees, which opens with one pro tileset shown
 to you first.
+
+## Phase D as built (2026-11-28): the ground, the water, the edges and the trees
+
+Built in a session of its own, from this plan as approved and phases A to C's findings, in two
+stops. **At the first stop** one pro tileset (D1, grass to path, 15 generations) was laid into a mock
+scene with phases A to C's people, creatures and props, beside today's ground. The user chose its
+grass with the tufts' two dark marks taken to the mid green: **"Yes, quiet grass"** (the grass as
+drawn showed its tufts in a grid every 16 pixels; a flat colour, as the pack's was, looked odd
+beside the textured edges). **At the second stop** the rest was made and fitted.
+
+**Four PNGs changed,** each in its old size and places, with its own palette written again:
+`world/tiles/greybox_tiles.png` (the ground's own places only: the rest of the atlas is phase E's),
+`ground_edges.png`, `ground_details.png` and `scenery.png`. No map was re-baked, and no map, data,
+hit area, timing or collision changed. Every call is in `art/pixellab/prompts.md` (D1 to D6, with
+each slot's words and the table of what each place came from), the raw output under
+`art/pixellab/phase-d/` (`D1/` and `D2/` the tilesets' sheets and metadata, `D3/` and `D4/` the
+tiles, `D5/` and `D6/` the candidates, `style_tiles/` the style pictures). The fitting script is
+kept with the session's notes (`pixellab-phase-d/fit_phase_d.py`, reusing phase A's `palette.py`),
+not in the project.
+
+**Generations: 70** of the estimate's 230 with retries (cap 330): two pro tilesets (15 each), two
+`create_tiles_pro` calls in style mode and two object calls (10 each); nothing made again. The
+balance is 1,775 of 2,000.
+
+**How.**
+
+- **The style picture** of the pro tilesets is phases A to C's art as drawn, standing on a plain
+  field of the palette's green with a path of plain earth (`phase-d/style_d.png`, made by script);
+  no pack art. D2 (grass to water) takes D1's grass as its upper terrain (`upper_base_tile_id`), so
+  the two sets share the same grass, pixel for pixel.
+- **The ground by height:** the meadow is D1's whole grass tile, quieted; heights 1 to 7 are the
+  same tile with every colour brought by one ratio a height (a little lighter on each rise, then
+  olive, sand and pale stone above, where no map goes), as the pack's were toned. The path is D1's,
+  the stairs and the ledge D3's, the same at every height, as before.
+- **The edges** (`ground_edges.png`, laid out by `EdgeAtlas` as before): each piece made from the
+  tilesets' corner tiles by quarters, each quarter from the Wang tile of its own two sides moved
+  out toward them (by how far that tile's grass reaches), so the grass laps about five pixels over a
+  path, as the pack's did; the bank's earth begins on the water's edge and is never deeper than
+  five pixels. The cliff faces are D4's earth bank and D3's cut stone face, their lowest twelve rows.
+- **The water** is D2's, `5984a6` with a few soft ripples; its three later frames move the ripples
+  along four pixels a frame (only the water moves).
+- **The dungeon, the quarry and the marsh:** two `create_tiles_pro` calls of 16 in style mode, D1's
+  tiles and phase C's stone path and floor as style; each tile made whole and put in its place.
+- **The ground details:** one object call of 64 at 16 px; each detail's outline (or the square of
+  ground it was drawn on) taken off, shrunk to 44 pixels at most in the cell's middle, and brought
+  onto its own ground's colours.
+- **The trees:** one object call of 16 at 48 px (the style pictures padded to 48x48, the wanderer
+  and Bram at their foot for scale); each stood with its trunk's foot on (24, 45). The closed canopy
+  of thick woods is a square of the oak's crown.
+
+| Place | Now | Before |
+|---|---|---|
+| grass (rows 0 and 8) | a soft olive green `86a151` with a fine grain, lighter on each rise (`98af58`, `aabc64`), then olive, sand and pale stone | the pack's flat bright green `74a334`, yellow-green, then peach |
+| path (row 2) | packed earth `b18960` with pebbles | the pack's orange dirt |
+| stairs (row 1) | grey stone steps | the pack's steps |
+| ledge (row 10) | pale grey flagstones | the pack's cobbles, a step lighter |
+| dungeon (row 4, 5) | dark grey flagstones, a stairway down, a pit of darkness, the pit's far wall, a stone wall top, a square pillar | the pack's brown cobbles |
+| water (row 11) | slate blue with soft ripples | the pack's flat cyan |
+| marsh (row 23) | dull moss green with damp spots, plank boardwalks, reeds and cattails | the pack's flat dark green, orange boards, reed blocks |
+| quarry (row 25) | brown earth with grit, grey rock walls and faces, a grey outcrop, a timbered mine mouth, a ladder on rock | the pack's peach earth and walls |
+| edges | the grass's own fringe; a bank of earth `76472d` and foam `dbd8cd`; earth and stone faces | the pack's |
+| details | small clover, daisies, buttercups, blades, pebbles, ruts, cracks, moss, grit, sprigs | the pack's marks, petals and gravel |
+| trees | a round broadleaf, a great oak, a fir, two blossoming cherries, two willows | the pack's |
+
+**Hand edits (P14), by the script:** the grass quieted (the user's choice); the heights toned; the
+edges cut by quarters from the Wang tiles, the corner pieces half as far, the grass made to reach
+the very corner of its corner piece; the bank brought to two colours, a south bank (one row of
+earth in D2) given a broken line of foam; the water's brightest ripples taken to its soft one (the
+glints are drawn in code) and its frames moved along; **the pit made plain darkness** (PixelLab's
+own pit, D3's 7, is one round hole with a rim, and a crypt's trench of them read as a chain of
+holes); the canopy a square of the oak's crown with its clear corners filled; the details shrunk
+and brought onto their ground's colours (the dust a dark floor's own grey, the moss the marsh's dark
+green, the quarry's marks its earth's browns: at first they were pale specks and bright green on
+the dungeon floor and near-black scribbles on the quarry's earth); the lily pad's outline taken
+off; every tile made whole; the trees stood on their foot.
+
+**In code:** `GreyboxTiles.GROUND_COLORS` is the new grass at each height (`86a151`, `98af58`,
+`aabc64`, `b4b46c`, `baaa7c`, `c8b48e`, `d6c2a2`, `e2d2b6`; was `74a334` ... `ffcba9`), so the
+details on a rise are tinted to match (`GroundDetail.tint_of()`); `STAIRS_COLOR` is `7e756c` and
+`PATH_COLOR` `b18960` (neither is read by anything). `WaterSurface`'s glint is the water's ripple
+`abc9d5`, its foam the bank's `dbd8cd`, its swell a deeper blue (`456f99` at 0.35); `BANK` stays 4
+(the north bank's picture is four rows of earth and one of foam). `HeightShading`'s shadows, lip
+and edges are as they were.
+
+**The palette (P4).** The ground's greens, the water's blues, the stone's greys and the blossoms'
+pinks lie far from the 104: the script adds 32 colours they draw (the same k-means), after a
+`# phase D:` line. `hearthvale.gpl` is 136; the first 104 are as they were. Every new picture is in
+it but the grass at heights 1 to 7, which is the meadow's tile in another tone.
+
+**Gaps.**
+
+1. **The rest of the atlas is the pack's** (phase E): houses, walls, furniture, props, the
+   decorations of row 6 (but the lily pad), the marsh's and quarry's props (rows 24 and 26), the
+   ruined hut, the well, the tree tiles of row 22 that only mark where trees grow, and the props'
+   trees and rocks of rows 3 and 9.
+2. **The edges are cut, not drawn:** every straight edge of one side is the same piece, and where
+   two sides meet the corner is two straight pieces joined (a little square). A path one cell wide
+   between grass on both sides keeps about four pixels of earth.
+3. **The bank's corner pieces are small** (a curve of three or four pixels), and a south bank is a
+   single row of earth with a broken line of foam.
+4. **The canopy is cut from a tree:** it repeats every 16 pixels.
+5. **Two ground details came back empty** (D5's slots 42 and 47): the sand is slot 13, the dust 18.
+
+**What fits badly, said plainly.**
+
+- **The ground is darker and greener-grey** than the pack's bright lime and orange: the world reads
+  calmer and one look with phases A to C's art, but less sunny. The water is a slate blue, no longer
+  cyan.
+- **The quarry is grey now,** its walls rough grey rock over brown earth where the pack's were warm
+  peach: the floors are darker, and the dark rocks of phase C read on the earth but not on the walls.
+- **The dungeon floor is a plain grid of grey flagstones,** cooler than the pack's brown cobbles;
+  the keep's and the cistern's walls and pillars (phase E's) are still the pack's warm brown on it.
+- **The rises are a gentle step lighter** than the meadow, where the pack's were a strong
+  yellow-green; a rise reads by its cliff's shadow and its lighter green.
+- **The details are small and quiet;** some (the shaded drift, the marsh's moss) are dark patches.
+- **The houses, fences and props on the new ground are still the pack's** (phase E), brighter and
+  more orange than it.
+
+**Verified:** the whole suite, 1,345 cases, exit 0 (headless, `--continue`), after the last change
+(see `LOG.md`). Seen in 33 capture shots before and after from the same spots (1, 2, 4, 5, 12, 13,
+19, 22, 24, 28, 30, 41, 42, 44, 46, 57, 60, 67, 68, 92, 94, 141 to 146, 149, 159, 162, 164, 165,
+167: the village by day and at night, the north rise, the east meadow, the field and pond, the
+South Field and its plateau, the ruin's stairway, the cistern, the keep, the North Fields' bridge,
+river and plateau, the Old Wood, the crypt's narthex and trench, the fields at night, Willowmere by
+day and night, the quarry's mouth, hall and floors 1, 5 and 9, the farm arriving, the pond, the
+overgrown land, the farm at night and the field), kept with the session's notes
+(`pixellab-phase-d/compare/`, and `sheets_before_after.png` for the four sheets side by side). Not
+played by hand.
+
+**Tests:** rewritten, `tests/art/ground_tiles_test.gd` (the grass and the marsh are quiet: a plain
+colour of at least 190 of 256 pixels and two to four colours, each its own, where they were one
+flat colour), `ground_edges_sheet_test.gd` (a fringe piece is the grass and its marks, at most five
+colours, where it was two) and `ground_details_sheet_test.gd` (the petals' colours are the master
+palette's white and yellow, where they were the pack's). Added to `art_sheets_test.gd`: the trees,
+the details and every tile phase D painted are in the master palette. As they stand:
+`art_sheets_test.gd` (the trees in their cells, the trunk at the foot), the height-shading, water
+and pixel-grade tests (`GROUND_COLORS` is most of each grass tile).
+
+**For CLAUDE.md (the coordinator's):** in "Most of the art is the pack's", the ground, the trees, the
+ground details and `world/tiles/ground_edges.png` are no longer the pack's but PixelLab's (phase D),
+and of the atlas only the ground's places (rows 0, 1, 2, 8, 10, 11, the dungeon's floor, pits,
+wall and pillar, the marsh's and quarry's tiles, the lily pad and the canopy); "The grass and the
+marsh's ground are flat colour: the ground details carry the texture" becomes "a quiet grain on a
+plain colour"; the master palette is 136 colours (A's 48, B's 24, C's 32, D's 32); "Colours in code
+that match the art" keeps `GROUND_COLORS` and `WaterSurface` (now PixelLab's grass and water); the
+trees are PixelLab's at 48x48 with the trunk's foot at (24, 45); the farm look's "Testing gotchas"
+on the ground's edges still hold; and the plan's status (phase D built, waiting for review).
+
+**For the review:** whether the ground suits (any tile can be another of its call's 16, a tree
+another of the 16, a detail another of the 64: a number in the script, no generation); the darker,
+calmer greens and the slate water; the grey quarry; and whether to go on to phase E, the buildings,
+interiors and the walls' relief.

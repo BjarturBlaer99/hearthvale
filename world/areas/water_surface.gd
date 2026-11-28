@@ -6,15 +6,16 @@ extends Node2D
 ## water (one pixel a cell), in whole pixels. For show only.
 ## Since the farm-look plan's phase A the bank itself is a picture (earth, then a line of foam:
 ## HeightShading draws it over this, BANK pixels deep), so the foam here laps on from where that
-## picture ends, and the colours are the art pack's water.
+## picture ends. The colours are the water's own (the PixelLab art plan, phase D): its light
+## ripple for the glints, the bank's foam, and a deeper blue for the swell.
 
 const CODE: String = """
 shader_type canvas_item;
 uniform sampler2D cells : filter_nearest, repeat_disable;
 uniform vec2 map_cells = vec2(1.0);
-uniform vec4 glint : source_color = vec4(0.56, 0.94, 0.95, 0.9);
-uniform vec4 foam : source_color = vec4(1.0, 1.0, 1.0, 0.9);
-uniform vec4 deep : source_color = vec4(0.475, 0.722, 0.808, 0.45);
+uniform vec4 glint : source_color = vec4(0.671, 0.788, 0.835, 0.9);
+uniform vec4 foam : source_color = vec4(0.859, 0.847, 0.804, 0.9);
+uniform vec4 deep : source_color = vec4(0.271, 0.435, 0.6, 0.35);
 uniform float bank = 4.0;
 varying vec2 at;
 
