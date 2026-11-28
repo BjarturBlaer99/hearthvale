@@ -144,9 +144,11 @@ func _assert_same(got: Color, want: Color, what: String) -> void:
 		assert_str(got.to_html(false)).override_failure_message("%s is the pack's colour" % what).is_equal(want.to_html(false))
 
 
+## The pack's own 53 colours, the axes' palette: the master palette until the PixelLab art plan's
+## phase A made a new one (2026-11-28), kept beside it until phase F redraws the axes.
 func _palette() -> Dictionary:
 	var out: Dictionary = {}
-	var text: String = FileAccess.get_file_as_string("res://art/palettes/hearthvale.gpl")
+	var text: String = FileAccess.get_file_as_string("res://art/palettes/ninja_adventure.gpl")
 	for line: String in text.split("\n"):
 		var parts: PackedStringArray = line.strip_edges().replace("\t", " ").split(" ", false)
 		if parts.size() < 3 or not parts[0].is_valid_int():

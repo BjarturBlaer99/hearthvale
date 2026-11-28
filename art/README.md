@@ -10,8 +10,10 @@ art/
   README.md           this how-to
   sheets.json         every art PNG: size, frames in order, rows, flash row, pivot (tests read it)
   palettes/
-    hearthvale.gpl    the master palette: the art pack's own 53 colours (since the farm-look plan's phase E)
+    hearthvale.gpl    the master palette: 48 colours from PixelLab's art (PixelLab art plan, P4, phase A)
+    ninja_adventure.gpl  the art pack's own 53, the master palette until then (the axes' test reads it)
     <sheet>.gpl       each sheet's own colours, exactly
+  pixellab/           PixelLab's raw output, the style pictures and every call (prompts.md)
   aseprite/           your .aseprite files, named after their PNG (player_sheet.aseprite)
   packs/<pack>/       an art pack, untouched, with its licence (docs/ASSETS.md says which, and on
                       what terms); never edit or run anything in it: cut from it with a script

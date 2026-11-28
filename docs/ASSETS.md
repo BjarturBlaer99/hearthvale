@@ -14,9 +14,9 @@ painted each picture from ASCII art written for this game (no outside art) and a
 
 | File | What it is | Made by | Date | Terms |
 |---|---|---|---|---|
-| `gameplay/player/player_sheet.png` | the hero, 25 frames x 3 facings, 32x32 | **Ninja Adventure since 2026-11-26** (farm-look plan, phase E; F3 "Short, the pack's", F11 "Blue, brown hood"): its one fully animated character (`Actor/CharacterAnimated/NinjaGreen/Separate/`), each pose in the pack's own 32x32 frame as drawn: idle, walk, attack, item, dead, hit, push and pick-up, facing down, up and left; recoloured in the pack's own colours (its olive hood to a light brown, its greens to two blues), blinking its eyes shut, running its walk leaning a pixel forward, by a one-off script. Until then the code's `make_player_sprite.gd`, redrawn in the look of PixelLab's `art/incoming/hero.png` (2026-11-20; see "PixelLab" below) | 2026-11-26 | CC0: see "Ninja Adventure" below |
+| `gameplay/player/player_sheet.png` | the hero, 25 frames x 3 facings, 32x32 | **PixelLab since 2026-11-28** (PixelLab art plan, phase A; P2): the 16 px wanderer `ecd21e1f-...` (`create_character` v3) and its animations (`animate_character` templates, v3 and skeleton-v3), every call in `art/pixellab/prompts.md` (A1 to A15); fitted by a one-off script (aligned to the idle by shape, soles on row 23, column 16; colours onto the master palette). **Hand edits (P14):** blink (the eyes shut to the face's darker tone) and breathe (the head a row lower) by script; the pale blade PixelLab drew in the swing frames taken out (the game draws its own); the green bedroll and a red patch that drifted into some poses turned back to the pack's browns. Until then Ninja Adventure's (farm-look plan, phase E) | 2026-11-28 | PixelLab: see "PixelLab" below |
 | `gameplay/art/held_tools.png` | the tools in his hands | **Ninja Adventure since 2026-11-26** (farm-look plan, phase E): the pickaxe its pickaxe layer (`Actor/CharacterAnimated/Weapon/Pickaxe.png`), raised and struck; the hoe the same with one arm of its head cut away; the can its watering can (`Items/Tool/WateringCan.png`) held at his side or before him; copper and iron in its bars' colours (phase C's recolouring), by a one-off script. **The sprinkler is still `make_sprites.gd`'s** (Hearthvale's own, 2026-11-19), lowered to the short hero's hands; **the axe since 2026-11-26** (icons-axe-bar plan, step A1): eighteen frames at the end, its axe layer (`Actor/CharacterAnimated/Weapon/Axe.png`) cut in the pickaxe's own windows (two of them moved a pixel along the flat handle, so the blade's tip stays in the frame), plain, copper and iron, by a one-off script | 2026-11-26 | CC0 (the sprinkler Hearthvale's own): see "Ninja Adventure" below |
-| `gameplay/art/villager.png` | villagers: eight figures, each resting, breathing and blinking | **Ninja Adventure since 2026-11-26** (farm-look plan, phase D; F3 "Short, the pack's", F5 "Eight faces"): eight of its people facing front (`Actor/Character/<name>/SeparateAnim/Idle.png`): Master (Bram), Woman (Tilda), Princess (Wenna), Villager4 (Pip), Monk (Rolf), Villager3 (Oda), EggGirl (Edda), OldMan3 (Henrik), each at the foot of a 16x32 frame; breathing is the head a row lower, blinking the eyes shut, by a one-off script; no marker colours since | 2026-11-26 | CC0: see "Ninja Adventure" below |
+| `gameplay/art/villager.png` | villagers: eight figures, each resting, breathing and blinking | **PixelLab since 2026-11-28** (PixelLab art plan, phase A; P11): one `create_1_direction_object` call of 64 candidates, eight of each villager, the wanderer as style (`art/pixellab/prompts.md`, A9), the best of each picked: candidates 1 (Bram), 9 (Tilda), 16 (Wenna), 24 (Pip), 33 (Rolf), 42 (Oda), 49 (Edda), 57 (Henrik), each at the foot of its 16x32 frame. **Hand edits (P14):** breathing (a breath in: the head a row higher) and blinking (the eyes shut) by script; Tilda was drawn without eyes and has two put in. Until then Ninja Adventure's (farm-look plan, phase D) | 2026-11-28 | PixelLab: see "PixelLab" below |
 | `gameplay/art/slime.png` | slime | **Ninja Adventure since 2026-11-26** (farm-look plan, phase D; F4 "Replace both"): its green slime (`Actor/Monster/Slime2`) facing front, three of its frames, its drawn shadow taken off, standing on row 15. Until then the user's PixelLab slime (2026-11-23; see "PixelLab" below) | 2026-11-26 | CC0: see "Ninja Adventure" below |
 | `gameplay/art/wisp.png` | Bogwisp | **Ninja Adventure since 2026-11-26** (farm-look plan, phase D): its spirit (`Actor/Monster/Spirit`) facing front, two frames, its shadow line taken off; the flare the same with its blue rim white | 2026-11-26 | CC0: see "Ninja Adventure" below |
 | `gameplay/art/bat.png` | bat | **Ninja Adventure since 2026-11-26** (farm-look plan, phase D; F4 "Replace both"): its blue bat (`Actor/Monster/BlueBat`) facing front, three of its frames as drawn. Until then the user's PixelLab bat (2026-11-23; see "PixelLab" below) | 2026-11-26 | CC0: see "Ninja Adventure" below |
@@ -101,6 +101,28 @@ PixelLab sheets in git history. Since the same day the hero is the art pack's to
 hero redrawn in the look of PixelLab's `hero.png`.
 
 Every PNG that holds PixelLab's pictures, or is drawn in their colours, says so in its row above.
+
+### The PixelLab art plan (since 2026-11-28)
+
+On **2026-11-28** the user decided to replace all of the game's art with PixelLab's
+(`docs/progress/pixellab-art-plan.md`, decisions P1 to P14, "Approve as recommended"). The art is
+made with the user's own account on the **Pixel Apprentice** plan ($12 a month, 2,000 generations
+until 2026-12-28), through PixelLab's MCP tools, by sessions of Claude Code acting for the user.
+**PixelLab's Terms of Service were read again on 2026-11-28** (https://www.pixellab.ai/termsofservice,
+"Last Updated: 2026-10-30", unchanged from the reading of 2026-11-20 above): the user owns what is
+made and may use it commercially with no need for permission (1.3, 3.3); no credit is asked for;
+the Open RAIL-M licence's use rules apply (4.1); the outputs may not be used to train other models
+(1.2, 3.3); the user is responsible for them not infringing anyone. The game's credits will say
+"Art made with PixelLab" though it is not required (P9). Not legal advice: in some countries art
+made by an AI may not be protected by copyright at all.
+
+- **Every call** (tool, exact words, settings, cost, result id) is in `art/pixellab/prompts.md`;
+  the style pictures are in `art/pixellab/style/`, the raw output under `art/pixellab/<phase>/`
+  (Godot ignores `art/`). The style probes of step 1 are `art/pixellab-trial/probes/`.
+- **The master palette** (`art/palettes/hearthvale.gpl`, P4) is 48 colours brought down by a script
+  from the probes and phase A's people (2026-11-28). The pack's 53 are kept as
+  `art/palettes/ninja_adventure.gpl` for the axes' test until phase F.
+- **Phase A (2026-11-28):** `player_sheet.png` and `villager.png`, their rows above. 50 generations.
 
 ## Made in code, and still made in code
 

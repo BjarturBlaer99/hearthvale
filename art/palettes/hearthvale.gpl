@@ -1,57 +1,52 @@
 GIMP Palette
 Name: Hearthvale
 Columns: 16
-# Ninja Adventure's own palette (its Palette.png), since the farm-look plan's phase E
- 20  27  27	ink 141b1b (pack)
- 78  72  74	grey 4e484a (pack)
-171 194 188	grey abc2bc (pack)
-207 115 109	red cf736d (pack)
-209  75  52	red d14b34 (pack)
-224  57  76	red e0394c (pack)
-239 149 151	red ef9597 (pack)
-211 134  95	orange d3865f (pack)
-215 139  74	orange d78b4a (pack)
-228 109  58	orange e46d3a (pack)
-239 145  79	orange ef914f (pack)
-241 196 113	orange f1c471 (pack)
-255 173  93	orange ffad5d (pack)
-255 188 117	orange ffbc75 (pack)
-255 149  84	orange ff9554 (pack)
-105  89  83	brown 695953 (pack)
-129 104  85	brown 816855 (pack)
-142 124 115	brown 8e7c73 (pack)
-144 119  94	brown 90775e (pack)
-150  83  64	brown 965340 (pack)
-156 101  70	brown 9c6546 (pack)
-163 117  78	brown a3754e (pack)
-179 149 127	brown b3957f (pack)
-189 121  89	brown bd7959 (pack)
-200 150 107	brown c8966b (pack)
-210 179 125	brown d2b37d (pack)
-238 207 155	brown eecf9b (pack)
-242 173 125	brown f2ad7d (pack)
-252 226 202	brown fce2ca (pack)
-255 203 169	brown ffcba9 (pack)
-255 225 141	brown ffe18d (pack)
-255 203 141	brown ffcb8d (pack)
-168 161  41	yellow a8a129 (pack)
- 95 113  96	green 5f7160 (pack)
- 86 134  76	green 56864c (pack)
-141 151 127	green 8d977f (pack)
-116 163  52	green 74a334 (pack)
-173 188  58	green adbc3a (pack)
- 52  90  82	teal 345a52 (pack)
- 84 135 137	teal 548789 (pack)
-113 221 238	teal 71ddee (pack)
-143 239 241	teal 8feff1 (pack)
- 74  82 112	blue 4a5270 (pack)
- 45 105 123	blue 2d697b (pack)
-121 184 206	blue 79b8ce (pack)
-184 220 229	blue b8dce5 (pack)
- 59  54  67	purple 3b3643 (pack)
- 84  60  82	pink 543c52 (pack)
-143  62  86	pink 8f3e56 (pack)
-165  96 139	pink a5608b (pack)
-211 162 192	pink d3a2c0 (pack)
-242 234 241	light f2eaf1 (pack)
-255 255 255	light ffffff (pack)
+# PixelLab master palette (pixellab-art-plan P4, phase A, 2026-11-28): 48 colours brought down from the 788 drawn in the style probes, the hero and the villagers
+  0   0   0	000000
+ 10   7   6	0a0706
+ 27  24  42	1b182a
+ 36  33  35	242123
+ 44  25  23	2c1917
+ 55  37  23	372517
+ 47  59 154	2f3b9a
+ 54  46  77	362e4d
+ 77  64  68	4d4044
+124   8  64	7c0840
+107  35  23	6b2317
+ 78  36  27	4e241b
+106  49  19	6a3113
+ 89  62  44	593e2c
+ 64  72  47	40482f
+ 62  77 142	3e4d8e
+ 97  96 103	616067
+137  60  27	893c1b
+144  78  47	904e2f
+131  72  33	834821
+ 52  94  49	345e31
+185  48  26	b9301a
+192  83  39	c05327
+133  97  81	856151
+164  99  51	a46333
+128  92  57	805c39
+117 119  60	75773c
+ 99 138  59	638a3b
+ 96 132 198	6084c6
+147 148 152	939498
+191 140 197	bf8cc5
+228 100   3	e46403
+172 137 114	ac8972
+184 125  73	b87d49
+207 132  18	cf8412
+159 128  70	9f8046
+205 153 118	cd9976
+221 147  80	dd9350
+225 169 108	e1a96c
+229 164  21	e5a415
+171 201 213	abc9d5
+243 186 139	f3ba8b
+228 205 180	e4cdb4
+248 207 147	f8cf93
+239 185  92	efb95c
+245 211  40	f5d328
+232 203  68	e8cb44
+252 248 239	fcf8ef

@@ -447,3 +447,109 @@ the plan the user has; a phase that wants more stops and asks.
 - PixelLab's account: `get_balance` (2,000 generations, Pixel Apprentice, until 2026-12-28) before
   the probes; 24 spent on them.
 - PixelLab's Terms of Service: https://www.pixellab.ai/termsofservice, "Last Updated: 2026-10-30".
+
+## Phase A as built (2026-11-28): the hero and the villagers
+
+Built in a session of its own, from this plan as approved (P1 to P14). **Two PNGs changed:**
+`gameplay/player/player_sheet.png` (75 frames, no flash row) and `gameplay/art/villager.png` (24
+frames with the flash row made from their shape), with their own palettes, and the master palette
+`art/palettes/hearthvale.gpl` written anew. Every call is in `art/pixellab/prompts.md` (A1 to A15),
+the raw output under `art/pixellab/phase-a/`, the style pictures in `art/pixellab/style/` (the
+anchor's eight rotations and the two approved probe sheets). The fitting script is kept with the
+session's notes (`pixellab-phase-a/fit_phase_a.py`, with `palette.py`), not in the project.
+
+**Generations: 50** of the estimate's 100 with retries (cap 150): 30 on the hero's animations, 20
+on the villagers (one call without a palette, one with). The balance is 1,926 of 2,000.
+
+**The hero** is the anchor (P2), 16 px, in the 32x32 frame with his soles on row 23 and his middle
+on column 16, as before; nothing in play changed. Each clip was laid over his idle by its shape (one
+shift for the whole clip), then stood on his soles: exactly for idle, walk and run, a lunge or a fall
+up to three rows lower. Where each column came from is the table at the end of `prompts.md`:
+
+- **idle** the character's rotations; **blink** and **breathe** by script (the eyes shut to the
+  face's darker tone; the head a row lower), as the farm look did. PixelLab's `breathing-idle`
+  drifts in colour at 16 px (the north one turns the tunic red), so it is not used.
+- **walk**: facing down and to the side a v3 walk asked for "big clear steps" (its legs move, where
+  the probe's template hardly did); facing up the skeleton-v3 walk with the stride at 1.5 (the v3 one
+  only moved the arms).
+- **run** the `running-6-frames` template; **hurt** `taking-punch`; **fallen** `falling-back-death`'s
+  last frame and **hold** a v3 pose, both seen from the front in every row, as before; **swing** a
+  v3 slash with an empty hand; **raise, strike** a v3 two-handed chop; **pour** a v3 pose; **reach**
+  the `picking-up` template's crouch.
+- **Hand edits (P14), by the script:** the pale blade PixelLab drew in the swing frames taken out
+  (each pale pixel the idle's own where his body is, else clear, and the outline left round it
+  cleared): the game draws the blade itself. The green bedroll that shows in the hurt frame facing
+  down and a red patch in a side run frame turned to the pack's browns.
+- **In code:** `Sword.HAND` (0, -4), was (0, -6): the wanderer's hands and belt are four rows above
+  his soles. Only where the blade is drawn from; its reach (`CombatRules.SWORD_REACH`) and timing are
+  as they were. `PlayerController.HOLD_OFFSET` (-8, -31) is unchanged: the hold pose's hands top out
+  on row 9, as the pack's did. His reflection is laid from his soles, unchanged.
+
+**The villagers** (P11): one `create_1_direction_object` call of 64 at 16 px, eight versions of each
+of the eight, the wanderer's front and side as style. The best of each: Bram 1, Tilda 9, Wenna 16,
+Pip 24, Rolf 33, Oda 42, Edda 49 (with her crook), Henrik 57 (`art/pixellab/phase-a/villagers-nopal/`
+has all 64). Each stands at the foot of its 16x32 frame; blinking by script, and breathing by script
+as a breath in (the head a row higher, the row under it doubled): PixelLab's people are 14 rows
+tall, a row or two shorter than the pack's, and a head lowered for the breath sank to row 19, below
+the middle rows `tests/world/characters_test.gd` holds a short person's head to (16 to 18). **Tilda
+was drawn with no eyes:** two are put in by hand, so she can blink. Pip's eyes are named for the
+script, which found only one.
+
+**The palette (P4, section 4).** The villager call was made twice, without a palette and with a
+provisional one of 48 colours brought down from the probes (10 generations each). **Without is
+better** and kept: with the palette the figures are noisier (Bram's robe dithered like camouflage),
+more of them turn from the viewer, and Wenna loses her lavender. So later calls go without a
+palette and the fitting script brings what is picked onto the master palette. **The master palette**
+is 48 colours brought down by the script (weighted k-means in a perceptual space, each colour one
+actually drawn, the darkest kept) from the two probe sheets, the anchor, and phase A's fitted hero
+and villagers weighted 25 times, so their colours hold (Wenna's lavender did not, at first, with the
+people weighted as the probes). The pack's 53 are kept as `art/palettes/ninja_adventure.gpl`, which
+`tests/art/axe_art_test.gd` now reads (the axes are still the pack's) until phase F rewrites that
+test with the axes.
+
+**Gaps.**
+
+1. **Hold** spreads his arms up and out from the shoulders rather than straight up: two v3 tries
+   (A4, A8) both came out so. What he holds still rests on his hands.
+2. **The villagers are 14 rows tall,** a row or two shorter than the pack's people and the same as the
+   hero; their heads start on rows 17 and 18 of the frame, not 16.
+3. **Blink facing up** changes nothing (seen from behind), as with the pack's hero.
+4. **Reach** is a crouch from the template; the frame where he lies on the ground (the template's
+   middle) is not used.
+5. The template clips (run, hurt, reach) wobble a pixel or two in colour between frames.
+
+**What fits badly, said plainly.**
+
+- **The world is still the pack's.** The new people are softer and browner than the pack's ground,
+  trees and houses, with near-black outlines where the pack's are its dark teal-black; it looks a
+  mix until phases D and E, as the plan said.
+- **The swing is small.** Empty-handed at 16 px the arm moves a pixel or two; the blade drawn in
+  code carries the stroke, as it did on the pack's hero.
+- **The walk is gentle**, two or three pixels of leg; the game's own bob adds to it.
+- **The villagers are busier than the hero:** PixelLab's object tool draws more colours and small
+  noise than its character tool, Wenna and Pip most. The hero is the cleaner of the two.
+- **The tools in his hands are still the pack's** (`held_tools.png`, phase F), laid for the pack's
+  hero, whose head was bigger and higher: raised, the pickaxe, hoe and axe float a few pixels above
+  the wanderer's head, and struck they reach from where the pack's hands were. Phase F redraws them
+  for him (the capture films `hoe_down`, `can_pour_side`, `pick_rock` show it).
+- **Oda and Edda both wear a straw hat**, as the words asked; Oda in green, Edda in grey with a crook.
+
+**Verified:** the whole suite, 1,339 cases, exit 0 (headless, `--continue`). Seen in 16 capture
+shots and three films before and after, from the same spots (the village, Bram, Tilda, Wenna, Pip,
+Edda, Oda and Henrik talking or standing, the swing, the hold, the walk, the fall, the hurt); kept
+with the session's notes (`pixellab-phase-a/compare/`). Not played by hand.
+
+**Tests:** the whole suite with `--continue` (see `LOG.md`). Changed: `tests/art/axe_art_test.gd`
+reads `ninja_adventure.gpl` (above). No other test changed: the sheets keep their sizes, frames,
+pivots, the flash row, and every test of the hero and the villagers passes as it stands.
+
+**For CLAUDE.md (the coordinator's):** in "Most of the art is the pack's", `villager` and
+`player_sheet` are no longer the pack's but PixelLab's (phase A); the master palette is no longer
+"the art pack's own 53 colours" but PixelLab's 48 (`ninja_adventure.gpl` keeps the pack's for the
+axes' test); "the hero is the art pack's short character (farm look, phase E)" becomes PixelLab's
+16 px wanderer in the same frame and feet; `Sword.HAND` is (0, -4); "Villagers are the pack's short
+people" becomes PixelLab's; and the plan's status (phase A built, waiting for review).
+
+**For the review:** whether the hero's poses and the eight villagers suit (any villager can be
+another of the 64: a number in the script; any pose another frame of its clip), and whether to go
+on to phase B.

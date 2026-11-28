@@ -10,7 +10,7 @@
 			"rows": ["down", "up", "side"],
 			"flash_row": false,
 			"pivot": [16, 24],
-			"pivot_is": "his feet: the art pack's short hero (farm-look plan, phase E) with his soles on row 23, centred; a lunge or a fall reaches below it; the side row faces left",
+			"pivot_is": "his feet: PixelLab's 16 px wanderer (PixelLab art plan, phase A; the frame since the farm-look plan's phase E) with his soles on row 23, centred; a lunge or a fall reaches below it; the side row faces left",
 			"names": "PlayerAnimator (columns)"
 		},
 		{
@@ -76,7 +76,7 @@
 			"frames": ["bram", "bram_breathe", "bram_blink", "tilda", "tilda_breathe", "tilda_blink", "wenna", "wenna_breathe", "wenna_blink", "pip", "pip_breathe", "pip_blink", "rolf", "rolf_breathe", "rolf_blink", "oda", "oda_breathe", "oda_blink", "edda", "edda_breathe", "edda_blink", "henrik", "henrik_breathe", "henrik_blink"],
 			"flash_row": true,
 			"pivot": [8, 31],
-			"pivot_is": "feet on the last row, in their cell; the art pack's short people, one figure of 16x16 for each of the eight villagers at the foot of the frame",
+			"pivot_is": "feet on the last row, in their cell; PixelLab's short people (PixelLab art plan, phase A), one figure of 16x16 for each of the eight villagers at the foot of the frame",
 			"names": "Villager.FRAMES"
 		},
 		{
