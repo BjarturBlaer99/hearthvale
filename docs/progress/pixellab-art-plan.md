@@ -1,0 +1,432 @@
+# All of Hearthvale's art from PixelLab — the plan
+
+The user's word, 2026-11-28: "Lets ditch the pack and use pixellab to generate all the art." Every
+picture the game shows today (the Ninja Adventure pack's, and the few still the game's own) is
+replaced by art made with PixelLab, in one look. The user's plan is **Pixel Apprentice** ($12 a month):
+2,000 generations until 2026-12-28, eight jobs at once, the paid tools open. PixelLab's music and sound
+tools are not in the plan, and the game's sound stays made in code anyway.
+
+This file is step 1: the plan and a few style probes. **Nothing in the game has changed.** Step 2 is
+seven phases (A to G), each built by a session of its own and stopped for the user's review.
+
+## What the user has decided
+
+*Nothing yet.* The decisions are in section 8 (P1 to P14), each with a recommendation.
+
+## 0. In short
+
+- **The probes say it can be done in one look.** 24 generations bought a hero, 64 people, creatures
+  and animals, 64 items and props, a 24 px hero to compare, a walk, and a grass-and-path tileset
+  (section 3). The people, creatures, items and props sit together as one hand's work.
+- **It is far cheaper than first feared.** The object tool draws **64 different 16x16 things for 10
+  generations**, each from its own words, in the style of the pictures it is given. The estimate for
+  the whole game is **about 550 generations, about 800 with retries, 1,150 if every phase hits its cap**, of the 2,000 this month
+  (section 7).
+- **Nothing in play changes.** Every sheet keeps its size, frames, order, pivot and flash row; every
+  tile keeps its place in the atlas. Art never changes timing, hits or collisions (section 9).
+- **Three things the probes found that the plan must answer:**
+  1. **At 16 px the walk barely moves.** PixelLab's walk template on the 16 px hero gives six frames
+     that are nearly one picture. The hero's poses need its custom animations or a hand's edit
+     (phase A, section 5).
+  2. **A 24 px hero is another person.** Asked for the same wanderer at 24 px, the tool drew a
+     long-haired girl with a green bedroll on her head. People stay at 16 px (P1).
+  3. **The pack's palette muddies the new art.** The items laid on the pack's 53 colours lose their
+     yellows and their greys turn teal. A new master palette is made from the approved probes (P4).
+- **Fourteen questions for you** in section 8. The four that decide the rest: people at 16 px (P1),
+  the style anchor (P3), the palette (P4), and the terrain's tool (P6).
+
+## 1. What the game's art is today
+
+30 PNGs, each in `art/sheets.json` and checked by `tests/art/`. "Pack" is Ninja Adventure (the farm
+look, 2026-11-25/26), "own" is the game's own (drawn by its retired tools, or by a script from the
+user's PixelLab sheets of 2026-11-20).
+
+| Sheet | Frame | Pictures | Pivot | Flash row | Whose today |
+|---|---|---|---|---|---|
+| `gameplay/player/player_sheet.png` | 32x32 | 75: 25 poses x 3 rows (down, up, side facing left) | his feet (16, 24) | no | pack (its ninja, recoloured) |
+| `gameplay/art/held_tools.png` | 40x56 | 75: hoe, pickaxe, can, axe in three tiers, the sprinkler, by facing and pose | his feet (20, 40) | yes | pack; the sprinkler own |
+| `gameplay/art/villager.png` | 16x32 | 24: eight figures, each rest, breathe, blink | (8, 31) | yes | pack |
+| `gameplay/art/slime.png`, `wisp.png`, `bat.png` | 16x16 | 3 each | (8, 15), (8, 18), (8, 8) | yes | pack |
+| `gameplay/art/goblin.png` | 16x24 | 5: front, front draw, back, side, side draw | (8, 23) | yes | pack |
+| `gameplay/art/warden.png` | 32x40 | 4: stand, step, gaze, stunned | (16, 39) | yes | own |
+| `gameplay/art/shade.png` | 32x40 | 3: drift a, drift b, bound | (16, 42) | yes | own |
+| `gameplay/art/animals.png` | 24x20 | 8: sheep and cow, stand, walk, graze, blink | (12, 18), face left | yes | the cow pack, the sheep own |
+| `gameplay/art/critters.png` | 16x16 | 8: hen x 4, two butterflies x 2 | (8, 14); butterflies (8, 8) | yes | the hens pack, the butterflies own |
+| `gameplay/art/items.png` | 16x16 | 80 icons | the cell | yes | pack; five own (shuttle, cattail root, wisp ember, sprinkler, sheep) |
+| `gameplay/art/crops.png` | 16x16 | 13 | the cell | yes | pack |
+| `gameplay/art/soil.png` | 16x16 | 4 | the cell | yes | pack |
+| `gameplay/art/forage.png` | 16x16 | 12: six plants, full and picked | the cell | yes | pack |
+| `gameplay/art/rocks.png` | 16x16 | 11: ores, ladder, lift, rock, boulders | the cell | yes | pack |
+| `gameplay/art/breakables.png` | 16x16 | 8 | the cell | yes | pack |
+| `gameplay/art/crafted.png` | 16x16 | 9 furnishings | the cell | yes | pack; the sprinkler own |
+| `gameplay/art/placed.png` | 16x16 | 25 placeables | the cell | yes | pack; the hand own |
+| `gameplay/art/crystal.png` | 16x16 | 3 | (0, 1) | yes | own |
+| `gameplay/art/torch.png` | 16x24 | 3 | (0, 9) | yes | pack |
+| `gameplay/art/dummy.png` | 16x24 | 1 | (8, 23) | yes | own |
+| `gameplay/art/brambles.png` | 16x16 | 1 | the cell | yes | own |
+| `world/tiles/greybox_tiles.png` | 16x16 | 8 x 34 tiles; rows 12 and 27 are markers, never seen | the cell | no | pack, but the markers |
+| `world/tiles/scenery.png` | 48x48 in cells of 56 | 7 trees | the trunk's foot (24, 45) | no | pack |
+| `world/tiles/relief.png` | 96x112 | wall faces and tops, the pillar, roof ridges (`ReliefAtlas`) | as placed | no | pack |
+| `world/tiles/ground_details.png` | 16x16 | 26 | the cell | no | pack |
+| `world/tiles/ground_edges.png` | 304x160 | grass over a path at 8 heights, the water's bank (19 pieces a row), two cliff faces (`EdgeAtlas`) | the cell | no | pack |
+| `ui/title/backdrop.png` | 640x360 | 1 | the screen; the window, 14 stars, 7 cherry feet are places in `TitlePicture` | no | own |
+| `ui/art/ui_parts.png` | 104x32 | the box's frame in nine pieces, the clock's dial | `UiParts` | no | the frame pack, the dial own |
+
+**About 860 pictures** in all: 380 framed sprites, about 256 tiles, about 180 edge pieces, 26 details,
+7 trees, the relief, the title and the UI. Many are not drawn by PixelLab at all: every flash row is
+made by a script from the frame's shape, the copper and iron tools are the plain ones recoloured, the
+grass's eight heights are one grass in eight tones, and a "picked" forage spot is its full picture
+with the fruit taken off.
+
+**What stays drawn in code, unchanged** (F9 of the farm look, carried over as P10): shadows, cast
+shadows and soft edges (`HeightShading`), bursts and sparks, the sword's blade, lights and darkness
+(`AreaLighting`, `Ambience`), the water's movement and reflections, mist, fireflies, the boxes' frames
+built from `ui_parts`' pieces (`PanelFrame`), the hearts, the energy bar and the item bar's slots, the
+dial's hand, the title's stars, window and petals, a site's string and pegs, lit windows, and the
+things outlined in `PixelGrade.INK` (chests, dungeon doors, signposts, pickups, plates, push blocks).
+The fonts and all sound stay made in code.
+
+**Colours in code that match the art** and change in the phase that changes their art:
+`GreyboxTiles.GROUND_COLORS` (phase D), `WaterSurface` (D), `Enemy.WISP_COLOR` (B), `FarmPlot.RIM`
+(C), `HeartsBar`, `EnergyBar`, `ItemBar`, `PanelFrame.GOLD` (G), `TitlePicture.SKY_TOP` (G),
+`PixelGrade.INK` (checked in C, kept if the new outlines are near it).
+
+## 2. What PixelLab offers for each kind of picture
+
+Read on 2026-11-28 with `search_help` (free). Prices are in generations.
+
+| Tool | What it makes | Cost | Takes a style picture / a palette |
+|---|---|---|---|
+| `create_1_direction_object` | **many different objects in one call**, each from its own words (`item_descriptions`): 64 at up to 32 px, 16 at 43 to 64 px, 4 at 86 to 128 | 10 (15 at 33 to 42 px and 65 to 85 px) | yes (up to 8 pictures) / yes |
+| `create_character` v3 | a person in 8 directions | 2 (16 to 90 px); with a sprite of ours as the front, 1 | no / no |
+| `create_character` pro | a person in 8 directions matched to another | 10 | yes (`style_character_id`) / yes |
+| `animate_character` template | a stock clip (walk, run, idle, hurt, death, pick up...) | 1 a direction | no / no |
+| `animate_character` v3, pixminimax | a motion from words, 4 to 16 frames | 1 a direction at this size | / yes |
+| `create_topdown_tileset` standard | two grounds that join, 16 corner tiles | 1 | no / no |
+| `create_topdown_tileset` pro | the same, painted richer, banks and cliffs | 15 | yes / yes |
+| `create_tiles_pro` | 16 separate tiles, or a joining set | 10 | yes / yes |
+| `create_building_kit` | walls, roofs, floors as tiles | 10 to 25 | no / yes |
+| `create_image_pro` | one picture, any size; 640x360 | 25 at that size | yes / yes |
+| `create_ui_asset` | frames, panels, dials | 10 | yes / yes |
+| `reduce_colors` | a picture brought onto a palette | 0.1 | / a palette picture |
+| `pixelart_workbench` | exact edits, mirroring, splitting, checking | free | |
+
+## 3. The style probes (2026-11-28, 24 generations)
+
+All in `art/pixellab-trial/probes/` (Godot ignores `art/`). The contact sheets are 4x, the scene 3x.
+
+| Probe | Tool | Cost | What it showed |
+|---|---|---|---|
+| 64 people, creatures, animals (`people/`, `sheet_people_creatures.png`) | `create_1_direction_object`, 16 px, the wanderer's front and side as style | 10 | **The eight villagers each read as themselves** (Bram's beard and staff, Tilda's apron, Rolf's helmet and spear, Henrik's reed hat); the slime, bat, wisp, goblin, hen, sheep, cow and butterfly are one family with them. 32 slots were named; the tool filled the rest with more creatures in the same look |
+| 64 items and props (`items/`, `sheet_items_props.png`) | the same, the wanderer's front as style | 10 | Nearly every icon is right at the first try: tools, crops, food, ores, bars, rocks, bush, stump, chest, workbench, furnace, fence, bench, lamp post, soil. **One miss:** the sprinkler came out a scarecrow. Some props drawn "seen from above" are seen from the front, which is what the game wants |
+| the hero at 24 px (`wanderer-v3-24/`) | `create_character` v3, the same words | 2 | Another person: long hair, a girl's face, the bedroll on the head. A third taller than everyone else |
+| a walk at 16 px (`walk-16/`) | `animate_character`, the `walking` template, facing down | 1 | **Six frames that are nearly one picture:** at 16 px the template hardly moves the legs |
+| grass and a path (`tileset/`) | `create_topdown_tileset` standard, 16 px | 1 | It joins, but the grass is flat and bright beside the sprites, and the path plain: the standard tool is too plain for this game (P6) |
+
+`sheet_heroes_16_24_walk.png` sets the 16 px hero (the trial's, 2026-11-27) beside the 24 px one and
+the walk. `mock_scene.png` lays the probes on the tileset: the hero at 16 and 24 px on the path, the
+villagers, creatures, animals, rocks, plants and furnishings round it. `sheet_items_props_in_pack_palette.png`
+is the items forced onto the pack's 53 colours by a script (no generation): the golds go brown, the
+greys teal, the cream of the egg and wool goes yellow.
+
+The trial of 2026-11-27 (`art/pixellab-trial/prompts.md`, `wanderer-*`) is the hero used as the anchor
+here: character `ecd21e1f-f700-4213-abcb-37216b39fca6`, v3, 16 px, 8 directions. The pictures made in
+these probes are kept on PixelLab under the user's account and in the folder; none is in the game.
+
+## 4. Locking the style first
+
+One look across ~860 pictures from a tool with no seed for characters needs four things fixed before
+the first sheet is made, and kept for every call after:
+
+1. **The anchor.** The 16 px wanderer (front and side) is the first style picture of every call that
+   takes one. Once phase A is approved, the approved hero and villager frames join it, and from phase
+   C the approved items sheet too: up to eight pictures, always the same ones, saved in
+   `art/pixellab/style/` with a list of which calls used which (P3).
+2. **The palette.** A new master palette is made from the approved probes and phase A's art: their
+   colours gathered and brought down to about 48 by a script (free), saved as
+   `art/palettes/hearthvale.gpl` over the pack's. Every call that takes a `palette` gets it; what came
+   from a tool that doesn't is brought onto it with `reduce_colors` (0.1) or the fitting script (P4).
+   The test that reads the master palette (`tests/art/axe_art_test.gd`, "every colour is the palette's
+   or its pickaxes'") is rewritten in phase F with the axes; the sheets' own palettes
+   (`art/palettes/<sheet>.gpl`) are written again by each phase for the sheets it changes. Phase A
+   makes one call both with and without the palette and keeps the better (10 generations).
+3. **Proportions.** People are 16 px, one cell, as today (F3 of the farm look): a round head about
+   half the body, the feet on the frame's foot row. Villagers are drawn facing the viewer only (they
+   never turn); the hero in three facings. Animals stay in their 24x20 frame, creatures in 16x16.
+4. **The words.** One sentence of style is added to every description, kept in
+   `art/pixellab/prompts.md` with every call's exact words, tool, settings, cost and result (so a
+   later picture can be made to match):
+   > tiny cosy medieval farming RPG sprite, top-down three-quarter view, chunky readable shape, dark
+   > outline, warm earthy colours, light from the top left.
+
+**The rule for every phase:** a picture that clashes with the anchor is made again, not kept. Cheap
+calls are spent first; a dear tool (pro tilesets, pro characters, the title) only once the cheap one
+has shown its limits.
+
+## 5. Step 2: seven phases, a stop after each
+
+Ordered so the style is set by the people first, the small things next (which then join the anchor),
+and the large surfaces after, when the look is fixed. Between phases the game is a mix: new people on
+the pack's ground until phase D, as the farm look was.
+
+**At every stop:** all tests pass (`--continue`); every changed PNG fits `art/sheets.json` (size,
+frames, order, pivot, flash row) and the atlas's places; `docs/ASSETS.md` names each changed PNG's
+source (PixelLab, the tool, the date, the plan) and the probes or calls it came from; the sheets' own
+palettes are written again; before-and-after capture shots from the same spots
+(`tools/capture.gd`); a list of what fits badly; the generations spent against the estimate; the
+work committed and not pushed; the session stops for the user's review. A phase that would spend more
+than half again its estimate stops and asks (P13).
+
+**How a picture is fitted** (the same in every phase): PixelLab's output is downloaded into
+`art/pixellab/<phase>/` (Godot ignores `art/`), never into the game's folders. A one-off fitting script
+for the phase (kept with the session's notes, not in the project, as the farm look's were) lays each
+chosen picture into its sheet: trimmed or padded to the frame, stood on the pivot, every pixel fully
+clear or fully solid (the test "no sprite has half-clear pixels"), brought onto the palette, mirrored
+where a sheet faces left, and the flash row made from the shape. A wrong pixel is put right with
+`pixelart_workbench` (free) or by hand in Aseprite, never left. The PNG is the source, as now.
+
+### Phase A. The hero and the villagers (about 100 generations; up to 150)
+
+- **The hero** (`player_sheet.png`, 75 frames). The anchor character is the hero; a new one is made
+  only if the user says so (P2). His 25 poses in three facings (south, north, west), each frame's
+  source:
+
+  | Columns | Source | Cost |
+  |---|---|---|
+  | idle | the character's own rotation | 0 |
+  | breathe | `breathing-idle` template, its second frame | 3 |
+  | blink | idle with the eyes shut, by an edit | 0 |
+  | walk 1 to 6 | a custom walk (v3 or `skeleton-v3`, the template moved too little); else the template's six with the legs set apart by an edit | 3 to 9 |
+  | run 1 to 6 | `running-6-frames` template, or a custom run | 3 to 9 |
+  | windup, slash, follow | a custom swing with empty hands (the blade is drawn in code), three of its frames | 3 |
+  | hold | a custom pose, both hands up, facing the viewer in every row (as now) | 1 |
+  | fallen | `falling-back-death`, its last frame, the same in every row | 1 |
+  | hurt | `taking-punch`, its first frame | 3 |
+  | raise, strike | a custom two-handed chop overhead and down, empty hands, two of its frames | 3 |
+  | pour | a custom pose, arms held out low before him | 3 |
+  | reach | `picking-up`, its lowest frame | 3 |
+
+  About 30 generations, 60 with retries. Each frame stands in the 32x32 frame with his soles on row 23
+  and his middle at column 16, as today; a lunge or a fall at most three rows lower (the test holds
+  it). `Sword.HAND`, `PlayerController.HOLD_OFFSET` and his reflection are moved only if the new
+  figure's hands or belt sit elsewhere: slicing, never reach or timing.
+- **The villagers** (`villager.png`, 24 frames): one object call with each villager in several
+  versions (eight descriptions, the probe's words, the rest of the 64 slots more of the same), the
+  best of each picked with the user's eye (10, 20 with a second try). Breathing and blinking by
+  script (the head a row lower; the eyes shut), as phase D of the farm look did. Each 16 px figure at
+  the foot of its 16x32 frame.
+- **Tests:** `tests/art/art_sheets_test.gd` (sizes, frames, feet, no half-clear pixels, eight
+  villagers each their own), `tests/gameplay/player_animator_test.gd`, `tests/world/hero_test.gd`,
+  `tests/world/characters_test.gd`, `tests/world/nature_test.gd` (the reflection), as they stand.
+- **The palette** is made at the end of this phase from the probes and the approved people (section 4).
+
+### Phase B. Monsters, animals and critters (about 70; up to 110)
+
+- One object call at 16 px: the slime's three (rest, wide, hop), the bat's three (rest, wings up, wings
+  down), the wisp's two and its flare, the hen's four (stand, peck, walk, blink by edit), two
+  butterflies open and closed, the training dummy and the brambles (dummy at 16x24: drawn in the 16
+  cell and stood on its foot, or a call at 24): 10, 20 with retries. A frame of a creature's movement
+  that does not match its first is redrawn from it with `edit_image` or by hand.
+- One call at 24 px: the goblin archer's five (front, front drawing, back, side, side drawing; side
+  faces left), the sheep and the cow (stand, walk, graze; blink by edit) in their 24x20 frames: 10, 20.
+- One call at 40 px (64 candidates, 15): the Iron Warden (stand, step, gaze, stunned) and the Crypt
+  Shade (two drifts, bound), each 32x40; the frames after the first by `edit_image` from it, or by
+  `animate_object` if the edit can't hold the shape (up to 40).
+- `Enemy.WISP_COLOR` set to the new wisp's light blue.
+- **Tests:** `tests/art/art_sheets_test.gd`, `tests/art/animal_icons_test.gd` (rewritten in phase C:
+  it compares the icons with the pack's own frames), the enemy, boss, critter and animal scene tests
+  as they stand. Hit areas are code and data: a creature is kept within a pixel or two of today's
+  size, or it would look hittable where it is not.
+
+### Phase C. Items, crops and the small things of the world (about 90; up to 140)
+
+- **Items** (80 icons): two object calls of 64 descriptions (the plain tools, food, crops and their
+  seeds, ores, bars, gems, the animals' icons, the kit...), 20; the misses again, 10 to 20. The copper
+  and iron tools are the plain ones recoloured by the script (as now), so they stay one shape. The
+  bomb's dim frame is the bomb darker. The axe's three keep the last places (`tests/art/axe_art_test.gd`
+  rewritten here for the icons).
+- **Crops** (13), **soil** (4), **forage** (12, the picked ones by edit), **rocks** (11), **breakables**
+  (8), **crafted** (9), **placed** (25; the fence's joins and the gate's two sides cut from one fence
+  by the script, as now; the saplings' three ages one call each), **crystal** (3), **torch** (3 at
+  16x24): two to three calls, 30; retries 30.
+- The approved items sheet joins the style pictures (section 4).
+- `FarmPlot.RIM` matched to the new soil; `PixelGrade.INK` checked against the new outlines.
+- **Tests:** `art_sheets_test.gd`, `farm_look_ui_and_soil_test.gd` (soil darker as it is worked),
+  `animal_icons_test.gd` and `axe_art_test.gd` rewritten to hold the new icons in their places
+  instead of the pack's.
+
+### Phase D. The ground, the water, the edges and the trees (about 230; up to 330)
+
+The phase that decides how the world looks. **It opens with one pro tileset (15) shown to the user
+before the rest is made.**
+
+- **The ground by height** (rows 0, 2, 8, 10 of the atlas: grass, path, solid grass, ledge, 8 columns
+  each) and the stairs (row 1): pro tilesets at 16 px with the style pictures (P6): grass to path,
+  grass to water, and the dungeon's ledge to its floor, each 15. The heights are one ground in eight
+  tones by script (as now); the solid grass is the grass.
+- **The edges** (`ground_edges.png`): cut from those tilesets' own corner tiles, as phase A of the farm
+  look cut the pack's: grass over a path at eight heights, the water's bank; the cliff faces from a
+  pro set with a raised bank (`transition_size` 0.25 or 0.5, 15 each, earth and stone).
+- **The water's four frames** (row 11): its middle tile and three by edit; `WaterSurface` and its
+  `BANK` matched.
+- **The dungeon, the quarry, the marsh** (floors, walls, pits, stairway, cave earth, rock walls, the
+  mine's mouth, the marsh's ground, boardwalks, reeds, lily pads): `create_tiles_pro` in style mode,
+  16 tiles a call, about 6 calls, 60.
+- **The ground details** (26): one object call at 16, 10; each checked by
+  `tests/art/ground_details_sheet_test.gd` (small, quiet, the ground's own colours).
+- **The trees** (`scenery.png`, 7 at 48x48: broadleaf, oak, pine, two cherries, two willows): one
+  object call at 48 (16 candidates, 10), two with retries. Each tree's trunk foot at (24, 45).
+- `GreyboxTiles.GROUND_COLORS` from the new grass.
+- **Tests:** `ground_tiles_test.gd`, `ground_edges_sheet_test.gd`, `ground_details_sheet_test.gd`,
+  `art_sheets_test.gd` (trees in their cells), the height-shading and water tests as they stand.
+
+### Phase E. Buildings, interiors and the walls' relief (about 140; up to 200)
+
+- **The houses** (rows 16 to 20: clay, thatch and board roofs with ridges, eaves and gables, the
+  half-timbered upper floor, stone below, windows, doors, chimney, the chapel, the shop's sign) and
+  **the farm's buildings** (rows 28 to 32: the site, the barn's wall and doors, the silo's quarters, the
+  coop's shingles, the big barn's boards): `create_building_kit` with the palette (10 to 25 a kit),
+  about five kits, and `create_tiles_pro` for the pieces a kit doesn't make. Each piece into its old
+  place; the window's glass where `WindowGlow.GLASS` says (6 by 4 at (5, 5)), or that rectangle moved.
+- **Interiors and props** (rows 3 to 7, 9, 13 to 15, 21 to 26 and 33: furniture, decorations, the
+  market stall, the washing line, crates, kegs, the well, the smoke): object calls at 16, 64 at a
+  time, about two, 20.
+- **The relief** (`relief.png`: wall faces and tops in three materials, the pillar, the roof
+  ridges): from the same kits' wall pieces, or `create_tiles_pro`, 20.
+- **Tests:** the atlas's places as they stand (`GreyboxTiles`, `ReliefAtlas`), `art_sheets_test.gd`,
+  the building and room tests, the window-glow test.
+
+### Phase F. The tools in his hands (about 40; up to 70)
+
+After the hero (A) and the items (C), so the tools are the icons' tools in his hands.
+
+- The hoe, the pickaxe, the axe, the can and the sprinkler drawn as objects at 24 px in the angles his
+  poses need (raised and struck, facing down, up and to the side; the can level and tipped): one or
+  two calls, 20. The fitting script lays each at the hand of the matching hero frame in the 40x56
+  frame, his feet at (20, 40), as the pack's layers were laid. Copper and iron by recolouring the
+  plain ones (as now). If a drawn tool won't sit in his hands, the fallback is to animate the hero
+  with it and cut the tool's pixels out (`animate_character` v3, 1 a direction).
+- **Tests:** `art_sheets_test.gd`, `axe_art_test.gd` (the held frames last, in order), the held-tool
+  and hero tests as they stand.
+
+### Phase G. The title, the UI, and the pack taken out (about 70; up to 110)
+
+- **The title** (640x360): `create_image_pro` with the style pictures, 25, a second try 25. The
+  keep's window, the 14 stars and the seven cherry trees' feet are places in `TitlePicture`: the
+  picture is asked for with them where they are, and where it puts them elsewhere the constants move
+  (only where things are drawn: P12). `TitlePicture.SKY_TOP` matched.
+- **The UI** (`ui_parts.png`): the box's frame in nine pieces and the clock's dial, `create_ui_asset`
+  with the palette, 10 each, a retry each. `F8` of the farm look ("Dark wood, light text") holds. The
+  colours in code of the hearts, the energy bar, the item bar's slots and `PanelFrame.GOLD` matched.
+- **The pack taken out** (P7): when no test, tool or script reads `art/packs/ninja-adventure/`
+  (phases C and F rewrite the two tests that do), the folder is removed from the working tree; it
+  stays in git history. `art/README.md`, `docs/ASSETS.md`, `art/sheets.json`'s words and the master
+  palette's comment no longer name the pack. `art/incoming/` (the user's PixelLab sheets of 2026-11-20
+  and 2026-11-23) is kept, as it is the user's.
+- **The check of the whole:** capture shots of every area by day and by night, and
+  `tools/play_days.gd -- <dir> days=2 speed=4` (a window plays by itself for a few minutes: say so
+  before) to see nothing in play changed.
+
+## 6. Who builds each phase
+
+Each phase is built by **a session of its own, with a fresh context** (the user's rule, as in the
+Homestead and the farm look), given this plan and the decisions. It writes its results into a section
+of this file ("Phase A as built", ...), with what fits badly and what it spent, appends to
+`docs/progress/LOG.md`, commits, and stops. **CLAUDE.md is the coordinator's to edit**: a phase says in
+its report what should change there. The PixelLab jobs of a phase run eight at a time at most (the
+plan's limit), and `wait_for_jobs` (free) is used instead of polling.
+
+## 7. The budget
+
+| | Estimate | With retries |
+|---|---|---|
+| Style probes (spent, 2026-11-28) | 24 | 24 |
+| Phase A, people | 50 | 100 (cap 150) |
+| Phase A, the palette check | 10 | 10 |
+| Phase B, monsters and animals | 45 | 70 (cap 110) |
+| Phase C, items and small things | 60 | 90 (cap 140) |
+| Phase D, ground, edges, trees | 160 | 230 (cap 330) |
+| Phase E, buildings and interiors | 100 | 140 (cap 200) |
+| Phase F, tools in his hands | 25 | 40 (cap 70) |
+| Phase G, title and UI | 70 | 90 (cap 110) |
+| **Total** | **about 545** | **about 800 (caps 1,150)** |
+
+Of 2,000 this month, until 2026-12-28. Even with every phase at its cap there are about 850 to spare.
+The month's allowance does not roll over; if the work runs past 2026-12-28 a new 2,000 begins (and a
+small daily bonus is kept for when the month's run out). **Nothing here is ever paid in money** beyond
+the plan the user has; a phase that wants more stops and asks.
+
+## 8. Questions for you
+
+1. **P1. People's size.** *Recommended: 16 px, one cell, as now* (the probes' people all fit and
+   match; frames, feet and collisions unchanged). Or taller, about 24 px: the 24 px probe drew another
+   person, every person would be redrawn, and the villagers' 16x32 frame is too narrow for one.
+2. **P2. The hero's look.** *Recommended: the 16 px wanderer of the trial* (brown hood, dusty blue
+   tunic, a pack with a green bedroll), the anchor of every probe. Or a new one now (2 a try).
+3. **P3. The style anchor.** *Recommended: the wanderer's front and side, then the approved people,
+   then the approved items,* passed as style pictures to every call that takes them (section 4).
+4. **P4. The palette.** *Recommended: a new master palette of about 48 colours made from the approved
+   probes and people,* passed to every call, over the pack's in `hearthvale.gpl`. Or keep the pack's
+   53 (the probe shows it muddies the new art), or no palette at all (cheaper to work with, but the
+   look drifts across 800 pictures).
+5. **P5. Frame sizes and pivots.** *Recommended: none changes.* If a picture must be larger (a
+   swing, a boss), only the slicing changes, as phase E of the farm look did for the hero: never feet,
+   collisions, reach or timing.
+6. **P6. The ground's tool.** *Recommended: the pro tilesets (15 each) with the style pictures,*
+   after one is shown to you at the start of phase D. The standard one (1 each) joins but is flat
+   and plain beside the sprites (the probe).
+7. **P7. The pack's folder.** *Recommended: removed from the working tree at the end of phase G,
+   kept in git history,* once nothing reads it. Or kept beside the game for good.
+8. **P8. CLAUDE.md's rules that name the pack** ("Most of the art is the pack's", the list of gaps,
+   the 53 colours, the pack's short people and its pickaxe layer). *Recommended: the coordinator
+   changes the list of what is the pack's at each phase's end, and at the end of phase G replaces the
+   section with one on PixelLab's art* (the anchor, the palette, `art/pixellab/prompts.md`).
+9. **P9. Credit and terms.** PixelLab's Terms of Service, read on 2026-11-28 (pixellab.ai/termsofservice,
+   "Last Updated: 2026-10-30", unchanged since the 2026-11-20 reading in `docs/ASSETS.md`): you own the
+   copyright of what you make and may use it commercially "with no need for permission" (1.3, 3.3); no
+   credit is asked for; you must follow the Open RAIL-M licence's use rules (4.1) and not use the
+   pictures to train other models (1.2, 3.3); you are responsible for what you make not infringing
+   anyone (3.3). *Recommended: `docs/ASSETS.md` gets a PixelLab section with the plan, the dates, the
+   terms as read and each sheet's calls; the game's credits say "Art made with PixelLab" though it is
+   not required.* One thing to know, not legal advice: in some countries (the United States, for one)
+   art made by an AI may not be protected by copyright at all, so others could copy the pictures
+   freely; the game's code and its own edits are unaffected.
+10. **P10. What is drawn in code** stays drawn in code (as F9 of the farm look). *Recommended.*
+11. **P11. Villagers** drawn facing the viewer only, with breathing and blinking by script, as now.
+    *Recommended* (they never turn; a full 8-direction character for each costs more and is never
+    seen).
+12. **P12. The title picture** made new and the places in `TitlePicture` (window, stars, cherry
+    feet) moved to it where it differs. *Recommended.* Or the old picture kept.
+13. **P13. A cap per phase:** a phase that would spend more than half again its estimate stops and
+    asks. *Recommended.*
+14. **P14. Hand edits.** A picture PixelLab nearly gets right (a walk that doesn't move, an eye to
+    shut, a stray pixel) is put right by an edit (`pixelart_workbench`, Aseprite, or the fitting
+    script), and `docs/ASSETS.md` says so. *Recommended*: the probes show the walk at 16 px will need
+    it.
+
+## 9. The rules carried over
+
+- **Art never changes timing, hits or collisions.** A picture is cut, moved, mirrored, recoloured and
+  stood on its pivot; where that cannot work, only the slicing changes (`art/sheets.json`, the frame
+  size in the script that draws it, and their tests), never a map, `data/`, a motor or a hit area.
+- **A still world.** One frame of anything PixelLab gives moving (grass, smoke, leaves, a windmill):
+  only the water moves. A lamp post's light is steady, a sapling never sways. Creatures, people,
+  pickups and fires move as now.
+- **Every sheet as it is:** size, frames in their order, rows, pivot and the white flash row under
+  every sheet of `gameplay/art/`; an atlas tile never changes place, new tiles go at the end.
+- **Every picture listed in `docs/ASSETS.md`** with where it came from: PixelLab, the tool and call,
+  the plan (Pixel Apprentice), the date, the terms on that date, and any hand edit.
+- **No other game's art.** Descriptions name what a thing is, never another game, its characters or
+  its look; no picture of another game is ever given as a style picture. The pack's art is not used
+  as a style picture either: the new look is the probes'.
+- **A phase is built by a session of its own**, stops for review, commits, never pushes unless asked.
+- **Never touch the player's own save**; scenarios use their own slots, as now.
+
+## 10. Sources (read 2026-11-28)
+
+- PixelLab tools and prices: `search_help(tool=...)` for `create_character`, `animate_character`,
+  `create_image_pixen`, `create_tiles_pro`, `create_topdown_tileset`, `create_1_direction_object`, and
+  a question on the rest (free).
+- PixelLab's account: `get_balance` (2,000 generations, Pixel Apprentice, until 2026-12-28) before
+  the probes; 24 spent on them.
+- PixelLab's Terms of Service: https://www.pixellab.ai/termsofservice, "Last Updated: 2026-10-30".
