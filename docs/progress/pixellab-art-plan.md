@@ -28,7 +28,7 @@ recommended".** All fourteen stand as section 8 recommends them:
   stops and asks; **P14** near misses are put right by hand edits, and `docs/ASSETS.md` says so.
 
 **How far it has come:** step 1 (this plan and the probes) written and committed (`f249833`), approved
-2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28 (`87e5bfc`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start C". **Phase C (items, crops and the small things of the world): built on 2026-11-28 (`2c14495`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start D". **Phase D (the ground, the water, the edges and the trees): its first stop shown on 2026-11-28 (one pro tileset in a mock scene), the user said "Yes, quiet grass"; built the same day (`e5a487e`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start E". Phase E (buildings, interiors and the walls' relief) is next, in a session of its own.
+2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28 (`87e5bfc`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start C". **Phase C (items, crops and the small things of the world): built on 2026-11-28 (`2c14495`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start D". **Phase D (the ground, the water, the edges and the trees): its first stop shown on 2026-11-28 (one pro tileset in a mock scene), the user said "Yes, quiet grass"; built the same day (`e5a487e`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start E". **Phase E (buildings, interiors and the walls' relief): built on 2026-11-28 in the phase D session, at the user's word ("start phase E here"), and waiting for the user's review.**
 
 ## 0. In short
 
@@ -950,3 +950,119 @@ on the ground's edges still hold; and the plan's status (phase D built, waiting 
 another of the 16, a detail another of the 64: a number in the script, no generation); the darker,
 calmer greens and the slate water; the grey quarry; and whether to go on to phase E, the buildings,
 interiors and the walls' relief.
+
+## Phase E as built (2026-11-28): buildings, interiors and the walls' relief
+
+Built in the phase D session, at the user's word ("start phase E here"), from this plan as
+approved and phases A to D's findings. **Two PNGs changed,** each in its old size and places, with
+its own palette written again: `world/tiles/greybox_tiles.png` (every place phase D left, but the
+marker rows 12 and 27: 142 tiles) and `world/tiles/relief.png` (the three materials' faces and
+tops, the pillar, the five roofs' ridges). No map was re-baked, and no map, data, hit area, timing,
+collision or window place changed. Every call is in `art/pixellab/prompts.md` (E1 to E5, with each
+slot's words and the table of what each place came from), the raw output under
+`art/pixellab/phase-e/` (`E1/` and `E2/` the tiles, `E3/` to `E5/` the candidates, `style_tiles/`
+the style pictures). The fitting script is kept with the session's notes
+(`pixellab-phase-e/fit_phase_e.py`, reusing phase A's `palette.py`), not in the project.
+
+**Generations: 50** of the estimate's 140 with retries (cap 200): two `create_tiles_pro` calls
+in style mode and three object calls (at 16, 32 and 48 px), 10 each; nothing made again. The
+balance is 1,725 of 2,000. **No building kit was used:** `create_building_kit` makes walls that
+follow a floor's outline and roofs that slope from every eave, where the game's houses are front
+views laid in rows of named pieces; one roof surface a style, and its edges drawn by script, keep
+each roof's nine pieces one shape.
+
+**How.**
+
+- **Roofs** (clay, slate, thatch, the coop's shingles, the big barn's green boards): each from one
+  surface tile; the gable ends, ridge row, eave row and corners drawn on it by script in the roof's
+  own colours, and the ridge strip of `relief.png` the same cap with its ends sloped.
+- **Walls, windows and doors:** the half-timbered upper floor, its window, the stone ground floor,
+  its window and door, the chapel's wall, arched window and doors, the barn's planks, loft and door,
+  the inner walls; each window's glass painted where `WindowGlow.GLASS` and `BUILDING_GLASS` say, so
+  the lit windows at night fall on the glass as before.
+- **Interiors and props:** one object call of 64 at 16 px for the furniture, decorations and props
+  (the furniture stood on the new wooden floor, the solid props of row 3 on the meadow's grass, the
+  rest on clear ground); one of 64 at 32 px for the well, the silo and the chapel's cross, each laid
+  in its quarters; one of 16 at 48 px for the market stall, in its six quarters.
+- **The relief:** each material's face 24 pixels tall (its own top rows above it, lit along its top
+  and dark at its foot, as the buildings test holds), its top, its short face; the pillar a column
+  stood on its foot.
+
+| Place | Now | Before |
+|---|---|---|
+| houses | thatch, clay or slate roofs with barge boards and a ridge cap; a half-timbered upper floor of cream plaster and dark beams; a ground floor of pale stone with small windows and a plank door | the pack's orange and teal roofs, its paper panels and clay |
+| the chapel | grey cut stone, tall arched windows, an arched plank door, a wooden cross | the pack's pale green stone |
+| the farm's buildings | the coop's brown shingles, the barn's red planks, loft and braced door, the big barn's green boards, a round plank silo, a stone well with a little roof | the pack's |
+| interiors | wooden plank floors, cream plaster walls above a skirting, a striped rug, a straw doormat; the furniture PixelLab's | the pack's orange wood |
+| the dungeons' walls | dark grey stone faces and tops, grey stone columns | the pack's plum stone and pale pillars |
+| props and decorations | the village's crates, kegs, hay, logs, lamps, standing stone, bucket, washing line, market stall, flowers, mushrooms, the marsh's lanterns and reeds, the quarry's rails and timber | the pack's |
+
+**Hand edits (P14), by the script:** each roof's edges, ridge and eave (above); each window's glass;
+the chapel's right door the left one mirrored and the second upper wall the first mirrored; the
+furniture stood on the floor and the solid props on the grass; the marsh lantern dark its lit
+picture with the warm glass darkened (one shape); the smoke's frames the same puff a pixel higher
+each; the tree marks of row 22 phase D's trees shrunk to a cell (never seen); **the inner walls'
+top** the new floor's planks in a dark stain (PixelLab's beam top repeated round a room as a busy
+grid of crosses); the relief's faces made 24 tall; the pillar cut to 27 rows.
+
+**In code:** nothing. `WindowGlow.GLASS` and `BUILDING_GLASS` are as they were (the glass is
+painted to them); `Furnishing`, `Torch` and the lamp post's lights are not this phase's.
+**`PixelGrade.INK` is kept** (`3b2936`): the commonest edge colours of the new pictures are
+`372517` and `3b2b2b`, dark warm browns and greys beside it, as phase C found.
+
+**The palette (P4).** The roofs' reds, slates and straw, the plaster's creams, the barn's reds and
+the furniture's woods lie far from the 136: the script adds 32 colours they draw, after a
+`# phase E:` line. `hearthvale.gpl` is 168; the first 136 are as they were. The whole atlas but
+the marker rows and the grass at heights 1 to 7, and `relief.png`, are in it (a test holds it).
+
+**Gaps.**
+
+1. **The roofs' edges are drawn by script,** not by PixelLab: a gable end is a straight board, the
+   ridge a cap of the roof's own shades.
+2. **The well, the silo and the market stall are smaller than their cells:** PixelLab drew them at
+   about two thirds of the canvas, and they stand at the foot of their 32x32 or 48x32 places.
+3. **Every upper-floor wall tile is one of two pictures** (a drawn panel and it mirrored), so a long
+   house front repeats its beams every cell.
+4. **The tree marks of row 22 are shrunk trees,** never seen in play.
+5. **The pack's art left in the game:** the tools in his hands (phase F) and the boxes' frame (phase G).
+
+**What fits badly, said plainly.**
+
+- **The houses are a different kind of house:** the pack's were flat, bright orange and teal with
+  paper panels; PixelLab's are half-timbered, with thatch or clay, pale stone below. The village
+  reads more European medieval and less bright.
+- **The upper walls are busy:** the beams' V's repeat along a house front.
+- **The dungeons are darker and colder:** dark grey stone where the pack's was plum; the keep's wall
+  tops are a mottled stone pattern round the rooms.
+- **The furniture is small on its floor,** standing at the foot of its cell; the shop's back wall is
+  a row of bookshelves of colourful books.
+- **The marsh's lanterns are thin posts** by day, their lanterns small.
+
+**Verified:** the whole suite, 1,345 cases, exit 0 (headless, `--continue`), after the last change
+(see `LOG.md`). Seen in 39 capture shots before and after from the same spots (1, 2, 7, 9, 10, 14,
+15, 19, 21, 24, 28, 30, 45, 46, 52, 54, 65, 67, 71, 92, 95, 97, 109, 141 to 145, 151, 160, 180, 181,
+185 to 189, 195, 208: the village by day and night, the north rise and chapel, Bram's and Wenna's
+houses, the training yard, the ruin, Tilda's shop, the cellar, cistern, keep and crypt, the Old
+Wood's gate and shrine, the market, the washing line, the chapel's door, a house at night, the
+farmhouse inside, the lit windows, Willowmere by day and night, the quarry's mouth, hall and floor,
+a building site, the farm with every building, the coop, barn and shed inside, the big coop and
+barn, the farm's windows at night), kept with the session's notes (`pixellab-phase-e/compare/`, and
+`sheets_before_after.png` for the two sheets side by side). Not played by hand.
+
+**Tests:** the phase D test in `tests/art/art_sheets_test.gd` widened: the world (every atlas tile
+but the marker rows and the grass's upper heights, `relief.png`, the trees and the details) is in
+the master palette. As they stand: `buildings_test.gd` (the relief's places, a face lit along its
+top), `rooms_test.gd`, the window-glow and night tests, `unfinished_looks_test.gd`.
+
+**For CLAUDE.md (the coordinator's):** in "Most of the art is the pack's", the atlas's buildings,
+furniture and props and `relief.png` are no longer the pack's but PixelLab's (phase E): with phase
+D, no picture of the world is the pack's; what is left of the pack is `held_tools` and the boxes'
+frame in `ui_parts`; the houses are "PixelLab's thatch, clay and slate roofs over half-timbered
+upper floors and stone below" (no longer "the pack's clay, thatch and board roofs, stone below and
+paper panels above"), the window glass (`WindowGlow`) did not move; the master palette is 168
+colours (A 48, B 24, C 32, D 32, E 32); and the plan's status (phase E built, waiting for review).
+
+**For the review:** whether the houses, interiors and props suit (any piece can be another of its
+call's candidates: a number in the script, no generation; a roof's edges are a few lines of the
+script); the half-timbered houses where the pack's were flat and bright; the darker dungeons; and
+whether to go on to phase F, the tools in his hands.

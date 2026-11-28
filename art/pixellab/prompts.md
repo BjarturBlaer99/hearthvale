@@ -312,3 +312,72 @@ lie far from the 104: the fitting script adds 32 colours they draw (the same k-m
 more than about 8 units from the 104), after a `# phase D:` line. The master palette is 136; the
 first 104 are as they were. Every picture of the phase is brought onto it, but the grass at the
 heights above the meadow, which is the meadow's tile in another tone, as the pack's was.
+
+## Phase E: buildings, interiors and the walls' relief (2026-11-28)
+
+Built in the phase D session, at the user's word ("start phase E here"). **The style pictures:**
+for the tile calls, five 16x16 tiles of the game as it stood after phase D (`phase-e/style_tiles/`:
+the meadow's grass, the path, the dungeon floor, phase C's wooden and stone flooring); for the
+object calls, the wanderer's south, phase C's workbench, chest, bench, pot, berry bush and field
+rock and Bram's lower half (16x16), or the same padded to 32x32 and 48x48 with the people at the
+foot for scale. No palette (phase A's finding): the fitting script brings the picks onto the
+master palette.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| E1 | `create_tiles_pro`, style mode | 16 numbered tiles (below): five roof surfaces, the house walls, the chapel's, the barn's, the site | the five style tiles, `outline_mode` outline | 10 | tiles `60cbb529-2d09-474e-99f1-ef79e525faea`, `phase-e/E1/tile_0..15.png` |
+| E2 | `create_tiles_pro`, style mode | 16 numbered tiles (below): floors, rug, doormat, inner walls, the walls' faces and tops, the ruin, the timber stack, the chapel's door, a pillar, a counter | the same | 10 | tiles `00c31ff5-ccc6-4ac5-a8e9-35106295a107`, `phase-e/E2/tile_0..15.png` |
+| E3 | `create_1_direction_object` | shared "small prop or furnishing of a cosy medieval farming village," + the style sentence; 64 `item_descriptions` (below) | 16 px, top-down, eight style pictures | 10 | object `ec003872-141a-42f7-95ec-85dc8f0b4048`, all 64 in `phase-e/E3/` |
+| E4 | `create_1_direction_object` | shared "a larger prop of a cosy medieval farming village, filling the canvas," + the style sentence; 16 descriptions (the well, the silo, the chapel's cross and a pillar, four ways each), the rest of the 64 the tool's own | 32 px, six style pictures padded to 32x32 | 10 | object `8be3b141-ce31-439e-9ea1-217afadb6010`, all 64 in `phase-e/E4/` |
+| E5 | `create_1_direction_object` | shared "a village market stall, three cells wide and two tall, a wooden counter under a striped cloth awning, front view, filling the canvas width," + the style sentence; 16 descriptions of stalls | 48 px, six style pictures padded to 48x48 | 10 | object `f27b83e2-d3e9-490d-8973-010a6c2cbd51`, all 16 in `phase-e/E5/` |
+
+**E1's words:** 1). clay roof tiles seen from the front, rows of rounded terracotta orange-red roof tiles 2). blue grey slate roof seen from the front, rows of overlapping slates 3). golden straw thatch roof seen from the front, thick bundled straw 4). wooden shingle roof seen from the front, rows of overlapping brown wooden shingles 5). roof of green painted wooden boards seen from the front, vertical boards 6). half-timbered upper house wall, cream plaster panels between dark brown wooden beams 7). half-timbered upper house wall with a small window of four warm glass panes in its middle 8). house ground floor wall of pale grey-beige stone blocks 9). house stone wall with a small square window of dark glass in its middle 10). a wooden plank house door with iron hinges, framed by stone 11). chapel wall of grey cut stone blocks 12). chapel wall of grey stone with a tall narrow arched window 13). barn wall of red-brown vertical wooden planks 14). barn loft door of red planks with a small four-pane window in its middle 15). a wide barn door of brown planks with a diagonal brace 16). dug brown earth of a building site with a few wooden stakes.
+
+**E2's words:** 1). indoor floor of light brown wooden planks 2). a woven rug with red and cream stripes, filling the tile 3). a doormat of woven straw, filling the tile 4). interior house wall of cream plaster above a dark wooden skirting board, seen from the front 5). top of an interior timber wall seen from above, dark wooden beam 6). the front face of a dungeon wall of dark grey stone blocks 7). top of a dark grey stone dungeon wall seen from above 8). the front face of a ruined wall of mossy green-grey stone blocks 9). top of a mossy ruined stone wall seen from above 10). the front wall of a ruined hut of old weathered grey planks 11). a fallen broken thatch roof, old and mossy, seen from above 12). a stack of cut timber planks lying on dug brown earth 13). left half of a tall arched wooden chapel door with iron bands 14). the front face of an interior wall of timber planks 15). a short round stone pillar seen from the front 16). a market stall counter of wooden planks seen from the front.
+
+**E3's words, slot by slot:** 0 "a small round leafy green tree with a short trunk"; 1 "a chunky grey rock"; 2 "a section of wooden fence, two posts and two rails, front view, filling the width"; 3 "a small wooden table, front view"; 4 "a wooden bed with a white pillow and a blue blanket, head at the top"; 5 "a wooden wall shelf with jars and books, front view"; 6 "a wooden barrel with iron hoops"; 7 "a stone hearth fireplace with a small fire, front view"; 8 "a small clump of red flowers with green leaves"; 9 "a small clump of yellow flowers with green leaves"; 10 "a small clump of blue flowers with green leaves"; 11 "a small tuft of green grass"; 12 "a few small grey pebbles"; 13 "two small orange mushrooms"; 14 "a small vegetable patch, leafy greens in dark soil"; 15 "a wooden crate"; 16 "a small wooden keg standing upright"; 17 "a bale of golden hay"; 18 "a stack of cut logs, ends showing"; 19 "an old tree stump"; 20 "an iron street lamp post with a lantern on top, tall and thin"; 21 "a standing stone, an old grey monolith with moss"; 22 "a wooden water bucket"; 23 "a washing line with white and blue clothes hanging, front view, filling the width"; 24 "a short wooden post"; 25 "a wooden chair, front view"; 26 "a wooden cupboard with two doors, front view"; 27 "a wooden weaving loom with red yarn"; 28 "a green plant in a clay pot"; 29 "a tall candle stand with a lit candle"; 30 "a wooden shop counter, front view, filling the width"; 31 "a small round wooden stool"; 32 "a tall wooden bookcase full of books"; 33 "a short brick chimney with a dark top"; 34 "a hanging wooden shop sign with a red apple painted on it"; 35 "a small round puff of grey chimney smoke"; 36 "a few cattail reeds with brown heads"; 37 "a small flat patch of green moss"; 38 "three wooden planks laid side by side on the ground, seen from above"; 39 "a mossy grey stone"; 40 "a wooden post with a hanging iron lantern, unlit"; 41 "a dark ragged hole in a thatch roof, seen from above"; 42 "a short piece of mine cart rails on wooden sleepers, seen from above"; 43 "a small pile of rock rubble"; 44 "a small vein of pale blue crystals in grey rock"; 45 "a wooden mine timber prop, an upright post with a crossbeam on top"; 46 "a wooden wall rack with a rake, a spade and a scythe hanging, front view"; 47 "grain sacks stacked on a wooden crate"; 48 "a wooden post with a hanging iron lantern glowing warm yellow"; 49 "a short round stone pillar, front view"; 50 "a wooden bed with a cream pillow and a red quilt, seen from above"; 51 "a stone fireplace with burning logs, front view"; 52 "a black iron lamp post with a glass lantern, tall and thin"; 53 "a rope washing line between two posts with shirts hanging"; 54 "a weaver's loom, wooden frame with threads"; 55 "a long wooden shop counter, front view"; 56 "a small stone chimney stack"; 57 "a small square wooden sign hanging from a bracket with an apple on it"; 58 "a rack of garden tools on a wooden board"; 59 "an oak keg on a stand"; 60 "a wooden table with a cloth, front view"; 61 "a wooden shelf with pots"; 62 "a tall wooden wardrobe, front view"; 63 "a bookshelf with colourful books".
+
+**E4's words, slots 0 to 15:** "a round stone village well with a small wooden roof and a bucket on a rope"; "a round wooden grain silo with a conical shingle roof"; "a wooden cross on a chapel gable, wide"; "a tall round stone pillar, a column with a base and a capital, front view"; "an old stone well with a wooden crank"; "a tall wooden silo with iron bands and a pointed roof"; "a stone cross on top of a chapel roof"; "a grey stone column, front view"; "a round well of grey stones, a little wooden roof on two posts"; "a farm silo, round tower of planks with a cone roof"; "a small wooden church cross"; "a square stone pillar, front view"; "a village well, stone ring and a rope bucket"; "a round grain silo of red wood"; "a wooden cross with a little roof"; "a dungeon stone column, front view".
+
+**E5's words, slots 0 to 15:** "a wooden market stall with a red and cream striped awning and a counter with vegetables, front view"; "... a green and cream striped awning, crates of produce on the counter"; "a market stall with a red striped cloth roof on four posts and a wooden counter"; "a farmer's stall with a striped canopy, baskets of eggs and vegetables on the counter"; "a wooden vendor stall with an orange striped awning and a plank counter"; "a market stall with a cream canvas awning with red stripes, apples and turnips on the counter"; "a small village market booth with a striped roof and a counter"; "a wide wooden stall with a red striped awning, empty counter"; slot 0 again; "a wooden market stall with a blue and cream striped awning"; "a rustic market stall, plank counter, sacks and baskets, striped awning"; "a farmers market stall with a striped canopy and wooden posts"; "a wooden market stall with a red and cream striped awning, wide"; "a market stall with a scalloped striped awning and a wooden counter"; "a produce stall with a striped awning"; "a wooden stall with a red awning and a counter of goods" (each ending "front view").
+
+**Spent in phase E: 50 generations** (the plan's estimate 140 with retries, cap 200): five calls of 10. No call was made again. The balance before was 1,775; after, 1,725.
+
+## What phase E used (the fitting script: hand edits in **bold**)
+
+The D-style numbers for the tile calls count from 1, as their words do (E1's 1 is `E1/tile_0.png`);
+the object calls' are their slots.
+
+| Place | From |
+|---|---|
+| the five roofs (clay rows 3, 7, 16; slate 3, 7, 16, 17; thatch 17, 18; shingle and green boards 30, 31) | **each roof's nine pieces made from one surface (E1's 1 to 5): the middle as drawn; a gable end its outline and a barge board of the roof's own darkest colour three pixels wide; the ridge row a cap of the roof's shades along its top; the eave row a shadow and its outline along its foot; the corners both** |
+| `wall_upper`, `wall_upper_b`, `wall_upper_window` | E1's 6, **6 mirrored**, 7 **with its glass painted where `WindowGlow.GLASS` says (5, 4, 6 by 7), warm, with a mullion** |
+| `wall` (3, 3), `wall_window` (4, 7), `door` (0, 4) | E1's 8, 9 **(its glass at (5, 5), 6 by 4)**, 10 |
+| the chapel's wall, window, doors | E1's 11, 12; E2's 13 and **it mirrored for the right half** |
+| floor, rug, doormat, inner wall (rows 4, 5) | E2's 1, 2, 3, 4 |
+| `stone` (7, 3) | E2's 9 |
+| tree, rock, fence (row 3) | E3's 0, 1, 2, **stood on the meadow's grass**; the same on clear ground for row 9 |
+| table, bed, shelf, barrel, hearth (row 5); chair, cupboard, loom, plant, candle, counter, stool, bookcase (row 15); tool rack, sacks (row 33) | E3's 3, 4, 63, 6, 7; 25, 26, 27, 28, 29, 30, 31, 32; 46, 47, **each stood on E2's floor** |
+| flowers, tuft, pebbles, mushroom, crops (row 6) | E3's 8 to 14 |
+| the well's four quarters (row 9) | E4's 0, in its 32x32 cell |
+| crate, keg, hay, logs, stump, lamp, standing stone, bucket (row 13) | E3's 15 to 22 |
+| the stall's six quarters, washing line, post (row 14) | E5's 0 **stood on the foot of 48x32**, E3's 53, 24 |
+| chimney, cross, shop sign (row 20) | E3's 33, E4's 10 **cut in its two halves**, E3's 34 |
+| smoke (row 21) | E3's 35, **frames 2 to 4 the same a pixel higher each** (the game shows the first) |
+| the tree marks (row 22, but the canopy) | **phase D's pine, oak, cherry and willow shrunk to a cell** (Scenery stands the tall ones; these are never seen) |
+| the ruined hut (row 23, columns 6 and 7) | E2's 10, 11 |
+| cattail, moss, planks, mossy rock, lantern post, roof hole, lantern lit (row 24) | E3's 36, 37, 38, 39, **48 with its warm glass darkened**, 41, 48 |
+| rails, rubble, crystal vein, timber prop (row 26) | E3's 42 to 45 |
+| the site, its timber, the barn's wall, loft and door (row 28) | E1's 16, E2's 12, E1's 13, 14 **(its glass at (5, 5), 6 by 5)**, 15 |
+| the silo's four quarters (row 29) | E4's 1 |
+| `relief.png`, faces and tops | stone E2's 6 and 7, timber E2's 4 and **the floor's planks in a dark stain** (E2's 5, its beam top, repeated round a room as a busy grid), ruin E2's 8 and 9; **each face 24 tall: its own top eight rows above it, lit along its top row and dark along its foot** |
+| `relief.png`, pillar | E4's 3, **its foot on row 26 and at most 27 rows tall** |
+| `relief.png`, ridges | **each roof's ridge cap, its ends sloped, from the roof's own surface (above)** |
+
+Not used: E1 and E2's others are all used but E2's 14 to 16 (a timber face, a pillar tile and a
+counter tile: the relief's and the furniture's come from the others); E3's second tries but 53 and
+63; E4's other wells, silos, crosses and pillars and the tool's own fill; E5's other stalls.
+
+**The palette.** The roofs' reds, slates and straw, the plaster's creams, the barn's reds and the
+furniture's woods lie far from the 136: the fitting script adds 32 colours they draw (the same
+k-means), after a `# phase E:` line. The master palette is 168; the first 136 are as they were.
