@@ -29,6 +29,9 @@ const FLASH_TIME: float = 0.06
 const FLASH_TINT: Color = Color(1.0, 1.0, 1.0, 0.55)
 ## How many of its own colours its chips take.
 const CHIP_COLOURS: int = 4
+## How often, and how saturated, a colour must be to count as a rock's ore (chip_colours).
+const ORE_PIXELS: int = 4
+const ORE_SATURATION: float = 0.4
 
 ## Each kind's chip colours, read once from its picture.
 static var _chip_colours: Dictionary = {}
@@ -126,7 +129,9 @@ func is_flashing() -> bool:
 
 
 ## The colours of `rock_kind`'s picture that its chips take: the commonest of its own, but the
-## outline's, most first, at most CHIP_COLOURS.
+## outline's, most first, at most CHIP_COLOURS; and its ore's, the most saturated colour drawn at
+## least ORE_PIXELS times, in the last place if the stone's greys outnumber it (PixelLab's ore
+## rocks, the PixelLab art plan's phase C, are mostly grey).
 static func chip_colours(rock_kind: StringName) -> Array:
 	if _chip_colours.has(rock_kind):
 		return _chip_colours[rock_kind]
@@ -141,7 +146,17 @@ static func chip_colours(rock_kind: StringName) -> Array:
 			counts[colour] = int(counts.get(colour, 0)) + 1
 	var colours: Array = counts.keys()
 	colours.sort_custom(func(a: Color, b: Color) -> bool: return counts[a] > counts[b])
-	_chip_colours[rock_kind] = colours.slice(0, CHIP_COLOURS)
+	var chosen: Array = colours.slice(0, CHIP_COLOURS)
+	var ore: Color = Color.TRANSPARENT
+	for colour: Color in colours:
+		if int(counts[colour]) >= ORE_PIXELS and colour.s >= ORE_SATURATION and (ore.a == 0.0 or colour.s > ore.s):
+			ore = colour
+	if ore.a > 0.0 and not chosen.has(ore):
+		if chosen.size() < CHIP_COLOURS:
+			chosen.append(ore)
+		else:
+			chosen[chosen.size() - 1] = ore
+	_chip_colours[rock_kind] = chosen
 	return _chip_colours[rock_kind]
 
 

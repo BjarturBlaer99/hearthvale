@@ -1,11 +1,13 @@
 extends GdUnitTestSuite
 ## The axe's pictures (icons, an axe and the item bar, step A1): three icons at the end of
-## items.png and eighteen frames at the end of held_tools.png. The plain axe is the art pack's
-## own, its icon (`Items/Tool/Axe.png`) and its axe layer cut in the windows the pickaxe was cut
-## from (two of them moved a pixel along the flat handle, so the blade's tip stays in the frame);
-## the copper and iron axes are the plain one in the bars' colours, as the pickaxes are. Every
-## colour is the palette's or one the pickaxe of the same metal already wears (the pack's tools
-## wear two its Palette.png lacks), and each frame holds the whole of the pack's axe.
+## items.png and eighteen frames at the end of held_tools.png. The icons are PixelLab's since the
+## PixelLab art plan's phase C (2026-11-28): the plain axe drawn in the master palette, the copper
+## and iron axes the plain one with its iron in the metals' colours (the same shape, its wood and
+## outline unchanged), as the pickaxes, hoes and cans are. The held frames are still the art pack's
+## until phase F: its axe layer cut in the windows the pickaxe was cut from (two of them moved a
+## pixel along the flat handle, so the blade's tip stays in the frame), the copper and iron axes
+## the plain one in the bars' colours; every colour of them is the pack's palette's or one the
+## held pickaxe of the same metal already wears, and each frame holds the whole of the pack's axe.
 
 const ArtSheets: GDScript = preload("res://tests/support/art_sheets.gd")
 
@@ -18,7 +20,7 @@ const WINDOWS: Dictionary = {
 	"down_raise": Vector2i(12, 0), "down_strike": Vector2i(12, 128), "up_raise": Vector2i(77, 0),
 	"up_strike": Vector2i(76, 128), "side_raise": Vector2i(140, 0), "side_strike": Vector2i(139, 128),
 }
-## The plain tool's colours in each metal (phase C's, with the blade's bright edge).
+## The plain held tool's colours in each metal (the farm look's, with the blade's bright edge).
 const METAL_COLOURS: Dictionary = {
 	&"copper_axe": {"abc2bc": "ffad5d", "8d977f": "f38c4c", "5f7160": "965340", "ffad5d": "a3754e", "e66a3a": "965340", "f2eaf1": "ffcb8d", "141b1b": "141b1b"},
 	&"iron_axe": {"abc2bc": "f2eaf1", "8d977f": "b8dce5", "5f7160": "79b8ce", "f2eaf1": "ffffff", "ffad5d": "ffad5d", "e66a3a": "e66a3a", "141b1b": "141b1b"},
@@ -46,13 +48,32 @@ func test_the_held_frames_are_the_last_eighteen_in_their_order() -> void:
 				assert_int(HeldTools.frame_of(axe, facing, pose)).is_equal(names.find("%s_%s_%s" % [axe, facing, pose]))
 
 
-func test_the_plain_axe_is_the_packs_own() -> void:
-	var icon: Image = _pack("Items/Tool/Axe.png")
+func test_the_icons_are_drawn_in_the_master_palette() -> void:
 	var items: Image = _sheet("items")
-	var at: int = int(ItemIcons.FRAMES[&"axe"]) * ICON
-	for y: int in ICON:
-		for x: int in ICON:
-			_assert_same(items.get_pixel(at + x, y), icon.get_pixel(x, y), "the icon (%d, %d)" % [x, y])
+	var master: Dictionary = _palette("res://art/palettes/hearthvale.gpl")
+	for axe: StringName in AXES:
+		_assert_in(items, Rect2i(int(ItemIcons.FRAMES[axe]) * ICON, 0, ICON, ICON), master, "%s's icon" % axe)
+
+
+func test_the_copper_and_iron_icons_are_the_plain_one_with_its_iron_recoloured() -> void:
+	var items: Image = _sheet("items")
+	var plain: Rect2i = Rect2i(int(ItemIcons.FRAMES[&"axe"]) * ICON, 0, ICON, ICON)
+	for metal: StringName in [&"copper_axe", &"iron_axe"]:
+		var at: int = int(ItemIcons.FRAMES[metal]) * ICON
+		var changed: int = 0
+		for y: int in ICON:
+			for x: int in ICON:
+				var was: Color = items.get_pixel(plain.position.x + x, y)
+				var now: Color = items.get_pixel(at + x, y)
+				assert_bool(now.a > 0.5).override_failure_message("%s (%d, %d) has the plain one's shape" % [metal, x, y]).is_equal(was.a > 0.5)
+				if was.a <= 0.5 or now.is_equal_approx(was):
+					continue
+				changed += 1
+				assert_float(was.s).override_failure_message("%s (%d, %d): only the plain one's grey iron changes" % [metal, x, y]).is_less(0.3)
+		assert_int(changed).override_failure_message("%s's blade is in its metal" % metal).is_greater(5)
+
+
+func test_the_plain_axes_held_frames_are_the_packs_own() -> void:
 	var layer: Image = _pack("Actor/CharacterAnimated/Weapon/Axe.png")
 	var held: Image = _sheet("held_tools")
 	for pose: String in POSES:
@@ -66,14 +87,11 @@ func test_the_plain_axe_is_the_packs_own() -> void:
 				_assert_same(held.get_pixel(frame * HeldTools.SIZE.x + x, y), layer.get_pixel(window.x + x, window.y + y), "%s (%d, %d)" % [pose, x, y])
 
 
-func test_the_copper_and_iron_axes_are_the_plain_one_in_the_bars_colours() -> void:
-	var items: Image = _sheet("items")
+func test_the_copper_and_iron_held_axes_are_the_plain_one_in_the_bars_colours() -> void:
 	var held: Image = _sheet("held_tools")
 	var names: Array[String] = HeldTools.frame_names()
 	for metal: StringName in METAL_COLOURS:
 		var colours: Dictionary = METAL_COLOURS[metal]
-		_assert_recoloured(items, Rect2i(int(ItemIcons.FRAMES[&"axe"]) * ICON, 0, ICON, ICON),
-			Vector2i(int(ItemIcons.FRAMES[metal]) * ICON, 0), colours, "%s's icon" % metal)
 		for pose: String in POSES:
 			var plain: int = names.find("axe_%s" % pose)
 			var tier: int = names.find("%s_%s" % [metal, pose])
@@ -81,18 +99,15 @@ func test_the_copper_and_iron_axes_are_the_plain_one_in_the_bars_colours() -> vo
 				Vector2i(tier * HeldTools.SIZE.x, 0), colours, "%s %s" % [metal, pose])
 
 
-func test_every_colour_is_the_palettes_or_its_pickaxes() -> void:
-	var items: Image = _sheet("items")
+func test_every_held_colour_is_the_packs_palettes_or_its_pickaxes() -> void:
 	var held: Image = _sheet("held_tools")
 	var names: Array[String] = HeldTools.frame_names()
 	for axe: StringName in AXES:
 		var pickaxe: StringName = StringName(str(axe).replace("axe", "pickaxe"))
-		var allowed: Dictionary = _palette()
-		_add_colours(items, Rect2i(int(ItemIcons.FRAMES[pickaxe]) * ICON, 0, ICON, ICON), allowed)
+		var allowed: Dictionary = _palette("res://art/palettes/ninja_adventure.gpl")
 		for pose: String in POSES:
 			var tool_frame: int = names.find("%s_%s" % [pickaxe, pose])
 			_add_colours(held, Rect2i(tool_frame * HeldTools.SIZE.x, 0, HeldTools.SIZE.x, HeldTools.SIZE.y), allowed)
-		_assert_in(items, Rect2i(int(ItemIcons.FRAMES[axe]) * ICON, 0, ICON, ICON), allowed, "%s's icon" % axe)
 		for pose: String in POSES:
 			var frame: int = names.find("%s_%s" % [axe, pose])
 			_assert_in(held, Rect2i(frame * HeldTools.SIZE.x, 0, HeldTools.SIZE.x, HeldTools.SIZE.y), allowed, "%s %s" % [axe, pose])
@@ -144,11 +159,11 @@ func _assert_same(got: Color, want: Color, what: String) -> void:
 		assert_str(got.to_html(false)).override_failure_message("%s is the pack's colour" % what).is_equal(want.to_html(false))
 
 
-## The pack's own 53 colours, the axes' palette: the master palette until the PixelLab art plan's
-## phase A made a new one (2026-11-28), kept beside it until phase F redraws the axes.
-func _palette() -> Dictionary:
+## A palette's colours, as html: the master palette (hearthvale.gpl) for the icons, the pack's own
+## 53 (ninja_adventure.gpl) for the held frames, kept beside it until phase F redraws them.
+func _palette(path: String) -> Dictionary:
 	var out: Dictionary = {}
-	var text: String = FileAccess.get_file_as_string("res://art/palettes/ninja_adventure.gpl")
+	var text: String = FileAccess.get_file_as_string(path)
 	for line: String in text.split("\n"):
 		var parts: PackedStringArray = line.strip_edges().replace("\t", " ").split(" ", false)
 		if parts.size() < 3 or not parts[0].is_valid_int():

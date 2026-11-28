@@ -3,7 +3,8 @@ extends GdUnitTestSuite
 ## checked against art/sheets.json, so a wrong export fails here and not in the game. Its size and
 ## frames; the names the game's scripts give the frames; the white flash rows; the hero's and the
 ## villagers' feet; the villagers' eight figures; the trees in their cells; no half-clear pixels in
-## the sprites; and lossless import with no mipmaps.
+## the sprites; the items and the small things of the world in the master palette, the ground's
+## tiles whole; and lossless import with no mipmaps.
 
 const ArtSheets: GDScript = preload("res://tests/support/art_sheets.gd")
 
@@ -109,6 +110,55 @@ func test_no_sprite_has_half_clear_pixels() -> void:
 				if alpha > 0.0 and alpha < 1.0:
 					assert_bool(false).override_failure_message("%s (%d, %d) is half clear" % [entry["path"], x, y]).is_true()
 					return
+
+
+## The sheets of the PixelLab art plan's phase C (2026-11-28): drawn by PixelLab and brought onto
+## the master palette (art/palettes/hearthvale.gpl), so no colour of the pack's is left in them, and
+## each frame has a picture. The copper and iron tools are the plain ones recoloured onto it too.
+const SMALL_THINGS: Array[String] = ["items", "crops", "soil", "forage", "rocks", "breakables", "crafted", "placed", "crystal", "torch"]
+
+
+func test_the_items_and_the_small_things_of_the_world_are_in_the_master_palette() -> void:
+	var palette: Dictionary = {}
+	for line: String in FileAccess.get_file_as_string("res://art/palettes/hearthvale.gpl").split("
+"):
+		var parts: PackedStringArray = line.strip_edges().replace("	", " ").split(" ", false)
+		if parts.size() >= 3 and parts[0].is_valid_int():
+			palette[Color8(int(parts[0]), int(parts[1]), int(parts[2])).to_html(false)] = true
+	for file: String in SMALL_THINGS:
+		var entry: Dictionary = ArtSheets.sheet(file)
+		var image: Image = ArtSheets.image(entry)
+		image.convert(Image.FORMAT_RGBA8)
+		var frame: Vector2i = Vector2i(int(entry["frame"][0]), int(entry["frame"][1]))
+		for index: int in (entry["frames"] as Array).size():
+			var painted: int = 0
+			for y: int in frame.y:
+				for x: int in frame.x:
+					var colour: Color = image.get_pixel(index * frame.x + x, y)
+					if colour.a <= 0.0:
+						continue
+					painted += 1
+					if not palette.has(colour.to_html(false)):
+						assert_bool(false).override_failure_message("%s %s (%d, %d): %s is the master palette's" % [file, entry["frames"][index], x, y, colour.to_html(false)]).is_true()
+						return
+			assert_int(painted).override_failure_message("%s %s has a picture" % [file, entry["frames"][index]]).is_greater(4)
+
+
+## The ground the hero sets down or works is whole: soil, paths and floors fill their cell.
+func test_the_grounds_tiles_fill_their_cells() -> void:
+	var tiles: Dictionary = {"soil": ["bare", "bare_b", "tilled", "watered"],
+		"placed": ["dirt_path", "stone_path", "wood_path", "wooden_flooring", "stone_flooring"]}
+	for file: String in tiles:
+		var entry: Dictionary = ArtSheets.sheet(file)
+		var image: Image = ArtSheets.image(entry)
+		var names: Array = entry["frames"]
+		for tile: String in tiles[file]:
+			var at: int = names.find(tile) * 16
+			for y: int in 16:
+				for x: int in 16:
+					if image.get_pixel(at + x, y).a < 1.0:
+						assert_bool(false).override_failure_message("%s %s (%d, %d) is painted" % [file, tile, x, y]).is_true()
+						return
 
 
 func test_the_hero_and_the_villagers_stand_on_their_feet() -> void:

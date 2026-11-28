@@ -28,7 +28,7 @@ recommended".** All fourteen stand as section 8 recommends them:
   stops and asks; **P14** near misses are put right by hand edits, and `docs/ASSETS.md` says so.
 
 **How far it has come:** step 1 (this plan and the probes) written and committed (`f249833`), approved
-2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28 (`87e5bfc`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start C". Phase C (items, crops and the small things of the world) is next, in a session of its own.
+2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28 (`87e5bfc`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start C". **Phase C (items, crops and the small things of the world): built on 2026-11-28 (Phase C built, waiting for the user's review).**
 
 ## 0. In short
 
@@ -660,3 +660,141 @@ A's 48 and phase B's 24); "Colours in code that match the art" names a Bogwisp's
 **For the review:** whether the creatures suit (any can be another of its call's 64 candidates: a
 number in the script, and a new clip costs 1); the slime's softer green; the animals' narrower size;
 and whether to go on to phase C, the items, crops and the small things of the world.
+
+## Phase C as built (2026-11-28): items, crops and the small things of the world
+
+Built in a session of its own, from this plan as approved and phases A's and B's findings. **Ten
+PNGs changed,** each with its flash row made from the new frames' shape and its own palette written
+again: `items` (80 icons), `crops` (13), `soil` (4), `forage` (12), `rocks` (11), `breakables` (8),
+`crafted` (9), `placed` (25), `crystal` (3) and `torch` (3 at 16x24). Every sheet keeps its size, its
+frames in their order and its pivot; the axe's three icons are still the last three, and the hen,
+sheep and cow still follow the custard. No map, data, hit area, timing or collision changed. Every
+call is in `art/pixellab/prompts.md` (C1 to C3, with each slot's words and what each frame came
+from), the raw output under `art/pixellab/phase-c/` (`C1/`, `C2/`, `C3/`, 64 candidates each). The
+fitting script is kept with the session's notes (`pixellab-phase-c/fit_phase_c.py`, reusing phase
+A's `palette.py`; `words.py` holds the 192 descriptions), not in the project.
+
+**Generations: 30** of the estimate's 90 with retries (cap 140): three object calls at 16 px, 10
+each, and nothing made again. The balance is 1,845 of 2,000.
+
+**How.** Three `create_1_direction_object` calls of 64, without a palette (phase A's finding), with
+eight style pictures: the wanderer's front and side, three of phase A's villagers (Bram, Tilda, Oda)
+and three of phase B's creatures (the slime, the hen, the brambles), all as drawn, 16x16. C1 held
+64 icons; C2 the last seven icons, the crops, soil, forage, rocks, breakables and furnishings, and
+six second tries; C3 the placeables, the crystal switches, the torch, and 37 second tries of what
+seemed hard (the sprinkler, the kit, the hand, the soil, the ladder, the lift, the fence, the gate,
+the rug, the animals, the tools, the lanterns). Nearly everything was right at the first try; the
+second tries gave the heart piece, the pickaxe, the sprinkler, the lamp, the blanket, the lit lamp
+post and the torch's flames. Each frame is used as drawn, in PixelLab's own place in the 16x16 cell,
+but for the edits below.
+
+| Sheet | Now | Before |
+|---|---|---|
+| items | 71 icons drawn, nine by script (the dim bomb; copper and iron pickaxe, hoe, can and axe) | the pack's, four `make_sprites.gd`'s, the sheep cut from the old sheep |
+| crops | a seed mound, sprout, withered seedling; each crop growing and ripe on a small mound | the pack's plants standing in |
+| soil | sandy bare soil (plain and with pebbles), tilled in furrows, watered almost black | the pack's dirt, darkened |
+| forage | berry bush, mushrooms, fallen blossoms, cattails, marsh shrub, bog mushrooms, and each picked | the pack's flowers, leaves and pebbles |
+| rocks | grey cave rock and five ore rocks of one family, the ladder in its hole, the lift's gate, the field rock, boulder, great mossy boulder | the pack's rock with coloured spots |
+| breakables | tall grass, stubble, a clay pot, a branch, a stump, weeds, a bush, a log | the pack's |
+| crafted | workbench, stone furnace cold and lit, chest, candle lamp, striped rug, sprinkler, wool blanket | the pack's desk, oven, chest, oil lamp, mattress and quilt |
+| placed | dirt, cobble and plank paths, wooden and stone floors, a rail fence and gate, hedge, bench, lamp post, three flower beds in boxes, two saplings at three ages, the hand | the pack's, the hand `make_sprites.gd`'s |
+| crystal | a red, a blue and a white crystal on a stone pedestal | `make_sprites.gd`'s gems on a slab |
+| torch | a stone brazier, cold and with two flames | the pack's stone lamp |
+
+**Hand edits (P14), by the script:** the soil, the paths and the floors made whole (PixelLab drew
+each with a clear rim: its opaque middle repeated to fill the cell; the wood path's bluish edge
+column replaced); the bomb's dim frame darker; the copper and iron tools the plain ones with their
+grey iron in copper's and a blue steel's colours (so each tool's three tiers keep one shape); the
+furnace lit the cold one with its mouth filled from the lit one's fire (one shape); the lamp post
+unlit the lit one with its yellow panes dark glass (one shape); the rug made two cells wide by
+repeating its middle columns; the fence's post, rails and north and south pieces cut from one drawn
+section, and the gate in a north-south run from the same wood, as the pack's were cut; the grass,
+stubble, weeds, bush, berry bush and marsh shrub lightened (PixelLab drew them nearly black, as it
+did the brambles) and the berries brightened; picked, the berries turned to the leaves beside them,
+the cattails' heads taken off, the blossoms left as two petals, and both mushroom spots a drawn patch
+of moss with cut stalks; the brazier stood on the frame's foot and each flame stood in its bowl.
+
+**In code:** `FarmPlot.RIM` is `593e2c`, the new furrow brown (was `695953`, the pack's watered
+soil). `Rock.chip_colours()` keeps a rock's ore colour among its four chip colours (the most
+saturated colour drawn at least four times: `ORE_PIXELS`, `ORE_SATURATION`): PixelLab's ore rocks
+are mostly grey, and copper's orange had fallen to fifth, so its chips no longer flecked orange
+(`tests/gameplay/stroke_bursts_test.gd`). For show only. **`PixelGrade.INK` is kept** (`3b2936`):
+the new outlines are dark warm browns and greys (`2c1917`, `242123`, `372517` are the commonest edge
+colours), near it and a little darker; what it outlines in code (dungeon chests, doors, signposts,
+plates, push blocks) stands on the pack's tiles until phase E, which should look at it again.
+`Furnishing.LAMP_AT` (8, 3), `FIRE_AT` (8, 9), `Torch.FLAME_AT` (8, 2) and the lamp post's light
+(`"at": [8, 3]` in its data) still lie on or within a few pixels of the new flames and lanterns, so
+none moved (the lamp post's lantern is about three rows lower: its glow's middle sits at the
+lantern's top).
+
+**The palette (P4).** The items' reds, pinks and yellows, the pale blues of water and ice, and more
+of the soil's, the wood's and the plants' browns and greens lie far from the 72: the script adds 32
+colours they draw (the same k-means, each weighed by how often it is drawn, from those more than
+about 8 units from the 72), after a `# phase C:` line. `hearthvale.gpl` is 104 colours; the first 72
+are as they were. **The items sheet joins the style pictures** (P3, section 4) as
+`art/pixellab/style/items.png` (a row of 80) and `items_grid.png` (ten to a row), for the phases
+after this one once it is approved.
+
+**Gaps.**
+
+1. **A picked spot is an edit, not a drawing,** but for the mushrooms: both mushroom spots picked
+   show the same drawn moss patch, as the pack's two showed one pebble.
+2. **The fence's joins are cut by script:** a north-south run is a plain beam of the post's wood,
+   thinner and plainer than the drawn rails east and west; the gate in such a run is the same beam.
+3. **The rug is one drawing stretched,** its stripes repeated across the two cells.
+4. **The saplings' three ages are three drawings** (as section 5 asks), not one tree growing: the
+   oak's leaves and the cherry's stem differ a little from age to age.
+5. **The held tools are still the pack's** (phase F): the icons' hoe, pickaxe, can and axe are not
+   the ones in his hands.
+
+**What fits badly, said plainly.**
+
+- **The world is still the pack's** (phases D and E): the new things are browner and darker than
+  the pack's bright ground, and their near-black outlines stand out on it.
+- **The overgrowth is darker:** weeds, bushes and logs on the homestead read as dark clumps on the
+  bright grass, where the pack's were light green and orange; the field looks more overgrown.
+- **The quarry's rocks are dark grey on its dark floor,** and the ore shows as a few specks: copper
+  and iron read less than the pack's coloured spots did; coal and crystal read well.
+- **The bare soil is sandy and light,** lighter than the pack's dirt; tilled and watered are a clear
+  step darker each (the test holds it).
+- **The crops stand on little mounds of their own,** drawn over the soil.
+- **The lamp post is thinner,** its lantern smaller, and by night its light is where it was.
+- **The berry bush and the marsh shrub stay dark** after lightening, the berries small.
+- **The icons are busier** than the pack's flat ones, and some food (the soup, the shepherd's pie)
+  reads less at once.
+
+**Verified:** the whole suite, 1,344 cases, exit 0 (headless, `--continue`), after the last change
+(see `LOG.md`). Seen in 32 capture shots before and after from the same spots (16, 24, 34, 72, 80,
+102 to 104, 111, 114, 116, 119 to 121, 141, 145, 146, 149 to 151, 153, 155, 163, 164, 170, 172,
+173, 176, 188, 192, 210, 212: the item bar, the Tab menu's Pack, Tilda's lists, Oda's list, the
+workbench, the crops on the plot, the soil, the forage, the quarry, the overgrowth, the fenced
+yard by day and night, the saplings, the farmhouse and the shed furnished, the crystal switches,
+the torches), and shot 202 (the blanket) after; kept with the session's notes
+(`pixellab-phase-c/compare/`, and `sheets_before_after.png` for the ten sheets side by side). Not
+played by hand.
+
+**Tests:** rewritten, `tests/art/animal_icons_test.gd` (the three icons follow the custard, are drawn
+in the master palette, whole with their flash, and read as their animals: the sheep mostly light
+wool, the cow white and brown, the hen a light buff) and `tests/art/axe_art_test.gd` (the icons in
+the master palette, the copper and iron icons the plain one's shape with only its grey iron changed;
+the held frames still the pack's, checked as before against `ninja_adventure.gpl`). Added to
+`tests/art/art_sheets_test.gd`: the ten sheets drawn in the master palette, every frame with a
+picture, and the soil, paths and floors whole. `farm_look_ui_and_soil_test.gd` passes as it stands
+(the soil darker as it is worked).
+
+**For CLAUDE.md (the coordinator's):** in "Most of the art is the pack's", `crops`, `soil`, `items`,
+`placed`, `crafted`, `rocks`, `breakables`, `forage` and `torch` are no longer the pack's but
+PixelLab's (phase C), with `crystal`; "Still today's (gaps)" loses the sheep's icon in Oda's list,
+the four icons (the shuttle, the cattail root, the wisp ember, the sprinkler), the sprinkler and the
+hand on the ground; the master palette is 104 colours (A's 48, B's 24, C's 32); "Colours in code
+that match the art" names the plot's rim, now `593e2c`; the axe's icons are PixelLab's (the
+paragraph on the axe's pictures still says "three icons at the end of `items.png`", but they are no
+longer the pack's), and `axe_art_test.gd` reads `ninja_adventure.gpl` for the held frames only;
+`Rock.chip_colours()` keeps a rock's ore colour; and the plan's status (phase C built, waiting for
+review).
+
+**For the review:** whether the icons and the small things suit (any can be another of its call's
+candidates: a number in the script, no generation); the darker overgrowth and quarry rocks (a
+lightening by script, as the brambles had, costs nothing); the sandy bare soil; and whether to go on
+to phase D, the ground, the water, the edges and the trees, which opens with one pro tileset shown
+to you first.
