@@ -1186,13 +1186,13 @@ colour. Nothing else changed.
 tests that did). `art/README.md` ("Art from PixelLab" in place of "Art from a pack"),
 `docs/ASSETS.md` (each row, and the pack's section says when it was taken out), `art/sheets.json`'s
 words and the comments of `UiParts`, `HeldTools`, `SceneryAtlas`, `EdgeAtlas` no longer say the
-pack's art is in the game. **The pack's `Audio` folder** (188 files, 96 MB) was never in git (it is
-`.gitignore`d) and is still on disk in `art/packs/ninja-adventure/`: removing it cannot be undone
-from git, so it waits for the user's word. `art/incoming/` (the user's own PixelLab sheets) is kept.
+pack's art is in the game. **The pack's `Audio` folder** (188 files, 96 MB) was never in git (it was
+`.gitignore`d); at the user's word ("Yes, delete it", 2026-11-28) it is deleted from the disk too, and
+`art/packs/` is gone with its `.gitignore` lines. `art/incoming/` (the user's own PixelLab sheets) is kept.
 
 **Gaps.**
 
-1. **The pack's `Audio` folder is still on disk** (above).
+1. ~~The pack's `Audio` folder still on disk~~: deleted at the user's word (above).
 2. **The frame is drawn by script** in the panel's colours, not cut from it: the panel's border is
    twice the frame's depth.
 3. **CLAUDE.md still describes the pack** ("Most of the art is the pack's") until the coordinator

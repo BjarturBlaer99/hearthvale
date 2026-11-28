@@ -157,7 +157,8 @@ made by an AI may not be protected by copyright at all.
   generations (the title 25, the panel 10, the dials 10). The colours in code of the boxes
   (`PanelFrame`), the hearts, the energy bar and the item bar's slots are the master palette's
   (the gold and wood the panel's, the hearts' red the heart icon's). **The Ninja Adventure pack and
-  `art/palettes/ninja_adventure.gpl` are taken out of the working tree** (P7), kept in git history.
+  `art/palettes/ninja_adventure.gpl` are taken out of the working tree** (P7), kept in git history;
+  its `Audio` folder, never in git, is deleted from the disk at the user's word.
   With this phase every picture the game shows is PixelLab's.
 
 ## Made in code, and still made in code
