@@ -17,6 +17,9 @@ const SFX: Array[String] = [
 	"torch", "snuff", "fall", "sink", "whiff", "eat", "morning", "collapse",
 	"hoe", "pour", "fill", "plant", "harvest", "skill", "friend",
 	"wisp_flare", "wisp_dart",
+	"pick", "rock_break", "lift", "craft", "furnace",
+	"set_down", "take_up", "built",
+	"cluck", "bleat", "low",
 ]
 
 ## Each song: tempo, bars (4/4; every track must last bars x 8 eighths), and its tracks.
@@ -68,6 +71,45 @@ const SONGS: Dictionary = {
 		{"wave": "square", "duty": 0.125, "volume": 0.035, "notes":
 			"R:3 A5:1 R:4 R:5 F5:1 R:2 R:3 D6:1 R:4 R:5 C6:1 R:2 " +
 			"R:3 A#5:1 R:4 R:5 A5:1 R:2 R:3 E6:1 R:4 R:5 D6:1 R:2"},
+	]},
+	# Slow and hollow, E minor, for the Old Quarry: | Em | Em | C | D | Em | G | Am B | Em |
+	# A few long notes with room between them over a low drone, and a far-off tapping.
+	"mine": {"bpm": 60, "bars": 8, "tracks": [
+		{"wave": "triangle", "volume": 0.20, "notes":
+			"E4:4 R:4 G4:2 B4:2 A4:4 G4:4 E4:2 R:2 F#4:4 D4:4 " +
+			"E4:2 G4:2 B4:4 D5:4 B4:2 R:2 C5:2 A4:2 B4:4 E4:6 R:2"},
+		{"wave": "triangle", "volume": 0.27, "notes":
+			"E2:8 E2:8 C2:8 D2:8 E2:8 G2:8 A2:4 B2:4 E2:8"},
+		{"wave": "square", "duty": 0.125, "volume": 0.03, "notes":
+			"R:2 B5:1 R:5 R:6 E6:1 R:1 R:2 G5:1 R:5 R:6 A5:1 R:1 " +
+			"R:2 B5:1 R:5 R:6 D6:1 R:1 R:2 E5:1 R:5 R:6 B5:1 R:1"},
+	]},
+	# The hero's own land (the Homestead), by day: unhurried and at ease, D major:
+	# | D | A | Bm | G | D | G | A | D |. A plain tune over a walking bass and a soft
+	# broken chord, with no drums: slower than the village's and a step lower in the voice.
+	"homestead": {"bpm": 92, "bars": 8, "tracks": [
+		{"wave": "square", "duty": 0.25, "volume": 0.17, "notes":
+			"F#4:2 A4:2 D5:3 E5:1 C#5:2 A4:2 E5:4 D5:2 F#5:2 B4:3 D5:1 B4:2 G4:2 D5:2 R:2 " +
+			"F#4:2 A4:2 D5:2 F#5:2 G5:3 F#5:1 E5:2 D5:2 E5:2 C#5:2 A4:2 E5:2 D5:6 R:2"},
+		{"wave": "triangle", "volume": 0.30, "notes":
+			"D2:4 A2:4 A1:4 E2:4 B1:4 F#2:4 G1:4 D2:4 D2:4 A2:4 G1:4 D2:4 A1:4 E2:4 D2:4 D2:4"},
+		{"wave": "square", "duty": 0.5, "volume": 0.055, "notes":
+			"D4:1 F#4:1 A4:1 F#4:1 D4:1 F#4:1 A4:1 F#4:1 C#4:1 E4:1 A4:1 E4:1 C#4:1 E4:1 A4:1 E4:1 " +
+			"B3:1 D4:1 F#4:1 D4:1 B3:1 D4:1 F#4:1 D4:1 B3:1 D4:1 G4:1 D4:1 B3:1 D4:1 G4:1 D4:1 " +
+			"D4:1 F#4:1 A4:1 F#4:1 D4:1 F#4:1 A4:1 F#4:1 B3:1 D4:1 G4:1 D4:1 B3:1 D4:1 G4:1 D4:1 " +
+			"C#4:1 E4:1 A4:1 E4:1 C#4:1 E4:1 A4:1 E4:1 D4:1 F#4:1 A4:1 F#4:1 D4:4"},
+	]},
+	# The same land after dark: the day's tune in long notes, quieter than the game's own
+	# night tune (every voice is lower in volume), D major: | D | Bm | G | A | D | G | Em A | D |.
+	"homestead_night": {"bpm": 66, "bars": 8, "tracks": [
+		{"wave": "triangle", "volume": 0.16, "notes":
+			"F#4:4 A4:4 D5:6 R:2 B4:4 G4:4 A4:6 R:2 " +
+			"F#4:4 D5:4 B4:6 R:2 G4:4 E4:4 D4:6 R:2"},
+		{"wave": "triangle", "volume": 0.20, "notes":
+			"D2:8 B1:8 G1:8 A1:8 D2:8 G1:8 E2:4 A1:4 D2:8"},
+		{"wave": "square", "duty": 0.125, "volume": 0.025, "notes":
+			"R:5 A5:1 R:2 R:3 F#5:1 R:4 R:5 D6:1 R:2 R:3 E5:1 R:4 " +
+			"R:5 A5:1 R:2 R:3 B5:1 R:4 R:5 G5:1 R:2 R:3 D5:1 R:4"},
 	]},
 	# Sparse and watchful, A minor: | Am | F | G | Em | Am | F | Dm E | Am |
 	"dungeon": {"bpm": 84, "bars": 8, "tracks": [
@@ -192,6 +234,65 @@ static func effect(id: String) -> PackedFloat32Array:
 		"wisp_dart":
 			# And letting go: a quick falling rush.
 			return Synth.mix(Synth.tone(&"sine", 1900, 500, 0.22, 0.24, 0.002, 0.14), Synth.tone(&"noise", 7000, 1800, 0.2, 0.10, 0.002, 0.12, 0.5, 41))
+		"pick":
+			# Iron on stone: a bright clink over a short thud.
+			return Synth.mix(Synth.tone(&"square", 1500, 900, 0.05, 0.20, 0.001, 0.04, 0.25), Synth.tone(&"noise", 3000, 800, 0.08, 0.24, 0.001, 0.06, 0.5, 61))
+		"rock_break":
+			# A rock giving way: a crack, and the pieces settling.
+			return Synth.join([
+				Synth.mix(Synth.tone(&"noise", 1800, 300, 0.18, 0.36, 0.001, 0.12, 0.5, 62), Synth.tone(&"square", 170, 60, 0.12, 0.24, 0.001, 0.08, 0.5)),
+				Synth.tone(&"noise", 900, 250, 0.12, 0.16, 0.005, 0.10, 0.5, 63),
+			])
+		"lift":
+			# The old lift going down: a low hum sinking under the rattle of its rope.
+			return Synth.mix(Synth.tone(&"triangle", 180, 90, 0.6, 0.20, 0.02, 0.3), Synth.tone(&"noise", 1200, 500, 0.6, 0.09, 0.02, 0.3, 0.5, 64))
+		"craft":
+			# Something made at the workbench: two knocks of a mallet and a bright tap.
+			return Synth.join([
+				Synth.mix(Synth.tone(&"square", 220, 150, 0.06, 0.26, 0.001, 0.05, 0.5), Synth.tone(&"noise", 1400, 500, 0.06, 0.18, 0.001, 0.05, 0.5, 71)), Synth.silence(0.05),
+				Synth.mix(Synth.tone(&"square", 240, 160, 0.06, 0.24, 0.001, 0.05, 0.5), Synth.tone(&"noise", 1500, 500, 0.06, 0.16, 0.001, 0.05, 0.5, 72)), Synth.silence(0.04),
+				Synth.tone(&"sine", 1175, 1175, 0.16, 0.20, 0.002, 0.13),
+			])
+		"furnace":
+			# The furnace catching: a low breath that swells into a roar and settles.
+			return Synth.mix(Synth.tone(&"noise", 300, 1100, 0.7, 0.24, 0.25, 0.3, 0.5, 73), Synth.tone(&"triangle", 70, 110, 0.7, 0.16, 0.2, 0.3))
+		"set_down":
+			# A thing set down on the land: a firm knock on the ground and a short settle.
+			return Synth.join([
+				Synth.mix(Synth.tone(&"square", 190, 120, 0.07, 0.24, 0.001, 0.05, 0.5), Synth.tone(&"noise", 900, 300, 0.07, 0.20, 0.001, 0.05, 0.5, 81)),
+				Synth.tone(&"noise", 500, 220, 0.06, 0.10, 0.004, 0.05, 0.5, 82),
+			])
+		"take_up":
+			# A thing taken up again: a soft scrape and a light knock, rising.
+			return Synth.join([
+				Synth.tone(&"noise", 600, 1500, 0.07, 0.16, 0.004, 0.04, 0.5, 83),
+				Synth.mix(Synth.tone(&"square", 240, 330, 0.06, 0.20, 0.001, 0.04, 0.5), Synth.tone(&"noise", 1200, 700, 0.05, 0.12, 0.001, 0.04, 0.5, 84)),
+			])
+		"built":
+			# A building finished on the farm: three knocks of a mallet, then a bright chime.
+			return Synth.join([
+				Synth.mix(Synth.tone(&"square", 200, 140, 0.06, 0.22, 0.001, 0.05, 0.5), Synth.tone(&"noise", 1000, 400, 0.06, 0.16, 0.001, 0.05, 0.5, 85)), Synth.silence(0.06),
+				Synth.mix(Synth.tone(&"square", 210, 150, 0.06, 0.22, 0.001, 0.05, 0.5), Synth.tone(&"noise", 1050, 400, 0.06, 0.16, 0.001, 0.05, 0.5, 86)), Synth.silence(0.06),
+				Synth.mix(Synth.tone(&"square", 230, 160, 0.06, 0.24, 0.001, 0.05, 0.5), Synth.tone(&"noise", 1100, 420, 0.06, 0.18, 0.001, 0.05, 0.5, 87)), Synth.silence(0.05),
+				Synth.mix(Synth.tone(&"sine", 784, 784, 0.30, 0.18, 0.004, 0.26), Synth.tone(&"sine", 1175, 1175, 0.30, 0.12, 0.004, 0.26)),
+			])
+		"cluck":
+			# A hen petted: two quick clucks, each a short pinched note falling, with a breath of grain.
+			return Synth.join([
+				Synth.mix(Synth.tone(&"square", 720, 420, 0.06, 0.20, 0.003, 0.04, 0.25), Synth.tone(&"noise", 2600, 1800, 0.04, 0.06, 0.002, 0.03, 0.5, 91)), Synth.silence(0.05),
+				Synth.mix(Synth.tone(&"square", 780, 400, 0.09, 0.22, 0.003, 0.06, 0.25), Synth.tone(&"noise", 2400, 1600, 0.05, 0.06, 0.002, 0.04, 0.5, 92)),
+			])
+		"bleat":
+			# A sheep petted: a wavering "baa", a reedy note that shakes as it falls.
+			var baa: Array = []
+			for i: int in 7:
+				var high: float = 390.0 - i * 9.0
+				baa.append(Synth.tone(&"square", high + (14.0 if i % 2 == 0 else -14.0), high - (14.0 if i % 2 == 0 else -14.0), 0.05, 0.16, 0.004 if i == 0 else 0.0, 0.03 if i == 6 else 0.0, 0.35))
+			return Synth.mix(Synth.join(baa), Synth.tone(&"triangle", 195, 170, 0.35, 0.12, 0.02, 0.12))
+		"low":
+			# A cow petted: a long, low "moo" that rises a little and sinks away.
+			return Synth.mix(Synth.join([Synth.tone(&"triangle", 110, 140, 0.22, 0.34, 0.06, 0.0), Synth.tone(&"triangle", 140, 98, 0.42, 0.34, 0.0, 0.3)]),
+				Synth.join([Synth.tone(&"square", 220, 280, 0.22, 0.06, 0.06, 0.0, 0.2), Synth.tone(&"square", 280, 196, 0.42, 0.06, 0.0, 0.3, 0.2)]))
 		"whiff":
 			# A blow passing through the Shade: thin air.
 			return Synth.tone(&"noise", 9000, 2500, 0.12, 0.16, 0.02, 0.08, 0.5, 33)

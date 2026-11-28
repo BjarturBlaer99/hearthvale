@@ -20,9 +20,9 @@ const SHADOW: Color = Color(0, 0, 0, 0.3)
 ## How long a Bogwisp takes to rise out of the water as night falls, and to fade as it ends.
 const RISE_TIME: float = 0.8
 ## A Bogwisp's own light: how far it glows, its colour, and how see-through it is while it
-## has no body.
+## has no body. The colour matches its picture (PixelLab's marsh wisp, its pale core, `d1f6f8`).
 const WISP_GLOW: float = 20.0
-const WISP_COLOR: Color = Color(0.62, 0.95, 0.86)
+const WISP_COLOR: Color = Color("d1f6f8")
 const WISP_UNLIT: float = 0.62
 ## Where a Bogwisp hangs, above the spot on the ground it is over.
 const WISP_AT: Vector2 = Vector2(0, -10)
@@ -38,6 +38,9 @@ var data: Dictionary = {}
 ## Whether it is met out of doors at night (the area says so before setup): it is set up from
 ## its data as the night makes it (NightRules), and tinted so the difference shows.
 var night: bool = false
+## Where it is met (the area says so before setup: its dungeon's id, or the area's own): a
+## place the dungeons' rules name sets it up tougher (DungeonRules).
+var place: StringName = &""
 ## Whether light reaches a point (area px): the area says how (LightRules, the lights that
 ## count for a Bogwisp). Only a Bogwisp asks; unset, nothing is lit.
 var is_lit_at: Callable
@@ -84,6 +87,9 @@ func setup(terrain_query: TerrainQuery, hero: Node2D, rng: RandomNumberGenerator
 		unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 		material = unshaded
 		modulate = NIGHT_TINT
+	# In a dungeon (or a deep floor of the quarry) a monster is tougher, by the place's numbers.
+	if place != &"":
+		data = DungeonRules.new(DataRegistry.get_rules(DataRegistry.RULES_DUNGEON)).strengthen(data, place)
 	terrain = terrain_query
 	target = hero
 	_rng = rng
@@ -289,7 +295,7 @@ func _on_shot(direction: Vector2) -> void:
 	EventBus.sound.emit(&"arrow")
 
 
-# --- Drawing (pixel art painted by tools/art/make_sprites.gd) ------------------
+# --- Drawing (pixel art in gameplay/art/) ---------------------------------------
 
 const SLIME_SHEET: Texture2D = preload("res://gameplay/art/slime.png")
 const BAT_SHEET: Texture2D = preload("res://gameplay/art/bat.png")

@@ -1,0 +1,24 @@
+{
+	"id": "log",
+	"name": "Fallen log",
+	"breaks_on": [
+		"axe",
+		"bomb"
+	],
+	"hits": 3,
+	"returns": "never",
+	"sound": "cut",
+	"burst": "splinters",
+	"frames": {
+		"whole": "log",
+		"broken": ""
+	},
+	"drops": [
+		{
+			"type": "item",
+			"item": "wood",
+			"count": 3,
+			"weight": 1
+		}
+	]
+}

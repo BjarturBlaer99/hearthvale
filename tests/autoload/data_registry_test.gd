@@ -22,14 +22,16 @@ func test_starting_items_are_registered_in_id_order() -> void:
 	# (P2d added the food: blossom_tea, bread, cherry_blossom, mushroom, wild_berries. P3a added
 	# the farm's tools: hoe, watering_can, and the water the can holds. P3b added the five crops
 	# and a seed for each. P3c added four dishes: mushroom_soup, pumpkin_pie, roast_turnip,
-	# vegetable_stew.)
+	# vegetable_stew. The Homestead's phase 3 added hay and a kit for each building, phase 4 an egg, milk,
+	# wool, cloth and three dishes: custard, fried_egg, omelette. The icons-axe-bar plan's step A2
+	# the three axes.)
 	_registry.load_all()
-	assert_array(_registry.ids(&"items")).is_equal([&"arrow", &"berry_jam", &"big_key", &"blossom_tea", &"bog_mushroom", &"bomb", &"bow", &"bread", &"carrot", &"carrot_cake", &"carrot_seeds", &"cattail_root", &"cherry_blossom", &"coin", &"egg_basket", &"ember_tea", &"hoe", &"iron_sword", &"lantern", &"marsh_berries", &"marsh_stew", &"mushroom", &"mushroom_soup", &"potato", &"potato_seeds", &"pumpkin", &"pumpkin_pie", &"pumpkin_seeds", &"roast_turnip", &"shepherds_pie", &"small_key", &"turnip", &"turnip_seeds", &"vegetable_stew", &"water", &"watering_can", &"weavers_shuttle", &"wheat", &"wheat_seeds", &"wild_berries", &"wisp_ember", &"wooden_sword"])
+	assert_array(_registry.ids(&"items")).is_equal([&"arrow", &"axe", &"barn_kit", &"bench", &"berry_jam", &"big_key", &"blossom_tea", &"bog_mushroom", &"bomb", &"bow", &"bread", &"carrot", &"carrot_cake", &"carrot_seeds", &"cattail_root", &"cherry_blossom", &"cherry_sapling", &"cloth", &"coal", &"coin", &"coop_kit", &"copper_axe", &"copper_bar", &"copper_hoe", &"copper_ore", &"copper_pickaxe", &"copper_watering_can", &"crystal", &"custard", &"dirt_path", &"egg", &"egg_basket", &"ember_tea", &"fence", &"fibre", &"flower_bed_blue", &"flower_bed_red", &"flower_bed_yellow", &"fried_egg", &"gate", &"gold_bar", &"gold_ore", &"hay", &"hedge", &"hoe", &"iron_axe", &"iron_bar", &"iron_hoe", &"iron_ore", &"iron_pickaxe", &"iron_sword", &"iron_watering_can", &"lamp_post", &"lantern", &"marsh_berries", &"marsh_stew", &"milk", &"miners_lantern", &"mushroom", &"mushroom_soup", &"oak_sapling", &"omelette", &"pickaxe", &"potato", &"potato_seeds", &"pumpkin", &"pumpkin_pie", &"pumpkin_seeds", &"roast_turnip", &"shed_kit", &"shepherds_pie", &"silo_kit", &"small_key", &"sprinkler", &"stone", &"stone_flooring", &"stone_path", &"turnip", &"turnip_seeds", &"vegetable_stew", &"water", &"watering_can", &"weavers_shuttle", &"well_kit", &"wheat", &"wheat_seeds", &"wild_berries", &"wisp_ember", &"wood", &"wood_path", &"wooden_flooring", &"wooden_sword", &"wool"])
 	assert_str(_registry.get_item(&"wooden_sword").get("name", "")).is_equal("Wooden Sword")
 	var found: Array = []
 	for entry: Dictionary in _registry.entries(&"items"):
 		found.append(entry["id"])
-	assert_array(found).is_equal(["arrow", "berry_jam", "big_key", "blossom_tea", "bog_mushroom", "bomb", "bow", "bread", "carrot", "carrot_cake", "carrot_seeds", "cattail_root", "cherry_blossom", "coin", "egg_basket", "ember_tea", "hoe", "iron_sword", "lantern", "marsh_berries", "marsh_stew", "mushroom", "mushroom_soup", "potato", "potato_seeds", "pumpkin", "pumpkin_pie", "pumpkin_seeds", "roast_turnip", "shepherds_pie", "small_key", "turnip", "turnip_seeds", "vegetable_stew", "water", "watering_can", "weavers_shuttle", "wheat", "wheat_seeds", "wild_berries", "wisp_ember", "wooden_sword"])
+	assert_array(found).is_equal(["arrow", "axe", "barn_kit", "bench", "berry_jam", "big_key", "blossom_tea", "bog_mushroom", "bomb", "bow", "bread", "carrot", "carrot_cake", "carrot_seeds", "cattail_root", "cherry_blossom", "cherry_sapling", "cloth", "coal", "coin", "coop_kit", "copper_axe", "copper_bar", "copper_hoe", "copper_ore", "copper_pickaxe", "copper_watering_can", "crystal", "custard", "dirt_path", "egg", "egg_basket", "ember_tea", "fence", "fibre", "flower_bed_blue", "flower_bed_red", "flower_bed_yellow", "fried_egg", "gate", "gold_bar", "gold_ore", "hay", "hedge", "hoe", "iron_axe", "iron_bar", "iron_hoe", "iron_ore", "iron_pickaxe", "iron_sword", "iron_watering_can", "lamp_post", "lantern", "marsh_berries", "marsh_stew", "milk", "miners_lantern", "mushroom", "mushroom_soup", "oak_sapling", "omelette", "pickaxe", "potato", "potato_seeds", "pumpkin", "pumpkin_pie", "pumpkin_seeds", "roast_turnip", "shed_kit", "shepherds_pie", "silo_kit", "small_key", "sprinkler", "stone", "stone_flooring", "stone_path", "turnip", "turnip_seeds", "vegetable_stew", "water", "watering_can", "weavers_shuttle", "well_kit", "wheat", "wheat_seeds", "wild_berries", "wisp_ember", "wood", "wood_path", "wooden_flooring", "wooden_sword", "wool"])
 
 
 func test_missing_required_field_is_reported_and_not_loaded() -> void:
@@ -49,6 +51,28 @@ func test_unresolved_references_are_reported() -> void:
 	_assert_reported(errors, "unknown stage 'nowhere'")
 	_assert_reported(errors, "unknown quest status 'abandoned'")
 	_assert_reported(errors, "can never finish")
+
+
+func test_the_sorted_lists_are_kept_as_copies_and_follow_the_data() -> void:
+	# The lists are worked out once (the dungeons' lag, 2026-11-25): what a caller does to one
+	# never reaches the next, and loading other data gives that data's lists.
+	_registry.load_all()
+	var ids: Array[StringName] = _registry.ids(&"items")
+	var count: int = ids.size()
+	ids.clear()
+	var entries: Array[Dictionary] = _registry.entries(&"items")
+	entries.reverse()
+	assert_int(_registry.ids(&"items").size()).is_equal(count)
+	assert_str(str(_registry.entries(&"items")[0]["id"])).override_failure_message("still in id order").is_equal("arrow")
+	_registry.load_all(FIXTURES.path_join("bad_wood"))
+	var fixture_ids: Array[StringName] = _registry.ids(&"items")
+	assert_bool(fixture_ids.size() < count).override_failure_message("the fixture's own items, not the project's kept list").is_true()
+	var expected: Array = fixture_ids.map(func(id: StringName) -> String: return String(id))
+	expected.sort()
+	assert_array(fixture_ids.map(func(id: StringName) -> String: return String(id))).is_equal(expected)
+	assert_int(_registry.entries(&"items").size()).is_equal(fixture_ids.size())
+	_registry.load_all()
+	assert_int(_registry.ids(&"items").size()).is_equal(count)
 
 
 func test_villagers_and_signs_have_their_conversations() -> void:
@@ -80,7 +104,7 @@ func test_bad_enemies_are_reported() -> void:
 
 func test_breakables_are_registered() -> void:
 	_registry.load_all()
-	assert_array(Array(_registry.ids(&"breakables")).map(func(id: StringName) -> String: return String(id))).contains_exactly_in_any_order(["grass", "pot"])
+	assert_array(Array(_registry.ids(&"breakables")).map(func(id: StringName) -> String: return String(id))).contains_exactly_in_any_order(["grass", "pot", "branch", "stump", "weeds", "bush", "log", "farm_stump", "meadow_grass"])
 	assert_array(_registry.get_breakable(&"pot")["breaks_on"]).contains(["sword", "bomb"])
 
 

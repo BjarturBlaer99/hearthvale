@@ -79,3 +79,24 @@ signal recipe_learned(recipe_id: StringName)
 ## is in the flags (LeftItems), and whoever runs the area lays it at his feet.
 signal items_owed
 
+## A conversation asks to be taken somewhere (the `travel` effect: the mine's lift): whoever
+## runs the area goes there when the conversation closes.
+signal travel_requested(area_id: StringName, entry: StringName)
+
+## Something was made at the workbench (GameState.craft): a thing for the pack, or a
+## furnishing that now stands in the hero's home.
+signal crafted(recipe_id: StringName)
+
+## The furnace was lit, or what it made was taken out: whoever draws it shows it so.
+signal furnace_changed
+
+## Something on the hero's land was cleared for good (GameState.clear_debris; the Homestead).
+signal homestead_changed
+
+## A morning finished a building on the hero's land: a site set down the day before stands, or
+## (`big`) an upgrade bought the day before is done (GameState.start_next_day).
+signal building_finished(building_id: StringName, big: bool)
+
+
+## An animal of the hero's land was petted (the Homestead, phase 4): its place in the herd.
+signal animal_petted(index: int)

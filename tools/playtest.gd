@@ -30,7 +30,9 @@ const KEYS: String = "keys"
 ## and skills=<level> with every skill at that level: -- village 19:30 energy=12 skills=3
 ## A scenario's "flags" came true long ago (no day is kept for them); its "today" flags came
 ## true this very day, for what waits a day on them (the crypt's bars). "day" is the day it is
-## (the plot wakes that many mornings), and "friends" the points of friendship with villagers.
+## (the plot wakes that many mornings), "friends" the points of friendship with villagers, and
+## "skills" the level of each skill it names (the rest begin at 1). "cleared" are rectangles of
+## its area's cells whose overgrowth is gone already (the homestead's).
 const SCENARIOS: Dictionary = {
 	# A late day: the sixth morning at home, the keep quiet and the crypt open, every villager
 	# one liked gift short of two marks (when four ask a favour and three teach a recipe), and a
@@ -75,7 +77,7 @@ const SCENARIOS: Dictionary = {
 		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
 	},
 	# By the chapel's door on the day the Warden fell: the bars are down until he has slept (his
-	# cottage is the thatched house at the west end of the lane).
+	# farmhouse is out the lane's west end, on his own land).
 	"rest": {
 		"area": &"village",
 		"cell": Vector2i(23, 8),
@@ -93,14 +95,93 @@ const SCENARIOS: Dictionary = {
 			[&"wheat", 3], [&"potato", 2], [&"pumpkin", 1], [&"mushroom", 2]],
 		"flags": [],
 	},
-	# On the road by the plot, with the hoe, the watering can (empty: the well is to the east),
-	# seeds of every crop and a sword: for trying the farm. The bed at home ends a day.
+	# On the homestead's road above the field's clear corner, with the hoe, the watering can
+	# (empty: the pond is in the south-west corner of the land), seeds of every crop, a sword and
+	# the axe: for trying the farm. The bed in the farmhouse, up the path, ends a day.
 	"farm": {
-		"area": &"village",
-		"cell": Vector2i(15, 17),
-		"items": [[&"wooden_sword", 1], [&"hoe", 1], [&"watering_can", 1], [&"turnip_seeds", 5], [&"carrot_seeds", 3],
+		"area": &"homestead",
+		"cell": Vector2i(25, 15),
+		"items": [[&"wooden_sword", 1], [&"hoe", 1], [&"watering_can", 1], [&"axe", 1], [&"turnip_seeds", 5], [&"carrot_seeds", 3],
 			[&"wheat_seeds", 3], [&"potato_seeds", 3], [&"pumpkin_seeds", 2], [&"coin", 30]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe"],
+	},
+	# Arriving on the homestead by the lane from Hearthvale, with a sword, the axe (for logs and
+	# stumps) and all three pickaxes (the plain one for rocks, the Copper for boulders, the Iron
+	# for great boulders), the hoe, the can and a few seeds: for trying the land, clearing it, and
+	# the farm's two tunes (add an hour for the night's: -- homestead 20:30).
+	"homestead": {
+		"area": &"homestead",
+		"cell": Vector2i(37, 14),
+		"items": [[&"wooden_sword", 1], [&"axe", 1], [&"pickaxe", 1], [&"copper_pickaxe", 1], [&"iron_pickaxe", 1], [&"hoe", 1],
+			[&"watering_can", 1], [&"turnip_seeds", 5], [&"bread", 3], [&"coin", 30]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe"],
+	},
+	# On the homestead east of the farmhouse's door, where the ground is cleared (columns 29 to
+	# 37, rows 8 to 13, and the strip below the road), with a stock of everything that can be set
+	# down: for trying build mode. B opens it; the mouse points at a cell and the movement keys
+	# move the ghost; a left click sets down and a right click takes up; the wheel and 1 to 9
+	# choose (the hand, the bar's first slot, lifts a thing to move it); B, Tab or Esc leave.
+	# A sword and the axe too, to clear more ground; wood, stone and coins for the workbench's "Place" tab
+	# (in the farmhouse) and Tilda's hedges, flower beds and saplings. A lamp post lights at
+	# 18:30 (-- build 18:20), and a sapling grows a stage with the bed's mornings.
+	"build": {
+		"area": &"homestead",
+		"cell": Vector2i(30, 13),
+		"items": [[&"wooden_sword", 1], [&"axe", 1], [&"fence", 40], [&"gate", 4], [&"dirt_path", 20], [&"stone_path", 20], [&"wood_path", 20],
+			[&"wooden_flooring", 20], [&"stone_flooring", 20], [&"hedge", 12], [&"lamp_post", 4], [&"bench", 2],
+			[&"flower_bed_red", 4], [&"flower_bed_yellow", 4], [&"flower_bed_blue", 4], [&"oak_sapling", 3], [&"cherry_sapling", 2],
+			[&"wood", 20], [&"stone", 20], [&"coin", 60]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe"],
+		"cleared": [Rect2i(29, 8, 9, 6), Rect2i(20, 16, 18, 1)],
+	},
+	# On the homestead with the coins, materials and skill to buy every building's plan at the
+	# workbench (in the farmhouse, up the path), and the yard east of the house and the land west
+	# of it cleared for them (the Homestead, phase 3). A pack's stack holds only so much (wood 30,
+	# stone and fibre 50): the farmhouse's chest holds the rest. Bought, a plan is a kit: B opens
+	# build mode, where it is set down; the bed brings the morning that finishes it. The hand
+	# lifts a building to move it; a right click on one asks, and a second pulls it down. A sword,
+	# and the hay the Silo takes, from the meadow's tall grass in the north-west.
+	"buildings": {
+		"area": &"homestead",
+		"cell": Vector2i(30, 13),
+		"items": [[&"wooden_sword", 1], [&"wood", 30], [&"stone", 50], [&"fibre", 50], [&"copper_bar", 10], [&"iron_bar", 10],
+			[&"gold_bar", 4], [&"copper_ore", 10], [&"coin", 999]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"home/chest"],
+		"chest": [[&"wood", 30], [&"wood", 30], [&"wood", 30], [&"wood", 30], [&"stone", 50], [&"stone", 50], [&"stone", 50], [&"fibre", 20]],
+		"skills": {&"farming": 3},
+		"cleared": [Rect2i(29, 8, 9, 6), Rect2i(3, 6, 23, 8), Rect2i(3, 14, 17, 6), Rect2i(20, 16, 18, 1)],
+	},
+	# The same farm the morning after every building was set down: the Coop and the Silo east of
+	# the farmhouse, the Barn, the Shed and the Well west of it (the Homestead, phase 3). Their
+	# doors lead into their rooms; the shed's chests and furnace are on the workbench's "Build"
+	# tab; the can fills at the Well and the Silo takes hay. Materials and coins for the two
+	# upgrades and the shed's furnishings.
+	"built": {
+		"area": &"homestead",
+		"cell": Vector2i(28, 13),
+		"items": [[&"wooden_sword", 1], [&"watering_can", 1], [&"hay", 12], [&"wood", 30], [&"stone", 50], [&"fibre", 20],
+			[&"copper_bar", 4], [&"iron_bar", 4], [&"gold_bar", 2], [&"copper_ore", 10], [&"coin", 999]],
 		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds"],
+		"cleared": [Rect2i(29, 8, 9, 6), Rect2i(3, 6, 23, 8), Rect2i(3, 14, 17, 6), Rect2i(20, 16, 18, 1)],
+		"standing": {&"coop": Vector2i(32, 9), &"silo": Vector2i(36, 10), &"barn": Vector2i(8, 7), &"shed": Vector2i(16, 7), &"well": Vector2i(21, 11)},
+	},
+	# On a farm with animals (the Homestead, phase 4): the Coop and the Barn west of the farmhouse,
+	# each with a fenced pasture before its door and a gate in it, the Silo east of the house with
+	# hay in it. Four hens, two sheep and two cows, out in their pastures by day and in their
+	# rooms from 20:00 (-- animals 21:00); one of each kind has its egg, wool or milk ready. A
+	# right click pets an animal and takes what it has. Farmer Oda's stall (in the village, by
+	# her field) sells more; the hearth cooks the eggs and milk, and Tilda buys them.
+	"animals": {
+		"area": &"homestead",
+		"cell": Vector2i(16, 15),
+		"items": [[&"wooden_sword", 1], [&"hay", 12], [&"mushroom", 4], [&"fence", 10], [&"gate", 2], [&"coin", 600]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds"],
+		"cleared": [Rect2i(29, 8, 9, 6), Rect2i(2, 6, 18, 11), Rect2i(20, 16, 18, 1)],
+		"standing": {&"coop": Vector2i(14, 7), &"barn": Vector2i(4, 7), &"silo": Vector2i(36, 10)},
+		"pens": [[Rect2i(13, 10, 6, 4), Vector2i(16, 14)], [Rect2i(3, 11, 8, 5), Vector2i(7, 16)]],
+		"animals": [&"chicken", &"chicken", &"chicken", &"chicken", &"sheep", &"sheep", &"cow", &"cow"],
+		"ready": [0, 4, 6],
+		"hay": 30,
 	},
 	# In Tilda's shop at her counter, with coins and a harvest: for trying her list. (Start it by
 	# day: the shop is shut from 18:00 to 08:00, and he could not get back in.)
@@ -134,6 +215,46 @@ const SCENARIOS: Dictionary = {
 		"items": [[&"wooden_sword", 1], [&"lantern", 1], [&"marsh_stew", 1], [&"bread", 2]],
 		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
 		"friends": {&"old_henrik": 5},
+	},
+	# In the Old Quarry's entrance hall with a Pickaxe, a sword and bread: for trying the mine
+	# from the top. (The lift has been nowhere yet.)
+	"quarry": {
+		"area": &"quarry",
+		"cell": Vector2i(2, 3),
+		"items": [[&"wooden_sword", 1], [&"pickaxe", 1], [&"bread", 5], [&"coin", 20]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
+	},
+	# On floor 7 of the quarry by its ladder, where the dark begins, with the Lantern, food, and
+	# the lift open to floors 4 and 7: for trying the deep floors and their Bogwisps.
+	"deep": {
+		"area": &"quarry_7",
+		"cell": Vector2i(8, 1),
+		"items": [[&"wooden_sword", 1], [&"pickaxe", 1], [&"lantern", 1], [&"bread", 5], [&"vegetable_stew", 2]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop",
+			&"quarry/lift/4", &"quarry/lift/7"],
+	},
+	# At home by the workbench, with what the mine and the fields give: stone and copper ore for the
+	# furnace, ore and coal to smelt, bars for the chest, the lamp, a sprinkler and the first tool
+	# upgrades, wheat and blossoms for the rug, and the Lantern, a gold bar and a crystal for the
+	# Miner's Lantern. Farming 2 and Mining 3, so every recipe is on the list. The furnace takes a
+	# night: the bed is by the west wall. The field is out of the door and across the road.
+	"craft": {
+		"area": &"home",
+		"cell": Vector2i(8, 3),
+		"items": [[&"wooden_sword", 1], [&"hoe", 1], [&"watering_can", 1], [&"pickaxe", 1], [&"lantern", 1],
+			[&"stone", 30], [&"copper_ore", 14], [&"coal", 10], [&"iron_ore", 9], [&"wood", 14],
+			[&"copper_bar", 6], [&"iron_bar", 3], [&"gold_bar", 1], [&"crystal", 1],
+			[&"wheat", 8], [&"cherry_blossom", 3], [&"turnip_seeds", 4], [&"bread", 3], [&"coin", 20]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
+		"skills": {&"farming": 2, &"mining": 3},
+	},
+	# At the keep's entrance, with Elder Bram's word given: the wooden sword and nothing else, as a
+	# hero first walks in (harder dungeons, 2026-11-23: for trying its rooms from the start).
+	"keep": {
+		"area": &"keep",
+		"cell": Vector2i(22, 42),
+		"items": [[&"wooden_sword", 1], [&"bread", 3]],
+		"flags": [&"took_wooden_sword", &"planted_first_crop", &"promised_elder_keep", &"keep_gate_open"],
 	},
 	# Outside the Iron Warden's hall: sword, bow, 20 arrows, the boss door already open.
 	"warden": {
@@ -212,10 +333,51 @@ func _start() -> void:
 		game_state.call(&"add_friendship", villager, friends[villager])
 	for flag: StringName in scenario["flags"]:
 		game_state.call(&"set_flag", flag, true)
+	# Ground cleared before he came: its weeds, logs and rocks are gone for good.
+	for patch: Rect2i in scenario.get("cleared", []):
+		for x: int in range(patch.position.x, patch.end.x):
+			for y: int in range(patch.position.y, patch.end.y):
+				game_state.call(&"clear_debris", scenario["area"], Vector2i(x, y))
+	# What the farmhouse's chest holds, and buildings that stood before he came (the Homestead):
+	# each set down, and a morning come.
+	for stack: Array in scenario.get("chest", []):
+		(game_state.call(&"store") as RefCounted).call(&"put", String(stack[0]), int(stack[1]), int(stack[1]))
+	var standing: Dictionary = scenario.get("standing", {})
+	for building: StringName in standing:
+		var kit: StringName = StringName("%s_kit" % building)
+		game_state.call(&"add_item", kit, 1)
+		game_state.call(&"set_down_kit", scenario["area"], standing[building], kit)
+	if not standing.is_empty():
+		game_state.call(&"start_next_day")
+		game_state.set(&"morning_news", PackedStringArray())
+	# Pastures fenced before he came, each a ring of fences round its ground (but where a
+	# building stands) with a gate; the animals, the silo's hay, and what each has ready (the
+	# Homestead, phase 4).
+	var homestead: RefCounted = game_state.call(&"homestead")
+	for pen: Array in scenario.get("pens", []):
+		var ground: Rect2i = pen[0]
+		var ring: Rect2i = ground.grow(1)
+		for x: int in range(ring.position.x, ring.end.x):
+			for y: int in range(ring.position.y, ring.end.y):
+				var at: Vector2i = Vector2i(x, y)
+				if ground.has_point(at) or game_state.call(&"building_covering", scenario["area"], at) != &"":
+					continue
+				homestead.call(&"set_down", at, &"standing", &"gate" if at == pen[1] else &"fence")
+	for kind: StringName in scenario.get("animals", []):
+		homestead.call(&"add_animal", kind)
+	for index: int in scenario.get("ready", []):
+		(homestead.call(&"animal", index) as Dictionary)["ready"] = true
+	if scenario.has("hay"):
+		homestead.set(&"hay", int(scenario["hay"]))
 	# Those came true long ago: no day is kept for them, so nothing waits a day on them.
 	(game_state.get(&"flag_days") as Dictionary).clear()
 	for flag: StringName in scenario.get("today", []):
 		game_state.call(&"set_flag", flag, true)
+	# A scenario's own skills: each at the level named, with just the points that level begins at.
+	var levels: Dictionary = scenario.get("skills", {})
+	for skill: StringName in levels:
+		var rules: Skills = game_state.call(&"skills")
+		(game_state.get(&"skill_points") as Dictionary)[skill] = rules.thresholds[clampi(int(levels[skill]), 1, rules.top_level()) - 1]
 	for arg: String in args.slice(1):
 		if DayClock.parse(arg) >= 0:
 			game_state.call(&"set_time", float((game_state.call(&"day_clock") as DayClock).in_day(arg)))

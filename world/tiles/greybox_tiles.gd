@@ -1,6 +1,6 @@
 class_name GreyboxTiles
 extends RefCounted
-## Layout of the generated greybox tile atlas (made by tools/greybox/). Shared by the build
+## Layout of the greybox tile atlas (world/tiles/greybox_tiles.png, the source since 2026-11-19). Shared by the build
 ## tools and the area scripts so atlas coordinates live in one place.
 ##
 ## Atlas rows (16 px tiles, 8 columns):
@@ -21,8 +21,9 @@ extends RefCounted
 ##   9 props for the Decor layer (see-through): tree, rock, fence, and the well's four quarters
 ##  10 raised dungeon floor ("ledge") by height 0-7: flagstones for platforms and walkways
 ##  11 water, animated: WATER_FRAMES frames side by side, the first being the tile maps use
-##  12 spawn markers for the hidden Spawns layer: grass, pot, chicken, butterfly, firefly (the
-##     area turns each into its node on load; never seen in the game)
+##  12 spawn markers for the hidden Spawns layer: grass, pot, chicken, butterfly, firefly, and
+##     since 2026-11-17 a rock of the quarry, a fallen branch and an old stump (the area turns
+##     each into its node on load; never seen in the game)
 ##  13 more props for the Decor layer: crate, keg, hay, logs, stump, lamp post, standing stone,
 ##     and a well bucket (decoration, walkable)
 ##  14 the market stall's six quarters, a washing line (decoration) and its post
@@ -44,13 +45,34 @@ extends RefCounted
 ##     (walkable looks), planks laid on the ground (the way to the marsh across Hearthvale's
 ##     east meadow, at any height), a mossy stone and a marsh lantern post (props), and a hole
 ##     through the ruined hut's roof (a decoration over it), and the lantern post burning
+##  25 the Old Quarry (2026-11-17), all on the Height layer: packed earth to walk on, the same
+##     earth solid (the quarry's props stand on it), a rock wall seen from above, the same wall
+##     showing its face (the baker picks it where floor lies south of a wall), the outcrop in
+##     the North Fields, the mine's mouth cut through it, and a ladder up a wall (a way out,
+##     walked onto as a stairway is)
+##  26 the quarry's looks, for the Decor layer: old rails, rubble and a vein of crystal
+##     (walkable looks), and a timber prop
+##  27 more spawn markers (the Homestead, 2026-11-18): what stands on the hero's land to be
+##     cleared: weeds, a bush, a fallen log, an old stump, a boulder and a great boulder (a
+##     plain rock of the land grows from row 12's rock marker), and (phase 3) the meadow's tall
+##     grass, which leaves hay and is back each morning
+##  28 the buildings the hero sets down on his land (the Homestead, phase 3), never on a map's
+##     Height layer: drawn by BuildingArt over the ground, as the farmhouse's tiles are laid.
+##     A building site (dug ground, and its stack of timber), and the barn's plank wall, its
+##     loft door and its door
+##  29 the silo, a 2 by 2 picture in quarters (north-west, north-east, south-west, south-east)
+##  30-32 two more roofs for the buildings of the hero's land (ROOF_B_KINDS, laid as HOUSE_KINDS
+##     are, eight to a row: the coop's wooden shingles, then the big barn's green boards), drawn by
+##     BuildingArt as the coop's and the barn's looks name them
+##  33 more furniture, on a wooden floor: a rack of tools on the wall, and sacks stacked on a
+##     crate (the shed's room)
 
 const TEXTURE_PATH: String = "res://world/tiles/greybox_tiles.png"
 const TILESET_PATH: String = "res://world/tiles/greybox_tiles.tres"
 const SOURCE_ID: int = 0
 const TILE_SIZE: int = 16
 const COLUMNS: int = 8
-const ROWS: int = 25
+const ROWS: int = 34
 
 const ROW_GROUND: int = 0
 const ROW_STAIRS: int = 1
@@ -74,6 +96,30 @@ const ROW_SMOKE: int = 21
 const ROW_TREES: int = 22
 const ROW_MARSH: int = 23
 const ROW_MARSH_DECOR: int = 24
+const ROW_QUARRY: int = 25
+const ROW_QUARRY_DECOR: int = 26
+const ROW_LAND_MARKERS: int = 27
+const ROW_BUILDINGS: int = 28
+const ROW_SILO: int = 29
+const ROW_ROOFS_B: int = 30
+const ROW_FURNITURE_C: int = 33
+## The buildings' own tiles (rows 28 and 29), in atlas order. Never on a Height layer.
+const BUILDING_KINDS: Array[String] = ["site", "site_timber", "barn_wall", "barn_loft", "barn_door"]
+const SILO_KINDS: Array[String] = ["silo_nw", "silo_ne", "silo_sw", "silo_se"]
+## Two more roof styles (the Homestead, phase 3, at the user's word): "roof_shingle" (the coop's
+## wooden shingles) and "roof_green" (the big barn's green boards), each named as HOUSE_KINDS'
+## roofs are, from ROW_ROOFS_B eight to a row. Never on a Height layer.
+const ROOF_B_STYLES: Array[String] = ["roof_shingle", "roof_green"]
+const ROOF_B_KINDS: Array[String] = [
+	"roof_shingle", "roof_shingle_l", "roof_shingle_r", "roof_shingle_top", "roof_shingle_top_l", "roof_shingle_top_r",
+	"roof_shingle_eave", "roof_shingle_eave_l", "roof_shingle_eave_r",
+	"roof_green", "roof_green_l", "roof_green_r", "roof_green_top", "roof_green_top_l", "roof_green_top_r",
+	"roof_green_eave", "roof_green_eave_l", "roof_green_eave_r",
+]
+## More solid indoor furniture (the shed's), with shading heights like FURNITURE_HEIGHTS: a
+## rack of tools on the wall and sacks on a crate, as tall as the shelves they replaced.
+const FURNITURE_C_KINDS: Array[String] = ["tool_rack", "sacks"]
+const FURNITURE_C_HEIGHTS: Array[int] = [2, 2]
 ## More trees, all props like "prop_tree". The baker mixes the first three kinds by cell and
 ## uses the canopy where trees stand on all four sides; a "cherry" block is always a cherry.
 const TREE_KINDS: Array[String] = ["prop_tree_b", "prop_tree_c", "prop_canopy", "prop_cherry", "prop_willow"]
@@ -93,6 +139,18 @@ const LANTERN_DARK: String = "prop_marsh_lantern"
 const LANTERN_LIT: String = "prop_marsh_lantern_lit"
 ## Block kinds that stand for one of several marsh tiles (build_maps.gd picks): never tiles.
 const MARSH_BLOCKS: Array[String] = ["ruin"]
+## The Old Quarry's kinds for the Height layer, in atlas order, with whether each is solid and
+## the height it counts as for shading. A map says "cave_wall" (or leaves its base to it): the
+## baker shows the wall's face wherever floor lies south of it.
+const QUARRY_KINDS: Array[String] = ["cave_floor", "cave_solid", "cave_wall", "cave_wall_face", "quarry_rock", "mine_mouth", "ladder_up"]
+const QUARRY_SOLID: Array[bool] = [false, true, true, true, true, false, false]
+const QUARRY_HEIGHTS: Array[int] = [0, 0, 3, 3, 2, 0, 0]
+## A cave wall, and the same wall where it shows its face.
+const CAVE_WALL: String = "cave_wall"
+const CAVE_WALL_FACE: String = "cave_wall_face"
+## The quarry's decorations (walkable looks) and its prop, in atlas order.
+const QUARRY_DECOR_KINDS: Array[String] = ["rails", "rubble", "crystal_vein", "prop_timber"]
+const QUARRY_PROP_KINDS: Array[String] = ["prop_timber"]
 ## House fronts, in atlas order from ROW_HOUSE (eight to a row), all solid at height 3 but for
 ## HOUSE_DOOR_KINDS.
 ## A roof kind is its style ("roof" clay tiles, "roof_blue" slate, "roof_thatch"), then "_top"
@@ -123,9 +181,17 @@ const FURNITURE_B_HEIGHTS: Array[int] = [1, 2, 2, 1, 1, 1, 1, 2]
 ## Decorations among the H12 props: see-through and walkable, like DECOR_KINDS.
 const PROP_DECOR_KINDS: Array[String] = ["bucket", "laundry"]
 ## What the Spawns layer's markers stand for, in atlas order.
-const MARKER_KINDS: Array[String] = ["grass", "pot", "chicken", "butterfly", "firefly"]
+const MARKER_KINDS: Array[String] = ["grass", "pot", "chicken", "butterfly", "firefly", "rock", "branch", "stump"]
+## The markers of what stands on the hero's land to be cleared (the Homestead), in atlas order
+## on a row of their own: the first row of markers is full.
+const LAND_MARKER_KINDS: Array[String] = ["weeds", "bush", "log", "farm_stump", "boulder", "great_boulder", "meadow_grass"]
+## The marker a rock of the quarry grows from (the area makes a Rock of it), and a plain rock
+## of the hero's land.
+const ROCK_MARKER: String = "rock"
+## Every marker the area makes a Rock of: the land's boulders say their kind by their marker.
+const ROCK_MARKERS: Array[String] = ["rock", "boulder", "great_boulder"]
 ## Markers that become breakables (the rest become critters).
-const BREAKABLE_MARKERS: Array[String] = ["grass", "pot"]
+const BREAKABLE_MARKERS: Array[String] = ["grass", "pot", "branch", "stump", "weeds", "bush", "log", "farm_stump", "meadow_grass"]
 ## Water's animation: frames, and how long each shows (seconds).
 const WATER_FRAMES: int = 4
 const WATER_FRAME_TIME: float = 0.4
@@ -165,6 +231,7 @@ const PROP_BLOCKS: Dictionary = {
 	"crate": "prop_crate", "keg": "prop_keg", "hay": "prop_hay", "logs": "prop_logs", "stump": "prop_stump",
 	"lamp": "prop_lamp", "standing_stone": "prop_stone", "post": "prop_post", "stall": "stall",
 	"willow": "prop_willow", "mossy_rock": "prop_mossy_rock", "marsh_lantern": "prop_marsh_lantern",
+	"timber": "prop_timber",
 }
 
 ## Custom data layers on the TileSet (TECH_DESIGN §3).
@@ -172,19 +239,23 @@ const DATA_HEIGHT: String = "height"
 const DATA_RAMP: String = "ramp"
 const DATA_SOLID: String = "solid"
 
-## Meadow grass at the bottom, lighter grass on raised ground, rock on the heights.
+## The ground's colour at each height: the plain colour of its tile, which is most of it (the
+## PixelLab art plan, phase D: PixelLab's quiet grass, its tufts left to the ground details). Its
+## green in the meadow, a little lighter on each rise; above them, where no map goes, it turns
+## olive, then sand and pale stone. Each height's tile is the meadow's with every colour brought
+## by the same ratio, which GroundDetail.tint_of() gives the details on a rise.
 const GROUND_COLORS: Array[Color] = [
-	Color(0.40, 0.64, 0.24),
-	Color(0.45, 0.69, 0.27),
-	Color(0.50, 0.73, 0.30),
-	Color(0.52, 0.56, 0.36),
-	Color(0.56, 0.52, 0.40),
-	Color(0.60, 0.56, 0.47),
-	Color(0.66, 0.63, 0.56),
-	Color(0.74, 0.72, 0.68),
+	Color("86a151"),
+	Color("98af58"),
+	Color("aabc64"),
+	Color("b4b46c"),
+	Color("baaa7c"),
+	Color("c8b48e"),
+	Color("d6c2a2"),
+	Color("e2d2b6"),
 ]
-const STAIRS_COLOR: Color = Color(0.63, 0.60, 0.54)
-const PATH_COLOR: Color = Color(0.78, 0.61, 0.38)
+const STAIRS_COLOR: Color = Color("7e756c")
+const PATH_COLOR: Color = Color("b18960")
 
 
 ## Atlas coordinates for a kind of tile: "ground", "stairs" or "path" at `height`, or a
@@ -232,16 +303,39 @@ static func coords(kind: String, height: int = 0) -> Vector2i:
 		return Vector2i(MARSH_KINDS.find(kind), ROW_MARSH)
 	if MARSH_DECOR_KINDS.has(kind):
 		return Vector2i(MARSH_DECOR_KINDS.find(kind), ROW_MARSH_DECOR)
+	if QUARRY_KINDS.has(kind):
+		return Vector2i(QUARRY_KINDS.find(kind), ROW_QUARRY)
+	if BUILDING_KINDS.has(kind):
+		return Vector2i(BUILDING_KINDS.find(kind), ROW_BUILDINGS)
+	if SILO_KINDS.has(kind):
+		return Vector2i(SILO_KINDS.find(kind), ROW_SILO)
+	if ROOF_B_KINDS.has(kind):
+		var at: int = ROOF_B_KINDS.find(kind)
+		@warning_ignore("integer_division")
+		return Vector2i(at % COLUMNS, ROW_ROOFS_B + at / COLUMNS)
+	if FURNITURE_C_KINDS.has(kind):
+		return Vector2i(FURNITURE_C_KINDS.find(kind), ROW_FURNITURE_C)
+	if QUARRY_DECOR_KINDS.has(kind):
+		return Vector2i(QUARRY_DECOR_KINDS.find(kind), ROW_QUARRY_DECOR)
 	return Vector2i(0, ROW_GROUND)
 
 
-## Atlas coordinates for spawn marker `kind` (MARKER_KINDS).
+## Whether `kind` is a spawn marker (MARKER_KINDS, LAND_MARKER_KINDS).
+static func is_marker(kind: String) -> bool:
+	return MARKER_KINDS.has(kind) or LAND_MARKER_KINDS.has(kind)
+
+
+## Atlas coordinates for spawn marker `kind` (MARKER_KINDS, LAND_MARKER_KINDS).
 static func marker_coords(kind: String) -> Vector2i:
+	if LAND_MARKER_KINDS.has(kind):
+		return Vector2i(LAND_MARKER_KINDS.find(kind), ROW_LAND_MARKERS)
 	return Vector2i(MARKER_KINDS.find(kind), ROW_MARKERS)
 
 
 ## What the marker at atlas `coords` stands for, or empty if it isn't one.
 static func marker_kind(coords: Vector2i) -> String:
+	if coords.y == ROW_LAND_MARKERS and coords.x >= 0 and coords.x < LAND_MARKER_KINDS.size():
+		return LAND_MARKER_KINDS[coords.x]
 	if coords.y != ROW_MARKERS or coords.x < 0 or coords.x >= MARKER_KINDS.size():
 		return ""
 	return MARKER_KINDS[coords.x]
@@ -252,14 +346,17 @@ static func is_known_kind(kind: String) -> bool:
 		or DECOR_KINDS.has(kind) or DETAIL_KINDS.has(kind) or PROP_KINDS.has(kind) or PROP_BLOCKS.has(kind) \
 		or PROPS_B_KINDS.has(kind) or PROPS_C_KINDS.has(kind) or FURNITURE_B_KINDS.has(kind) \
 		or HOUSE_KINDS.has(kind) or HOUSE_DECOR_KINDS.has(kind) or kind == "smoke" or TREE_KINDS.has(kind) \
-		or MARSH_KINDS.has(kind) or MARSH_DECOR_KINDS.has(kind) or MARSH_BLOCKS.has(kind)
+		or MARSH_KINDS.has(kind) or MARSH_DECOR_KINDS.has(kind) or MARSH_BLOCKS.has(kind) \
+		or QUARRY_KINDS.has(kind) or QUARRY_DECOR_KINDS.has(kind) or BUILDING_KINDS.has(kind) or SILO_KINDS.has(kind) \
+		or ROOF_B_KINDS.has(kind) or FURNITURE_C_KINDS.has(kind)
 
 
 static func is_decor(kind: String) -> bool:
 	return DECOR_KINDS.has(kind) or PROP_DECOR_KINDS.has(kind) or HOUSE_DECOR_KINDS.has(kind) or kind == "smoke" \
-		or (MARSH_DECOR_KINDS.has(kind) and not MARSH_PROP_KINDS.has(kind))
+		or (MARSH_DECOR_KINDS.has(kind) and not MARSH_PROP_KINDS.has(kind)) \
+		or (QUARRY_DECOR_KINDS.has(kind) and not QUARRY_PROP_KINDS.has(kind))
 
 
 static func is_prop(kind: String) -> bool:
-	return PROP_KINDS.has(kind) or TREE_KINDS.has(kind) or MARSH_PROP_KINDS.has(kind) \
+	return PROP_KINDS.has(kind) or TREE_KINDS.has(kind) or MARSH_PROP_KINDS.has(kind) or QUARRY_PROP_KINDS.has(kind) \
 		or (PROPS_B_KINDS.has(kind) or PROPS_C_KINDS.has(kind)) and not PROP_DECOR_KINDS.has(kind)

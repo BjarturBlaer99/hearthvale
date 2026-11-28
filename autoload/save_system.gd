@@ -163,6 +163,10 @@ func migrate(data: Dictionary, from_version: int) -> Dictionary:
 		migrated = _v2_to_v3(migrated)
 	if from_version < 4:
 		migrated = _v3_to_v4(migrated)
+	if from_version < 5:
+		migrated = _v4_to_v5(migrated)
+	if from_version < 6:
+		migrated = _v5_to_v6(migrated)
 	migrated["version"] = GameState.SAVE_VERSION
 	return migrated
 
@@ -194,6 +198,31 @@ func _v3_to_v4(data: Dictionary) -> Dictionary:
 	data["tally"] = {}
 	var saved_flags: Variant = data.get("flags", {})
 	data["flags"] = StoryGates.past_the_gates(saved_flags if typeof(saved_flags) == TYPE_DICTIONARY else {})
+	return data
+
+
+## Version 5 (2026-11-17) came with mining and crafting: the mine keeps the number its daily
+## rolls come from and the rocks broken today; the hero's home keeps what its furnace and its
+## chest hold; and what he has ever held is remembered, for the recipes that wait on it. A game
+## saved before it gets a number of its own, made from the save itself so the same save always
+## rolls the same way, a whole mine, a cold furnace and an empty chest. (What it carries counts
+## as found when it loads.)
+func _v4_to_v5(data: Dictionary) -> Dictionary:
+	data["mine"] = {"number": hash([data.get("play_time", 0.0), data.get("day", 1), data.get("hearts_max", 0)]), "day": 0, "broken": {}}
+	data["home"] = {"furnace": {}, "chest": []}
+	data["found"] = []
+	return data
+
+
+## Version 6 (2026-11-17) came with the Homestead: the hero's home is the farmhouse on his own
+## land west of the village, and his plot is the field there. Nothing in an older save needs
+## moving. Its home is the same room, now inside the farmhouse, so a hero saved in his cottage
+## wakes in the farmhouse on the cell he stood on, with his furnishings, his furnace's load and
+## his chest as they were; and its plot's cells are the field's north-west corner, which is
+## clear in every game, so its soil, crops and sprinklers are where they were. What it gains is
+## the homestead itself, as a new game's: overgrown, with nothing cleared.
+func _v5_to_v6(data: Dictionary) -> Dictionary:
+	data["homestead"] = {"cleared": []}
 	return data
 
 

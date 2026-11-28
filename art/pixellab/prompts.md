@@ -1,0 +1,443 @@
+# PixelLab calls for Hearthvale's art
+
+Every PixelLab call made for `docs/progress/pixellab-art-plan.md`: the tool, the exact words, the
+settings, the cost in generations and the result's id, so a later picture can be made to match.
+Godot ignores `art/`. Raw output is kept under `art/pixellab/<phase>/`; what the game loads is the
+fitted PNG in its own folder. The style probes of step 1 are in `art/pixellab-trial/probes/README.md`
+(24 generations), the trial of 2026-11-27 in `art/pixellab-trial/prompts.md`.
+
+## The style, said once (plan section 4)
+
+> tiny cosy medieval farming RPG sprite, top-down three-quarter view, chunky readable shape, dark
+> outline, warm earthy colours, light from the top left.
+
+**The anchor (P2, P3):** the trial's 16 px wanderer, `create_character` v3, character
+`ecd21e1f-f700-4213-abcb-37216b39fca6`, its eight rotations in `style/wanderer-v3-16/`. Its words:
+
+> Tiny wanderer, brown hood up, dusty blue tunic, small brown backpack with a green bedroll, brown
+> boots, round friendly face. Chibi with a very large head and a short body. Few flat colours,
+> simple shapes that read at 16 pixels.
+
+**Style pictures** (`style/`): `wanderer-v3-16/south.png` and `east.png` for every call that takes
+style pictures in phase A. The probe sheets `sheet_people_creatures.png` and `sheet_items_props.png`
+are kept beside them as the look the plan approved. Once phase A is approved, its villagers join
+them (`style/villagers.png`).
+
+## Phase A: the hero and the villagers (2026-11-28)
+
+All on the anchor character unless said. "Dirs" are PixelLab's: south is the game's down row, north
+its up row, west its side row (the game's side row faces left).
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| A1 | `animate_character` template | `breathing-idle` | south, north, west | 3 | group `14310b58-cd1a-493c-87c8-5dfa1d1b04b9` |
+| A2 | `animate_character` template | `running-6-frames` | south, north, west | 3 | group `834bfe81-34b5-4f05-b4c9-2cd12bf590b4` |
+| A3 | `animate_character` v3 | "walking forward with big clear steps, legs lifting and stepping wide apart, arms swinging, a looping walk cycle" | south, 6 frames, `keep_first_frame` false, canvas 20x20 | 1 | group `84cfa8b8-f70d-457b-839e-38f64a9fe40b` |
+| A4 | `animate_character` v3 | "raising both empty hands straight up above the head, holding them up high as if lifting something to show it" | south, 4 frames, no first frame | 1 | group `27337985-0d18-4bb5-9035-42b456737da3` |
+| A5 | `animate_character` v3 | A3's words, added to its group | north, west | 2 | group `84cfa8b8-...` |
+| A6 | `animate_character` template | `taking-punch` | south, north, west | 3 | group `686ecd0e-d651-428e-8edb-478865f8bc4c` |
+| A7 | `animate_character` template | `falling-back-death` | south | 1 | group `6234d231-4410-48ad-84ad-db9c8a0c2b5f` |
+| A8 | `animate_character` v3 | "lifting both empty hands high over the head, arms straight up, palms open upward, holding the pose proudly" | south, 4 frames, no first frame | 1 | group `0ca868bd-a4c0-4e91-b296-7e0bdd5056e4` |
+| A9 | `create_1_direction_object` | description: "tiny villager of a cosy medieval farming village, standing facing the viewer," + the style sentence; 64 `item_descriptions`, eight of each villager in order (below), each + "standing facing the viewer, tiny cosy medieval farming RPG sprite, dark outline, warm earthy colours, light from the top left" (Henrik's: "muted green and brown colours") | top-down, style pictures the wanderer's south and east (so 16 px), no palette | 10 | object `df173593-0fd6-48a8-ae99-7a2a8dd28052` |
+| A10 | `animate_character` v3 | "a quick sword slash with an empty right hand: wind the arm back behind the shoulder, swing it hard across the body in a wide arc, and follow through low on the other side" | south, north, west, 6 frames, no first frame | 3 | group `c532d598-bdd6-44a5-ae8f-a36c0fcbfb72` |
+| A11 | `animate_character` v3 | "chopping with both empty hands together as if gripping a tool handle: raise both hands high overhead, then bring them down hard in front to the ground, bending forward" | south, north, west, 6 frames, no first frame | 3 | group `3033aebe-148d-4931-97d9-95b95d21c321` |
+| A12 | `create_1_direction_object` | A9's words exactly | A9's, and `palette`: the provisional 48 colours (below), `palette_name` "Hearthvale provisional" | 10 | object `fac2cec0-2f48-4ad6-8883-1a10b4976779` |
+| A13 | `animate_character` v3 | "pouring water: both empty hands held out low in front at waist height, as if holding a watering can, tilting them forward and down to pour, then holding steady" | south, north, west, 4 frames, no first frame | 3 | group `fa697e75-a688-43fd-8cd7-cf2f77c5dd78` |
+| A14 | `animate_character` template | `picking-up` | south, north, west | 3 | group `5bbad68b-0547-4b66-b87e-eb570b1063f9` |
+| A15 | `animate_character` skeleton-v3 | template `walking`, `motion_adjustments` stride 1.5, arm_swing 1.2, leg_extension 0.5 | north | 3 | group `b8b4b371-ad6c-48f0-b7ee-1b382380ccd1` |
+
+**The villagers' words** (A9 and A12), eight slots each, in this order:
+
+- Bram: "Elder Bram, kindly old village elder, long white beard, bald head, moss-green wool robe with a rope belt, wooden walking staff"
+- Tilda: "Tilda the shopkeeper, cheerful woman, auburn hair in a bun, cream blouse with rolled sleeves, rust-red apron"
+- Wenna: "Wenna the weaver, young woman with long dark hair in a braid, lavender dress with a woven shawl"
+- Pip: "Pip, a small cheerful village child, messy blond hair, freckles, red shirt and short brown trousers"
+- Rolf: "Guard Rolf, village guard, iron helmet, chainmail under a blue tabard, holding a spear upright"
+- Oda: "Farmer Oda, sturdy farmer in a wide straw hat, green work shirt and brown overalls"
+- Edda: "Shepherd Edda, sturdy shepherd woman, straw hat, grey wool shawl over a brown dress, a shepherd's crook in one hand"
+- Henrik: "Old Henrik of the marsh, thin old man with grey stubble, wide reed hat, patched olive coat, muddy boots"
+
+**Spent in phase A: 50 generations** (the plan's estimate 100 with retries, cap 150). The balance
+before was 1,976; after, 1,926.
+
+**The palette check (plan section 4, A9 against A12).** A12 was made with a provisional palette of 48
+colours brought down by a script from the probes (`#000000 #0a0706 #2e2933 #2c1917 #321411 #10311a
+#7c0840 #671b18 #473b39 #54271d #462c23 #384c2a #1a4a1b #3e4d8e #616067 #bf000b #933824 #693b24
+#674835 #845837 #b54f2b #96634b #977863 #9d540c #4b7d30 #4b6f3d #6f93a2 #6084c6 #e46403 #b77b4e
+#d0914b #848380 #afb1b3 #dea773 #e59027 #bf9e7e #ebb354 #81b85a #fda6db #f7bbb5 #f4cba0 #e8d5c0
+#f2ba1d #fcdf36 #cdf4f9 #eae0f1 #f9edd4 #fcf8ef`). **A9, without a palette, is kept:** with the
+palette the figures came out noisier (Bram's robe dithered like camouflage), more of them turned
+away from the viewer, and Wenna lost her lavender for blue. Calls are made without a palette, and
+the fitting script brings the picked pictures onto the master palette instead.
+
+## What phase A used (the fitting script: hand edits in **bold**)
+
+The game's rows: down is PixelLab's south, up its north, side its west (facing left, as the sheet's).
+
+| Column | Down | Up | Side |
+|---|---|---|---|
+| idle | the rotation | the rotation | the rotation |
+| blink | idle, **the eyes shut** | idle (seen from behind) | idle, **the eye shut** |
+| walk 1 to 6 | A3, its six | A15, its six | A5, its six |
+| windup, slash, follow | A10 frames 1, 4, 5, **the blade taken out** | A10 1, 3, 5, **the blade taken out** | A10 1, 3, 4, **the blade taken out** |
+| hold | A4 frame 2 (south) in every row | | |
+| fallen | A7 frame 6 (south) in every row | | |
+| breathe | idle, **the head a row lower** | the same | the same |
+| hurt | A6 frame 5, **its green turned brown** | A6 frame 1 | A6 frame 1 |
+| run 1 to 6 | A2, its six | A2, its six | A2, its six, **a red patch turned brown** |
+| raise, strike | A11 frames 2, 4 | A11 2, 4 | A11 2, 4 |
+| pour | A13 frame 2 | A13 frame 3 | A13 frame 2 |
+| reach | A14 frame 3 | A14 frame 2 | A14 frame 3 |
+
+Not used: A1 (the template's breath drifts in colour at 16 px: the north one turns the tunic red),
+A8 (the arms spread rather than rise), the north and south of A5/A3's walk where A15 is better.
+
+**The villagers** (A9's candidates): Bram 1, Tilda 9, Wenna 16, Pip 24, Rolf 33, Oda 42, Edda 49,
+Henrik 57. Each at the foot of its 16x32 frame; breathing **a breath in, the head a row higher** (PixelLab's people are 14 rows tall, and the head lowered would sink below the frame's middle row the tests hold); blinking **the
+eyes shut to the face's darker tone**; **Tilda was drawn with no eyes: two are put in** at (6, 5) and
+(9, 5) of her 16x16 picture.
+
+## Phase B: monsters, animals and critters (2026-11-28)
+
+**The style pictures.** B1: the wanderer's `south.png` and `east.png` and four of phase A's villagers
+as drawn (A9's candidates 1, 9, 33, 42: Bram, Tilda, Rolf, Oda), 16x16, so the call is 16 px. B2 and
+B3: the wanderer's south and east and Bram and Rolf, each laid at the foot of a clear 24x24 or 40x40
+canvas (`phase-b/style-pads/`), so the call is 24 or 40 px and the person shows the creatures' scale.
+No palette (phase A's finding): the fitting script brings the picks onto the master palette.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| B1 | `create_1_direction_object` | description: "tiny creature of a cosy medieval farming RPG," + the style sentence; 64 `item_descriptions` (below) | top-down, the six 16 px style pictures | 10 | object `cc131ffc-cd7e-4ada-a474-2293fc79666e`, all 64 in `phase-b/creatures-16/` |
+| B2 | `create_1_direction_object` | description: "farm animal of a cosy medieval farming RPG," + the style sentence; 64 `item_descriptions` (below) | top-down, the four 24 px pads | 10 | object `d15b4d7b-6c81-4af8-87a9-0e3fdec18e6a`, `phase-b/animals-24/` |
+| B3 | `create_1_direction_object` | description: "boss monster of a cosy medieval farming RPG dungeon," + the style sentence; 64 `item_descriptions` (below) | top-down, the four 40 px pads | 15 | object `10dd9669-9a36-4fe4-83a9-f3a26caae836`, `phase-b/bosses-40/` |
+| B4 | `animate_object` v3 | "slime hopping in place: squashes down flat and wide, then springs up tall and stretched into a little hop, lands and settles" | B1's 0 (object `3d432be3-04e5-42e6-800b-85bb25d8ab85`), 8 frames, no first frame | 1 | group `d495d2f3-c277-4989-a065-b0f53899d3c3` |
+| B5 | `animate_object` v3 | "bat hovering in place, flapping its wings fully up above its body and then fully down below it" | B1's 12 (`2be19961-c532-44f3-919e-c6cc6101096c`), 4 frames | 1 | group `95e90b51-1fbc-48b6-8d01-cc9df626bb29` |
+| B6 | `animate_object` v3 | "ghostly flame flickering in place, its curling tip swaying gently from side to side, the body staying the same size" | B1's 16 (`6ab24b1c-f30e-49f9-ba05-e139991c6266`), 4 frames | 1 | group `1b1bc2c8-b21b-49b1-8b95-c6d442f71ed3` |
+| B7 | `animate_object` v3 | "hen pecking at the ground: lowers its head down to the ground to peck, then raises it again, body and feet staying in place" | B1's 27 (`dc65317d-7b9f-49c8-b09b-24621d152c72`), 4 frames | 1 | group `185b6668-17bd-4722-86e2-eb3da51f45c1` |
+| B8 | `animate_object` v3 | "hen walking in place, stepping its legs one after the other, head bobbing slightly" | the same hen, 4 frames | 1 | group `6d2aee2d-1d62-43f8-86e5-fb670b88d1b9` |
+| B9 | `animate_object` v3 | "sheep walking in place, its four legs stepping, body steady" | B2's 7 (`062fa147-2367-4134-b620-91558d5ec1e9`), 4 frames | 1 | group `3c4a3acf-f981-4102-ac4e-ef4e3ba1ffcf` |
+| B10 | `animate_object` v3 | "sheep grazing: lowers its head down to the grass to eat, legs and body staying in place" | the same sheep, 4 frames | 1 | group `bcb822af-b7f8-4ebf-b4a1-c06e14a0844b` |
+| B11 | `animate_object` v3 | "cow walking in place, its four legs stepping, body steady" | B2's 16 (`eb9c2043-5507-4b09-ac9f-3786b45c2d95`), 4 frames | 1 | group `2772d1b5-9f35-4941-8d14-42464f362c2e` |
+| B12 | `animate_object` v3 | "cow grazing: lowers its head down to the grass to eat, legs and body staying in place" | the same cow, 4 frames | 1 | group `e64e0fbf-5373-46e9-9aac-b28615087901` |
+| B13 | `animate_object` v3 | "heavy armoured knight stomping in place: lifts one iron boot and sets it down, then the other, arms swinging slightly, body staying the same size" | B3's 2 (`5abee37b-5bc5-44c7-9d5a-55f37f963b36`), 4 frames | 1 | group `8b61b9bf-2204-4545-a778-d695a7b4b388` |
+| B14 | `animate_object` v3 | "armoured knight stunned and dazed: slumps forward, shoulders sag, helm droops down, arms hang limp, sinking a little lower" | the same Warden, 4 frames | 1 | group `a365f79f-1107-4f66-8312-b8a7c8329cfb` |
+| B15 | `animate_object` v3 | "ghost floating in place, its ragged cloak hem and arms rippling gently, bobbing slightly, staying the same size" | B3's 48 (`64f5503b-c307-450f-ac51-122a6be887d2`), 4 frames | 1 | group `c4544d92-29fc-4d15-81fa-6059702d720c` |
+| B16 | `animate_object` v3 | "ghost being bound and shrinking: pulls its arms in tight to its body, curls up smaller and narrower, its glowing eyes closing" | the same Shade, 4 frames | 1 | group `85b91db5-2c02-44ae-9e68-4ade528370fc` |
+| B17 | `create_character` v3, reference | "small green goblin archer with big pointed ears, red tunic, short wooden bow, chunky readable shape, dark outline" | reference B2's 53 laid in a 32x32 canvas (`phase-b/goblin_ref_32.png`; v3 takes 32 at the least), 4 directions | 1 | character `fc2eee55-0106-4203-a450-686e0776f8ef`, `phase-b/goblin/` |
+| B18 | `animate_character` v3 | "raising the short bow and drawing the bowstring back to aim an arrow, holding the drawn bow steady" | south, west, 4 frames, no first frame | 2 | group `c58507f1-5ac3-4b6e-956e-3b4892edb927` |
+
+A first try of B17 with the 24x24 picture was refused, free ("v3 reference output size must be 32-256px").
+
+**B1's words** (the numbers are the candidates): 0-3 "round green slime blob monster with a glossy
+highlight, two small dark eyes, sitting still, front view"; 4-7 "small green jelly slime, dome shaped,
+shiny, cute dark eyes, front view"; 8-11 "purple cave bat flying, wings spread wide, small round body,
+pointed ears, tiny fangs, front view"; 12-15 "dusky violet bat with leathery wings outstretched, round
+furry body, glowing eyes, front view"; 16-20 "marsh wisp, a small floating ghostly flame spirit of pale
+blue light, teardrop shape with a curling tip, two small dark eyes, glowing"; 21-24 "will-o-the-wisp, a
+little hovering pale cyan flame with a soft white core and two dark eyes, glowing"; 25-29 "white farm
+hen standing, seen from the side facing left, red comb and wattle, yellow beak and legs, plump body";
+30-33 "white chicken in side view facing left, round fluffy body, small red comb, orange beak, two thin
+legs"; 34-36 "very small orange butterfly with wings open, seen from above, tiny dark body, small in the
+middle of the canvas"; 37-38 "very small yellow and orange butterfly, wings spread, seen from above,
+tiny"; 39-41 as 34-36 in blue; 42-43 "very small pale blue butterfly, wings spread, seen from above,
+tiny"; 44-47 "thorny bramble bush, tangled dark green stems with sharp thorns and a few small red
+berries, round clump"; 48-49 "prickly briar patch, tangled thorny vines in dark green and brown, a few
+red berries, round clump"; 50-54 "small green goblin archer, pointed ears, big head, leather hood, red
+tunic, holding a short wooden bow, standing facing the viewer"; 55-57 "little goblin bowman with green
+skin and long pointy ears, brown leather vest, short bow in hand, standing facing the viewer"; 58-61
+"straw training dummy on a wooden post, burlap sack head, straw body tied with rope, crossbar arms,
+front view"; 62-63 "sword practice dummy, a stuffed burlap figure on a stake, rope bindings, front
+view".
+
+**B2's words:** 0-7 and 60-61 "fluffy white sheep in side view facing left, cream woolly body filling
+the width, small dark face and dark legs, standing"; 8-15 "woolly farm sheep seen from the side, head
+on the left, round cloud of cream wool, black face and ears, four short black legs"; 16-23 and 62-63
+"plump dairy cow in side view facing left, white with brown patches, pink muzzle, small horns, four
+legs, standing, body filling the width"; 24-31 "cute farm cow seen from the side, head on the left,
+brown and white spotted coat, pink nose, short horns, swishing tail on the right"; 32-35 the first
+sheep's words with "head lowered to the grass grazing"; 36-39 the first cow's the same; 40-45 "straw
+training dummy on a single wooden post, burlap sack head, straw-stuffed body tied with rope, a crossbar
+for arms, front view, tall and thin"; 46-51 "sword practice dummy, a stuffed burlap figure tied to a
+wooden stake, rope bindings, round sack head, front view"; 52-59 "small green goblin archer, short and
+squat, pointed ears, big head, leather hood, red tunic, short wooden bow, standing facing the viewer,
+as small as a child". Asked to face left, most animals face right: the script mirrors them.
+
+**B3's words:** 0-7 and 24-27 "the Iron Warden, a huge hulking suit of dark iron armour standing
+guard, broad pauldrons, a great helm with a narrow black visor slit, thick iron arms hanging at its
+sides, heavy iron boots, steel grey with blue-grey shading, front view, filling the canvas"; 8-15 and
+28-31 "empty animated knight armour, a giant iron golem knight, round iron helm with a dark visor slit,
+massive riveted chest plate, big gauntlets, stocky iron legs, grey steel, front view, standing,
+filling the canvas"; 16-23 "ancient guardian of a keep, a tall stocky iron sentinel in plate armour
+with a bucket helm and one dark eye slit, a faded blue cloth sash, arms at its sides, front view,
+filling the canvas"; 32-39 and 56-59 "the Crypt Shade, a large hooded ghost of deep violet shadow
+floating above the ground, a ragged cloak that tapers to a wisp at the bottom, two small glowing pale
+blue eyes in the dark hood, short ghostly arms, front view, filling the canvas"; 40-47 and 60-63 "a
+plump round phantom of dark purple smoke, egg shaped body with a pointed wispy tail below, two glowing
+pale cyan eyes, two stubby arms, floating, front view, filling the canvas"; 48-55 "spectre of an old
+crypt, a wide violet hooded wraith hovering, tattered robe edges, dark face with two pale glowing eyes,
+arms outstretched a little, front view, filling the canvas".
+
+**Spent in phase B: 51 generations** (the plan's estimate 70 with retries, cap 110). The balance
+before was 1,926; after, 1,875.
+
+## What phase B used (the fitting script: hand edits in **bold**)
+
+| Sheet | Frames, in order | From |
+|---|---|---|
+| `slime` | rest, wide, hop | B1's 0; **wide: three body rows out and the middle two columns doubled; hop: two body rows doubled and a column out each side** (B4's hop hardly moved) |
+| `bat` | rest, up, down | B5's frame 1 (wings folded about it), B5's 2 (raised), B1's 12 (spread) |
+| `wisp` | a, b, flare | B1's 16, B6's frame 0 (its tip swayed), **B1's 16 with every colour lifted toward white** |
+| `goblin` | front, front_draw, back, side, side_draw | B17's south, B18's south frame 0 (the bow held across before it), B17's north, B17's west, B18's west frame 3 |
+| `warden` | stand, step, gaze, stunned | B13's frames 0 and 2, **frame 0 with its two eye slits lit gold**, B14's frame 2 |
+| `shade` | drift_a, drift_b, bound | B3's 48, B15's frame 1, B16's frame 1 (its eyes shut), each on row 38 |
+| `animals` | sheep, sheep_walk, sheep_graze, cow, cow_walk, cow_graze, sheep_blink, cow_blink | B2's 7, B9's 1, B10's 2; B2's 16, B11's 1, B12's 2; mirrored to face left; **the blinks: the eyes painted the face's own colour** |
+| `critters` | chicken, chicken_peck, chicken_walk, butterfly_open, butterfly_closed, bluefly_open, bluefly_closed, chicken_blink | B1's 27, B7's 1, B8's 1, mirrored to face left; B1's 34 and 39, **closed: the wings folded to the body's four middle columns**; **the blink: the eye painted the feathers' colour** |
+| `dummy` | dummy | B2's 41 |
+| `brambles` | brambles | B1's 47, **lightened: each black pixel inside the clump a dark leaf green and every green a step lighter** (PixelLab drew it half in black; it read as a hole in the grass) |
+
+**The palette.** The creatures' violets, pale blues and slime greens lie far from phase A's 48: the
+fitting script adds 24 colours they draw (brought down by the same k-means, each colour weighed by
+how often it is drawn, from those lying more than about 8 units from the 48) after phase A's, which
+stay as they were. The master palette is 72.
+
+## Phase C: items, crops and the small things of the world (2026-11-28)
+
+**The style pictures** (all three calls, 16x16 each, so the calls are 16 px): the wanderer's
+`south.png` and `east.png`, phase A's villagers as drawn (A9's candidates 1, 9, 42: Bram, Tilda,
+Oda), and phase B's slime, hen and brambles as drawn (B1's candidates 0, 27, 47). No palette (phase
+A's finding): the fitting script brings the picks onto the master palette. The shared `description`
+of all three: "small item icon or prop of a cosy medieval farming RPG, tiny cosy medieval farming
+RPG sprite, top-down three-quarter view, chunky readable shape, dark outline, warm earthy colours,
+light from the top left".
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| C1 | `create_1_direction_object` | 64 `item_descriptions` (below): the icons from the sword to the cloth | top-down, the eight style pictures | 10 | object `7e9d44ca-60cb-4ea7-a370-8856af04ff39`, all 64 in `phase-c/C1/` |
+| C2 | `create_1_direction_object` | 64 (below): the last icons, then crops, soil, forage, rocks, breakables, furnishings, and six second tries | the same | 10 | object `d5480481-ef10-4c08-8dbc-9fddedd00092`, `phase-c/C2/` |
+| C3 | `create_1_direction_object` | 64 (below): the placeables, the crystal switches, the torch, and second tries of the hard ones | the same | 10 | object `c5c6632c-54e4-4ad9-b839-4f575b19248c`, `phase-c/C3/` |
+
+**The words, slot by slot.** The number is the candidate; the name in code type is the fitting
+script's, not sent. A slot marked *(icon)* began with "item icon, "; one marked *(S)* ended with ", tiny cosy medieval farming RPG sprite, dark outline, warm earthy colours, light from the top left"; one
+marked *(T)* (a ground tile) ended with ", flat ground texture seen from straight above, no outline, warm earthy colours".
+
+**C1:** 0 `sword` "short practice sword with a pale wooden blade, small crossguard and brown leather grip, pointing up" *(icon)*; 1 `bow` "wooden short bow with a taut string, held upright" *(icon)*; 2 `arrows` "one wooden arrow with a steel tip and white feather fletching, diagonal" *(icon)*; 3 `bomb` "round black iron bomb with a short lit fuse sparking on top" *(icon)*; 4 `key` "small brass key with a round bow" *(icon)*; 5 `coin` "single shiny gold coin, round, seen from the front" *(icon)*; 6 `heart` "plump red heart, glossy highlight" *(icon)*; 7 `heart_container` "big red heart in a gold frame, a heart container" *(icon)*; 8 `heart_piece` "one quarter piece of a red heart, a wedge shaped heart piece with a gold rim" *(icon)*; 9 `gem` "green emerald gem, faceted, glinting" *(icon)*; 10 `shuttle` "wooden weaver's shuttle, boat shaped and pointed at both ends, red yarn wound in its middle, lying horizontally" *(icon)*; 11 `lantern` "small hand lantern of brass with glass panes and a glowing candle inside, a ring handle on top" *(icon)*; 12 `iron_sword` "steel sword with a bright blade, iron crossguard and dark grip, pointing up" *(icon)*; 13 `berries` "a handful of wild red berries with two green leaves" *(icon)*; 14 `mushroom` "two brown forest mushrooms with pale stems" *(icon)*; 15 `bread` "round loaf of golden brown bread with a scored crust" *(icon)*; 16 `blossom` "pink cherry blossom flower with five petals and a yellow middle" *(icon)*; 17 `tea` "white teacup of pink cherry blossom tea on a saucer, steam rising" *(icon)*; 18 `hoe` "farming hoe, wooden handle diagonal, flat iron blade at the top" *(icon)*; 19 `watering_can` "grey tin watering can with a long spout, seen from the side, spout to the right" *(icon)*; 20 `water` "single blue water droplet, shiny" *(icon)*; 21 `turnip` "white and purple turnip with green leafy top" *(icon)*; 22 `carrot` "orange carrot with a green leafy top, diagonal" *(icon)*; 23 `wheat` "a bundle of golden wheat stalks tied with string" *(icon)*; 24 `potato` "brown potato with small eyes" *(icon)*; 25 `pumpkin` "round orange pumpkin with a green stem" *(icon)*; 26 `turnip_seeds` "small brown cloth seed pouch tied with string, a little white and purple turnip beside it" *(icon)*; 27 `carrot_seeds` "small brown cloth seed pouch tied with string, a little orange carrot beside it" *(icon)*; 28 `wheat_seeds` "small brown cloth seed pouch tied with string, a little golden wheat ear beside it" *(icon)*; 29 `potato_seeds` "small brown cloth seed pouch tied with string, a little brown potato beside it" *(icon)*; 30 `pumpkin_seeds` "small brown cloth seed pouch tied with string, a little orange pumpkin beside it" *(icon)*; 31 `roast_turnip` "roasted turnip halves, golden brown and steaming, on a small wooden plate" *(icon)*; 32 `soup` "bowl of creamy mushroom soup, a mushroom slice floating, steam rising" *(icon)*; 33 `stew` "wooden bowl of hearty vegetable stew with carrot and potato chunks" *(icon)*; 34 `pie` "slice of pumpkin pie, orange filling and golden crust" *(icon)*; 35 `jam` "small glass jar of red berry jam with a cloth lid tied with string" *(icon)*; 36 `cake` "slice of carrot cake with white frosting and a tiny carrot on top" *(icon)*; 37 `shepherds_pie` "shepherd's pie in a small baking dish, golden mashed potato crust" *(icon)*; 38 `cattail_root` "pale cattail root, a knobbly white root with thin rootlets" *(icon)*; 39 `marsh_berries` "a handful of dark blue marsh berries with a leaf" *(icon)*; 40 `bog_mushroom` "two pale blue-grey bog mushrooms with thin stems" *(icon)*; 41 `marsh_stew` "bowl of green marsh stew with reeds and berries, steam rising" *(icon)*; 42 `wisp_ember` "small glowing ember of pale blue ghost fire, a floating spark of cold light" *(icon)*; 43 `ember_tea` "teacup of tea glowing faintly pale blue, steam rising" *(icon)*; 44 `pickaxe` "mining pickaxe, wooden handle diagonal, grey iron head across the top" *(icon)*; 45 `stone` "chunk of grey stone" *(icon)*; 46 `copper_ore` "lump of rock with orange copper ore" *(icon)*; 47 `coal` "lump of black coal" *(icon)*; 48 `iron_ore` "lump of rock with rusty reddish brown iron ore" *(icon)*; 49 `gold_ore` "lump of rock with shiny gold nuggets" *(icon)*; 50 `crystal` "cluster of pale blue quartz crystals" *(icon)*; 51 `wood` "two chopped wooden logs stacked" *(icon)*; 52 `copper_bar` "ingot of shiny orange copper, a trapezoid bar" *(icon)*; 53 `iron_bar` "ingot of grey iron, a trapezoid bar" *(icon)*; 54 `gold_bar` "ingot of shiny gold, a trapezoid bar" *(icon)*; 55 `sprinkler` "small brass garden sprinkler: a short pipe on a round iron base with a nozzle head on top spraying blue water drops" *(icon)*; 56 `miners_lantern` "miner's lantern, a sturdy iron lantern with a bright yellow flame and a hook on top" *(icon)*; 57 `fibre` "a bundle of green plant fibre strands tied in the middle" *(icon)*; 58 `hay` "a small bale of golden hay tied with twine" *(icon)*; 59 `kit` "rolled building plan, a parchment scroll tied with a red ribbon, a small hammer across it" *(icon)*; 60 `egg` "one white hen's egg, cream coloured" *(icon)*; 61 `wool` "a fluffy ball of cream white sheep's wool" *(icon)*; 62 `milk` "small glass bottle of white milk with a cork" *(icon)*; 63 `cloth` "a folded bolt of cream woven cloth" *(icon)*.
+
+**C2:** 0 `fried_egg` "fried egg on a small pan, white with a round yellow yolk" *(icon)*; 1 `omelette` "golden folded omelette on a small plate" *(icon)*; 2 `custard` "small bowl of yellow custard with a sprinkle of spice" *(icon)*; 3 `hen` "head and body of a buff farm hen with a red comb, facing left, small portrait" *(icon)*; 4 `sheep` "cream woolly sheep with a dark face, standing, facing left, small and round" *(icon)*; 5 `cow` "brown and white dairy cow, standing, facing left, small and round" *(icon)*; 6 `axe` "wood axe, wooden handle diagonal, grey iron blade on one side at the top" *(icon)*; 7 `c_seeded` "a few planted seeds in a tiny brown dirt mound, very small in the middle of the canvas" *(S)*; 8 `c_sprout` "tiny green seedling sprout with two round leaves" *(S)*; 9 `c_withered` "small wilted brown dead seedling, drooping" *(S)*; 10 `c_turnip_growing` "young turnip plant, a low clump of leafy green tops" *(S)*; 11 `c_turnip_ripe` "ripe turnip in the ground, its big round white and purple top showing under leafy greens" *(S)*; 12 `c_carrot_growing` "young carrot plant, a small clump of feathery green leaves" *(S)*; 13 `c_carrot_ripe` "ripe carrot plant, tall feathery green leaves with the orange top of a carrot showing at the ground" *(S)*; 14 `c_wheat_growing` "young green wheat stalks, a small upright clump" *(S)*; 15 `c_wheat_ripe` "ripe golden wheat stalks with heavy ears, a full upright clump" *(S)*; 16 `c_potato_growing` "young potato plant, a low round bush of green leaves" *(S)*; 17 `c_potato_ripe` "potato plant with small white flowers, a brown potato peeking out at its foot" *(S)*; 18 `c_pumpkin_growing` "young pumpkin vine with big green leaves and a small green pumpkin" *(S)*; 19 `c_pumpkin_ripe` "big ripe orange pumpkin on its vine with green leaves" *(S)*; 20 `s_bare` "square tile of dry light brown bare farm soil filling the whole square edge to edge" *(T)*; 21 `s_bare_b` "square tile of dry light brown bare farm soil with a few small pebbles, filling the whole square edge to edge" *(T)*; 22 `s_tilled` "square tile of freshly tilled brown soil in neat horizontal furrows, filling the whole square edge to edge" *(T)*; 23 `s_watered` "square tile of wet dark tilled soil, very dark brown damp furrows, filling the whole square edge to edge" *(T)*; 24 `f_berries` "wild berry bush, a small round green bush with clusters of red berries" *(S)*; 25 `f_mushrooms` "a cluster of three brown forest mushrooms growing from moss" *(S)*; 26 `f_blossoms` "a small pile of fallen pink cherry blossom petals on the ground" *(S)*; 27 `f_cattails` "a clump of cattail reeds with brown velvet heads" *(S)*; 28 `f_marsh_berries` "a low marsh shrub with clusters of dark blue berries" *(S)*; 29 `f_bog_mushrooms` "a cluster of pale blue-grey bog mushrooms growing from wet moss" *(S)*; 30 `f_mushrooms_picked` "a small patch of green moss with a few tiny cut mushroom stalks" *(S)*; 31 `f_blossoms_picked` "three scattered pink petals on the ground, very small" *(S)*; 32 `r_stone` "grey cave rock, a chunky rounded boulder of grey stone" *(S)*; 33 `r_copper_ore` "grey cave rock with veins and nuggets of orange copper ore" *(S)*; 34 `r_coal` "grey cave rock with lumps of black coal in it" *(S)*; 35 `r_iron_ore` "grey cave rock with rusty reddish brown iron ore chunks in it" *(S)*; 36 `r_gold_ore` "grey cave rock with shiny gold nuggets in it" *(S)*; 37 `r_crystal` "grey cave rock with pale blue crystals growing out of it" *(S)*; 38 `r_ladder` "a square hole in a stone floor with the top of a wooden ladder leading down into darkness, seen from above" *(S)*; 39 `r_lift` "a mine lift, an iron cage gate with vertical bars in a heavy wooden frame, front view" *(S)*; 40 `r_rock` "small grey field rock lying in the grass" *(S)*; 41 `r_boulder` "large round grey boulder with cracks" *(S)*; 42 `r_great_boulder` "huge mossy grey boulder, cracked, green moss on its top" *(S)*; 43 `b_grass` "a tall tuft of green grass" *(S)*; 44 `b_grass_cut` "short cut grass stubble, a low tuft" *(S)*; 45 `b_pot` "a round clay pot with a wide mouth" *(S)*; 46 `b_branch` "a fallen dry twig branch lying on the ground" *(S)*; 47 `b_stump` "an old tree stump with roots, rings on top" *(S)*; 48 `b_weeds` "a clump of leafy green weeds" *(S)*; 49 `b_bush` "a small round leafy green bush" *(S)*; 50 `b_log` "a fallen wooden log lying horizontally, bark and a ringed end" *(S)*; 51 `k_workbench` "a sturdy wooden workbench with a saw and a hammer on top, front view" *(S)*; 52 `k_furnace` "a small stone smelting furnace with a dark arched opening, cold, front view" *(S)*; 53 `k_furnace_lit` "a small stone smelting furnace with orange fire glowing in its arched opening, front view" *(S)*; 54 `k_chest` "a wooden storage chest with iron bands and a lock, front view" *(S)*; 55 `k_lamp` "a small brass oil lamp with a lit flame on a round dish" *(S)*; 56 `k_rug` "long rectangular woven rug with red and cream stripes, seen from above, lying horizontally, filling the width" *(S)*; 57 `k_blanket` "a folded cream wool blanket with a brown stitched border, seen from above" *(S)*; 58 `r_stone` "rounded grey rock with a flat top, chunky, cracks" *(S)*; 59 `b_log` "a short cut log lying on its side, brown bark, pale rings on its end" *(S)*; 60 `k_workbench` "a small carpenter's table with tools on it, front view" *(S)*; 61 `k_chest` "a small wooden treasure chest with brass corners, front view" *(S)*; 62 `b_pot` "a brown clay jar, round, front view" *(S)*; 63 `b_stump` "a short tree stump, cut flat, brown bark, pale top" *(S)*.
+
+**C3:** 0 `p_dirt_path` "square tile of packed brown dirt path filling the whole square edge to edge" *(T)*; 1 `p_stone_path` "square tile of grey cobblestones filling the whole square edge to edge" *(T)*; 2 `p_wood_path` "square tile of wooden plank boardwalk, planks running across, filling the whole square edge to edge" *(T)*; 3 `p_fence` "a section of wooden farm fence, two posts joined by two horizontal rails, front view, filling the width" *(S)*; 4 `p_gate` "a wooden farm gate between two posts, front view, filling the width" *(S)*; 5 `p_wooden_flooring` "square tile of light wooden floorboards filling the whole square edge to edge" *(T)*; 6 `p_stone_flooring` "square tile of pale stone floor slabs filling the whole square edge to edge" *(T)*; 7 `p_hedge` "a square trimmed green hedge block" *(S)*; 8 `p_bench` "a wooden garden bench, front view" *(S)*; 9 `p_lamp_post` "a black iron garden lamp post with an unlit lantern on top, tall and thin" *(S)*; 10 `p_lamp_post_lit` "a black iron garden lamp post with a glowing yellow lantern on top, tall and thin" *(S)*; 11 `p_flower_bed_red` "a small square flower bed of red tulips in dark soil" *(S)*; 12 `p_flower_bed_yellow` "a small square flower bed of yellow flowers in dark soil" *(S)*; 13 `p_flower_bed_blue` "a small square flower bed of blue flowers in dark soil" *(S)*; 14 `p_oak_sapling` "a tiny oak seedling, a thin twig with two small leaves in a small dirt mound" *(S)*; 15 `p_oak_sapling_1` "a small young oak sapling, a thin stem with a few green leaves" *(S)*; 16 `p_oak_sapling_2` "a young oak sapling with a small round leafy green crown on a thin trunk" *(S)*; 17 `p_cherry_sapling` "a tiny cherry seedling, a thin reddish twig with two small leaves in a small dirt mound" *(S)*; 18 `p_cherry_sapling_1` "a small young cherry sapling, a thin reddish stem with a few leaves and one pink bud" *(S)*; 19 `p_cherry_sapling_2` "a young cherry sapling with a small round crown of pink blossoms on a thin trunk" *(S)*; 20 `p_hand` "an open hand, palm facing the viewer, fingers spread, tan skin, a simple pointer icon" *(S)*; 21 `x_red` "a glowing red crystal gem standing on a small grey stone pedestal" *(S)*; 22 `x_blue` "a glowing blue crystal gem standing on a small grey stone pedestal" *(S)*; 23 `x_white` "a glowing white crystal gem standing on a small grey stone pedestal" *(S)*; 24 `t_brazier` "a stone brazier, a wide grey stone bowl on a short pedestal, cold and empty, front view" *(S)*; 25 `t_flame_a` "a bright campfire flame, orange and yellow tongues of fire, front view" *(S)*; 26 `t_flame_b` "a flickering fire flame leaning a little to the left, orange and yellow, front view" *(S)*; 27 `sprinkler` "lawn sprinkler made of brass: a round base, a short upright pipe, a spinning nozzle on top throwing arcs of blue water drops" *(icon)*; 28 `sprinkler` "small metal garden sprinkler head on a stake, spraying fine blue water to both sides" *(icon)*; 29 `kit` "a blueprint plan, a rolled blue paper scroll tied with string, a building drawn on it" *(icon)*; 30 `kit` "a wooden crate of building parts: planks, nails and a rolled plan sticking out" *(icon)*; 31 `p_hand` "a pointing hand cursor, white glove with dark outline, index finger raised" *(S)*; 32 `p_hand` "an open palm hand, tan skin, fingers up, front view, simple" *(S)*; 33 `s_bare` "square tile of plain light brown earth, flat dirt filling the whole square edge to edge" *(T)*; 34 `s_tilled` "square tile of dug brown garden soil with furrows, filling the whole square edge to edge" *(T)*; 35 `s_watered` "square tile of watered dark brown garden soil, wet and almost black, furrows, filling the whole square edge to edge" *(T)*; 36 `r_ladder` "top of a wooden ladder sticking out of a dark square pit in a stone floor" *(S)*; 37 `r_lift` "a wooden mine elevator cage with an iron grille door, front view" *(S)*; 38 `p_fence` "a wooden fence: one post in the middle and two rails crossing the whole width, front view" *(S)*; 39 `p_gate` "a small wooden garden gate of vertical slats, front view, filling the width" *(S)*; 40 `k_rug` "long woven rug with a red border and cream middle, seen from above, horizontal" *(S)*; 41 `c_seeded` "small brown mound of freshly sown soil with three seeds" *(S)*; 42 `heart_piece` "a red heart cut in four, one piece of it, with a gold edge" *(icon)*; 43 `shuttle` "weaver's wooden shuttle with a spool of red thread, horizontal" *(icon)*; 44 `wisp_ember` "a little pale blue flame ember, glowing, round" *(icon)*; 45 `fibre` "a twisted coil of green plant fibre rope" *(icon)*; 46 `hen` "plump buff farm hen standing, side view facing left, red comb, small" *(icon)*; 47 `sheep` "fluffy cream sheep head with a dark face and ears, front view" *(icon)*; 48 `cow` "brown and white cow head with small horns and a pink muzzle, front view" *(icon)*; 49 `pickaxe` "pickaxe with a wooden handle and a grey iron double pointed head" *(icon)*; 50 `hoe` "garden hoe with a long wooden handle and a small square iron blade" *(icon)*; 51 `watering_can` "grey metal watering can with a long spout to the right and a handle on top" *(icon)*; 52 `axe` "wood axe with a brown handle and a grey iron blade, diagonal" *(icon)*; 53 `lantern` "brass lantern with a glowing flame and a ring handle" *(icon)*; 54 `miners_lantern` "iron miner's lamp with a hook and a bright yellow flame behind glass" *(icon)*; 55 `water` "blue water drop with a white shine" *(icon)*; 56 `tea` "pink tea in a cup, steam" *(icon)*; 57 `k_blanket` "a cream wool blanket spread flat, a brown border, seen from above" *(S)*; 58 `k_lamp` "a candle in a brass holder with a lit flame" *(S)*; 59 `p_lamp_post` "an iron lamp post with a dark lantern on top, thin, tall" *(S)*; 60 `p_lamp_post_lit` "an iron lamp post with a bright yellow lit lantern on top, thin, tall" *(S)*; 61 `t_brazier` "a stone fire bowl on a stone pillar, empty, front view" *(S)*; 62 `t_flame_a` "fire flame, tall orange and yellow" *(S)*; 63 `t_flame_b` "fire flame, short wide orange and yellow" *(S)*.
+
+**Spent in phase C: 30 generations** (the plan's estimate 90 with retries, cap 140). No call was
+made again: the three calls' 192 candidates held a fitting picture of everything, the second tries
+in C2 and C3 included. The balance before was 1,875; after, 1,845.
+
+## What phase C used (the fitting script: hand edits in **bold**)
+
+| Sheet | From |
+|---|---|
+| `items` | C1's 0 to 63 in their own order but the heart piece (C3's 42), the pickaxe (C3's 49) and the sprinkler (C3's 27); then C2's 0 to 6 (fried egg, omelette, custard, hen, sheep, cow, axe); **the bomb's dim frame the bomb darker; the copper and iron pickaxe, hoe, watering can and axe the plain ones with their grey iron in copper's and a blue steel's colours** |
+| `crops` | C2's 7 to 19, in order |
+| `soil` | C2's 20 to 23, **each one's opaque middle repeated to fill the cell** (PixelLab drew a clear rim) |
+| `forage` | C2's 24 to 29; picked: **the berries turned to the leaves beside them; the cattails' heads taken off; two petals of the blossoms left**; C2's 30 (moss with cut stalks) for both mushrooms; **the berry bush and the marsh shrub lightened and their berries brightened** |
+| `rocks` | C2's 32 to 42, in order |
+| `breakables` | C2's 43 to 50; **the grass, cut grass, weeds and bush lightened** (near-black inside a leaf green, every green a step lighter) |
+| `crafted` | workbench C2's 51, furnace C2's 52, **lit: its dark mouth filled with C2's 53's fire**, chest C2's 61, lamp C3's 58, **rug C2's 56 made two cells wide by repeating its middle columns, cut in two**, sprinkler C3's 27, blanket C3's 57 |
+| `placed` | paths C3's 0 to 2 and floors 5, 6, **made whole** (the wood path's bluish edge column replaced); **the fence's post, rails, north and south pieces cut from C3's 3; the gate in a north-south run from the same wood**; gate C3's 4; hedge 7; bench 8; lamp post lit C3's 60, **unlit the same with its yellow panes dark glass**; flower beds 11 to 13; oak saplings 14 to 16, cherry 17 to 19; hand 20 |
+| `crystal` | C3's 21 to 23, each on the frame's last row |
+| `torch` | **the brazier C3's 24 on the frame's last row; lit, the flames C3's 62 and 63 stood in its bowl behind its rim** |
+
+Not used: C1's 8 (a whole heart, not a piece), 44 (a thin pickaxe), 55 (a sprinkler like a lamp stand); C3's 25, 26 (campfires with
+logs), 43, 46 to 48 (the second tries of the shuttle and the animals), 50 to 57, 59, 61 to 63
+(second tries no better than the first), and the second tries of the soil, the ladder, the lift,
+the fence, the gate, the rug and the seed.
+
+**The palette.** The items' reds, pinks and yellows, the pale blues of water and ice, and more of
+the soil's, the wood's and the plants' browns and greens lie far from the 72: the fitting script adds
+32 colours they draw (the same k-means, from those more than about 8 units from the 72), after a
+`# phase C:` line. The master palette is 104; the first 72 are as they were.
+
+
+## Phase D: the ground, the water, the edges and the trees (2026-11-28)
+
+**The style picture** (`phase-d/style_d.png`, 256x176, made by script, no generation): phases A to
+C's art as drawn in the game standing on a plain field of the palette's `86a151` with specks of
+`698645` and `90b862`, and a path of plain earth in the browns of phase C's dirt path (`b18960`,
+`9a744e`, `805c39`): five villagers and the wanderer on the path; the slime, the hen, the sheep, the
+cow, the brambles, the breakables, the field rocks, forage, a strip of tilled soil with crops, the
+stone path, the hedge and the gate on the grass. No pack art.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| D1 | `create_topdown_tileset`, pro | lower "packed light brown dirt path, warm earthy, a few small pebbles, tiny cosy medieval farming RPG"; upper "soft light green meadow grass, short and even, small tufts, tiny cosy medieval farming RPG" | 16 px, `style_image_url` the style picture, raggedness 0.35, transition 0, both walkable, medium detail, medium shading, view high top-down | 15 | tileset `bd572ed3-7838-433c-b60f-13e2af3cbb34` (base tiles: path `493ed186-c2c1-420b-8b5d-1dc265d970ab`, grass `92876eeb-7407-455d-928b-90b270344665`), 16 tiles in `phase-d/D1/sheet.png` with `metadata.json`; 9 colours, the grass `7e9c47`, the path `ae8058`. Shown to the user at the phase's first stop |
+| D2 | `create_topdown_tileset`, pro | lower "calm clear pond water, soft blue with a few light ripples, tiny cosy medieval farming RPG"; upper D1's grass (`upper_base_tile_id` `92876eeb-...`, pasted exactly); transition "a low bank of brown earth with a thin line of white foam where it meets the water" | 16 px, transition 0.25, the style picture, water not walkable, medium detail, medium shading | 15 | tileset `d2dd084e-a557-41b9-a89c-6652d1854402` (water base tile `f8ea11bd-48b0-409a-a439-677526fa933f`), `phase-d/D2/sheet.png` with `metadata.json`: the water `5984a6` with a few light ripples, a bank of earth a few pixels deep and a line of cream foam |
+| D3 | `create_tiles_pro`, style mode | 16 numbered tiles (below) | `style_images`: D1's quiet grass, its path, a grass edge, phase C's stone path and stone floor (`phase-d/style_tiles/`), `outline_mode` segmentation | 10 | tiles `88992c73-23e2-4a83-80c5-9600207cd4f6`, `phase-d/D3/tile_0..15.png` |
+| D4 | `create_tiles_pro`, style mode | 16 numbered tiles (below): walls, pillars, the pit's far wall, the quarry's faces, the mine's mouth, the ladder, and second tries | `style_images`: D3's dungeon floor, flagstones, quarry earth and stone face, and D1's quiet grass; `outline_mode` outline | 10 | tiles `65257f53-3d3a-4004-8816-6404b9a33b0b`, `phase-d/D4/tile_0..15.png` |
+| D5 | `create_1_direction_object` | shared "tiny flat detail lying on the ground, seen from straight above, very small and subtle, few pixels, soft colours, tiny cosy medieval farming RPG"; 64 `item_descriptions` (below): the 26 ground details, three lily pads, and second tries | 16 px, top-down; style pictures the wanderer's south, phase C's tall grass, cut grass, fallen blossoms, field rock and bog mushrooms; no palette | 10 | object `91b87da7-a38e-46cf-b9f5-8aa601c33ddb`, all 64 in `phase-d/D5/` |
+| D6 | `create_1_direction_object` | shared "a tree standing on the ground, trunk foot at the bottom middle of the canvas," + the style sentence; 16 `item_descriptions` (below) | 48 px (the style pictures padded to 48x48: the wanderer and Bram at its foot for scale, phase C's oak and cherry saplings, bush and great boulder); top-down; no palette | 10 | object `969b41a6-b178-48e3-8cc8-080ade3db12e`, all 16 in `phase-d/D6/` |
+
+**D3's words:** 1). dungeon floor of dark grey worn flagstones, square stones with thin dark joints 2). raised walkway of large pale grey flagstones, square stones with dark joints 3). soft wet marsh ground, flat dark moss green, a little damp 4). packed brown quarry earth with small grey grit 5). wooden boardwalk, planks running top to bottom 6). wooden boardwalk, planks running left to right 7). a deep dark pit, black hole with stone rim 8). stone stairway going down into darkness, steps seen from above 9). short grey stone steps going up, seen from above 10). earth cliff face, vertical wall of packed brown earth with roots and stones 11). cut stone cliff face, vertical wall of grey stone blocks 12). thick tall green reeds in shallow water, seen from above 13). dense marsh reeds with brown cattail heads, seen from above 14). top of a rough grey rock wall seen from above, cracked stone 15). top of a rocky outcrop of grey stone seen from above 16). calm clear soft blue pond water with light ripples. (The files count from 0: `tile_0` is 1).)
+
+**D4's words:** 1). top of a thick dungeon wall seen from above, dark grey stone blocks 2). a square stone pillar seen from above, grey cut stone with a dark rim 3). a deep black pit whose far wall of grey stone shows along its top edge, darkness below 4). the face of a rough grey rock wall in a quarry, cracked stone, seen from the front 5). a mine entrance, a dark arched opening cut into a grey rock face with wooden beams 6). a wooden ladder leaning up a grey rock wall, seen from the front 7). soft marsh ground, plain dull moss green with a few darker damp spots 8). dungeon floor of dark grey square flagstones, the joints on the edges of the tile 9). top of a rough grey rock wall seen from above, plain cracked stone 10). a stone pillar seen from above, round grey column top 11). dark grey dungeon flagstone floor, four stones, worn and plain 12). the face of a packed brown earth bank, roots and small stones 13). the face of a quarry wall of grey rock above brown earth 14). a mine entrance, black opening in grey rock with a timber frame 15). plain soft green marsh moss ground, quiet 16). a pale grey raised stone walkway of flagstones, plain.
+
+**D5's words, slot by slot:** 0 "a small patch of three-leaf clover lying flat, tiny"; 1 "two tiny clover leaves lying flat"; 2 "three tiny white daisies with yellow middles, flat on the ground"; 3 "a few tiny yellow buttercup flowers, flat on the ground"; 4 "a few short thin green grass blades"; 5 "a small sparse tuft of short green grass blades"; 6 "a soft patch of lighter sunlit green grass, a few pale strokes"; 7 "a soft patch of darker shaded green grass, a few dark strokes"; 8 "two tiny grey pebbles"; 9 "a small worn bare spot of brown earth"; 10 "three tiny grey pebbles on dirt"; 11 "two faint short cart ruts, thin dark lines in dirt"; 12 "a tiny green weed sprig"; 13 "a small patch of pale sandy specks"; 14 "one small flat grey stone set in the ground"; 15 "a few tiny dark specks of grit"; 16 "a thin dark crack in a stone floor"; 17 "a small patch of green moss"; 18 "a few specks of pale dust"; 19 "a short thin crack in pale flagstone"; 20 "a few tiny grey stones and grit"; 21 "small crumbs of rock rubble"; 22 "a thin dark crack in brown earth"; 23 "a small patch of dark green bog moss"; 24 "a small dark damp patch of mud"; 25 "a tiny marsh grass sprig"; 26 "a green lily pad floating on water, seen from above, with a notch"; 27 "two small green lily pads floating on water, seen from above"; 28 "a green lily pad with a small pink water lily flower, seen from above"; 29 "clover leaves, three tiny green trefoils, flat"; 30 "a single tiny clover"; 31 "two tiny white daisies, flat"; 32 "two tiny yellow buttercups, flat"; 33 "three short thin grass blades"; 34 "a sparse tuft of short grass"; 35 "a few pale yellow-green strokes of sunlit grass"; 36 "a few dark green strokes of shaded grass"; 37 "one tiny grey pebble and a smaller one"; 38 "a worn spot of bare earth, small"; 39 "tiny pebbles scattered on dirt"; 40 "faint ruts in a dirt path"; 41 "a little green sprout on a path"; 42 "pale sand specks"; 43 "a small flat stepping stone"; 44 "dark grit specks"; 45 "a hairline crack in stone"; 46 "a tuft of moss on stone"; 47 "pale dust specks"; 48 "a crack in a flagstone"; 49 "grit and tiny stones"; 50 "rubble crumbs"; 51 "a crack in packed earth"; 52 "bog moss tuft"; 53 "a damp dark spot"; 54 "a reed sprig"; 55 "a round green lily pad, seen from above"; 56 "a big green lily pad, seen from above"; 57 "a lily pad with a white flower"; 58 "a tiny pink flower petal lying flat"; 59 "a small fallen green leaf lying flat"; 60 "a tiny brown twig lying flat"; 61 "a few tiny blue forget-me-not flowers, flat"; 62 "a tiny purple violet flower, flat"; 63 "a small grey mushroom ring, tiny, flat". (Slots 42 and 47 came back empty.)
+
+**D6's words, slot by slot:** 0 "a small round broadleaf tree, a full round leafy green crown on a short brown trunk"; 1 "a big old oak tree, a wide lumpy dark green crown filling the canvas, a thick brown trunk with roots"; 2 "a small pine tree, a dense dark green conical fir with layered boughs and a short trunk"; 3 "a big cherry tree in full blossom, a wide round crown of soft pink blossoms, a brown trunk with roots"; 4 "a small cherry tree in blossom, a round crown of soft pink blossoms on a short trunk"; 5 "a weeping willow tree, long drooping green branches hanging down like a curtain, a short brown trunk with roots"; 6 "a small weeping willow, drooping light green fronds over a short trunk"; 7 "a small round broadleaf tree, bright leafy crown, short trunk, simple"; 8 "a big oak tree, broad round crown of green leaves with lighter tops, thick trunk"; 9 "a pine tree, tall dark green fir, pointed top, short trunk"; 10 "a big blossoming cherry tree, pink and white blossoms, dark brown trunk"; 11 "a small cherry tree, pale pink blossom crown, thin trunk"; 12 "a weeping willow by a pond, long hanging green fronds, gnarled roots"; 13 "a small willow, round drooping crown of thin green leaves"; 14 "a bushy broadleaf tree with a rounded crown"; 15 "a sturdy oak tree with a wide crown".
+
+**Spent in phase D: 70 generations** (the plan's estimate 230 with retries, cap 330): D1 and D2 15 each, D3 to D6 10 each. No call was made again. The balance before was 1,845; after, 1,775.
+
+## What phase D used (the fitting script: hand edits in **bold**)
+
+| Sheet, place | From |
+|---|---|
+| atlas rows 0 and 8, grass by height | D1's whole grass tile, **quieted (its tufts' two dark marks taken to the mid green: the user's "quiet grass")**; **heights 1 to 7 the same tile with every colour brought by the ratio of that height's plain colour to the meadow's** (a little lighter on each rise, then olive, sand and pale stone) |
+| row 1, stairs | D3's 9 (grey stone steps), every height |
+| row 2, path | D1's whole path tile, every height |
+| row 10, ledge | D3's 2 (pale flagstones), every height |
+| row 4: dungeon floor, stairway, pit, pit with its far wall | D4's 11, D3's 8, **the pit the darkness of D4's 3, its rows 9 to 12 repeated down the cell** (D3's 7, PixelLab's own pit, is one round hole and made a crypt's trench a chain of holes), D4's 3 |
+| row 5: dungeon wall, pillar | D4's 1, D4's 2 |
+| row 11 and (5, 3), water | D2's whole water tile, **its brightest ripples taken to its soft one (the glints are the surface's, drawn in code); frames 2 to 4 the same with its ripples moved along four pixels a frame** (only the water moves) |
+| (7, 6), lily pad | D5's 55, **its outline taken off** |
+| (2, 22), closed canopy | **a square of the oak's crown (D6's 1), its clear corners filled from across it** |
+| row 23: marsh, its solid twin, the two boardwalks, the two reeds | D4's 7 (twice), D3's 5, 6, 12, 13 |
+| row 25: the quarry's earth and twin, rock wall, its face, the outcrop, the mine's mouth, the ladder | D3's 4 (twice), D4's 9, D4's 4, D3's 15, D4's 5, D4's 6 |
+| `ground_edges.png`, fringe | **each piece made from D1's corner tiles by quarters: each quarter from the Wang tile of its own two sides, moved out toward them so the grass laps about five pixels over the path; only the green kept; the corner pieces half as far, the grass made to reach the very corner; heights 1 to 7 toned as the grass** |
+| `ground_edges.png`, bank | **D2's corner tiles laid the same way, moved out by how far their grass reaches so the earth begins on the water cell's edge; all but the water kept and brought to two colours (the earth's lightest common brown `76472d`, the foam `dbd8cd`), never deeper than five pixels; a south bank, which D2 draws as one row of earth, given a broken line of foam** |
+| `ground_edges.png`, faces | earth D4's 12, stone D3's 11, each its lowest twelve rows |
+| `ground_details.png` | D5's 1, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 13, 43, 44, 45, 46, 18, 19, 49, 50, 51, 52, 53, 54 in `GroundDetails.FRAMES`' order; **each with its dark outline (or the square of ground it was drawn on) taken off, shrunk by whole steps to 44 pixels at most inside the cell's middle 14, and brought onto its own ground's colours** (the daisies and buttercups keep the master palette's white `fcf8ef` and yellow `e8cb44`; the dust the dungeon floor's own greys, the moss the marsh's dark greens, the quarry's marks its earth's browns) |
+| `scenery.png` | broadleaf D6's 14, oak 1, pine 9, cherry 3, cherry_b 10, willow 5, willow_b 13, **each stood with its trunk's foot on (24, 45)** |
+
+(The D3 and D4 numbers in this table count from 1, as their words do: D3's 9 is `D3/tile_8.png`.)
+
+**The palette.** The ground's greens, the water's blues, the stone's greys and the blossoms' pinks
+lie far from the 104: the fitting script adds 32 colours they draw (the same k-means, from those
+more than about 8 units from the 104), after a `# phase D:` line. The master palette is 136; the
+first 104 are as they were. Every picture of the phase is brought onto it, but the grass at the
+heights above the meadow, which is the meadow's tile in another tone, as the pack's was.
+
+## Phase E: buildings, interiors and the walls' relief (2026-11-28)
+
+Built in the phase D session, at the user's word ("start phase E here"). **The style pictures:**
+for the tile calls, five 16x16 tiles of the game as it stood after phase D (`phase-e/style_tiles/`:
+the meadow's grass, the path, the dungeon floor, phase C's wooden and stone flooring); for the
+object calls, the wanderer's south, phase C's workbench, chest, bench, pot, berry bush and field
+rock and Bram's lower half (16x16), or the same padded to 32x32 and 48x48 with the people at the
+foot for scale. No palette (phase A's finding): the fitting script brings the picks onto the
+master palette.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| E1 | `create_tiles_pro`, style mode | 16 numbered tiles (below): five roof surfaces, the house walls, the chapel's, the barn's, the site | the five style tiles, `outline_mode` outline | 10 | tiles `60cbb529-2d09-474e-99f1-ef79e525faea`, `phase-e/E1/tile_0..15.png` |
+| E2 | `create_tiles_pro`, style mode | 16 numbered tiles (below): floors, rug, doormat, inner walls, the walls' faces and tops, the ruin, the timber stack, the chapel's door, a pillar, a counter | the same | 10 | tiles `00c31ff5-ccc6-4ac5-a8e9-35106295a107`, `phase-e/E2/tile_0..15.png` |
+| E3 | `create_1_direction_object` | shared "small prop or furnishing of a cosy medieval farming village," + the style sentence; 64 `item_descriptions` (below) | 16 px, top-down, eight style pictures | 10 | object `ec003872-141a-42f7-95ec-85dc8f0b4048`, all 64 in `phase-e/E3/` |
+| E4 | `create_1_direction_object` | shared "a larger prop of a cosy medieval farming village, filling the canvas," + the style sentence; 16 descriptions (the well, the silo, the chapel's cross and a pillar, four ways each), the rest of the 64 the tool's own | 32 px, six style pictures padded to 32x32 | 10 | object `8be3b141-ce31-439e-9ea1-217afadb6010`, all 64 in `phase-e/E4/` |
+| E5 | `create_1_direction_object` | shared "a village market stall, three cells wide and two tall, a wooden counter under a striped cloth awning, front view, filling the canvas width," + the style sentence; 16 descriptions of stalls | 48 px, six style pictures padded to 48x48 | 10 | object `f27b83e2-d3e9-490d-8973-010a6c2cbd51`, all 16 in `phase-e/E5/` |
+
+**E1's words:** 1). clay roof tiles seen from the front, rows of rounded terracotta orange-red roof tiles 2). blue grey slate roof seen from the front, rows of overlapping slates 3). golden straw thatch roof seen from the front, thick bundled straw 4). wooden shingle roof seen from the front, rows of overlapping brown wooden shingles 5). roof of green painted wooden boards seen from the front, vertical boards 6). half-timbered upper house wall, cream plaster panels between dark brown wooden beams 7). half-timbered upper house wall with a small window of four warm glass panes in its middle 8). house ground floor wall of pale grey-beige stone blocks 9). house stone wall with a small square window of dark glass in its middle 10). a wooden plank house door with iron hinges, framed by stone 11). chapel wall of grey cut stone blocks 12). chapel wall of grey stone with a tall narrow arched window 13). barn wall of red-brown vertical wooden planks 14). barn loft door of red planks with a small four-pane window in its middle 15). a wide barn door of brown planks with a diagonal brace 16). dug brown earth of a building site with a few wooden stakes.
+
+**E2's words:** 1). indoor floor of light brown wooden planks 2). a woven rug with red and cream stripes, filling the tile 3). a doormat of woven straw, filling the tile 4). interior house wall of cream plaster above a dark wooden skirting board, seen from the front 5). top of an interior timber wall seen from above, dark wooden beam 6). the front face of a dungeon wall of dark grey stone blocks 7). top of a dark grey stone dungeon wall seen from above 8). the front face of a ruined wall of mossy green-grey stone blocks 9). top of a mossy ruined stone wall seen from above 10). the front wall of a ruined hut of old weathered grey planks 11). a fallen broken thatch roof, old and mossy, seen from above 12). a stack of cut timber planks lying on dug brown earth 13). left half of a tall arched wooden chapel door with iron bands 14). the front face of an interior wall of timber planks 15). a short round stone pillar seen from the front 16). a market stall counter of wooden planks seen from the front.
+
+**E3's words, slot by slot:** 0 "a small round leafy green tree with a short trunk"; 1 "a chunky grey rock"; 2 "a section of wooden fence, two posts and two rails, front view, filling the width"; 3 "a small wooden table, front view"; 4 "a wooden bed with a white pillow and a blue blanket, head at the top"; 5 "a wooden wall shelf with jars and books, front view"; 6 "a wooden barrel with iron hoops"; 7 "a stone hearth fireplace with a small fire, front view"; 8 "a small clump of red flowers with green leaves"; 9 "a small clump of yellow flowers with green leaves"; 10 "a small clump of blue flowers with green leaves"; 11 "a small tuft of green grass"; 12 "a few small grey pebbles"; 13 "two small orange mushrooms"; 14 "a small vegetable patch, leafy greens in dark soil"; 15 "a wooden crate"; 16 "a small wooden keg standing upright"; 17 "a bale of golden hay"; 18 "a stack of cut logs, ends showing"; 19 "an old tree stump"; 20 "an iron street lamp post with a lantern on top, tall and thin"; 21 "a standing stone, an old grey monolith with moss"; 22 "a wooden water bucket"; 23 "a washing line with white and blue clothes hanging, front view, filling the width"; 24 "a short wooden post"; 25 "a wooden chair, front view"; 26 "a wooden cupboard with two doors, front view"; 27 "a wooden weaving loom with red yarn"; 28 "a green plant in a clay pot"; 29 "a tall candle stand with a lit candle"; 30 "a wooden shop counter, front view, filling the width"; 31 "a small round wooden stool"; 32 "a tall wooden bookcase full of books"; 33 "a short brick chimney with a dark top"; 34 "a hanging wooden shop sign with a red apple painted on it"; 35 "a small round puff of grey chimney smoke"; 36 "a few cattail reeds with brown heads"; 37 "a small flat patch of green moss"; 38 "three wooden planks laid side by side on the ground, seen from above"; 39 "a mossy grey stone"; 40 "a wooden post with a hanging iron lantern, unlit"; 41 "a dark ragged hole in a thatch roof, seen from above"; 42 "a short piece of mine cart rails on wooden sleepers, seen from above"; 43 "a small pile of rock rubble"; 44 "a small vein of pale blue crystals in grey rock"; 45 "a wooden mine timber prop, an upright post with a crossbeam on top"; 46 "a wooden wall rack with a rake, a spade and a scythe hanging, front view"; 47 "grain sacks stacked on a wooden crate"; 48 "a wooden post with a hanging iron lantern glowing warm yellow"; 49 "a short round stone pillar, front view"; 50 "a wooden bed with a cream pillow and a red quilt, seen from above"; 51 "a stone fireplace with burning logs, front view"; 52 "a black iron lamp post with a glass lantern, tall and thin"; 53 "a rope washing line between two posts with shirts hanging"; 54 "a weaver's loom, wooden frame with threads"; 55 "a long wooden shop counter, front view"; 56 "a small stone chimney stack"; 57 "a small square wooden sign hanging from a bracket with an apple on it"; 58 "a rack of garden tools on a wooden board"; 59 "an oak keg on a stand"; 60 "a wooden table with a cloth, front view"; 61 "a wooden shelf with pots"; 62 "a tall wooden wardrobe, front view"; 63 "a bookshelf with colourful books".
+
+**E4's words, slots 0 to 15:** "a round stone village well with a small wooden roof and a bucket on a rope"; "a round wooden grain silo with a conical shingle roof"; "a wooden cross on a chapel gable, wide"; "a tall round stone pillar, a column with a base and a capital, front view"; "an old stone well with a wooden crank"; "a tall wooden silo with iron bands and a pointed roof"; "a stone cross on top of a chapel roof"; "a grey stone column, front view"; "a round well of grey stones, a little wooden roof on two posts"; "a farm silo, round tower of planks with a cone roof"; "a small wooden church cross"; "a square stone pillar, front view"; "a village well, stone ring and a rope bucket"; "a round grain silo of red wood"; "a wooden cross with a little roof"; "a dungeon stone column, front view".
+
+**E5's words, slots 0 to 15:** "a wooden market stall with a red and cream striped awning and a counter with vegetables, front view"; "... a green and cream striped awning, crates of produce on the counter"; "a market stall with a red striped cloth roof on four posts and a wooden counter"; "a farmer's stall with a striped canopy, baskets of eggs and vegetables on the counter"; "a wooden vendor stall with an orange striped awning and a plank counter"; "a market stall with a cream canvas awning with red stripes, apples and turnips on the counter"; "a small village market booth with a striped roof and a counter"; "a wide wooden stall with a red striped awning, empty counter"; slot 0 again; "a wooden market stall with a blue and cream striped awning"; "a rustic market stall, plank counter, sacks and baskets, striped awning"; "a farmers market stall with a striped canopy and wooden posts"; "a wooden market stall with a red and cream striped awning, wide"; "a market stall with a scalloped striped awning and a wooden counter"; "a produce stall with a striped awning"; "a wooden stall with a red awning and a counter of goods" (each ending "front view").
+
+**Spent in phase E: 50 generations** (the plan's estimate 140 with retries, cap 200): five calls of 10. No call was made again. The balance before was 1,775; after, 1,725.
+
+## What phase E used (the fitting script: hand edits in **bold**)
+
+The D-style numbers for the tile calls count from 1, as their words do (E1's 1 is `E1/tile_0.png`);
+the object calls' are their slots.
+
+| Place | From |
+|---|---|
+| the five roofs (clay rows 3, 7, 16; slate 3, 7, 16, 17; thatch 17, 18; shingle and green boards 30, 31) | **each roof's nine pieces made from one surface (E1's 1 to 5): the middle as drawn; a gable end its outline and a barge board of the roof's own darkest colour three pixels wide; the ridge row a cap of the roof's shades along its top; the eave row a shadow and its outline along its foot; the corners both** |
+| `wall_upper`, `wall_upper_b`, `wall_upper_window` | E1's 6, **6 mirrored**, 7 **with its glass painted where `WindowGlow.GLASS` says (5, 4, 6 by 7), warm, with a mullion** |
+| `wall` (3, 3), `wall_window` (4, 7), `door` (0, 4) | E1's 8, 9 **(its glass at (5, 5), 6 by 4)**, 10 |
+| the chapel's wall, window, doors | E1's 11, 12; E2's 13 and **it mirrored for the right half** |
+| floor, rug, doormat, inner wall (rows 4, 5) | E2's 1, 2, 3, 4 |
+| `stone` (7, 3) | E2's 9 |
+| tree, rock, fence (row 3) | E3's 0, 1, 2, **stood on the meadow's grass**; the same on clear ground for row 9 |
+| table, bed, shelf, barrel, hearth (row 5); chair, cupboard, loom, plant, candle, counter, stool, bookcase (row 15); tool rack, sacks (row 33) | E3's 3, 4, 63, 6, 7; 25, 26, 27, 28, 29, 30, 31, 32; 46, 47, **each stood on E2's floor** |
+| flowers, tuft, pebbles, mushroom, crops (row 6) | E3's 8 to 14 |
+| the well's four quarters (row 9) | E4's 0, in its 32x32 cell |
+| crate, keg, hay, logs, stump, lamp, standing stone, bucket (row 13) | E3's 15 to 22 |
+| the stall's six quarters, washing line, post (row 14) | E5's 0 **stood on the foot of 48x32**, E3's 53, 24 |
+| chimney, cross, shop sign (row 20) | E3's 33, E4's 10 **cut in its two halves**, E3's 34 |
+| smoke (row 21) | E3's 35, **frames 2 to 4 the same a pixel higher each** (the game shows the first) |
+| the tree marks (row 22, but the canopy) | **phase D's pine, oak, cherry and willow shrunk to a cell** (Scenery stands the tall ones; these are never seen) |
+| the ruined hut (row 23, columns 6 and 7) | E2's 10, 11 |
+| cattail, moss, planks, mossy rock, lantern post, roof hole, lantern lit (row 24) | E3's 36, 37, 38, 39, **48 with its warm glass darkened**, 41, 48 |
+| rails, rubble, crystal vein, timber prop (row 26) | E3's 42 to 45 |
+| the site, its timber, the barn's wall, loft and door (row 28) | E1's 16, E2's 12, E1's 13, 14 **(its glass at (5, 5), 6 by 5)**, 15 |
+| the silo's four quarters (row 29) | E4's 1 |
+| `relief.png`, faces and tops | stone E2's 6 and 7, timber E2's 4 and **the floor's planks in a dark stain** (E2's 5, its beam top, repeated round a room as a busy grid), ruin E2's 8 and 9; **each face 24 tall: its own top eight rows above it, lit along its top row and dark along its foot** |
+| `relief.png`, pillar | E4's 3, **its foot on row 26 and at most 27 rows tall** |
+| `relief.png`, ridges | **each roof's ridge cap, its ends sloped, from the roof's own surface (above)** |
+
+Not used: E1 and E2's others are all used but E2's 14 to 16 (a timber face, a pillar tile and a
+counter tile: the relief's and the furniture's come from the others); E3's second tries but 53 and
+63; E4's other wells, silos, crosses and pillars and the tool's own fill; E5's other stalls.
+
+**The palette.** The roofs' reds, slates and straw, the plaster's creams, the barn's reds and the
+furniture's woods lie far from the 136: the fitting script adds 32 colours they draw (the same
+k-means), after a `# phase E:` line. The master palette is 168; the first 136 are as they were.
+
+## Phase F: the tools in his hands (2026-11-28)
+
+Built in the phase D session, at the user's word ("Approve, start F"). The tools in his hands are
+phase C's icons where the icon's own angle serves (the side poses: the icon as drawn, and turned
+round for the blow) and one call for what a turn of the icon cannot give: the can tipped and seen
+from each side, and the hoe, pickaxe and axe held straight up. **The style pictures:** the
+wanderer's south and phase C's icons of the hoe, the can, the pickaxe, the sprinkler and the axe,
+16x16 each. No palette.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| F1 | `create_1_direction_object` | shared "a farm tool held in a hand, small and clear, the same tool as the icons," + the style sentence; 36 `item_descriptions` (below), the rest of the 64 the tool's own | 16 px, top-down, six style pictures | 10 | object `c33e4e57-73a5-452c-a412-5211d147ab76`, all 64 in `phase-f/F1/` |
+
+**F1's words, slot by slot:** 0 "grey tin watering can tipped forward, spout pointing down to the right, pouring a few drops, side view"; 1 "grey tin watering can tipped forward pouring water, side view, spout low on the right"; 2 "grey tin watering can tipped so its spout points down, a trickle of water falling"; 3 "grey tin watering can tilted forward, spout down, side view"; 4 "grey tin watering can seen from the front, tipped toward the viewer, spout pointing down at us"; 5 "grey tin watering can seen from the front, held low, handle on top"; 6 "grey tin watering can seen from the front, tilted forward, water dripping"; 7 "grey tin watering can seen from the front, spout toward the viewer"; 8 "grey tin watering can seen from behind, held up, handle on top"; 9 "grey tin watering can seen from behind, tilted away, spout hidden"; 10 "grey tin watering can seen from behind, its back and handle"; 11 "grey tin watering can upside down, mouth down, dipped to fill, side view"; 12 "farming hoe swung down toward the viewer, flat iron blade at the bottom, handle pointing up and away, foreshortened, seen from the front"; 13 "farming hoe seen from the front, blade down at the bottom, handle short and straight up"; 14 "farming hoe raised straight up over the head, blade at the top, handle straight down, seen from behind"; 15 "farming hoe held straight up, blade at the top, front view"; 16 "mining pickaxe swung down toward the viewer, iron head across the bottom, handle pointing up, seen from the front, foreshortened"; 17 "mining pickaxe seen from the front, head at the bottom, handle up"; 18 "mining pickaxe held straight up, iron head across the top, handle straight down, front view"; 19 "mining pickaxe raised high over the head, head across the top, seen from behind"; 20 "wood axe swung down toward the viewer, iron blade at the bottom, handle up, seen from the front, foreshortened"; 21 "wood axe seen from the front, blade at the bottom, handle up"; 22 "wood axe held straight up, iron blade at the top, handle straight down, front view"; 23 "wood axe raised high over the head, blade at the top, seen from behind"; 24 "small brass garden sprinkler on a round base, held low, side view"; 25 "small brass garden sprinkler, front view, nozzle on top"; 26 "small brass garden sprinkler seen from behind"; 27 "grey tin watering can tipped forward, spout pointing down to the right, side view, simple"; 28 "grey tin watering can seen from the front tipped toward the viewer, simple"; 29 "grey tin watering can seen from behind, simple"; 30 "farming hoe seen from the front, blade at the bottom, simple"; 31 "mining pickaxe seen from the front, head at the bottom, simple"; 32 "wood axe seen from the front, blade at the bottom, simple"; 33 "farming hoe held straight up, blade at the top, simple"; 34 "mining pickaxe held straight up, head at the top, simple"; 35 "wood axe held straight up, blade at the top, simple".
+
+**Spent in phase F: 10 generations** (the plan's estimate 40 with retries, cap 70). The balance before was 1,725; after, 1,715.
+
+## What phase F used (the fitting script: hand edits in **bold**)
+
+Each picture is laid in the 40x56 frame by the middle of its picture, his feet at (20, 40), his
+head rows 26 to 32 and his hands about row 34; the side row faces left (the game mirrors it).
+
+| Frames | From |
+|---|---|
+| hoe, pickaxe, axe, facing down: raised, struck | F1's 15, 18, 22 over his right shoulder (centre (24, 22)); **the same turned upside down** before him (20, 42) |
+| the same, facing up (drawn behind him): raised, struck | F1's 15, 18, 22 over his head (21, 25); swung out before him, up the screen (20, 19) |
+| the same, facing left: raised, struck | **phase C's icons as drawn** behind his back (26, 26); **the icon turned round**, its head to the ground before him (12, 38) |
+| the can, facing down: pour, dip | F1's 4 before him (20, 37), lower (20, 41) |
+| the can, facing up: pour, dip | F1's 9 before him, up the screen (20, 24), (20, 22) |
+| the can, facing left: pour, dip | F1's 0 and 11, **mirrored** to pour to the left (12, 35), (13, 39) |
+| the sprinkler: reach | **phase C's sprinkler icon**, low before him (20, 39), (20, 26), (12, 38) |
+| copper and iron | **the plain frames with each grey the icon's recolouring changed taken to its metal colour** (another grey to the change of the icon's grey nearest it in lightness), so the three tiers are one shape, as the icons are |
+
+Not used: F1's other cans, the tools seen head-on (12, 13, 16, 17, 20, 21: foreshortened, they read
+as a stick with a blob), the sprinklers (24 to 26: bottles), and the tool's own fill.
+
+## Phase G: the title, the UI, and the pack taken out (2026-11-28)
+
+Built in the phase D session, at the user's word ("Approve, start G").
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| G1 | `create_image_pro` | "Title screen picture for a cosy medieval farming RPG: an evening over a small village. A deep night-blue sky at the top fading to violet, then warm orange and gold low over the far purple hills; a crescent moon and a few faint stars; an old dark stone keep with two towers on a round hill on the right side; dark pine woods along the hills; in the foreground a green meadow with a small village of half-timbered houses with thatch, clay and slate roofs, warm lit windows, a dirt road winding up from the bottom, and pink cherry trees in blossom among the houses. Pixel art, calm and cosy, the same layout as the reference picture." | 640x360, no transparent background; `reference_images` the old title picture (usage: "the layout: where the keep, the hills, the woods, the houses, the road, the cherry trees, the moon and the sky's colours are"); `style_image_url` the village square after phase E brought to 640x360 (`phase-g/style_world.png`) | 25 | job `5ade14df-7d3a-4c68-a4b6-cdd611e559ea`, `phase-g/G1/title.png` |
+| G2 | `create_ui_asset` | "a cosy medieval RPG dialogue box frame: a thin border of dark brown carved wood with a narrow warm gold trim along its inner edge, small gold cap ornaments on the four corners, the inside plain dark brown wood, pixel art, crisp 1 px dark outline on the outside" | 256x256, `color_palette` "dark brown wood and warm gold", no background | 10 | ui asset `e2dd9e26-20c6-49f0-bad7-f34a304440b0`, `phase-g/G2/panel.png` (drawn two pixels to one) |
+| G3 | `create_1_direction_object` | "a round clock dial for a cosy medieval farming RPG, filling the canvas: a brass rim, the left half a pale blue day sky with a golden sun, the right half a deep blue night sky with a cream crescent moon and stars, the lower quarter of each half a band of land, seen straight on, pixel art, dark outline" | 32 px, no style pictures | 10 | object `bb0ca6f3-9d85-4b29-b51d-07e2673ad335`, all 64 in `phase-g/G3/` |
+
+**Spent in phase G: 45 generations** (the plan's estimate 70 with retries, cap 110). The balance before was 1,715; after, 1,670.
+
+## What phase G used (the fitting script: hand edits in **bold**)
+
+| Picture | From |
+|---|---|
+| `ui/title/backdrop.png` | G1 as drawn; **the keep's five lit windows painted the tower's own dark** (the screen lights the one `TitlePicture.WINDOW` names, in the right tower, until the game is finished); **fourteen dim stars painted where `TitlePicture.STARS` says**, in the dark sky |
+| `ui/art/ui_parts.png`, the frame | **drawn by script in G2's layers** (read across its border: the outline `140e0b`, the woods `6b3e24` and `4e2c19`, the gold `dda121` and its dark `a76a15`, the gold's light `fedb60`): each edge the five layers outline outermost, each corner a gold cap |
+| `ui/art/ui_parts.png`, the dial | G3's candidate 1, as drawn |
+
+`TitlePicture` moved to the picture: `SKY_TOP` `1c1b47` (warmed by `PixelGrade.warm()` it is the
+painted top row's `191849`), `HORIZON` 130 (the far hills' tops), `WINDOW` (537, 91, 3, 4), the
+stars, and eight cherry trees' feet (each crown's middle 26 rows above its foot).

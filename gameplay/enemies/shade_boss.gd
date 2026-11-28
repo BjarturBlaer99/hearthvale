@@ -9,7 +9,7 @@ extends ArenaBoss
 ## How solid it looks while it haunts (bound, it is all there).
 const HAUNT_ALPHA: float = 0.62
 const SHEET: Texture2D = preload("res://gameplay/art/shade.png")
-## Frames in the order tools/art/make_sprites.gd paints them (a test checks).
+## Frames in the order they stand in the sheet (art/sheets.json; a test checks).
 const FRAMES: Dictionary = {&"drift_a": 0, &"drift_b": 1, &"bound": 2}
 const SIZE: Vector2i = Vector2i(32, 40)
 ## Raging, it burns a little red.
@@ -32,7 +32,7 @@ func setup(terrain_query: TerrainQuery, hero: Node2D, rng: RandomNumberGenerator
 	shade.passed.connect(_on_passed)
 	shade.bound.connect(_on_bound)
 	shade.snuffed.connect(_on_snuffed)
-	shade.state_changed.connect(_on_state_changed)
+	# (Its state_changed is already connected by Enemy.setup(), to this script's own method.)
 	return true
 
 

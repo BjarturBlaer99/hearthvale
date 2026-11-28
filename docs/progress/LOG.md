@@ -2321,3 +2321,1916 @@ The user started the `marsh` scenario at 19:00 (`tools/playtest.gd -- marsh 19:0
 **Worth knowing**
 - **A person is touched far more often than the script was:** six touches in under half a minute of night, against the script's two in a minute. The user judged it right as it is. Five wisps, 15 energy a touch and half a second of warning are all data, should that change.
 - **After the fall he stood at the entrance with 5 energy and three wisps still out:** one more touch would have been a collapse (waking at home with half a bar, a tenth of his coins gone).
+
+## 2026-11-17 — Mining, phase 1: the Old Quarry
+
+The first of three phases of mining and crafting (`docs/progress/mining-crafting-plan.md`, approved as written).
+
+**Built**
+- **The mouth:** six cells of the North Fields' east tree line, north of the stream, are an outcrop of rock with a cut through it, and old rails lead up to it over the grass.
+- **The entrance hall:** the way out, the lift, a ladder down, timber, rails, and two rocks to try a pickaxe on. No monsters.
+- **Nine floors,** each one screen, drawn as sketches that the map baker reads:
+  - 1 to 3 (The Cut, The Galleries, The Old Face): 16 rocks each, 5 of them copper; 2, 3 and 4 slimes.
+  - 4 to 6 (The Coal Seam, The Crossing, The Ledges): 16 rocks each, 3 iron and 4 coal; bats, and goblin archers from floor 5, two of them on raised ledges on floor 6.
+  - 7 to 9 (The Dark Drift, The Flooded Gallery, The Heart of the Quarry): 14, 14 and 17 rocks; gold on all three, crystal from floor 8; dark; 2, 3 and 4 Bogwisps.
+- **The Pickaxe,** 25 coins at Tilda's. A blow costs 2 energy. Stone, copper and coal take two blows; iron, gold and crystal three.
+- **The day's roll:** each morning every rock is back in its place, and which hold ore and which plain rock hides the ladder is shuffled anew, from a number kept in the save, the day and the floor.
+- **The lift:** coming to floor 4 or 7 opens it to that floor for good. Every ladder up leads to the hall.
+- **A fall** on a floor ends in the hall, whole, with what he carries.
+- **The clock runs** in the quarry, and Bogwisps are out there at every hour.
+- **A heart piece** on floor 9, in a pocket walled off by three rocks.
+- **Mining,** a fourth skill: a point for a plain rock, two for ore; each level takes a tenth off a blow and adds a twentieth to the chance of one more ore.
+- **Seven items** (the Pickaxe, stone, copper ore, coal, iron ore, gold ore, crystal), a sheet of rocks, a tune and three sounds.
+- **Save version 5,** with a step from version 4.
+- **Two playtest scenarios** (`quarry`, `deep`) and seven capture shots (143 to 149).
+
+**What differs from the plan**
+- **He arrives a few cells east of the top-left corner** on seven floors, and two rocks moved with him: the HUD covers that corner at a dungeon's size. Counts are as approved; the plan's sketches are now the built ones.
+- **What a rock held lies in its cell** until he walks onto it; it is not put in his pack.
+- **What he has no room for stays lying,** and he is told once. This changed what monsters drop too: before, a drop over a full stack was taken and lost.
+- **The rock over the ladder gives no stone.**
+- **The pause menu is a line taller** and shows two skills to a line.
+- **One commit,** not the three steps the plan listed: they shared the same files.
+
+**Verified**
+- **860 tests in 113 suites, all passing** (49 of them new: the mine's rules, rolls and state; the quarry in play; the Mining skill; the save).
+- **A version 4 save loads** with everything it had, a whole mine, no lift and no Pickaxe. The fixture was written by the game as it stood at the commit before (a second checkout, run once), not made by hand. Versions 1 to 3 still load.
+- **63 of 63 bugs planted on purpose were caught** by the tests (62 at once; the other, a floor that is no lift stop announcing the lift, slipped through until a check for it was added).
+- **A bug found by the tests while building:** a fall that ended in the hall wrote where he had lain over where he was going, in the same frame. Fixed; a planted copy of it is caught.
+- **Screenshots,** looked at: the mouth, the hall, floors 1, 5, 6 and 9, and floor 8 with and without the Lantern.
+- **The player's own save was read-only throughout** (the same checksum before and after).
+
+**Known issues and limits**
+- **Not played by a person, or by a script pressing keys.** The tests drive the game's own functions; nobody has walked a floor. Whether a floor reads at a glance, and whether a blow feels right, is for the user.
+- **The numbers are the plan's first guesses:** 2 energy a blow, the blows a rock takes, how many rocks hold ore. Phase 3 measures them.
+- **Ore can't be sold or used yet:** Tilda buys it in phase 3, and the furnace and workbench are phase 2. Until then it only stacks up (stone to 50, ores and coal to 30, crystals to 10).
+- **A tree's crown covers the lower half of the outcrop** in the North Fields. The mouth itself and the rails are clear.
+- **Without the Lantern the deep floors can be mined but not fought in:** a Bogwisp has no body there, as in the marsh. The Lantern is in the crypt.
+- **Enemies are back on every visit,** as everywhere: taking the ladder up and coming down again brings them back.
+- **Headless, a villager's colours depend on which suite ran first** (the sheet is painted on in place). The whole suite's order passes. Not new, and not touched.
+
+## 2026-11-17 — Playtest: the quarry's hall and first floor (the user: "Feels right")
+
+The user started the `quarry` scenario (`tools/playtest.gd -- quarry`), played for seventy-five seconds, closed the window and, asked how the quarry felt, said it feels right.
+
+**What the run covered** (worked out from the scenario's own save, slot 900, written as the window closed at 07:37; not watched)
+- **Both of the hall's rocks were broken,** and the two stones picked up.
+- **Four rocks of copper were broken on floor 1,** and all four ores picked up. With the two plain rocks that is ten points of Mining: the second level, reached in the first minute.
+- **Two slimes were beaten,** and two touches taken (two hearts of three left).
+- **About a third of his energy was spent** (65 of 100 left): twelve blows, a few swings and some running.
+- **He climbed out and walked back into the North Fields** before closing the window, which saved as it left.
+- No errors in the game's output. The player's own save has the same checksum as before.
+
+**What it did not cover**
+- **The ladder on floor 1 was not found:** it was under one of the plain rocks left standing. So nobody has yet been below floor 1: floors 2 to 9, the lift, iron and coal, the dark floors and their Bogwisps, a fall, and the heart piece are all still played only by the tests.
+- A second day, with the rocks back and rolled anew.
+- A full stack, and the Pickaxe bought at Tilda's (the scenario hands him one).
+
+The plan's last lines say so: the first floor is ticked, the floors below and the comparison with farming are open.
+
+## 2026-11-17 — Crafting, phase 2: the workbench, the furnace and what they make
+
+The second of three phases of mining and crafting (`docs/progress/mining-crafting-plan.md`, approved as written). Built in three commits, a step each (2a, 2b, 2c), and a fourth for the checking and this write-up.
+
+**Built**
+- **The workbench** stands by the cottage's east wall from the first day. Facing it, a right click opens its list:
+  - the recipes he knows, six at a time, in a fixed order;
+  - under it, what the one under the cursor needs and what he has of it ("Stone 12 of 20"), a need to a line;
+  - what he can't make now is greyed out, and choosing it says why (he lacks something, has no room, or has one already);
+  - it stays open for as many things as he likes; the mouse points, the wheel steps, Tab and Esc leave.
+- **Thirteen recipes at the workbench and three in the furnace,** all data (`data/crafting/`). A recipe is known once the thing it waits on has been found, or a skill has risen; the Woven Rug is known from the start.
+- **What he has ever held is remembered,** so a recipe stays on the list when the last of its ore is sold or used.
+- **The furnace** (20 stone, 5 copper ore) smelts overnight: three ore and a coal for a bar, one load of one metal, five bars at the most. Lit today, ready the next morning. Burning, it shows its fire and lights the room.
+- **The storage chest** (10 wood, 1 copper bar): 24 stacks, several of one thing if need be. Two lists, the pack and the chest; a line chosen moves that stack across, as much of it as there is room for.
+- **The Standing Lamp** (1 copper bar, 2 wood, 1 coal), a real light, and **the Woven Rug** (8 wheat, 3 cherry blossoms), beside the bed.
+- **Wood:** ten fallen branches (one blow of the sword, 1 wood) and five old stumps (three blows, 2 wood) in the North Fields, the Old Wood and the South Field, back each morning.
+- **Bombs:** 1 coal and 3 stone for three.
+- **Copper and iron tools,** each made from the tool before it, at the same energy a use:
+  - the hoe tills two cells in a line, then three;
+  - the watering can waters two cells with one pour, then three;
+  - the pickaxe breaks a rock in one blow fewer, then two fewer (every rock in one).
+- **The sprinkler** (1 copper bar, 1 iron bar; Farming 2): set on a tilled, empty cell of the plot from the item bar, taken up with a right click. Each morning it waters the four cells beside it.
+- **The Miner's Lantern** (the Lantern, 1 gold bar, 1 crystal): light for 80 pixels round the hero, where the Lantern gives 56.
+- **Twelve items,** a sheet of furnishings, a branch and a stump, twelve icons and two sounds.
+- **A playtest scenario** (`craft`) and six capture shots (150 to 155).
+
+**What differs from the plan**
+- **What he has found is a list in the save,** not a flag for each item.
+- **The workbench shows the needs of the recipe under the cursor,** not of every recipe at once.
+- **A tool made from the one in his hand takes its place there.**
+- **The cell he faces decides whether a better hoe's or can's stroke is made;** the cells beyond it get it if they can.
+- **A rock's blows are counted by the pickaxe that strikes it:** a rock begun with the plain pickaxe is finished sooner by a better one.
+- **The chest keeps what stacks,** and leaves coins, keys and quest things with the hero. A line moves the whole stack; there is no choosing how many.
+- **A sprinkler set down today runs from tomorrow,** and is taken up only if he has room for it.
+- **What the furnace made is given:** what a full pack can't take is laid at his feet.
+- **Three maps were re-baked** for the wood's markers (the plan named one re-bake, for the quarry's mouth).
+- **Two sounds, not three:** the ladder uses a chime that was there.
+- **No new save version:** crafting's three fields are read with defaults, inside version 5.
+- **Step 2b's commit was amended once,** before anything was pushed.
+
+**Changed while checking**
+- **`CraftMenu.bright_lines()`** was added, so a test can see that a greyed line is not on the bright list as well.
+- **The chest's menu chose which list to open on in two places.** One was removed; it opens as it did.
+- **A comment line that stood twice** in `GameState` stands once.
+
+**Verified**
+- **925 tests in 122 suites, all passing.** 65 are new with crafting (57 from the three steps, 8 from this check): the rules of recipes, the furnace and the chest; the workbench, the furnace, the chest, wood, the tools and the sprinkler in play; and the save.
+- **The plan's "done when", in one test each** (`tests/world/crafting_chain_test.gd`):
+  - **Everything on the workbench's list is made from what the mine and the fields give.** Starting with only raw things (stone, ore, coal, a crystal, wood, wheat, blossom) and the four plain tools, a hero with Farming 2 and Mining 3 makes all thirteen recipes at the workbench, through its own list, over six days. Five nights of the furnace turn 30 copper ore, 24 iron ore and 3 gold ore into 10, 8 and 1 bars (five more copper ore built the furnace itself). At the end nothing is left over. It takes 21 coal: the plan's sum for the whole list was one coal short (it left out the bombs' one), and the plan now says so.
+  - **Every need of every recipe comes from somewhere:** a rock, cut wood, a crop, Tilda's shelf, something lying in the world, or another recipe. No recipe needs more of a thing than a stack holds.
+  - **A save in the middle of it** keeps the furnace burning, the chest's stacks in their order and a sprinkler on the plot; the next morning the bars are ready, and for four mornings the sprinkler waters its four cells and leaves the corner dry. The turnip beside it ripens without the can; the one in the corner withers.
+- **A version 4 save loads** with a cold furnace, an empty chest, nothing furnished, and what it carries counted as found, which stays found when the last of it is gone.
+- **152 bugs planted on purpose,** one at a time, in the fourteen code files and the data, each file put back. **132 were caught at once** (one of them by tests that failed and then hung, in a loop the bug made endless). **Twenty were not.** A test was added for nineteen, and each was planted again and caught:
+  - **In the chest:** a quest's thing that stacks could be put away; so could the watering can's water; a stack that a save made bigger than its item's limit loaded as it was.
+  - **In the workbench's list:** a line he couldn't make was on the bright list too, so nothing looked greyed; the list never scrolled; pointing with the mouse in a scrolled list picked the wrong line; it opened where the cursor had been left, with the last note still up.
+  - **In the chest's lists:** turning to the other list kept the old line; pointing in a scrolled list picked the wrong line.
+  - **On the plot:** setting a sprinkler, or taking one up, told nobody, so the plot would not have been redrawn.
+  - **In his hand:** a thing made jumped into a hand that held the sword by choice.
+  - **Elsewhere:** the lamp gave light before it was made; a stump's first two blows were silent; an old save forgot what it had carried once the last of it was gone; the last lantern picked up counted, not the widest; three watering cans named their water three times (an older farming test outside the crafting suites did catch this one); a stack of gold bars held thirty.
+  - **One planted change turned out to be no bug:** the chest's menu chooses which list to open on in two places that do the same thing, so removing one changed nothing.
+- **Screenshots,** looked at (shots 150 to 155): the workbench's list, with the chest greyed and what it is short of; the cottage with the chest, the lamp, the rug and the furnace burning; the chest's two lists after a stack was put away; the plot the morning after two sprinklers were set, the four cells beside each one wet and the corners dry; the cold furnace's list; fallen branches and a stump in the Old Wood.
+- **The `craft` scenario starts** (`tools/playtest.gd -- craft`) without an error. It was run for a few seconds and closed; nobody played it.
+- **The player's own save was read-only throughout** (the same checksum before and after).
+
+**Known issues and limits**
+- **Not played by a person, or by a script pressing keys.** The tests drive the game's own functions and hand events to the menus; nobody has stood at the workbench. Whether its list is easy to read, and whether it is clear what to make next, is for the user.
+- **The numbers are the plan's first guesses:** what each recipe costs, five bars a load, 24 stacks, two and three cells of reach. Phase 3 measures them.
+- **Ore and bars can't be sold yet:** Tilda buys them in phase 3.
+- **A load can't be taken back.** Once the furnace is lit, the ore and the coal are in it until morning.
+- **The chest moves whole stacks,** as much as fits; there is no choosing how many.
+- **The workbench's list shows six recipes at a time.** With all thirteen known it scrolls; a line under the box says where he is in it.
+- **A better hoe or can works only if the cell he faces can be worked.** Facing tilled soil with bare soil beyond it, the hoe does nothing.
+- **A sprinkler waters tilled soil only,** and from the morning after it is set. It has one picture: nothing moves, as the scenery's rule asks.
+- **The HUD's "Carrying" line is cut off** once the pack holds more than three or four kinds of thing, as it always was. With ore, bars and wood in the pack that is now most of the time.
+- **Wood is the tight material early:** fifteen spots give up to 20 a day, and the chest and the lamp take 12.
+- **Making the Miner's Lantern uses up the Lantern.** It lights the crypt's torches and gives a Bogwisp a body as the Lantern did, from further off.
+- **Two older warts, not new and not touched:** entering a boss's room prints "signal already connected" (since the Bogwisp), and headless a villager's colours depend on which suite ran first.
+
+## 2026-11-17 — Playtest: the workbench (the user: "Feels right")
+
+The user started the `craft` scenario (`tools/playtest.gd -- craft`), played for about eighty-six seconds, closed the window and, asked how the workbench and its list felt, said it feels right.
+
+**What the run covered** (worked out from the scenario's own save, slot 900, written as the window closed at 07:35; not watched)
+- **Six things were made at the workbench:** the furnace, the storage chest, bombs, the copper hoe, the copper watering can and a sprinkler. Every copper bar he began with went into them.
+- **The furnace was loaded and lit** with what makes three copper bars: nine ore and three coal.
+- **The copper hoe was in his hand** when the window closed.
+- No errors in the game's output. The player's own save has the same checksum as before.
+
+**What it did not cover**
+- **A night:** he did not sleep, so the furnace was still burning and no bar was taken out.
+- **The chest in use:** it was made, and holds nothing.
+- **The plot:** he never left the cottage. The reach of the copper hoe and can, and a sprinkler on the soil, are still played only by the tests.
+- **The rest of the list:** the lamp (no copper bar was left for it), the rug, the copper pickaxe, the iron tools and the Miner's Lantern. No wood was cut.
+
+The plan's last lines say so: the workbench is ticked; the lower floors and the comparison with farming are open.
+
+## 2026-11-17 — Balance, phase 3: Tilda buys, two favours, and eight days played
+
+The third of three phases of mining and crafting (`docs/progress/mining-crafting-plan.md`, approved as written). Built in two commits, a step each (3a, 3b), and a third for this write-up. **No price or count was changed:** the report proposes numbers, and the tuning waits for the user's word.
+
+**Built**
+- **Tilda buys what the quarry gives:** copper ore for 3 coins, iron ore 5, gold ore 10, a crystal 15, a copper bar 12, an iron bar 20, a gold bar 36. Stone, wood and coal are not bought.
+  - A shop's data may list what it buys besides crops (`buys`). Her list shows the harvest first, then these. A new thing to buy is a line of data.
+  - Her answer reads "I have things to sell.", and her greeting says she buys what he digs out of the quarry.
+- **Two favours, asked at three marks** by the two villagers who teach a recipe at two:
+  - **Wenna, "Black for the Loom":** five coal, for dye. 30 coins and two Cherry Blossom Tea.
+  - **Shepherd Edda, "New Shears":** two iron bars. 50 coins and a Shepherd's Pie.
+  - Both are data: a quest of the favours' shape, and an opening and four nodes in the villager's conversation. The rewards are given, so a full pack finds them at his feet.
+- **A script that plays the game** (`tools/play_days.gd`): eight days of a new game in a real window, by pressing real keys and mouse buttons. The plot, Tilda's counter, the quarry, the furnace and the workbench.
+- **The report** (`docs/progress/mining-balance-report.md`): each day's energy, coins, ore, crops, bars and things made; every floor; what the script set up or left out; a day in the quarry beside a day on the plot against the plan's first guesses; and the numbers it would change.
+- **Three capture shots** (156 to 158): Tilda's list with ore and bars on it, and each favour being asked.
+
+**What differs from the plan**
+- **Tilda says "things", not "crops".** With only ore in his pack a player would not have looked under "I have crops to sell."
+- **Each favour is asked after the lesson.** A hero who reaches three marks untaught is taught first and asked at the next talk.
+- **The script is a tool in the repository,** not a scratch file as Willowmere's was: tuning will want it run again.
+- **One thing was handed to it:** the Lantern, on day 7. Everything else was come by in play, from the title's "New game".
+- **It did not play the two favours:** three marks take about a week of gifts.
+- **The tuning is not done.** The plan's step 3b ends with it; it waits for the user.
+
+**Verified**
+- **935 tests in 123 suites, all passing.** Ten are new: the shop's `buys` list in the pure class and at the counter (four), and the two favours (six). Three older tests carried counts that changed (eleven quests, the quest log's twelve lines, the ending's "of 11"), and three carried Tilda's old words.
+- **80 bugs planted on purpose** in the new code and data, one at a time, each file put back. **78 were caught at once.** One was not: a favour's hand-over answer shown to a hero who carried the coal but had never been asked. A test was added, and that bug and its twin for Edda were both caught.
+- **The eight days, played at life's own speed** (1813 seconds, thirty minutes; `Input.parse_input_event`; slot 956, emptied before and after):
+  - **Day 1:** the tools by the door, five turnips sown and watered, the wooden sword, Wenna's shuttle for 30 coins, the Pickaxe for 25, and floors 1 and 2 until he was spent. In bed at 10:40.
+  - **Day 2:** three loaves, floors 1 to 5 with the plain Pickaxe (182 energy), the furnace built and lit. Mining at its top level by 11:20.
+  - **Day 3:** five copper bars, the Copper Pickaxe, floors 4 to 6 by the lift. On floor 7, without a light, a Bogwisp threw him back up the ladder; he went down again and left after one more touch.
+  - **Day 4:** five iron bars, the Iron Pickaxe, five turnips picked and sold, two sprinklers made and one set, seventeen turnips sown.
+  - **Day 5:** floors 1 to 6 with the Iron Pickaxe: 109 coins of ore for 85 energy.
+  - **Day 6:** the Copper Watering Can and the Copper Hoe; the plot watered.
+  - **Day 7** *(the Lantern put in his pack)*: all nine floors: 261 coins of ore for 115 energy, nine Bogwisps beaten, no touch in the dark.
+  - **Day 8:** seventeen turnips picked, everything sold for 571 coins, the second sprinkler set, sixteen turnips sown. 494 coins in the purse.
+- **Three full trial runs at four times speed** came before it, to try the script out. They found its faults, not the game's.
+- **Screenshots,** looked at: Tilda's list with ore and bars, each favour asked, and fifty-odd from the played days (the plot sown, the furnace and the workbench, a floor of each band, a Bogwisp struck in the Lantern's light).
+- **The player's own save was read-only throughout** (the same checksum before and after every run).
+
+**What the days showed** (the report has the tables)
+- **The plan's first guesses fit a new miner, and he is a seasoned one by day 4:** Mining at its top on the second morning, the Iron Pickaxe on the fourth.
+- **From then floors 1 to 6 cost less than a bar of energy and pay about 110 coins a day.** A plot of turnips pays 40.
+- **With the Lantern all nine floors pay 261 coins for 115 energy.** Without it the dark floors can't be worked.
+- **The two don't compete for the day:** the plot takes a few minutes and a tenth of the bar.
+- **Coal and stone pile up,** and the furnace's five bars a night is the narrow place.
+- **Proposed, not done:** a third off what Tilda pays for ore, bars and crystals; a rock of ore 1 point of Mining and a plain rock none; two coal rocks a floor on floors 4 to 6, not four.
+
+**Known issues and limits**
+- **Not played by a person.** The script shows what the numbers do, not how a day in the quarry feels.
+- **The script is quicker than a hand at a Bogwisp's flare,** and it sees rocks in the dark. A person will do worse on floors 7 to 9.
+- **A Bogwisp's touch at the foot of floor 7's ladder throws the hero back up it.** He arrives one cell below the way up. Seen on day 3 and in three trial runs; not touched.
+- **One run is one run.** In the trials the safe floors were steady (96 to 129 coins) and the dark floors were not (55 coins and a fall in one).
+- **The script's first run at life's speed was thrown away:** a change to day 4 had him count the plot's empty cells from his cottage, and he bought no seed. Found in the log, fixed, and played again from the start.
+- **`tools/play_days.gd` is long** (two thousand lines), and has no tests of its own: its test is that it plays.
+- **Two warts met on the way, not touched:** the HUD's "Carrying" line is cut off all week, and the engine's time scale is set back to 1 after every hit's freeze, which a tool that runs the game faster has to undo each step.
+
+## 2026-11-17 — Balance: the numbers settled (the user: "All three")
+
+Shown the report and its three proposals, the user took all three. Each is a change to data and to the tests that carry it; no code changed.
+
+**Changed**
+- **What Tilda pays, a third off:** copper ore 3 to 2, iron ore 5 to 3, gold ore 10 to 7, a crystal 15 to 10, a copper bar 12 to 8, an iron bar 20 to 12, a gold bar 36 to 25. A bar is still worth more than its three ore.
+- **Mining's points:** a rock of ore or coal 2 to 1, a plain rock 1 to none.
+- **Coal on floors 4, 5 and 6:** 4 rocks a floor to 2.
+
+**Verified**
+- **935 tests in 123 suites pass.** Six tests carried the old numbers and were brought up to date: Tilda's prices in the pure class and at her counter, the floors' ore, a point for ore and none for stone, the blow that raises his Mining (now a rock of ore), and the crafting chain (twenty-five rocks of ore for Mining 3, where thirteen did).
+- **The player's own save was not touched.**
+
+**Known issues and limits**
+- **The eight days were not played again with the new numbers.** By the report's own ore the days would have paid 53, 69 and 173 coins where they paid 83, 109 and 261. What the slower skill and the scarcer coal do to a week is worked out, not played.
+- **With 2 coal a floor a day on floors 4 to 6 gives 6 or 7,** against 5 a night in the furnace: enough, with little to spare for Wenna's five.
+- **Not asked for and unchanged:** the Iron Pickaxe's gate (Mining 3) and the furnace's five bars a night.
+
+## 2026-11-17 — The Homestead, phase 0: the plan (no code)
+
+The user asked for a farm of the hero's own outside the village: a new area where he lives, clears and shapes the land, raises buildings and keeps animals, in five phases with a stop after each (`docs/progress/homestead-request.md`). Phase 0 is a written plan only: `docs/progress/homestead-plan.md`. **It is a proposal and waits for the user's approval. Nothing is built.**
+
+**What it proposes**
+- **Where:** the lane through Hearthvale runs on west, through two cells of the tree line, to a new map of 40 by 30 cells. From the village's edge to the farmhouse door is 12 cells: 2.7 seconds at a walk, where the request allows 20.
+- **The home:** the area `home` stays the same room and becomes the farmhouse's inside; only its door moves. Sleeping, 02:00 and a collapse wake him there, as they do now. The old cottage stands empty and locked.
+- **The field:** 12 by 6, four times the old plot, which is its north-west corner. That corner is clear. The rest of it and the land around carry 145 weeds, bushes, logs, stumps, rocks and boulders, which the sword and the pickaxe clear for good. A small pond fills the can.
+- **The story:** seven lines of the main quest, of Elder Bram and of his supper's journal change, and the title's line. The farm was Sir Aldric's, where the tale said his cottage.
+- **Phase 2:** build mode, a screen in which the mouse points at a cell, and fifteen things to set down.
+- **Phase 3:** a Well, a Silo, a Coop, a Barn and a Shed, bought as plans at the workbench and standing the next morning; a bigger Coop and Barn.
+- **Phase 4:** chickens, sheep and cows from Farmer Oda, fed by pasture or by hay.
+- **Phase 5:** two favours, ten days played by the script, and the numbers settled.
+- **The save:** version 6, once. Nothing in an older save needs moving: the home, the furnishings, the chest, the furnace, the soil and the crops are where the farmhouse and the field now are.
+- **Thirty decisions** are numbered for the user to approve or change one by one, and each phase is broken into steps with its tests and its screenshots.
+
+**Where it meets the rules**
+- **Eighteen places in CLAUDE.md are listed, each quoted:** where the home is, where the plot lies, no new areas, a furnishing's fixed place, one furnace and one chest, the mouse in play, what comes back each morning, the night's tune, the count of quests, and the tests and tools that take the old home for granted.
+- **The words CLAUDE.md would carry instead are written out,** nineteen passages, each with the phase after which it takes effect. CLAUDE.md itself is not changed.
+- **The request tells each phase to read `docs/HOMESTEAD-NOTES.md`, which doesn't exist.** The plan proposes that its own decision list, with `docs/DECISIONS.md`, takes its place.
+
+**Checked**
+- **The plan's facts against the code:** the village's map and scene, the home's scene, the plot and its rules, sleeping and waking, doors that keep hours, the hero's speeds, the save and its migrations, furnishings, the chest and the furnace, breakables and rocks, the shop, the input map, and the tools and tests that use the old home. The plan ends with the list.
+- **Six before-pictures,** taken with `tools/capture.gd` (shots 54, 96, 97, 110, 116 and 151; five seconds) and looked at: the cottage's door with the lane's west end and the plot; the plot bare and with crops; the west side of the village with Farmer Oda by her field; the home's inside, bare and with every furnishing. They are in `reports/homestead/before/`, which git ignores.
+- **935 tests in 123 suites pass,** as before: nothing in the game changed.
+- **The player's own save has the same checksum as before.**
+
+**Known issues and limits**
+- **Nothing is approved.** No decision is in `docs/DECISIONS.md`, and CLAUDE.md, the GDD, TECH_DESIGN and the roadmap are as they were.
+- **Every number is a first guess:** the costs, the day on which each building comes within reach, what an animal pays. Phase 5 measures them.
+- **A field four times the size could pay four times the crops** (168 coins a day in turnips, where the old plot paid 42). The plan says what holds it back and that phase 5 must watch it.
+- **Not tried:** how build mode would read the mouse against the camera, whether a tall picture set down at run time sorts as the baked trees do, how the baker lays a house front outside the village, and what three more rooms and 145 things on the land cost a frame.
+- **The map's sketch is a first drawing.** Its counts are what is proposed; a cell may shift when it is baked.
+- **`docs/HOMESTEAD.md`,** an untracked copy of the request, was left as it is.
+
+**Approved.** Shown the plan, the user approved it as written the same day ("Approve as written"). The thirty decisions are recorded in `docs/DECISIONS.md` and at the head of the plan, and CLAUDE.md has the Homestead's paragraph under "Current goal". No phase is built yet; phase 1 is next.
+
+## 2026-11-18 — The Homestead, phase 1, step 1a: the move
+
+The first of phase 1's three steps (`docs/progress/homestead-plan.md`, approved as written). **The phase was stopped once and picked up again.** A first subagent wrote the version 5 fixture (committed, `569ddf0`) and most of this step, and was stopped as it began the step's new tests, with nothing run. A second read every change it left against the plan, kept it, finished the tests and ran everything. What was found is under "Picked up" below.
+
+**Built**
+- **The way west.** Two cells of Hearthvale's west tree line are open on the lane's rows and the lane runs on to the edge (one re-bake of the village; four cells changed and no others). `WestRoad` there and `EastRoad` on the farm lead to each other.
+- **The farm's map** (`homestead`, "Your farm"): 40 by 30, baked from the plan's own drawing. Woods all round, the road in along rows 14 and 15, a path up to the farmhouse door, the farmhouse (the village's house tiles, thatched), a pond in the south-west corner, eleven old trees. Twelve cells from where he comes in to his doorstep.
+- **The home's move.** The area `home` is the same room, now "Your farmhouse"; its doormat leads onto the farm. Sleeping, 02:00 and a collapse wake him there, with no rule changed.
+- **The old cottage is locked:** its door names a place that is never open (`old_cottage` in `data/rules/hours.json`) and says "The cottage stands empty, and its door is locked."
+- **The field:** the plot is 12 by 6 and lies on the farm at (22, 17); the village has none. The old plot's cells are its north-west corner.
+- **Save version 6:** a section `homestead` (what is cleared for good; nothing clears anything until step 1b). `_v5_to_v6()` adds it and moves nothing.
+- **The story's words,** exactly the plan's table: the title's line, four stages of the main quest, Elder Bram's welcome and his tale, and his supper's journal.
+- **Nine test suites moved to the farm** with their checks: `farm_test`, `crops_test`, `farm_round_test`, `skills_test`, `upgrades_test`, `whole_story_test`, `mouse_test`, `farm_save_test`, `crop_save_test`.
+
+**Picked up**
+- **Kept as found:** all of the first subagent's code, data, map and moved tests. Every changed test was read line by line for a check weakened in the moving.
+- **Three checks were looser than before the move, each for a reason that ends with step 1b:** two "he walks across the plot and stops at its far end" checks (`farm_test`, `crops_test`) said "at least as far", because on the farm nothing yet stands beyond the clear corner to stop him; and "every cell of the plot is open" says "open ground" for the whole field and "nothing stands on it" for the clear corner only, since the rest is to be overgrown. Step 1b puts the first two back at full strength.
+- **Finished:** `tests/world/home_move_test.gd` was named by four other suites and did not exist. It was written: in and out of the farmhouse door; staying up, collapsing (on the farm and in the village) and sleeping each wake him in the farmhouse; the cottage shut at nine hours of the day and night with its words; the version 5 save opened in the world.
+- **Fixed, three tests that had never been run:** the order of the saved cells (row by row, which the test had wrong); a comparison of whole numbers with the fractions a JSON file gives; and the whole story's walk out of the farmhouse, which began beside the door instead of at it.
+- **The map and the village were baked already,** and baking them again gives the same two scenes, byte for byte.
+
+**What differs from the plan**
+- **Nothing in the map shifted:** it is the drawing, cell for cell.
+- **The main quest's words are measured against the quest log's box,** where a test counted letters (150 at most). The approved words for two stages are longer, and fit.
+
+**Verified**
+- **959 tests in 127 suites, all passing** (935 in 123 before the Homestead). Twenty-four are new: the homestead as it is kept (5), the save (5), the map and the walk (6), the home's move (7), and the can at the farm's pond (1, where one test of the well and the pond became two).
+- **The suites that moved were read against what they were before the move,** change by change (above).
+- **The game boots headless** with no script error.
+- **Baking `village` and `homestead` again changes nothing.**
+- **The player's own save has the same checksum as before** (it is version 5 and was not opened).
+
+**Known issues and limits**
+- **Nothing is overgrown yet** (step 1b), and the farm plays the village's tune (step 1c).
+- **`tools/playtest.gd -- farm`, `tools/play_days.gd` and twelve capture shots still take the plot to be in the village** (step 1c).
+- **Not played by a person.**
+
+## 2026-11-18 — The Homestead, phase 1, step 1b: the overgrowth
+
+The second of phase 1's three steps (`docs/progress/homestead-plan.md`).
+
+**Built**
+- **145 things stand on the land in a new game,** where the plan's drawing put them: 70 weeds, 16 bushes, 10 fallen logs, 14 old stumps, 24 rocks, 8 boulders and 3 great boulders. 54 are on the field (40 weeds, 5 bushes, 5 rocks, 2 stumps, 2 logs), and none on its clear corner, the road, the path or the row before the farmhouse.
+- **The sword clears** weeds in one blow (1 fibre), a bush in two (2 fibre), a log in three (3 wood) and a stump in three (2 wood). A bomb's blast is one blow of the same.
+- **The pickaxe clears** a rock in two blows (1 stone). A boulder takes three blows of the Copper Pickaxe or two of the Iron (4 stone); a great boulder three of the Iron (8 stone).
+- **A lesser pickaxe at a boulder** is told "It wants a better pickaxe.": no swing, no energy.
+- **What one leaves lies in its cell,** and stays lying if the pack has no room for all of it.
+- **Cleared is cleared.** The cell is kept in `GameState.homestead()` and the save's `homestead` section. No visit, morning or save brings it back; a new game starts overgrown.
+- **Nothing is tilled under it:** the hoe, and the can, a seed and a sprinkler, say "Clear this first." and spend nothing.
+- **Fibre,** a new material with its own picture. It stacks to 50. Nothing uses it yet.
+- **All of it is data:** four breakables that never return, three kinds of rock in a new set of rules (`data/rules/homestead.json`), and one item.
+- **Pictures, painted by the tools:** weeds, a bush, a log; a field stone, a boulder, a great boulder; fibre. Six new spawn markers are a row at the end of the tile atlas. Every older tile and frame is where it was, pixel for pixel (checked).
+
+**What differs from the plan**
+- **The numbers are the plan's table,** each one: counts, blows, drops, and the totals (102 fibre, 58 wood, 80 stone).
+- **Twenty things moved a cell or two when the map was baked.** In the plan's drawing they stood behind a tree's crown: against the woods' edge on the west, east and south, or behind an old tree. A first screenshot showed stumps and weeds peeking from under the trees, and the hero stopped by things he couldn't see. Each was moved onto open grass nearby (three of them further, to keep the pond's banks and a great boulder's foot open). Nothing on the field moved, and every count is the plan's.
+- **"Clear this first." is said to every tool of the plot,** not the hoe alone.
+- **The land's stump is a breakable of its own** (`farm_stump`), with the countryside's picture: the countryside's comes back each morning.
+- **Not in the plan, chosen and written down** (`docs/DECISIONS.md`): fibre's stack of 50; a left click with the hoe at weeds on the field says "Clear this first." (off the field it swings the sword, as before); a better hoe's stroke passes over a cell with something on it; stone from the land is no practice at mining, as plain stone in the quarry is none.
+
+**Verified**
+- **974 tests in 129 suites, all passing.** Fifteen are new in this step: the homestead's rules (4), the overgrowth in the world (9), a game saved where the plot lay in Hearthvale (1), and a new game's first day on the farm from the square to bed (1), which is the plan's "done when" in one test.
+- **The two walks that step 1a had loosened are exact again:** across the clear corner he stops at its last cell, against the weeds beyond, and down through it at its last row.
+- **Sixty bugs planted on purpose,** one at a time, each file put back, in the new code, data and scenes of steps 1a and 1b: **all sixty were caught.** Among them: nothing recorded as cleared; every map taken for his land; the homestead not saved, not loaded, or kept by a new game; no step from version 5; the old plot's size; a blocked cell tilled; a weak pickaxe swinging anyway; cleared weeds back on the next visit; a boulder that is a plain rock, leaves one stone, or puts its stone straight in the pack; a land rock broken only for today; each kind's blows, drop and pickaxe changed in its data; the cottage open for half an hour at midnight; the farmhouse door opening onto the village; the field a row too high; a quest stage too long for the log. A run of each suite with no bug planted reports nothing caught, so the catching is the tests' own.
+- **One check was found empty by reading it, and fixed:** "nothing stands on the road" compared a cell against a word the area never gives. It now reads the tile under each thing. (By the way the map is drawn a cell is road or carries a thing, never both, and the road's 42 cells are counted elsewhere.)
+- **Every older picture is unchanged:** the four repainted sheets were compared with the ones before, pixel by pixel, over the part that was there.
+- **The game boots headless** with no script error.
+
+**Known issues and limits**
+- **Not played by a person.** How long the land takes to clear, and whether a swing that catches two weeds at once feels right, is for a playtest.
+- **A swing of the sword cuts everything in its arc,** so weeds that stand side by side fall two or three to a blow. The plan's "about 250 energy for the whole land" is by the blow, and will be an overestimate.
+- **Fibre has no use until phase 3,** and Tilda does not buy it (as planned).
+- **The farm still plays the village's tune,** and the tools still take the plot to be in the village (step 1c).
+
+## 2026-11-19 — The Homestead, phase 1, step 1c: the rest, and the phase as a whole
+
+The last of phase 1's three steps (`docs/progress/homestead-plan.md`). **The phase was stopped a second time and picked up again.** The subagent that built step 1b went on to this step and was stopped partway, with nothing committed and no report. A third read what it left, file by file, against the plan, kept it, checked steps 1a and 1b again (nobody had reported on them), and finished. What was found is under "Picked up" below.
+
+**Built**
+- **Two tunes,** made in code by `tools/audio/make_audio.gd` and baked: `homestead` by day (D major, 92 beats a minute, a plain tune over a walking bass and a broken chord, no drums) and `homestead_night` after dark (the same tune in long notes at 66, every voice quieter than the game's own night tune).
+- **The farm plays them:** its own tune by day, and from 20:00 its own night tune in place of the game's (`AreaController.night_music`, which only the homestead names). The farmhouse plays the day's at every hour. Every other place is as it was.
+- **`tools/playtest.gd`:** a new scenario `homestead` (arriving by the lane with a sword, all three pickaxes, the hoe, the can and seeds; `-- homestead 20:30` for its night), and `farm` starts on the farm's road above the field's clear corner.
+- **`tools/capture.gd`:** the ten shots that stood at the village's plot (110 to 112, 114, 116 to 119, 129, 153) stand at the field's clear corner under their old numbers and names. Nine new shots, 159 to 167: arriving on the farm, the farmhouse and its yard, the old cottage's words, the can at the pond, a boulder refusing the plain Pickaxe, the overgrown land, the farm at night, weeds cut on the field, and the field with its clear corner.
+- **`tools/play_days.gd`** knows that his home is the farmhouse (out of its door is the farm, and the lane leads on to the village) and that the plot is on the homestead. It works the cells with nothing standing on them and fills the can at the pond. It does not clear land.
+
+**Picked up**
+- **Found in the tree, uncommitted:** the two songs in the audio tool with their baked files; the two scenes naming them; the game's list of tunes; a test of the tunes; the playtest scenarios; the capture shots; `tools/play_days.gd`'s changes; and this step's words in the README, the GDD, TECH_DESIGN, the roadmap, DECISIONS and the plan. Nothing was cut off mid-file, and the whole suite passed on the tree as found (977 tests in 130 suites). No log entry had been written.
+- **Kept as found:** all of it. Baking the two tunes again gives the same two files, byte for byte, so the files are the tool's own.
+- **Fixed:** capture shot 163 stood the hero below the boulder, where he is two cells tall and hid it: he stands beside it now. A comment in `tools/playtest.gd` still put his cottage at the west end of the lane (the plan lists it), and three comments in `tools/capture.gd` spoke of the cottage.
+- **Nothing of phase 2 or later was found** in the tree: no build mode, placeables, buildings, hay, animals, wares or favours.
+- **A mistake of this session's, undone:** it started, by its name, a bug-planting script the earlier session had left in the shared scratch folder. It was stopped within a minute. It had left one planted bug in `core/homestead/homestead.gd` (the homestead saved with nothing cleared), which was put back from the commit; the tree's whole diff was compared before and after and is the same.
+
+**Steps 1a and 1b, checked again**
+- **Every test the plan lists for phase 1 exists and is a real one:** the home's move (`tests/world/home_move_test.gd`), the save (`tests/autoload/homestead_save_test.gd`), the map (`tests/world/homestead_test.gd`, `farm_test.gd`) and the overgrowth (`tests/world/debris_test.gd`). Each was read.
+- **The tests that step 1a moved to the farm were read against what they were,** change by change (`git show defc6c2 -- tests/`): twenty-three older suites. **No check was deleted or skipped.** The two walks that 1a loosened were made exact again by 1b. One check is different in kind and stays so: the main quest's words were held to 150 letters and are now laid out in the quest log's own label and held to its room, and to 200 letters (the approved words are longer than 150). A stage a page long fails it (planted, below).
+- **The village's map, cell by cell, against the map before the Homestead:** six cells of the Height layer differ, (0..2, 16..17), the lane's west end, and seven of the Decor layer beside them. No spawn marker moved. The scene lost its `FarmPlot` and gained `WestRoad`, its entry, and the cottage door's hours.
+- **Thirteen bugs planted,** one at a time, each file put back and compared: the farmhouse's door opening onto the village; waking outside the old cottage; the step from version 5 adding no homestead; that step emptying the plot; what the sword clears only cut for today; a cleared rock standing again on the next visit; a boulder's refusal spending a blow's energy; the plain pickaxe breaking a boulder; a quest stage a page long; and, for this step, the farm naming no night tune, the farmhouse playing the village's, an area's own night tune never asked for, and the game not knowing the farm's tunes. **All thirteen were caught.** No gap was found, so no test was added.
+
+**What differs from the plan**
+- **Shot 96 stays in the village,** with 115 (the well): the plan moves it to the farm with the plot's shots, but it is the picture the plan asks for as the "after" of the lane's west end, and it shows the locked cottage.
+- **The moved shots keep their names as well as their numbers:** 97 is still "home" and 151 "the cottage furnished", to pair with the before-pictures.
+- **Nothing else.** Every approved decision the phase touches (D1 to D11, D30) held as written, in all three steps.
+
+**Verified**
+- **977 tests in 130 suites, all passing** (974 in 129 after step 1b). Three are new: the farm's two tunes by day and by night, the farmhouse's tune and every other place as it was, and the night tune the quieter of the two.
+- **The game boots headless** with no script error.
+- **In a window, each for a few seconds:** `tools/playtest.gd -- homestead`, `-- homestead 20:30` and `-- farm` start with no error (about four seconds each).
+- **Two days played by `tools/play_days.gd` at four times speed** (`days=2 speed=4`; 134 seconds). It left nothing out and wrote no fault: from the title's "New game" it walked to the farmhouse, took the tools, tilled, sowed and watered five turnips in the clear corner with the can filled at the pond, went on to the village for the sword, the weaver's shuttle and Tilda's Pickaxe, mined the quarry's first floors, and slept in the farmhouse both nights; on day 2 it watered, waited for Tilda to open, mined to floor 4, made the furnace and lit it. Its log and pictures are in `reports/homestead/phase1/play_days/`.
+- **Seventeen pictures,** taken with `tools/capture.gd` from the finished tree and each looked at, in `reports/homestead/phase1/` (which git ignores): the title; the lane's west end and the cottage's door (96); the locked cottage's words (161); arriving on the farm (159); the farmhouse and its yard (160); inside it (97, 113); the field (110, 167) and its clear corner sown (116); the pond (162); a boulder (163); the overgrown land (164); the farm at night (165); weeds cut (166); the quest log (123); Elder Bram's welcome (124). No debris stands on the road, the path, the clear corner or behind a crown, and no crown covers the door.
+- **The player's own save has the same checksum as before.**
+
+**Known issues and limits, for the phase**
+- **Nobody has played any of phase 1 by hand:** not the walk from the square, the farmhouse, the field, the pond, clearing the land, a night on the farm, or an old save opened in the farmhouse. The tests, the script's two days and the pictures are all there is.
+- **Nobody has listened to the two tunes.** That the night tune is quieter is a sum of volumes in the tool, not an ear's judgement.
+- **A swing of the sword cuts everything in its arc** (shot 166 shows three weeds falling to one blow), so the plan's "about 250 energy for the whole land" is an overestimate.
+- **The script's days were played at four times speed and stop at day 2.** It never clears land, so the 54 overgrown cells of the field are not farmed by it: its days 4, 6 and 8, which sow "the whole plot", will sow the clear corner's 18 cells as before. Eight days at life's speed have not been played since the home moved; the walk to the farm costs each of them a few seconds.
+- **Fibre has no use until phase 3.**
+- **`docs/HOMESTEAD.md`,** an untracked copy of the request, was left as it is.
+- **CLAUDE.md is as it was:** its words for phase 1 (the plan's R2 to R8, R18, R19) are the coordinator's to write, and the phase's report proposes them as built.
+
+**Approved (phase 1).** The coordinator ran the full suite again (977 tests in 130 suites pass), confirmed the four commits and looked at the pictures; shown the summary and the pictures, the user approved phase 1 on 2026-11-19 ("Approve Phase 1"). Nobody has played it by hand. CLAUDE.md's rules now describe the game with phase 1 built. Phase 2 is next.
+
+## 2026-11-19 — The Homestead, phase 2, step 2a: the rules and the mode
+
+The first of phase 2's two steps (`docs/progress/homestead-plan.md`). Phase 1 was approved by the user the same day.
+
+**Built**
+- **Build mode.** B (or a click of a pad's left stick) opens it on the homestead, and only when the hero is free to act. Anywhere else it says "You can only build on your own land." While it is open he stands still and the clock with him, as at the workbench. B, Tab or Esc leave.
+- **The ghost.** It shows the thing chosen on the cell the mouse points at, snapped to the grid; the movement keys move it a cell at a time. It is green where the thing fits and red where it doesn't, and a line of words over the bar says why, or what the thing is and how many he carries ("Fence x12").
+- **Only what is on screen can be built on.** The ghost stops at the edge of the view, by the keys and by the mouse alike. To build further off he leaves, walks, and opens it again.
+- **A left click sets the thing down** and takes one from the pack. **A right click takes up** what is under the ghost and puts it back in the pack: what stands there before what lies there. A full pack refuses ("You have no room for the Fence.") and the thing stays.
+- **The build bar** takes the item bar's place: a slot for each thing he carries that can be set down, with how many. The wheel steps along it and the keys 1 to 9 choose a slot. Nothing of it is ever on the item bar.
+- **The rules** are the plan's table, with its words: never on trees, water, the house or the map's edge ("Nothing can stand there."); the road, the path to the door or the way out ("That is the road."); a doorstep; the field ("That is your field."); where something stands to be cleared ("Clear this first."); where a thing of its kind is already ("Something is there already."); and, for a standing thing, the cell he is in ("Someone is standing there.").
+- **Two things to a cell at most:** one lying and one standing. A fence stands on a paved cell.
+- **Five things to set down:** the Dirt Path, the Stone Path and the Wood Path (lying), the Fence (standing, blocks) and the Gate (standing; the hero walks through it).
+- **Collisions.** A fence fills its cell the moment it is set down and frees it the moment it is taken up. A path never blocks. Nothing else on the land changes for any of it.
+- **Sorting.** Standing things are drawn with the hero by where they stand: he walks before a fence and behind it. Lying things are drawn flat under everyone, with a thin rim where nothing lies beside them.
+- **A fence joins its neighbours:** a post, and a rail toward every fence or gate beside it. A gate is two capped posts with the way open; in a fence that runs north and south it is the two ends of the gap.
+- **Kept and saved.** What is set down is in `GameState.homestead()` and in the save's `homestead` section. The save is still version 6: the two new parts are written only when something is set down, so a homestead with nothing on it is saved exactly as phase 1 saved it.
+- **Two sounds,** made in code: a thing set down, and a thing taken up.
+- **Pictures, painted by the tool:** a new sheet, `placed.png`, with the three paths, a fence's post and rails, and the gate's two pictures. A placeable's icon is its picture on the ground.
+- **Tools:** `tools/playtest.gd -- build` (on the homestead east of the farmhouse's door, the ground cleared, with a stock of all five); four capture shots, 168 to 171.
+
+**What differs from the plan**
+- **Nothing in the approved decisions (D12 to D19).** D12 is built as written.
+- **The farmhouse's doorstep says "That is the road."** It is the end of the path to the door, and the table lists the road first. No cell of today's land says "That is a doorstep.": the rule is there and tested by itself, for phase 3's buildings.
+- **In this step the five things can only be had from the playtest scenario and the tests.** The workbench's "Place" tab is step 2b's, as the plan orders it.
+- **Not in the plan, chosen and written down** (`docs/DECISIONS.md`): a placeable is an item of type `placeable`; the keys that do what the two mouse buttons do; a standing thing is not set down over something that lies to be picked up; which thing a right click takes first; the words the plan didn't give; what is chosen when the last of a thing is set down.
+
+**Verified**
+- **1021 tests in 133 suites, all passing** (977 in 130 before). Forty-four are new: Placement's rules (9), the build bar (5), what the homestead keeps (8), its save (3), and build mode in the world (19).
+- **The plan's tests for this step each have one:** every refusal with its words, and the table's order; two things to a cell; only on the homestead; a fence that blocks at once and frees its cell at once; a path that never blocks; a gate walked through; save and load, with an older version 6 save and the version 5 one; the item back, and a full pack's refusal; the mode's keys and mouse; the clock standing; nothing set down outside the mode.
+- **The two things the plan had not checked:** the ghost reads the mouse against the camera through the canvas's own transform (`make_input_local`), and it is right headless (a test points at a cell's last pixel and at the next cell's first) and in a window (below). A tall picture set down at run time is step 2b's (the grown tree).
+- **In a window, with real keys and a real mouse** (a scratch script sending them through `Input`, about a second, the camera scrolled as far south as it goes): B opened the mode, the ghost went to each of four cells the mouse was put on, a left click set a fence down and a right click took it up.
+- **In a window, about four seconds:** four capture shots, each looked at. A first look found the west rail of every fence drawn a cell too far east: fixed (below), and taken again.
+- **The game boots headless** with no script error.
+- **Planted bugs are the phase's last job,** after step 2b: see that entry.
+
+**Found on the way, and left alone**
+- **`SpriteSheet.draw()` puts a mirrored frame one frame's width to the right** in this engine (Godot 4.7.2): asked to draw at columns 40 to 55, a mirrored frame covers 56 to 71 (measured in a window with a scratch script). The engine keeps a negative-width rectangle's corner and mirrors the picture in it; `SpriteSheet` moves the corner right first. It is what draws a chicken, a goblin seen from the side, the Warden and the Shade when they face the other way. **It is older than this phase and not this phase's to change:** `PlacedArt` mirrors a fence's west rail itself, in place. It needs the user's word, and a look at each creature before and after.
+
+**Known issues and limits**
+- **Nobody has played it by hand.** Whether the ghost is easy to see, and whether laying a long fence a click a cell is a pleasure or a chore, is for the user.
+- **A click sets down one thing.** There is no dragging a line of fence.
+- **On a pad** the ghost moves a cell a press: slow over forty cells, as the plan warned.
+- **The ghost starts on the cell the hero faces,** and jumps to the mouse as soon as it moves.
+- **The dirt path is close in colour to the farm's own road.** It reads as laid by its rim.
+
+## 2026-11-19 — The Homestead, phase 2, step 2b: the rest of the list, and the phase as a whole
+
+The second of phase 2's two steps (`docs/progress/homestead-plan.md`).
+
+**Built**
+- **Ten more things to set down,** fifteen in all, as the plan's table has them:
+  - **lying:** Wooden Flooring, Stone Flooring, and a Red, a Yellow and a Blue Flower Bed;
+  - **standing, and in the way:** the Hedge, the Bench, the Lamp Post, the Oak Sapling and the Cherry Sapling.
+- **The lamp post** is lit when the day's lamps are (18:30 to 06:30), with its burning picture and a steady light of the village lamps' own reach and colour. By day it stands dark.
+- **Saplings** need no water. Each shows three pictures as it grows, changing with the morning, and is a tree after 4 mornings (oak) or 6 (cherry): one of the area's tall trees, which the hero walks behind and whose crown fades while he is there. It blocks its cell at every age.
+- **Taking up a grown tree gives back its sapling** (D16), if there is room for it; the tree is felled. Set down again, the sapling starts over.
+- **The hand** is the build bar's first slot. With it a left click lifts the thing under the ghost (what stands there before what lies there) and the next sets it down elsewhere, green or red as for anything else. The words say what a click would do: "Lift the Fence", "Set the Fence down here", "Put the Fence back". A right click, another choice, or leaving lets it go where it stood.
+- **The workbench has two tabs,** as Tilda's counter has: "Make", the list as it was, and "Place", the nine things made there to be set down, at the plan's costs (a stone makes 4 dirt paths; a wood makes 2 fences; a lamp post is an iron bar, a coal and 2 wood). A and D turn the tab, and so does a click on its name.
+- **Tilda sells** hedges (5 coins), the three flower beds (3 each), the oak sapling (10), the cherry sapling (30), and fibre five at a time (6), after her old wares and before the seeds. Nothing she sold before costs anything else.
+- **Pictures, painted by the tool:** sixteen more frames at the end of `placed.png` (the nine frames of step 2a are where they were, pixel for pixel: compared). A lamp post is drawn lit and made dark, the yellow and blue flower beds are the red one in other colours, and a cherry sapling is an oak's in blossom: the tool can make a frame from another by swapping colours.
+- **Tools:** `tools/playtest.gd -- build` carries all fifteen, with wood, stone and coins; five more capture shots (172 to 176).
+
+**What differs from the plan**
+- **Nothing in the approved decisions.** D12 to D19 are built as written, and D30 holds: the save is still version 6.
+- **One reading of D16 to confirm** (`docs/DECISIONS.md`): the hand moves a thing as it is. A sapling keeps its mornings and a grown tree is a tree in its new place; it is a right click that takes a tree up and gives back a sapling. D16's "moving is taking up and setting down in one go", read to the letter, would turn a moved tree back into a sapling.
+- **With the hand on the bar, the last of a thing set down leaves the hand chosen** (in step 2a, with no hand, the next thing was chosen).
+- **Not in the plan, chosen and written down:** the nine recipes are known from the start; the workbench opens on "Make" each time; a lamp post has the village lamp's numbers; how a sapling's three pictures are spread over its mornings; no petals lie round a planted cherry tree; the stacks; the flower beds' names.
+
+**Verified**
+- **1038 tests in 134 suites, all passing** (1021 in 133 after step 2a; 977 in 130 before the phase). The phase's new tests: Placement's rules and what a placeable's data says (13), the build bar (5), what the homestead keeps (8), its save (3), build mode in the world (20), and the rest of the list in the world (12).
+- **Every test the plan lists for the phase has one:** every refusal with its words; two things to a cell; only on the homestead; a fence that blocks the moment it is set and frees its cell the moment it is taken up; a path that never blocks; a gate walked through; save and load of what is set down, a sapling's age among it; a version 5 save and an early version 6 save still load; the item comes back; a full pack refuses; a grown tree gives a sapling; saplings by the morning; a lamp post lit at dusk; the mode's keys and mouse; the clock stands in it; nothing is set down outside it. The plan's "done when" is one test: a yard made at the bench, fenced, gated, floored and lit, saved, loaded, and taken up again piece by piece.
+- **Older tests that changed, and why:** six suites counted Tilda's wares or the workbench's list (`tests/core/shop/shop_test.gd`, `tests/world/shop_test.gd`, `farm_round_test.gd`, `chest_test.gd`, `crafting_chain_test.gd`, `upgrades_test.gd`), one lists every item (`data_registry_test.gd`), and one checks that every item's picture exists (`sprites_test.gd`, which now looks in the new sheet for what is set down). Each keeps its checks: the shop's now carry sixteen wares and their sum (153 coins for one of everything), and the workbench's ask for the "Make" tab, whose thirteen recipes are as they were.
+- **88 bugs planted on purpose,** one at a time, in the phase's runtime code and data, each file put back and compared: **84 were caught at the first try, and the 4 that were not each showed a gap that has a test now and is caught.** The four: a fence that ran a rail to a hedge beside it; a held key that didn't repeat (the test pressed the key twice where a keyboard echoes it); the shut mode setting a thing down when a thing had been chosen in it before; and a lifted thing still lifted after leaving (the mode let go twice, once as it closed and once as it opened: it lets go in one place now). Among the 84: a thing set down off his land, on a tree, the road, the field, debris or the hero; two of a kind in a cell; setting down that costs no item; taking up that gives nothing back, or that a full pack doesn't stop; a fence that doesn't fill its cell, a gate that does, a cell still filled after its fence is taken up; the land not following what changes; the ghost leaving the screen; the mouse read without the camera; a click that sets down where the ghost was and not where the mouse is; the clock running in build mode; build mode in the village; B, Tab or Esc not leaving; no morning for a sapling, a tree a morning late, a tree that goes on ageing, a moved sapling losing its mornings; a sapling's age not saved; what stands not loaded; a thing on the wrong layer loaded; a lamp post that burns all day, flickers, shows its dark picture, or gives the area no light; a tree still standing after it is taken up; the hand setting a thing down where it doesn't fit; both tabs listed at once; a click on a tab's name making a thing; the workbench opening on the tab it was left on; the hand missing from the bar; and seven numbers changed in the data (a gate that blocks, an oak of five mornings, a hedge that lies, one fence to a wood, a lamp post without coal, a hedge for six coins, fibre one at a time). A run of the same suites with no bug planted reports nothing.
+- **The two things the plan had not checked:** the mouse against the camera (step 2a's entry), and a tall picture set down at run time: a grown sapling is stood by the same code that stands the map's trees (`Scenery.stand()`), sorted by its foot like them, and a picture shows the hero behind one with its crown faded (173).
+- **In a window:** nine capture shots (168 to 176), taken several times over as things were fixed, about half a minute of window in all, and each final picture looked at; seven scratch probes of a second or two each (real keys and mouse in build mode, twice; where a mirrored frame is drawn; a fence's rails, before and after the fix; and the ghost at 23:00 under the HUD's corner box, twice: it is drawn under the box and keeps its green in the dark). The real mouse matters in a window: where the pointer is over it, the ghost goes, in a probe and in a capture alike. `tools/playtest.gd -- build 18:20` was started and closed itself after five seconds, with no error. `tools/play_days.gd` was not run. No Godot process was left running, and the player's own save is as it was (its file's date is unchanged).
+- **The game boots headless** with no script error.
+
+**Found by looking at the pictures, and fixed**
+- **A fence's west rail was drawn a cell too far east** (step 2a's entry): `PlacedArt` mirrors in place now.
+- **A capture's flower bed lay on the farmhouse's wall:** the capture tool sets things down through `GameState.set_down()`, which trusts whoever calls it to have asked `Placement` first, as build mode does. The shot's cell was wrong, not the game: nothing in play can do it.
+- **The "Place" tab's shot showed no "Made:" line:** moving the cursor clears it. The shot makes the thing last.
+- **Two shots had the hero standing over a flower bed,** hiding it: he stands beside the yard in them now.
+
+**Known issues and limits, for the phase**
+- **Nobody has played any of it by hand.** The tests, the pictures and a second of real keys and mouse sent by a script are all there is. What that can't tell: whether the ghost is easy to see against grass and at night; whether a click a cell is a pleasant way to lay thirty fences; whether the words are read at all; how the mode feels on a pad.
+- **A click sets down one thing.** There is no dragging a line.
+- **With more than eight kinds of thing in the pack the build bar moves along,** as the item bar does, and the key 1 is then the leftmost slot showing, not always the hand. The wheel always reaches it.
+- **The engine lights one drawn thing with 16 lights at the most,** and the area keeps to 14: each lamp post is two (a pool and a glow), so with more than seven in view the narrowest are dropped, as the plan's risks say.
+- **A planted cherry tree has no petals lying round it** (the map's petals are laid once, as the area loads).
+- **A vertical run of fence** is thin posts and a beam between them: it reads, but less well than a run from east to west.
+- **`SpriteSheet.draw()` puts a mirrored frame a frame's width to the right** (step 2a's entry). Left alone: it needs the user's word.
+- **Placeables can be put in the storage chest,** like anything that stacks, and can't be sold: Tilda buys none of them.
+- **CLAUDE.md is as it was:** its words for phase 2 (the plan's R10 to R14) are the coordinator's to write, and the phase's report proposes them as built.
+
+**Approved (phase 2).** The coordinator ran the full suite again (1038 tests in 134 suites pass), confirmed the two commits and looked at the pictures; shown the summary and the pictures, the user approved phase 2 on 2026-11-19 ("Approve Phase 2"), as built. Nobody has played it by hand. CLAUDE.md's rules now describe build mode and the placeables. Phase 3 is next, stopping at its end.
+
+## 2026-11-19 — The Homestead, phase 3, step 3a: plans, kits, sites, the Well, the Silo and hay
+
+The first of phase 3's three steps (`docs/progress/homestead-plan.md`).
+
+**Built**
+- **The workbench's third tab, "Build",** lists the plans with their materials and coins ("Coins 0 of 80"). A plan refused says what is short, by name ("You are short of 40 Stone, 10 Wood and 80 Coins."). Bought, it is a kit in the pack.
+- **A kit** (an item of type `kit`) never stacks, never goes in a chest and is never on the item bar; the build bar shows it. One of each building: a plan is refused while its kit is in the pack, its site is set down or its building stands.
+- **In build mode a kit's ghost** covers every cell of its building and the doorstep before its door, green or red over all of them with the first reason found (D15). Set down, it is a building site today: dug ground pegged out with twine, a stack of timber, its cells filled. **The next morning the building stands** (any morning), and the hero is told with a short sound (`built`), where he is or where he next arrives.
+- **The Well** (2 by 2; 40 stone, 10 wood, a copper bar, 80 coins; known once a copper bar is found): the can fills facing any of its cells once it stands. It wears the village well's own picture.
+- **The Silo** (2 by 2; 30 stone, 10 wood, 2 copper bars, 100 coins; known at Farming 2): a right click puts in the hay he carries, up to 60; what doesn't fit stays in the pack.
+- **The meadow's fourteen tufts of tall grass** (D29): cut, each leaves a hay lying and is back the next morning. Nothing can be set down on a tuft that stands.
+- **A building is drawn as the farmhouse is:** flat tiles on the ground (the village's own house tiles and five new ones at the end of the atlas, with a silo), a house's shadow east and south, and a ridge strip over its roof that the hero walks behind.
+- **Data:** a building is a file in `data/buildings/` (`docs/data/building.schema.json`); the plans are files in `data/crafting/` with `"tab": "build"`. **The save stays version 6:** the section `homestead` gains `buildings` and `hay`, written only when there is something in them.
+
+**What differs from the plan**
+- **Nothing in the approved decisions.** D20, D21 and D29's hay hold as written.
+- **The open point the brief named:** phase 2 left the tufts plain grass, so a save may have something set down on one. **A tuft doesn't grow where something lies or stands, or a building covers it;** taken up again, the tuft is back on the next visit. Nothing is lost.
+- Chosen where the plan was silent (`docs/DECISIONS.md`): the ghost holds a building by its door; the doorstep is asked the plan's table as every cell is; a path may lie under a building; a building's cells say "Nothing can stand there."; the Well casts no shadow; nothing takes hay out of the silo.
+
+**Verified**
+- **1069 tests in 138 suites pass** (1038 in 134 before). New: the buildings' rules (`tests/core/homestead/building_rules_test.gd`), what the homestead keeps of them (`homestead_buildings_test.gd`), the Build tab's rules (`tests/core/crafting/crafting_build_test.gd`), the plans in the world (`tests/world/plans_test.gd`: the tab, the kit, the ghost's refusals, a site through a save and the morning, the well, hay and the silo, a tuft under a phase 2 yard), and a save from phase 2 (`tests/fixtures/saves/v6_a_yard_on_the_farm.json`, written by the game at `57e7d3a`).
+- Older tests brought up to date: the workbench's tabs (three now) and the registry's list of items and breakables.
+- The game boots headless with no script error.
+
+**Known issues**
+- Nobody has played it by hand. The rooms, upgrades, moving and demolishing are steps 3b and 3c.
+
+## 2026-11-19 — The Homestead, phase 3, step 3b: rooms, the shed's chests and furnace, the upgrades
+
+**Built**
+- **The Coop** (4 by 3; 30 wood, 20 stone, 15 fibre, 250 coins; known once wood is found), **the Barn** (6 by 4; 30 wood, 40 stone, 25 fibre, 4 iron bars, 600 coins; Farming 3) and **the Shed** (4 by 3; 30 wood, 20 stone, 15 fibre, 2 copper bars, 200 coins; a copper bar found), each with its own small room (`coop`, `barn`, `shed`, 11 by 9) entered by its door, whose doormat leads out before the door wherever the building stands. The rooms stand empty of animals.
+- **The Shed's two chests and second furnace,** made at the workbench once it stands, for what their like costs in the farmhouse, each in its own place in the shed; each furnace one load a night. `GameState.furnace()` and `store()` are still the farmhouse's; the shed's are `furnace(&"shed")`, `store(&"shed_a")`, `store(&"shed_b")`.
+- **The Big Coop** (20 wood, 10 fibre, 2 iron bars, 350 coins) **and the Big Barn** (30 wood, 30 stone, 2 gold bars, 800 coins), bought like a plan once the building stands and finished the next morning, the same place and size, room for 8 animals (data that phase 4 will read). Each wears a different roof.
+- **The save is still version 6:** the shed's furnace and chests are kept in `homestead` by key, written only when they hold something.
+
+**What differs from the plan:** nothing in D20 to D23. Chosen where the plan was silent: the doors' cells and the rooms' furniture, the shed's three recipes on "Build", the big forms' roofs (`docs/DECISIONS.md`).
+
+**Verified:** 1075 tests in 139 suites pass, with the new `tests/world/rooms_test.gd` (in and out of each room in two places, a site without a door, the doorstep kept free, the shed's chests and furnace through a save, the two upgrades, the seven plans' costs and unlocks against the plan's table and its sums, the rooms' size and names). Nobody has played it by hand.
+
+## 2026-11-19 — The Homestead, phase 3, step 3c: moving and pulling down
+
+**Built**
+- **Moving** (D24): in build mode the hand lifts a building (or a site) from any of its cells and sets it down elsewhere, at once and for nothing, as it is: the silo's hay, the shed's chests and furnace, its upgrade, its door and the entry before it go with it. It is refused where it doesn't fit, with the first reason found; its own cells are no hindrance to it.
+- **Pulling down:** a right click on a building asks first ("Pull down the Coop? Right click again. Back: 15 Wood, 10 Stone and 7 Fibre."), and a second pulls it down. Only an empty building goes: no hay in the silo, nothing in the shed's chests or furnace, each refusal saying why. Half of each material that went into it comes back, rounded down, its upgrade's too; no coins; what the pack can't take is laid at his feet.
+- **A site taken up** (a right click) gives its kit back whole.
+- **Tools:** `tools/playtest.gd -- buildings` and `-- built`; capture shots 177 to 191.
+
+**What differs from the plan:** nothing in D24. Chosen where the plan was silent: the second right click as the asking, a site taken up for its kit, the shed's furnishings staying with its room, and (to put to the user) that nothing takes hay out of the silo, so a silo with hay can't be pulled down until phase 4 (`docs/DECISIONS.md`).
+
+**Verified:** 1080 tests in 140 suites pass, with the new `tests/world/building_moves_test.gd` (a building moved with what is in it and refused where it doesn't fit, a site moved and taken up, the question and the pulling down, only an empty building, an upgrade's refund and what doesn't fit at his feet). The two scenarios were started in a window for four seconds each, with no error.
+
+## 2026-11-19 — The Homestead, phase 3 as a whole: buildings
+
+The three steps of phase 3 (`docs/progress/homestead-plan.md`), committed one by one: 3a plans, kits, sites, the Well, the Silo and hay; 3b the rooms, the shed's chests and furnace, the upgrades; 3c moving and pulling down.
+
+**1080 tests in 140 suites pass** (1038 in 134 before the phase), and the game boots headless with no script error.
+
+**The plan's "done when"** is tested end to end: each of the five can be bought (`plans_test`, `rooms_test`), set down (`plans_test`), found standing the next morning (`plans_test`), entered where it has a room (`rooms_test`, in two places), moved (`building_moves_test`), upgraded (`rooms_test`) and pulled down (`building_moves_test`).
+
+**Every test the plan lists has one:** a kit set down is a site today and a building at dawn, through a save; one of each; the doorstep stays free; a plan refused without its coins or materials says what is short; the well fills the can; hay is cut, carried and stored, and a full silo leaves it in the pack; in and out of each room wherever its building stands; the shed's chests and furnace through a save; moving with what is in it, refused where it doesn't fit; pulling down refused unless empty, half of each material given, what doesn't fit laid at his feet; a phase 2 save loads.
+
+**Planted bugs:** 54, one at a time, in the phase's runtime code and data, each file put back byte for byte and compared. **50 were caught at the first try; the 4 that were not each showed a gap that has a test now, and each is caught** (planted again after the test was added). The four: the ghost holding a building by the middle of its row instead of its door (the same cell for all five as they are drawn: a test with a door off the middle now); the Silo's `put_hay()` taking hay for a site (build mode's spot asked first, so play was right: `GameState` is asked itself now); a kit kept out of a chest only because it doesn't stack (a test of the kit's type now); and the Shed's door moved in its data (the tests read the door from the data: the doors are checked against the decisions now). Among those caught: the doorstep above the door, a door filled, the doorstep not asked, a whole refund or coins given back, a site standing the same day, two of a building, hay not saved, an upgrade for a site, a move that moves nothing, a silo without a limit, one of each forgotten, a kit set down that stays in the pack, no morning's news, demolition with full chests or hay, a refund added and not given (lost to a full pack), the upgrade not refunded, the shed's chests not saved, the shed's chests or furnace the farmhouse's, a plan that doesn't say what is short, a site taken up for nothing, a building's cells left open, a site that is a well, the room's entry on the door instead of the doorstep, a door that doesn't follow a move, a site with a door, a building's cells or doorstep built on, tall grass no hindrance, pulling down without asking, a moved building in its own way, the question outliving the ghost's move, tufts under things, the well no water, no news where he arrives, the doors not marked before he arrives, a built unlock always known, the shed's chest or furnace opening the farmhouse's, the furnace's key left out, kits off the build bar, and six numbers in the data (the silo's 60, the well's 80 coins, the coop's size, the tall grass back every visit, the barn at Farming 3, the big coop's 8).
+
+**In a window:** capture shots 177 to 191, taken twice (about twelve seconds of window each time; the second time with the coop moved off the farmhouse's side and the window's mouse warped to the ghost's cell, which the first time had dragged the ghost away), and each picture looked at; `tools/playtest.gd -- buildings` and `-- built`, four seconds each. `tools/play_days.gd` was not run. No Godot process was left running; the player's own save was not touched (the tests use their own slots, the tools 900 and 994).
+
+**Found by looking at the pictures, and fixed:** the Coop set down against the farmhouse's east wall read as part of it (the shots put it on the land west of the house now); the ghost followed the window's real mouse, not the cell the shot named.
+
+**Known issues and limits**
+- **Nobody has played any of it by hand:** only the tests, the pictures and two four-second starts.
+- **Nothing takes hay out of the silo,** so a silo with hay can't be pulled down until phase 4's animals eat it (put to the user).
+- **A building is drawn flat, as the farmhouse is:** its windows don't light at night (nobody lives in it), and only a roof's ridge rises above its cells.
+- **The Big Barn wears the Shed's slate:** the two look alike but for the barn's red planks.
+- **The site's twine** is drawn on each cell's top and left edges, so a site reads as a pegged-out grid, open on its right and bottom edges.
+- **CLAUDE.md is as it was:** its words for phase 3 (the plan's R4, R7's hay sentence, R8's shed sentence, R9, R10's `build` tab) are the coordinator's to write; the phase's report proposes them as built.
+
+## 2026-11-19 — The Homestead, phase 3: three looks the user asked for
+
+The user approved phase 3 and asked for three changes of look, nothing else, before phase 4.
+
+- **The Coop's roof** is wooden shingles gone silver-brown in the weather (`roof_shingle`), no longer the farmhouse's thatch. The Big Coop keeps its red tiles.
+- **The Big Barn's roof** is green boards with standing seams (`roof_green`), no longer the Shed's blue slate (the small Barn keeps its red tiles).
+- **The Shed's room** has a rack of tools (a rake, a spade and a saw) at (3, 2) and sacks on a crate at (7, 2) where its two bookshelves stood. Both are solid furniture as tall as the shelves were, so the same cells block and the same cells are free; re-baking the shed (`build_maps.gd -- shed`) changed those two cells of its Height layer and nothing else (checked cell by cell). The chests, the furnace, the rug and the doormat are where they were.
+
+**The atlas:** four new rows at the end (34 rows now; no older tile moved). Rows 30 to 32 hold the two roofs' eighteen tiles (`GreyboxTiles.ROOF_B_KINDS`, laid as `HOUSE_KINDS` are, eight to a row: the shingles at (0..7, 30) and (0, 31), the green boards at (1..7, 31) and (0..1, 32)); row 33 holds `tool_rack` (0, 33) and `sacks` (1, 33) (`FURNITURE_C_KINDS`). All painted by `make_tile_texture.gd`. **The relief atlas is 96 by 112** (it was 96 by 96): the two roofs' ridge strips are rows of their own (`ReliefAtlas.ROOF_STYLES` has five styles), painted by `make_relief.gd`. `Buildings.detail()`, its check of a look, `Scenery.ROOF_TILES` and `build_tileset.gd` know the two styles.
+
+**Verified:** 1080 tests in 140 suites; one fails, `tests/gameplay/sprites_test.gd` `test_villagers_wear_their_own_colours`, for the run's order on this machine only (`tests/gameplay` alone passes, 29 of 29). No test needed changing. The game boots headless with no script error. Capture shots 181 and 185 to 190 were taken before and after and looked at: only the two roofs and the shed's two cells changed (185 and 186 are the same to the pixel).
+
+**Seen, not changed:** the Coop's room has the same bookshelves along its back wall (two runs of three `shelf` tiles, meant as perches and nesting boxes); the Barn's room has tables and barrels, which read well enough.
+
+**Approved (phase 3).** Moved to a cloud session, the coordinator installed Godot 4.7.2 there (Linux), ran the full suite (1080 tests; one fails, the known villager-colour test, for the run's order: on Linux `tests/world` runs before `tests/gameplay`; `tests/gameplay` alone passes 29 of 29), and took shots 177 to 191 again under a virtual display. Shown the summary and seven pictures, the user approved phase 3 on 2026-11-19 ("Approve, fix looks first"): the Coop's roof, the Big Barn's roof and the shed's bookshelves changed first (above), and a silo with hay stays one that can't be pulled down ("Keep as built"). CLAUDE.md's rules now describe the buildings. Nobody has played it by hand. Phase 4 is next, stopping at its end.
+
+## 2026-11-19 — The Homestead, phase 4, step 4a: the rules (animals as data, herd and pasture, Oda's stall, the save)
+
+The first of phase 4's three steps (`docs/progress/homestead-plan.md`).
+
+**Built**
+- **Three kinds of animal as data** (`data/animals/`, `docs/data/animal.schema.json`): the Chicken (lives in the Coop, an egg every morning, 4 cells of grass), the Sheep (the Barn, wool every third morning, 6 cells) and the Cow (the Barn, milk every second morning, 8 cells), each with its sound. The egg, the wool and the milk are items, with icons; the egg and the milk can be eaten raw (6 and 18 energy).
+- **The herd's rules** (`Herd`, `core/homestead/`, pure): each morning, in the order they were bought, each animal eats its grass from its building's pasture while there is enough, else a hay from the silo, else goes hungry (D25); fed and petted the day before it comes a whole morning nearer its product, fed only half a morning, unfed none, and a product waiting stops the next (D27). Bought only for a building that stands, with room (4, or 8 for the big one).
+- **Pastures** (`Pasture`, pure): the ground reached from a building's doorstep without crossing anything standing (a gate counts as fence), a building, debris or anything solid; ground that reaches the road or a way out is no pasture; a path, floor or flower bed, and the field, are crossed and not grazed. The land as it was is read from its scene once a run (`LandSurvey`, `LandMap`), so a morning knows each pasture while the hero sleeps in the farmhouse.
+- **`GameState`**: `pasture_of(id)`, `has_pasture(id)`, `pastures()`, `animals_in(id)`, `why_not_buy_animal()`, `buy_animal()` (and `buy()` of an animal ware), `pet_animal(index)`; the morning in `start_next_day()`; a building with animals can't be pulled down.
+- **Farmer Oda's stall:** the village re-baked once more, the market stall's six tiles at (16..18, 30..31) beside her. Her conversation gains "Have you any animals to sell?", which opens her list (`data/shops/oda.json`: the Chicken 60, the Sheep 180, the Cow 240). Refused without a building or with it full; bought, it is in its building ("Bought: a chicken. It is in your Coop.").
+- **The save is still version 6:** `homestead` gains `animals`, written only when there is one.
+
+**What differs from the plan:** nothing in D25 to D28 or D30. Chosen where the plan was silent (`docs/DECISIONS.md`): steps of half a morning; "unhappy" as the morning's hungry; the herd fed in the order bought; what stops a pasture; the land read from its scene; the price in the shop's data; Oda's stall the village's stall tiles again.
+
+**Verified:** 1102 tests in 144 suites pass but the one known on this machine (`sprites_test.gd`'s villagers' colours, which fails only when Linux runs `tests/world` first). New: `tests/core/homestead/herd_test.gd` (every row of the morning's table, a waiting product, pasture before hay before hunger, a shared pasture, a full building and a big one of eight, the herd through a save), `pasture_test.gd` (a pen, a gap, the road, a floor), `tests/autoload/animals_state_test.gd` (Oda's list, buying refused and bought, a pen on the land with a gate, a gap and a floor, a morning's feeding, petting and a full pack, pulling down, a save, the phase 3 fixture `v6_buildings_before_animals.json`, the land read from its scene), `tests/world/oda_stall_test.gd` (the stall's cells, her list opened from her conversation). The village's reachable cells are six fewer (`home_test`, `nature_test`).
+
+## 2026-11-19 — The Homestead, phase 4, step 4b: in the world (out by day, in by night, petting, sounds)
+
+**Built**
+- **The three animals as creatures** (`Animal`, `gameplay/interactables/`): the hen is the village's chicken, the sheep and the cow a new sheet (`animals.png`, 24 by 20: standing, walking, grazing, blinking), all from `tools/art/make_sprites.gd`. Each wanders among its own cells (`AnimalMotion`, pure), blocks nobody and is never in the way.
+- **Out by day, in by night** (D28, R5): `PlacedAnimals` (on the homestead and in the coop's and the barn's rooms) shows, on the land by day, the animals of each building with a pasture, wandering in it; in a room, those living there that are not out (all of them from 20:00 to 06:00). Nobody walks them: at the hour they are where they belong.
+- **One right click pets and takes** (D26): "Pet the Chicken", or "Take the Egg" when one waits over her head; her cluck; a full pack leaves the egg waiting. An animal that went hungry this morning shows it.
+- **Build mode** sets nothing standing on an animal's cell ("Someone is standing there.") and holds the animals still while it is open.
+- **Sounds:** `cluck`, `bleat`, `low`, made in code.
+- **`tools/playtest.gd -- animals`:** a coop and a barn with fenced pastures, a silo with hay, four hens, two sheep, two cows, one of each kind with its product ready.
+
+**What differs from the plan:** nothing in D26 or D28. Chosen where the plan was silent: an animal's cells (its pasture, or its room's floor) rather than the terrain; build mode holding them still; what is ready shown in a bubble (`docs/DECISIONS.md`).
+
+**Verified:** 1111 tests in 146 suites pass but the known one. New: `tests/world/animals_test.gd` (out by day with a pasture and in without; in at 20:00, out at 06:00; each within its pasture for twenty seconds and blocking nobody; build mode holds them still; nothing set down on one; a right click pets and takes, a full pack leaves the egg; a sheep and a cow in the barn at night, with their sounds; a hungry one shows it) and `tests/core/homestead/animal_motion_test.gd`. The scenario was started in a window with no error.
+
+## 2026-11-19 — The Homestead, phase 4, step 4c: into the rest (products, three dishes, Tilda's prices, cloth and the blanket, Farming)
+
+**Built**
+- **The three dishes** (`data/recipes/`), known from the start and cooked at the hearth: a Fried Egg (an egg: 20 energy), an Omelette (two eggs and a mushroom: 50 energy and half a heart) and a Custard (an egg and milk: 65 energy and a heart). An egg and milk are eaten raw (6 and 18) and given as gifts like any food.
+- **Tilda buys** the egg (8), the milk (30), the wool (40) and cloth (100): four lines of her data.
+- **Woven at the workbench** ("Make"): Cloth (2 wool; known once wool is found), which is worth more than its wool, and a Wool Blanket (2 cloth), a furnishing that lies over the bed in the farmhouse, for show.
+- **Farming rises by tending:** the deed `tend`, a point for each product taken (ten raise a level).
+- **Pictures:** seven icons (the egg, wool, milk, cloth, the three dishes), the blanket; **shots** 192 to 203 in `tools/capture.gd`.
+
+**What differs from the plan:** nothing in the table or D30. Chosen where the plan was silent: the blanket a furnishing of the farmhouse over the bed's cell; cloth and the blanket known once their makings are found; the deed's name (`docs/DECISIONS.md`).
+
+**Verified:** 1117 tests in 147 suites pass but the known one. New: `tests/world/animal_products_test.gd` (the egg and the milk raw and as a gift; the three dishes known and cooked at the hearth; Tilda's four prices and cloth worth more than its wool, at her counter; cloth and the blanket woven, the blanket on the bed and the bed still the bed; ten eggs taken raise Farming; and the plan's "done when": a hen, a sheep and a cow bought from Oda's list, fed by hay and by pasture, petted, each ready on its morning, the products cooked, sold and given). Older tests brought up to date: the hearth's list (ten dishes), Tilda's list of what she buys, the workbench's "Make" tab (fifteen), the furnishings (five), the registry's items.
+
+## 2026-11-19 — The Homestead, phase 4 as a whole: animals
+
+The three steps of phase 4 (`docs/progress/homestead-plan.md`), committed one by one: 4a the rules (animals as data, the herd and pastures, Oda's stall, the save); 4b in the world (out by day, in by night, petting and taking, the sounds); 4c into the rest (the products sold, cooked, given and woven, Farming).
+
+**1118 tests in 147 suites pass** (1080 in 140 before the phase) but the one known on this machine: `sprites_test.gd`'s villagers' colours, which fails only because Linux runs `tests/world` before `tests/gameplay`, and passes with `--add res://tests/gameplay` alone (29 of 29). The game boots headless with no script error.
+
+**The plan's "done when"** is tested end to end (`tests/world/animal_products_test.gd`): a hen, a sheep and a cow bought from Oda's list, fed by the silo's hay and by a pasture, petted, each with its product on its morning, and the products cooked, sold and given; the stall's list and its refusals in the village (`oda_stall_test`); out by day, in by night, a right click (`animals_test`).
+
+**Every test the plan lists has one:** each row of the morning's table, a product that waits and stops the next, pasture before hay before hunger, a full building and a big one of eight (`herd_test`, `animals_state_test`); a gap in the fence, a gate as fence, a floor not grass (`pasture_test`, `animals_state_test`); buying refused without a building or room, and an animal bought in its building (`animals_state_test`, `oda_stall_test`); in at 20:00 and out at 06:00, one click pets and takes, a full pack leaves the egg (`animals_test`); the dishes cook, Tilda buys, cloth is worth more than its wool, Farming rises (`animal_products_test`). And a save from the end of phase 3 loads with its buildings and no animals (`v6_buildings_before_animals.json`).
+
+**Planted bugs:** 67, one at a time, in the phase's runtime code and data (the herd's rules, pastures, the land's survey, `GameState`'s herd, the save, Oda's wares, the animals in the world, the right click, build mode, the motion, the blanket, and every number of the three kinds, the prices, the dishes, cloth and Farming's deed), each file put back byte for byte and compared, against the phase's eight suites. **62 were caught at the first try; the 5 that were not each showed a gap that has a test now, and each is caught** (planted again after the test was added): a site counted as having a pasture; two doors on one pasture not sharing its grass; a room's animals allowed on the doormat; an animal reached from two cells off; the farmhouse's door not read as a way out (the map's path tiles hid it).
+
+**In a window:** capture shots 192 to 203, taken three times, each picture looked at; `tools/playtest.gd -- animals` started for twenty seconds with no error. `tools/play_days.gd` was not run. No Godot process was left running; the player's own save was not touched (the tests use their own slots, the tools 900 and 994; the fixture was written in a checkout of `21199f6` on slot 940, emptied after).
+
+**Found by looking at the pictures, and fixed:** what an animal had ready was first drawn in a square box, too big indoors and floating two cells high; it is a small round badge just over the head now (the bare icon, tried between, read as an egg lying on the grass and the wool as a second sheep). The sheep shot had the hero hiding the sheep (he is two cells tall), the silo shot hid the silo, and the barn pasture shot stood him on a bush: each was moved.
+
+**Known issues and limits**
+- **Nobody has played any of it by hand:** only the tests, the pictures and a twenty-second start.
+- **The coop's room still has its shelves of books** (the user named only the shed's), so the hens sleep under bookshelves.
+- **An animal starts on a random cell of its ground each time an area loads,** so the animals are somewhere else after every door; they never remember where they stood.
+- **The village's chickens are drawn a frame's width to the right when they face right** (`SpriteSheet.draw`, older than the Homestead and left alone); the farm's hens, sheep and cows are mirrored in place.
+- **The hearth's list reads "Omelette (2 Egg, 1 Mushrooms)"**: it uses each item's own name, as "Carrot Cake (2 Carrot, 1 Wheat)" did before.
+- **CLAUDE.md is as it was:** its words for phase 4 (the plan's R5's second sentence, R13's animals, R15, R16, R18's `animals`) are the coordinator's to write; the phase's report proposes them as built.
+
+**Approved (phase 4), 2026-11-19.** Checked in the cloud container before the review: the full suite,
+1118 tests in 147 suites, with only `sprites_test.gd`'s run-order failure (it passes with `tests/gameplay`
+alone); the twelve capture shots looked at. The user answered "Approve, fix looks first": a pasture stays as
+built (anything standing closes one; the meadow's tall grass is grass), and the badges over the animals are
+smaller. The badge is now a 10-pixel bubble with the product drawn at half size and a tail pointing down at
+the animal (`Animal._draw_ready()`), where it was a round badge of 19 pixels with the full icon; shots 193,
+196 and 197 were taken again and looked at, and the suite is as it was. Known: when animals crowd together,
+a bubble can still be hard to tie to its animal; nobody has played phase 4 by hand. CLAUDE.md has phase 4's
+words.
+
+## 2026-11-19 — The Homestead, phase 5, step 5a: two favours
+
+Tilda's "Market Day" (six eggs; 50 coins and 2 Carrot Cakes) and Farmer Oda's "A Roof for the Flock" (a coop standing on the farm; 60 coins and 5 hay), both at three marks, both data: a quest each in `data/quests/`, and an opening on `friendship` 3 and four nodes in each conversation, of the shape of Wenna's and Edda's. Tilda's comes after her carrot cake (taught at two marks since P4d); Oda's after his seed wheat of two marks. The rewards are `give_item`, so a full pack loses none of them.
+
+**One piece of code:** the flag `built/<id>` (`GameState.built_flag()`), true while a building stands: set by `start_next_day()` the morning a site stands, erased by `demolish()`, and put right by `from_dict()`. Oda's quest and his answer "My coop is built." ask `built/coop`. No new condition type, no save version.
+
+**The quest count is thirteen:** `quests_test` (the list), `friends_open_test` (the quest log: fourteen lines with Back, walked again), `whole_story_test` (the ending's "2 of 13"). Recipes are fourteen, as phase 4 left them.
+
+**Verified:** 1129 tests in 148 suites pass but the known `sprites_test.gd` run-order failure. New: `tests/world/homestead_favours_test.gd` (11 tests: each favour asked at three marks, put off, taken, reminded, handed over and never again; the lesson, the wheat and the present first; a site is no coop, a coop pulled down undoes it, a coop built before the asking counts; the flag through moves, a demolition beside a site and a save; older saves; a full pack; the quests' shape and the count).
+
+**Planted bugs:** 19, one at a time, in `game_state.gd`'s flag code and the four data files, each put back byte for byte (compared), against the new suite. 17 caught at the first try; 2 were not (a site counted as built by the flag's sync; the day a loaded flag came true), each closed by a test, and caught when planted again.
+
+**Pictures:** shots 204 to 207 (`f:ask:` and `f:done:`), each looked at. In Oda's two the hero is under the conversation's box, as in shot 192.
+
+## 2026-11-19 — The Homestead, phase 5, step 5b: ten days played
+
+`tools/play_days.gd` plays ten days now (`days=` up to 10), and is taught the farm: the field cleared with the sword and the pickaxe, wood, stone and fibre gathered off the field, the workbench's three tabs (D turns them), kits set down in build mode by the keys (B, the wheel, the movement keys for the ghost, Space), a pen of six fences and a gate before the Coop, hens bought at Oda's stall, and every animal petted with a right click. Days 4, 6, 8 and 10 are farm days; 5, 7 and 9 the quarry (the Lantern on day 9). `farm` is a five-day trial of the farm alone, its makings handed over. The day's record (`days.json`) carries the farm at dawn and dusk: buildings, animals, materials, the field's clear cells, the pen.
+
+**The report** is `docs/progress/homestead-balance-report.md`. Played at life's speed from the title, 2325 seconds; the animals in a second life-speed run of five days (`-- farm`). In short: the field was cleared on day 4 for 30 energy; the Well stood on day 8 (its copper bar waits on coal); the Coop was not reached in ten days (the purse never passed 165, as every harvest is sown again); four hens give four eggs a morning on a pen of sixteen cells. Three numbers are proposed for 5c, none changed: the Coop's coins (250 to about 150), the Well without its copper bar, wood to stack to 50.
+
+**Verified:** 1129 tests in 148 suites pass but the known `sprites_test.gd` run-order failure (the tool has no tests, as before). Runs: two at life's speed (the second is the report's; the first had a fault of the last day since mended: the bars were sold before the Well was made), four ten-day trials and two `farm` trials at four times speed, each a slot of its own (956), emptied. Pictures looked at: the pen, the Well set down, the workbench's "Build" tab, the field on day 10.
+
+**Known issues and limits**
+- **One life run is one roll of the quarry:** coal came on day 3 in the report's run and on day 9 in the other, and the Well's day follows it.
+- **The sites of the buildings and the pen are fixed cells** chosen from this map's overgrowth; a change to the farm's map would want them chosen again (the script says "!!" when a ghost doesn't fit).
+- **Nobody has played the Homestead by hand;** the script never reached a favour (three marks), a sheep, a cow, the Silo or hay.
+
+**The Homestead's phase 5, step 5c (2026-11-19).** Checked before asking: the suite after 5a and 5b, 1129
+tests in 148 suites, only `sprites_test.gd`'s run-order failure; the favours' shots (204, 206) and the
+tenth day's picture looked at. The user settled the numbers: the Coop 150 coins (was 250), wood stacks to
+50 (was 30), the Well as it was. Tests that carried the old numbers were changed (`rooms_test`, the plans'
+sum 2280; `wood_test`; `crafting_chain_test`; `building_moves_test`'s full stack). The suite is as it
+was. Known: the ten days were not played again with the new numbers; nobody has played phase 5 by hand,
+and no run has reached the favours or the Silo, sheep and cows.
+
+## 2026-11-19 — Tool polish, phase 0: the plan
+
+The user's words: "now polish the graphics and all animations when using tools". The plan is
+`docs/progress/tool-polish-plan.md`: what each tool looks like in use today, what is proposed (four work
+poses for the hero, the tool drawn in his hands in its three metals, the blow's effects and sound at the
+moment the tool lands, rocks, logs and stumps that show each blow, work by hand shown, and three
+unfinished things: mirrored frames drawn a frame's width to the right, a building site's twine that reads
+as a grid, and the buildings' dark windows at night), thirteen decisions for the user, and four steps.
+**Nothing is built until it is approved.**
+
+**Seen in the before-pictures** (films of each stroke, twelve pictures 0.04 s apart, from a scratch
+script; and 26 shots of `tools/capture.gd`): every tool, seed and the sprinkler plays the sword's three
+swing frames with nothing in his hands, while the tool's icon bobs over the cell (`ToolFlash`); facing
+up, the icon is drawn on his back; the can neither tips nor splashes; a rock breaks into the pot's
+terracotta shards; a log or a stump shows nothing until its last blow; picking a crop and taking from an
+animal don't move him at all.
+
+**Where it bends a rule:** the new bursts (clods, drops, a ring on the water, seeds, chips, splinters,
+chaff, a heart) are small things that fly, against "A still world"; each is tied to a stroke or a touch,
+half a second or less, falling or fading where it is, and is put to the user (D5, D8). No timing, hit or
+collision changes: the frames read the motor's progress, and only when pictures and sounds show moves
+(D3, D4).
+
+**In a window:** the capture shots, about half a minute; the scratch film script and a probe, a few
+seconds a run, about twenty runs. No Godot process was left running; no save slot but the capture's own
+(994) was touched. No tests were run (no code changed).
+
+## 2026-11-19 — Tool polish, step 1: the hero at work, with the tool in his hands
+
+The user approved the plan as written ("Approve as written": all thirteen decisions). Step 1 is D1,
+D2 and D12: a stroke of a tool no longer plays the sword's swing beside a floating icon.
+- **Four work poses** in `tools/art/make_player_sprite.gd` (`worked()`, columns 21 to 24 of 25):
+  raise, strike, pour and reach, put together from his own parts (the swing's wind-up, slash and
+  follow-through bodies, the reach a pixel lower), the sword on his back in all four.
+- **The tools in his hands:** `gameplay/art/held_tools.png`, painted by `make_sprites.gd`
+  (`HELD`, `held_sprite()`): the hoe, the pickaxe and the can drawn plain and made again in copper
+  and iron, and the sprinkler; 57 frames of 40x56, the fists painted over the handle.
+- **`ToolStroke`** (`core/player/`, pure) chooses the pose by the motor's progress (the blow at
+  0.35); **`HeldTools`** names the frames; **`HeldTool`** (a `Sprite2D` on the hero) draws the tool,
+  mirrored in place, behind him facing up. `PlayerController.work()` is told by the area
+  (`_show_stroke()`), and the animator's `WORK` pose shows the column. The floating `ToolFlash` is
+  kept only for a tool without a picture (none).
+- **Film shots:** `tools/capture.gd -- <dir> film [names]`, sixteen strokes on the homestead.
+
+**Timing:** the motor is untouched; a test steps the hero's stroke beside a bare motor given the
+same stroke and both end on the same frame. The work is still done at the press.
+
+**Verified:** 1150 tests in 151 suites pass, exit 0 (the villager-colour test passed in this run's
+order too). New: `tests/core/player/tool_stroke_test.gd`, `tests/gameplay/held_tools_test.gd`,
+`tests/world/tool_strokes_test.gd`, and a work-poses test in `player_animator_test.gd`; `farm_test`
+and `crops_test` now look for the tool in his hands where they looked for the floating icon.
+
+**In a window:** the sixteen films, twice (about a minute each), each looked at; a first look
+found the tipped can reading as a slab and the sprinkler shown twice (in his hands and on the plot),
+both mended. No save slot was written.
+
+**Known issues and limits**
+- **The cell still changes at the press:** the soil is tilled, wet or sown as the hoe is raised, and
+  the old dust and drops come then too. Step 2 moves both to the blow (D3, D4).
+- **Facing up, the blow, the can and the sprinkler are hidden** behind him.
+- **The hero's reflection in water** shows his work pose without the tool.
+- **From the front the can is a plain box** held at his waist, its spout two pixels below.
+- **CLAUDE.md says "Twenty-one frames a row"**; it is twenty-five now (the coordinator's to edit).
+
+## 2026-11-19 — Tool polish, step 2: the blow
+
+D3 to D6 of the approved plan: a stroke's sound, its effects and the new look of what it worked
+come when the tool lands, not at the press. The work itself is still done at the press.
+- **The motor's `struck` signal:** `PlayerMotor.attack()` takes a `blow` (0 to 1); the attack state
+  emits `struck` once when the stroke is that far through (0.35, `ToolStroke.BLOW`), or as it ends
+  early (a hit), so nothing waits for ever. The stroke's length is untouched.
+- **`AreaController.at_the_blow()`** keeps a stroke's sound and effects until `struck`.
+  **`FarmPlot.hold()` / `let_go()`** keep a cell drawn as it was until then (D4): the soil shows
+  tilled when the hoe lands, wet when the water reaches it, the seed when it falls.
+- **Rocks** are struck at the press and shown at the blow (`Rock.strike(fewer, false)`, then
+  `show_blow()`): chips, a spark and a shudder, or rubble when it gives way, in the rock's own
+  colours (`Rock.chip_colours()`, read from its picture), in place of the pot's terracotta. The stone
+  it leaves and the ladder it hid are hidden until the pickaxe lands.
+- **Logs and stumps** shudder and flash on a blow that doesn't break them, and throw splinters
+  (their data's burst: `data/breakables/log`, `farm_stump`, `stump`; the schema and
+  `DataRegistry.BREAK_BURSTS` allow `splinters`). The flash is the white picture laid over at 0.55
+  for 0.06 s: drawn whole it read as a white blob.
+- **New bursts** (D5, the bend of "A still world" the user allowed): clods, splash, seeds, chips,
+  rubble and splinters, each thrown up and lying on its `floor` within half a second; `Pour` (water
+  from the spout) and `Ripple` (a ring where the can is dipped). The older bursts are drawn as they
+  were.
+
+**Verified:** 1163 tests in 154 suites pass, exit 0. New: `tests/core/player/stroke_blow_test.gd`
+(the blow once at its point, a stroke cut short still comes to it, a swing has none, the stroke no
+longer), `tests/gameplay/stroke_bursts_test.gd` (each burst lands within half a second, takes its
+colours; the pour and the ring; a rock's chips are its own colours) and `tests/world/tool_blow_test.gd`
+(the soil, the can, the pond, a seed, a rock, a log, and a stroke cut short by a hit). Sounds now come
+at the blow, so `Steps.to_the_blow()` (`tests/support/area_steps.gd`) is called before the sound
+checks in `mouse_test`, `crops_test`, `debris_test`, `farm_test` (four), `plans_test`, `quarry_test`
+and `upgrades_test`.
+
+**In a window:** the sixteen films, three runs (about a minute each), each looked at. A first look
+found the clods lost against the soil and the flash too strong; both mended. Once a film showed the
+film before it (its scene, its HUD, no hero); filmed again it was right: the window, not the game. No
+save slot was written.
+
+**Known issues and limits**
+- **From behind, the water is hidden** by the hero; only the splash shows on the cell.
+- **The seeds and the clods are small:** two pixels each, best seen up close.
+- **The hero's reflection in water** shows his work pose without the tool (as in step 1).
+
+## 2026-11-19 — Art as PNG, step 1: the plan
+
+The user asked to move the art to PNG as the source of truth (edited in Aseprite, or replaced with
+AI-made pixel art), in two steps with a stop between. The plan is `docs/progress/png-art-plan.md`:
+the inventory (27 PNGs from six painting tools; fonts and sound stay in code), the PNGs kept where
+the game loads them with a new `art/` folder (sheet list, palettes, how-to, `.aseprite` files), the six
+tools retired to `tools/retired/` under `.gdignore` while `build_tileset.gd` and `build_maps.gd` keep
+map work going, `PixelGrade.apply()` retired with them, villager markers, import settings, palettes,
+art tests driven by `art/sheets.json`, the proof (byte-equal PNGs, every shot and film compared against
+two "before" runs), `docs/ASSETS.md`, the exact `CLAUDE.md` wording, a how-to per kind of asset, the
+risks, and eight decisions. **Nothing is changed until it is approved.** No code, art, tests or
+window runs in this step (two read-only scratch scripts listed the PNGs and counted their colours:
+3,771 in all, 1,703 of them in the tile atlas).
+
+## 2026-11-19 — Art as PNG: the plan approved; tool polish, step 3: work by hand
+
+**The PNG plan was approved as written** ("Approve as written": all eight decisions). Its A8 puts the
+tool polish's steps 3 and 4 before the switch, so step 3 was built next (the step-2 session was told
+not to start it).
+
+**Step 3 (D7, D8):** what his hands do shows, for show only.
+- **Picking a crop, taking an egg, wool or milk:** he reaches (the work pose's reach, 0.15 s), then
+  holds it up over his head (the found-item pose, 0.6 s): `PlayerController.hand_up(icon)`.
+- **Clearing a withered crop, petting an animal with nothing to take, hay into the silo:** a reach
+  (`reach()`). A petted animal with nothing ready shows a `HeartPop` over its head (rises six pixels,
+  gone in half a second: the one effect allowed to rise); hay that goes in throws a little `chaff`.
+- **Never held:** neither stands him still; a step or a swing ends it at once. A product with no room
+  in the pack is not held up and shows no heart.
+- **Films:** `take_wool`, `pet_hen`, `silo_hay` in `tools/capture.gd` (the farm of the "a:" shots,
+  an animal put before him).
+
+**Verified:** 1168 tests in 156 suites pass, exit 0. New: `tests/world/hand_work_test.gd` (a crop
+pulled and held up, walking ends it and he moves on the next frame, an egg held up and a heart over a
+hen with nothing, the heart's rise and life, hay and chaff); `chaff` joins the stroke bursts' test.
+
+**In a window:** the four hand-work films, twice (about twenty seconds each), each looked at; the
+chaff was too faint the first time and is two pixels now. No save slot was written.
+
+**Known issues and limits**
+- **Seen from the side, the reach is small:** the hand comes down a few pixels.
+- **The hen's heart can overlap another animal's badge** when they crowd together.
+
+## 2026-11-19 — Art as PNG, step 2: the switch
+
+The user: "Keep, switch next" (tool polish step 3 stays as built; the switch comes before step 4).
+Built as the approved plan (`docs/progress/png-art-plan.md`) says:
+- **Baked once:** the six painting tools were run one last time; all 27 PNGs came out byte for byte
+  the ones in the repo (hashes before and after).
+- **`art/`** (ignored by Godot): `sheets.json` (all 27 PNGs: size, frames in order, rows, flash row,
+  pivot, villager markers), `palettes/` (the master `hearthvale.gpl`, the 256 most-used of 3,766
+  colours, near-twins merged; one exact palette per sheet; `villager_markers.gpl`), `README.md` (the
+  how-to), and `aseprite/` for the user's files.
+- **Retired** to `tools/retired/` (`.gdignore`; `README.md` says never run them):
+  `make_player_sprite.gd`, `make_sprites.gd`, `make_scenery.gd`, `make_relief.gd`, `make_title.gd`,
+  `make_tile_texture.gd`, and the grading half of `PixelGrade` (`pixel_grade_bake.gd`). `PixelGrade`
+  keeps `INK`, `warm()` and `same()`. `build_tileset.gd` and `build_maps.gd` stay and paint nothing.
+- **Comments** that named a retired tool name the PNG or `art/sheets.json` now (23 scripts); the
+  design doc's §14 opens with the switch, and its history sections still name the tools that were.
+- **Import:** `importer_defaults` in `project.godot` (lossless, no mipmaps, no 3D detection) for new
+  PNGs; no `.import` file changed.
+- **Tests:** `tests/art/art_sheets_test.gd` (9: every PNG listed and its size; every script's frame
+  names in order; flash rows; no half-clear sprite pixels; the hero's and villagers' feet; villager
+  markers exact and nothing near them; trees inside their padding; lossless import). The suites that
+  read the tools read `art/sheets.json` (`tests/support/art_sheets.gd`). Retired with the tools: 13
+  tests of how a tool painted (the hero's shared parts, made frames, metals swapped, the title's
+  dithering, `PixelGrade.apply()`'s outlines, no old ink, a nature test of outlines). A planted wrong
+  frame size in `sheets.json` fails the size test.
+- **CLAUDE.md** has the approved wording (the art bullet and its passes replaced, the repaint
+  commands gone, an art-check command and the film command added); **`docs/ASSETS.md`** lists every
+  asset with its last commit date; **`docs/DECISIONS.md`** has the entry.
+
+**Verified:** 1164 tests in 156 suites pass, exit 0 (1168 before: 13 retired, 9 added).
+
+**The proof it looks the same:** every capture shot (207) and film (19), twice before the switch and
+once after, compared pixel by pixel (a scratch script). The art cannot differ: the PNGs are byte-equal,
+no `.import` changed, and the code changed only in comments and in `PixelGrade` functions nothing at
+runtime called. The screens differ only where things move by themselves: 36 of 226 pictures are the
+same in all three runs, and in the rest each run differs from the other two by about as much (the first
+"before" run alone in 3.3 million pixels, the second in 6.9 million, "after" in 3.9 million). Looked at:
+the keep's hall (its slimes and knight), the bed (the hearth's flicker), the Old Wood (a bat struck the
+hero in one run and the screen shook), and the other pictures where "after" stood out (fire and lantern
+flicker, a dialogue's timing, the sleep fade). **No difference in any picture of the art.**
+
+**In a window:** three capture runs of every shot and film (about five minutes each), and no save but
+the capture's slot 994. Every capture run prints 30 lines of "Signal 'state_changed' is already
+connected" from the Warden and the Shade: older than this change, and harmless to the pictures.
+
+**Known issues and limits**
+- **The comparison cannot see under moving things:** a change hidden under a creature, a flame or the
+  water would not show. The byte-equal PNGs are the proof there.
+- **Pivots are listed, not tested,** but for the hero's and villagers' feet and the trees' trunks.
+- **The capture runs' "already connected" errors** (the Warden and the Shade) are older than the
+  switch and were left alone.
+
+## 2026-11-19 — Tool polish, step 4: the unfinished looks
+
+The user approved the switch to PNG art ("Approve, do step 4"). Step 4 (D9 to D11), the tool
+polish's last:
+- **Mirrored frames in their own place (D9):** `SpriteSheet.draw()` drew a mirrored frame a frame's
+  width to the right. A window probe drew the village's hen, a side-on goblin, the Warden and the
+  Shade facing both ways over a line at their node: before, each facing right stood off its line (a
+  16-pixel frame painted at x 41 to 52 landed at 59 to 70); after, on it (43 to 54).
+  `SpriteSheet.target_of()` keeps the corner; `PlacedArt` and `Animal` mirror themselves, as before.
+- **The site's string round its outside (D10):** the two site tiles of the atlas PNG lost their string
+  and peg (a one-off pixel edit: the art is PNG); `BuildingArt.twine()` draws one string a pixel in
+  from the site's edge with a peg at each corner. A site reads as one pegged plot, not a grid.
+- **Windows lit at night (D11):** `"lit_at_night": true` in the Coop's, the Barn's and the Shed's
+  data (schema too); `PlacedBuildings.glow` lights their windows' glass (a house window, the barn's
+  loft) with the lamps, from dusk to dawn, once the building stands. Capture shot 208 shows the farm at
+  22:00.
+
+**Verified:** 1168 tests in 157 suites pass, exit 0. New: `tests/world/unfinished_looks_test.gd` (a
+mirrored frame keeps its corner; the string lies along the edges, four sides and four pegs, and the
+site tiles have none; which buildings light their windows; the coop's window, dark as a site, lit at
+22:00 and dark at noon).
+
+**In a window:** the mirror probe before and after (a few seconds each), capture shots 1, 180, 181
+and 208 (about twenty seconds). No save but the capture's slot 994.
+
+**Known issues and limits**
+- **The site's soil repeats one tile,** now that no string breaks it up.
+- **The windows are lit whenever the lamps are,** whether or not anyone is in the building (the animals
+  are, by night).
+- **The tool polish is finished:** all four steps built. Nobody has played any of it by hand.
+
+## 2026-11-20 — New art from PixelLab: the plan
+
+The user brought four sheets made with PixelLab (nature, houses, the hero, a UI) and chose to fit
+them to the game's sizes, to cut the houses into the game's tiles, and to record them as PixelLab's.
+The sheets are kept in `art/incoming/`. The plan is `docs/progress/new-art-plan.md`: where each piece
+goes, what it touches, the risks, eight decisions and four steps (nature, houses, the hero, the UI).
+An automatic shrink of a few pieces (a scratch script, not kept) shows the trees, stumps and rocks
+fit well and the hero does not: at 16x32 he is drawn by hand from the new look. **Nothing is built
+until the plan is approved.**
+
+## 2026-11-20 — New art, step 1: nature
+
+The user approved the new-art plan as written. Step 1 puts PixelLab's nature sheet into the game:
+the seven tall trees, the stump, the bush, the boulder and great boulder, the grass to cut, the three
+flowers, the decoration tuft and the closed canopy (`docs/progress/new-art-plan.md`, "Approved, and
+step 1 built"). Sizes, frames, flash rows and atlas places are as `art/sheets.json` says; nothing in
+play changed.
+
+**Verified:** the whole suite passes, 1168 tests in 157 suites, exit 0 (run before the tuft was made
+smaller, a change of one decoration tile's pixels), and the art tests (9) after it. Capture shots 1, 4, 43, 44, 46, 141,
+163, 164 and 173, before and after (about a minute in a window, the capture's slot 994).
+
+**Known issues and limits**
+- **The canopy shows faint rows** where it covers a wide wood: the new crown is drawn in tiers.
+- **The cherry is shorter** (32x32 of its 32x40).
+- **Old art beside new:** the field stone, the quarry's rocks, weeds, logs and branches are the old
+  look beside mossy boulders and darker stumps, until a later step or the user's art covers them.
+- **`docs/ASSETS.md` waits for the user's PixelLab plan and the date the sheets were made.**
+- Nobody has played it by hand.
+
+## 2026-11-20 — New art, step 2: the houses
+
+The user said "Go on to step 2". The roofs (clay, slate, thatch, the Coop's mossy shingle), their
+ridges, eaves and gable boards, the half-timbered walls, windows, the door and the chimney are drawn
+in the colours of PixelLab's houses sheet; the roofs have new patterns, the rest keeps its shapes
+(`docs/progress/new-art-plan.md`, "Step 2 built"). No tile moved; nothing in play changed.
+
+**Verified:** the art tests (9) and the whole suite pass, exit 0. Capture shots 1, 2, 92, 160, 181 and
+208, before and after (about a minute in a window, the capture's slot 994).
+
+**Known issues and limits**
+- **The houses are still the game's shapes:** the sheet's dormers, shutters and brick chimney are not
+  in the tiles (they are drawn from an angle).
+- **The big barn's green roof, the barn's red planks and the chapel** are the old look.
+- **`docs/ASSETS.md` waits for the user's PixelLab plan and the date the sheets were made.**
+- Nobody has played it by hand.
+
+## 2026-11-20 — New art, step 3: the hero
+
+The user said "Go on". The hero's 75 frames are in the new look of PixelLab's hero sheet: its colours,
+spiky hair with a ragged fringe, a deeper scarf; every pixel in its place, so the motion, the feet and
+the held tools are as they were (`docs/progress/new-art-plan.md`, "Step 3 built").
+
+**Verified:** the whole suite passes, 1168 tests, exit 0. The first commit of this step went in with
+one test failing (`hero_test.gd`: a hair spike in the hold frame lifted a raised hand two pixels,
+and then rose above the hands); fixed in the next commit (a spike lifts only hair, and never above
+what stands over the head). All nineteen films of the strokes and capture shots 1 and 17, before and
+after (taken before that fix, which changed only the hold frame) (about two minutes in a window, the capture's slot 994).
+
+**Known issues and limits**
+- **He keeps his sleeves:** the sheet's bare arms and bracers are not in the frames.
+- **No sword on his back** (the sheet has one strapped to the pack).
+- **`docs/ASSETS.md` waits for the user's PixelLab plan and the date the sheets were made.**
+- Nobody has played it by hand.
+
+## 2026-11-20 — PixelLab's terms recorded
+
+The user said the sheets were made on PixelLab's free plan (the downloads' names date them
+2026-11-20). PixelLab's Terms of Service ("Last Updated: 2026-10-30", read on its site the same day)
+give the maker the copyright and allow commercial use with no attribution, on any plan, short of
+training other models and within the Open RAIL-M licence. `docs/ASSETS.md` records it in a section of
+its own, and its rows no longer wait for it.
+
+## 2026-11-20 — New art, step 4: the UI and the clock's dial
+
+The user said "Go on". Every box wears the UI sheet's wooden frame with gold corners
+(`ui/art/ui_parts.png`, drawn by `PanelFrame`), on dark wood; the hearts, the energy bar (now with
+a bolt) and the item bar's slots are in the sheet's colours; and the clock's dial (N6) stands beside
+the HUD's corner box, its hand going round once a day (`docs/progress/new-art-plan.md`, "Step 4
+built"). Nothing in play changed; the corner box keeps its sizes.
+
+**Verified:** the whole suite passes, 1171 tests in 158 suites, exit 0. New: `tests/ui/clock_dial_test.gd` (where the hand
+points at dawn, noon, dusk and midnight, its ten-minute steps, that it stays on the dial, and that
+the dial stands beside the corner box, level with it, and moves with it); the frame's test in
+`tests/ui/polish_test.gd` now checks the frame's pieces (a cap in each corner, every pixel of the
+edge covered, nothing off the box's edge); the art tests list 28 sheets. Capture shots 16, 92, 114,
+120, 124 and 130, before and after (about a minute in a window, the capture's slot 994).
+
+**Known issues and limits**
+- **The boxes are dark wood, not the sheet's parchment.**
+- **No portraits (N7) and no day ribbon;** the dial is 32 pixels, the sheet's watch 64.
+- **CLAUDE.md still says the boxes' frames are drawn in code** (the coordinator's to change):
+  the frame is `ui/art/ui_parts.png` now, and `ui/art/` is a folder of art PNGs.
+- **The new-art plan is finished:** all four steps built. Nobody has played any of it by hand.
+
+## 2026-11-20 — The new art played by hand
+
+The user played the game with all four steps of the new art in it (nature, houses, the hero, the
+UI and the clock's dial) and said "it feels good". What was tried in that session was not reported
+in detail.
+
+## 2026-11-20 — The trees round the maps in groves
+
+The user found the trees round the maps "horrible" and "so random". The map baker picked each tree
+of a wood (broadleaf, pine or oak) cell by cell, so every edge was a speckle of all three. It now
+picks by grove (`GROVE`, 6 cells square, in `tools/greybox/build_maps.gd`): each stretch of a
+wood's edge is one kind, in the same shares as before. Re-baked; a cell-by-cell comparison of every
+area's tile layers before and after found only tree cells changed, each one kind of tree for
+another, on the six outdoor maps (homestead, north fields, old wood, south field, village,
+willowmere: 76 to 104 cells each). The closed canopy, and where trees stand, are as they were.
+A plain re-bake first reproduced every tile, and rewrote the crypt, the keep and the farmhouse's
+room only in the order of their lines and Godot's IDs; those three were put back.
+
+**Verified:** the whole suite passes, exit 0. Capture shots 1, 4, 44, 46, 141 and 164, before and
+after (about half a minute in a window, the capture's slot 994).
+
+The user saw the pictures and said "Looks good" (2026-11-23).
+The user then played the game with the groves in it, from the title, and said "it feels good"
+(2026-11-23). The game closed cleanly, with nothing in its log.
+
+## 2026-11-23 — Harder dungeons, step 1: tougher monsters and bosses
+
+The user asked for harder dungeons and puzzles; the plan
+(`docs/progress/dungeon-difficulty-plan.md`, 17 decisions in five steps) was approved as written.
+Step 1 is decisions 1, 4 and 5:
+- **Dungeon rules** (`data/rules/dungeon.json`, read by `DungeonRules` in `core/enemies/`, pure): each
+  dungeon, and the quarry's floors 4 to 9, has its own numbers. In the cellar, cistern and keep a slime
+  has 3 health (two wooden-sword blows), a bat 2, an archer 6, all 10% faster, seeing 20% further,
+  archers shooting a fifth more often, hearts dropped half as often. In the crypt health is doubled and
+  a touch or an arrow costs a whole heart. Bosses, Bogwisps and every monster out of doors are as
+  they were. The area tells each enemy its place (`Enemy.place`, its `flag_scope()`) before setup.
+- **The Iron Warden:** 18 health, eye open 1.6 s, stunned 2.4 s, rage at 9, a whole heart a touch.
+- **The Crypt Shade:** 22 health, bound 2.4 s, rage at 11, a bolt every 2 s, a whole heart a touch;
+  its four braziers burn 10 s (`burn_time`), and one going out ends the binding.
+
+**Verified:** the whole suite, 1183 cases; the one failure was `night_test`'s check that the
+cellar's monsters have their field health, now made to compare with the cellar's own numbers (its
+point, that the night adds nothing underground, stands), and passes. New tests:
+`tests/core/enemies/dungeon_rules_test.gd` (8) and `tests/world/dungeon_monsters_test.gd` (4).
+Capture shots 28, 37, 38, 79 and 80 look as before (numbers only).
+
+**Known, not from this step:** loading the crypt logs "Signal 'state_changed' is already connected"
+from `ShadeBoss.setup()`: `Enemy.setup()` connects the same brain signal to the same method first.
+Harmless (the second connect is refused), and older than this step.
+
+**Not yet played by hand.** Try it with `tools/playtest.gd -- warden` and `-- shade`.
+
+## 2026-11-23 — Harder dungeons, step 2: the new puzzle pieces
+
+Decisions 13 to 15 of `docs/progress/dungeon-difficulty-plan.md`, built and tested, and in no room
+yet (steps 3 and 4 place them):
+- **Crystals that turn back:** `CrystalSwitch.hold_time`. Blue that long after a hit, blinking white
+  in the last second (its own white frame), then red with the snuff's sound; red at every visit.
+- **Plates in an order:** `PressurePlate.order`, a set being the plates sharing a flag;
+  `PlateSequence` (pure) counts, `PlateOrders` (the area's `plate_orders`) feeds it from
+  `update_plates()` and starts unsolved sets over on a room change. Counted plates stay down; a wrong
+  step says "nope" and raises them; the last sets the flag for good.
+- **Shutters that open when off:** `DungeonDoor.opens_when_off` (`PuzzleRules.weighed`); never latched.
+
+**Verified:** the whole suite, 1197 cases, exit 0. New tests: `tests/core/puzzles/plate_sequence_test.gd`
+(5), two in `puzzle_rules_test.gd`, and `tests/world/new_puzzle_pieces_test.gd` (7), which sets each
+piece into the cistern's secret room. No picture: nothing on screen has changed yet.
+
+## 2026-11-23 — Harder dungeons, step 3: the Old Keep
+
+Decisions 2, 6, 7, 13 and 14 of `docs/progress/dungeon-difficulty-plan.md`, in the keep:
+- **Plate room:** three plates (`keep_plate_c` is new) held at once, two blocks, two new pillars at
+  (6, 27) and (8, 24); plates in the west, blocks starting in the east. Chosen by a solver over
+  random layouts: 20 pushes (it was 8), and some first pushes lose it until he leaves the room.
+- **Armoury:** two crystals that turn back after 4 s, the ledge's (an arrow) and a new one in the
+  north-west corner (the sword), both needed.
+- **Twin crystals:** three, each turning back after 5 s: a new ledge (31..33, 23..24) holds the third
+  (`TwinWest`), and the low one moved to the middle of the floor (37, 28).
+- **Big key room:** four plates in its corners, walked in the order its new plaque reads
+  (`sign_keep_rounds`: north-east, south-west, north-west, south-east), as well as its guards beaten;
+  the bars now stay open once lifted.
+- **Monsters:** twelve more (30 with the Warden, where there were 18), in every room but the
+  Warden's.
+- The keep's map was re-baked (`build_maps.gd -- keep`): only its tile data changed.
+
+**Verified:** the whole suite, 1198 cases; the two failures were `sound_test`'s plate and armoury
+crystal at their old places, pointed at the new ones, and pass. `keep_test`'s walkthrough plays every
+new puzzle (and the wrong ways: a block lost to the east wall and put back, crystals turning back
+before the others are hit, the rounds out of turn) and needed ten more arrows before the Warden:
+the gallery's three archers take nine of the quiver's fifteen. A new test checks the rounds' four
+plates against the plaque's order. Capture shots 28 to 36, looked at.
+
+**Not yet played by hand.** `tools/playtest.gd -- keep` starts at the keep's entrance (added
+with the review's fixes; this line first named `-- gate`, whose gate is chained).
+
+## 2026-11-23 — Harder dungeons, step 4: the Chapel Crypt
+
+Decisions 2, 8 to 11 and 13 to 15 of `docs/progress/dungeon-difficulty-plan.md`, in the crypt:
+- **Narthex and great hall:** their two torches in opposite corners, burning 6 s.
+- **Lantern's Tomb:** a wall across it (31..43, 26) with two barred gaps, (33, 26) open while the new
+  toggling crystal (37, 29) is red, (42, 26) while it is blue; the north half is cut in two at x 38.
+  The Lantern moved to (42, 23), behind the blue gap; the tomb's torch and the way north are behind
+  the red one.
+- **Dark Path:** a torch at each end of the maze, (31, 20) and (39, 12), burning 8 s.
+- **Knight's Tomb:** a fourth torch (43, 5); all four burn 5.5 s. The epitaph says "all four".
+- **Ossuary:** three plates in order (the south torch, the north torch, the pillar's foot), told by a
+  new inscription (`sign_crypt_ossuary`), and its guards beaten; the key's bars stay open once lifted.
+- **Broken Floor:** a pit before the Reliquary's door (7, 23) and a second block (`floor_two`) beyond
+  the first trench. A game that opened that door before the pit was there finds it filled
+  (`PushBlock.sunk_if_past`, tested).
+- **Reliquary:** two crystals across the pit, (2, 13) and (12, 13), turning back after 4 s.
+- **Monsters:** eight more. The crypt's map was re-baked (`build_maps.gd -- crypt`): only its tile data
+  changed.
+
+**Verified:** the whole suite, 1200 cases, exit 0. `crypt_test`'s walkthrough plays every new puzzle and
+its wrong ways (a torch gone out before its pair, crystals turning back, the plates out of turn, the
+Tomb's gaps both ways); new tests for the save guard and the Ossuary's plates. Capture shots 67, 68,
+71, 72 and 74 to 78, looked at.
+
+**Not yet played by hand.** `tools/playtest.gd -- crypt` starts in the crypt.
+
+## 2026-11-23 — Harder dungeons, step 5: the cellar, the cistern and the quarry
+
+Decisions 2, 3 and 12 of `docs/progress/dungeon-difficulty-plan.md`:
+- **The ruin's cellar:** a bat in its hall.
+- **The cistern:** two slimes and a bat (it had no monsters). Its plate room has two plates that
+  don't latch, the hero on one and a new block on the other, and its shutter stays open once lifted:
+  a block alone holding it would let it shut behind him whenever he left the room. A game that opened
+  the old one-plate shutter keeps it open (`DungeonDoor.open_if_past`, tested). Its treasure wants
+  plate and crystal together.
+- **The quarry:** one more monster on each floor below the first (an archer on 2 and 3, a slime on 4
+  to 6, a Bogwisp on 7 to 9), on open ground away from the ladder and off every rock.
+
+**Verified:** the whole suite, 1202 cases; the failures were `quarry_test`'s counts of each floor's
+monsters, brought up to date, and pass. New tests: the cistern's two plates and its old-save guard,
+the treasure wanting both, and each quarry floor's new monster on open ground. Capture shots 22 to
+24, 26, 146 and 147, looked at.
+
+**The plan is built:** all five steps, each committed. None of it has been played by hand.
+
+## 2026-11-23 — Harder dungeons: the review's fixes
+
+A review of the five steps found seven things; the user said "Fix all":
+- **A soft-lock in the crypt:** the Broken Floor's second block could be pushed south into the
+  trench and sink there for good, leaving the Reliquary's door pit unfillable. It now starts at
+  (3, 23), against the north wall, where it can only slide along the wall into the door's pit.
+- **Old saves shut in an alcove:** the keep's big key bars, the Ossuary's key bars and the cistern's
+  treasure shutter stay open for a game that took the chest behind them (`open_if_past`).
+- **The `shade` scenario** started the hero inside the crypt hall's new archer; the archer moved to
+  (26, 27). A new `keep` scenario starts at the keep's entrance (the log had named `-- gate`, whose
+  gate is chained).
+- **Arrows:** the keep's quiver holds 25 (it held 15).
+- **A misspelt place** in `data/rules/dungeon.json` is an error at boot.
+- **The "already connected" error** each boss logged on load is gone: its `state_changed` was
+  connected twice.
+
+**Verified:** the whole suite, 1206 cases; the one failure was `items_test` reading the quiver's
+old 15, brought up to date, and passes. The run's output has no "already connected" line. New
+tests: the second block can't reach the trench, the three alcoves' save guards, and a misspelt place.
+
+## 2026-11-23 — New slime and bat
+
+The user brought new pictures of the slime and the bat ("new models for slimes and bats add them to
+the game"), each three creatures in a row on a clear 256x256 picture, kept in `art/incoming/`
+(`slime.png`, `bat.png`). Their frames match the game's one for one: the slime round, squashed and
+stretched tall (rest, wide, hop), the bat with its wings out, raised and down (rest, up, down). Drawn
+at about five times the game's size, they were shrunk by a script to the sheets' 16x16 frames with one
+factor per creature (the slime 0.21, the bat 0.195): each game pixel takes the colour covering most of
+it, from the picture's own colours, the edge takes its outline, each eye is kept as one dark pixel,
+and the slime keeps its highlight and the bat its face's colour. The slime sits on the frame's last
+row; the hop is stretched to the frame's top and the game lifts it as before. The bat's frames share
+one top, its body in the middle. The white flash row is added. Nothing in play changed.
+
+**Verified:** the art tests and the whole suite pass. Capture shots 12 and 14, before and after (the
+capture's slot 994).
+
+**Known issues and limits**
+- **The bat rests with its wings out:** the old one folded them. The user's three frames have no
+  folded pose.
+- **At 16 pixels the bat's face is two dark pixels on a light one,** and the slime is paler than the
+  old one, in the user's own colours.
+
+## 2026-11-23 — A review of the whole codebase, and its fixes
+
+The user asked for the whole codebase reviewed, area by area (core, autoload, gameplay, world,
+ui), and then for every finding fixed:
+- **What lies on the ground is kept** when he leaves an area or the game saves
+  (`AreaController.keep_what_lies()`): a rock's ore, what debris or a monster left becomes a
+  LeftItem in its cell. Until now a full pack, or simply walking away, lost it, and on the
+  homestead the rock or debris never comes back.
+- **"New game" over a saved game asks first** (Back first), since the new game saves over it.
+- **Conditions read `GameState.condition_state()`**, not a copy of the whole save: the quests'
+  checks after every pickup and flag, and the dialogue box's on every mouse move, no longer copy
+  the farm, the homestead and the chests.
+- **Loading is defensive**: sections of the wrong shape are taken as empty, the pack is checked
+  against the items (no unknown things, no empty stacks, no stack over its limit, two of one
+  thing put together), and the silo's hay is capped at 60.
+- **The quarry's seed is the game's own formula** (not the engine's hash()); a save from before
+  rolls today's floors anew once.
+- **The clock never goes back; push blocks going home let go of their cells first; an animal cut
+  off from its pasture is put back on it.**
+
+**Verified:** the whole suite, 1219 cases, exit 0 (a second run; the first had one failure in
+`home_move_test`, a save file found and then not found a moment later, which passed alone and on
+the second run: a file race on this machine, not the code). New tests: `review_fixes_test.gd`
+(10), two in `unreadable_save_test.gd`, one in `animals_test.gd` (checked to fail without its fix).
+Not played by hand.
+
+## 2026-11-25 — The sword reaches further
+
+The user, after playing: "increase the range of the sword". No amount given.
+
+- **The reach is 28 px from his feet, was 20** (`CombatRules.SWORD_REACH`). With a target's own
+  radius (6) a swing now takes in the cell two straight ahead as well as the next cell and its two
+  aslant; two ahead and one aside is still out. The arc (120°), timing, damage, knockback,
+  cooldown and energy are as they were.
+- **A blow stops at a wall, a closed door and higher ground** (`TerrainQuery.stops_blow`,
+  `CombatRules.clear_between`): nothing checked this before. Higher ground counts because three
+  crystals on raised platforms (the keep's Armoury crystal and west twin, the cistern's combined
+  switch) are the bow's from the floor and the longer sword would have reached them. A line that
+  only grazes a wall's corner is let by; the seam of two walls is not.
+- **A survey of every area** (each crystal, pot, grass, branch, stump, the dummy and the farm's
+  debris, from every cell within three, facing each way) found nothing the old reach hit that the
+  new one doesn't, no new hit across a pit, and no new hit onto higher ground across a ledge.
+- **The picture follows:** the blade is 0.65 of the reach (13 px then, 18 now) and a faint sweep at
+  the reach round his feet shows the ground covered. `tools/capture.gd` has four new films
+  (`sword_reach_down`, `_side`, `_up`, `_left`); the side film shows the weed two cells off cut.
+- `tools/play_days.gd` swings at a monster within `CombatRules.SWORD_REACH` + 1 (was 21).
+
+**Verified:** the whole suite, 1224 cases, exit 0. New tests: the reach and its cells
+(`combat_rules_test`), a wall, a corner graze and the seam of two walls (`combat_rules_test`),
+`stops_blow` (`terrain_query_test`), and in the village a swing at the dummy from two cells off
+with a wall, higher ground and nothing between (`combat_test`). Not played by hand.
+
+**The user kept 28** the same day ("Keep 28"), shown the summary and the films.
+
+## 2026-11-25 — The lag in the dungeons
+
+The user, after playing the whole game: "a little laggy in the dungeons", at the beginning of the
+final dungeon (the Chapel Crypt). Fixed without changing anything seen or played.
+
+- **The cause:** in a `dark` area, `scene_lights()` asked `lights()` again for every glow (33
+  torches and 3 crystals in the crypt), and each `lights()` asked `hero_light_radius()`, which
+  went through `DataRegistry.entries(&"items")`, and that sorted every item id with a String
+  comparison on every call (about 0.2 ms). The crypt spent 5 to 11 ms a frame on it, on top of
+  drawing. The same sort ran each frame for the item bar (`HandBar.entries`), and for each
+  Bogwisp asking whether light reaches it.
+- **The fix:** `DataRegistry` keeps each collection's sorted ids and entries, forgotten whenever
+  data is loaded or registered, and hands out a copy each time (same order, same entries).
+  `scene_lights()` asks `lights()` once; `glows_now()` and `holding_lights()` ask the hero's light
+  once; `hero_light_radius()` looks up only what he carries (`AreaController.held_items()`).
+  The lights shown, their places, radii and order are as they were.
+- **Measured** windowed on this machine (Intel graphics), with a script of the session's own that
+  stands the hero in every room, the Lantern carried, 240 frames each, the old build and the new
+  alternately. The scripts' own work per frame:
+
+  | area | before | after |
+  |---|---|---|
+  | Chapel Crypt, every room (Narthex too) | 6.2 to 7.8 ms | 1.0 to 1.3 ms |
+  | Old Keep | 1.6 to 2.1 ms | 0.9 to 1.3 ms |
+  | Cistern, ruin cellar | 1.4 to 1.9 ms | 0.6 to 0.8 ms |
+  | Quarry hall, floor 4 | 1.3 to 1.7 ms | 0.6 to 0.8 ms |
+  | Quarry floors 7 and 9 (Bogwisps) | 2.2 to 2.6 ms | 0.7 to 0.9 ms |
+  | Village | 1.6 to 1.9 ms | 0.9 to 1.0 ms |
+
+  With vsync on, the crypt's frames slower than 20 ms fell from up to a third of them (Narthex
+  33%, the Hall 22%, run one; 17% and 1% in run two) to 0 to 5%. Uncapped, a crypt frame went from
+  11 to 25 ms to 6 to 10. The rest of a frame is drawing: turning every light off changed nothing
+  measurable, so the lights stay as they are. The keep's whole-frame times move both ways from
+  run to run on this GPU; its script time fell in every room.
+
+- **A test fixed on the way:** `polish_test`'s title read the save of slot 1, the player's own, and
+  failed once the user's game said it was finished (the keep's window goes out). It reads an empty
+  slot of its own now (941).
+
+**Verified:** the whole suite, 1227 cases, exit 0. New tests: the registry's kept lists are copies
+and follow new data (`data_registry_test`), the hero's light from the lanterns he carries, and a
+dark room's pools and glows (`crypt_test`). Not played by hand.
+
+## 2026-11-25 — Warmer colours and busier ground, step 1: the colours
+
+`docs/progress/warm-ground-plan.md`, approved as written ("Approve as recommended": every
+question's recommended answer, now at the head of the plan and in `docs/DECISIONS.md`). Step 1
+only: the colours. No tile moved, no map was re-baked, nothing of timing, hits or collisions
+changed, and nothing moves that stood still.
+
+- **The PNGs, by role** (a one-off script, not kept: the PNGs stay the source). In
+  `world/tiles/greybox_tiles.png` every pixel of an old colour became its new one, wherever it is:
+  the grass of heights 0 to 2 (`#63a037` to `#7aa540` and its shades; the tree, rock and fence
+  tiles of row 3 and the outcrop's edge follow), the path (all eight heights, a hair more honey),
+  the water (four frames and the solid water tile, towards teal; the lily pads' water follows),
+  the dungeon stone (floor, walls, pillar, both pits, all eight ledges: blue-grey to plum-grey),
+  and the marsh's ground (row 23, six degrees warmer; its moss patch and the hut's mossy wall
+  follow). The silo shares one ledge grey and keeps it. `world/tiles/relief.png`: the dungeon
+  walls' faces, top and pillar follow the stone, so no blue wall stands on a plum floor. The
+  colours are the plan's table to the digit. `art/palettes/greybox_tiles.gpl`, `relief.gpl` and
+  `hearthvale.gpl` name the new colours where the old stood; `docs/ASSETS.md` records it.
+- **In code, as the plan's table:** `GreyboxTiles.GROUND_COLORS[0..2]` (the fringe),
+  `HeightShading`'s shadows plum, its edge line dark plum, its stone faces and bank shade;
+  `WaterSurface`'s glint and deep; `AreaLighting.AMBIENT` interior and dungeon warmer, still dim;
+  `data/rules/time.json` a faint gold from 07:30 to 17:00 (1.0 0.98 0.93) and a warmer night
+  (21:00 0.54 0.56 0.80, 02:00 0.48 0.50 0.76). Kept: `AreaLighting.DARK`, `Ambience`'s fires
+  and lamps, `TitlePicture.SKY_TOP`, `PixelGrade`.
+- **Tests:** `day_clock_test` no longer wants a white noon: warm white (red ≥ green ≥ blue), blue
+  above 0.9, bright; dawn to 07:30 is checked against the 07:30 colour. `ambience_test` and
+  `crypt_test` want the village at noon in the day's light (`GameState.daylight()`), not white.
+- **Pictures:** before and after of capture shots 1, 4, 5, 21, 30, 44, 46, 52, 90, 92, 141, 142,
+  144, 145, 160, 164 and 167, in the session notes (`warm-ground-step1/`, pairs side by side).
+  The keep's walls now match its floor; the quarry reads brown, no longer violet; the night stays
+  blue with the grass green.
+
+**Verified:** the whole suite, 1227 cases, exit 0 (`tests/art/` among them). Seen in the capture
+shots only; not played by hand. Next, on the user's word: step 2, the busier tiles.
+
+**Step 1 approved (2026-11-25):** the user was shown the summary and five before-and-after pairs
+and answered "Approve, go to step 2". Recorded at the head of the plan.
+
+## 2026-11-25 — Warmer colours and busier ground, step 2: the busier tiles
+
+`docs/progress/warm-ground-plan.md`, step 2 only. The ground tiles were given more grain, in
+place, in `world/tiles/greybox_tiles.png`. No tile moved, no map was re-baked, nothing of timing,
+hits or collisions changed, and nothing moves that stood still. Step 3's details (clover, flowers,
+pebbles, cracks, moss) are not in it.
+
+- **What was grained:** the grass and the solid grass under props (rows 0 and 8, all eight
+  heights), the path (row 2, all heights), the dungeon floor (4, 4), the ledge (row 10, all
+  heights), the marsh's ground and its solid twin (row 23, columns 0 and 1) and the quarry's earth
+  and its solid twin (row 25, columns 0 and 1). The plain colour of each grass tile now covers 165
+  of its 256 pixels (203 before; the samples had 185), the path's 165 (195), the quarry's 177
+  (217), the marsh's 168 (190), the dungeon floor's 169 (184); the ledge has eight new flecks.
+- **How:** a one-off script (not kept: the PNG is the source) turned plain pixels into marks
+  made of the tile's own shades and lights: a shaded blade lit on its right, an upright blade, a
+  sunlit tip on a dark root, specks, short worn streaks and grit on the path, crumbs of stone in the
+  quarry, mottle and hairline cracks in the flagstones. Marks were placed by best-candidate
+  sampling on the wrapped tile (even, no clumps, seamless at every edge) and never beside another
+  mark. A mark's colour is read from the same tile, so each height keeps its own colours and **no
+  new colour entered the atlas**; the palettes are unchanged. The ledge's specks were then placed
+  by hand (the sampler had lined them up like rivets), and one fleck of the dungeon floor taken
+  back for the same reason.
+- **Kept in code:** nothing changed. The plain colours are the same, so the grass fringe
+  (`GreyboxTiles.GROUND_COLORS`) and the shading still match; `pixel_grade_test` keeps its
+  threshold of 150 and finds 165.
+- **A new test, `tests/art/ground_tiles_test.gd`:** each ground row's eight heights share one
+  pattern, the solid ground is the grass and each twin its ground, and the plain colour keeps most
+  of each grained tile.
+- **Pictures:** before and after of the same capture shots as step 1, and 8x close-ups of the
+  tiles before (above) and after (below), in the session notes (`warm-ground-step2/`). At the
+  game's scale a wide field shows grain and no grid; debris, rocks, crops, monsters and pickups
+  read as before.
+
+**Verified:** the whole suite, 1230 cases, exit 0 (`tests/art/` among them, with the three new
+tests). Seen in the capture shots only; not played by hand. Next, on the user's word: step 3, the
+ground details.
+
+**Step 2 approved (2026-11-25):** the user was shown the summary, an 8× close-up and four
+before-and-after pairs and answered "Approve, go on". Recorded at the head of the plan.
+
+## 2026-11-25 — Warmer colours and busier ground, step 3: the ground details
+
+`docs/progress/warm-ground-plan.md`, step 3 only. Small still details are drawn on the ground,
+from a new sheet, under everything else: outdoors, in the quarry and in the dungeons, none in a
+house or a farm building's room. No map was changed or re-baked, no tile moved, and nothing of
+timing, hits or collisions changed; nothing in them moves.
+
+- **The sheet,** `world/tiles/ground_details.png`: 26 frames of 16x16 on a clear background,
+  painted from ASCII by a one-off script (kept in the session notes, not the repo: the PNG is the
+  source). Grass: clover (two), daisies, buttercups, dark blades, light blades, a sunlit and a
+  shaded patch, pebbles, a worn spot. Path: pebbles, ruts, a sprig, a sandy patch, a flat stone,
+  specks. Stone: a crack, moss and dust on the dungeon floor, a crack on the ledge. The quarry:
+  grit, crumbs, a crack. The marsh: moss, a damp patch, a sprig. Every colour is one of the
+  atlas's own ground colours (the flowers its creams and yellows); 48 pixels at the most, none on
+  a cell's outer edge, nothing red. In `art/sheets.json` (a strip, no flash row), its palette in
+  `art/palettes/ground_details.gpl`, and how to swap in a sheet of the user's in `art/README.md`.
+- **Placement,** `GroundDetails` (`core/art/`, pure), from `data/rules/ground_detail.json`
+  (`DataRegistry.RULES_GROUND_DETAIL`, checked as it loads; `docs/data/rules.schema.json`): a fixed
+  hash of the cell says whether it gets a detail and which, and whether it is mirrored. A cell is
+  bare unless it is grass (heights 0 to 2), path, dungeon floor, ledge, the quarry's earth or the
+  marsh; it holds nothing; the cell below it holds nothing; and its four neighbours look as it does
+  (a solid twin under a prop looks like its ground). **The density is one number a ground**
+  (`"chance"`): grass 0.2, with sunlit and shaded patches gathered in drifts of four by four cells
+  (0.3 of the squares, 0.4 of their cells); path 0.3, dungeon floor and ledge 0.2, quarry 0.33,
+  marsh 0.3. Measured: 113 of the village's 427 open grass cells (26%), 98 details on the
+  homestead, 118 on the keep's floor. **A rule reads differently from the plan's §3.3**, as the
+  samples were made: a held neighbour bares a cell only when it is the cell below
+  (`docs/DECISIONS.md`); the strict rule left the village a quarter of its open grass.
+- **Drawing,** `GroundDetail` (`world/areas/`): one node an area, just above the Height layer
+  (under the relief, the water, the shading, the decor and everyone), made by
+  `AreaController._add_ground_detail()` where the rules' `"places"` name the area's kind. What
+  holds a cell: every tile of a layer but the Height layer, everything in Interactables but
+  creatures (monsters, critters, animals), the plot whole, and on the land what lies or stands and
+  every building and site. Drawn into its canvas item once and redrawn only on a change.
+- **The farm:** on `EventBus.homestead_changed` and `farm_changed` it is put together again (once
+  a frame at most): a detail goes from a cell a fence, a path or a site is set on and comes back
+  when it is taken up; one comes where debris is cleared (unless the map's own tuft is under it).
+  **Something lying to be picked up** (a drop, a pickup, a left item) and **the build ghost's
+  cells** (`BuildMode.ghost_moved`, `ghost_cells()`) hide the detail under them while they are
+  there.
+- **Frame cost,** windowed, vsync off, details shown and hidden in turn (240 frames each, three
+  times): the village 3.0 to 3.8 ms a frame either way, the crypt 4.1 to 4.5, the keep 2.5 to 2.8;
+  one draw call more. No work a frame.
+- **Tests:** `tests/core/art/ground_details_test.gd` (the same cell always gets the same detail;
+  none on a held cell or above one, on other ground or beside it; drifts; about one in four; the
+  density is the one number; the rules' problems), `tests/world/ground_detail_test.gd` (which areas
+  have them, their place among the layers, nothing under or beside what the maps hold, a fence
+  set down and taken up, a path, debris cleared, a drop and the ghost, the plot),
+  `tests/art/ground_details_sheet_test.gd` (the atlas's colours, quiet, clear of the edge, nothing
+  red), and the sheet in `art_sheets_test`.
+- **Capture shot 209** (`tools/capture.gd`, "yard_detail"): the yard, a stone lying on grass with
+  details round it, and build mode's ghost on another.
+- **Pictures:** before and after of the same 17 capture shots as steps 1 and 2, two 2x close-ups
+  before over after, an 8x close-up of each detail over its ground, and shots 168, 170 and 209
+  (the ghost, the yard with things set down, a stone and the ghost on detailed grass), in the
+  session notes (`warm-ground-step3/`).
+- **Two older tests follow the new layer:** `buildings_test` (the keep's relief) and `nature_test`
+  (the village's water) wanted their node right above the Height layer; the details now lie
+  between, so each checks the details at +1 and itself at +2.
+
+**Verified:** the whole suite, 1250 cases, exit 0 (20 new: 10 placement, 8 in the areas, 2 of the
+sheet). Seen in the capture shots only; not played by hand. Next, on the user's word: step 4, the
+playtest and tuning.
+
+**Approved (warm-ground step 3).** Shown the summary, two close-ups before over after, the details at 8x, a fenced yard and the keep, the user approved step 3 on 2026-11-25 ("Approve, let's play"), with the samples' rule for a cell beside something held. Step 4, the user's playtest, began the same day.
+
+**Warm-ground step 4, the playtest (2026-11-25).** The user played the game by hand with the warmer colours, the busier tiles and the ground details, and said "it feels right": nothing was tuned. The pass is finished, and pushed on the user's word.
+
+## 2026-11-25 — A cosy farm look from an asset pack, phase A: terrain and trees
+
+The user's request (2026-11-25): the look of a cosy farming RPG from a downloaded pixel-art pack
+that allows commercial use, in one style, in five phases with a stop after each
+(`docs/progress/farm-look-plan.md`). Step 1 was the plan (`54e1fd7`). **The user chose Ninja
+Adventure** (Pixel-Boy and AAA, CC0): the repository is public and the other shortlisted packs
+forbid redistribution. This entry is phase A of step 2. The plan's F6 and F7 were taken as
+recommended and are open at the review; F3, F4, F5, F8 and F9 are open.
+
+- **The pack:** the page's free download, taken on 2026-11-25 with no payment, account or details
+  (94.0 MB zipped; 109.9 MB unpacked, 2,234 files, the largest 4.6 MB). Its `LICENSE.txt` is CC0
+  1.0, as its page and its README say. Untouched in `art/packs/ninja-adventure/`. **Not
+  committed:** it is over the 100 MB the user set (100.1 MB of it is audio, which the game never
+  uses; the rest is 9.9 MB). Recorded in `docs/ASSETS.md`.
+- **The ground tiles** of `world/tiles/greybox_tiles.png`, each in its old place: the grass and
+  the grass under props (the pack's flat green in the meadow, its yellow-green on the second rise,
+  a blend on the first), the path (its dirt), the stairs (its steps), the water (its cyan, flat),
+  the dungeon floor and the ledge (its dark cobbles, the ledge a step lighter), the quarry's earth
+  (its darker dirt), the marsh's ground (its flat grass in its darker green) and the closed canopy
+  (the middle of its pine). Every other tile is as it was.
+- **The trees,** `world/tiles/scenery.png`: the pack's round tree, large green tree, pine, large
+  and small blossom trees and its tree on roots (for the willow, and mirrored for the second).
+  **The pictures are 48x48 now** (they were 32x40), in cells of 56x56, the foot at (24, 45), so the
+  pack's large trees fit unshrunk (`SceneryAtlas`, `art/sheets.json`, `Scenery.CROWN_TOP`). A tree
+  still fills only its own cell and still fades for whoever stands behind it.
+- **The ground details,** `world/tiles/ground_details.png` (F6): the same 26 frames in the same
+  order, each from the pack's small ground pieces in the pack's colours for its ground. The rule
+  that places them is untouched.
+- **The ground's edges** (F7), new: `world/tiles/ground_edges.png`, laid out by `EdgeAtlas`
+  (`world/tiles/edge_atlas.gd`). `HeightShading` finds the edges as before and draws a piece of
+  the sheet where it drew blades, a line and striped rectangles: the pack's own edge tile for the
+  sides grass is on (with the dirt cut out), the pack's earth and foam for the water's bank, and
+  the foot of the pack's rock face under a drop (in the cobbles' tones in a dungeon). **New:**
+  `HeightShading.sides_of()` gathers a cell's sides into one piece, and `find_corners()` adds the
+  pack's corner piece where grass touches a path cell, or land a water cell, only diagonally.
+  `fringe_color()` and the face and bank colours are gone. For show only: nothing that moves,
+  hits or collides reads any of it.
+- **Colours in code:** `GreyboxTiles.GROUND_COLORS` are the grass tiles' own colours;
+  `WaterSurface`'s glint, foam and swell are the pack's water colours, and its moving foam laps on
+  from where the bank's picture ends (`WaterSurface.BANK`, four pixels); the lip along a drop is
+  the pack's outline colour. The shadows keep their plum.
+- **Palettes:** `greybox_tiles.gpl`, `scenery.gpl` and `ground_details.gpl` made again from the
+  PNGs (the most used colour first), `ground_edges.gpl` new, and `hearthvale.gpl` brought up to
+  date: the 27 colours that are gone made room for the 27 commonest new ones.
+- **Not changed:** no map, no `.tscn`, no data, no story, no timing, hit or collision. No tile
+  changed place and none was added to the atlas. Neither `build_maps.gd` nor `build_tileset.gd`
+  was run. Nothing in the scenery moves that did not move before.
+- **What the pack did not cover, and what fits badly:** the plan's section 11. In short: the
+  marsh keeps a green ground, and its reeds, boardwalks, hut and decorations are today's art; the
+  pack has no willow; the quarry's and the dungeons' walls wait for phase B; the flat ground
+  beside the textured houses and hero looks like two games until the later phases; the water is a
+  much brighter cyan; the small trees are no taller than today's hero.
+- **Tests:** `tests/art/ground_edges_sheet_test.gd` (new, 4), `tests/world/ground_edges_test.gd`
+  (4 more), and `ground_tiles_test`, `ground_details_sheet_test`, `pixel_grade_test` and
+  `art_sheets_test` follow the pack (the plan's section 11 says how, and why the grass is no
+  longer asked for grain).
+- **Pictures:** before and after of the same 17 capture shots as the warm-ground steps, three 2x
+  close-ups before over after, and close-ups of the ground tiles, the trees (8x), the edges and
+  the details on their ground, in the session notes (`farm-look-phase-a/`). The fitting script is
+  kept there too, not in the repo: the PNGs are the source.
+
+**Verified:** the whole suite, 1259 cases, exit 0 (`tests/art/` among them). Seen in the capture
+shots only; not played by hand. Next, on the user's word: the review of phase A, then phase B.
+
+**The pack committed without its audio (2026-11-25).** Asked whether the pack should go into git
+without its `Audio` folder, the user said "Yes, without audio". `art/packs/ninja-adventure/` is
+committed as downloaded but for that folder: 2,046 files, 9.9 MB, the largest 2.0 MB, byte for
+byte (`art/packs/** -text` in `.gitattributes`). `.gitignore` leaves the audio out (188 files,
+100.1 MB, still on this machine), and `art/packs/README.md` says so beside the pack. Phase A
+still waits for the user's review.
+
+**Approved (farm look, phase A).** Shown the summary, what the pack did not cover, what fits badly
+and the before-and-after pictures, the user approved phase A on 2026-11-25 ("Approve phase A, go on
+to phase B"). It stands as built, F6 (the details repainted from the pack) and F7 (the pack's edges
+as pictures) with it; the user said nothing separately of them, nor of the marsh's green ground.
+Phase B (buildings, interiors, props) begins on that word, in a session of its own.
+
+## Farm look, phase B: buildings, interiors and props (2026-11-26)
+
+The farm-look plan's phase B (`docs/progress/farm-look-plan.md`, section 12), on the user's word
+"Approve phase A, go on to phase B". Art only: no map re-baked, no data, story or collision
+changed, every tile and frame in its old place and size.
+
+- **What changed:** eight PNGs, fitted from Ninja Adventure (CC0) by one script that cuts, moves,
+  mirrors and recolours (kept with the session's notes, not in the repo): the houses, roofs,
+  walls, the chapel, chimneys and signs, floors, furniture, decorations, props, the marsh's and
+  the quarry's pieces and the farm's buildings in `world/tiles/greybox_tiles.png`; the wall
+  faces, tops, pillar and ridges in `world/tiles/relief.png`; and `placed.png`, `crafted.png`,
+  `rocks.png`, `breakables.png`, `forage.png` and `torch.png`, each with its flash row. The
+  palettes were made again; `docs/ASSETS.md` and `docs/DECISIONS.md` say what came from where.
+- **F9 taken as recommended** (the user has not spoken to it; open at the review): chests,
+  dungeon doors, signposts, pickups, plates and push blocks stay drawn in code.
+- **Gaps:** those six, the sprinkler and the build bar's hand (today's art), a loom (a table
+  stands in), a half-timbered house, a slate and a green roof (recoloured), cattails and reeds.
+- **What fits badly:** the village is the pack's Japanese house parts in Hearthvale's shapes;
+  long roofs are flat across their middle; the quarry's walls are peach from above; the fence is
+  lighter; many props are smaller; the silo reads as a big stump.
+- **Tests:** none changed. One failed first (two roofs' gable ridges too empty; the roof is now
+  cut from its first painted row).
+
+**Verified:** the whole suite, 1259 cases, exit 0. Seen in 50 capture shots before and after;
+not played by hand. Waits for the user's review; phase C is not begun.
+
+**Approved (farm look, phase B).** Shown the summary, the gaps, what fits badly and the
+before-and-after pictures, the user approved phase B on 2026-11-26 ("Approve phase B, go on to
+phase C"). It stands as built, F9's recommended answer with it (what is drawn in code stays
+drawn). Phase C (crops, items, UI) begins on that word, in a session of its own.
+
+## Farm look, phase C: crops, soil, items and the UI (2026-11-26)
+
+The farm-look plan's phase C (`docs/progress/farm-look-plan.md`, section 13), on the user's word
+"Approve phase B, go on to phase C". Art only: no map, data, story, timing or collision changed.
+
+- **What changed:** `crops.png`, `soil.png`, `items.png` (each with its flash row) and
+  `ui_parts.png`, fitted from Ninja Adventure (CC0) by one script that cuts, moves, turns and
+  recolours (kept with the session's notes, not in the repo). `UiParts` has the pack frame's
+  places (corners 5, edges 5 deep and 6 long); the colours in code of the hearts, the energy bar,
+  the item bar's slots, the boxes' rule and the plot's rim are the pack's. The palettes were made
+  again; `docs/ASSETS.md` and `docs/DECISIONS.md` say what came from where.
+- **F8, decided by the user** from pictures of both: "Dark wood, light text". The theme and the
+  menus' text colours are unchanged.
+- **Gaps:** the pack has no crops (its plants and roots stand in); four icons are today's (the
+  shuttle, the cattail root, the wisp ember, the sprinkler); the clock's dial is today's.
+- **What fits badly:** growing crops are as large and leafy as the field's weeds, told apart by
+  the soil under them; some icons are the pack's pieces read for another thing (a fried egg is
+  its egg sushi, the seed packets its money pouch with a seed); hay is the pack's straw square.
+- **Tests:** `tests/art/farm_look_ui_and_soil_test.gd` (new: the frame's pieces where `UiParts`
+  says, its edges whole and outlined outside, the dial in place; soil darker as it is worked);
+  `tests/ui/polish_test.gd`'s box too small for a frame is now smaller than two corners. The first
+  run failed one (`farm_test`: watered soil not darker than tilled by enough); watered is now
+  three steps darker than bare in the pack's browns, not two.
+
+**Verified:** the whole suite, 1261 cases, exit 0. Seen in 36 capture shots before and after;
+not played by hand. Waits for the user's review; phase D is not begun.
+
+**Approved (farm look, phase C).** Shown the summary, the gaps, what fits badly and the
+before-and-after pictures, the user approved phase C on 2026-11-26 ("Approve phase C, go on to
+phase D"). It stands as built, with F8 as the user chose it (dark wood, light text). Phase D
+(villagers, animals, monsters) begins on that word, in a session of its own.
+
+## Farm look, phase D: villagers, animals and monsters (2026-11-26)
+
+The farm-look plan's phase D (`docs/progress/farm-look-plan.md`, section 14), on the user's word
+"Approve phase C, go on to phase D". No map, data, story, timing, hit or collision changed.
+
+- **Decided by the user** from pictures of each choice: F3 "Short, the pack's", F5 "Eight
+  faces", F4 "Replace both".
+- **What changed:** `villager.png` (eight pack figures, each resting, breathing and blinking: 24
+  frames of 16x32), `slime.png`, `bat.png`, `wisp.png`, `goblin.png`, `critters.png` (the hens)
+  and `animals.png` (the cow), each with its flash row, fitted from Ninja Adventure (CC0) by one
+  script that cuts, moves, mirrors and recolours (kept with the session's notes). `Villager`
+  draws the figure its scene names (`figure`) in place of recolouring one figure; its robe and
+  hair colours, `SpriteSheet.recoloured()` and the marker palette are gone. `Enemy.WISP_COLOR`
+  is the new Bogwisp's pale blue. The palettes were made again; `docs/ASSETS.md` and
+  `docs/DECISIONS.md` say what came from where.
+- **Gaps:** the sheep (the pack has none), the butterflies (the pack's are monsters as big as a
+  slime), the Iron Warden and the Crypt Shade (the pack's bosses are 8 to 40 pixels wider than
+  their frames and where they can be hit). All four are today's art.
+- **What fits badly:** the villagers are half the hero's height until phase E, and some wear the
+  pack's Japanese looks (a straw hat, a topknot); the bat and the hen are bigger than before; the
+  Bogwisp is a white ghost with eyes; the goblin holds its bow only while it draws.
+- **Tests:** the villagers' marker test became "eight short figures, each their own"; new, every
+  villager in the six areas names a figure of their own, and an unknown figure shows the first;
+  the recolouring test went with `SpriteSheet.recoloured()`.
+
+**Verified:** the whole suite, 1262 cases, exit 0. Seen in 37 capture shots before and after;
+not played by hand. Waits for the user's review; phase E (the hero) is not begun.
+
+**Approved (farm look, phase D).** Shown the summary, the gaps, what fits badly and the
+before-and-after pictures, the user approved phase D on 2026-11-26 ("Approve phase D, go on to
+phase E"). It stands as built, with F3, F4 and F5 as the user chose them. Phase E (the hero)
+begins on that word, in a session of its own.
+
+## Farm look, phase E: the hero (2026-11-26)
+
+The farm-look plan's phase E (`docs/progress/farm-look-plan.md`, section 15), on the user's word
+"Approve phase D, go on to phase E". No map, data, story, timing, hit or collision changed.
+
+- **Decided by the user** from pictures of four looks: F11 "Blue, brown hood" (the pack's one
+  fully animated character, recoloured in the pack's colours).
+- **What changed:** `player_sheet.png` (25 poses in three rows, now 32x32 frames, his feet at
+  (16, 24)) and `held_tools.png` (the pack's pickaxe layer, the hoe cut from it, the pack's can;
+  copper and iron recoloured), fitted from Ninja Adventure (CC0) by one script that cuts, moves,
+  mirrors and recolours (kept with the session's notes). In code: `PlayerAnimator.FRAME_SIZE`
+  (32x32) and `FEET`, the sprite laid from his feet, `PlayerController.HOLD_OFFSET`, `Sword.HAND`,
+  and the reflection laid from his soles. The palettes were made again and the master is now the
+  pack's own; `docs/ASSETS.md`, `docs/DECISIONS.md` and `art/README.md` say what came from where.
+- **Gaps:** run, blink, the hoe and the can have no frames of their own in the pack (made from
+  its walk, its idle, its pickaxe layer and its can icon); the sprinkler in his hands is today's.
+- **Tests:** the hero's frame is the pack's (32x32, feet at (16, 24)); every frame stands on his
+  feet (standing and walking exactly on the soles' row, a lunge or a fall up to three rows
+  lower); his sprite is laid from his feet, the held item rests on his hold pose, the sword is
+  drawn from a short hero's belt; his reflection is laid from his soles; a villager's frame is a
+  cell wide and as tall as his.
+
+**Approved (farm look, phase E).** Shown the summary, the gaps, what fits badly and the
+before-and-after pictures, the user approved phase E on 2026-11-26 ("Approve phase E"). It stands
+as built, with F11 as the user chose it ("Blue, brown hood"). All five phases of the farm look
+are built and approved: the plan is finished, and nothing further is planned.
+
+## 2026-11-26 — Icons, an axe and the item bar, step I1: pictures in the shops, the Tab menu and the chest
+
+The first step of `docs/progress/icons-axe-bar-plan.md`, approved by the user the same day
+("Approve as recommended": every one of its fourteen questions answered as recommended, now at the
+head of the plan as "What the user has decided", and in `docs/DECISIONS.md`; the Homestead's D5
+is marked changed, to be built in step A2).
+
+- **What changed:** every line of Tilda's two lists, Farmer Oda's stall, the Tab menu (Food) and
+  the chest's two lists has its 16x16 icon at its left (`ItemIconColumn`, new), in lines 16 px
+  apart (they were 11). The boxes grew to hold five lines (the chest seven): the shop 258 x 164
+  (was 240 x 142), the Tab menu 242 x 134 (224 x 112), the chest 336 x 196 (300 x 164). The words
+  of every line are as they were. The pointer finds a line on its picture as well as on its words
+  (`MenuInput.line_under()` takes a `lead`).
+- **Art:** three icons at the end of `items.png` (77 frames now) for Oda's list: the hen and the
+  cow are the pack's first frames as they stand; **the sheep is cut from today's sheep** (a gap,
+  as the sheep is). The animals' data name their icon (`"icon"`, read by `Herd.icon_of()`), so a
+  new animal is still data and pictures. `art/sheets.json`, `ItemIcons.FRAMES`, `docs/ASSETS.md`.
+- **Tests:** `tests/ui/item_icons_in_lists_test.gd` (11: the column, the animals' icons, Tilda's
+  two lists scrolling, Oda's three, the Tab menu and a long one scrolling, the chest's two and a
+  long one, the pointer on a word and on a picture in all three, the boxes holding their lines);
+  `tests/art/animal_icons_test.gd` (3: the frames' order, the hen and cow pixel for pixel the
+  pack's, each whole with its white flash row, the sheep 16 wide on its feet).
+- **Known:** the sheep's icon is today's art, cut; the gift list and the workbench have no
+  pictures (not asked). Seen in capture shots, not played by hand.
+
+**Approved (icons, step I1).** Shown the summary and four before-and-after pairs (Tilda's list,
+the Tab menu, the chest, Oda's list), the user approved step I1 on 2026-11-26 ("Approve, go
+on"). It stands as built (`637a466`). Step I2 (the Tab menu's "Pack") begins on that word.
+
+## 2026-11-26 — Icons, an axe and the item bar, step I2: the Tab menu's "Pack"
+
+The second step of `docs/progress/icons-axe-bar-plan.md` (Q2: "yes, a second list Pack, to look
+at only"), on the user's word "Approve, go on" for step I1.
+
+- **What changed:** the Tab menu has two lists, turned with left and right (A / D) or a click on
+  a name, as the shop's are: **Food**, as before (a click or Enter eats and closes), and
+  **Pack**, every stack he carries in the pack's order with its picture and count. Nothing on
+  Pack is eaten, dropped or put in hand: a click, Enter or Q there only points. It opens on Food,
+  or on Pack when he has no food, so **Tab always opens** (before, with no food it did not open
+  and he was told "You carry nothing to eat."; Food now says so as its empty line). What a tool
+  holds is on the tool's line ("Watering Can (Water x10)"), not a line of its own. The names
+  stand on a line under the rule ("[Food]   Pack"), the heading reads the list shown, and the box
+  is the shop's width, 258 x 150 (was 242 x 134), so each list's help line fits beside the
+  count. Left and right turn the lists now (they moved the cursor before; up, down and the wheel
+  still do).
+- **Code:** `PackList` (`core/inventory/`, pure: the entries, what a tool holds, a stack's line);
+  `ItemMenu` (two lists, `list`, `switch_list()`, `tab_under()`, `first_list()`);
+  `AreaController.open_item_menu()` opens on `ItemMenu.first_list()` (`NO_FOOD_WORDS` is gone);
+  `tools/capture.gd` shots 210 to 213.
+- **Tests:** `tests/core/inventory/pack_list_test.gd` (5, pure) and
+  `tests/ui/tab_menu_pack_test.gd` (6: a full pack listed in order with its icons, scrolling, a
+  click on every Pack line changes nothing in hand, in the pack or in energy, Tab with no food
+  opens on Pack and with nothing says so, turning by keys and by a click on a name and Food still
+  eating, the words fitting their labels). Three tests that expected Tab to refuse with no food
+  now expect Pack (`items_test`, `item_bar_test`, `food_test`).
+- **Known:** seen in capture shots, not played by hand. The heading and the tab line both name
+  the list shown.
+
+**Approved (icons, step I2).** Shown the summary and four shots of the Tab menu (Food, Pack, a
+full pack scrolled, Tab with no food), the user approved step I2 on 2026-11-26 ("Approve, go
+on"). It stands as built (`e3bb229`). Step A1 (the axe's pictures) begins on that word.
+
+## 2026-11-26 — Icons, an axe and the item bar, step A1: the axe's pictures
+
+The third step of `docs/progress/icons-axe-bar-plan.md`, on the user's word "Approve, go on" for
+step I2. Pictures only: no item, stroke or sound, and the sword still cuts wood until A2.
+
+- **What changed:** three icons at the end of `gameplay/art/items.png` (frames 77 to 79: `axe`,
+  `copper_axe`, `iron_axe`) and eighteen frames at the end of `gameplay/art/held_tools.png`
+  (57 to 74: the plain axe, then copper, then iron; each down, up and side, raised and struck),
+  each with its white flash row. No older frame moved. `art/sheets.json` lists them,
+  `ItemIcons.FRAMES` and `HeldTools` name them (`HeldTools.ADDED`: tools drawn after the first
+  ones, plain and then in each metal; `ITEMS` knows `axe`, `copper_axe` and `iron_axe`, which A2
+  adds to the items' data). `docs/ASSETS.md` says where each came from.
+- **How they were cut** (a one-off script kept out of the project): the icon is the pack's
+  `Items/Tool/Axe.png` as it stands. In his hands, the pack's axe layer
+  (`Actor/CharacterAnimated/Weapon/Axe.png`) is cut in the very windows the pickaxe was cut from
+  its own layer (found by matching each pickaxe frame to its layer pixel for pixel: the frames
+  are those windows exactly), so the hands hold it where they hold the pickaxe. In two poses (up
+  raised, side struck) the axe's blade is a column longer than the pickaxe's head and its tip's
+  outline would have fallen outside the 40-px frame: there it is moved one pixel along its
+  handle, which lies flat in both. Copper and iron are phase C's recolouring, read off the
+  pickaxe and the hoe; the axe's bright blade edge, which no pickaxe has, is `ffcb8d` in copper
+  and `ffffff` in iron, both the palette's.
+- **Tests:** `tests/art/axe_art_test.gd` (5: the icons last and in order; the eighteen frames
+  last and in order, and `HeldTools.frame_of()` finds each; the plain axe the pack's pixel for
+  pixel, icon and frames, each frame holding the whole axe of its pack cell; copper and iron the
+  plain shape in the metals' colours; every colour the palette's or one its pickaxe already
+  wears, since the pack's tools wear two, `e66a3a` and `f38c4c`, that its `Palette.png` lacks).
+  `tests/art/animal_icons_test.gd`'s first test now finds the hen, sheep and cow after the
+  custard, not at the sheet's end.
+- **Known:** not seen in play (nothing uses the frames until A2); shown as an 8x close-up beside
+  the pickaxe's, on the hero's work poses.
+
+**Approved (axe, step A1).** Shown the summary and two 8x close-ups (the axes on the hero's work
+poses beside the pickaxe's, and the frames alone), the user approved step A1 on 2026-11-27 ("okay
+continue"). It stands as built (`0b6c8c1`). Step A2 (the axe in play) begins on that word.
+
+## 2026-11-27 — Icons, an axe and the item bar, step A2: the axe in play
+
+The fourth step of `docs/progress/icons-axe-bar-plan.md`, on the user's word "okay continue" for
+step A1. Wood wants the axe now: the Homestead's D5 is "the sword, the axe and the pickaxe".
+
+- **What changed in play:** the Axe lies in the farmhouse, on the floor west of the doorway (cell
+  (4, 7), beside the first seeds, the hoe and the can; nothing in the room moved), for a new game
+  and an old save alike (the flag `took_axe`). On the item bar it cuts the branch, stump or log he
+  faces, from the item button or a left click: a branch in one blow, a stump or a log in three, the
+  same wood as before, 0.5 energy a stroke paid once, no skill. The Copper Axe (the axe and 2 copper
+  bars, once a copper bar is found) cuts a stump or a log in two, the Iron Axe (the copper axe and 2
+  iron bars, once an iron bar is found) in one; both are at the end of the workbench's "Make" tab
+  (fifteen lines with everything found, cloth and the blanket aside). **The sword no longer cuts
+  wood:** its blow knocks (the sound `plate`) and "It wants an axe." is said once a visit. A bomb
+  still breaks wood. Grass, weeds, bushes and pots are the sword's still; trees are not cut; Tilda
+  doesn't sell the axe (her list stays sixteen). On the land a log or stump the axe cuts is cleared
+  for good, as before.
+- **Code:** the items `axe`, `copper_axe`, `iron_axe` (`"tool": "chop"`); `ToolUse.CHOP`, `CUT`,
+  `decide_chop()`, `hits_of_blow()`, `CHOP_NOTHING`, and `fewer_blows()` reading any tool's stat;
+  `ToolStroke.CHOP` (raised, then struck, as the pickaxe); `EnergyRules.CHOP` (`"chop": 0.5`);
+  `AreaController.wood_in_front()`, `_swing_axe()`, `_on_knocked()`, `WANTS_AXE_WORDS`;
+  `Breakable.strike(kind, count, show_now)`, `show_blow()`, `knock()`, `wants_axe()`, the signal
+  `knocked` (`smash()` is the old cut, now `_give_way()` and `_show_break()`); `DataRegistry.BREAKS_ON`
+  (the breakables' list, apart from a boss's `WEAK_POINTS`); the four wood breakables' `breaks_on`;
+  two recipes `data/crafting/copper_axe.json` and `iron_axe.json`; the pickup in `home.tscn`. The
+  schemas (`breakable`, `items`, `rules`) and `rules_energy.example.json` say so. Save version 6.
+- **Tools:** `tools/play_days.gd` picks the axe up on day 1 with the tools by the door, hands it
+  over in the farm trial, and clears logs and stumps with his best axe (a left click), never the
+  sword; `tools/playtest.gd`'s `farm`, `homestead` and `build` carry an axe; `tools/capture.gd`
+  shots 214 to 218 (chopping a stump to the side, one facing down and one facing up; the "Make" tab with the axes;
+  the bar with the axe in hand) and the films `axe_stump_side`, `axe_log_up`, `axe_log_down` and `sword_knocks_on_a_stump`
+  (in place of `sword_log` and `sword_stump`).
+- **Tests:** `tests/core/farming/axe_tool_test.gd` (5, pure: `decide_chop()`, the three axes and
+  how much a blow counts, `fewer_blows()` of any tool, the stroke's poses, the energy and no skill)
+  and `tests/world/axe_test.gd` (10: the axe in the farmhouse on open floor with nothing moved,
+  three old saves finding it, the bar, a stump in 3, 2 and 1 blows with 2 wood, a stroke paid once
+  and shown at the blow, nothing but wood cut, a log and a stump cleared for good on the land, the
+  sword's knock told once a visit, a bomb, the recipes). Moved from the sword to the axe:
+  `wood_test`, `debris_test`, `tool_blow_test`'s log; counts that grew: the items' ids, the tools in
+  his hands (13), the "Make" tab (15: `crafting_chain_test` now also makes both axes, on a seventh
+  day, from six more copper and iron ore and four coal; `workbench_test`, `upgrades_test`,
+  `chest_test`), a bad tool's words (`... pick or chop.`), the costs a skill may ease.
+- **Checked:** all 1307 tests pass. Twenty-two bugs planted one at a time in the new code and data
+  (`ToolUse`, `ToolStroke`, the area's stroke, `Breakable`, the breakables', energy, items', recipe
+  and farmhouse data) were each caught; two were caught only after `axe_test` gained checks for
+  them (a breakable both the sword and the axe cut is no knock; a stump felled is drawn whole until
+  the axe comes down, `Breakable.looks_whole()`).
+- **Known:** seen in capture shots and the tests, not played by hand. `play_days.gd` was not run
+  (its new route is untried).
+
+**Approved (axe, step A2).** Shown the summary and four pictures (chopping a stump, a film of
+three blows, the "Make" tab with both axes, the bar with the axe in hand), the user approved step
+A2 on 2026-11-27 ("Approve, go on"). It stands as built (`0ccd68c`). Step B1 (each item keeps its
+bar slot) begins on that word.
+
+## 2026-11-27 — Icons, an axe and the item bar, step B1: each thing keeps its slot on the bar
+The fifth step of `docs/progress/icons-axe-bar-plan.md` (the user's Q13 and Q14, as recommended).
+- **What it does:** the item bar is a list of columns, and each thing keeps its own. The last seed
+  of a kind, or the last bomb, leaves its slot empty (the rim, no picture), and bought or found again
+  it comes back to that slot. A better tool takes the slot of the tool it was made from (the Copper
+  Hoe the hoe's, by the tool's kind). Anything else new takes the first slot that remembers nothing,
+  else a new one at the end; the first sword the front one. Without arranging (step B2) the bar is
+  as it always was: the sword, then the pack's order. The wheel steps from thing to thing over empty
+  slots; a number key on one does nothing; empty slots at the end are not drawn; with more than nine
+  slots (empty ones count) the bar moves along with the one in hand, as before.
+  `GameState.equipped` is still always something he carries, and nothing but what goes in the hand
+  is on the bar.
+- **Code:** `HandBar.SWORD` (`"@sword"`), `EMPTY`, `column_of()`, `default_bar()`, `cleaned()`,
+  `settled()`, `columns()`, `moved()` (for B2), `is_empty_column()`, and `stepped()` / `index_of()`
+  over empty columns; `GameState.bar`, settled in `add_item()` when something for the hand comes in
+  and in `from_dict()`; `hand_entries()` is the columns (`{}` for an empty one), `take_in_hand()`
+  refuses an empty one; `ItemBar` draws an empty slot and has `is_empty_slot()`.
+- **The save:** `"bar"`, the columns as ids (`["@sword", "turnip_seeds", "hoe"]`), still version 6
+  (Q14). A save without it gets `HandBar.default_bar()`; a damaged one is made sound.
+- **Tools:** `tools/capture.gd` shots 219 to 221 (the bar after the last seed, with the seeds back,
+  with a copper hoe made from the hoe).
+- **Tests:** `tests/core/inventory/hand_bar_test.gd` (+9, pure: today's order, a thing used up and
+  back, empty columns at the end, a better tool, the first free column, the first sword, a saved bar
+  made sound, `moved()`, the wheel over empty columns both ways and with only the sword),
+  `tests/autoload/bar_state_test.gd` (8: the last seed, an empty slot never in hand, a copper hoe
+  crafted into the hoe's slot, the first free slot, a save round trip, a damaged bar, a save from
+  before, and every fixture v1 to v6 with the bar it had), `tests/ui/item_bar_test.gd` (+1: the empty
+  slot drawn, a key on it does nothing, the wheel passes it). `mouse_test` changed: with every sword
+  taken away (never so in play) the sword's slot stays, empty.
+- **Checked:** all 1325 tests pass. Capture shots 219 to 221 taken before (the step's shots run on
+  `d285e71`) and after: before, the bar closes up after the last seed and puts the seeds and the
+  copper hoe at its end; after, each keeps its slot.
+- **Known:** seen in capture shots and the tests, not played by hand; `play_days.gd` was not run (it
+  finds a thing's slot through `hand_entries()`, which now has empty columns, and skips them).
+  There is no way yet to arrange the bar: that is step B2.
+
+**Approved (the bar's columns, step B1).** Shown the summary and a before-and-after sheet of the
+bar (after the last seed, with the seeds back, with a copper hoe), the user approved step B1 on
+2026-11-27 ("Approve, go on"). It stands as built (`12f89a5`). Step B2 (the screen to arrange the
+bar) begins on that word.
+
+## 2026-11-27 — Icons, an axe and the item bar, step B2: the screen to arrange the bar
+The sixth and last step of `docs/progress/icons-axe-bar-plan.md` (the user's Q12, as recommended).
+- **What it does:** the pause menu has a new line, "Item bar" (its fifth; seven lines now:
+  Resume, Save, Quests, Friends, Item bar, Settings, Quit to title). It opens a screen in the pause
+  panel's place: the bar's slots in rows of nine (two rows, more if the bar is longer), the first
+  row numbered 1 to 9, and the name of the thing under the cursor below. The slot under the mouse is
+  lit. A click on a slot lifts what is in it (it rises over the slot under the cursor; its own slot
+  keeps a faint picture in an orange rim); a click on another slot sets it down there, swapping with
+  what was there or into an empty slot; a click on its own slot, a right click, Esc or Tab puts it
+  back; a click on no slot does nothing. The movement keys step a slot (left, right) or a row (up,
+  down), the wheel a slot, and Enter lifts and sets down. Esc or Tab with nothing lifted goes back to
+  the pause menu. The game stays paused (the clock stands still). Each move is made at once, so
+  leaving keeps it; the bar in play shows it as the game resumes, and the save keeps it in `"bar"`
+  (still version 6). What is in hand stays in hand, in its new slot.
+- **Code:** `BarMenu` (`ui/bar_menu.gd`, `.tscn`), a page of `PauseMenu` (`bar_menu`, the option
+  `PauseMenu.BAR`); `BarSlots` (`ui/bar_slots.gd`) draws the slots in the bar's colours;
+  `BarCursor` (`core/menus/bar_cursor.gd`, pure): the rows, the cursor, the lift, the move;
+  `MenuPointer.cell_at()` (pure): the cell of a grid under a point; `GameState.move_on_bar(from, to)`
+  (through `HandBar.moved()`, counting the columns as `hand_entries()` does). The pause menu's box
+  grew by a line.
+- **Tools:** `tools/capture.gd` shots 222 to 224 (the pause menu with "Item bar", the screen with
+  the axe lifted over the hoe's slot, the bar after the two swapped).
+- **Tests:** `tests/core/menus/bar_cursor_test.gd` (5, pure), `menu_pointer_test.gd` (+2:
+  `cell_at()`), `tests/autoload/bar_state_test.gd` (+2: a move keeps its slot and its thing in hand,
+  through a used-up thing and a save; a move counts the columns as shown), `tests/ui/bar_menu_test.gd`
+  (5: the pause menu's seven lines and the screen opened, left by Esc and Tab and by resuming, the
+  clock still; clicks lift, swap, move into an empty slot, do nothing on no slot or an empty slot, put
+  back on their own slot; the keys and the wheel, Esc and a right click putting back; leaving kept,
+  the bar showing it at once and the save keeping it; a third row past eighteen columns).
+  `menus_test` and `pointer_test` count seven lines (Settings is the sixth).
+- **Checked:** all 1339 tests pass. Capture shots 222 to 224 taken: the pause menu with its seven
+  lines and "Item bar" lit; the screen with the axe lifted over the hoe's slot ("Axe: swap with the
+  Hoe"); the bar after the swap (sword, axe in hand, can, pickaxe, hoe).
+- **Known:** seen in capture shots and the tests, not played by hand; `play_days.gd` was not run
+  (nothing it does goes through the pause menu). All six steps of the plan are built.
+
+**Approved (icons, axe and bar, step B2).** Shown the summary and three screenshots (the pause menu with "Item bar", the axe lifted over the hoe's slot, the bar after the swap), the user approved step B2 on 2026-11-27 ("Approve and push"). The plan is finished: all six steps built and approved, none played by hand. Pushed on the user's word.
+
+**Icons, axe and bar, played by hand (2026-11-27).** The user played the game with all six steps in and said "it feels right": nothing to change.
+
+**PixelLab art plan, step 1 (2026-11-28).** The user's word: "Lets ditch the pack and use pixellab to generate all the art." Written: `docs/progress/pixellab-art-plan.md` (the inventory of all 30 sheets, the style lock, seven phases A to G with a stop after each, the budget, fourteen questions P1 to P14). Style probes, 24 generations of 2,000, in `art/pixellab-trial/probes/`: 64 people and creatures and 64 items and props at 16 px in one look (the object tool, 64 for 10 generations), a 24 px hero that came out another person, a 16 px walk that hardly moves, and a plain standard tileset. Estimate for the whole: about 550 generations, 800 with retries. Nothing in the game changed; waiting for the user's review.
+
+**Approved (PixelLab art plan, step 1).** Shown the plan, the probe pictures, the budget and the fourteen questions, the user said "Approve as recommended" on 2026-11-28: P1 to P14 stand as the plan recommends them (recorded at its head and in `docs/DECISIONS.md`). Phase A, the hero and the villagers, is next, in a session of its own.
+
+**PixelLab art plan, phase A built (2026-11-28): the hero and the villagers.** `player_sheet.png` is the 16 px wanderer (P2) in his 32x32 frame, feet at (16, 24) as before: idle from his rotations, a v3 walk facing down and to the side and a skeleton-v3 walk facing up (stride 1.5; the template barely moved), the `running-6-frames`, `taking-punch`, `falling-back-death` and `picking-up` templates, and v3 poses for the swing, the chop, the pour and the hold; blink and breathe by script, the pale blade PixelLab drew in the swing frames taken out (the game draws its own), drifted greens and reds turned brown. `villager.png` is eight of 64 candidates of one object call (no palette: the palette version was noisier and lost Wenna's lavender); breathing in and blinking by script, Tilda given eyes. The master palette `hearthvale.gpl` is now 48 colours from PixelLab's art; the pack's 53 kept as `ninja_adventure.gpl` for the axes' test until phase F. `Sword.HAND` (0, -4), was (0, -6): where the blade is drawn from, not its reach. Every call in `art/pixellab/prompts.md`; **50 generations** (estimate 100, cap 150; 1,926 left). Suite 1,339 cases, exit 0. Capture shots before and after; not played by hand. Known: the pack's tools in his hands float above the smaller head until phase F; the villagers are busier than the hero; the hold spreads the arms rather than raising them. Waiting for the user's review.
+
+**Approved (PixelLab art, phase A).** Shown the summary, the hero's 75 frames, the villagers and before-and-after shots, the user said "Approve, start B" on 2026-11-28. Phase B (monsters, animals and critters) is next, in a session of its own.
+
+**PixelLab art plan, phase B built (2026-11-28): monsters, animals and critters.** Ten sheets of `gameplay/art/` are PixelLab's: `slime`, `bat`, `wisp`, `goblin`, `warden`, `shade`, `animals` (sheep and cow), `critters` (the hen and two butterflies), `dummy` and `brambles`, each in its old size, frames, order and pivot with its flash row made from the shape. Three `create_1_direction_object` calls of 64 (16, 24 and 40 px, the wanderer and the villagers as style, no palette), the picks' other frames from `animate_object` v3 clips of the same object, the goblin a 4-direction character made from its front with its bow drawn by `animate_character`; hand edits by script (the slime's squash and stretch, the wisp's flare, the Warden's lit visor, the blinks, the butterflies folded, the brambles lightened). `Enemy.WISP_COLOR` is `d1f6f8`. The master palette gains 24 colours after phase A's 48 (72). Every call in `art/pixellab/prompts.md` (B1 to B18). **51 generations** (estimate 70, cap 110; balance 1,875). **Checked:** all 1339 tests pass; 18 capture shots before and after from the same spots. **Known:** the world is still the pack's; the slime is a softer green near the grass's; the animals are 5 or 6 pixels narrower; the goblin's drawing frames are busy; a Bogwisp with no body is fainter; not played by hand. The plan's "Phase B as built" has the rest.
+
+**Approved (PixelLab art, phase B).** Shown the summary, the ten sheets side by side and before-and-after shots, the user said "Approve, start C" on 2026-11-28. Phase C (items, crops and the small things of the world) is next, in a session of its own.
+
+**PixelLab art plan, phase C built (2026-11-28): items, crops and the small things of the world.** Ten sheets of `gameplay/art/` are PixelLab's: `items` (80 icons; the copper and iron tools and the dim bomb by script), `crops`, `soil`, `forage`, `rocks`, `breakables`, `crafted`, `placed`, `crystal` and `torch`, each in its old size, frames, order and pivot with its flash row made from the shape. Three `create_1_direction_object` calls of 64 at 16 px (C1 to C3), 30 generations (balance 1,845); the master palette grows to 104 (32 after phase B's). `FarmPlot.RIM` is `593e2c`; `Rock.chip_colours()` keeps a rock's ore colour. Tests: `animal_icons_test.gd` and `axe_art_test.gd` rewritten for the new icons, two tests added to `art_sheets_test.gd`; the whole suite passes, 1,344 cases (`--continue`, exit 0). Known: the world is still the pack's (phases D and E); the overgrowth and the quarry's rocks are darker than before; the fence's north-south joins are a plain beam. Seen in capture shots, not played by hand. The plan's "Phase C as built" has the rest. Waiting for the user's review.
+
+**Approved (PixelLab art, phase C).** Shown the summary, the ten sheets side by side and before-and-after shots, the user said "Approve, start D" on 2026-11-28. Phase D (the ground, the water, the edges and the trees) is next, in a session of its own.
+
+**PixelLab art plan, phase D built (2026-11-28): the ground, the water, the edges and the trees.** At its first stop one pro tileset (D1, grass to path) was shown in a mock scene and the user said "Yes, quiet grass" (the grass's tufts toned down so the tile shows no grid). Then the rest: the ground's places of `world/tiles/greybox_tiles.png` (the grass at eight heights, the path, stairs, ledge, water, the dungeon's floor, stairway, pits, wall and pillar, the marsh's and the quarry's tiles, the lily pad, the closed canopy), `ground_edges.png` (cut by script from the corner tiles of D1 and D2, grass to water with a bank, laid out by `EdgeAtlas` as before), `ground_details.png` (26) and `scenery.png` (7 trees at 48x48, the trunk's foot at (24, 45)), each in its old places; no map re-baked. Two pro tilesets (15 each), two `create_tiles_pro` calls and two object calls (10 each): **70 generations** (estimate 230, cap 330; balance 1,775). The master palette grows to 136 (32 after phase C's). `GreyboxTiles.GROUND_COLORS` is the new grass's (`86a151` in the meadow); `WaterSurface`'s glint, foam and swell are the new water's. Tests: `ground_tiles_test.gd`, `ground_edges_sheet_test.gd` and `ground_details_sheet_test.gd` rewritten for the quiet grass, its fringe's marks and the new petals; one test added to `art_sheets_test.gd` (the ground and the trees in the master palette); the whole suite passes, 1,345 cases (`--continue`, exit 0). Known: the ground is calmer and darker than the pack's, the water slate blue, the quarry grey; the edges are cut, not drawn; the houses and props on it are still the pack's (phase E). Seen in 33 capture shots before and after, not played by hand. The plan's "Phase D as built" has the rest. Waiting for the user's review.
+
+**Approved (PixelLab art, phase D).** Shown the summary, the four sheets side by side and before-and-after shots, the user said "Approve, start E" on 2026-11-28. Phase E (buildings, interiors and the walls' relief) is next, in a session of its own.
+
+**PixelLab art plan, phase E built (2026-11-28): buildings, interiors and the walls' relief.** Built in the phase D session at the user's word ("start phase E here"). The rest of `world/tiles/greybox_tiles.png` (142 places: the five roofs, each made by script from one PixelLab surface with its gables, ridge and eave; the house, chapel and barn walls, windows and doors with the glass where `WindowGlow` says; floors, rug, doormat, inner walls; the furniture on the new floor; the decorations and props; the well, the market stall and the silo in their quarters; the chimney, cross, sign and smoke; the ruined hut; the marsh's and quarry's props; the site) and `relief.png` (faces and tops of three materials, the pillar, the ridges) are PixelLab's, each in its old place; no map re-baked, nothing in code changed. Two `create_tiles_pro` calls and three object calls: **50 generations** (estimate 140, cap 200; balance 1,725). The master palette grows to 168. `PixelGrade.INK` kept. Tests: the palette test in `art_sheets_test.gd` widened to the whole world; the whole suite passes, 1,345 cases (`--continue`, exit 0). Known: the houses are half-timbered with thatch, clay or slate, a different look from the pack's flat bright ones; the upper walls repeat their beams; the dungeons are darker grey; the well, silo and stall are smaller than their cells. Seen in 39 capture shots before and after, not played by hand. The plan's "Phase E as built" has the rest. Waiting for the user's review.
+
+**Approved (PixelLab art, phase E).** Shown the summary, the two sheets side by side and before-and-after shots, the user said "Approve, start F" on 2026-11-28. Phase F (the tools in his hands) is built next, in the same session.
+
+**PixelLab art plan, phase F built (2026-11-28): the tools in his hands.** Built in the phase D session at the user's word. `gameplay/art/held_tools.png` (75 frames and the flash row) is PixelLab's: phase C's icons and one 16 px call (F1: the tools held upright, the can tipped from each side), laid at the new hero's hands for each pose by script, the copper and iron tiers recoloured as the icons are. Size, order and pivot kept; no timing, hit or code changed. **10 generations** (estimate 40, cap 70; balance 1,715); no palette colour added. Tests: `axe_art_test.gd`'s held-frame checks rewritten for the new frames (no longer the pack's layer), `held_tools` added to the master-palette test; the whole suite passes, 1,344 cases (`--continue`, exit 0). Known: blows facing up and down are the tool upright or upside down, not foreshortened; the side poses are the icon's own angle. Seen in 14 capture films before and after, not played by hand. The plan's "Phase F as built" has the rest. Waiting for the user's review.
+
+**Approved (PixelLab art, phase F).** Shown the summary and before-and-after films, the user said "Approve, start G" on 2026-11-28. Phase G (the title, the UI, and the pack taken out) is built next, in the same session.
+
+**PixelLab art plan, phase G built (2026-11-28): the title, the UI, and the pack taken out.** Built in the phase D session at the user's word. `ui/title/backdrop.png` is PixelLab's (`create_image_pro`, the old picture as its layout; the keep's windows painted dark, stars painted dim), and `TitlePicture`'s sky, horizon, window, stars and cherry feet moved to it; `ui/art/ui_parts.png`'s frame is drawn in the layers of a PixelLab panel and its dial is PixelLab's. The colours in code of the boxes, hearts, energy bar and item bar are the master palette's. **The Ninja Adventure pack and its palette are out of the working tree** (in git history); its never-committed `Audio` folder is still on disk until the user says. **45 generations** (estimate 70, cap 110; balance 1,670; the whole plan 330). Tests: the title test's low-sky point moved for the new picture; the whole suite passes, 1,344 cases (`--continue`, exit 0); `tools/play_days.gd` days=2 speed=4 played two days from the title with nothing failed. Seen in 17 capture shots before and after, not played by hand. The plan's "Phase G as built" has the rest. Every phase of the plan is built; waiting for the user's review.
+
+**The pack's audio deleted (2026-11-28).** At the user's word ("Yes, delete it"), the Ninja Adventure pack's `Audio` folder, never in git, is deleted from the disk; `art/packs/` is gone and its `.gitignore` lines with it.

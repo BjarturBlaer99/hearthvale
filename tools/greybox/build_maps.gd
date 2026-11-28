@@ -1,6 +1,6 @@
 extends SceneTree
-## Fills the Height layer of each greybox area with its layout below. Step 4 of 4 (see
-## make_tile_texture.gd). Bakes every area, or just the ones named:
+## Fills the Height layer of each greybox area with its layout below, after build_tileset.gd
+## (the tile atlas is a PNG since 2026-11-19). Bakes every area, or just the ones named:
 ##   godot --headless --path . -s res://tools/greybox/build_maps.gd [-- village ...]
 ## It OVERWRITES each Height layer, including anything painted in the editor since. The rest
 ## of each scene is hand-written and kept as it is.
@@ -35,6 +35,9 @@ extends SceneTree
 ## and a walled shrine with a cracked wall and a heart piece).
 ## Willowmere (2026-11-17, tests/world/willowmere_test.gd): a marsh reached from the village's
 ## east meadow; water and reeds block, boardwalks are the paths, a nook behind the willows.
+## The Homestead (2026-11-17, tests/world/homestead_test.gd): the hero's farm west of the village,
+## at the end of the lane: the road in, the farmhouse and the path to its door, a pond, old trees,
+## and the land's overgrowth as markers.
 
 ## Each area: scene, size in cells, blocks, and optionally the base kind (default grass).
 ## Block = [x, y, width, height, terrain height, kind]; kind is "ground", "stairs", "path" (at
@@ -48,6 +51,15 @@ extends SceneTree
 ## Spawns layer, and the area turns each into its node on load (GreyboxTiles.MARKER_KINDS).
 ## A map may name its "prop_ground": the solid ground its props stand on (default the grass's
 ## "solid_ground"; the marsh's is "marsh_solid").
+## A map may be drawn as a "sketch" (the Old Quarry's are): rows of characters, a cell each,
+## laid before its blocks. "#" is the map's base (cave wall), "~" water, "^" raised floor (a
+## ledge at height 1), "S" stairs up to it, "T" a timber prop, "o" floor with a rock marker on
+## it, "=" floor with rails on it, and anything else floor: the letters only mark where the
+## scene's own nodes stand (the way in, monsters, the lift). A cave wall with floor to its
+## south shows its face.
+## A sketch may have a "legend" of its own (the Homestead's has): each character it names lays
+## [kind, height] in its cell, and every other character leaves the map's base showing. Its
+## "marks" then say which characters are spawn markers (character -> marker kind).
 ## Optional looks, on the Decor layer (never read for movement):
 ## - "decor": blocks [x, y, width, height, kind] of GreyboxTiles.DECOR_KINDS;
 ## - "scatter": { "seed", "kinds": [[kind, percent], ...] } sprinkled over open ground,
@@ -151,6 +163,14 @@ const MAPS: Dictionary = {
 			# The way east to Willowmere (2026-11-17): two cells of the east tree line opened,
 			# level with the east meadow, approved by the user (tests/world/willowmere_test.gd).
 			[47, 17, 1, 2, 1, "ground"],
+			# The way west to the Homestead (2026-11-17): two cells of the west tree line opened
+			# on the lane's rows, and the lane run on to the edge, approved by the user (the
+			# Homestead's plan, D1; tests/world/homestead_test.gd).
+			[0, 16, 3, 2, 0, "path"],
+			# Farmer Oda's stall (the Homestead, phase 4): beside her by her field, where she
+			# sells hens, sheep and cows. The plan's one more small re-bake of the village
+			# (tests/world/homestead_test.gd holds its six cells).
+			[16, 30, 3, 2, 0, "stall"],
 		],
 		"spawns": [
 			# Tall grass (one tuft hides the heart piece's nook), pots, chickens in and by the field, butterflies over flowers.
@@ -249,6 +269,65 @@ const MAPS: Dictionary = {
 			[7, 5, 1, 1, 0, "chair"],
 			[1, 7, 1, 1, 0, "plant"],
 			[9, 7, 1, 1, 0, "stool"],
+		],
+	},
+	# The insides of the Homestead's buildings (phase 3): 11 by 9 like every house's, the way out
+	# a doormat in the middle of the bottom wall, which leads out before the building's door
+	# wherever it stands. They stand empty of animals (phase 4's). The coop has perches and
+	# nesting boxes along its back wall, the barn its troughs and feed, the shed a rack of
+	# tools and sacks on a crate (bookshelves until the user's review of phase 3) and the
+	# places of its two chests and its furnace (2, 2), (8, 2) and (5, 2), left clear.
+	"coop": {
+		"scene": "res://world/areas/coop/coop.tscn",
+		"size": Vector2i(11, 9),
+		"base": "floor",
+		"blocks": [
+			[0, 0, 11, 2, 0, "inner_wall"],
+			[0, 0, 1, 9, 0, "inner_wall"],
+			[10, 0, 1, 9, 0, "inner_wall"],
+			[0, 8, 11, 1, 0, "inner_wall"],
+			[5, 8, 1, 1, 0, "doormat"],
+			[1, 2, 3, 1, 0, "shelf"],
+			[7, 2, 3, 1, 0, "shelf"],
+			[1, 7, 1, 1, 0, "barrel"],
+			[9, 7, 1, 1, 0, "barrel"],
+			[4, 4, 3, 2, 0, "rug"],
+		],
+	},
+	"barn": {
+		"scene": "res://world/areas/barn/barn.tscn",
+		"size": Vector2i(11, 9),
+		"base": "floor",
+		"blocks": [
+			[0, 0, 11, 2, 0, "inner_wall"],
+			[0, 0, 1, 9, 0, "inner_wall"],
+			[10, 0, 1, 9, 0, "inner_wall"],
+			[0, 8, 11, 1, 0, "inner_wall"],
+			[5, 8, 1, 1, 0, "doormat"],
+			[2, 2, 3, 1, 0, "table"],
+			[6, 2, 3, 1, 0, "table"],
+			[1, 2, 1, 1, 0, "barrel"],
+			[9, 2, 1, 1, 0, "barrel"],
+			[1, 6, 1, 2, 0, "barrel"],
+			[9, 7, 1, 1, 0, "stool"],
+		],
+	},
+	"shed": {
+		"scene": "res://world/areas/shed/shed.tscn",
+		"size": Vector2i(11, 9),
+		"base": "floor",
+		"blocks": [
+			[0, 0, 11, 2, 0, "inner_wall"],
+			[0, 0, 1, 9, 0, "inner_wall"],
+			[10, 0, 1, 9, 0, "inner_wall"],
+			[0, 8, 11, 1, 0, "inner_wall"],
+			[5, 8, 1, 1, 0, "doormat"],
+			[3, 2, 1, 1, 0, "tool_rack"],
+			[7, 2, 1, 1, 0, "sacks"],
+			[9, 2, 1, 1, 0, "barrel"],
+			[1, 7, 1, 1, 0, "barrel"],
+			[9, 7, 1, 1, 0, "stool"],
+			[4, 5, 3, 1, 0, "rug"],
 		],
 	},
 	"weaver_house": {
@@ -430,6 +509,9 @@ const MAPS: Dictionary = {
 			[4, 34, 1, 4, 0, "dungeon_wall"],
 			[1, 37, 4, 1, 0, "dungeon_wall"],
 			[2, 37, 1, 1, 0, "dungeon_floor"],
+			# Plate room (harder dungeons, 2026-11-23): two pillars in the blocks' way.
+			[6, 27, 1, 1, 0, "pillar"],
+			[8, 24, 1, 1, 0, "pillar"],
 			# Armoury: a ledge (no stairs) with a crystal on it, out of sword reach; two pillars.
 			[9, 12, 4, 3, 1, "ledge"],
 			[3, 18, 1, 1, 0, "pillar"],
@@ -440,8 +522,10 @@ const MAPS: Dictionary = {
 			[10, 6, 1, 4, 0, "dungeon_wall"],
 			[10, 6, 4, 1, 0, "dungeon_wall"],
 			[10, 8, 1, 1, 0, "dungeon_floor"],
-			# Twin crystals: a ledge in the north-east corner for the high one.
+			# Twin crystals: a ledge in the north-east corner for the high one, and (harder
+			# dungeons, 2026-11-23) one in the north-west corner for the third.
 			[39, 23, 5, 3, 1, "ledge"],
+			[31, 23, 3, 2, 1, "ledge"],
 			# Big key room: the big key's alcove, behind a shutter.
 			[35, 12, 1, 3, 0, "dungeon_wall"],
 			[39, 12, 1, 3, 0, "dungeon_wall"],
@@ -501,8 +585,16 @@ const MAPS: Dictionary = {
 			[1, 37, 4, 1, 0, "dungeon_wall"],
 			[2, 37, 1, 1, 0, "dungeon_floor"],
 			[8, 38, 1, 1, 0, "pillar"],
-			# The Broken Floor: a trench between the way in and the way on.
+			# The Broken Floor: a trench between the way in and the way on, and (harder dungeons,
+			# 2026-11-23) a pit before the Reliquary's door, for a second block.
 			[1, 26, 13, 1, 0, "pit"],
+			[7, 23, 1, 1, 0, "pit"],
+			# The Lantern's Tomb (2026-11-23): a wall across it with two gaps, each barred, one open
+			# while its crystal is red and one while it is blue; the north half is cut in two.
+			[31, 26, 13, 1, 0, "dungeon_wall"],
+			[33, 26, 1, 1, 0, "dungeon_floor"],
+			[42, 26, 1, 1, 0, "dungeon_floor"],
+			[38, 23, 1, 3, 0, "dungeon_wall"],
 			# The Reliquary: a pit between the hero and the far wall, and the big key's alcove.
 			[1, 14, 13, 2, 0, "pit"],
 			[1, 17, 4, 1, 0, "dungeon_wall"],
@@ -570,8 +662,20 @@ const MAPS: Dictionary = {
 			[3, 26, 1, 1, 0, "logs"],
 			[24, 9, 1, 1, 0, "standing_stone"],
 			[30, 23, 1, 1, 0, "stump"],
+			# The Old Quarry (2026-11-17): six cells of the east tree line are an outcrop of rock,
+			# with the mine's mouth cut through it.
+			[38, 5, 2, 3, 0, "quarry_rock"],
+			[38, 6, 2, 1, 0, "mine_mouth"],
 		],
 		"spawns": [
+			# Wood (2026-11-17): four fallen branches and two old stumps, off the road and clear of
+			# the crowns. They are back each morning.
+			[23, 15, 1, 1, "branch"],
+			[36, 3, 1, 1, "branch"],
+			[14, 25, 1, 1, "branch"],
+			[17, 7, 1, 1, "branch"],
+			[3, 17, 1, 1, "stump"],
+			[31, 24, 1, 1, "stump"],
 			# Tall grass round the plateau's far corner hides a heart piece.
 			[35, 21, 1, 1, "grass"],
 			[36, 20, 1, 1, "grass"],
@@ -590,6 +694,9 @@ const MAPS: Dictionary = {
 			[7, 3, 1, 1, "flowers_yellow"],
 			[3, 6, 2, 1, "flowers_blue"],
 			[6, 6, 2, 1, "flowers_red"],
+			[37, 5, 1, 1, "rubble"],
+			[36, 7, 1, 1, "rubble"],
+			[34, 6, 4, 1, "rails"],
 		],
 		"scatter": {"seed": 13, "kinds": [["tuft", 8], ["flowers_red", 1], ["flowers_yellow", 2], ["flowers_blue", 1], ["pebbles", 1]]},
 	},
@@ -632,6 +739,11 @@ const MAPS: Dictionary = {
 			[26, 11, 1, 1, 0, "standing_stone"],
 		],
 		"spawns": [
+			# Wood (2026-11-17): three fallen branches and an old stump in the clearings.
+			[22, 7, 1, 1, "branch"],
+			[15, 7, 1, 1, "branch"],
+			[26, 9, 1, 1, "branch"],
+			[30, 5, 1, 1, "stump"],
 			[4, 16, 1, 1, "firefly"],
 			[7, 19, 1, 1, "firefly"],
 			[23, 21, 1, 1, "firefly"],
@@ -754,6 +866,79 @@ const MAPS: Dictionary = {
 		],
 		"scatter": {"seed": 23, "kinds": [["moss", 9], ["tuft", 4], ["pebbles", 2], ["mushroom", 1], ["flowers_blue", 1]]},
 	},
+	# The Homestead (2026-11-17, tests/world/homestead_test.gd): the old farmstead west of
+	# Hearthvale, the size of the North Fields, drawn as the plan drew it
+	# (docs/progress/homestead-plan.md). The lane from the village comes in through the east
+	# woods (">", rows 14 and 15) and runs west as the road ("="), with a path up to the
+	# farmhouse's door. The farmhouse (H, its door D) is laid by the blocks below, with the
+	# village's own house tiles. "F" is the field's clear corner; the whole field is the
+	# FarmPlot node in the scene, (22..33, 17..22). "~" is the pond. "T" is the woods round the
+	# edge and "t" an old tree left standing. The other letters are the land's overgrowth,
+	# spawn markers named by "marks": "w" weeds, "b" a bush, "l" a fallen log, "s" an old
+	# stump, "o" a rock, "O" a boulder, "@" a great boulder. The quote marks are the meadow's
+	# tall grass (phase 3): cut, each leaves a hay and is back the next morning.
+	"homestead": {
+		"scene": "res://world/areas/homestead/homestead.tscn",
+		"size": Vector2i(40, 30),
+		"sketch": [
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"TT.........ww...........s.............TT",
+			"TT..\".\"..\".\".\"..................o..t..TT",
+			"TT.o.\".l\".\".\".b.t.............o...t.t.TT",
+			"TT..\"..\".\".\".\"..s.............o...l.w.TT",
+			"TT...............oww.......l..........TT",
+			"TT............O.w..............ww...w.TT",
+			"TT...w....w........w......HHHHHH..t.l.TT",
+			"TT.t.O..oOs..........w.t..HHHHHH...ow.TT",
+			"TT.s...b....O...O......wsbHHHHHH......TT",
+			"TT.w............o.b....o..HHDHHH......TT",
+			"TT........w...l..o.s........=.........TT",
+			"TT.O.....w.....w............=.........TT",
+			"TT.s...O..w.l.......==================>>",
+			"TT...............w..==================>>",
+			"TT....................................TT",
+			"TT.....b......o....b..FFFFFFwwwwww....TT",
+			"TT.t..................FFFFFFwwwsww....TT",
+			"TT.ow.......o.O.b.....FFFFFFwbwbww..o.TT",
+			"TT.b.w....wl....o...s.wowwblowwbww....TT",
+			"TT..~~~~~~w@.@........wwwwwlwwooww..b.TT",
+			"TT..~~~~~~.....b...l..wsbwwwwwwwwo....TT",
+			"TT..~~~~~~..wo........................TT",
+			"TT..~~~~~~....s........b............t.TT",
+			"TT.s..@.s.w...wo....o..sw.......ow.t..TT",
+			"TT..........t.........................TT",
+			"TT....................................TT",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"legend": {
+			"T": ["tree", 0], "t": ["tree", 0], "~": ["water", 0], "=": ["path", 0], ">": ["path", 0],
+		},
+		"marks": {
+			"w": "weeds", "b": "bush", "l": "log", "s": "farm_stump",
+			"o": "rock", "O": "boulder", "@": "great_boulder", "\"": "meadow_grass",
+		},
+		"blocks": [
+			# The farmhouse: thatch over a half-timbered upper floor and a ground floor, as the
+			# village's cottages are, with its door where theirs is.
+			[26, 8, 6, 2, 3, "roof_thatch"],
+			[26, 10, 6, 1, 3, "wall_upper"],
+			[26, 11, 6, 1, 3, "wall"],
+			[28, 11, 1, 1, 0, "door"],
+		],
+		"decor": [
+			# Its chimney (as the cottages': on the roof, with its smoke), flowers gone wild
+			# along its front, and lily pads on the pond.
+			[30, 8, 1, 1, "chimney"], [30, 7, 1, 1, "smoke"],
+			[26, 12, 2, 1, "flowers_yellow"],
+			[30, 12, 2, 1, "flowers_red"],
+			[5, 22, 1, 1, "lily"],
+			[8, 23, 1, 1, "lily"],
+			[6, 24, 1, 1, "lily"],
+		],
+		"scatter": {"seed": 31, "kinds": [["tuft", 12], ["flowers_yellow", 2], ["flowers_red", 1], ["flowers_blue", 1], ["pebbles", 2], ["mushroom", 1]]},
+	},
 	"south_field": {
 		"scene": "res://world/areas/south_field/south_field.tscn",
 		"size": Vector2i(40, 28),
@@ -790,6 +975,12 @@ const MAPS: Dictionary = {
 			[12, 13, 1, 1, 0, "standing_stone"],
 		],
 		"spawns": [
+			# Wood (2026-11-17): three fallen branches and two old stumps about the field.
+			[24, 10, 1, 1, "branch"],
+			[7, 3, 1, 1, "branch"],
+			[17, 19, 1, 1, "branch"],
+			[3, 21, 1, 1, "stump"],
+			[36, 17, 1, 1, "stump"],
 			[2, 10, 2, 1, "grass"],
 			[3, 14, 1, 1, "grass"],
 			[13, 23, 2, 1, "grass"],
@@ -804,6 +995,243 @@ const MAPS: Dictionary = {
 			[9, 19, 1, 1, "lily"],
 		],
 		"scatter": {"seed": 11, "kinds": [["tuft", 9], ["flowers_red", 1], ["flowers_yellow", 1], ["flowers_blue", 1], ["mushroom", 1], ["pebbles", 2]]},
+	},
+	# The Old Quarry's entrance hall: the way out, the lift, the first ladder down, two rocks to try a pickaxe on.
+	"quarry": {
+		"scene": "res://world/areas/quarry/quarry.tscn",
+		"size": Vector2i(15, 9),
+		"base": "cave_wall",
+		"prop_ground": "cave_solid",
+		"sketch": [
+			"###############",
+			"#.....T...T...#",
+			"#..=======L...#",
+			">.............#",
+			"#.............#",
+			"#.............#",
+			"#....o...o..v.#",
+			"#..T.........##",
+			"###############",
+		],
+		"blocks": [
+			[0, 3, 1, 1, 0, "mine_mouth"],
+		],
+	},
+	# Floor 1, The Cut.
+	"quarry_1": {
+		"scene": "res://world/areas/quarry_1/quarry_1.tscn",
+		"size": Vector2i(20, 11),
+		"base": "cave_wall",
+		"prop_ground": "cave_solid",
+		"sketch": [
+			"####################",
+			"#......o.<...o....##",
+			"#......o...........#",
+			"#..oo........##..o.#",
+			"#..o....s....##..o.#",
+			"#...........oo.....#",
+			"#.o......o.......s.#",
+			"#.oo.....o....o....#",
+			"#..................#",
+			"##................##",
+			"####################",
+		],
+		"blocks": [
+			[9, 0, 1, 1, 0, "ladder_up"],
+		],
+	},
+	# Floor 2, The Galleries.
+	"quarry_2": {
+		"scene": "res://world/areas/quarry_2/quarry_2.tscn",
+		"size": Vector2i(20, 11),
+		"base": "cave_wall",
+		"prop_ground": "cave_solid",
+		"sketch": [
+			"####################",
+			"#......<.###...o...#",
+			"#.....o..o....s..o.#",
+			"#.oo.....###.......#",
+			"#.o...s..###..oo...#",
+			"#........###..o....#",
+			"#....o...###.....o.#",
+			"#...oo...###.......#",
+			"#.s...........o....#",
+			"#........###..o....#",
+			"####################",
+		],
+		"blocks": [
+			[7, 0, 1, 1, 0, "ladder_up"],
+		],
+	},
+	# Floor 3, The Old Face.
+	"quarry_3": {
+		"scene": "res://world/areas/quarry_3/quarry_3.tscn",
+		"size": Vector2i(20, 11),
+		"base": "cave_wall",
+		"prop_ground": "cave_solid",
+		"sketch": [
+			"####################",
+			"#......o<.o...s....#",
+			"#.............o....#",
+			"#...###########.oo.#",
+			"#.o.###########....#",
+			"#ooo###########..s.#",
+			"#...###########o...#",
+			"#.o.###########o...#",
+			"#......s...o.......#",
+			"#...o......o....s.o#",
+			"####################",
+		],
+		"blocks": [
+			[8, 0, 1, 1, 0, "ladder_up"],
+		],
+	},
+	# Floor 4, The Coal Seam.
+	"quarry_4": {
+		"scene": "res://world/areas/quarry_4/quarry_4.tscn",
+		"size": Vector2i(20, 11),
+		"base": "cave_wall",
+		"prop_ground": "cave_solid",
+		"sketch": [
+			"####################",
+			"#....oo.<....##....#",
+			"#....oo......##..b.#",
+			"#.....oo...........#",
+			"#......oo..........#",
+			"#..b....oo.....o...#",
+			"#........oo........#",
+			"#.........oo....##.#",
+			"#..........o....##.#",
+			"#.......b..........#",
+			"####################",
+		],
+		"blocks": [
+			[8, 0, 1, 1, 0, "ladder_up"],
+		],
+	},
+	# Floor 5, The Crossing.
+	"quarry_5": {
+		"scene": "res://world/areas/quarry_5/quarry_5.tscn",
+		"size": Vector2i(20, 11),
+		"base": "cave_wall",
+		"prop_ground": "cave_solid",
+		"sketch": [
+			"####################",
+			"#######....o.#######",
+			"#######.b.o..#######",
+			"#######.o....#######",
+			"#<...o...oo....o..g#",
+			"#....o...oo....o...#",
+			"#........o.........#",
+			"#######o.....#######",
+			"#######...b..#######",
+			"#######.oo.o.#######",
+			"####################",
+		],
+		"blocks": [
+			[1, 3, 1, 1, 0, "ladder_up"],
+		],
+	},
+	# Floor 6, The Ledges.
+	"quarry_6": {
+		"scene": "res://world/areas/quarry_6/quarry_6.tscn",
+		"size": Vector2i(20, 11),
+		"base": "cave_wall",
+		"prop_ground": "cave_solid",
+		"sketch": [
+			"####################",
+			"#^^^^^g^^^####^^g^^#",
+			"#^^^^^^^^^####^^^^^#",
+			"##--S-----####--S--#",
+			"#<....o........o...#",
+			"#..oo......b.......#",
+			"#..o....oo.....oo..#",
+			"#.......o......o...#",
+			"#.o...........b....#",
+			"#.oo....o..o.......#",
+			"####################",
+		],
+		"blocks": [
+			[1, 3, 1, 1, 0, "ladder_up"],
+		],
+	},
+	# Floor 7, The Dark Drift.
+	"quarry_7": {
+		"scene": "res://world/areas/quarry_7/quarry_7.tscn",
+		"size": Vector2i(20, 11),
+		"base": "cave_wall",
+		"prop_ground": "cave_solid",
+		"sketch": [
+			"####################",
+			"#.....o.<..#########",
+			"#..........#########",
+			"#######.o..#########",
+			"#######....o...oo..#",
+			"#######..w....o....#",
+			"#######o...#####.o.#",
+			"#..o.......#####...#",
+			"#.o..o.....#####.w.#",
+			"#.o........#####o.o#",
+			"####################",
+		],
+		"blocks": [
+			[8, 0, 1, 1, 0, "ladder_up"],
+		],
+	},
+	# Floor 8, The Flooded Gallery.
+	"quarry_8": {
+		"scene": "res://world/areas/quarry_8/quarry_8.tscn",
+		"size": Vector2i(20, 11),
+		"base": "cave_wall",
+		"prop_ground": "cave_solid",
+		"sketch": [
+			"####################",
+			"#....~~~~~.<..o...##",
+			"#....~~~~~..o......#",
+			"#..o...........~~~.#",
+			"#..o..w..~~~...~~~o#",
+			"#.o......~~~..o~~~.#",
+			"#~~~..o..~~~.......#",
+			"#~~~..o.......w..o.#",
+			"#~~~.....o.....o...#",
+			"##......oo...~~~.w.#",
+			"####################",
+		],
+		"blocks": [
+			[11, 0, 1, 1, 0, "ladder_up"],
+		],
+		"decor": [
+			[13, 0, 1, 1, "crystal_vein"],
+			[16, 0, 1, 1, "crystal_vein"],
+		],
+	},
+	# Floor 9, The Heart of the Quarry.
+	"quarry_9": {
+		"scene": "res://world/areas/quarry_9/quarry_9.tscn",
+		"size": Vector2i(20, 11),
+		"base": "cave_wall",
+		"prop_ground": "cave_solid",
+		"sketch": [
+			"####################",
+			"#......<.o....#..H.#",
+			"#.............#....#",
+			"#...oo........#ooo##",
+			"#...o.....w........#",
+			"#.........##....o..#",
+			"#.w.......##....oo.#",
+			"#......o...........#",
+			"#..o...o....w...o..#",
+			"#..oo......o....w..#",
+			"####################",
+		],
+		"blocks": [
+			[7, 0, 1, 1, 0, "ladder_up"],
+		],
+		"decor": [
+			[4, 0, 1, 1, "crystal_vein"],
+			[12, 0, 1, 1, "crystal_vein"],
+			[17, 0, 1, 1, "crystal_vein"],
+		],
 	},
 }
 
@@ -840,7 +1268,8 @@ func _bake(map: Dictionary) -> Error:
 	for y: int in size.y:
 		for x: int in size.x:
 			layer.set_cell(Vector2i(x, y), GreyboxTiles.SOURCE_ID, base)
-	for block: Array in map["blocks"]:
+	var blocks: Array = _sketch_blocks(map) + (map.get("blocks", []) as Array)
+	for block: Array in blocks:
 		var kind: String = block[5]
 		if not GreyboxTiles.is_known_kind(kind):
 			push_error("tools/greybox: unknown tile kind '%s' in %s" % [kind, block])
@@ -856,6 +1285,7 @@ func _bake(map: Dictionary) -> Error:
 					continue
 				var detail: String = _detail(kind, x - int(block[0]), y - int(block[1]), block[2], block[3])
 				layer.set_cell(cell, GreyboxTiles.SOURCE_ID, GreyboxTiles.coords(detail, block[4]))
+	_cave_faces(layer, size)
 	var decor_error: Error = _decorate(root, layer, map, props)
 	if decor_error == OK:
 		decor_error = _spawns(root, map)
@@ -867,8 +1297,75 @@ func _bake(map: Dictionary) -> Error:
 	if error == OK:
 		error = ResourceSaver.save(out, path)
 	root.free()
-	print("tools/greybox: baked %d blocks into %s (%s)" % [(map["blocks"] as Array).size(), path, error_string(error)])
+	print("tools/greybox: baked %d blocks into %s (%s)" % [blocks.size(), path, error_string(error)])
 	return error
+
+
+## What a sketch's characters lay on the Height layer: [kind, height]. Anything else is floor.
+const SKETCH_KINDS: Dictionary = {"~": ["water", 0], "^": ["ledge", 1], "S": ["stairs", 1], "T": ["timber", 0]}
+const SKETCH_BASE: String = "#"
+const SKETCH_FLOOR: String = "cave_floor"
+const SKETCH_ROCK: String = "o"
+const SKETCH_RAILS: String = "="
+
+
+## The blocks a map's "sketch" stands for, a cell each: nothing where the base shows. A map
+## with a "legend" of its own lays only what the legend names; without one, the Old Quarry's
+## characters are read.
+func _sketch_blocks(map: Dictionary) -> Array:
+	var out: Array = []
+	var rows: Array = map.get("sketch", [])
+	var legend: Dictionary = map.get("legend", {})
+	for y: int in rows.size():
+		var row: String = rows[y]
+		for x: int in row.length():
+			if map.has("legend"):
+				if legend.has(row[x]):
+					var named: Array = legend[row[x]]
+					out.append([x, y, 1, 1, named[1], named[0]])
+				continue
+			if row[x] == SKETCH_BASE:
+				continue
+			var laid: Array = SKETCH_KINDS.get(row[x], [SKETCH_FLOOR, 0])
+			out.append([x, y, 1, 1, laid[1], laid[0]])
+	return out
+
+
+## The cells of a map's "sketch" that hold `mark`, as blocks of `kind` for the Spawns or the
+## Decor layer.
+func _sketch_marks(map: Dictionary, mark: String, kind: String) -> Array:
+	var out: Array = []
+	var rows: Array = map.get("sketch", [])
+	for y: int in rows.size():
+		var row: String = rows[y]
+		for x: int in row.length():
+			if row[x] == mark:
+				out.append([x, y, 1, 1, kind])
+	return out
+
+
+## The spawn markers a map's sketch stands for: what its "marks" name (character -> marker
+## kind), or, for a sketch with no legend of its own, a rock of the quarry at every "o".
+func _sketch_spawns(map: Dictionary) -> Array:
+	if not map.has("legend"):
+		return _sketch_marks(map, SKETCH_ROCK, GreyboxTiles.ROCK_MARKER)
+	var out: Array = []
+	var marks: Dictionary = map.get("marks", {})
+	for mark: String in marks:
+		out.append_array(_sketch_marks(map, mark, str(marks[mark])))
+	return out
+
+
+## A cave wall with anything but wall to its south shows its face.
+func _cave_faces(layer: TileMapLayer, size: Vector2i) -> void:
+	var wall: Vector2i = GreyboxTiles.coords(GreyboxTiles.CAVE_WALL)
+	var face: Vector2i = GreyboxTiles.coords(GreyboxTiles.CAVE_WALL_FACE)
+	for y: int in size.y - 1:
+		for x: int in size.x:
+			var cell: Vector2i = Vector2i(x, y)
+			var south: Vector2i = layer.get_cell_atlas_coords(cell + Vector2i.DOWN)
+			if layer.get_cell_atlas_coords(cell) == wall and south != wall and south != face:
+				layer.set_cell(cell, GreyboxTiles.SOURCE_ID, face)
 
 
 ## The prop for cell (dx, dy) of a prop block: the tree, rock, fence, crate and so on, a well
@@ -943,7 +1440,9 @@ func _decorate(root: Node, height_layer: TileMapLayer, map: Dictionary, props: D
 		if prop == "prop_tree":
 			prop = _tree_kind(cell, props, map["size"])
 		decor.set_cell(cell, GreyboxTiles.SOURCE_ID, GreyboxTiles.coords(prop))
-	for block: Array in map.get("decor", []):
+	# The Old Quarry's sketches draw their rails; a sketch with a legend of its own has none.
+	var rails: Array = [] if map.has("legend") else _sketch_marks(map, SKETCH_RAILS, "rails")
+	for block: Array in rails + (map.get("decor", []) as Array):
 		var kind: String = block[4]
 		if not GreyboxTiles.is_decor(kind):
 			push_error("tools/greybox: '%s' is not a decoration (%s)" % [kind, block])
@@ -976,7 +1475,7 @@ func _decorate(root: Node, height_layer: TileMapLayer, map: Dictionary, props: D
 ## marker into its node on load.
 func _spawns(root: Node, map: Dictionary) -> Error:
 	var layer: TileMapLayer = root.get_node_or_null(^"Spawns")
-	var blocks: Array = map.get("spawns", [])
+	var blocks: Array = _sketch_spawns(map) + (map.get("spawns", []) as Array)
 	if layer == null and blocks.is_empty():
 		return OK
 	if layer == null:
@@ -989,7 +1488,7 @@ func _spawns(root: Node, map: Dictionary) -> Error:
 	layer.clear()
 	for block: Array in blocks:
 		var kind: String = block[4]
-		if not GreyboxTiles.MARKER_KINDS.has(kind):
+		if not GreyboxTiles.is_marker(kind):
 			push_error("tools/greybox: '%s' is not a spawn marker (%s)" % [kind, block])
 			return ERR_INVALID_DATA
 		for y: int in range(block[1], block[1] + block[3]):
@@ -998,9 +1497,14 @@ func _spawns(root: Node, map: Dictionary) -> Error:
 	return OK
 
 
+## How many cells across a grove is: the trees of a wood's edge come in stretches of one kind
+## this long (the user found one kind to a cell too random, 2026-11-20).
+const GROVE: int = 6
+
+
 ## Which tree stands at `cell`: a closed canopy where trees (or the map's edge) stand on all
-## four sides of it, else one of three kinds, picked by the cell so a wood is never a grid of
-## one tree.
+## four sides of it, else one of three kinds, picked by the grove the cell is in, so a wood's
+## edge runs in stretches of broadleaf, pine or oak and never in a grid of one tree.
 func _tree_kind(cell: Vector2i, props: Dictionary, size: Vector2i) -> String:
 	var hemmed_in: bool = true
 	for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
@@ -1009,7 +1513,8 @@ func _tree_kind(cell: Vector2i, props: Dictionary, size: Vector2i) -> String:
 			hemmed_in = false
 	if hemmed_in:
 		return "prop_canopy"
-	var roll: int = _cell_hash(cell, 29) % 6
+	var grove: Vector2i = Vector2i(floori(float(cell.x) / GROVE), floori(float(cell.y) / GROVE))
+	var roll: int = _cell_hash(grove, 29) % 6
 	return "prop_tree" if roll < 3 else ("prop_tree_b" if roll < 5 else "prop_tree_c")
 
 

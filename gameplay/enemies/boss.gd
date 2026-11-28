@@ -32,7 +32,7 @@ func setup(terrain_query: TerrainQuery, hero: Node2D, rng: RandomNumberGenerator
 		return false
 	warden.arena = arena_pixels()
 	warden.clinked.connect(_on_clinked)
-	warden.state_changed.connect(_on_state_changed)
+	# (Its state_changed is already connected by Enemy.setup(), to this script's own method.)
 	return true
 
 
@@ -98,7 +98,7 @@ func _let_arrows_fall() -> void:
 	get_parent().add_child(arrow_help)
 
 
-# --- Drawing (pixel art painted by tools/art/make_sprites.gd) ------------------
+# --- Drawing (pixel art in gameplay/art/) ---------------------------------------
 
 const SHEET: Texture2D = preload("res://gameplay/art/warden.png")
 ## Frames in the order the tool paints them (a test checks).

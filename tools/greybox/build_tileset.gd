@@ -1,5 +1,6 @@
 extends SceneTree
-## Builds the greybox TileSet from the imported atlas. Step 3 of 4 (see make_tile_texture.gd).
+## Builds the greybox TileSet from the imported atlas PNG (world/tiles/greybox_tiles.png, the
+## source since 2026-11-19), before build_maps.gd.
 ## Every tile carries the custom data HeightGridBuilder reads (TECH_DESIGN §3):
 ## height (int), ramp (bool: stairs), solid (bool: never entered).
 
@@ -78,9 +79,23 @@ func _initialize() -> void:
 		_fixed(source, Vector2i(index, GreyboxTiles.ROW_MARSH), GreyboxTiles.MARSH_HEIGHTS[index], GreyboxTiles.MARSH_SOLID[index])
 	for index: int in GreyboxTiles.MARSH_DECOR_KINDS.size():
 		_fixed(source, Vector2i(index, GreyboxTiles.ROW_MARSH_DECOR), 0, false)
+	# The Old Quarry: its earth, its mouth and its ladder are walked on, its rock isn't; its
+	# decorations and its prop are for the Decor layer.
+	for index: int in GreyboxTiles.QUARRY_KINDS.size():
+		_fixed(source, Vector2i(index, GreyboxTiles.ROW_QUARRY), GreyboxTiles.QUARRY_HEIGHTS[index], GreyboxTiles.QUARRY_SOLID[index])
+	for index: int in GreyboxTiles.QUARRY_DECOR_KINDS.size():
+		_fixed(source, Vector2i(index, GreyboxTiles.ROW_QUARRY_DECOR), 0, false)
 	# Spawn markers: never walked on (the area clears them), open ground in the editor.
 	for index: int in GreyboxTiles.MARKER_KINDS.size():
 		_fixed(source, Vector2i(index, GreyboxTiles.ROW_MARKERS), 0, false)
+	for index: int in GreyboxTiles.LAND_MARKER_KINDS.size():
+		_fixed(source, Vector2i(index, GreyboxTiles.ROW_LAND_MARKERS), 0, false)
+	# The buildings the hero sets down (the Homestead, phase 3): drawn over the ground by
+	# BuildingArt and never laid on a Height layer; in the editor they read as a house's tiles.
+	for kind: String in GreyboxTiles.BUILDING_KINDS + GreyboxTiles.SILO_KINDS + GreyboxTiles.ROOF_B_KINDS:
+		_fixed(source, GreyboxTiles.coords(kind), 3, true)
+	for index: int in GreyboxTiles.FURNITURE_C_KINDS.size():
+		_fixed(source, Vector2i(index, GreyboxTiles.ROW_FURNITURE_C), GreyboxTiles.FURNITURE_C_HEIGHTS[index], true)
 	# Water: one tile that plays its frames (which lie to its right) in a loop.
 	var water: Vector2i = Vector2i(0, GreyboxTiles.ROW_WATER)
 	_fixed(source, water, 0, true)

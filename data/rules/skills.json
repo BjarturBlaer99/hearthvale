@@ -10,13 +10,19 @@
 		},
 		"farming": {
 			"name": "Farming",
-			"gains": { "till": 1, "harvest": 2 },
+			"gains": { "till": 1, "harvest": 2, "tend": 1 },
 			"eases": ["hoe", "water"]
 		},
 		"cooking": {
 			"name": "Cooking",
 			"gains": { "dish": 2 },
 			"enriches_dishes": true
+		},
+		"mining": {
+			"name": "Mining",
+			"gains": { "ore": 1 },
+			"eases": ["mine"],
+			"extra_chance": 0.05
 		}
 	}
 }

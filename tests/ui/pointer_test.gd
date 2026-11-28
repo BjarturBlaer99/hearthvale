@@ -93,7 +93,7 @@ func test_the_pause_menu_and_its_pages_follow_the_pointer() -> void:
 	assert_str(menu.shown_lines()[3]).is_equal("> Friends")
 	# The wheel moves the highlight, a line a notch.
 	menu._unhandled_input(_wheel(MOUSE_BUTTON_WHEEL_DOWN))
-	assert_that(menu.cursor.selected_id()).is_equal(PauseMenu.SETTINGS)
+	assert_that(menu.cursor.selected_id()).is_equal(PauseMenu.BAR)
 	menu._unhandled_input(_wheel(MOUSE_BUTTON_WHEEL_UP))
 	menu._unhandled_input(_wheel(MOUSE_BUTTON_WHEEL_UP))
 	assert_that(menu.cursor.selected_id()).is_equal(PauseMenu.QUESTS)
@@ -119,7 +119,7 @@ func test_the_pause_menu_and_its_pages_follow_the_pointer() -> void:
 
 	# Settings: pointing at "Back" and a click closes it; nothing was changed.
 	var before: Array = Array(SettingsData.KEYS).map(func(key: StringName) -> String: return Settings.data.describe(key))
-	menu._unhandled_input(_click(list, 4))
+	menu._unhandled_input(_click(list, 5))
 	var settings: SettingsMenu = menu.settings_menu
 	assert_bool(settings.is_open()).is_true()
 	var lines: Label = settings.get_node(^"Panel/List")
@@ -279,7 +279,7 @@ func test_a_long_list_of_answers_is_scrolled_by_the_wheel() -> void:
 	await await_idle_frame()
 	var answers: Label = box.get_node(^"Panel/Lines/Options")
 	var count: int = box.shown_options().size()
-	assert_int(count).override_failure_message("seven dishes known from the start (Marsh Stew since Willowmere), and leaving").is_equal(8)
+	assert_int(count).override_failure_message("ten dishes known from the start (Marsh Stew since Willowmere, the three of eggs and milk since the Homestead's phase 4), and leaving").is_equal(11)
 	for notch: int in 5:
 		box._unhandled_input(_wheel(MOUSE_BUTTON_WHEEL_DOWN))
 	assert_int(box.selected).is_equal(5)

@@ -977,3 +977,1073 @@ Format: `YYYY-MM-DD — Decision — Why — Alternatives considered`
   plan asked that he be befriended like the others; the same test running him is the proof.
 - 2026-11-17 — **The "play" asked for was done by a script pressing real keys in a real window,** since
   there is nobody at the keyboard. It is written up as that, with what it skipped.
+- 2026-11-17 — **Mining and crafting: sixteen decisions were approved with the plan**
+  (`docs/progress/mining-crafting-plan.md`): the clock runs underground; Bogwisps are always out there;
+  a fall in the mine ends in its hall; ladders up lead to the hall; rocks, branches and stumps come back
+  daily, not on every visit; the sword cuts wood; bombs don't break rocks; a chest's slots are stacks;
+  furnishings have fixed places; the Pickaxe and the sprinkler go on the bar; a second rug and a standing
+  lamp; Mining gives a chance of extra ore; a wider Lantern; a `buys` list and a folder for crafting
+  recipes; six cells of the North Fields change.
+- 2026-11-17 — **He arrives on a floor clear of the HUD's corner.** The plan's sketches put the way in at
+  the top-left cell, which the HUD covers at a dungeon's size. It moved a few cells east on seven floors,
+  and two rocks that were under the corner moved with it. The counts are as planned.
+- 2026-11-17 — **A broken rock leaves what it held lying in its cell,** as a breakable leaves its drop,
+  and it is picked up by walking onto it. Straight into the pack would have needed a rule for a full pack
+  that the game didn't have; a drop already had a place to lie.
+- 2026-11-17 — **A drop he has no room for stays lying, and he is told once.** Before, what a monster
+  dropped over a full stack was taken and lost. A full stack of stone would otherwise have stopped him
+  breaking plain rocks, and so stopped him finding the ladder.
+- 2026-11-17 — **The rock over the ladder gives no stone:** the ladder is what it gives.
+- 2026-11-17 — **The lift is a conversation with a new effect, `travel`,** not a menu of its own: the
+  dialogue box already lists answers, points with the mouse and closes on Tab.
+- 2026-11-17 — **The pause menu is a line taller,** and shows two skills to a line. Four skills on one
+  line are 43 letters, and its box holds 33.
+- 2026-11-17 — **Cave walls show their face by the baker picking a second tile,** not by `WallRelief`:
+  rough rock has no courses to line up, and one tile does it.
+- 2026-11-17 — **A map can be a sketch.** Nine floors as lists of blocks would have been nine chances to
+  miscount; the sketch in the plan is the sketch the baker reads.
+- 2026-11-17 — **The version 4 save in the tests' fixtures was written by the game as it stood before
+  the mine** (a checkout of the commit before, run once), not made up by hand.
+- 2026-11-17 — **Phase 1 is one commit, not the three the plan listed.** The steps shared the same
+  files (the area's script above all), and could not be told apart after the fact.
+- 2026-11-17 — **Crafting recipes have a folder and a shape of their own** (`data/crafting/`; cooking
+  keeps `data/recipes/`). Each names its `station` (the workbench or the furnace), its `order` on the
+  list, what it `needs`, what it `makes` (an item, or a furnishing of the home) and, if it waits on
+  anything, an `unlock`: an item `found`, or a `skill` at a `level`.
+- 2026-11-17 — **What he has found is a list in the save, not a flag for each item.** The plan said
+  flags (`found/<item>`); a set of ids says the same with one field, and keeps a hundred entries out of
+  the flags. What he carries counts as found when a save loads, so an older save loses nothing.
+- 2026-11-17 — **A furnishing is a flag and a node with a fixed place.** `home/<id>` says it has been
+  made; a `Furnishing` in the cottage's scene says where it stands: the workbench (there from the start)
+  at cell (9, 3), the furnace (6, 2), the chest (2, 2), the lamp (4, 2), the rug (2..3, 4). Nothing that
+  stood in the cottage moved, and its map was not re-baked.
+- 2026-11-17 — **The furnace's list is a conversation, built as the hearth's is,** with two new effects,
+  `light_furnace` and `empty_furnace`. One load of up to five bars, three ore and a coal each, lit today
+  and ready the next morning. The bars are given, not added: what a full pack can't take is laid at his
+  feet.
+- 2026-11-17 — **The workbench greys out what can't be made by showing two labels in the same place,**
+  a bright one and a dim one; a line is on one and blank on the other. The pixel font has one colour to
+  a label, and this needed no new kind of text. What the recipe under the cursor needs is shown beside
+  what he has, a need to a line.
+- 2026-11-17 — **The chest may hold several stacks of one thing,** which is its use: more ore, bars and
+  crops than one stack. It holds 24 stacks, keeps what stacks, and leaves coins, keys and quest things
+  with the hero. A line chosen moves that stack, as much of it as fits; there is no choosing how many.
+- 2026-11-17 — **Wood lies at chosen cells, and comes back in the morning.** A fallen branch (one blow,
+  1 wood) and an old stump (three blows, 2 wood) are breakables; a breakable's data may now say `hits`
+  and `"returns": "daily"`, and a flag (`cut/<area>/<x>,<y>`) keeps the day. Ten branches and five
+  stumps lie off the paths in the North Fields, the Old Wood and the South Field; those three maps were
+  re-baked for their markers and nothing else in them changed.
+- 2026-11-17 — **A better tool is an item of its own** (`copper_hoe`, `iron_hoe`, and so on), not a
+  level kept beside the plain one: its stats say `reach` or `fewer_blows`, and the workbench takes the
+  old tool to make it. The cell he faces decides whether a stroke is made; the cells beyond it in the
+  line get it if they can; energy and the pour are paid once.
+- 2026-11-17 — **A rock's blows are counted by the pickaxe that strikes it,** at each blow. Counting
+  them once as the floor loads would have gone by whichever pickaxe was in hand at the ladder.
+- 2026-11-17 — **The sprinkler is an item of type `sprinkler`, on the item bar** (approved with the
+  plan). It is set on tilled, empty soil, lies flat, and is taken up with interact. Each morning, after
+  the plot wakes, it waters the tilled cells among the four beside it: set down today, it runs from
+  tomorrow.
+- 2026-11-17 — **The Miner's Lantern is a second item of type `lantern`,** with radius 80, and making
+  it uses up the Lantern. The hero's light is the widest lantern he carries, so nothing else changed.
+- 2026-11-17 — **Crafting did not change the save's version.** `home` (the furnace's load, the chest's
+  stacks), `found`, and a sprinkler in a cell of the plot are each read with a default, so a version 5
+  save from before crafting loads as it is. A version 4 save starts with none of them.
+- 2026-11-17 — **What tools hold is named once** (`Inventory.held_in_tools`): three watering cans hold
+  the same water, and it is in the can, not in the pack, so the chest's list leaves it out.
+- 2026-11-17 — **Two sounds were made for crafting, `craft` and `furnace`.** The plan's list of six had
+  a "ladder" sound; the ladder uses the `secret` chime that was there already.
+- 2026-11-17 — **Step 2b's commit was amended once,** before anything was pushed, to bring one test up
+  to date with it. Nothing else in the history was rewritten.
+- 2026-11-17 — **What a shop buys besides crops is a list of its own in the shop's data** (`buys`: an
+  item and what is paid for one), not a price on the item. The price is the shop's to set, as a crop's
+  is the crop's; a second shop could pay otherwise. Her list shows the harvest first, then `buys` in its
+  own order. A thing is offered once: if a crop's harvest were also named in `buys`, the crop's price
+  stands.
+- 2026-11-17 — **Tilda's answer reads "I have things to sell."** It read "I have crops to sell.", which
+  would have hidden the ore from a player who had only ore. Her greeting says she buys what he digs out
+  of the quarry. Three older tests carried the old words.
+- 2026-11-17 — **A favour at three marks stands after the lesson in a villager's `openings`.** Wenna and
+  Shepherd Edda teach at two marks and ask at three. A hero who comes to three marks untaught (gifts on
+  one day) is taught first and asked at the next talk; the present at four marks still comes before
+  both.
+- 2026-11-17 — **The eight days are played by a tool in the repository** (`tools/play_days.gd`), not a
+  scratch script as Willowmere's was: phase 3's tuning will want it run again. It presses keys and mouse
+  buttons through `Input.parse_input_event`, finds its way with the game's own rule for a step
+  (`TerrainQuery.check_move`), reads what a player can see (rocks and what shows in them, monsters, a
+  list's lines) and never what he can't (where the ladder is hidden). Where it changes the game's state
+  it logs SETUP. Its save is slot 956.
+- 2026-11-17 — **A trial run of that tool may go faster than life by taking more steps a second, each as
+  long as ever** (`Engine.physics_ticks_per_second` with `Engine.time_scale`), so what happens in a step
+  is what happens at life's speed. The game sets the time scale back to 1 after every hit's freeze, so
+  the tool says its speed again each step. The report's run is at life's own speed.
+- 2026-11-17 — **No price and no count was changed in phase 3.** The report proposes numbers; they are
+  changed only on the user's word, in data, with the tests that carry them.
+- 2026-11-17 — **Phase 3's numbers were settled by the user: all three of the report's proposals.**
+  Tilda pays a third less for what the quarry gives (2, 3, 7 for the ores, 10 for a crystal, 8, 12, 25
+  for the bars). A rock of ore or coal is 1 point of Mining and a plain rock none: `rock` was taken out
+  of the skill's `gains`, since a deed there must be worth a whole point or more. Floors 4, 5 and 6 have
+  2 coal rocks each. The Iron Pickaxe's gate and the furnace's five bars were raised in the report as
+  the user's to call, were not asked for, and are unchanged.
+- 2026-11-17 — **The Homestead: thirty decisions were approved with the plan, as written**
+  (`docs/progress/homestead-plan.md`; the user: "Approve as written"). The plan's own list, with this
+  entry, stands in for the `docs/HOMESTEAD-NOTES.md` the request names, which does not exist. By number:
+  - **D1.** The way there is the lane's west end: two cells of Hearthvale's west tree line open (rows 16
+    and 17) and the lane runs on to the edge. One re-bake of the village.
+  - **D2.** The map is 40 by 30 cells.
+  - **D3.** "About 4x the old plot" is the field: 12 by 6, 72 cells in one bed, with the old plot as its
+    north-west corner. No tilling outside it.
+  - **D4.** The field's 18 cells nearest the house are clear; the other 54 and about 90 places round the
+    land carry debris, 145 in all. What is cleared is gone for good.
+  - **D5.** The sword clears weeds, bushes, logs and stumps; the Pickaxe clears rocks; eight boulders
+    want the Copper Pickaxe and three great boulders the Iron. Nothing on the field needs a better tool.
+    (Changed 2026-11-26: logs and stumps want the axe. See "Icons, an axe and the item bar".)
+  - **D6.** A small pond in the south-west corner fills the can; there is no well until one is built.
+  - **D7.** No monsters, villagers or forage on the homestead.
+  - **D8.** The area `home` keeps its room and becomes the farmhouse's inside, cell for cell; only its
+    doormat changes.
+  - **D9.** The old cottage stands empty and locked: "The cottage stands empty, and its door is locked."
+  - **D10.** A new game still begins in Hearthvale's square.
+  - **D11.** The farm was Sir Aldric's. Seven lines of the quests and of Elder Bram change, and the
+    title's line; nothing else in the story.
+  - **D12 (bends the mouse rule).** Build mode is a screen, like a menu: B opens it, on the homestead
+    only; the hero stands still and the clock stops; the mouse points at a cell; a left click sets down
+    and a right click takes up; the wheel and 1 to 9 choose; Tab, Esc or B leave. In play the mouse is
+    still no pointer.
+  - **D13.** Only what is on screen can be built on.
+  - **D14.** Two things to a cell at most: one lying and one standing.
+  - **D15.** Never on trees, water or the house; the road and the path to the door; the way out; a
+    doorstep; the field; debris or tall grass; the cell the hero or an animal is in.
+  - **D16.** Taking up gives the item back if there is room; a grown tree gives back its sapling. Moving
+    is taking up and setting down in one go.
+  - **D17.** Fifteen placeables: nine made at the workbench, six bought from Tilda, who also sells fibre.
+  - **D18.** A gate lets the hero through and keeps animals in; it is never opened or shut.
+  - **D19.** The sprinkler stays on the item bar and on the field.
+  - **D20.** One of each building.
+  - **D21.** A plan is bought on a "Build" tab at the workbench, becomes a kit in the pack, is set down
+    in build mode as a building site, and stands the next morning.
+  - **D22.** The costs and footprints in the plan's table; an upgrade keeps the building's place and
+    size.
+  - **D23 (bends one furnace and one chest).** The Shed is a room with fixed places for two more chests
+    and a second furnace, each made at the workbench. Each furnace still takes one load a night.
+  - **D24.** Moving a building is free and at once. Demolishing gives back half of each material and no
+    coins, and only an empty building can go.
+  - **D25.** An animal is fed each morning by fenced pasture first, else by one hay from the silo, else
+    it goes hungry.
+  - **D26.** One right click pets an animal and takes what it has ready. No shears, no pail.
+  - **D27.** Fed and petted, an animal gives at full pace; fed only, at half; unfed, nothing that
+    morning. Nothing dies or runs off.
+  - **D28.** Animals are indoors from 20:00 to 06:00 and simply are where they belong; they never use a
+    door.
+  - **D29.** Hay is tall grass from a meadow on the farm, back each morning. Farmer Oda sells animals
+    from her conversation; an animal bought is in its building.
+  - **D30.** Save version 6, once, for all five phases. The plot's size (6 by 3 to 12 by 6) and
+    Farming's points (a point for a product taken) are the two existing numbers changed, with the
+    user's word.
+- 2026-11-17 — **What the Homestead's approval left as written:** the clock stops in build mode; no hay
+  is for sale; the welcome sign in the square is not changed. `docs/HOMESTEAD.md`, an untracked copy of
+  the request, was not spoken of and is left as it is. Whether to stop for a look after step 3a is not
+  decided: the stops are after each phase, and the coordinator asks before phase 3.
+- 2026-11-17 — **The Homestead is built by a coordinator and one subagent a phase** (the user's
+  instruction). Each phase runs in a fresh context, commits and writes the log; the coordinator runs the
+  full tests again, confirms the commit, and records what the user approves here, in the plan and, where
+  a phase changes how something works, in CLAUDE.md. CLAUDE.md is the coordinator's to edit, not a
+  phase's.
+- 2026-11-18 — **The Homestead, step 1a: what the plan left open.**
+  - **A sketch may have a legend of its own** (`tools/greybox/build_maps.gd`): the farm's map is the
+    plan's drawing, read character by character, and its legend says which characters lay a tile. The Old
+    Quarry's sketches are read as before. Why: the plan's drawing is the map, and its letters for debris
+    are not the quarry's.
+  - **The old cottage keeps its door, its entry point (`home_door`) and its scene's node name
+    (`HomeDoor`).** Nothing leads to the entry now. Why: D9 says "no scene removed", and the tests of the
+    doorway still hold.
+  - **The main quest's words are measured, not counted.** A test held each stage's journal to 150
+    letters; the approved words for `settle` and `bram` are longer. The test now lays each stage out in
+    the quest log's own label and checks that it ends above the line of help, and that no stage is over
+    200 letters.
+  - **The farm is named "Your farm" and the room "Your farmhouse"** (the HUD's corner and the title's
+    line for a save).
+  - **For looks only, on the farm's Decor layer:** a chimney with its smoke, flowers gone wild along the
+    farmhouse's front, three lily pads on the pond, and a scatter of tufts, flowers, pebbles and
+    mushrooms as the other outdoor maps have.
+  - **Until step 1c the farm plays the village's tune.**
+- 2026-11-18 — **The Homestead, step 1b: what the plan left open.**
+  - **The seven kinds are two sorts of data.** What the sword clears are breakables with `"returns":
+    "never"` (the plan's R7); the three rocks are kinds in a new set of rules, `data/rules/homestead.json`
+    (the plan lists the file), which also names the map that is his land. Why: a breakable already has
+    its blows and its drop as data, and a rock's blows were already a rule.
+  - **The land's stump is `farm_stump`,** a breakable of its own with the countryside's picture and
+    numbers. Why: `stump` returns daily, and one id can't do both.
+  - **A boulder's "blows" are counted for the plain pickaxe** (4, and 5 for a great boulder), and a
+    better pickaxe takes off what it takes off in the quarry. That gives the plan's numbers exactly: 3
+    with the Copper and 2 with the Iron; 3 with the Iron. The plain pickaxe never gets to try.
+  - **A rock on the land breaks in one blow of a better pickaxe,** as a plain rock of the quarry does.
+  - **Stone from the land is no practice at mining,** as plain stone in the quarry is none (no number of
+    the skill was changed).
+  - **Only the land keeps what is cleared.** `clear_debris()` and `is_debris_cleared()` take the area
+    and answer "no" anywhere else, so a breakable that "never" returns means that only on the homestead.
+  - **"Clear this first." is said by every tool of the plot,** not the hoe alone: the can, a seed and a
+    sprinkler at such a cell would otherwise say "Till the soil with the hoe first.", which he can't.
+  - **With a hoe in hand a left click at weeds on the field says "Clear this first."** and does not
+    swing the sword: the field is the hoe's work, as it was. Space still swings, and the wheel changes
+    what is in hand. (Off the field the click is the sword's, as before.)
+  - **A better hoe's stroke passes over a cell with something on it,** as it passes over a cell tilled
+    already.
+  - **Fibre stacks to 50,** as stone does. The plan gives no number; no building's plan asks for more
+    than 25.
+  - **Six new spawn markers are a row of their own at the end of the atlas** (row 27): the markers' row
+    had no room, and an older tile never changes place.
+  - **A bomb's blast is one blow,** so it clears weeds and only starts on a log: what a bomb already
+    does to a stump in the countryside.
+  - **Twenty things of the plan's drawing were moved a cell or two** (three were moved further, to
+    keep the pond's banks and a great boulder's foot open): they stood behind a tree's crown, against
+    the woods' edge or behind an old tree, by the rule the wood in the countryside is held to
+    (`Scenery.hiding()`). Why: what blocks his way should be in plain sight, and the plan allows a cell
+    to shift when baked. Nothing on the field moved; the counts and the field's 54 are as approved.
+- 2026-11-18 — **The Homestead, step 1c: what the plan left open.**
+  - **An area may name its own night tune** (`AreaController.night_music`); only the homestead does.
+    Why: the request asks for "a quieter track for night" of the farm's own, and every other outdoor
+    place keeps the game's.
+  - **The farmhouse plays the farm's day tune,** at every hour. Why: the village's houses play the
+    village's; a tune that changed at his own door each time would grate.
+  - **Capture shot 96 stays in the village** (the plan moves it to the farm with the plot's shots). Why:
+    it is the picture the plan itself asks for as the "after" of the lane's west end, and it shows the
+    locked cottage; the farmhouse's door has shots of its own (160, 165).
+  - **`tools/play_days.gd` works the clear corner only** and does not clear land: the smallest change
+    that keeps it playing. Teaching it the farm is phase 5's.
+  - **The moved shots keep their names as well as their numbers** (2026-11-19, as the step was
+    finished): 97 is still "home" and 151 "the cottage furnished", though the room is the farmhouse's.
+    Why: the before-pictures in `reports/homestead/before/` pair with them by name.
+  - **"Quieter" is tested as the sum of a tune's track volumes** in the audio tool's `SONGS`: the
+    farm's night tune is under its day tune and under the game's own night tune, and slower than the
+    day's. Nobody has listened to either tune: that is the user's to judge.
+- 2026-11-19 — **The Homestead's phase 1 was approved by the user** ("Approve Phase 1"), shown the
+  summary and seventeen pictures; nobody has played it by hand. Nothing was changed at the review. The
+  choices the phase made where the plan was silent are above, under its three steps, and stand.
+- 2026-11-19 — **CLAUDE.md's rules were brought up to date for phase 1 after that approval** (the plan's
+  R2 to R8, R18 and R19), in the words of what was built: the home in the farmhouse, the plot on the
+  homestead, the areas that may be added, the area's own night tune, land cleared for good, and a block
+  for the homestead itself. The passages for phases 2 to 5 (R9 to R17) wait for their phases.
+- 2026-11-19 — **Phase 1 was stopped by the user twice and picked up each time by a fresh subagent**
+  from what was committed and what lay in the working tree; nothing was discarded. The last subagent
+  re-read every test suite the first had moved and planted thirteen bugs, all caught.
+- 2026-11-19 — **The Homestead, step 2a: what the plan left open.**
+  - **A placeable is an item of type `placeable`** whose stats say what it is on the ground (`layer`, and
+    for a standing thing `blocks` and `joins`). There is no `data/placeables/`: the plan's list of new
+    data has none, a seed and a sprinkler are items in the same way, and the shop, the workbench and the
+    chest already deal in items. Why: a new placeable is then a line of data and a picture.
+  - **Its icon is its picture on the ground.** One sheet, `gameplay/art/placed.png`, holds both;
+    `ItemIcons` draws from it for an icon it doesn't have itself.
+  - **What is set down is two layers of `Homestead`,** saved as `lying` and `standing` in the save's
+    `homestead` section, **and written only when something is set down:** a homestead with nothing on
+    it is saved exactly as phase 1 saved it. Why: D30's "fields read with defaults", and every phase 1
+    test of the save holds unchanged.
+  - **A thing saved that the game no longer has, or on the wrong layer, is left out** as the save loads.
+  - **The table's order is the order the refusals are tried in.** So the farmhouse's doorstep, which is
+    the end of the path to its door, says "That is the road.", and the door's own cell (a way out) says
+    the same. No cell of today's land says "That is a doorstep."; phase 3's buildings will have some.
+  - **The road is read from the map:** a path tile of the Height layer, or a cell an exit covers. A
+    doorstep is the cell below a door tile that an exit covers.
+  - **A standing thing is not set down where something lies to be picked up** (what a rock left, what a
+    full pack couldn't take): "Something is there already." Why: it would be shut in. A path may be laid
+    under it.
+  - **A lying thing may be laid under the hero's feet:** the table's "someone is standing there" is for
+    standing things.
+  - **"On screen" is the cells whose middle the camera shows.** The ghost stops at the view's edge, by
+    the keys and by the mouse.
+  - **The keys do what the two mouse buttons do,** where the ghost is: the sword's key (Space, J, a
+    pad's X) sets down, and the item's key (Q, K, a pad's Y) takes up. A pad's A is the right click's
+    twin, as in play, so it takes up. A movement key held repeats. Why: the plan gives the mouse its two
+    buttons and the keys the ghost; without these a pad could move the ghost and do nothing with it.
+  - **The ghost starts on the cell the hero faces** and goes to the mouse as soon as it moves.
+  - **A right click takes up what stands in a cell before what lies in it.**
+  - **The words the plan didn't give:** "Fence x12" over the bar where the thing fits; "You carry nothing
+    to set down."; "Taken up: Fence."; "There is nothing here to take up."; and, for a full pack, the
+    game's own "You have no room for the Fence."
+  - **When the last of a thing is set down the first thing on the bar is chosen,** and with nothing left
+    the ghost is a plain pointer that can still take things up. What was chosen is remembered while he
+    stays on the farm.
+  - **The build bar is the item bar drawn again** (`BuildBarView` extends `ItemBar`): the same slots in
+    the same place, each with its count.
+  - **The controls hint,** where the player has it showing, says build mode's keys while the mode is open.
+  - **A fence shows a post, and a rail toward every neighbour that is a fence or a gate.** A gate is two
+    capped posts with the way between them open (D18: no opening and shutting); in a fence that runs
+    north and south it is the two ends of the gap. A lying thing has a thin dark rim on each side where
+    nothing lies beside it.
+  - **The ghost is drawn on a layer of its own that follows the camera,** so the night's tint doesn't
+    dim it. It is tinted, not solid: what it would hide still shows.
+  - **Setting a thing down raises a little dust and has a sound** (`set_down`; `take_up` for taking one
+    up), both made in code.
+  - **A stack of paths or fences is 99, of gates 20.** They go in the storage chest like anything that
+    stacks, and are never eaten, given or on the item bar.
+  - **`SpriteSheet.draw()` is left as it is,** though in this engine it draws a mirrored frame one
+    frame's width to the right (measured). It is older than the Homestead and draws four creatures; a
+    fence's west rail is mirrored by `PlacedArt` itself. Needs the user's word.
+- 2026-11-19 — **The Homestead, step 2b: what the plan left open.**
+  - **The hand moves a thing as it is** (`GameState.move_placed()`): nothing goes through the pack, a
+    sapling keeps its mornings, and a grown tree is a tree in its new place. It is a right click that
+    takes a tree up and gives back its sapling (D16). **A reading of D16 for the coordinator to confirm
+    with the user:** "moving is taking up and setting down in one go", read to the letter, would make a
+    moved tree a sapling again and would refuse a move with a full pack. Why this way: tidying a yard
+    should cost nothing, and a full pack "loses nothing" either way.
+  - **A lifted thing stays where it was until it is set down.** The ghost shows it and its old cell is
+    outlined. A click on its old cell puts it back; a right click, another choice on the bar, or leaving
+    the mode lets it go. Why: nothing is ever in limbo, so nothing can be lost or saved half moved.
+  - **The hand lifts what stands in a cell before what lies in it,** as a right click takes up.
+  - **With the hand on the bar, the last of a thing set down leaves the hand chosen** (step 2a chose the
+    next thing). Why: the next click then sets nothing else down by mistake. The mode opens on what was
+    chosen last time while it is still carried, else on the first thing he carries, else on the hand.
+  - **A build bar longer than nine slots moves along with the choice,** as the item bar does, so the key
+    1 is the leftmost slot showing: the hand, until he carries more than eight kinds of thing.
+  - **A path or a floor says `"fills": true`,** and is drawn with a thin rim where none lies beside it.
+    A flower bed has its own edge and gets none.
+  - **A lamp post has the village lamps' own numbers** (a reach of 22, a strength of 0.3, their colour,
+    no flicker) and their hours: it is lit when the day's lamps are, 18:30 to 06:30. It is one cell tall,
+    as the village's are, with a dark picture and a burning one.
+  - **A sapling's three pictures are spread evenly over its mornings:** the oak's over two, one and one,
+    the cherry's over two each. Any morning counts (a night slept, stayed up through, or collapsed in),
+    and no water is needed.
+  - **A grown sapling is one of `Scenery`'s trees** (`Scenery.stand()`, the code that stands the map's):
+    the "oak" picture, or one of the two cherry pictures by its cell, as the map's cherries vary. It
+    blocks its own cell, as the sapling did. No petals lie round a planted cherry: the map's are laid
+    once as the area loads, and nothing drifts.
+  - **A sapling's mornings are saved beside it** (`"age"`, left out at 0), and a tree stands again as the
+    land loads.
+  - **The nine recipes of the "Place" tab are known from the first day:** the plan's table gives them a
+    cost and no condition. Each is named for the item it makes, with how many ("Fence x2").
+  - **A recipe's `tab` is `make` or `place`** (`make` if it names none); `build` is phase 3's to add.
+    `GameState.known_crafts()` still gives every workbench recipe he knows: the list splits them by tab.
+  - **The workbench opens on "Make" every time.** A and D (or the arrows) turn the tab, round and round.
+  - **Tilda's list:** her four old wares, then fibre, the hedge, the red, yellow and blue flower beds and
+    the two saplings, then the seeds: sixteen lines. She buys none of them back: the plan's "no selling
+    of fibre" is kept, and no selling of what is set down was asked for.
+  - **Stacks:** floors 99, hedges 50, flower beds 30; lamp posts, benches and saplings 10.
+  - **The sprite tool can make a frame from another by swapping colours** (`"swap"`), beside breathing
+    and blinking: the dark lamp, two flower beds and the cherry sapling are made so.
+  - **Older tests that counted Tilda's wares or the workbench's list were brought up to date,** each
+    keeping its checks: the shop's carry sixteen wares, and the workbench's ask for the "Make" tab.
+- 2026-11-19 — **The Homestead's phase 2 was approved by the user** ("Approve Phase 2"), shown the
+  summary and nine pictures; nobody has played it by hand. It was approved as built, so the choices the
+  phase made where the plan was silent (above, under steps 2a and 2b) stand, among them **the hand's
+  reading of D16:** a moved sapling keeps its mornings and a moved tree stays a tree, and only taking a
+  tree up gives back its sapling. The user did not speak to that reading apart; the coordinator had
+  recommended it.
+- 2026-11-19 — **CLAUDE.md's rules were brought up to date for phase 2 after that approval** (the plan's
+  R10 to R14 and a block for phase 2), in the words of what was built, with the names checked against
+  the code. R10's `build` tab, R9 and R15 to R17 wait for their phases.
+- 2026-11-19 — **No look after step 3a.** The plan suggested one; put to the user with phase 2's summary,
+  it was not answered, so phase 3 stops at its end by the user's own rule, committing after each step.
+- 2026-11-19 — **Left for the user, not changed:** a mirrored sprite frame is drawn one frame's width to
+  the right in this engine (phase 2's subagent measured it; the chickens, a side-on goblin, the Warden and
+  the Shade facing the other way). It is older than the Homestead and outside it.
+- 2026-11-19 — **The Homestead, step 3a (plans, kits, sites, the Well, the Silo, hay): what the plan
+  left open.** D20, D21 and D29's hay are built as written; these are the phase's own choices.
+  - **A kit is an item of type `kit`** whose stats name its building (`{"building": "well"}`); one kit to
+    a building. It doesn't stack (one of each), is kept out of every chest (`Store.KEPT_OUT`), is no
+    `Inventory.EQUIPPABLE_TYPES`, and is on the build bar after the hand, among the placeables in the
+    pack's order. All five kits wear one picture (`kit`: planks bound, a plan rolled on top).
+  - **A building is a file in `data/buildings/`** (size, door, room, what it does, its look as blocks of
+    the atlas's tiles, laid by the baker's own rules). `Buildings` (`core/homestead/`, pure) reads it.
+  - **One of each** is asked of the plan: refused ("You have one already.") with its kit in the pack, its
+    site set down, or the building standing.
+  - **A plan refused for want of something says what is short, by name** ("You are short of 40 Stone,
+    10 Wood and 80 Coins."), on the "Build" tab only: the other tabs keep "You haven't all it needs."
+    (13 tests read those words). On the workbench coins read "Coins" ("Coins 50 of 80"); one coin short
+    is "1 Coin". A plan bought says "Bought: Well Kit. Set it down in build mode."
+  - **The ghost holds a building by its door,** and one without a door by the middle of its bottom row:
+    the cell under the mouse is that cell.
+  - **The doorstep is asked the plan's table as every cell of the building is** ("if any cell under it or
+    its doorstep fails the above"), read to the letter: a doorstep on the road, the field, another
+    doorstep or tall grass is refused. A path lying under a building is allowed (D14: one lying, one
+    standing): it stays under it, covered.
+  - **A building's cells, and a site's, say "Nothing can stand there."** to anything set down on them, as
+    the farmhouse's do.
+  - **Any morning finishes a site** (a night slept, stayed up through, or collapsed in), as any morning
+    grows a sapling. The hero is told at the top of the screen ("The Well stands on your farm.") with
+    the sound `built`, where he is or, if the morning came on his way somewhere, where he arrives.
+  - **The Well is low:** it casts no house's shadow, and it wears the village well's own picture. The can
+    fills facing any of its four cells once it stands; a site is no well.
+  - **The Silo takes all the hay he carries** with one right click, up to its 60; what doesn't fit stays
+    in the pack, and the words say how much it holds. Nothing takes hay out of it in this phase (phase 4
+    feeds from it).
+  - **Hay** is a material, stacks to 50, and may go in a chest like any material; nobody buys it (the
+    plan's "no selling of hay").
+  - **The meadow's tall grass** is a breakable of its own, `meadow_grass`, on a seventh land marker: the
+    village's tall-grass picture, cut by the sword or a bomb, one hay lying in its cell, back the next
+    morning (`"returns": "daily"`, the flag `cut/homestead/x,y`). It is no debris to the farm's tools
+    (it is not on the field), but nothing can be set down on a tuft that stands ("Clear this first.").
+  - **The tall grass and a save from phase 2 (the brief's open point):** phase 2 left the fourteen tufts
+    plain grass, so a save may have a path, a fence or a sapling on one. **A tuft doesn't grow where
+    something lies or stands, or a building covers its cell:** such a tuft is taken away as the land
+    loads, its cell left to what stands there; taken up again, the tuft is back on the next visit.
+    Nothing is lost, and nothing set down moves.
+  - **A building is drawn as the farmhouse is:** its tiles flat on the ground under everyone (the
+    village's own house tiles, and five new ones and a silo at the end of the atlas, rows 28 and 29), the
+    shadow `HeightShading` gives a house east and south, and a ridge strip over its roof among the
+    area's scenery, as `Scenery` stands the farmhouse's. A site is dug ground pegged out with twine
+    over its cells and a stack of timber in the middle of its bottom row.
+  - **The save stays version 6** (D30): the section `homestead` gains `"buildings"` (`{ id: { "at":
+    "x,y", "day": n, "big_day": n } }`, `big_day` only for an upgrade) and `"hay"`, each written only
+    when there is something in it and read with a default. A building the game doesn't know is left out.
+- 2026-11-19 — **The Homestead, step 3b (the rooms, the shed's furnishings, the upgrades): what the plan
+  left open.** D20, D22 and D23 are built as written; these are the phase's own choices.
+  - **The Coop and the Shed are 4 by 3 with their door in the middle of the bottom row (column 2); the
+    Barn is 6 by 4 with its door at column 3.** Their looks: the Coop thatched like the farmhouse, the
+    Shed slate-roofed with a chimney (it has a furnace), the Barn a red-tiled roof over two rows of red
+    planks with a loft door above its door. **The Big Coop** wears clay tiles in place of thatch and
+    **the Big Barn** slate in place of tiles: the same size and place, so the bigger form shows.
+  - **Each room is an 11 by 9 area** (`coop`, `barn`, `shed`) baked like every house's inside, named
+    "Your coop", "Your barn", "Your shed", playing the farm's tune. Its doormat leads to the homestead's
+    entry `<id>_door`, which the area puts on the building's doorstep (facing south) each time it loads
+    and whenever the building changes, so the door leads the right way wherever the building stands.
+    The rooms stand empty of animals: perches and nest boxes, troughs and barrels, shelves.
+  - **A building's door is an `AreaExit` on its door's cell,** made by the area: the building fills all
+    its cells but that one, which the hero walks into from the doorstep. A site has no door.
+  - **The shed's furnishings are three recipes on the "Build" tab (after the seven plans), known once
+    the shed stands,** so the farmhouse's "Make" list is as it was: Shed
+    Furnace (20 stone, 5 copper ore), Shed Chest and Second Shed Chest (10 wood and a copper bar each),
+    the farmhouse's own costs. Their flags are `shed/furnace`, `shed/chest_a`, `shed/chest_b`; their
+    places in the shed are (5, 2), (2, 2) and (8, 2). The crafting rules name the shed's room and its
+    three furnishings (`"rooms"`).
+  - **The furnaces and chests are kept by key:** `GameState.furnace()` and `store()` are the
+    farmhouse's, as before; `furnace(&"shed")`, `store(&"shed_a")` and `store(&"shed_b")` the shed's,
+    each with one load or 24 stacks of its own. The furnace's conversation carries its key in its
+    effects (`"furnace": "shed"`), and the farmhouse's carries none, as before. They are saved in the
+    section `homestead` (`"furnaces"`, `"chests"`), written only when one holds something; the
+    farmhouse's stay in `home`.
+  - **An upgrade is a recipe of the "Build" tab that makes `{"upgrade": id}`,** known once that building
+    stands (`"unlock": {"built": id}`), bought with its materials and coins, and finished the next
+    morning ("The Big Coop is finished."). One upgrade a building. Its room is the room it had.
+- 2026-11-19 — **The Homestead, step 3c (moving and pulling down): what the plan left open.** D24 is
+  built as written; these are the phase's own choices.
+  - **The hand lifts a building from any of its cells,** and the ghost then holds it where it stands (by
+    its door, or the middle of its bottom row); a click where it fits moves it at once, for nothing, as
+    it is. Its own cells and its own doorstep are no hindrance to itself, so it can be moved a cell.
+    What is in it goes with it because nothing of it is kept by place: the silo's hay, the shed's
+    chests and furnace (by key), its upgrade, its door and the entry before it.
+  - **A site can be moved like a building** (it stays a site, with the day it was set down), **and a
+    right click on a site takes it up and gives its kit back whole,** if there is room for it: nothing
+    was built, so nothing is lost. A right click on a standing building is what pulls one down.
+  - **"Asks first" is a second right click:** the first says "Pull down the Coop? Right click again.
+    Back: 15 Wood, 10 Stone and 7 Fibre." and washes the building red; moving the ghost off it, choosing
+    on the bar or leaving lets the question go. No dialogue box is opened over build mode.
+  - **"Only an empty building can go" is asked before the question,** with the reason: "The Silo still
+    holds hay.", "There are things in the Shed's chests.", "The Shed's furnace holds a load." (each
+    followed by "Only an empty building can be pulled down."). Animals are phase 4's to add.
+  - **Nothing takes hay out of the silo in this phase,** so a silo with hay in it can't be pulled down
+    until phase 4's animals eat it. Left so on purpose (the plan has no way out for hay); the user may
+    want one. *(For the coordinator to put to the user.)*
+  - **Half of each material is counted over the plan and, for a big building, its upgrade together,**
+    then halved and rounded down (the Big Coop: 50 wood gives 25). Coins never come back. It is given:
+    what the pack can't take lies at his feet as a `LeftItem`, as a reward's does.
+  - **A pulled-down shed's furnishings stay with the room** (their flags are kept): a shed built again
+    has its chests and furnace, empty. Nothing is lost, and no refund is given for them.
+  - **A building pulled down can be bought again:** one of each is one that stands, or is a site or kit.
+
+## 2026-11-19 — Two roofs and the shed's furniture (the user's review of the Homestead's phase 3)
+- **The Coop wears wooden shingles, silver-brown with the weather, and the Big Barn green boards
+  with standing seams:** two new roof styles (`roof_shingle`, `roof_green`) beside the clay, slate
+  and thatch, each with its tiles at the end of the atlas and its own ridge strip. Chosen to be told
+  apart by colour and by pattern from the farmhouse's thatch, the Shed's slate and the red tiles of
+  the small Barn and the Big Coop. For show only.
+- **The Shed's two bookshelves became a rack of tools and sacks on a crate,** two new furniture
+  tiles as solid and as tall as the shelves (height 2), so nothing changed but the pictures.
+
+## 2026-11-19 — The user's review of the Homestead's phase 3
+- **A silo with hay in it can't be pulled down** (the user: "Keep as built"). Nothing takes hay out of
+  the silo until phase 4's animals eat it; pulling it down does not give the hay back.
+- **The Coop's room keeps its shelves** (as perches and nesting boxes) for now: the user named only
+  the shed's bookshelves.
+
+## 2026-11-19 — The Homestead, phase 4: animals
+- 2026-11-19 — **The Homestead, step 4a (the rules): what the plan left open.** D25 to D28 and D30 are
+  built as written; the table's prices, products, paces and grass are in data. These are the step's
+  own choices.
+  - **A kind of animal is a file in `data/animals/`** (`docs/data/animal.schema.json`): `lives_in`,
+    `gives`, `every`, `grazes`, `sound`. `Herd` (`core/homestead/`, pure) reads it and does a morning
+    and a petting. Its price is not in it: a price is the shop's, as every price is, so Oda's stall is
+    `data/shops/oda.json` with wares `{ "animal": "chicken", "price": 60 }` (R15).
+  - **A morning goes in steps of half a morning:** fed and petted the day before, two halves nearer;
+    fed only, one; unfed, none. A product is ready when the halves reach twice its `every`, so a hen
+    fed and never petted lays every second morning, a cow every fourth, a sheep every sixth. A product
+    waiting stops the next: nothing is gained while one waits, and nothing is stored up.
+  - **"Unhappy" is the morning's `hungry`:** an animal that went unfed this morning is hungry for the
+    day and is shown so; the next morning that feeds it ends it. Nothing else follows from it (D27).
+  - **The herd is fed in the order it was bought.** Each animal, in turn, eats its `grazes` cells from
+    its building's pasture if that much grass is left, else one hay from the silo, else nothing. Two
+    buildings whose doors open on one fenced ground share its grass.
+  - **A pasture is the ground reached from the building's doorstep, cell to cell, through what can be
+    crossed** (`Pasture`, pure). Anything standing stops it (a fence, a gate, a hedge, a lamp post, a
+    bench, a sapling), as do buildings and sites, debris not cleared, and what was solid on the map (the
+    woods, the trees, the pond, the farmhouse). The meadow's tall grass is grass: it is cut and comes
+    back, and grazing it doesn't stop it growing. Reaching the road, the path to the farmhouse, a way
+    out or the map's edge, it is not fenced. A cell of the field, or one with a path, floor or flower
+    bed lying on it, is crossed and not grazed.
+  - **The land as it was is read from its scene once a run** (`LandSurvey`, a `LandMap`), so a morning
+    knows each pasture while the hero is asleep in the farmhouse, far from the homestead's area: what
+    he has cleared, set down and built is laid over it from `GameState.homestead()`.
+  - **An animal is bought only for a building that stands** (a site is no coop yet), with room: four,
+    or eight once the upgrade is finished; sheep and cows count together in the barn. The words: "A
+    chicken needs a Coop on your farm.", "Your Coop has no room for another.", and the shop's "You
+    haven't the coins for that." Bought, it is in its building at once ("Bought: a chicken. It is in
+    your Coop.").
+  - **No animal is ever taken away:** nothing dies, runs off or is sold, so an animal's place in the herd
+    is its name in the code.
+  - **A building with animals can't be pulled down** ("The Coop still has animals in it. Only an empty
+    building can be pulled down."). Moved, its animals go with it: an animal lives in its kind's
+    building, wherever that stands.
+  - **Oda's stall is the village's market stall again,** the same six tiles, at (16..18, 30..31) beside
+    her: no new pictures. Her list has no "Sell" of its own: the second tab says "You carry nothing she
+    buys."
+  - **The products are items from this step** (the egg and the milk food, 6 and 18 energy; wool a
+    material; each stacks to 30), since the kinds name them; their prices, the dishes and the cloth are
+    step 4c's.
+  - **The save is still version 6:** `homestead` gains `"animals"`, written only when there is one, each
+    `{ "kind", "petted", "progress", "ready", "hungry" }`. A kind the game no longer has is left out.
+    The fixture `tests/fixtures/saves/v6_buildings_before_animals.json` was written by the game at the
+    end of phase 3 (`21199f6`).
+- 2026-11-19 — **The Homestead, step 4b (in the world): what the plan left open.** D26 and D28 are built as
+  written.
+  - **An animal is a node of its own (`Animal`), made by `PlacedAnimals`,** a node that the homestead
+    and the rooms of the coop and the barn have. On the land it shows, by day, the animals of each
+    building that has a pasture; in a room, the animals living there that are not out (all of them by
+    night). The hours are the villagers' (`Hours.villagers_out`, 06:00 to 20:00), checked on every
+    `time_changed`, so at 20:00 they are simply in and at 06:00 out (R5).
+  - **An animal walks among its own cells** (`AnimalMotion`, pure): its pasture's by day, its room's
+    floor by night (open floor, not the doormat or the cell before it). The cells decide where it may
+    be, not the terrain: it never fills a cell, so it blocks nobody, and a gate (which lets the hero by)
+    is no cell of a pasture, so no animal walks through one.
+  - **Build mode holds the animals still,** as it holds the hero and the clock, so the cell an animal
+    is in stays the cell it is in while the ghost is over it ("Someone is standing there."). A path
+    can still be laid under one.
+  - **A right click reaches the animal in the cell he faces, or one within 12 pixels of its middle**
+    (they straddle cells as they walk), the nearest first, after a person and before a door, a chest or
+    a crop. The prompt says "Pet the Chicken", or "Take the Egg" when one waits. The words after it:
+    "You pet the chicken.", "You pet the chicken. Taken: Egg.", or with no room "Your pack has no room
+    for the Egg: it waits."
+  - **What an animal has ready shows over its head** in a little bubble with the product's icon; an
+    animal that went hungry this morning shows a bubble with three dots. Nothing else changes in its
+    looks.
+  - **The hen of the farm is the village's chicken** (critters.png); the sheep and the cow are a new
+    sheet, `animals.png` (24 by 20), from `tools/art/make_sprites.gd`: standing, walking, grazing, and
+    blinking. Each is mirrored in place when it faces right (as `PlacedArt` does).
+  - **Sounds:** `cluck`, `bleat` and `low`, made in code; each kind's data names its own.
+  - **`tools/playtest.gd -- animals`:** the Coop and the Barn west of the farmhouse, each with a fenced
+    pasture and a gate, the Silo east with hay, four hens, two sheep and two cows. A scenario may name
+    `pens`, `animals`, `ready` and `hay`.
+- 2026-11-19 — **The Homestead, step 4c (into the rest): what the plan left open.** The products' prices,
+  the three dishes and cloth are the plan's table as written, and Farming's point for a product taken is
+  D30's.
+  - **The three dishes are cooking recipes known from the start** (`data/recipes/`, no `taught`): the
+    hearth lists ten dishes now. Their names in the list follow the old rule of an item's own name
+    ("Omelette (2 Egg, 1 Mushrooms)", as "Carrot Cake (2 Carrot, 1 Wheat)" was).
+  - **Cloth and the Wool Blanket are on the workbench's "Make" tab,** after the lamp: cloth known once
+    wool is found, the blanket once cloth is found, as every recipe there waits on what it needs.
+  - **The Wool Blanket is a furnishing of the farmhouse** (`home/blanket`), a `Furnishing` node that lies
+    over the bed's own cell (1, 3), not solid (the bed fills the cell), with no prompt: the bed is still
+    the bed. One, like every furnishing. Nothing in the room moved.
+  - **Cloth stacks to 30, as wool does;** the dishes to 10, as every dish.
+  - **"Farming gains a point for each product taken"** is the deed `tend` (1 point), counted when an
+    egg, a fleece or a pail goes into the pack; petting with nothing to take, or with no room, is none.
+  - **Tilda's four new lines are her `buys`,** after the bars; the egg and the milk are the first food on
+    that list (what she buys was all material until now).
+- 2026-11-19 — **The Homestead, step 5a (two favours): what the plan left open.** The favours, their wants
+  and their rewards are the plan's as written; Tilda teaches the carrot cake at two marks (she did since
+  P4d), so no recipe was added.
+  - **"A Coop standing" is the flag `built/<id>`,** as R17 names it, kept by GameState from
+    `is_built()` (set the morning a site stands, erased when the building is pulled down, put right as a
+    save is read). A flag, not a new condition type: the quest and the conversation stay data. A coop
+    pulled down before Oda is told undoes the first objective; once told, the quest is done for good.
+  - **Oda's coop comes after his seed wheat,** as Tilda's favour comes after her lesson: his openings are
+    the present (four marks), the wheat (two), the coop (three), the first that is met. Put off, the wheat
+    is asked again at the next talk, and the coop waits behind it.
+  - **A coop that stands before he is asked counts:** the first objective is done as he takes the
+    favour, and he can tell Oda at once.
+  - **Their words:** Tilda's ask names hens of his own and Oda's stall; Oda's reminder names the Build
+    tab and that a site stands the next morning.
+- 2026-11-19 — **The Homestead, step 5b (ten days played): how the script plays the farm.** The plan
+  names what it is taught; how it plays was left open.
+  - **Days 1 to 3 are the old script's** (the plot's corner, the shuttle, the quarry, the furnace);
+    **days 4, 6, 8 and 10 are farm days** (the animals, the harvest, the field cleared, the next
+    building's makings gathered, Tilda's, Oda's, the building made and set down, the plot sown);
+    **days 5, 7 and 9 are quarry days** (day 9 with the Lantern and the Iron Pickaxe handed over if
+    missing, as day 7 had them before).
+  - **The buildings it wants, in order: the Well, the Coop, the Silo.** Their sites are fixed: the Well
+    at (20, 17) beside the field (a standing Well fills the can), the Coop at (17, 2) against the north
+    woods, the Silo at (34, 11). **The pen** before the Coop's door is six fences and a gate at fixed
+    cells; the overgrowth on either side closes the rest, so the script never clears it.
+  - **Seed first:** the turnips are what pay; ore and bars beyond what he keeps are sold toward a
+    building once the coins are all it still lacks. It keeps a copper bar back for the Well (no
+    sprinkler or tool takes it).
+  - **It sets things down as a player does:** B, the wheel on the build bar, the movement keys a cell at
+    a time for the ghost, and the sword's key to set down; the workbench's tabs are turned with D.
+  - **`farm`** is a trial of the farm alone (five days, the makings handed over: SETUP), for the
+    animals the ten days don't reach.
+
+## 2026-11-19 — The Homestead's tuning (phase 5, step 5c)
+On the balance report (`docs/progress/homestead-balance-report.md`) the user chose: the Coop costs 150
+coins (was 250), so a player who saves a little can keep hens in the first ten days; wood stacks to 50
+(was 30), as stone and fibre do, so one stack covers the Coop or the Barn and a pen; the Well keeps its
+copper bar, so the first building stays tied to the quarry.
+
+## 2026-11-19 — Tool polish: the plan approved
+The user approved `docs/progress/tool-polish-plan.md` as written ("Approve as written"): all thirteen
+decisions as recommended. D1 the hero's four work poses (raise, strike, pour, reach); D2 the tool drawn
+in his hands, the floating icon retired; D3 the blow's effects and sound at the blow; D4 the cell's new
+look at the blow too; D5 the stroke bursts, **a bend of "A still world" the user has allowed:** each
+tied to a stroke or a touch, half a second or less, falling to the ground or fading where it is; D6
+rocks, logs and stumps flash and shake on a blow, with chips in the rock's colours and splinters from
+wood; D7 a crop or a product held up, a reach for the Silo; D8 a heart over a petted animal (the one
+effect that rises); D9 mirrored frames drawn in their own place; D10 a site's twine round its outside;
+D11 the Coop's, the Barn's and the Shed's windows lit at night; D12 film shots in `tools/capture.gd`;
+D13 the bow, the furnace, build mode, the plain pickaxe at a boulder and new sounds left out. Built in
+the plan's four steps, each stopping for the user's review.
+- 2026-11-19 — **Tool polish, step 1: what building it decided.** The work poses are made from the
+  hero's own parts (so his hands are where a swing's are, and the held tools take hold there);
+  facing up, the blow, the can and the sprinkler are hidden by him; the sprinkler leaves his hands
+  at the blow; a seed is sown by an empty hand (the seeds are step 2's). See
+  `docs/progress/tool-polish-plan.md`, "Step 1 — built".
+- 2026-11-19 — **Tool polish, step 2 (the blow): what building it decided.** The motor emits
+  `struck` at a stroke's blow (or as it ends early), and the area shows the stroke's sound, bursts and
+  new look then; a rock is struck at the press and shown at the blow, with what it leaves hidden
+  until then; logs and stumps throw splinters (data) and shudder and flash like rocks; the flash is
+  the white picture at a little over half strength. See `docs/progress/tool-polish-plan.md`,
+  "Step 2 — built".
+
+## 2026-11-19 — Art as PNG: the plan approved
+The user approved `docs/progress/png-art-plan.md` as written ("Approve as written"): A1 the PNGs stay
+where the game loads them, `art/` holds the sheet list, palettes, how-to and `.aseprite` files; A2 the
+six painting tools move to `tools/retired/` under `.gdignore`; A3 `PixelGrade` keeps `INK` and `warm()`,
+`apply()` retires; A4 the white flash rows stay in the PNGs; A5 a 256-colour master palette, one per
+sheet and the villager markers; A6 `art/sheets.json` drives the art tests; A7 the proof is byte-equal
+PNGs and every shot and film compared against two "before" runs; A8 the tool polish's steps 3 and 4
+are built first, then the switch.
+- 2026-11-19 — **Tool polish, step 3 (work by hand): what building it decided.** A reach of 0.15 s,
+  then a hold-up of 0.6 s for a crop or a product; nothing held up and no heart when the pack has no
+  room; the heart is a child of the animal, drawn in code; chaff only when hay goes in. See
+  `docs/progress/tool-polish-plan.md`, "Step 3 — built".
+
+## 2026-11-19 — Art is PNG (the user's request)
+Every art asset was baked one last time by its tool (each PNG byte for byte the one in the repo) and
+the PNGs became the source, edited in Aseprite or replaced with art the user brings (AI-made art
+allowed, each recorded in `docs/ASSETS.md`). The six painting tools are retired to `tools/retired/`
+(ignored by Godot; kept as a record), with the part of `PixelGrade` that graded a picture as it was
+baked; `PixelGrade` keeps `INK`, `warm()` and `same()` for what is drawn in code. The PNGs stay where
+the game loads them; `art/` holds the sheet list (`sheets.json`, which `tests/art/` checks every PNG
+and every script's frame names against), the palettes, the how-to and `.aseprite` files. Sound and
+fonts are still made in code. Supersedes "art is made in code" and every "edit the tool, never the
+PNG". What building it decided:
+- **The tests that checked how a tool painted retire with it:** the hero's frames being put together
+  from the same parts, a villager's breath being its frame a pixel lower, the copper tools being the
+  plain ones with another head, the title's dithering, `PixelGrade.apply()`'s outlines, "no old ink in
+  the baked art". What the game needs of a picture (size, frames, order, flash row, feet, markers,
+  padding, import settings) is tested from `art/sheets.json`.
+- **Pivots are listed, not tested,** except the feet of the hero and the villagers (on the last row)
+  and the trees' trunks (at their foot): where a picture is drawn is in each script.
+- **New PNGs import as the old ones do** by `importer_defaults` in `project.godot` (lossless, no
+  mipmaps, no 3D detection); the existing `.import` files already match and were not edited.
+- **The master palette is the 256 most-used colours** of all the art (near-twins within two steps
+  merged), named by family and by the sheet that uses each most; every sheet has its own exact palette.
+- 2026-11-19 — **Tool polish, step 4: what building it decided.** The mirrored frame is fixed in
+  `SpriteSheet` itself (one place), measured in a window before and after; `PlacedArt` and `Animal`, which
+  mirror themselves, are left as they are. A site's string is drawn in code once round its outside (any
+  size of site), and the tiles lost theirs by an edit of the atlas PNG (the art is PNG now). Which
+  buildings light their windows is data (`lit_at_night`), and the barn's loft counts as a window.
+- 2026-11-20 — **New art, step 1: how a large sheet is fitted.** Pieces drawn larger than the game's
+  sizes are shrunk by averaging, their colours snapped to the piece's own, and their edge pixels given
+  the darkest colour beneath (the outline survives); pieces already at the game's scale (grass,
+  flowers) are taken whole. The decoration tuft stays smaller than the grass that can be cut, so the
+  two are told apart. The trees keep the old soft shadow, since the new sheet has none.
+- 2026-11-20 — **New art, step 2: front-on tiles from a sheet drawn at an angle.** Nothing is cut from
+  the houses sheet; its palette and its materials' shapes are drawn into the tiles by a script: roof
+  surfaces as new repeating patterns, everything else recoloured by rank (darkest old colour to darkest
+  new), so every tile keeps its place, its shape and its window glass.
+- 2026-11-20 — **New art, step 3: the hero redrawn from his own frames.** The new look is put on the
+  old frames (colours by part and rank, the hair's spikes and fringe, the scarf), not drawn anew, so no
+  pose, foot or hand moves and the held tools still fit. Bare arms are left for drawing by hand.
+- 2026-11-20 — **New art, step 4: the UI.** The boxes take the sheet's wooden frame and gold corners
+  but keep a dark inside (dark wood), so no text changes colour; the frame is a nine-piece PNG drawn a
+  pixel outside each box, over the old Border, so no scene changed. Hearts, bars and slots keep their
+  sizes and take the sheet's colours. The clock's dial stands beside the corner box (not in it, so the
+  box keeps its tested sizes); its hand puts noon in the sun, midnight in the night, dawn at the
+  bottom and dusk at the top.
+- 2026-11-20 — **The trees of a wood come in groves.** At the user's word ("not so random"), the
+  baker picks broadleaf, pine or oak for a grove of 6 by 6 cells, not for each cell; the shares are
+  as they were (half broadleaf, a third pine, a sixth oak). Only which tree changes: where trees stand
+  and the closed canopy are the same.
+- 2026-11-23 — **Harder dungeons, step 1: tougher monsters and bosses** (the user approved
+  `docs/progress/dungeon-difficulty-plan.md` as written). Dungeon monsters are made tougher by a rules
+  file read like the night's (`DungeonRules`), not by editing `data/enemies/`, so the fields stay as they
+  were. Each place has its own numbers: the cellar, cistern and keep half as much health again, the crypt
+  twice and a whole heart a touch, the quarry's floors 4 to 9 as the keep (a whole heart from floor 7,
+  which today touches no one: only Bogwisps are there, and they are left as they are). Damage is
+  rounded up, so a factor of 1 leaves a half-heart touch alone. The bosses' numbers are in their own
+  files. The Shade's braziers burn 10 s with the torch's own `burn_time`; one that goes out ends the
+  binding early (the brain's rule as it was), so lighting them quickly earns the whole binding.
+- 2026-11-23 — **Harder dungeons, step 2: the new puzzle pieces, as small as they could be.** A
+  crystal that turns back is the old crystal with a `hold_time` (as a torch has a `burn_time`), and it
+  starts each visit red, as a torch that burns out starts unlit; it ends with the snuff's sound, the
+  timers' "time is up". With `toggles` as well, a hit always makes it blue (a timed one is never turned
+  off by hand). Plates in an order are the old plates with an `order`, a set being those sharing a
+  flag; the order is told in words, so no plate needs a mark drawn. A plate stays down while counted,
+  so the player sees how far he has got; a wrong step raises them all, and stepping onto plate 1 is
+  always a start. An unsolved set starts over when he leaves the room, like the blocks. A shutter
+  that opens when off never latches: its flag is off before anything is done.
+- 2026-11-23 — **Harder dungeons, step 3: the keep.** The plate room's layout was chosen by a solver
+  (a breadth-first search over block places, in the step's scratch folder) from random layouts of
+  three plates, two blocks and two pillars: the one taking the most pushes (20) of those where some
+  first pushes already lose the puzzle. Its plates don't latch and its blocks have no `block_id`, so
+  leaving the room is the way to start over, as before. The twin crystals' third sits on a new ledge
+  in the room's north-west corner (a two-row ledge, so the sword can't reach it from below), and the
+  low one moved to the middle of the floor, so the three are far apart. The rounds' plates are the
+  big key room's four open corners, told by compass on a plaque (`sign_keep_rounds`); its bars want
+  the guards beaten as well, and now stay open once lifted. The quiver keeps its 15 arrows: the
+  gallery's three archers take nine, and the archers' drops and the Warden's arrows for an empty
+  quiver make up the rest (a test checks the walkthrough with ten more in hand).
+- 2026-11-23 — **Harder dungeons, step 4: the crypt.** The Broken Floor's second "pit row" is one
+  pit, before the Reliquary's door: a whole row would let the second block (which must keep its
+  `block_id`, or the way back from the Reliquary would open again whenever he left the room) sink in
+  the wrong place for good and strand him. With one pit, wherever the block is pushed in it is the
+  right place, and a block that jams is put back by leaving the room. An older save that opened the
+  Reliquary's door before the pit was there finds it filled (`PushBlock.sunk_if_past`), so no game
+  is stuck beyond it. The Tomb's red-and-blue gaps make the hero turn the crystal twice: blue for the
+  Lantern, red again for the torch and the way north. Torches that now burn out (the Narthex's, the
+  hall's, the Dark Path's) open bars that stay open, as before. The Ossuary's order is told by its
+  torches and pillar, the room's own landmarks, so no plate needs a mark.
+- 2026-11-23 — **Harder dungeons, step 5: the cellar, the cistern and the quarry.** Decision 12 said
+  the cistern's plate room's plate would stop latching and be held by a block. A shutter held open
+  by a block alone would shut behind the hero whenever he left the room (the block goes back), and
+  the cistern's only way out is back through it; so the room has two plates that don't latch, one for
+  the hero and one for a new block, and its shutter stays open once lifted, as the keep's plate room
+  did before. Its first plate has a new flag (`cistern_b_plate_a`), so the old one
+  (`cistern_b_plate`) marks only games that opened the old shutter, which stays open for them
+  (`DungeonDoor.open_if_past`). The treasure shutter wants plate and crystal together and stays open
+  once lifted. The quarry's new monsters stand on open ground away from the ladder, off every rock
+  marker; the dungeon rules make floors 4 to 6's slimes tougher, and the Bogwisps keep their numbers.
+- 2026-11-23 — **Harder dungeons: the review's fixes** (the user: "Fix all").
+  - The Broken Floor's second block starts against the north wall, west of the pit, at (3, 23):
+    from (11, 24) it could be pushed south into the trench, where it would sink for good and the
+    door's pit could never be filled. Against the wall nobody stands above it, and the inscription
+    closes the row east of the pit, so the one pit it can reach is the right one.
+  - The three key alcoves whose bars want more now (the keep's big key, the Ossuary's key, the
+    cistern's treasure) stay open for a game that took what was behind them (`open_if_past` on the
+    chest's flag), so a game saved inside one is never shut in.
+  - The keep's quiver holds 25 arrows (it held 15): the gallery's tougher archers take nine, and the
+    timed crystals two or three a try.
+  - The dungeons' rules name only real places: `DungeonRules.problems()` takes a check, and the
+    registry gives it the areas' scenes, so a misspelt place is an error at boot.
+  - A boss's `state_changed` is connected once (`Enemy.setup()` already connects it to the boss's
+    own method), which ends the "already connected" error on every dungeon load.
+  - The crypt hall's new archer stands at (26, 27), off the `shade` scenario's start; a `keep`
+    scenario starts at the keep's entrance.
+- 2026-11-23 — **The review of the whole codebase: what was put right** (the user: "Fix all of
+  them").
+  - **What lies on the ground is kept** when he leaves the area or the game saves: every ItemDrop
+    still lying (a rock's ore, what debris or a monster left) becomes a LeftItem in its cell, the
+    flags `left/<area>/<x>,<y>/<item>` that rewards a full pack couldn't take already use. So it is
+    picked up with a right click from then on, as a LeftItem is; walking over it is for the visit
+    it fell in. Hearts dropped are not kept (they heal on the spot).
+  - **"New game" over a saved game asks first** (Back is where the cursor starts), since the new
+    game saves over the old one; with nothing saved it starts at once, as before.
+  - **Conditions read `GameState.condition_state()`** (the day, flags and their days, quests, the
+    pack and friends), not a copy of the whole save; a stand-in state without it still gives its
+    to_dict().
+  - **Loading reads every section defensively**: one of the wrong shape is taken as empty; the pack
+    keeps only stacks of things the game has, of 1 or more, no bigger than a stack holds, two of
+    one thing put together; the silo's hay is capped at what a building holds (60).
+  - **The quarry's seed is the game's own formula** (FNV-1a's step over the save's number, the
+    day and the floor), not the engine's hash(): a save made before this rolls today's floors
+    anew once.
+  - **The clock never goes back** past where it stands; **push blocks going back let go of their
+    cells first**, so two on each other's starts both go home; **an animal left outside a pasture
+    that something set down has cut** is put back on its ground.
+- 2026-11-25 — **The sword reaches further** (the user, after playing: "increase the range of the
+  sword"; no amount given).
+  - **28 px from his feet, was 20** (`CombatRules.SWORD_REACH`, one constant: the reach is
+    geometry the motor and the HitBox share, not a weapon's stat, so it stays in code beside the
+    arc's width). With a target's radius of 6 that is 34 px: the cell two straight ahead is now
+    taken in (a weed, a pot, a monster), the cell two ahead and one aside is not. Chosen as half a
+    cell more: a cell more (36) would take in three cells two ahead and cut six weeds a swing.
+    The arc's width (120°), the swing's timing, damage, knockback, cooldown and energy cost are
+    unchanged.
+  - **A blow stops at a wall, a closed door and higher ground** (`TerrainQuery.stops_blow`,
+    `CombatRules.clear_between`). Until now nothing checked: at 20 px it hardly mattered, at 28 a
+    swing would reach a monster or a weed behind a one-cell wall. Higher ground counts as a wall
+    because three timed crystals on raised platforms (the keep's Armoury crystal and its west twin,
+    the cistern's combined switch) were placed one cell in from the edge so only the bow reaches
+    them from the floor; at 28 px the sword would have reached them from two cells off. Lower
+    ground doesn't stop a blow (a blow down from a ledge), nor do stairs, pits or what stands in a
+    cell (the weeds before the weeds). A line that only grazes a wall's corner is let by (3 px), so
+    nothing the old reach hit is lost: a survey of every area's crystals, pots, grass, branches,
+    stumps and the farm's debris found no cell that hit before and doesn't now.
+  - **What you see follows it:** the drawn blade is 0.65 of the reach (13 px before, 18 now), and a
+    faint sweep at the reach round his feet shows the ground the swing covers.
+  - **Balance, reported and left as it is:** a swing into a crowd of weeds cuts four where it cut
+    three (the next cell, its two aslant, and the one two straight ahead); crystals on the floor
+    (among them the timed ones of the keep's twin and armoury puzzles) can be struck from two
+    cells off, a step sooner; every monster and boss can be struck 8 px further off, so a
+    hopper or a bat's dash is met earlier and the Warden and the Shade (radius 12) from 40 px.
+    `tools/play_days.gd` swings when a monster is within the reach and a pixel.
+  - **The user kept 28** (2026-11-25, shown the summary and the films: "Keep 28"). Not played by
+    hand yet.
+- 2026-11-25 — **Warmer colours and busier ground** (`docs/progress/warm-ground-plan.md`). The user
+  asked for the graphics "1 to 1 to Stardew Valley"; copying another game was declined, and of the
+  qualities offered in its place the user chose warmer colours and busier ground, in Hearthvale's
+  own colours and tiles. **The user approved the plan as written** ("Approve as recommended"),
+  with the recommended answer to each of its eight questions: as warm as the samples; a faint gold
+  daylight (1.0 0.98 0.93) in place of white; the water a little towards teal; the dungeons and the
+  quarry warmer and still dim; ground details outdoors, in the quarry and in the dungeons, none in
+  houses; about one grass cell in four, tuned in the playtest; the details drawn by script (a
+  PixelLab sheet of the user's may replace them); and four steps, colours, tiles, details,
+  playtest, with a stop after each. The crypt's dark (`AreaLighting.DARK`) and the title's sky
+  (`TitlePicture.SKY_TOP`, which changes only with `backdrop.png`) are kept as they are.
+- 2026-11-25 — **Where ground details may go** (warm-ground plan, step 3). The plan's §3.3 kept a
+  cell bare if any of its four neighbours held something; the step's "done when" asks only for no
+  detail on a held cell or beside other ground. Measured on the maps, the stricter rule left a
+  quarter of the village's open grass (267 cells of 983) and none round any tuft or flower, much
+  sparser than the samples the user approved. **Chosen, as the samples were made:** a cell is bare
+  if it holds something, if the cell below it holds something (what stands there may rise over
+  it), or if any of its four neighbours looks different; **a solid twin under a prop looks like
+  its ground** (`GroundDetails.look_of`: the solid grass, marsh and quarry earth are the same
+  picture, step 2's test holds it), so a prop's neighbours aren't counted as an edge. The prop's
+  own cell is held by its decor tile. With this, 427 of the village's grass cells are open and
+  about one in four of them has a detail (113), with `"chance": 0.2` and drifts (0.3 of the
+  squares, 0.4 in them). The plot is held whole: crops and soil are drawn over a bare bed.
+  Something lying to be picked up, and the build ghost's cells, hide the detail under them for as
+  long as they are there, without changing the placement.
+- 2026-11-25 — **A cosy farm look from an asset pack: the pack, and phase A** (the farm-look plan,
+  `docs/progress/farm-look-plan.md`). **The user chose Ninja Adventure** (Pixel-Boy and AAA, CC0)
+  of the three packs shortlisted, because this repository is public and the other two forbid
+  redistribution; F2 (a private repository) and F10 (a word to the artist) fall away. Copying
+  another game's art stays ruled out. **Taken as recommended, the user not having spoken to them,
+  and open at the phase A review:** F6 (the ground-detail rule kept, its sheet painted again from
+  the pack) and F7 (the pack's own edges drawn where the code drew its fringe, banks and cliff
+  faces). **Chosen while building phase A, each the simplest that keeps to "art only":**
+  - The grass's two greens are the pack's two grasses: its green in the meadow, its yellow-green
+    on the second rise, a blend on the first. The pack's grass is flat, so the grass tiles are
+    flat and the texture is the ground details'; the test that asked every ground tile for grain
+    now asks the grass and the marsh to be one flat colour.
+  - The tree pictures grew to 48x48 (from 32x40) so the pack's large trees fit unshrunk, as the
+    plan's section 5 foresaw. A tree still fills only its own cell.
+  - The fringe, the bank and the cliff faces are pictures of a new sheet
+    (`world/tiles/ground_edges.png`, `EdgeAtlas`). Grass that touches a path cell only at its
+    corner, and land that touches water only at a corner, get the pack's corner piece: the code
+    drew nothing there before. For show only.
+  - The water's bank is the pack's earth and foam without the strip of grass the pack draws
+    outside it: the land beside water is not always grass here.
+  - The marsh keeps a green ground (the pack's flat grass in its darker green), not the pack's
+    brown swamp mud, whose purple water this game's one water tile can't be.
+  - The pack is kept untouched in `art/packs/ninja-adventure/`. Unpacked it is 109.9 MB, over
+    the 100 MB the user set, 100.1 MB of it audio this game never uses, so it was left out of
+    phase A's commit and the user was asked. **The user: "Yes, without audio"** (2026-11-25). It
+    is committed without its `Audio` folder (2,046 files, 9.9 MB), which `.gitignore` leaves out;
+    `art/packs/** -text` in `.gitattributes` keeps git from converting line endings in a pack,
+    so what is committed is byte for byte what was downloaded.
+- 2026-11-26 — **The farm look, phase B: buildings, interiors and props from Ninja Adventure**
+  (`docs/progress/farm-look-plan.md`, section 12). **F9 taken as recommended, the user not having
+  spoken to it, and open at the phase B review:** what is drawn in code (chests, dungeon doors,
+  signposts, pickups, plates, push blocks) stays as drawn and is listed as a gap; no colour in
+  code was changed, as no seam needed it. **Chosen while building it, each the simplest that
+  keeps to "art only":**
+  - Houses stay built from repeating tiles. Each of the pack's roofs is cut into a left gable, a
+    middle and a right gable, its 32 rows made 40 by laying plain rows twice: the first eight are
+    the ridge strip, the rest the top row, the eave and the middle. No map or building's data
+    names a whole picture.
+  - The slate roof and the big barn's green boards are the pack's clay and board roofs in its own
+    teals and greens: the pack has neither.
+  - The wall reliefs come from the pack's interior walls: plum stone for the dungeons, timber for
+    the houses' rooms, moss green for the ruin. Their faces are the pack's rows laid again to the
+    relief's 24 and 16; their tops one flat tone, as the pack draws them.
+  - The lattice window lies where `WindowGlow`'s rectangles light it: neither moved.
+  - The ore rocks are one pack rock with its spots recoloured for each ore.
+  - The sprinkler and the build bar's hand have nothing in the pack and stay as they were.
+- 2026-11-26 — **The farm look, phase C: crops, soil, item icons and the boxes' frame from Ninja
+  Adventure** (`docs/progress/farm-look-plan.md`, section 13). **F8 decided by the user**, shown
+  the same seven screens in each look side by side: **"Dark wood, light text"**. The boxes keep
+  today's dark inside and light writing, in the pack's wood frame; the font tool's theme and the
+  menus' text colours are unchanged. **Chosen while building it, each the simplest that keeps to
+  "art only":**
+  - The pack has no crops. A crop's pictures are the pack's plants and roots: its seed, its
+    seedling (browned when withered), a plant of its nature sheet growing and the crop's root or
+    fruit ripe; wheat is the same tuft green and gold, the pumpkin a green ball and an orange
+    one. None of them is a plant the field's overgrowth already uses.
+  - The soil is the pack's dirt: bare plain or with a twig (its pebble looked like a stone to
+    pick up), tilled and watered the same dirt one and three steps darker in the pack's own browns.
+    The plot's rim in code (`FarmPlot.RIM`) is the darker of them.
+  - Items are picked by meaning, centred in the cell, never shrunk. Where the pack's piece is
+    named for something else but reads as this game's thing it is used (its "honey" a custard,
+    its "fortune cookie" an omelette, its "crate of dynamite" a cake, its "crate" a pie dish, its
+    "sushi" a bread roll). The copper and iron tools are its tools with their heads in its bars'
+    colours; the ores are its rock in each ore's colour, so an ore lying where a rock was is not
+    the rock again.
+  - The frame is the pack's wood panel cut into corners of 5 and edges 5 deep and 6 long
+    (`UiParts`; the sheet's size unchanged); a box drawn smaller than two corners has none. The
+    hearts, the energy bar, the item bar's slots and the boxes' rule stay drawn in code (F9) in
+    the pack's colours.
+  - Kept as they were, the pack having nothing like them: the shuttle, the cattail root, the wisp
+    ember and the sprinkler's icons, and the clock's dial.
+- 2026-11-26 — **The farm look, phase D: villagers, animals and monsters from Ninja Adventure**
+  (`docs/progress/farm-look-plan.md`, section 14). **Decided by the user**, shown the pictures of
+  each choice: **F3 "Short, the pack's"** (the villagers are the pack's one-cell people, and the
+  hero will be in phase E), **F5 "Eight faces"** (each villager a pack figure of their own, not
+  one figure recoloured), **F4 "Replace both"** (the PixelLab slime and bat give way to the
+  pack's). **Chosen while building it, each the simplest that keeps to "art only":**
+  - A villager names their figure (`Villager.figure`, set in their scene; `Villager.FIGURES`);
+    the robe and hair colours, the marker palette, the markers' test and
+    `SpriteSheet.recoloured()` are gone with the recolouring. The figure stands at the foot of
+    the 16x32 frame: the frame, the pivot, the feet and the cell they fill are as before.
+    Breathing is the head a row lower, blinking the eyes shut, both cut from the figure.
+  - Who is whom: Master (Bram), Woman (Tilda), Princess (Wenna), Villager4 (Pip), Monk (Rolf),
+    Villager3 (Oda), EggGirl (Edda), OldMan3 (Henrik), picked by eye for age, hair and trade.
+  - Monsters keep their frames, sizes and pivots, each within a pixel or two of today's: the
+    pack's green slime and blue bat, its spirit for the Bogwisp (the flare its rim burnt white),
+    its green goblin-like character for the archer with the pack's bow laid before it while it
+    draws. The pack's shadows drawn on the ground are taken off: the game draws its own.
+    `Enemy.WISP_COLOR` is the spirit's pale blue (`b8dce5`), was teal.
+  - The hen and the cow are the pack's, turned to face left. The pack draws two frames of each:
+    the hen walks and pecks with its second; the cow grazes with its head lifted out and laid
+    three rows lower, and both blink with their eyes shut.
+  - **Kept as they were, the pack having nothing that fits:** the sheep (none in the pack), the
+    butterflies (the pack's are monsters as big as a slime), and the Iron Warden and the Crypt
+    Shade (the pack's bosses are 40 to 70 pixels wide, their frames 32: the nearest, its Giant
+    Spirit, is a smiling flame some 8 pixels wider and taller than where the Shade can be hit).
+- 2026-11-26 — **The farm look, phase E: the hero and the tools in his hands from Ninja Adventure**
+  (`docs/progress/farm-look-plan.md`, section 15). **Decided by the user**, shown four looks side
+  by side: **F11 "Blue, brown hood"** (the pack's one fully animated character, recoloured in the
+  pack's own colours: its olive hood a light brown, its greens two blues; not as drawn in green,
+  not brown all over, and not one of its plain people, who have a walk, one swing frame, an item
+  pose and a fallen pose and nothing else). F3 ("Short, the pack's") holds for him. **Chosen while
+  building it, each the simplest that keeps to "art only":**
+  - **The frame is the pack's own, 32x32,** with his feet at (16, 24) (`PlayerAnimator.FRAME_SIZE`
+    and the new `PlayerAnimator.FEET`; `art/sheets.json`'s pivot). The pack draws its swings,
+    its lunges, its pick-up and its fall up to 19 wide and up to three rows below the feet; a
+    16-wide frame with the soles on its last row would cut them. Only the slicing changed: he
+    stands, collides and is hit where he always was. The reflection in water is laid from his
+    soles (`Reflections`), the item he holds up rests on his hold pose (`HOLD_OFFSET` -31, was
+    -47), and the sword is drawn from the short hero's belt (`Sword.HAND` (0, -6), was -11); its
+    reach is `CombatRules.SWORD_REACH` from his feet, as before.
+  - **Each pose from the pack's own frame:** idle and breathe its idle's first and last frames;
+    the walk its four laid on the game's six (a step twice, passing with the weight down, the
+    other step twice, passing); the swing its attack's first three frames (the pack's character
+    holds nothing: the blade is drawn in code, as before); hold its "show an item" frame and
+    fallen its dead frame, both seen from the front in every row as before; hurt its hit frame.
+    The work poses are its attack too (raise its first frame, strike its third), as the pack's
+    own tool layers are swung; pour is its push (arms held out), reach its pick-up facing front
+    and its push facing up and to the side.
+  - **Made from its frames, where it has none:** blink (the idle with each eye shut to its
+    lowest row) and run (the walk with the head a pixel forward: down on the front and back rows,
+    to the left on the side row).
+  - **The tools:** the pickaxe is the pack's pickaxe layer (a 64x64 cell round its 32x32 frame,
+    cut to `HeldTools`' 40x56 with his feet at (20, 40), so `HeldTools` did not change). The pack
+    has no hoe layer: the hoe is the pickaxe layer with one arm of its head cut away, a blade on
+    one side (left whole when struck facing front, seen end on). It has no can layer: the can is
+    its watering-can icon, held at his side facing front, before him facing sideways, hidden
+    behind him facing up, and lower to fill; it is never tipped (turning it by less than a
+    quarter would spoil its pixels). Copper and iron are phase C's recolouring of the tools'
+    heads and handles. **The sprinkler is today's,** lowered eight pixels to the short hero's
+    hands: the pack has none.
+  - **The master palette is the pack's own** (`art/palettes/hearthvale.gpl`: the 53 colours of
+    its `Palette.png`), as the plan's section 6.3 says it should be after phase E.
+
+## 2026-11-26 — Icons, an axe and the item bar: the plan approved
+The user approved `docs/progress/icons-axe-bar-plan.md` ("Approve as recommended"), shown a summary
+of it and its fourteen questions, with the recommended answer to every one: Q1 icons in the shops,
+the Tab menu and the chest; Q2 a second Tab list, "Pack", of everything he carries, to look at only;
+Q3 16 px lines, five to a list, the boxes grown to hold them; Q4 the sheep's icon cut from today's
+sheep, a gap; Q5 the axe cuts branches, stumps and logs; Q6 **the sword no longer cuts wood** (a bomb
+still does); Q7 the axe's blows and energy as the sword's today; Q8 no skill for chopping; Q9 a
+Copper Axe and an Iron Axe at the workbench; Q10 the axe lies in the farmhouse, for new games and old
+saves, and is not sold; Q11 trees are not felled; Q12 the bar is arranged from a new pause-menu line,
+"Item bar"; Q13 fixed columns (a used-up thing's slot stays empty and it returns there; an upgrade
+takes its tool's column); Q14 the save gains a field read with a default and stays version 6. Built
+in six steps (I1, I2, A1, A2, B1, B2), each stopping for the user's review.
+- **The Homestead's D5 changes** (Q6): "The sword and the pickaxe clear it" becomes **"the sword,
+  the axe and the pickaxe clear it"**: logs and stumps, on the land and in the countryside, want the
+  axe. It is built in step A2; until then the sword still cuts wood. `homestead-plan.md`'s D5 says so.
+- **Q14 bends CLAUDE.md's save rule** (a new version for any change to the save) by decision, as
+  crafting's and the Homestead's phases 2 to 4 did: the field `bar` is read with a default.
+
+## 2026-11-27 — Icons, an axe and the item bar, step A2: what building the axe decided
+Built on the user's word "okay continue" for step A1. The plan's answers (Q5 to Q11) stand as written;
+building it decided these, none of which the plan named:
+- **Where the axe lies:** the farmhouse's cell (4, 7), the open floor west of the doorway, in the row
+  of the first seeds, the hoe and the can (6..8, 7). Nothing in the room moved. The flag `took_axe`
+  keeps it taken, as the hoe's does, so an old save, which has no such flag, finds it.
+- **A blow of the axe is struck at once and shown at the blow,** as the pickaxe's is: the wood is
+  cut (its cell freed, cleared for good on the land, its drop lying but hidden) the moment the stroke
+  begins, and its chips, its sound, its fall and its drop show when the axe comes down
+  (`Breakable.strike(..., show_now = false)`, `show_blow()`). The sword's and a bomb's blows show at
+  once, as before.
+- **The sword's knock is the sound `plate`** (a short, low thump: no new sound), with no shudder, no
+  flash and no splinters, so a knock never looks like a blow that counted. "It wants an axe." is said
+  the first time a visit, by the area; every knock is heard.
+- **The axe facing nothing it cuts** says "There is no wood here to cut." (`ToolUse.CHOP_NOTHING`) and
+  costs nothing, as the pickaxe does at no rock; a left click there with the axe in hand swings the
+  sword instead, as with every tool.
+- **The two recipes' places on the "Make" tab** are its end (`order` 16 and 17, after the wool
+  blanket), so no line before them moved; they need the axe (or the copper axe) and 2 bars, and are
+  known once a copper (or iron) bar is found, as the hoe's are.
+- **`fewer_blows` is read from any tool** (`ToolUse.fewer_blows()`), not only a pickaxe; the hoes and
+  cans say none. `ToolUse.hits_of_blow()` is `1 + fewer_blows`: a stump of three falls to two copper
+  blows (two hits, then one) and one iron blow.
+- **What can break a breakable** is its own list in `DataRegistry` (`BREAKS_ON`: the sword, an arrow,
+  a bomb and the axe); a boss's weak point (`WEAK_POINTS`) can't be the axe.
+
+## 2026-11-27 — Icons, an axe and the item bar, step B1: what building the columns decided
+Built on the user's word "Approve, go on" for step A2. The plan's answers (Q13, Q14) stand as
+written; building it decided these, none of which the plan named:
+- **The first sword takes the front column,** put in before the others, so a new game's bar is the
+  sword first, as it always was, whichever came into the pack first. It happens once a game at most
+  (a sword is never taken away; a better one is in the same column, `"@sword"`).
+- **"Of its own kind" is a tool's `"tool"` stat** (hoe, water, pick, chop): the Copper Hoe takes the
+  column of a hoe he no longer carries, the Iron Watering Can that of a can. Seeds of another crop are
+  not of the turnip seeds' kind: they take a column of their own. A tool he still carries keeps its
+  column, and a second of its kind (a plain pickaxe bought after the copper one) goes on.
+- **Empty columns at the end are not drawn:** the last bomb, with nothing after it on the bar, leaves
+  no empty slot to see (the bar is as short as before), but its column is still kept.
+- **The wheel steps from thing to thing,** over any empty slots between; a number key on an empty
+  slot does nothing and is not heard.
+- **More than nine:** the columns count, empty ones too, so a bar with an empty slot in the middle
+  and nine things is ten slots long and moves along as before, with the one in hand in view. The
+  number keys choose among the nine slots showing.
+- **A saved bar is made sound when read:** a column naming food, a placeable, a kit, a sword by its
+  id, a thing the game hasn't, or a second of one is read as a free column; a `"bar"` that isn't a
+  list is read as missing (today's order). Columns of free slots at the end are left off.
+- **A save from before has no `"bar"`** and gets the sword and the pack's order (`HandBar.default_bar()`),
+  so every older save (the eight fixtures, v1 to v6) loads with the bar it had. The version stays 6.
+
+## 2026-11-27 — Icons, an axe and the item bar, step B2: what building the screen decided
+Built on the user's word "Approve, go on" for step B1. The plan's answer (Q12) stands as written;
+building it decided these, none of which the plan named:
+- **"Item bar" is the pause menu's fifth line,** after Friends and before Settings: Resume, Save,
+  Quests, Friends, Item bar, Settings, Quit to title (seven lines). The game's own pages come first,
+  then the settings, then leaving.
+- **The screen is a page of the pause menu** (`PauseMenu.bar_menu`), as the quest log and the
+  Friends page are, not a box of its own on the HUD: it opens in the pause panel's place, the game
+  stays paused behind it (so the clock stands still), Esc with nothing lifted goes back to the pause
+  menu, and resuming closes it.
+- **Each set-down is made at once** (`GameState.move_on_bar()`), not when the screen closes: there
+  is nothing to cancel but a lift, and Esc puts a lifted thing back without moving anything. The bar
+  in play shows the new order as the game resumes.
+- **The wheel steps a slot and the movement keys up and down a row,** as the plan says; in the
+  other menus the wheel and up and down are the same, but a grid has two ways to go. Left and right
+  step a slot too; both go round, from the end of a row to the start of the next.
+- **What a lifted thing looks like:** it rises over the slot under the cursor (where it would go),
+  and the slot it came from keeps its picture faint in an orange rim until it is set down.
+- **A column that remembers something used up shows as an empty slot,** and is one: a thing set
+  down there swaps with it, so the remembered thing is now remembered in the slot the other came
+  from. An empty slot can't be lifted (a click on it with nothing lifted says "nope").
+- **The rows:** two always, and as many more as the columns fill (`BarCursor.rows_for()`); a thing
+  can be set down in any slot of them, so the bar can be spread past nine.
+- **Sounds:** a lift is `take_up`, a set-down `set_down` (build mode's), a put-back the menu's move.
+- 2026-11-28 — **All the art from PixelLab: the plan approved** (`docs/progress/pixellab-art-plan.md`).
+  The user: "Lets ditch the pack and use pixellab to generate all the art", then, shown the plan, the
+  style probes and the budget, "Approve as recommended". Fourteen decisions, P1 to P14, at the head of
+  the plan: people stay 16 px (P1); the hero is the trial's 16 px wanderer (P2) and the style picture of
+  every call, joined by the approved people and items (P3); a new master palette of about 48 colours
+  from the approved art replaces the pack's 53 (P4); no frame size or pivot changes (P5); the ground
+  from PixelLab's pro tilesets, one shown first (P6); the pack's folder removed at the end, kept in
+  git history (P7); CLAUDE.md's pack rules changed by the coordinator phase by phase (P8); a PixelLab
+  section in `docs/ASSETS.md` and "Art made with PixelLab" in the credits (P9); what is drawn in code
+  stays (P10); villagers face the viewer only (P11); a new title, `TitlePicture`'s places moved to it
+  (P12); a phase over half again its estimate stops and asks (P13); near misses put right by hand,
+  and said so (P14). Seven phases, A to G, each built by its own session and stopped for review.

@@ -70,10 +70,14 @@ res://
   - from the grid: cliff faces with a dark lip below drops (earthy outdoors, cut stone in dungeons), soft shadows
     below solid things, and thin edges beside lower neighbours
   - from the Height layer (`find_ground_edges`, tested), **soft edges**: grass frays over the edge of a path
-    where the two meet on the same level, and water gets a dark line under its bank and foam beside it. No
-    transition tiles: any map gets them.
-- **Tiles** are pixel art painted in code by `tools/greybox/make_tile_texture.gd`; `GreyboxTiles` has the atlas
-  layout. `build_maps.gd` lays out each area's `Height` layer and adds some details by itself:
+    where the two meet on the same level, and water gets a bank and foam beside it. No
+    transition tiles: any map gets them. Since 2026-11-25 (the farm-look plan, phase A) the fringe, the
+    bank and the cliff faces are pictures cut from the art pack's edge tiles
+    (`world/tiles/ground_edges.png`; `EdgeAtlas` says which piece shows which sides): `sides_of` gathers a
+    cell's edges into one piece, and `find_corners` adds a corner piece where the other ground touches a
+    cell only diagonally. The shadows, the lip and the thin edges are still drawn in code.
+- **Tiles** are pixel art in `world/tiles/greybox_tiles.png` (painted in code until the art became PNG,
+  2026-11-19; §14); `GreyboxTiles` has the atlas layout. `build_maps.gd` lays out each area's `Height` layer and adds some details by itself:
   - **house fronts** (`GreyboxTiles.HOUSE_KINDS`, all solid at height 3). A map gives a house as three blocks: a
     roof two rows deep (`roof` clay tiles, `roof_blue` slate or `roof_thatch`), a `wall_upper` row and a `wall`
     row. The baker picks each cell's tile:
@@ -138,12 +142,42 @@ res://
   - poses for a hit (`HURT`, a flinch) and for landing from a ledge hop (`LAND`, for `LAND_TIME`)
   - a pose that overrides both: swinging the sword, lying fallen at zero hearts, or holding an item
     overhead (always seen from the front)
-  - **He is two cells tall** (P1e): frames are 16x32 with the soles on the last row, drawn up from his feet,
-    so he stands on the same spot and collides as he did
+  - **He is short, the art pack's own** (farm-look plan, phase E, 2026-11-26; he was two cells tall from P1e):
+    frames are the pack's 32x32 (`FRAME_SIZE`) with his feet at `FEET` (16, 24), his soles on row 23 and room
+    below for a lunge or a fall, drawn up from his feet, so he stands on the same spot and collides as he did.
+    `Sword.HAND` is his belt at (0, -6); what he holds up is drawn at `HOLD_OFFSET` (-8, -31), resting on his
+    hold pose; his reflection in water is laid from his soles (`Reflections`)
 
   `hold_up(icon)` shows that last pose, with the item's picture above the hands, for `HOLD_TIME`. The area calls
   it when the hero picks up an item, opens a chest or takes a heart container. It's for show only: moving or
   swinging ends it at once.
+  **Work by hand** (tool polish, step 3): `reach()` shows the reach pose for `REACH_TIME` (a withered crop
+  cleared, an animal petted with nothing to take, hay put in the silo); `hand_up(icon)` reaches, then holds
+  `icon` up for `HAND_UP_TIME` (a crop picked, an egg, wool or milk taken). Both are for show only: they
+  never stand him still, and moving or swinging ends them at once. A petted animal with nothing to give
+  shows a `HeartPop` (a small heart that rises six pixels and fades in half a second, the one effect
+  allowed to rise); hay put in the silo throws a little `chaff`.
+
+  **Work** (tool polish, 2026-11-19): a stroke of a tool, a seed or the sprinkler is the motor's attack
+  state as before (it stands him still for the tool's time), but the area tells the hero what it is
+  (`PlayerController.work(item_id, kind)`), and he shows it in place of the sword's swing:
+  - `ToolStroke` (`core/player/`, pure) says, by the motor's progress, which pose (the hoe and the
+    pickaxe raised until `BLOW`, 0.35 of the stroke, then struck; the can tipped, or dipped to fill; a
+    seed and the sprinkler reached down), and whether the tool is still in his hands (the sprinkler
+    leaves them at the blow).
+  - The animator's `WORK` pose shows one of four columns: raise, strike, pour, reach.
+  - The tool is a `HeldTool` (a `Sprite2D` child of the hero, made in `_ready()`): a frame of
+    `HeldTools.SHEET` (`gameplay/art/held_tools.png`), laid from his feet, mirrored with him in place,
+    behind him when he faces up. Facing up, the blow and the can are hidden by him.
+  - For show only: the work is done when the stroke begins, as it always was, and its length is the
+    tool's. A swing, a shot or a hit ends the work pose. `ToolFlash` is left for a tool with no
+    picture in his hands (none now).
+  - **The blow** (step 2): the area starts a stroke with `motor.attack(..., ToolStroke.BLOW)`, and the
+    motor emits `struck` once when the stroke is that far through, or as it ends early (a hit), so
+    nothing waits for ever. What the stroke shows waits for it (`AreaController.at_the_blow()`):
+    its sound, its bursts, the cell's new look (`FarmPlot.hold()` keeps a cell drawn as it was until
+    `let_go()`), a rock's blow (`Rock.strike(fewer, false)`, then `show_blow()`), and what a rock
+    leaves, hidden until then. The motor's time is untouched.
 
   The motor's state machine has one script per state:
   - `ground`: walks at `WALK_SPEED`, or `SPRINT_SPEED` while sprinting, times `speed_scale` (the controller
@@ -161,8 +195,18 @@ res://
   - Every physics frame, `AreaController.resolve_combat()` lets each active HitBox hit the other team's HurtBoxes
     it touches. A `Hit` carries damage, a push and the source. Contacts are checked in code with `CombatRules`
     (pure), not with physics Area2Ds, so they match the grid-checked movement and stay deterministic in tests.
-  - The sword (`Sword`, a HitBox child of the hero) is a 120° arc with 20 px reach, and hits each target once per
-    swing. Its damage, knockback and cooldown come from the strongest `weapon_melee` item held
+  - The sword (`Sword`, a HitBox child of the hero) is a 120° arc with 28 px reach from his feet
+    (`CombatRules.SWORD_REACH`; it was 20 until the user asked for a longer one on 2026-11-25), and hits each
+    target once per swing. With a target's own radius (6 for a monster, a weed, a pot or a crystal) a swing takes
+    in the next cell all round the front and the cell two straight ahead. **A blow never passes through a wall:**
+    `Sword.touches()` also asks `CombatRules.clear_between()` (pure) whether any cell on the line from his feet
+    to the target, leaving out the two ends, stops a blow (`TerrainQuery.stops_blow(cell, level)`: a solid cell,
+    a closed door, off the map, or ground higher than his own; stairs, pits, lower ground and whatever merely
+    stands in a cell don't). A line that only grazes a blocking cell's corner (within `GRAZE`, 3 px, of an edge
+    with open ground across it) is let by, so a blow at something diagonally beside him is as it was; the seam
+    between two walls lets nothing by. Higher ground stops it so the crystals on raised platforms in the keep and
+    the cistern, placed for the bow, stay the bow's. The drawn blade is `SWORD_REACH * 0.65` long (13 px at 20,
+    18 at 28) and a faint sweep at the reach round his feet shows the ground the swing covers. Its damage, knockback and cooldown come from the strongest `weapon_melee` item held
     (`CombatRules.best_melee_weapon`). Hazards (brambles) are HitBoxes on the enemy team.
   - The hero's HurtBox takes hits through the motor (knockback and invincibility), then `GameState.damage()`.
   - At zero hearts the area waits `RESPAWN_DELAY`, then puts the hero back at its **entrance** (where they
@@ -245,6 +289,17 @@ res://
     - Bound, its touch does no harm, so the hero can close in.
   - The area sets enemies up on load. They're back on every visit, and nothing about them is saved (except
     that a boss stays beaten).
+  - **A drop still lying when he leaves or the game saves** (2026-11-23) is kept:
+    `AreaController.keep_what_lies()` turns every ItemDrop into the LeftItems flag of its cell, on
+    every way out (an exit, the lift, a fall, the day's end, the ending) and before every save
+    (`save_here()`, sleeping, the pause menu's Save through its `saving` signal).
+- **Dungeon rules** (harder dungeons, 2026-11-23): `DungeonRules` (`core/enemies/`, pure) reads
+  `data/rules/dungeon.json`, whose `places` name a dungeon's id (or an area's, for the quarry's floors)
+  and what a monster there is multiplied by: `health` and `damage` (its touch and its arrows, both
+  rounded up), `speed`, `sight`, `hearts` (the weight of its heart drops) and `shot_cooldown`. The area
+  sets each enemy's `place` to its `flag_scope()` before setup, and `Enemy.setup()` takes the data
+  through `strengthen(data, place)`. A place not named, a boss, and a monster only there by night are
+  left as they are. Night is outdoors only, so the two rules never meet.
 
 ## 6. Dungeons & puzzles
 - **Rooms:** a dungeon is one area (`dungeon_id` set on its AreaController) cut into equal rooms of `room_size`
@@ -288,6 +343,22 @@ res://
   - **Pressure plate:** the hero or a block on it sets its flag, and stepping off clears it unless it `latches`.
   - **Crystal switch:** a sword, arrow or bomb hit sets (or toggles) its flag, with a short lockout; red when
     off, blue when on.
+  - **A crystal that turns back** (harder dungeons, 2026-11-23): with a `hold_time` a hit makes it blue
+    for that long (`PuzzleRules.crystal_holding`), blinking white in its last `WARNING_TIME`
+    (`is_warning()`), then red with the snuff's sound; another hit gives it its whole time again. It
+    starts every visit red. Shutters waiting on several need them blue at the same time.
+  - **Plates in an order** (2026-11-23): a `PressurePlate` with an `order` (1 up) is one of the set
+    sharing its `flag`. `PlateSequence` (`core/puzzles/`, pure) counts the steps: the next in turn moves
+    it on (the plate stays down), one out of turn starts it over ("nope"; plate 1 counts as a new
+    start), the last sets the flag for good. `PlateOrders` (`AreaController.plate_orders`) feeds it the
+    plates stepped onto each frame, from `update_plates()`, and `update_room()` starts unsolved sets
+    over. A set already solved shows every plate down. Nothing of the progress is saved.
+  - **A shutter that opens when off** (2026-11-23): `opens_when_off` weighs its flags turned over
+    (`PuzzleRules.weighed`): a flag anything but true counts as met. It never latches, whatever
+    `stays_open` says. With a toggling crystal, one hit opens one way and shuts another.
+  - **A shutter whose puzzle changed after games were saved** (2026-11-23) names `open_if_past`, a
+    flag: with `stays_open`, a game in which it is set had it open and keeps it open (the cistern's
+    plate room: its old plate's flag, `cistern_b_plate`, which the new plates never set).
   - **Cracked wall:** a `DungeonDoor` kind opened for good only by a bomb's blast.
   - A `Hit` carries its kind (sword, arrow, bomb, contact) so pieces can tell them apart.
   - **Pits:**
@@ -298,6 +369,9 @@ res://
       block is part of it. With a `block_id` it stays sunk for good (`DungeonState.block_flag` holds the cell);
       without one it's lifted out when its room resets.
     - A drop from something beaten over a pit (a bat) lands on the floor beside it.
+    - **A block added after games were saved** (2026-11-23) names `sunk_if_past`, a flag, and
+      `sinks_at`, a cell: a game with that flag set got past its pit before it stood there, and finds
+      it sunk there (the crypt's `FloorBlockB`, past the Reliquary's door).
   - **Torch** (a standing brazier): E lights it if the hero carries a lantern. Burning, it sets its flag, so
     shutters wait on torches as they do on plates and crystals.
     - `always_lit`: burns from the start (the light of the crypt's first rooms).
@@ -374,16 +448,18 @@ res://
 | `data/quests/` | one quest per file |
 | `data/dialogue/` | one conversation per file |
 | `data/enemies/` | one enemy type per file |
-| `data/breakables/` | one breakable (grass, pot) per file |
+| `data/breakables/` | one breakable (grass, pot, fallen branch, old stump) per file |
 | `data/recipes/` | one recipe per file: what a dish needs and what it makes |
+| `data/crafting/` | one crafting recipe per file: where it is made (the workbench or the furnace), what it needs, what it makes, and when it is known (§28) |
 | `data/crops/` | one crop per file: how long it takes, its seed, what it gives, its prices |
 | `data/shops/` | one shop per file: its wares and prices, whether it sells seeds and buys crops |
-| `data/rules/` | one set of rules per file: the numbers a system runs on (`time.json`: the day's clock; `energy.json`: the hero's energy; `hours.json`: who is where when; `night.json`: what the night does to monsters; `farm.json`: the hero's plot) |
+| `data/rules/` | one set of rules per file: the numbers a system runs on (`time.json`: the day's clock; `energy.json`: the hero's energy; `hours.json`: who is where when; `night.json`: what the night does to monsters; `farm.json`: the hero's plot; `skills.json`, `friendship.json`, `mine.json`; `crafting.json`: the furnace's load, the chest's slots and the home's furnishings) |
 
 DataRegistry validates required fields and resolves every cross-reference at load. A set of rules must be one
 the game knows (`RULE_SETS`), and is checked by the class that reads it (`DayClock.problems()`,
-`EnergyRules.problems()`, `Hours.problems()`, `NightRules.problems()`, `Farm.problems()`). A tool item is
-checked by `ToolUse.problems()`.
+`EnergyRules.problems()`, `Hours.problems()`, `NightRules.problems()`, `Farm.problems()`,
+`Crafting.rules_problems()`). A tool item is checked by `ToolUse.problems()`, and a crafting recipe by
+`Crafting.problems()`.
 
 ## 9. Save format
 ```json
@@ -438,6 +514,16 @@ a cell, until the area places them. Bump `version` on breaking changes and add a
   - `SaveSystem._v3_to_v4()` gives an older save all four empty, and puts it past the story's gates
     (`StoryGates.past_the_gates()`): the first crop counts as planted, the keep's gate is open, and the crypt's
     bars are up if the Warden had fallen. A test loads a real version 3 save made inside the keep.
+- **Version 5** (mining and crafting, 2026-11-17) added `mine` (§27), and with crafting `home` (the
+  furnace's load and the chest's stacks), `found` (what he has ever held) and a `sprinkler` in a cell of
+  `farm` (§28). The three that came with crafting are read with defaults, so the version did not change
+  again. `SaveSystem._v4_to_v5()` gives an older save a mine of its own, a cold furnace, an empty chest and
+  nothing found; a test loads a real version 4 save.
+- **Version 6** (the Homestead, 2026-11-18) added `homestead` (§30): `{ "cleared": ["x,y", ...] }`, the
+  cells of the farm cleared for good. Later phases add fields to it, read with defaults.
+  `SaveSystem._v5_to_v6()` gives an older save an overgrown homestead and moves nothing: the home is the
+  same area and the plot's cells are the field's clear corner. A test loads a real version 5 save made
+  inside the old cottage (`tests/fixtures/saves/v5_in_the_old_cottage.json`).
 
 ## 10. Testing
 Every class in `core/` has gdUnit4 tests. Areas get layout tests (reachability from the spawn with the real
@@ -543,6 +629,16 @@ run headless; see CLAUDE.md for the command and gotchas.
     draws it in code: slots of 20 px in the middle of the bottom of the screen, the one in hand lit, a mark
     at an end where the bar goes on. It is hidden during a conversation and behind the lists, and takes no
     clicks. The prompt and the message line sit above it.
+    **Columns** (step B1 of `docs/progress/icons-axe-bar-plan.md`, 2026-11-27): `GameState.bar` is a list of
+    columns, each an item id, `HandBar.SWORD` (`"@sword"`, whichever sword is best) or `HandBar.EMPTY` (`""`, a
+    column that remembers nothing). `HandBar.settled()` gives everything for the hand he carries a column
+    (the first sword the front one; a tool the column of a tool of its `"tool"` kind he no longer carries;
+    else the first column that remembers nothing, else a new one at the end), and is applied by
+    `add_item()` when something for the hand comes in and by `from_dict()`. A thing used up keeps its
+    column: `HandBar.columns()` shows it as `{}` (an empty slot: its rim, no picture), and leaves off the
+    empty columns at the end. `stepped()` steps over empty columns, `take_in_hand()` refuses one, and
+    `moved()` (a swap) is for the screen of step B2. The save keeps `"bar"` in version 6; a save without it
+    gets `HandBar.default_bar()`, the sword and the pack's order, as the bar always was.
   - **The mouse points in menus** (the user's request, 2026-11-15). `MenuPointer` (`core/menus/`, pure) says
     which line of a list a point is on; `MenuInput.line_under(label, event, lines)` asks it about a menu's
     own list (the event made local to the label, lines `MenuInput.line_height()` high). Each menu, on the
@@ -552,6 +648,14 @@ run headless; see CLAUDE.md for the command and gotchas.
     chosen does nothing. The wheel is up and down in every menu (`MenuInput.is_up()` / `is_down()`), which
     scrolls a list longer than its box. At Tilda's a click on "Buy" or "Sell" turns to that list
     (`ShopMenu.tab_under()`), and a click between them does nothing.
+  - **Pictures beside the lines** (icons, an axe and the item bar, step I1, 2026-11-26): the shop's two
+    lists, the Tab menu and the chest's two lists show each line's 16x16 icon at its left
+    (`ItemIconColumn`, `ui/item_icon_column.gd`, a Control beside the list's Label that only draws), in
+    lines 16 px apart (the Label's `line_spacing` 5 on the 11 px face). The menu hands it the icons of
+    the lines shown, from its first shown line, so they scroll with the words (`shown_icons()`); an
+    item's is `ItemIcons.name_for()`, an animal's its data's `icon` (`Herd.icon_of()`). The words are
+    as they were (`shown_lines()`). The pointer finds a line on its picture too:
+    `MenuInput.line_under(..., lead)` widens each line `ItemIconColumn.WIDTH` to the left.
   - Every menu takes either click as its yes (`MenuInput.is_confirm()`: interact, use_hand or Enter). Tab or
     Esc leaves any list (`MenuInput.is_back()`).
   - **A conversation is answered with the left click** (`MenuInput.is_answer()`: use_hand, Enter, or A on a
@@ -611,12 +715,28 @@ run headless; see CLAUDE.md for the command and gotchas.
     - sparks where blows land
     - dust from blasts, pushed blocks and sprinting feet
     - sparkle from pickups and crystals
+    - **the strokes' (tool polish, D5, a bend of "A still world" the user allowed):** clods from the
+      hoe, a splash of water, seeds from the hand, chips and rubble of a rock in its own colours
+      (`Rock.chip_colours()`, read from its picture), splinters of wood. Each is thrown up and comes
+      to rest on the ground (its `floor`) within half a second; none rises or hangs. `Pour` is the
+      water from the can's spout and `Ripple` a ring on the water where the can is dipped.
+    - a blow that doesn't break a rock, a log or a stump shudders it a pixel and lays its white
+      picture over it, half seen, for a moment.
 - **Volume:** `SettingsData` adds music and sound volume (0–10, default 7). `Audio` sets each bus (0 mutes).
 
 ## 14. Sprites
-- **Every actor is pixel art painted in code**, like the hero. The art lives as ASCII in `tools/art/`:
+- **The art is PNG (since 2026-11-19, `docs/progress/png-art-plan.md`).** Every picture the game shows
+  is a PNG where the game loads it, and is its own source: edited in Aseprite or replaced (`art/README.md`).
+  `art/sheets.json` lists each PNG's size, frames in order, rows, flash row and pivot, and
+  `tests/art/art_sheets_test.gd` checks every PNG and every script's frame names against it; the
+  palettes are in `art/palettes/`; `docs/ASSETS.md` says where each picture came from. **The tools named
+  below and in later sections painted the art until then;** they are retired to `tools/retired/`
+  (ignored by Godot) with the part of `PixelGrade` that graded a picture as it was baked. What follows
+  is how the art was made and what it is; the frames and their order are the same in the PNGs.
+- **Every actor is pixel art**, painted in code until the switch, like the hero. The art lived as ASCII in `tools/art/`:
   - `make_player_sprite.gd`: the hero, brown-haired with his blue hood down, a blue tunic with a gold hem and a
-    red scarf. Three rows (down, up, side; right is the side row mirrored) of twenty-one 16x32 frames.
+    red scarf. Three rows (down, up, side; right is the side row mirrored) of twenty-five 16x32 frames (twenty-one until the tool polish added four work poses). Since the farm-look plan's phase E (2026-11-26) the sheet is the art pack's animated character instead (32x32
+    frames, `docs/progress/farm-look-plan.md` section 15); what follows is how the tall hero was made.
     - **He is put together from parts** (P1e), so every frame of a facing has the same head and clothes:
       `HEADS` (rows 0-11), `BODIES` (a pose, rows 12-22) and legs (`LEGS_FRONT`, `LEGS_SIDE`, rows 23-31), joined
       by `frame()` as `RECIPES` says. The second half of the walk is the first on the other foot: the legs
@@ -632,6 +752,14 @@ run headless; see CLAUDE.md for the command and gotchas.
     small pack behind.
   - `make_sprites.gd`: everything else, namely slime, bat, goblin archer, the Iron Warden, the Crypt Shade,
     villagers, items and pickups, the crystal switch, the torch, the training dummy and brambles
+    - and the tools in his hands (`HELD`, painted by `held_sprite()` to `held_tools.png`): 40x56
+      frames with his feet at (20, 40), each a block laid at a corner and named
+      `<item>_<facing>_<pose>`, the fists painted over the handle where his work poses' hands are.
+      The copper and iron tools are made from the plain ones by swapping the head's colours.
+      `HeldTools` names them in the same order (a test checks).
+  - The hero's work poses (`worked()` in `make_player_sprite.gd`) are columns 21 to 24, put together
+    from his parts like the rest: raise (the swing's wind-up body), strike and pour (the slash's), and
+    reach (the follow-through's, a pixel lower), all with the sword on his back.
 
   Each sprite becomes `gameplay/art/<name>.png`. Its frames sit side by side in the order the tool lists them, and
   below them the same frames as white silhouettes for hit flashes. Edit the art in the tool, never the PNGs.
@@ -648,8 +776,9 @@ run headless; see CLAUDE.md for the command and gotchas.
     than its own tile.
   - **Left alone:** the white flash rows, and the villagers' marker colours.
   - A colour painted exactly in the outline colour is treated as outline, so eyes have a colour of their own.
-  - Things drawn at runtime match it: code-drawn outlines use `PixelGrade.INK`, and the grass fringe on paths
-    uses `HeightShading.fringe_color()`, which warms the ground colour as the tiles are warmed.
+  - Things drawn at runtime match it: code-drawn outlines use `PixelGrade.INK`. (The grass fringe on paths
+    was drawn in `HeightShading.fringe_color()` until 2026-11-25; it is a picture now, and
+    `GreyboxTiles.GROUND_COLORS` are the grass tiles' own colours.)
 - **Light and air** (art pass 4), all for show: none of it changes movement, combat or what can be seen.
   - `Ambience` (`world/areas/`) reads what kind of place an area is from its tiles: a dungeon (it has a
     `dungeon_id`), a house's inside (it has inner walls), else outdoors. It also finds the tiles that give light
@@ -695,7 +824,8 @@ run headless; see CLAUDE.md for the command and gotchas.
     None are in the air.
   - **Water** (`WaterSurface`): one rectangle over the water's bounds, just above the Height layer, with a shader
     that reads a one-pixel-a-cell map of the water: a slow swell, glints, sparkles, and foam at the bank one to
-    three pixels wide. `HeightShading` keeps only the dark line under the bank.
+    three pixels wide. `HeightShading` draws the bank's picture over it (earth and a line of foam,
+    `WaterSurface.BANK` pixels deep), and the moving foam laps on from where that ends.
   - **Reflections** (`Reflections`): a mirror `Sprite2D` (flipped, hanging below the feet) for the hero and for
     each tree within three cells north of water, shown only on water cells by a shader with the same map.
   - **Mist** (`Mist`, `gameplay/ambient/`): two layers of noise in four flat steps, pinned to the world, for the
@@ -744,13 +874,18 @@ run headless; see CLAUDE.md for the command and gotchas.
     with a diamond in the middle. `bracket_arms()`, `rule_parts()` and `diamond_rows()` say where, and are tested.
 - **Drawing:** `SpriteSheet.draw(canvas, texture, frame, size, origin, flip_h, white, tint)` draws one frame.
   - Origins are rounded so sprites stay on the pixel grid.
-  - A negative width mirrors it (side views face left).
+  - A negative width mirrors it (side views face left). This engine mirrors a negative-width rectangle
+    in its own place, so the corner stays where it is (`target_of()`; until the tool polish's step 4 it was
+    moved a frame's width right first, and every creature facing right stood off its node).
   - Scripts name frames in dictionaries (`Enemy.SLIME_FRAMES`, `Boss.FRAMES`, `ItemIcons.FRAMES`...), and a test
     checks they match the tool's order.
   - Shadows, glows, sparks, poofs, arrows and the sword's swing stay drawn in code: they're effects, not shapes.
-- **Villagers** are painted in marker colours (magenta robe, cyan hair). `SpriteSheet.recoloured()` swaps them for
-  each villager's `robe_color` and `hair_color`, once per look.
-  - **As tall as the hero** (P1e): 16x32, feet mid-cell where they were. A villager still fills only its own cell.
+- **Villagers** are each a figure of their own (farm-look plan, phase D, 2026-11-26): the art pack's short people,
+  eight on one sheet, each resting, breathing and blinking. A villager names theirs in their scene (`figure`, one
+  of `Villager.FIGURES`). Until then they were one figure in marker colours, recoloured for each.
+  - **A frame as tall as the hero's** (P1e): 16x32, the figure (16x16) at its foot, feet mid-cell where they were
+    (the hero's is 32x32 since the farm-look plan's phase E: as tall, wider).
+    A villager still fills only its own cell.
   - **They breathe and blink** (`Idling`, `core/ambient/`, pure): out for `BREATH_OUT` of every `BREATH_EVERY`
     seconds, eyes shut for `BLINK_TIME` every `BLINK_EVERY`, never mid-breath. Each starts at a moment of their
     own (`phase_of(cell)`), so they don't move as one. A villager redraws only when its look changes.
@@ -795,8 +930,8 @@ run headless; see CLAUDE.md for the command and gotchas.
   by his bed (`WorldPaths.HOME_AREA`, `HOME_BED`), saves, and leaves `GameState.arrival_notice` for the home
   area to say once as it loads (words that are not part of a save). `_process` stops there for the frame: the
   rest of it would write where he stood over where he is going.
-- **Home and sleep (P2b):** `home` is an area like the other houses (the thatched cottage's inside; its door is
-  an `AreaExit` in the village). The bed is a `Bed` (`gameplay/interactables/`), a `Talkable` on the bed's
+- **Home and sleep (P2b):** `home` is an area like the other houses (the farmhouse's inside since the
+  Homestead, §30, and the thatched cottage's before it; its door is an `AreaExit` on the homestead). The bed is a `Bed` (`gameplay/interactables/`), a `Talkable` on the bed's
   tile whose conversation is data (`data/dialogue/bed.json`). Its first answer has the effect `sleep`:
   `EffectApplier` calls `GameState.sleep()`, which starts the next day, fills hearts and energy and emits
   `EventBus.slept`; the area running then saves the game and says so.
@@ -881,7 +1016,7 @@ run headless; see CLAUDE.md for the command and gotchas.
   (`GLASS`: each window tile and where its glass is). It draws a warm pane over each, unshaded so the night
   doesn't dim it, over the walls and under everything that stands in front of them. `_update_light()` lights
   it with the lamps (`DayClock.lamps_lit()`). Only the village has windows to light.
-- **The tune:** `AreaController.tune_now()` is the area's `music`, or `NIGHT_TUNE` when `is_night_outdoors()`.
+- **The tune:** `AreaController.tune_now()` is the area's `music`, or when `is_night_outdoors()` the area's own `night_music` if it names one (only the homestead does, §30) and `NIGHT_TUNE` if not.
   `_play_tune()` asks for it at load and on `time_changed`, but only when it is another than the one it last
   asked for, so a boss's tune is left alone.
 - **Sounds:** `eat` (eating), `collapse` (as he falls), `morning` (a cock-crow: after sleeping, and when he
@@ -889,7 +1024,8 @@ run headless; see CLAUDE.md for the command and gotchas.
 - **Tools:** `tools/capture.gd` has the action `shut` (the hero tries the shop's door at 19:00).
 
 ## 20. Farming
-- **The farm's rules are data** (`data/rules/farm.json`): the plot's size in cells (6 by 3) and how many dry
+- **The farm's rules are data** (`data/rules/farm.json`): the plot's size in cells (12 by 6 since the
+  Homestead, §30; 6 by 3 before it) and how many dry
   mornings wither a crop (3b). What hoeing and watering cost is in the energy rules (`hoe`, `water`).
 - **`Farm`** (`core/farming/`, pure) is the plot: which cells are tilled and which watered. Cells are the
   plot's own ((0, 0) is its north-west corner), so the plot can lie anywhere. `till()` and `water()` return
@@ -899,7 +1035,8 @@ run headless; see CLAUDE.md for the command and gotchas.
   `clear()`). `till_soil()` and `water_soil()` change it and emit `EventBus.farm_changed`;
   `start_next_day()` calls `new_day()`, so sleeping, collapsing and staying up all dry the soil.
 - **`FarmPlot`** (`world/areas/`) is the plot as it lies in an area: a node at the plot's north-west corner
-  (Hearthvale's is at cell (12, 18), between the shop and the well). It draws each cell from
+  (the homestead's is at cell (22, 17), below the farmhouse; until the Homestead it lay in Hearthvale at
+  (12, 18), between the shop and the well). It draws each cell from
   `gameplay/art/soil.png` (bare in two kinds, tilled, watered) and redraws on `farm_changed`. It blocks
   nothing and nothing is picked up from it. As the area loads it takes the Decor tiles off its cells
   (`clear_ground()`): no map is re-baked for it. It sits just after the Decor layer in the scene.
@@ -941,19 +1078,31 @@ run headless; see CLAUDE.md for the command and gotchas.
   two of its own for each crop (growing, ripe); `FarmPlot.crop_frame()` picks one, falling back to the shared
   ones for a crop with none. All are 16 by 16 and drawn flat by the plot, under everyone: a crop never
   blocks, hides or is hidden.
-- **Tools:** `tools/playtest.gd -- farm` starts on the road by the plot with both tools and seeds of every
-  crop; `tools/capture.gd` has the actions `farm`, `hoe`, `fill`, `tools_menu`, `crops` (a plot in the
+- **Tools:** `tools/playtest.gd -- farm` starts on the homestead's road above the field's clear corner
+  with both tools and seeds of every crop; `tools/capture.gd` has the actions `farm`, `hoe`, `fill`, `tools_menu`, `crops` (a plot in the
   middle of a season), `plant` and `seeds_menu`.
 
 ## 21. The shop
 - **A shop is data** (P3c; `data/shops/<id>.json`, schema `docs/data/shop.schema.json`): `name`, `sells` (its
-  own wares: an item, how many a deal gives, the price), `sells_seeds` and `buys_crops`. Seed prices and what
-  a crop sells for are in `data/crops`, so a new crop is on both lists without touching the shop. There is
-  one shop, `tilda`.
+  own wares: an item, how many a deal gives, the price), `sells_seeds`, `buys_crops`, and `buys` (the other
+  things it pays for: an item and the price of one). Seed prices and what a crop sells for are in
+  `data/crops`, so a new crop is on both lists without touching the shop. There was one shop, `tilda`, until the Homestead's phase 4 added a
+  second, `oda` (Farmer Oda's stall, §30), whose wares are animals: a ware may be `{ "animal", "price" }`
+  in place of an item.
+  (Since the Homestead's phase 2 she also sells fibre five at a time, hedges, flower beds and
+  saplings: seven more lines of `sells`, §30.)
+- **What Tilda buys from the quarry** (mining and crafting, phase 3a) is her `buys` list: copper ore 2,
+  iron ore 3, gold ore 7, a crystal 10, a copper bar 8, an iron bar 12, a gold bar 25 (a third less than
+  first set: the tuning of phase 3). Stone, wood and
+  coal are not on it, so they are not bought. **A new thing to buy is a line of data.**
 - **`Shop`** (`core/shop/`, pure) says what is on each list: `wares(shop, crops)` (her own wares in order,
-  then a seed of every crop, cheapest first) and `offers(shop, crops, stacks)` (the harvest he carries, with
-  how many and the price of one). `why_not_buy()` and `why_not_sell()` say why a deal can't be made: not
-  enough coins, no room for all a deal gives, a full purse. `problems()` is run by the registry on every shop.
+  then a seed of every crop, cheapest first) and `offers(shop, crops, stacks)` (the harvest he carries, in
+  the order of the seeds, then what `buys` names and he carries, in that list's order: each with how many
+  and the price of one; a thing is offered once, a crop's own price first). `bought_things(shop)` is the
+  `buys` list as read. `why_not_buy()` and `why_not_sell()` say why a deal can't be made: not enough coins,
+  no room for all a deal gives, a full purse. `problems()` is run by the registry on every shop, and checks
+  `buys` as it checks `sells`: a list, each entry an item that exists and a whole price of 1 or more, no
+  item twice.
 - **`GameState.buy(ware)` and `sell(offer)`** make a deal or return why not (Shop's words), and then nothing
   has changed. Selling is one at a time. Coins and items are already saved: the save format is as it was.
 - **`ShopMenu`** (`ui/`, a child of the HUD) is the counter: the two lists as tabs ("[Buy]  Sell"), the purse
@@ -966,9 +1115,10 @@ run headless; see CLAUDE.md for the command and gotchas.
   mode is `buy` or `sell`. While the list is open `is_in_menu()` is true: the hero stands still and the clock
   with him.
 - **Tilda's conversation** (`data/dialogue/shop_tilda.json`) has the eggs she is owed, "Let me see what you
-  sell.", "I have crops to sell." and "Just looking."
+  sell.", "I have things to sell." (it read "crops" until she bought ore) and "Just looking." Her greeting
+  says she buys what he grows and what he digs out of the quarry.
 - **Tools:** `tools/playtest.gd -- market` starts at her counter with coins and a harvest; `tools/capture.gd`
-  has the actions `shop_buy`, `shop_sell` and `meals`.
+  has the actions `shop_buy`, `shop_sell`, `shop_ore` (her list with a pack from the quarry) and `meals`.
 
 ## 22. The story over days
 P4a (`docs/progress/P4-plan.md`). The story is still data; what is new is three small things data may say, a
@@ -1019,7 +1169,8 @@ P4b (`docs/progress/P4-plan.md` section 11). Three skills that rise with use and
   `food_energy()` are what the rest of the game asks.
 - **Where points come from:**
   - combat: `AreaController._on_enemy_died()` (a `monster`, or a `boss` for an `ArenaBoss`)
-  - farming: `GameState.till_soil()` (`till`) and `harvest()` (`harvest`)
+  - farming: `GameState.till_soil()` (`till`) and `harvest()` (`harvest`), and since the Homestead's
+    phase 4 `pet_animal()` when it takes a product (`tend`, §30)
   - cooking: the effect `practise`, which `Cooking.dialogue()` gives each dish's answer after its `give_item`
 - **What a level does:**
   - combat eases `swing` and `shot`; farming eases `hoe` and `water`. The hoe is paid before the cell is
@@ -1087,14 +1238,21 @@ field on recipes.
     the flag
   - two marks, and the favour's quest not started: a node that asks it ("Not just now." goes to their usual
     start); or two marks and the recipe's flag not set: a node whose `on_enter` teaches it
-- **The four favours** are quests of one shape: a first stage with two objectives (have the thing; bring it)
+  - three marks, and the favour's quest not started, for the two who teach at two marks (Wenna, Shepherd
+    Edda): a node that asks it. It stands after the lesson in `openings`, so a hero who comes to three
+    marks untaught is taught first and asked at the next talk.
+- **The favours** are quests of one shape: a first stage with two objectives (have the thing; bring it)
   that moves on by a flag, and a `done` stage whose `on_enter` gives the reward. The villager's start node has
   the answer that hands the thing over (it takes it and sets the flag) and one that reminds him what was
-  asked.
+  asked. There are seven: Pip's, Guard Rolf's, Farmer Oda's and Elder Bram's (P4d), Old Henrik's
+  (Willowmere), and two that want what the quarry gives (mining and crafting, phase 3a): Wenna's "Black
+  for the Loom" (five coal; 30 coins and two Cherry Blossom Tea) and Shepherd Edda's "New Shears" (two
+  iron bars; 50 coins and a Shepherd's Pie). Rewards are `give_item`, so a full pack loses none of them.
 - **Nothing is saved that wasn't before:** a recipe known and a present given are flags, quests are quests.
 - **Tools:** `tools/playtest.gd -- late` is the sixth morning with every villager a gift short of two marks;
   a scenario may give a `day` and `friends`. `tools/capture.gd` has `friend:<villager>:<points>` (talk to the
-  villager faced with that friendship), `long_log` and `new_dishes`.
+  villager faced with that friendship), `favour:<villager>:<points>` (the same, with the recipes that are
+  taught at two marks known already), `long_log` and `new_dishes`.
 - **The whole story in one test** (`tests/world/whole_story_test.gd`): a new game through every gate to the
   ending's lines in six days, with a friend made, a favour done and a recipe learned. The two boss fights are
   stood in for by their flags.
@@ -1157,3 +1315,556 @@ the marsh by day, step 2, the Bogwisp, and step 3, Old Henrik, are all built.
     while they burn: a Bogwisp there has a body.
 - **Played from the keys:** a scratch script (not in the repository) drove the favour and the fight in a
   real window; `docs/progress/LOG.md` has what it pressed and what happened.
+
+## 27. The Old Quarry
+Mining (the user's request, 2026-11-17; `docs/progress/mining-crafting-plan.md`, phase 1). Crafting
+(phase 2) is §28; the balance pass (phase 3) is §29.
+- **Eleven places.** The mouth is six cells of the North Fields' east tree line (`quarry_rock` and
+  `mine_mouth` tiles; `QuarryMouth`, an `AreaExit`). The entrance hall is the area `quarry`; the nine floors
+  are the areas `quarry_1` to `quarry_9`, each one screen (20 by 11 cells).
+- **Maps from sketches.** A map in `build_maps.gd` may be a `"sketch"`: rows of characters, a cell each,
+  laid before its blocks (`#` the base, `~` water, `^` a ledge at height 1, `S` stairs, `T` a timber prop,
+  `o` floor with a rock marker, `=` floor with rails, anything else floor). A cave wall with floor to its
+  south gets its face tile (`_cave_faces`). The scenes' own nodes (ways in and out, monsters, the lift)
+  are in the `.tscn` files, where the letters of the sketch say they stand.
+- **The tiles** are two rows at the end of the atlas (`GreyboxTiles.ROW_QUARRY`, `ROW_QUARRY_DECOR`) and a
+  sixth spawn marker, `rock`. No older tile changed place.
+- **Underground.** `AreaController.underground` makes an area a dungeon for looks and light
+  (`Ambience.kind_of`), but the day's clock runs (`clock_runs()`), and an enemy that `waits_for_night()`
+  is always out. There is no daylight, so the night's rules never strengthen anything there.
+- **Rules, rolls and what is remembered** are three pure classes in `core/mining/`:
+  - `MineRules` reads `data/rules/mine.json`: the hall, the floors in order (an area and how many of its
+    rocks hold each ore), the lift's stops, and for each kind of rock its blows and what it gives.
+  - `MineRolls.roll()` shuffles a floor's rock cells from three numbers (the save's own, the day, the
+    floor) and hands out the day's ore, then the ladder to one of the plain rocks left.
+  - `MineState` keeps that number and the cells of the rocks broken today, by area; it empties the list
+    when asked about another day. `GameState.mine()` holds it (always as of today) and saves it.
+- **A rock** is a `Rock` node made from a `rock` marker. `AreaController.roll_rocks()` runs as the area
+  loads, before anything is marked occupied: it tells each rock its kind and blows, takes away the ones
+  `GameState.is_rock_broken()`, and shows the ladder if its rock is among them. A rock has no hurt box:
+  the sword and bombs pass it by.
+- **The Pickaxe** is an item of type `tool` whose stats say `"tool": "pick"`. `ToolUse.decide_pick()` says
+  whether there is a rock to strike; `AreaController._swing_pick()` spends `EnergyRules.MINE`, strikes,
+  and on the last blow calls `_on_rock_broken()`: the rock is marked broken, Mining is practised, and
+  what it held is left as an `ItemDrop` in its cell (or the ladder is shown). With the pickaxe in hand a
+  left click is the sword's unless he faces a rock (`faces_work()`).
+- **The ladder down** is a `LadderHole` (an `AreaExit` that draws itself) added where the day's rock stood.
+  The hall has one of its own. Every ladder up is a plain `AreaExit` on a `ladder_up` tile in a wall, and
+  leads to the hall: a way up to the floor above would have nowhere certain to arrive.
+- **The lift** is a `MineLift` (a `Talkable`) in the hall. Its conversation is built by
+  `MineRules.lift_dialogue()` from the stops whose flags are set (`quarry/lift/<floor>`, set by
+  `_open_the_lift()` on arriving). Its answers use a new effect, `travel` (`area`, `entry`): GameState
+  emits `EventBus.travel_requested`, and the area goes when the conversation closes (`go_to_area()`).
+- **A fall** on a floor ends in the hall: an area may name a `fall_area` and `fall_entry`, and `respawn()`
+  then travels there with full hearts and the usual words. `save_here()` saves a fallen hero as on his way.
+- **A drop he can't carry** stays where it lies: `ItemDrop.collect()` refuses without room, and the area
+  tells him once (`ItemDrop.told`). This holds for what monsters drop as well as for ore.
+- **The Mining skill** is the fourth in `data/rules/skills.json`: it gains by `ore` (1 point; a plain rock, the deed `rock`, is not in its `gains` since the tuning), eases
+  `mine`, and has an `extra_chance` (0.05): `Skills.extra_chance()` is that for each level above the
+  first, and `_on_rock_broken()` rolls it for a rock of ore (`AreaController.roll_extra_ore`, which tests
+  replace). The pause menu shows two skills to a line (`Skills.lines()`), and is a line taller.
+- **Save version 5** adds `mine`: `{ "number", "day", "broken": { area: ["x,y"] } }`. The step from 4 gives
+  an old save a number made from the save itself and nothing broken.
+- **Pictures and sound:** `rocks.png` (a rock, five ores, the ladder, the lift) and seven item icons from
+  `make_sprites.gd`; the tune `mine` and the sounds `pick`, `rock_break` and `lift` from `make_audio.gd`.
+
+## 28. Crafting
+Crafting (the user's request, 2026-11-17; `docs/progress/mining-crafting-plan.md`, phase 2). The balance
+pass (phase 3: Tilda buys ore and bars, two favours, eight days played) is §29.
+- **Recipes are data.** A crafting recipe is a file in `data/crafting/` (cooking keeps `data/recipes/`):
+  its `station` (`workbench` or `furnace`), its `tab` at the workbench (`make`, or `place` for what is
+  set down on the homestead, §30; `make` if it names none), its `order` on that list, what it `needs`, what it
+  `makes` (an item and a count, or a `furnishing` of the hero's home) and an optional `unlock` (an item
+  `found`, or a `skill` at a `level`). `Crafting` (`core/crafting/`, pure) says which are known, what is
+  missing, why a thing can't be made, and how a need reads beside what he has ("Stone 12 of 20");
+  `Crafting.problems()` checks each file as it loads. **A new recipe is data only.**
+- **What he has found** is `GameState.found`, a set of item ids, saved as a list. `add_item()` adds to it
+  whenever a count goes up, so a recipe that waits on an item stays known when the last of it is sold or
+  used. `has_found()` also counts what he carries; a loaded save marks what it carries as found.
+- **Making a thing** is `GameState.craft(recipe_id)`: only a workbench recipe he knows, and only if
+  `why_not_craft()` is empty. What it needs goes, and what it makes is added to the pack, or (a
+  furnishing) the flag `home/<id>` is set. A thing it uses up makes room for one of the same kind. A tool
+  made from the one in his hand takes its place there. `EventBus.crafted` says what was made.
+- **Furnishings.** `Furnishing` (a `Talkable`) is anything that stands in the cottage: the workbench
+  (`always`, there from the start) at cell (9, 3), the furnace (6, 2), the chest (2, 2), the lamp (4, 2)
+  and the rug (2..3, 4), each a node with a fixed place in `home.tscn`. Until its flag is set it is not
+  drawn, not in the way and not faced. The area marks its cell occupied the moment the flag is set
+  (`_on_flag_set`); the rug lies flat and is walked over. The names a recipe may give are listed in
+  `data/rules/crafting.json` (`furnishings`). No map was re-baked, and nothing that stood there moved.
+- **The workbench's list** is `CraftMenu` (`ui/craft_menu.gd`) on the HUD, opened by
+  `AreaController.open_craft()` when the workbench is faced (`talk_to()` asks `Furnishing.opens()`). It
+  shows six recipes at a time (`MenuCursor.window_top()`), on two labels in the same place: what can be
+  made now on the bright one, what can't on the dim one, so a line is on one and blank on the other
+  (`bright_lines()` and `greyed_lines()` say which).
+  Under it are the needs of the recipe under the cursor, a need to a line. It stays open for as many
+  things as he likes, and a line says what was made or why not. The mouse points, the wheel steps, Tab
+  and Esc leave. The hero stands still and the clock stops while it is open (`is_in_menu()`).
+- **The furnace** is a `Furnace` (pure) held by `GameState.furnace()`: one load of one thing, lit on a
+  day, ready from the next morning, waiting until it is taken out. Its recipes are the crafting recipes
+  whose station is `furnace`: three ore and a coal for a bar. `Furnace.dialogue()` builds its
+  conversation as `Cooking.dialogue()` builds the hearth's: burning, it says so; burned down, it offers
+  what it holds; cold, it lists what he knows to smelt, each answer loading as many as he has the makings
+  for (`load_size()`, `furnace_most` at the most: five). The ore and coal go by `take_item` effects, and
+  two new effects do the rest: `light_furnace` (`item`, `count`) and `empty_furnace`. The bars are
+  *given* (`GameState.give_item()`), so what a full pack can't take is laid at his feet. A burning
+  furnace shows its lit picture and is a light (`Furnishing.glow_now()`); the standing lamp is one always.
+- **The storage chest** is a `Store` (pure) held by `GameState.store()`: `chest_slots` stacks (24), each
+  up to its item's own `max_stack`, and several stacks of one thing if need be. It keeps what stacks, and
+  leaves coins, keys and quest things with the hero (`Store.can_hold()`); what a tool holds (the can's
+  water, `Inventory.held_in_tools()`) is not in the pack to be put away. `StoreMenu` (`ui/store_menu.gd`)
+  shows two lists, the pack and the chest; left and right turn from one to the other, and a line chosen
+  moves that stack across, as much of it as there is room for (`GameState.store_put()`, `store_take()`).
+  A list a move empties hands the cursor to the other.
+- **Wood.** A fallen branch and an old stump are breakables (`data/breakables/branch.json`,
+  `stump.json`) on two new spawn markers. A breakable's data may now say `hits` (the blows it takes: a
+  stump three) and `"returns": "daily"`: broken, it stays broken until the next morning. The day is kept
+  in the flag `cut/<area>/<x>,<y>`, so nothing new is saved. Ten branches and five stumps lie at chosen
+  cells of the North Fields, the Old Wood and the South Field (`build_maps.gd`; those three maps were
+  re-baked for their markers). The sword cut them, as it cuts grass, until the axe (below).
+- **The axe** (icons-axe-bar plan, step A2, 2026-11-27): the items `axe`, `copper_axe` and `iron_axe`,
+  of type `tool` with `"tool": "chop"` (`ToolUse.CHOP`); the better two say `fewer_blows` 1 and 2. The
+  four wood breakables (branch, stump, log, farm stump) say `"axe"` in `breaks_on` and not `"sword"`.
+  `AreaController._swing_axe()` strikes the whole one in the cell he faces (`wood_in_front()`,
+  `ToolUse.decide_chop()`): `GameState.energy_cost("chop")` (0.5, no skill eases it) is paid once a
+  stroke, and `Breakable.strike(&"axe", ToolUse.hits_of_blow(item), false)` takes `1 + fewer_blows` of its
+  hits at once; its chips or its fall, and its drop, show at the stroke's blow (`show_blow()`), as a
+  rock's do. A sword's blow on wood `knock()`s (the sound `plate`), and `knocked` tells the area, which
+  says "It wants an axe." once a visit. A bomb still breaks wood. The axe lies in the farmhouse
+  (`ItemPickup` `Axe` at (4, 7), flag `took_axe`), so an old save finds it too; the copper and iron
+  axes are "Make" recipes laid out as the hoe's.
+- **Tool tiers** are items of their own (`copper_hoe`, `iron_hoe`, and so on), made from the tool before
+  them. A hoe's or a can's stats may say `reach`: `ToolUse.reach()` and `ToolUse.line()` give the cells
+  one use works, from the cell he faces onward. The cell he faces decides whether the stroke is made
+  (`ToolUse.decide()`, as before); `AreaController._cells_worked()` adds the cells beyond it that the
+  same thing can be done to. Energy and the pour are paid once. A pickaxe's stats may say `fewer_blows`:
+  `Rock.strike(fewer)` counts them at each blow, so it is the pickaxe that strikes that matters, not the
+  one in hand when he came in.
+- **The sprinkler** is an item of type `sprinkler`, on the item bar. `ToolUse.decide()` says whether it
+  can be set (tilled soil of the plot with no crop and no sprinkler); `GameState.place_sprinkler()` and
+  `take_sprinkler()` change the `Farm` and tell whoever draws it. It lies flat and blocks nothing, a seed
+  can't be planted where it stands, and facing it, interact takes it up again (if he has room). In
+  `Farm.new_day()`, after the crops have grown or dried and the soil is dry again, each sprinkler waters
+  the tilled cells among the four beside it (`Farm.watered_by()`): the morning's water, for tomorrow's
+  growth.
+- **The Miner's Lantern** is a second item of type `lantern`, with radius 80. Making it uses up the
+  Lantern; `Inventory.light_radius()` takes the widest lantern he carries.
+- **The save is still version 5.** New in it: `home` (`{ "furnace": { "item", "count", "day" } or {},
+  "chest": [{ "id", "count" }] }`), `found` (a sorted list of item ids), and `"sprinkler": true` in a
+  cell of `farm`. Furnishings and cut wood are flags. `SaveSystem._v4_to_v5()` gives an older save a cold
+  furnace, an empty chest and an empty `found`. A version 5 save from phase 1 has none of the three and
+  loads the same way: each is read with a default.
+- **Pictures and sound:** `crafted.png` (the workbench, the furnace cold and lit, the chest, the lamp, the
+  rug's two halves, the sprinkler), a branch and a stump in `breakables.png` and twelve item icons, all
+  from `make_sprites.gd`; the sounds `craft` and `furnace` from `make_audio.gd`. The plan's "ladder" sound
+  was not made: the ladder uses the `secret` chime.
+
+## 29. The balance pass
+Phase 3 of mining and crafting (`docs/progress/mining-crafting-plan.md`). It added little code: one list
+in a shop's data, two favours as data, and a tool that plays the game.
+- **Tilda buys ore, bars and crystals:** a shop's `buys` list (§21).
+- **Two favours at three marks:** Wenna's and Shepherd Edda's (§25).
+- **`tools/play_days.gd` plays eight days in a real window** with real input, from the title screen's
+  "New game", on save slot 956 (emptied before and after):
+  `godot --path . -s res://tools/play_days.gd -- <output dir> [days=8] [speed=1] [deep] [verbose]`.
+  - **It presses, it doesn't call:** keys and mouse buttons go through `Input.parse_input_event` (flushed
+    at once, so a key is down in the very step it is pressed). Moving is on the keys, a left click uses
+    what is in hand, a right click interacts, the number keys and the wheel choose on the item bar,
+    Enter answers, Tab opens the food menu and leaves a list.
+  - **It looks at what a player can see:** which cells can be walked (`TerrainQuery.check_move`, a
+    breadth-first search over them), where rocks stand and what shows in them, where monsters are and
+    what a Bogwisp is doing, what a conversation or a list offers. It never reads where the day's ladder
+    is hidden: it breaks plain rocks, the nearest first, until the ladder shows.
+  - **What it does in a day:** the plot (till, sow, water at the well, harvest, set sprinklers), Tilda's
+    counter (sell, buy bread and seed), the quarry (every rock of ore on a floor, then plain rocks until
+    the ladder; the lift; eating when it tires; home when it is spent, late, or has fallen twice), the
+    furnace (one load a night) and the workbench (the furnace, the better pickaxes, sprinklers, a copper
+    can and hoe).
+  - **Monsters:** it swings at what comes into the sword's reach, hunts what it can get to on arriving at
+    a floor, steps out of a Bogwisp's line, and with a light runs at a wisp that flares and strikes it
+    before it darts.
+  - **Where it changes the game's state it logs SETUP** (the Lantern on day 7, which the story gives in
+    the crypt), and both lists are in its output.
+  - **What it writes:** `days.json` (for each day: energy spent and by what, energy eaten, every item
+    and coin that came or went and in what work, rocks broken, each floor visited with what it took and
+    gave, skills, touches and falls), `play_log.txt`, and pictures.
+  - **`speed=4` is for trying the script out:** more steps a second, each as long as ever. The area sets
+    `Engine.time_scale` back to 1 after a hit's freeze, so the tool says its speed again each step.
+    `deep` is a trial of the dark floors alone, with a kit handed over.
+- **The report** is `docs/progress/mining-balance-report.md`: the eight days, the floors, what the script
+  set up or left out, a day in the quarry beside a day on the plot against the plan's first guesses, and
+  the numbers it proposes to change.
+- **The tuning** (the user's word, 2026-11-17: all three proposals) was data and the tests that carry
+  it: Tilda's seven prices in `data/shops/tilda.json`, Mining's `gains` in `data/rules/skills.json`, and
+  the coal on floors 4 to 6 in `data/rules/mine.json`. No code changed.
+
+## 30. The Homestead
+The user's request of 2026-11-17 (`docs/progress/homestead-plan.md`, approved as written), in five phases.
+**Phase 1 is built** (2026-11-18 and 19): the farm and the home's move. **Phase 2 is built**
+(2026-11-19): placing things, under "Placing things" below. **Phase 3 is built** (2026-11-19):
+buildings, under "Buildings" below. **Phase 4 is built** (2026-11-19): animals, under "Animals" below.
+**Phase 5, steps 5a and 5b** (2026-11-19): two favours, under "Balance" below, and ten days played by
+`tools/play_days.gd` (`docs/progress/homestead-balance-report.md`).
+- **The area `homestead`** (`world/areas/homestead/homestead.tscn`, "Your farm") is a map of 40 by 30
+  cells, baked by `tools/greybox/build_maps.gd` from a sketch with a legend of its own (below). Woods two
+  deep stand all round it; the ground is level (height 0 everywhere).
+  - **The way in** is the lane's west end. In Hearthvale the exit `WestRoad` covers cells (0, 16..17) and
+    leads to `homestead` / `east_road`; on the farm `EastRoad` covers (39, 14..15) and leads to `village`
+    / `west_road`. He arrives at (38, 14) on the farm and at (1, 16) in the village. For it the village
+    was re-baked once: cells (0..1, 16..17) of the west tree line became lane, and the lane was laid over
+    (2, 16..17). Nothing else in the village moved.
+  - **The road** is rows 14 and 15 from column 20 to the edge, and a path up column 28 to the doorstep at
+    (28, 12): twelve cells from where he arrives to his doorstep.
+  - **The farmhouse** is (26..31, 8..11), laid with the village's own house tiles (thatch, a
+    half-timbered upper floor, a ground floor), with its door at (28, 11): the exit `FarmhouseDoor`, to
+    `home` / `door`. `WallRelief`, `Scenery`'s ridge, `WindowGlow` and the chimney's smoke treat it as
+    they treat the village's cottages.
+  - **The pond** is (4..9, 21..24), water tiles on the Height layer, so `is_water_source()` is true there
+    and the can fills. There is no well.
+  - **Eleven old trees** stand inside the woods, tall pictures from `Scenery`, each blocking its own cell.
+  - **Nothing lives there:** no villagers, monsters, critters or forage spots.
+- **The home's move is where two doors lead.** The area `home` is the same scene and the same room, named
+  "Your farmhouse"; its `Doormat` leads to `homestead` / `farmhouse_door` (the cell (28, 12), facing
+  south). `WorldPaths.HOME_AREA` and `HOME_BED` are as they were, so sleeping, 02:00 and a collapse wake
+  him there with no change to any rule of energy or sleep.
+  - **The old cottage** in Hearthvale keeps its door (`HomeDoor`, at (8, 14)) and its entry (`home_door`,
+    which nothing leads to now). The door names the place `old_cottage`, whose hours in
+    `data/rules/hours.json` begin and end together, so `Hours.is_open()` is never true: the cell is solid
+    and walking into it or trying it says the place's words.
+- **The field** is the `FarmPlot` node at (22, 17): the plot of the farm's rules, 12 by 6 (§20). The
+  village's `FarmPlot` node is gone. The plot's own cells (0..5, 0..2) are the old plot, so a saved farm
+  needs nothing moved.
+- **`Homestead`** (`core/homestead/`, pure) is what the hero has done to his land that is for good: the
+  cells he has cleared. `GameState.homestead()` keeps the one (thrown away by `clear()`), and it is the
+  save's section `homestead` (§9, version 6).
+- **The overgrowth** (step 1b): 145 things stand on the land in a new game, 54 of them on the field.
+  The field's clear corner, the road, the path and the row before the farmhouse carry none, and none
+  stands behind a tree's crown (`Scenery.hiding()`): twenty of the plan's drawing did, and were moved a
+  cell or two when the map was baked.
+
+  | What | A | Cleared by | Blows | Leaves | On the land |
+  |---|---|---|---|---|---|
+  | Weeds | `Breakable` `weeds` | the sword, a bomb | 1 | 1 fibre | 70 |
+  | A bush | `Breakable` `bush` | the sword, a bomb | 2 | 2 fibre | 16 |
+  | A fallen log | `Breakable` `log` | the sword, a bomb | 3 | 3 wood | 10 |
+  | An old stump | `Breakable` `farm_stump` | the sword, a bomb | 3 | 2 wood | 14 |
+  | A rock | `Rock` `rock` | any pickaxe | 2 (plain), 1 | 1 stone | 24 |
+  | A boulder | `Rock` `boulder` | the Copper Pickaxe or better | 3 (copper), 2 (iron) | 4 stone | 8 |
+  | A great boulder | `Rock` `great_boulder` | the Iron Pickaxe | 3 | 8 stone | 3 |
+
+  - **All of it is data.** The four the sword clears are files in `data/breakables/` whose `returns` is
+    `"never"`. The three rocks are kinds in `data/rules/homestead.json`, read by `HomesteadRules`
+    (`core/homestead/`, pure): `blows` (counted for the plain pickaxe; a better one takes its
+    `fewer_blows` off, as in the quarry), `wants` (the least pickaxe, an item id), `gives` and `count`.
+    The same file names the map that is his land (`area`).
+  - **Where each stands** is a spawn marker baked from the sketch's letters (the map's `"marks"`). The
+    first row of markers was full, so six new ones are a row of their own at the end of the atlas
+    (`GreyboxTiles.LAND_MARKER_KINDS`, row 27); a plain rock grows from the quarry's rock marker.
+    `AreaController._spawned()` makes a `Rock` of every `ROCK_MARKERS` kind, and a boulder's kind is its
+    marker's name.
+  - **Cleared for good:** `GameState.clear_debris(area, cell)` records the cell in `Homestead` and emits
+    `EventBus.homestead_changed`; `is_debris_cleared(area, cell)` asks. Both answer "no" for any map but
+    the land. A `Breakable` that never returns calls the first as it is smashed and asks the second as
+    it is made (`is_for_good()`); on the land `roll_rocks()` stands each rock as its kind
+    (`_stand_land_rocks()`) and takes away those cleared, and `_on_rock_broken()` clears the cell
+    (`_on_land_rock_broken()`) where the quarry marks it broken for the day. No flag and nothing of the
+    mine's record is used.
+  - **What one leaves** is an `ItemDrop` in its cell, as in the quarry: walked onto, and left lying by
+    a full pack.
+  - **A boulder and a lesser pickaxe:** `ToolUse.decide_pick(at_rock, too_hard)` says
+    `ToolUse.PICK_WEAK` ("It wants a better pickaxe.") and nothing is swung or spent.
+    `HomesteadRules.is_too_hard()` compares the `fewer_blows` of the pickaxe in hand with those of the
+    one the kind wants.
+  - **Nothing is tilled under it:** `ToolUse.decide()` takes `blocked`, and the hoe, the can, a seed and
+    a sprinkler at a cell of the plot with something standing on it are all told `ToolUse.CLEAR_FIRST`
+    ("Clear this first."). A better hoe's stroke passes over such a cell (`_cells_worked()`).
+  - **`AreaController.debris()` and `debris_at(cell)`** are what still stands. Each fills its cell
+    (`TerrainQuery.set_occupied`, as every breakable and rock does) until it is cleared.
+  - **Pictures:** weeds, a bush and a log in `breakables.png` (the land's stumps wear the countryside's
+    stump); a field stone, a boulder and a great boulder in `rocks.png`; fibre in `items.png`. All from
+    `tools/art/make_sprites.gd`, added after the frames that were there.
+  - **Fibre** is a material (stacks to 50). Nothing uses it until phase 3.
+- **A sketch with a legend** (`build_maps.gd`): a map's `"legend"` names the characters that lay a tile
+  (`[kind, height]`, a cell each) and every other character leaves the base showing; its `"marks"` name
+  the characters that are spawn markers. A sketch without one is read as the Old Quarry's are.
+- **Two tunes** (step 1c), made in code by `tools/audio/make_audio.gd` like the rest: `homestead`
+  (D major, 92 beats a minute: a plain tune over a walking bass and a broken chord) and
+  `homestead_night` (the same tune in long notes at 66, every voice quieter than the game's own night
+  tune).
+  - **An area may name its own night tune:** `AreaController.night_music`. `tune_now()` gives it out of
+    doors after nightfall where the area names one, and the game's `night` everywhere else. Only the
+    homestead names one.
+  - **The farmhouse plays `homestead`** at every hour (indoors keeps no night, as in the village's
+    houses), so the tune doesn't change at his own door by day.
+- **Tools** (step 1c):
+  - `tools/playtest.gd -- homestead` arrives on the farm by the lane with a sword, all three pickaxes,
+    the hoe, the can and seeds; `-- farm` starts on the farm's road above the clear corner.
+  - `tools/capture.gd`: the ten shots that stood at the village's plot (110 to 112, 114, 116 to 119,
+    129, 153) stand at the field's clear corner under their old numbers. 96 (the cottage's door, with
+    the lane's west end) and 115 (the well) are still in the village. Nine new shots, 159 to 167: the
+    farm as he arrives, the farmhouse, the locked cottage's words, the pond, a boulder refusing the
+    plain pickaxe, the overgrown land, the farm at night, weeds cut on the field, and the field with
+    its clear corner. The action `boulder` swings the plain Pickaxe at a boulder (the hero stands
+    beside it: from below, he was two cells tall and hid it).
+  - `tools/play_days.gd` knows that home is the farmhouse (`TOWARD_VILLAGE`: home, then the homestead,
+    then the village) and that the plot is on the homestead (`PLOT_AREA`). It works the cells with
+    nothing standing on them, the clear corner, and fills the can at the pond. It does not clear land.
+    Two days at `days=2 speed=4` played through with nothing left out.
+- **Placing things** (phase 2; the plan's D12 to D19):
+  - **A placeable is an item of type `placeable`** (data/items; `docs/data/items.schema.json`). Its
+    stats say what it is on the ground: `layer` (`lying` or `standing`); for a lying thing `fills`
+    (a path or a floor: it covers its cell and is drawn with a rim); for a standing thing `blocks`
+    (true unless said: a gate says false), `joins` (a fence, a gate), `light` (a lamp post: where,
+    how far, how strong) and `grows` (a sapling: `mornings` and the `tree` it becomes). Its `icon`
+    names a frame of `gameplay/art/placed.png` (`PlacedArt.FRAMES`), which is its picture on the
+    ground and on the build bar. `Placement.problems()` checks each as the data loads. **A new
+    placeable is data and a picture.** It is no `Inventory.EQUIPPABLE_TYPES`, so it is never on the
+    item bar. There are fifteen: three paths, two floors, three flower beds; the fence, the gate, the
+    hedge, the lamp post, the bench, and the oak and cherry saplings.
+  - **`Placement`** (`core/homestead/`, pure) says whether a thing fits a cell. The area describes the
+    cell as a `site` (`Placement.site()`: on his land, ground to stand on, road, doorstep, field,
+    debris, what lies and stands there, someone in it, something lying to be picked up) and
+    `Placement.why_not(item, site)` gives the first refusal that holds, in the plan's table's order
+    and words, or "".
+  - **`Homestead` keeps what is set down** on two layers, a cell to one thing of each: `lying_at()`,
+    `standing_at()`, `age_at()`, `set_down()`, `take_up()`, `move()`, `placed(layer)`, and `grow()`
+    for a morning. It knows nothing of what an item is. **Go through `GameState.set_down(area, cell,
+    item_id)`, `take_up(area, cell, layer)` and `move_placed(area, from, to, layer)`**
+    (`why_not_take_up()` says why not: nothing there, or no room). The first two move the item
+    between the pack and the land; a move goes through no pack and keeps a sapling's mornings. All
+    three refuse anywhere but his land and emit `EventBus.homestead_changed`. None asks whether the
+    ground fits: that is `Placement`'s, and build mode asks it first.
+  - **A lamp post** (`PlacedThing.is_lit()`, `glow_now()`) is lit while the day's lamps are
+    (`DayClock.lamps_lit`: 18:30 to 06:30): it draws `<frame>_lit`, and the area adds its glow to
+    `glows_now()` with the village lamps' numbers, never flickering. Each is two engine lights (a
+    pool and a glow) of the area's fourteen.
+  - **A sapling** grows by `GameState.start_next_day()`: `Homestead.grow()` adds a morning to
+    everything standing whose item grows (`Placement.growing()`), up to the mornings it takes, and
+    `homestead_changed` is emitted if anything grew. `Placement.stage_of()` picks its picture
+    (`<icon>`, `<icon>_1`, `<icon>_2`); `Placement.is_grown()` says when it is a tree. Then its
+    `PlacedThing` draws nothing and `PlacedThings` stands a tree in its cell with `Scenery.stand()`
+    (the code that stands the map's trees, so it sorts and fades as they do), and fells it
+    (`Scenery.fell()`) when the sapling's item is taken up or moved away. The item that stands there
+    is still the sapling's, so taking it up gives a sapling back.
+  - **`PlacedThings`** (`world/areas/placed_things.gd`), a node of the homestead's area, keeps the
+    area in step with that on every `homestead_changed`: it draws the lying things flat, just over
+    the ground's shading and under everyone; makes a `PlacedThing` (`gameplay/interactables/`) in
+    `Interactables` for each standing thing, sorted by depth with the hero; and fills the cell of each
+    that blocks (`TerrainQuery.set_occupied`), freeing it when the thing is gone. Nothing else in the
+    area changes.
+  - **`PlacedArt`** draws a thing: its frame, and for one that joins, a rail toward each neighbour
+    that joins too (`<frame>_n`, `<frame>_e`, mirrored for the west, `<frame>_s`); a `<frame>_v` is
+    how it stands in a run going north and south (the gate). It mirrors in place itself (it did so
+    while `SpriteSheet.draw()` put a mirrored frame a frame's width to the right; that is fixed).
+  - **Build mode** is `BuildMode` (`world/areas/build_mode.gd`), a node of the area that only the
+    homestead has. `AreaController.open_build()` opens it on the action `build` (B; a pad's left
+    stick), when he is free to act; any other area says `Placement.NOT_LAND_WORDS`. Open, it counts
+    as a menu (`is_in_menu()`): the hero stands still, the clock stops, the item bar is out of sight.
+    - It reads its own input before the area does. The mouse's motion and clicks are turned into a
+      cell through the canvas's own transform (`make_input_local`), so the camera's scroll is
+      accounted for; the movement keys move the ghost a cell (a held key repeats).
+    - `view_cells()` is the cells whose middle the camera shows; `point_at()` clamps to it.
+    - `site_at(cell)` builds the site from the area: the grid, the Height layer's path tiles and the
+      exits (road), a door tile under an exit (doorstep), the plot, `debris_at()`, the hero's cell.
+    - `set_down()` (a left click; the sword's key) and `take_up()` (a right click; the item's key)
+      do the work; `step()` and `choose_slot()` choose on the bar (the wheel; 1 to 9); B, Tab and
+      Esc `close()`.
+    - **The hand** (`BuildBar.HAND`, the bar's first entry): `set_down()` with it lifts what is
+      under the ghost (`lifted`: its cell, layer and item; nothing changes yet) and, with a thing
+      lifted, moves it to where the ghost is if it fits there (`GameState.move_placed()`), or puts
+      it back on its own cell. `take_up()`, another choice, or `close()` lets it go.
+    - `words()` is the line the HUD shows: the refusal, or "Fence x12", or what the hand would do;
+      `ghost_colour()` is green, red or pale.
+    - The ghost is drawn on a canvas layer of its own that follows the camera, under the HUD.
+  - **The build bar** is `BuildBar` (`core/homestead/`, pure: the hand and then every placeable
+    he carries; the choice as the mode opens and after a thing runs out; stepping) and
+    `BuildBarView` (`ui/`, the item bar's own drawing with the hand's picture and a count in every
+    other slot). The HUD shows it with a line of words (`AreaHud.show_build()`, `build_words()`,
+    `build_refused()`). Longer than nine slots, it moves along with the choice as the item bar does.
+  - **The workbench's tabs** (§28): a crafting recipe's `tab` is `make` (or none) or `place`
+    (`Crafting.TABS`, `tab_of()`, `of_tab()`); `CraftMenu` shows one tab's recipes at a time, opens
+    on "Make", and turns with left and right or a click on a tab's name (`switch_tab()`,
+    `show_tab()`, `tab_under()`), as `ShopMenu` turns its lists. The nine recipes of "Place" are
+    files in `data/crafting/` named for what they make. `GameState.known_crafts()` and `craft()` are
+    as they were: every workbench recipe he knows, of either tab.
+  - **Tilda's wares for the land** (§21) are seven more lines of her `sells`: fibre five at a time,
+    the hedge, the three flower beds and the two saplings. No code changed for them.
+  - **The save is still version 6.** The section `homestead` gains `"lying": { "x,y": item id }` and
+    `"standing": { "x,y": { "item": id, "age": mornings } }`, each written only when it has something
+    in it and read as empty when it is missing. A thing the game doesn't know, or on the wrong layer,
+    is left out as it loads.
+  - **Sounds and tools:** `set_down` and `take_up` (`make_audio.gd`); `tools/playtest.gd -- build`;
+    capture shots 168 to 176 (`build:<x>,<y>:<slot>` opens the mode with the ghost on a cell and a
+    slot chosen; `yard`, `yard_night` and `yard_hand` show a yard hedged, fenced, gated, floored and
+    lit; `saplings`; `place_tab`; `shop_land`). The sprite tool's `"made"` frames may be a `"swap"`
+    of another frame's colours.
+- **Buildings** (phase 3; the plan's D20 to D24, and D29's hay):
+  - **A building is a file in `data/buildings/`** (`docs/data/building.schema.json`): its `size`, its
+    `door` (a cell of its bottom row) and `room` (the area that is its inside), what it does
+    (`fills_can`, `holds`, `keeps`), the `animals` it has room for (phase 4's to read), its upgrade
+    (`big`: a name, animals and a look) and its `look`, blocks of the atlas's tiles laid by the map
+    baker's own rules (`Buildings.detail()`: roofs with ridge, eaves and gable ends, walls with a
+    window every third cell, `well` and `silo` as 2 by 2 pictures, a `chimney` over what is under
+    it). **`Buildings`** (`core/homestead/`, pure) reads it: cells, door, doorstep, the cell the ghost
+    holds it by (`anchor_of`: its door, or the middle of its bottom row), the cells it fills (a site
+    all, a building all but its door), whether it fits (`why_not_at`: each cell and then the doorstep
+    asked `Placement.why_not` as a standing thing, the first refusal found), its tiles, and what pulling
+    it down gives back (`refund`). `DataRegistry` checks each as it loads (`Buildings.problems()`), and
+    that every building has one kit and every kit a building. **A new building is data and pictures.**
+  - **A kit** is an item of type `kit` whose stats name its building. It doesn't stack, never goes in a
+    chest (`Store.KEPT_OUT`) and is never on the item bar; the build bar shows it among the placeables.
+  - **The workbench's third tab, "Build"** (`Crafting.TAB_BUILD`): a recipe there makes a kit (a
+    plan) or `{"upgrade": building}`; coins are the need `coin`. `GameState.why_not_craft()` asks
+    `Crafting.why_not(..., is_had)`, which refuses what he has as a whole already ("You have one
+    already.": a kit in the pack, a site or a building, or an upgrade), and on this tab a plan short of
+    something says so by name (`Crafting.short_words()`: "You are short of 40 Stone, 10 Wood and 80
+    Coins."). A recipe's `unlock` may be `{"built": id}`: known while that building stands
+    (`Crafting.is_known(..., has_built)`; `GameState.is_built()`).
+  - **`Homestead` keeps the buildings** (`put_building`, `building_at`, `building_day`, `is_site`,
+    `is_standing`, `upgrade`, `is_big`, `move_building`, `remove_building`, `finished_on`) and the silo's
+    `hay` (`add_hay`). **Go through `GameState.set_down_kit(area, origin, kit_id)`** (a site with its
+    top-left corner at `origin`, today), `GameState.building_covering(area, cell)` and
+    `doorstep_of(area, cell)`. `GameState.start_next_day()` finishes what was set down or bought the day
+    before: `EventBus.building_finished(id, big)`, `GameState.morning_news` ("The Well stands on your
+    farm."), which the area says with the sound `built` where he is or where he next arrives.
+  - **In build mode** a kit's ghost (`BuildMode.building_in_hand()`, `building_origin()`) covers every
+    cell and the doorstep, washed green or red, with the building's picture and outlines; the words are
+    the first refusal. `BuildMode.site_at(cell, except)` says a building's cells are no ground and its
+    doorstep a doorstep (all but `except`'s), and that a whole tuft of tall grass is to be cleared first
+    (`grass_at`).
+  - **`PlacedBuildings`** (`world/areas/placed_buildings.gd`), a node of the homestead's area, keeps the
+    area in step on every `homestead_changed`: it draws each building flat on the ground over what lies
+    there, with a house's shadow east and south (`BuildingArt`, `gameplay/art/`; HeightShading's
+    numbers), raises each roof's ridge as a strip of the area's scenery sorted as the farmhouse's is,
+    makes a `BuildingSpot` (`gameplay/interactables/`) in `Interactables` for what the hero faces, and
+    fills each building's cells. `fills_can_at(cell)` makes a standing Well water to the can
+    (`AreaController.is_water_source`).
+  - **The Silo** (`holds`: 60 hay): a right click facing it (`BuildingSpot.use()`) puts in the hay he
+    carries (`GameState.put_hay()`), as much as there is room for.
+  - **The meadow's tall grass** is the breakable `meadow_grass` (`"returns": "daily"`, one hay lying) on
+    a seventh land marker (`GreyboxTiles.LAND_MARKER_KINDS`); the homestead was re-baked for it. A tuft
+    whose cell has something set down or a building on it is taken away as the land loads
+    (`AreaController._clear_grass_under_things()`).
+  - **Rooms** (step 3b): the Coop (4 by 3), the Barn (6 by 4) and the Shed (4 by 3) have a `door` and a
+    `room`, the areas `coop`, `barn` and `shed` (11 by 9, baked by `build_maps.gd` like every house's
+    inside). Standing, each has an `AreaExit` on its door's cell into its room's entry `door`
+    (`PlacedBuildings.door(id)`), and its room's doormat leads to the homestead's entry `<id>_door`, a
+    marker `PlacedBuildings.mark_doors()` puts on the doorstep before the hero is placed, and moves with
+    the building. A site has neither.
+  - **The shed's furnishings** are `Furnishing` nodes of `shed.tscn` with a `room` (`shed`), a `piece`
+    (its own name: `chest_a`, `chest_b`) and `keeps` (the key of its furnace or chest): their flags are
+    `shed/furnace`, `shed/chest_a`, `shed/chest_b`, made by recipes whose `makes` names a `room`
+    (`data/rules/crafting.json` lists each room's furnishings under `rooms`) and which wait on
+    `{"built": "shed"}`. `GameState.furnace(key)`, `store(key)`, `light_furnace(item, count, key)`,
+    `empty_furnace(key)`, `furnace_dialogue(key)`, `store_put(item, key)`, `store_take(index, key)` take
+    an optional key; none is the farmhouse's. `StoreMenu.open(key)`. The furnace's conversation puts
+    its key in its effects. Saved in `homestead` as `"furnaces"` and `"chests"`, by key.
+  - **Upgrades:** a "Build" recipe making `{"upgrade": id}` (the Big Coop, the Big Barn) calls
+    `Homestead.upgrade(id, day)`; the next morning `is_big()` is true, its look is `big`'s, and its
+    `animals` are `big`'s (8).
+  - **Moving and pulling down** (step 3c; D24): in build mode the hand lifts a building from any of its
+    cells (`BuildMode.lifted` has `"building"`), and a left click where it fits moves it
+    (`GameState.move_building(area, id, origin)`): at once, for nothing, as it is.
+    `BuildMode.site_at(cell, except)` doesn't count the building being moved. A right click on a site
+    gives its kit back (`GameState.take_up_site()`); on a building it asks (`BuildMode.asked`) and a
+    second pulls it down if `GameState.why_not_demolish(id)` is empty: `GameState.demolish(area, id)`
+    gives back `demolish_refund(id)`, half of `building_costs(id)` (the plan's needs, and the
+    upgrade's), through `give_item()`.
+  - **Tools:** `tools/playtest.gd -- buildings` (the coins, materials and skill for every plan, the
+    ground cleared, the farmhouse's chest full of wood and stone) and `-- built` (every building standing
+    the morning after); capture shots 177 to 191 (`b:<what>`: the Build tab, a kit's ghost green and
+    red, a site, the farm with every building, the coop's doorstep, the well, the silo, the three rooms,
+    the shed furnished, the big forms, the shed moved, a demolition and its refund). A shot that points
+    in build mode warps the window's own mouse there (`_point`).
+  - **Pictures and sound:** atlas rows 28 and 29 (`GreyboxTiles.BUILDING_KINDS`, `SILO_KINDS`: a site, a
+    site's timber, the barn's plank wall, loft door and door, the silo's quarters), painted by
+    `make_tile_texture.gd` and never laid on a Height layer; the icons `hay` and `kit`; the sound `built`.
+  - **The save is still version 6:** `homestead` gains `"buildings"` and `"hay"`, each written only when
+    there is something in it. The fixture `tests/fixtures/saves/v6_a_yard_on_the_farm.json` was written
+    by the game as it stood at the end of phase 2.
+- **Animals** (phase 4; the plan's D25 to D28, D30):
+  - **A kind of animal is a file in `data/animals/`** (`docs/data/animal.schema.json`): `lives_in` (a
+    building with room for animals), `gives` (an item), `every` (mornings between products, fed and
+    petted), `grazes` (cells of pasture grass a morning), `sound`. `DataRegistry.get_animal()`;
+    `Herd.problems()` checks each as it loads. **A new animal is data and pictures.**
+  - **`Herd`** (`core/homestead/`, pure): an animal on the land is `Herd.new_animal(kind)`, `{ "kind",
+    "petted", "progress", "ready", "hungry" }`. `Herd.feed(animals, kinds, pastures, hay)` feeds the
+    herd in the order bought, each from its building's pasture while the grass holds, else a hay, else
+    nothing (D25); `Herd.morning(animal, kind, fed)` brings a fed one two halves of a morning nearer its
+    product if it was petted the day before, one if not, none unfed (and `hungry`), and nothing while a
+    product waits (D27). `Herd.why_not_buy()` says why one can't be bought.
+  - **`Pasture`** (`core/homestead/`, pure): `Pasture.reach(doorstep, size, kind_of)` is the ground
+    reached from a building's doorstep, cell to cell, through `GRASS` and `BARE` cells, stopped by
+    `WALL`s; reaching an `OPEN` cell (the road, the path, a way out, off the map) means it isn't
+    fenced. `is_pasture()` is fenced with grass in it.
+  - **`LandMap`** (pure) is the land as it was: its solid cells, its road, its field and where the
+    overgrowth stood. **`LandSurvey.survey()`** (`world/areas/`) reads it from the homestead's scene,
+    made and freed out of the tree, once a run (`GameState.land_map()`). `GameState.pasture_kind(cell)`
+    lays what he has cleared, set down and built over it: the road is open; what is solid, anything
+    standing (a gate too), a building or site, and debris not cleared are walls; the field and what
+    lies on the grass are bare; the rest, the meadow's tall grass with it, is grass.
+  - **`Homestead` keeps the herd** in the order bought (`add_animal()`, `animals()`, `animal(index)`,
+    `animal_count()`); none is ever taken away, so an animal's place in the herd is its name. An animal
+    lives in its kind's building, so it goes wherever that building goes.
+  - **`GameState`:** `pasture_of(id)`, `has_pasture(id)`, `pastures()` (each pasture with the buildings
+    whose doors open on it, so two share one), `animals_in(id)`, `why_not_buy_animal()`,
+    `buy_animal()` (and `buy()` of a ware that is an animal), `pet_animal(index)` (petted today, its
+    sound, `EventBus.animal_petted`, the product taken if there is room, and the deed `tend` of Farming).
+    `start_next_day()` runs the herd's morning (`_herd_morning()`) after the saplings grow, and the
+    silo's hay is what is left. `why_not_demolish()` refuses a building with animals.
+  - **Oda's stall** is `data/shops/oda.json`, a shop whose wares are `{ "animal", "price" }`
+    (`Shop.wares()` gives them with `"animal"`, `Shop.is_animal()`), opened by her conversation's `shop`
+    effect; `ShopMenu` names them by the kind and says where one went. The village was re-baked once
+    more for it: the market stall's six tiles at (16..18, 30..31), solid, beside her.
+  - **In the world:** `PlacedAnimals` (`world/areas/placed_animals.gd`), a node of the homestead and of
+    a room whose building has room for animals (the coop, the barn; `AreaController.animals`, null
+    elsewhere). On the land, while `Hours.villagers_out()` (06:00 to 20:00), it shows the animals of
+    each building with a pasture, among its cells; in a room, the animals living there that are not out
+    (all of them by night), among the room's floor (not the doormat or the cell before it). It follows
+    `homestead_changed` and `time_changed`, and moves them each frame but while build mode is open.
+  - **`Animal`** (`gameplay/interactables/`): its place in the herd, an `AnimalMotion` (`core/homestead/`,
+    pure: rest or graze, then walk straight toward a cell within three, never leaving its cells), its
+    pictures (the hen is the village's chicken in `critters.png`; the sheep and the cow are
+    `animals.png`, 24 by 20, mirrored in place facing right), what it has ready on a round badge over
+    its head, three dots in a bubble when it is hungry. It fills no cell. `reached_from(cell)`: it
+    stands in the cell, or within 12 px of its middle.
+  - **A right click** (`AreaController.interact()`) on the animal the hero faces (`animal_in_front()`,
+    after a person and before a door, a chest or a crop) pets it: `GameState.pet_animal()`. The prompt
+    is "Pet the Chicken", or "Take the Egg" when one waits.
+  - **Build mode** counts an animal's cell as someone's (`Placement.SOMEONE_WORDS`).
+  - **Into the rest** (step 4c): the egg and the milk are food (6 and 18 energy), the wool and cloth
+    materials; three cooking recipes, known from the start (`fried_egg`, `omelette`, `custard`); Tilda
+    buys the egg, the milk, the wool and cloth (8, 30, 40, 100: four lines of her `buys`); two crafting
+    recipes on the "Make" tab, `cloth` (2 wool; known once wool is found) and `wool_blanket` (2 cloth;
+    known once cloth is found), which makes the furnishing `blanket`, a `Furnishing` that lies over the
+    bed (1, 3) in the farmhouse, for show, not solid; and Farming's deed `tend` (1 point a product taken).
+  - **Pictures and sound:** seven icons in `items.png` (the egg, wool, milk, cloth and the three
+    dishes), `animals.png`, the blanket in `crafted.png`, from `tools/art/make_sprites.gd`; the sounds
+    `cluck`, `bleat`, `low` (`make_audio.gd`).
+  - **Tools:** `tools/playtest.gd -- animals` (a scenario may name `pens`, `animals`, `ready` and `hay`);
+    capture shots 192 to 203 (`a:<what>`, on the farm of `ANIMALS`).
+  - **The save is still version 6:** `homestead` gains `"animals"` (a list, in the order bought), written
+    only when there is one; a kind the game doesn't know is left out. The fixture
+    `tests/fixtures/saves/v6_buildings_before_animals.json` was written by the game at the end of phase 3.
+- **Balance (phase 5).**
+  - **Two favours at three marks, data only:** Tilda's "Market Day" (`data/quests/market_day.json`: six
+    eggs; 50 coins and 2 Carrot Cakes) after her carrot cake at two marks, and Farmer Oda's "A Roof for
+    the Flock" (`a_roof_for_the_flock.json`: a coop standing; 60 coins and 5 hay) after his seed wheat at
+    two. Each is an opening on `friendship` 3 and four nodes in the villager's conversation, of the shape
+    of Wenna's and Edda's. The rewards are `give_item`. There are thirteen quests.
+  - **The flag `built/<id>`** (`GameState.built_flag(id)`) is true while building `id` stands
+    (`is_built`): set at the morning a site stands (`start_next_day()`), erased when it is pulled down
+    (`demolish()`), and put right by `from_dict()` (an older save's buildings get theirs; a flag with no
+    building behind it goes). A site never has one, and moving changes nothing. Oda's quest and his
+    answer "My coop is built." ask `built/coop`; no new condition type was needed.
+- **Tests:** phase 5's `tests/world/homestead_favours_test.gd`; phase 4's `tests/core/homestead/herd_test.gd`, `pasture_test.gd` and
+  `animal_motion_test.gd`, `tests/autoload/animals_state_test.gd`, `tests/world/oda_stall_test.gd`,
+  `animals_test.gd` and `animal_products_test.gd`; phase 3's `tests/core/homestead/building_rules_test.gd` (`Buildings`),
+  `homestead_buildings_test.gd` (what `Homestead` keeps of them), `tests/core/crafting/crafting_build_test.gd`
+  (the "Build" tab's rules), `tests/world/plans_test.gd` (step 3a), `rooms_test.gd` (3b) and
+  `building_moves_test.gd` (3c); `tests/world/build_mode_test.gd` (build mode in the world), `tests/world/placeables_test.gd`
+  (the lamp post, saplings and trees, the hand, the tabs, Tilda's wares, a whole yard), `tests/core/homestead/`
+  (`Placement`, `BuildBar`, what `Homestead` keeps), `tests/world/homestead_test.gd` (the map and the walk), `tests/world/home_move_test.gd` (the
+  doors, waking, the locked cottage, the version 5 save in the world), `tests/world/debris_test.gd` (the
+  overgrowth), `tests/world/homestead_tune_test.gd` (the tunes), `tests/autoload/homestead_save_test.gd`,
+  and `tests/core/homestead/` (`Homestead`, `HomesteadRules`). The suites that worked the village's plot work the
+  field's clear corner (`PLOT = Vector2i(22, 17)`).

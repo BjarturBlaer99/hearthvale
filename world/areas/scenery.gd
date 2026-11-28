@@ -15,16 +15,21 @@ const FADE_SPEED: float = 5.0
 ## The part of a tree that can hide something, from its foot: half its width, its height, and
 ## how far above the foot the crown ends.
 const CROWN_HALF_WIDTH: float = 16.0
-const CROWN_TOP: float = 37.0
+const CROWN_TOP: float = 45.0
 const CROWN_BOTTOM: float = 9.0
 ## Every roof tile kind (GreyboxTiles): the solid roofs, their ridge and eave details, and the
-## house fronts' roofs with gable ends.
+## house fronts' roofs with gable ends, and the two roofs of the hero's buildings
+## (GreyboxTiles.ROOF_B_KINDS).
 const ROOF_TILES: Array[String] = [
 	"roof", "roof_blue", "roof_top", "roof_eave", "roof_blue_top", "roof_blue_eave",
 	"roof_l", "roof_r", "roof_top_l", "roof_top_r", "roof_eave_l", "roof_eave_r",
 	"roof_blue_l", "roof_blue_r", "roof_blue_top_l", "roof_blue_top_r", "roof_blue_eave_l", "roof_blue_eave_r",
 	"roof_thatch", "roof_thatch_l", "roof_thatch_r", "roof_thatch_top", "roof_thatch_top_l", "roof_thatch_top_r",
 	"roof_thatch_eave", "roof_thatch_eave_l", "roof_thatch_eave_r",
+	"roof_shingle", "roof_shingle_l", "roof_shingle_r", "roof_shingle_top", "roof_shingle_top_l", "roof_shingle_top_r",
+	"roof_shingle_eave", "roof_shingle_eave_l", "roof_shingle_eave_r",
+	"roof_green", "roof_green_l", "roof_green_r", "roof_green_top", "roof_green_top_l", "roof_green_top_r",
+	"roof_green_eave", "roof_green_eave_l", "roof_green_eave_r",
 ]
 
 ## The tree standing in each cell.
@@ -76,18 +81,41 @@ func build(decor: TileMapLayer) -> int:
 		if kind == "":
 			continue
 		decor.erase_cell(cell)
-		var tree: Sprite2D = Sprite2D.new()
-		tree.name = "%s_%d_%d" % [kind.capitalize(), cell.x, cell.y]
-		tree.texture = texture
-		tree.region_enabled = true
-		tree.region_rect = SceneryAtlas.region(SceneryAtlas.variant(kind, cell))
-		tree.centered = false
-		tree.offset = -SceneryAtlas.FOOT
-		tree.position = foot_of(cell)
-		tree.set_meta(&"kind", kind)
-		add_child(tree)
-		by_cell[cell] = tree
+		_stand(cell, kind, texture)
 	return by_cell.size()
+
+
+## Stands a tree of `kind` (a SceneryAtlas kind) in `cell`, as build() does for a tree of the
+## map: a sapling the hero set down has grown (the Homestead). It only shows the tree: whoever
+## asks sees to it that the cell is filled. Returns it (the one there already, if one is).
+func stand(cell: Vector2i, kind: String) -> Sprite2D:
+	return by_cell[cell] if by_cell.has(cell) else _stand(cell, kind, load(SceneryAtlas.TEXTURE_PATH))
+
+
+## Takes away the tree standing in `cell` (one the hero has taken up again). Returns whether
+## one stood there.
+func fell(cell: Vector2i) -> bool:
+	if not by_cell.has(cell):
+		return false
+	by_cell[cell].free()
+	by_cell.erase(cell)
+	_faded.erase(cell)
+	return true
+
+
+func _stand(cell: Vector2i, kind: String, texture: Texture2D) -> Sprite2D:
+	var tree: Sprite2D = Sprite2D.new()
+	tree.name = "%s_%d_%d" % [kind.capitalize(), cell.x, cell.y]
+	tree.texture = texture
+	tree.region_enabled = true
+	tree.region_rect = SceneryAtlas.region(SceneryAtlas.variant(kind, cell))
+	tree.centered = false
+	tree.offset = -SceneryAtlas.FOOT
+	tree.position = foot_of(cell)
+	tree.set_meta(&"kind", kind)
+	add_child(tree)
+	by_cell[cell] = tree
+	return tree
 
 
 ## Stands a tall pillar on every pillar tile of `layer` (the Height layer, which keeps the tile:

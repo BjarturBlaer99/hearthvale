@@ -23,6 +23,9 @@ const KIND_RECIPE: StringName = &"recipe"
 const KIND_CROP: StringName = &"crop"
 const KIND_SHOP: StringName = &"shop"
 const KIND_VILLAGER: StringName = &"villager"
+const KIND_CRAFTING: StringName = &"crafting"
+const KIND_BUILDING: StringName = &"building"
+const KIND_ANIMAL: StringName = &"animal"
 
 ## Directory under DATA_ROOT -> the kind of file it holds.
 const DIRECTORY_KINDS: Dictionary = {
@@ -36,6 +39,9 @@ const DIRECTORY_KINDS: Dictionary = {
 	"crops": KIND_CROP,
 	"shops": KIND_SHOP,
 	"villagers": KIND_VILLAGER,
+	"crafting": KIND_CRAFTING,
+	"buildings": KIND_BUILDING,
+	"animals": KIND_ANIMAL,
 }
 
 const REQUIRED_FIELDS: Dictionary = {
@@ -53,6 +59,9 @@ const REQUIRED_FIELDS: Dictionary = {
 	&"crop": ["id", "name", "days", "seed", "gives", "seed_price", "sells_for"],
 	&"shop": ["id", "name", "sells"],
 	&"villager": ["id", "name", "dialogue", "likes", "thanks"],
+	&"crafting": ["id", "needs", "makes"],
+	&"building": ["id", "name", "size", "look"],
+	&"animal": ["id", "name", "lives_in", "gives", "every", "grazes"],
 }
 ## The sets of rules the game knows (data/rules/<id>.json), by id.
 const RULES_TIME: StringName = &"time"
@@ -62,18 +71,26 @@ const RULES_NIGHT: StringName = &"night"
 const RULES_FARM: StringName = &"farm"
 const RULES_SKILLS: StringName = &"skills"
 const RULES_FRIENDSHIP: StringName = &"friendship"
-const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP]
+const RULES_MINE: StringName = &"mine"
+const RULES_CRAFTING: StringName = &"crafting"
+const RULES_HOMESTEAD: StringName = &"homestead"
+const RULES_DUNGEON: StringName = &"dungeon"
+const RULES_GROUND_DETAIL: StringName = &"ground_detail"
+const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL]
 
 ## Enemy behaviour ids (EnemyBrains makes one brain per id) and drop-table entry types.
 const ENEMY_BEHAVIOURS: Array[String] = ["hopper", "archer", "flier", "warden", "shade", "wisp"]
 ## When an enemy may be there at all, if its data says ("appears"): only by night.
 const ENEMY_APPEARS: Array[String] = ["night"]
 const DROP_TYPES: Array[String] = ["heart", "item", "nothing"]
-## What a boss's weak point can take (Hit kinds dealt by the hero's weapons). Also what can
-## cut or break a breakable.
+## What a boss's weak point can take (Hit kinds dealt by the hero's weapons).
 const WEAK_POINTS: Array[String] = ["sword", "arrow", "bomb"]
+## What can cut or break a breakable: those, and the axe (icons-axe-bar plan, step A2).
+const BREAKS_ON: Array[String] = ["sword", "arrow", "bomb", "axe"]
 ## The bursts a breakable can throw up (Burst kinds).
-const BREAK_BURSTS: Array[String] = ["leaves", "shards", "dust", "spark", "sparkle"]
+const BREAK_BURSTS: Array[String] = ["leaves", "shards", "dust", "spark", "sparkle", "splinters"]
+## What a breakable's "returns" may say (Breakable.RETURNS): back the next morning, or never.
+const BREAKABLE_RETURNS: Array[String] = ["daily", "never"]
 
 ## Condition type -> required fields (docs/data/CONDITIONS_AND_EFFECTS.md).
 const CONDITION_FIELDS: Dictionary = {
@@ -100,6 +117,9 @@ const EFFECT_FIELDS: Dictionary = {
 	"practise": ["skill", "deed"],
 	"gift": ["villager"],
 	"teach_recipe": ["recipe"],
+	"travel": ["area", "entry"],
+	"light_furnace": ["item", "count"],
+	"empty_furnace": [],
 }
 
 ## A field with one of these names, inside a condition or effect, must name an id
@@ -116,6 +136,11 @@ const REFERENCE_FIELDS: Dictionary = {
 var errors: PackedStringArray = []
 
 var _collections: Dictionary[StringName, Dictionary] = {}
+## Each collection's ids and entries in id order, worked out once and kept until the data
+## changes (load_all, _register): the area asks for every item many times a frame, and
+## sorting them each time was most of the dungeons' lag (2026-11-25).
+var _sorted_ids: Dictionary[StringName, Array] = {}
+var _sorted_entries: Dictionary[StringName, Array] = {}
 
 
 func _ready() -> void:
@@ -139,21 +164,37 @@ func has_entry(collection: StringName, id: StringName) -> bool:
 
 
 ## Every id in `collection`, sorted alphabetically, for stable iteration.
+## A copy each time, so the caller may change it.
 func ids(collection: StringName) -> Array[StringName]:
+	if not _sorted_ids.has(collection):
+		var sorted: Array[StringName] = []
+		sorted.assign(_collections.get(collection, {}).keys())
+		# StringName's own ordering is by internal pointer, not text, so compare as String.
+		sorted.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+		_sorted_ids[collection] = sorted
 	var out: Array[StringName] = []
-	out.assign(_collections.get(collection, {}).keys())
-	# StringName's own ordering is by internal pointer, not text, so compare as String.
-	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	out.assign(_sorted_ids[collection])
 	return out
 
 
-## Every entry in `collection`, ordered by id.
+## Every entry in `collection`, ordered by id. A new array each time (the entries in it are
+## the stored dictionaries, as get_entry's are).
 func entries(collection: StringName) -> Array[Dictionary]:
+	if not _sorted_entries.has(collection):
+		var sorted: Array[Dictionary] = []
+		var source: Dictionary = _collections.get(collection, {})
+		for id: StringName in ids(collection):
+			sorted.append(source[id])
+		_sorted_entries[collection] = sorted
 	var out: Array[Dictionary] = []
-	var source: Dictionary = _collections.get(collection, {})
-	for id: StringName in ids(collection):
-		out.append(source[id])
+	out.assign(_sorted_entries[collection])
 	return out
+
+
+## Forgets the sorted lists: the collections have changed.
+func _forget_order() -> void:
+	_sorted_ids.clear()
+	_sorted_entries.clear()
 
 
 func get_item(id: StringName) -> Dictionary:
@@ -196,6 +237,17 @@ func get_villager(id: StringName) -> Dictionary:
 	return get_entry(&"villagers", id)
 
 
+## A crafting recipe (data/crafting/<id>.json): what the workbench makes or the furnace smelts.
+func get_crafting(id: StringName) -> Dictionary:
+	return get_entry(&"crafting", id)
+
+
+## A building of the hero's land (data/buildings/<id>.json; the Homestead): its size, its
+## door and room, what it does, and how it looks.
+func get_building(id: StringName) -> Dictionary:
+	return get_entry(&"buildings", id)
+
+
 ## The numbers a system runs on (data/rules/<id>.json), e.g. &"time" for the day's clock.
 func get_rules(id: StringName) -> Dictionary:
 	return get_entry(&"rules", id)
@@ -203,11 +255,18 @@ func get_rules(id: StringName) -> Dictionary:
 
 # --- Loading ---------------------------------------------------------------
 
+## A kind of animal of the hero's land (data/animals/<id>.json; the Homestead, phase 4): where
+## it lives, what it gives, how often, and the grass it eats.
+func get_animal(id: StringName) -> Dictionary:
+	return get_entry(&"animals", id)
+
+
 ## Clears everything and loads all JSON under `root`. Returns the problems found;
 ## an empty result means every file is valid and every reference resolves.
 func load_all(root: String = DATA_ROOT) -> PackedStringArray:
 	errors = []
-	_collections = {&"items": {}, &"quests": {}, &"dialogues": {}, &"enemies": {}, &"breakables": {}, &"rules": {}, &"recipes": {}, &"crops": {}, &"shops": {}, &"villagers": {}}
+	_forget_order()
+	_collections = {&"items": {}, &"quests": {}, &"dialogues": {}, &"enemies": {}, &"breakables": {}, &"rules": {}, &"recipes": {}, &"crops": {}, &"shops": {}, &"crafting": {}, &"villagers": {}, &"buildings": {}, &"animals": {}}
 	if not DirAccess.dir_exists_absolute(root):
 		errors.append("%s: data directory does not exist." % root)
 		return errors
@@ -260,6 +319,12 @@ func _load_file(path: String, kind: StringName) -> void:
 			_register(path, data, &"shop", &"shops")
 		KIND_VILLAGER:
 			_register(path, data, &"villager", &"villagers")
+		KIND_CRAFTING:
+			_register(path, data, &"crafting", &"crafting")
+		KIND_BUILDING:
+			_register(path, data, &"building", &"buildings")
+		KIND_ANIMAL:
+			_register(path, data, &"animal", &"animals")
 
 
 ## Registers every object in the array `data[key]`.
@@ -286,6 +351,7 @@ func _register(path: String, entry: Dictionary, kind: StringName, collection: St
 		return false
 	entry["_source"] = path
 	_collections[collection][id] = entry
+	_forget_order()
 	return true
 
 
@@ -320,9 +386,30 @@ func _validate_references() -> void:
 	for crop: Dictionary in _collections[&"crops"].values():
 		for problem: String in Crops.problems(crop, item_of):
 			errors.append("%s: crop '%s': %s" % [crop["_source"], crop["id"], problem])
+	var animal_of: Callable = func(id: String) -> Dictionary: return _collections[&"animals"].get(StringName(id), {})
 	for shop: Dictionary in _collections[&"shops"].values():
-		for problem: String in Shop.problems(shop, item_of):
+		for problem: String in Shop.problems(shop, item_of, animal_of):
 			errors.append("%s: shop '%s': %s" % [shop["_source"], shop["id"], problem])
+	# Crafting recipes: each can be used, and names only furnishings, skills and buildings the
+	# game has.
+	var furnishings: Variant = get_rules(RULES_CRAFTING).get("furnishings", [])
+	var rooms: Variant = get_rules(RULES_CRAFTING).get("rooms", {})
+	var skill_ids: Array = []
+	for skill: StringName in Skills.new(get_rules(RULES_SKILLS)).ids():
+		skill_ids.append(String(skill))
+	var building_ids: Array = []
+	for id: StringName in ids(&"buildings"):
+		building_ids.append(String(id))
+	for crafted: Dictionary in _collections[&"crafting"].values():
+		for problem: String in Crafting.problems(crafted, item_of, furnishings if typeof(furnishings) == TYPE_ARRAY else [], skill_ids,
+				rooms if typeof(rooms) == TYPE_DICTIONARY else {}, building_ids):
+			errors.append("%s: crafting recipe '%s': %s" % [crafted["_source"], crafted["id"], problem])
+	_check_buildings(item_of)
+	# The animals of the hero's land (the Homestead, phase 4): each can be used.
+	var building_of: Callable = func(id: String) -> Dictionary: return _collections[&"buildings"].get(StringName(id), {})
+	for animal: Dictionary in _collections[&"animals"].values():
+		for problem: String in Herd.problems(animal, item_of, building_of):
+			errors.append("%s: animal '%s': %s" % [animal["_source"], animal["id"], problem])
 	# Villagers: each can be used, and no two share a conversation (it is how one is known).
 	var friendship: Friendship = Friendship.new(get_rules(RULES_FRIENDSHIP))
 	var has_dialogue: Callable = func(id: String) -> bool: return _collections[&"dialogues"].has(StringName(id))
@@ -347,6 +434,37 @@ func _validate_references() -> void:
 		if ToolUse.is_farm_tool(item):
 			for problem: String in ToolUse.problems(item):
 				errors.append("%s: item '%s': %s" % [item["_source"], item["id"], problem])
+		# What is set down on the hero's land (the Homestead): its stats say what it is there.
+		if Placement.is_placeable(item):
+			for problem: String in Placement.problems(item, SceneryAtlas.KINDS):
+				errors.append("%s: item '%s': %s" % [item["_source"], item["id"], problem])
+
+
+## The buildings of the hero's land (the Homestead): each can be used, has its room's scene if
+## it names one, and has one kit that sets it down; and every kit sets down a building.
+func _check_buildings(item_of: Callable) -> void:
+	var is_tile: Callable = func(kind: String) -> bool: return GreyboxTiles.is_known_kind(kind)
+	var is_room: Callable = func(room: String) -> bool: return ResourceLoader.exists(WorldPaths.scene_for(StringName(room)))
+	var kits: Dictionary = {}
+	for item: Dictionary in _collections[&"items"].values():
+		if not Buildings.is_kit(item):
+			continue
+		var building: StringName = Buildings.building_of_kit(item)
+		if not _collections[&"buildings"].has(building):
+			errors.append("%s: item '%s': a kit's stats name its 'building', one of data/buildings (got '%s')." % [item["_source"], item["id"], building])
+		elif kits.has(building):
+			errors.append("%s: item '%s': building '%s' has a kit already ('%s')." % [item["_source"], item["id"], building, kits[building]])
+		kits[building] = item["id"]
+		if bool(item.get("stackable", false)):
+			errors.append("%s: item '%s': a kit doesn't stack (one of each building)." % [item["_source"], item["id"]])
+	for building: Dictionary in _collections[&"buildings"].values():
+		for problem: String in Buildings.problems(building, is_tile, is_room):
+			errors.append("%s: building '%s': %s" % [building["_source"], building["id"], problem])
+		if not kits.has(StringName(str(building["id"]))):
+			errors.append("%s: building '%s' has no kit (an item of type 'kit' naming it) to set it down." % [building["_source"], building["id"]])
+		var held: Dictionary = Buildings.holds(building)
+		if not held.is_empty() and (item_of.call(String(held["item"])) as Dictionary).is_empty():
+			errors.append("%s: building '%s' holds '%s', which is no item." % [building["_source"], building["id"], held["item"]])
 
 
 func _check_quest(quest: Dictionary) -> void:
@@ -483,6 +601,8 @@ func _check_rules(rules: Dictionary) -> void:
 			problems = Hours.problems(rules)
 		RULES_NIGHT:
 			problems = NightRules.problems(rules)
+		RULES_DUNGEON:
+			problems = DungeonRules.problems(rules, func(place: String) -> bool: return ResourceLoader.exists(WorldPaths.scene_for(StringName(place))))
 		RULES_FARM:
 			problems = Farm.problems(rules)
 		RULES_SKILLS:
@@ -493,6 +613,14 @@ func _check_rules(rules: Dictionary) -> void:
 				if not item_types.has(str(item["type"])):
 					item_types.append(str(item["type"]))
 			problems = Friendship.problems(rules, item_types)
+		RULES_MINE:
+			problems = MineRules.problems(rules, func(item_id: String) -> Dictionary: return _collections[&"items"].get(StringName(item_id), {}))
+		RULES_CRAFTING:
+			problems = Crafting.rules_problems(rules)
+		RULES_HOMESTEAD:
+			problems = HomesteadRules.problems(rules, func(item_id: String) -> Dictionary: return _collections[&"items"].get(StringName(item_id), {}))
+		RULES_GROUND_DETAIL:
+			problems = GroundDetails.problems(rules)
 	for problem: String in problems:
 		errors.append("%s: rules '%s': %s" % [path, id, problem])
 
@@ -504,10 +632,15 @@ func _check_breakable(breakable: Dictionary) -> void:
 	if breaks_on.is_empty():
 		errors.append("%s: %s needs something in 'breaks_on' that can break it." % [path, label])
 	for kind: Variant in breaks_on:
-		if not WEAK_POINTS.has(str(kind)):
-			errors.append("%s: %s 'breaks_on' has unknown '%s'. Known: %s." % [path, label, kind, ", ".join(WEAK_POINTS)])
+		if not BREAKS_ON.has(str(kind)):
+			errors.append("%s: %s 'breaks_on' has unknown '%s'. Known: %s." % [path, label, kind, ", ".join(BREAKS_ON)])
 	if breakable.has("burst") and not BREAK_BURSTS.has(str(breakable["burst"])):
 		errors.append("%s: %s has unknown burst '%s'. Known: %s." % [path, label, breakable["burst"], ", ".join(BREAK_BURSTS)])
+	var hits: Variant = breakable.get("hits", 1)
+	if (typeof(hits) != TYPE_INT and typeof(hits) != TYPE_FLOAT) or float(hits) != floorf(float(hits)) or int(hits) < 1:
+		errors.append("%s: %s 'hits' must be a whole number of 1 or more." % [path, label])
+	if breakable.has("returns") and not BREAKABLE_RETURNS.has(str(breakable["returns"])):
+		errors.append("%s: %s 'returns' must be 'daily' or 'never' (left out, it is back on every visit)." % [path, label])
 	_check_drops(path, label, breakable)
 
 

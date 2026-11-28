@@ -7,16 +7,51 @@ extends Node2D
 ## frame); a pot is just gone. It's back on the next visit (not saved). The area spawns
 ## breakables from the map's Spawns markers and calls set_terrain(). Position = the cell's
 ## top-left corner.
+## Two things its data may also say (crafting, 2026-11-17: a fallen branch, an old stump):
+## "hits", the blows it takes (one unless said), and "returns": "daily", which keeps it broken
+## until the next morning instead of the next visit (a flag remembers the day: `cut_flag()`).
+## On the hero's land (the Homestead, 2026-11-18: weeds, a bush, a fallen log, an old stump) it
+## says "returns": "never": cleared, it is gone for good, and GameState keeps its cell
+## (`clear_debris()`), not a flag.
+## A blow that doesn't break it shows (tool polish, D6): it shudders a pixel and flashes white,
+## as a rock does, and throws a little of its burst (splinters, for wood).
+## Wood wants the axe (icons-axe-bar plan, step A2: "breaks_on" names the axe, not the sword).
+## The axe strikes it with `strike()`, at the stroke's blow, and a better axe's blow counts for
+## more of its hits; the sword only knocks on it (a dull sound, and `knocked` tells the area,
+## which says why once a visit). A bomb still breaks it.
+
+## A blow of the sword knocked on it, and it wants an axe.
+signal knocked
 
 const SHEET: Texture2D = preload("res://gameplay/art/breakables.png")
-## Frames in the order tools/art/make_sprites.gd paints them (a test checks).
-const FRAMES: Dictionary = {&"grass": 0, &"grass_cut": 1, &"pot": 2}
+## Frames in the order they stand in the sheet (art/sheets.json; a test checks).
+const FRAMES: Dictionary = {
+	&"grass": 0, &"grass_cut": 1, &"pot": 2, &"branch": 3, &"stump": 4,
+	# The hero's land (the Homestead): weeds, a bush and a fallen log (its stumps wear "stump").
+	&"weeds": 5, &"bush": 6, &"log": 7,
+}
 const SIZE: Vector2i = Vector2i(16, 16)
+## What a breakable's "returns" may say (left out, it is back on every visit).
+const DAILY: String = "daily"
+const NEVER: String = "never"
+const RETURNS: Array[String] = [DAILY, NEVER]
+## How long a blow that doesn't break it shudders it, and flashes it white (s).
+const SHAKE_TIME: float = 0.14
+const FLASH_TIME: float = 0.06
+## The dull knock of a sword's blow on wood.
+const KNOCK_SOUND: StringName = &"plate"
+## What strikes wood, and what only knocks on it.
+const AXE: StringName = &"axe"
+const SWORD: StringName = &"sword"
 
 @export var breakable_id: StringName = &"grass"
 
+## The area it stands in: with its cell, that names the flag a daily one is remembered by.
+var area_id: StringName = &""
 var data: Dictionary = {}
 var broken: bool = false
+## How many more blows it takes.
+var hits_left: int = 1
 ## What it dropped (null if nothing, or not broken yet).
 var dropped: Node2D
 ## Gives the drop roll (0 to 1). Tests replace it to choose a drop.
@@ -24,6 +59,12 @@ var roll_drop: Callable
 var hurt_box: HurtBox
 
 var _terrain: TerrainQuery
+var _shake: float = 0.0
+var _flash: float = 0.0
+## A blow struck that has not been shown yet (a stroke of the axe shows it at its blow).
+var _blow_due: bool = false
+## Broken, but still drawn whole until its last blow is shown.
+var _shown_whole: bool = false
 
 
 func _ready() -> void:
@@ -31,10 +72,15 @@ func _ready() -> void:
 	if data.is_empty():
 		push_warning("%s: no breakable '%s' in data/breakables." % [name, breakable_id])
 	roll_drop = func() -> float: return randf()
+	hits_left = maxi(int(data.get("hits", 1)), 1)
+	# One that comes back only in the morning, and was broken today, is gone already; and so
+	# is one that never comes back, once it has been cleared.
+	broken = (is_daily() and cut_today()) or (is_for_good() and GameState.is_debris_cleared(area_id, cell()))
 	hurt_box = HurtBox.new()
 	hurt_box.team = &"enemy"
 	hurt_box.radius = 6.0
 	hurt_box.position = Vector2(8, 8)
+	hurt_box.enabled = not broken
 	add_child(hurt_box)
 	hurt_box.hit_taken.connect(_on_hit)
 
@@ -63,25 +109,115 @@ func breaks_on(kind: StringName) -> bool:
 	return (data.get("breaks_on", []) as Array).has(String(kind))
 
 
+## Whether it stays broken until the next morning (its data's "returns": "daily").
+func is_daily() -> bool:
+	return str(data.get("returns", "")) == DAILY
+
+
+## Whether, once cleared, it never comes back (its data's "returns": "never"): the overgrowth
+## of the hero's land.
+func is_for_good() -> bool:
+	return str(data.get("returns", "")) == NEVER
+
+
+## The flag a daily one keeps the day it was broken in: "cut/<area>/<x>,<y>".
+func cut_flag() -> StringName:
+	return StringName("cut/%s/%d,%d" % [area_id, cell().x, cell().y])
+
+
+## Broken today: there is nothing here until tomorrow.
+func cut_today() -> bool:
+	return int(GameState.get_flag(cut_flag(), 0)) >= GameState.day
+
+
+## Whether a blow of `kind` only knocks on it: the sword on wood, which wants an axe.
+func wants_axe(kind: StringName) -> bool:
+	return kind == SWORD and breaks_on(AXE) and not breaks_on(SWORD)
+
+
 func _on_hit(hit: Hit) -> void:
-	if not broken and breaks_on(hit.kind):
-		smash()
+	if broken:
+		return
+	if wants_axe(hit.kind):
+		knock()
+		return
+	strike(hit.kind)
+
+
+## A blow of `kind` that counts for `count` of its hits (a blow of a better axe counts for
+## more: ToolUse.hits_of_blow). Nothing if it is broken or `kind` doesn't break it. What the
+## blow does is done at once; it is shown at once, or with `show_now` false when show_blow()
+## is called (at a stroke's blow). Returns whether that broke it.
+func strike(kind: StringName, count: int = 1, show_now: bool = true) -> bool:
+	if broken or not breaks_on(kind):
+		return false
+	hits_left -= maxi(count, 1)
+	if hits_left <= 0:
+		_give_way()
+		_shown_whole = true
+	_blow_due = true
+	if show_now:
+		show_blow()
+	return broken
+
+
+## Shows the last blow struck: it shudders and throws a little of its burst, or, broken, is
+## cut down with its sound and its burst. Nothing if no blow waits.
+func show_blow() -> void:
+	if not _blow_due:
+		return
+	_blow_due = false
+	if broken:
+		_shown_whole = false
+		_show_break()
+	else:
+		chip()
+
+
+## A sword's blow on wood: a dull knock, and nothing comes of it.
+func knock() -> void:
+	EventBus.sound.emit(KNOCK_SOUND)
+	knocked.emit()
+
+
+## A blow that doesn't break it yet: its sound, and a little of what it throws up.
+func chip() -> void:
+	_shake = SHAKE_TIME
+	_flash = FLASH_TIME
+	queue_redraw()
+	EventBus.sound.emit(StringName(str(data.get("sound", "cut"))))
+	if get_parent() != null:
+		Burst.spawn(get_parent(), position + Vector2(8, 8), StringName(str(data.get("burst", "leaves"))), 0.5)
 
 
 ## Cuts or breaks it now. Returns its drop (null for nothing).
 func smash() -> Node2D:
 	if broken:
 		return null
+	_give_way()
+	_show_break()
+	return dropped
+
+
+## Broken: its cell freed, the day or the clearing remembered, and its drop left lying.
+func _give_way() -> void:
 	broken = true
 	hurt_box.enabled = false
+	if is_daily():
+		GameState.set_flag(cut_flag(), GameState.day)
+	elif is_for_good():
+		GameState.clear_debris(area_id, cell())
 	if _terrain != null:
 		_terrain.set_occupied(cell(), false)
+	dropped = _drop()
+
+
+## Shows it cut down: its sound and its burst, and what is left of it.
+func _show_break() -> void:
 	EventBus.sound.emit(StringName(str(data.get("sound", "cut"))))
 	if get_parent() != null:
 		Burst.spawn(get_parent(), position + Vector2(8, 8), StringName(str(data.get("burst", "leaves"))))
-	dropped = _drop()
 	queue_redraw()
-	return dropped
 
 
 func _drop() -> Node2D:
@@ -101,11 +237,33 @@ func _drop() -> Node2D:
 	return node
 
 
+## Whether it is drawn whole: until it is broken, and broken by a stroke whose blow hasn't come.
+func looks_whole() -> bool:
+	return not broken or _shown_whole
+
+
+## Whether it is flashing white (a blow that didn't break it).
+func is_flashing() -> bool:
+	return _flash > 0.0
+
+
+func _process(delta: float) -> void:
+	if _shake > 0.0 or _flash > 0.0:
+		_shake = maxf(_shake - delta, 0.0)
+		_flash = maxf(_flash - delta, 0.0)
+		queue_redraw()
+
+
 func _draw() -> void:
 	var frames: Dictionary = data.get("frames", {})
-	var frame: StringName = StringName(str(frames.get("broken" if broken else "whole", "")))
+	var whole: bool = looks_whole()
+	var frame: StringName = StringName(str(frames.get("whole" if whole else "broken", "")))
 	if not FRAMES.has(frame):
 		return
-	if not broken:
+	if whole:
 		SoftShadow.draw(self, Vector2(8, 14), Vector2(5, 1.5), 0.8)
-	SpriteSheet.draw(self, SHEET, FRAMES[frame], SIZE, Vector2.ZERO)
+	# A blow that doesn't break it knocks it a pixel sideways and back.
+	var nudge: Vector2 = Vector2(1, 0) if _shake > SHAKE_TIME * 0.5 else (Vector2(-1, 0) if _shake > 0.0 else Vector2.ZERO)
+	SpriteSheet.draw(self, SHEET, FRAMES[frame], SIZE, nudge if whole else Vector2.ZERO)
+	if _flash > 0.0 and whole:
+		SpriteSheet.draw(self, SHEET, FRAMES[frame], SIZE, nudge, false, true, Rock.FLASH_TINT)

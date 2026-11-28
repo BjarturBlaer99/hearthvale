@@ -1,7 +1,7 @@
 class_name ItemIcons
 extends RefCounted
-## The 16x16 pictures of items and pickups (gameplay/art/items.png, painted by
-## tools/art/make_sprites.gd): which frame shows which item, and drawing one.
+## The 16x16 pictures of items and pickups (gameplay/art/items.png): which frame shows which
+## item, and drawing one.
 
 const SHEET: Texture2D = preload("res://gameplay/art/items.png")
 const SIZE: Vector2i = Vector2i(16, 16)
@@ -18,15 +18,25 @@ const FRAMES: Dictionary = {
 	&"jam": 36, &"cake": 37, &"shepherds_pie": 38,
 	&"cattail_root": 39, &"marsh_berries": 40, &"bog_mushroom": 41, &"marsh_stew": 42,
 	&"wisp_ember": 43, &"ember_tea": 44,
+	&"pickaxe": 45, &"stone": 46, &"copper_ore": 47, &"coal": 48, &"iron_ore": 49, &"gold_ore": 50, &"crystal": 51,
+	&"wood": 52, &"copper_bar": 53, &"iron_bar": 54, &"gold_bar": 55, &"sprinkler": 56, &"miners_lantern": 57,
+	&"copper_pickaxe": 58, &"iron_pickaxe": 59, &"copper_hoe": 60, &"iron_hoe": 61,
+	&"copper_watering_can": 62, &"iron_watering_can": 63,
+	&"fibre": 64,
+	&"hay": 65, &"kit": 66,
+	&"egg": 67, &"wool": 68, &"milk": 69, &"cloth": 70, &"fried_egg": 71, &"omelette": 72, &"custard": 73,
+	&"hen": 74, &"sheep": 75, &"cow": 76,
+	&"axe": 77, &"copper_axe": 78, &"iron_axe": 79,
 }
 
 
 ## The picture for an item: the one its data names ("icon"), else by its type: a sword, a bow,
-## arrows, a bomb, a key, a coin, or a gem for anything else.
+## arrows, a bomb, a key, a coin, or a gem for anything else. What is set down on the land
+## names its picture on the ground (PlacedArt), which is its icon too.
 static func name_for(item_id: StringName) -> StringName:
 	var item: Dictionary = DataRegistry.get_item(item_id)
 	var named: StringName = StringName(str(item.get("icon", "")))
-	if FRAMES.has(named):
+	if has(named):
 		return named
 	match str(item.get("type", "")):
 		"weapon_melee":
@@ -44,6 +54,14 @@ static func name_for(item_id: StringName) -> StringName:
 	return &"gem"
 
 
+## Whether there is a picture named `icon`: one of the items' own, or one of what is set down.
+static func has(icon: StringName) -> bool:
+	return FRAMES.has(icon) or PlacedArt.has(icon)
+
+
 ## Draws picture `icon` on `canvas` with its top-left at `origin` (white: a silhouette).
 static func draw(canvas: CanvasItem, icon: StringName, origin: Vector2 = Vector2.ZERO, white: bool = false) -> void:
+	if not FRAMES.has(icon) and PlacedArt.has(icon):
+		PlacedArt.draw(canvas, icon, origin, false, Color.WHITE, white)
+		return
 	SpriteSheet.draw(canvas, SHEET, int(FRAMES.get(icon, FRAMES[&"gem"])), SIZE, origin, false, white)

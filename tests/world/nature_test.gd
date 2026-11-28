@@ -5,8 +5,7 @@ extends GdUnitTestSuite
 ## and nothing else about where the hero can go has changed. Petals lie only on open ground and
 ## water; water has a moving surface and mirrors the hero and the trees on its bank; the Old
 ## Wood has mist. Nothing else in the scenery moves (the user's request, 2026-11-13): grass,
-## flowers, washing, trees, petals, mist and chimney smoke are still. Outlines are dark on the
-## edge of a shape and soft inside it.
+## flowers, washing, trees, petals, mist and chimney smoke are still.
 
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 
@@ -93,9 +92,11 @@ func test_hearthvale_has_cherry_trees_in_the_eight_approved_cells_and_no_other_c
 	# Each new tree stood on open ground that could be walked to: the hero can reach exactly that
 	# many fewer cells, and everywhere else as before.
 	var reachable: Dictionary = _reachable(TerrainQuery.new(village.grid), SQUARE)
-	# (And one more since P2b: the doorway of the hero's cottage, tests/world/home_test.gd; and
-	# two since Willowmere: the way out through the east tree line, tests/world/willowmere_test.gd.)
-	assert_int(reachable.size()).is_equal(REACHABLE_BEFORE - NEW_CHERRY_CELLS.size() + 1 + 2)
+	# (And one more since P2b: the doorway of the hero's cottage, tests/world/home_test.gd; two
+	# since Willowmere: the way out through the east tree line, tests/world/willowmere_test.gd;
+	# four since the Homestead: the lane's west end, tests/world/homestead_test.gd; and six fewer
+	# since its phase 4: Farmer Oda's stall, tests/world/oda_stall_test.gd.)
+	assert_int(reachable.size()).is_equal(REACHABLE_BEFORE - NEW_CHERRY_CELLS.size() + 1 + 2 + 4 - 6)
 	for must: Vector2i in [Vector2i(10, 4), Vector2i(42, 20), Vector2i(23, 35), Vector2i(36, 1), Vector2i(16, 15), Vector2i(30, 15), Vector2i(8, 25), Vector2i(23, 6), Vector2i(0, 30)]:
 		assert_bool(reachable.has(must)).override_failure_message("%s can still be walked to" % must).is_true()
 	var fields: AreaController = _load(NORTH_FIELDS)
@@ -222,13 +223,19 @@ func test_water_has_a_moving_surface_and_mirrors_the_hero_and_the_trees_on_its_b
 	for cell: Vector2i in pond:
 		assert_bool(village.water.bounds.has_point(GridBody.cell_center(cell))).override_failure_message("the surface covers %s" % cell).is_true()
 		assert_str(village.ground_at(cell)).is_equal("water")
-	assert_int(village.water.get_index()).override_failure_message("over the water tiles, under the lily pads").is_equal(village.height_layer.get_index() + 1)
+	# Over the water tiles and the ground's details (warm-ground plan, step 3), under the lily pads.
+	assert_int(village.ground_detail.get_index()).is_equal(village.height_layer.get_index() + 1)
+	assert_int(village.water.get_index()).override_failure_message("over the water tiles, under the lily pads").is_equal(village.height_layer.get_index() + 2)
 	assert_int(village.reflections.get_index()).is_equal(village.water.get_index() + 1)
 	village._process(FRAME)
 	var mirror: Sprite2D = village.reflections.hero
 	assert_bool(mirror.flip_v).override_failure_message("upside down").is_true()
 	assert_that(mirror.region_rect).override_failure_message("the frame the hero shows").is_equal(village.player.shown_region())
 	assert_that(mirror.position).override_failure_message("under their feet").is_equal(village.player.position.round())
+	# Upside down, the frame's rows below his feet (farm-look plan, phase E) lie above the
+	# mirror's top: his soles' row is the first row under his feet.
+	assert_float(mirror.offset.x).is_equal(float(-PlayerAnimator.FEET.x))
+	assert_float(mirror.offset.y + PlayerAnimator.FRAME_SIZE.y - PlayerAnimator.FEET.y).override_failure_message("his soles mirrored at his feet").is_equal(0.0)
 	assert_bool(village.reflections.trees.has(Vector2i(34, 25))).override_failure_message("the cherry by the pond's corner is mirrored").is_true()
 	assert_bool(village.reflections.trees.has(Vector2i(16, 4))).override_failure_message("the one by the chapel is nowhere near water").is_false()
 	var wet: Dictionary = {Vector2i(5, 7): true}
@@ -248,28 +255,6 @@ func test_the_old_wood_has_mist_and_nowhere_else() -> void:
 	assert_bool(Ambience.has_mist(&"old_wood")).is_true()
 	assert_bool(Ambience.has_mist(&"crypt")).is_false()
 	assert_str(Mist.CODE).override_failure_message("it lies still").not_contains("TIME")
-
-
-func test_outlines_are_dark_on_the_edge_of_a_shape_and_soft_inside_it() -> void:
-	var ink: Color = Color(0.10, 0.08, 0.12)
-	var green: Color = Color(0.3, 0.6, 0.3)
-	var image: Image = Image.create(7, 7, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0, 0, 0, 0))
-	for y: int in range(1, 6):
-		for x: int in range(1, 6):
-			image.set_pixel(x, y, ink if (x == 1 or y == 1 or x == 5 or y == 5 or x == 3) else green)
-	PixelGrade.apply(image, ink)
-	var edge: Color = image.get_pixel(1, 3)
-	var inner: Color = image.get_pixel(3, 3)
-	var fill: Color = image.get_pixel(2, 3)
-	assert_float(edge.v).override_failure_message("the edge of the shape is dark").is_less(fill.v * 0.6)
-	assert_float(inner.v).override_failure_message("a line inside it is lighter than its edge").is_greater(edge.v + 0.08)
-	assert_float(inner.v).override_failure_message("but still darker than what it runs through").is_less(fill.v)
-	assert_float(inner.g).override_failure_message("and still green").is_greater(inner.r)
-	var beside: Array[Color] = [green]
-	assert_float(PixelGrade.outline_for(beside, false).v).is_greater(PixelGrade.outline_for(beside, true).v)
-	assert_that(PixelGrade.outline_for(beside)).override_failure_message("an outline is an edge unless told otherwise").is_equal(PixelGrade.outline_for(beside, true))
-	assert_float(PixelGrade.SATURATION).override_failure_message("a softer picture than art pass 3's").is_less(1.1)
 
 
 func _reachable(query: TerrainQuery, start: Vector2i) -> Dictionary:

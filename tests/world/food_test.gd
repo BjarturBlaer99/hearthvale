@@ -82,14 +82,20 @@ func test_eating_from_the_item_menu_gives_energy_and_uses_the_food() -> void:
 	assert_int(GameState.health).override_failure_message("these mend no hearts").is_equal(GameState.max_health())
 
 
-func test_food_alone_opens_the_item_menu() -> void:
+func test_food_alone_opens_the_item_menu_on_food() -> void:
 	var village: AreaController = _load(VILLAGE)
-	assert_bool(village.open_item_menu()).override_failure_message("nothing to show").is_false()
+	var menu: ItemMenu = village.hud.item_menu
+	assert_bool(village.open_item_menu()).override_failure_message("it always opens").is_true()
+	assert_that(menu.list).override_failure_message("nothing to eat: on Pack").is_equal(ItemMenu.PACK)
+	menu.close()
 	GameState.add_item(&"cherry_blossom", 2)
-	assert_bool(village.open_item_menu()).override_failure_message("an ingredient alone is nothing to show").is_false()
+	assert_bool(village.open_item_menu()).is_true()
+	assert_that(menu.list).override_failure_message("an ingredient is not food").is_equal(ItemMenu.PACK)
+	menu.close()
 	GameState.add_item(&"mushroom", 1)
 	assert_bool(village.open_item_menu()).is_true()
-	assert_array(Array(village.hud.item_menu.shown_lines())).is_equal(["> Mushrooms x1 (+6 energy)"])
+	assert_that(menu.list).is_equal(ItemMenu.FOOD)
+	assert_array(Array(menu.shown_lines())).is_equal(["> Mushrooms x1 (+6 energy)"])
 
 
 func test_there_are_things_to_gather_and_each_is_back_the_next_morning() -> void:
@@ -179,9 +185,10 @@ func test_the_hearth_at_home_cooks_from_the_recipes() -> void:
 	assert_bool(home.is_talking()).is_true()
 	assert_str(home.hud.dialogue.shown_text()).is_equal(Cooking.ASK_WORDS)
 	assert_array(Array(home.hud.dialogue.shown_options())).override_failure_message("every recipe in data, then the way out").is_equal([
-		"Cherry Blossom Tea (3 Cherry Blossoms)", "Bread (2 Wheat)", "Marsh Stew (2 Bog Mushrooms, 1 Cattail Root)", "Mushroom Soup (2 Mushrooms, 1 Potato)",
+		"Cherry Blossom Tea (3 Cherry Blossoms)", "Bread (2 Wheat)", "Custard (1 Egg, 1 Milk)", "Fried Egg (1 Egg)",
+		"Marsh Stew (2 Bog Mushrooms, 1 Cattail Root)", "Mushroom Soup (2 Mushrooms, 1 Potato)", "Omelette (2 Egg, 1 Mushrooms)",
 		"Pumpkin Pie (1 Pumpkin, 1 Wheat)", "Roast Turnip (1 Turnip)", "Vegetable Stew (1 Potato, 1 Carrot, 1 Turnip)", Cooking.LEAVE_WORDS])
-	assert_int(GameState.known_recipes().size()).override_failure_message("tea, the five meals of P3c (tests/world/meals_test.gd) and Marsh Stew (Willowmere): what he knows from the start").is_equal(7)
+	assert_int(GameState.known_recipes().size()).override_failure_message("tea, the five meals of P3c (tests/world/meals_test.gd), Marsh Stew (Willowmere) and the three of eggs and milk (the Homestead's phase 4): what he knows from the start").is_equal(10)
 	home._process(2.0)
 	assert_float(GameState.minute).override_failure_message("the clock stands still while he cooks").is_equal(minute)
 	_say(home, "Cherry Blossom Tea (3 Cherry Blossoms)")

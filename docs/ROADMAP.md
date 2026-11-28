@@ -254,6 +254,70 @@ approved as written). Three steps:
   Tea. The fight and the favour were played through in a real window by a script. The user played the marsh
   by day and by night on 2026-11-17 ("feels right" both times); the favour has been finished only by the script.
 
+## After the roadmap: mining and crafting
+At the user's request of 2026-11-17 (`docs/progress/mining-crafting-plan.md`, approved as written), in
+three phases with a stop after each:
+- **Phase 1 — Mining.** *Built 2026-11-17.* The Old Quarry (an entrance hall and nine floors in three
+  bands), the Pickaxe, rocks and ore rolled anew each day, the lift, the Mining skill, a tune.
+- **Phase 2 — Crafting.** *Built 2026-11-17.* The workbench and its list of thirteen recipes, the furnace
+  (ore to bars overnight), the storage chest, a standing lamp and a woven rug, wood from branches and
+  stumps, copper and iron hoes, cans and pickaxes, the sprinkler, the Miner's Lantern. The user tried
+  the workbench the same day ("feels right"); the chest in use, a night of the furnace and the plot
+  with the new tools have been played only by the tests.
+- **Phase 3 — Balance.** *Built and tuned 2026-11-17.* Tilda buys ore, bars and
+  crystals. Wenna and Shepherd Edda each ask a favour at three marks (five coal; two iron bars). A script
+  that presses real keys played eight days from a new game (`tools/play_days.gd`), and its report
+  (`docs/progress/mining-balance-report.md`) sets a day in the quarry beside a day on the plot, early and
+  late, and proposes which numbers to change. The user took all three proposals: a third off what Tilda
+  pays, a slower Mining skill, and half the coal on floors 4 to 6. The days have not been played again
+  with the new numbers.
+
+## After the roadmap: the Homestead
+At the user's request of 2026-11-17 (`docs/progress/homestead-request.md`; the plan,
+`docs/progress/homestead-plan.md`, approved as written), a farm of the hero's own west of the village, in
+five phases with a stop after each:
+- **Phase 1 — The homestead and the home's move.** *Built 2026-11-18 and 19, in three steps.*
+  - **1a, the move:** the lane's west end opened, the farm's map (40 by 30), the farmhouse as the hero's
+    home (the same room the cottage was), the old cottage locked, the field of 12 by 6 with the old plot
+    as its clear corner, a pond, save version 6, and the story's words.
+  - **1b, the overgrowth:** 145 weeds, bushes, logs, stumps, rocks, boulders and great boulders, as data;
+    cleared for good by the sword and the pickaxe; fibre; boulders that want a better pickaxe; no tilling
+    under any of it.
+  - **1c, the rest:** the farm's two tunes; the playtest scenarios `homestead` and `farm`; the capture
+    shots moved and nine added; `tools/play_days.gd` taught where home and the plot are.
+  - **Not played by a person:** by the tests, and for two days by `tools/play_days.gd` at four times
+    speed. The user reviews before phase 2.
+- **Phase 2 — Placing things.** *Built 2026-11-19, in two steps.* Build mode and fifteen things to
+  set down.
+  - **2a, the rules and the mode:** *built.* `Placement` and its refusals; what is set down kept in
+    the homestead and the save (still version 6); build mode (B, the ghost, the build bar, a left
+    click to set down and a right click to take up); the three paths, the fence and the gate;
+    collisions and sorting.
+  - **2b, the rest of the list:** *built.* The two floors, the hedge, the lamp post (lit from dusk to
+    dawn), the bench, the three flower beds, and the oak and cherry saplings, which grow into trees;
+    the hand, which lifts a thing and sets it down elsewhere; the workbench's "Make" and "Place"
+    tabs; Tilda's hedges, flower beds, saplings and fibre.
+  - **Not played by a person:** by the tests, the pictures, and a second of real keys and mouse sent
+    by a script. The user reviews before phase 3.
+- **Phase 3 — Buildings.** *Built 2026-11-19, in three steps.* A Well, a Silo, a Coop, a Barn and a
+  Shed, and the Big Coop and the Big Barn.
+  - **3a, plans:** the workbench's "Build" tab; kits; building sites that stand the next morning; the
+    Well; the Silo; the meadow's tall grass and hay.
+  - **3b, rooms:** the Coop, the Barn and the Shed with their insides and doors that follow them; the
+    shed's two chests and second furnace; the two upgrades.
+  - **3c, moving and pulling down:** the hand moves a building with what is in it; an empty one is
+    pulled down for half its materials.
+  - **Not played by a person:** by the tests and the pictures. The user reviews before phase 4.
+- **Phase 4 — Animals.** *Built 2026-11-19, in three steps.* Chickens, sheep and cows.
+  - **4a, the rules:** animals as data; the herd's morning and pastures; Farmer Oda's stall and list;
+    the save (still version 6).
+  - **4b, in the world:** the three animals out in their pastures by day and in their rooms by night;
+    one right click pets and takes; their sounds.
+  - **4c, into the rest:** the egg, the wool and the milk sold, cooked (three dishes), given and woven
+    (cloth, a wool blanket); Farming rises by tending.
+  - **Not played by a person:** by the tests and the pictures. The user reviews before phase 5.
+- **Phase 5 — Balance.** *Not built.* Two favours, ten days played, and the numbers settled.
+
 ---
 
 ## Later (not in phase 2)

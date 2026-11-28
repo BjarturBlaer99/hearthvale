@@ -36,7 +36,7 @@ func test_the_bow_waits_in_the_keep_and_goes_on_the_item_button() -> void:
 		keep.player.face(Vector2.UP)
 		assert_bool(keep.interact()).override_failure_message("open %s" % chest_name).is_true()
 	assert_that(GameState.equipped).override_failure_message("the first item for the button is equipped").is_equal(&"bow")
-	assert_str(AreaController.equipped_text()).is_equal("Item: Bow (Arrows x15)")
+	assert_str(AreaController.equipped_text()).is_equal("Item: Bow (Arrows x25)")
 
 
 func test_arrows_hurt_enemies_and_run_out() -> void:
@@ -83,7 +83,7 @@ func test_the_shop_sells_arrows_and_bombs_for_coins() -> void:
 	Steps.stand_before(shop, "Tilda")
 	assert_bool(shop.interact()).is_true()
 	var box: DialogueBox = shop.hud.dialogue
-	assert_array(Array(box.shown_options())).override_failure_message("her wares are a list since P3c (tests/world/shop_test.gd)").is_equal(["Let me see what you sell.", "I have crops to sell.", "Just looking."])
+	assert_array(Array(box.shown_options())).override_failure_message("her wares are a list since P3c (tests/world/shop_test.gd)").is_equal(["Let me see what you sell.", "I have things to sell.", "Just looking."])
 	box.confirm()
 	assert_bool(box.is_open()).is_false()
 	var counter: ShopMenu = shop.hud.shop_menu
@@ -137,11 +137,15 @@ func test_what_is_in_hand_is_chosen_on_the_bar_and_survives_a_save() -> void:
 	assert_str(AreaController.equipped_text()).is_equal("Item: Bombs x2")
 
 
-func test_the_item_menu_needs_something_to_equip() -> void:
+func test_with_only_a_sword_the_tab_menu_shows_the_pack_and_puts_nothing_in_hand() -> void:
 	GameState.add_item(&"wooden_sword")
 	var village: AreaController = _load(VILLAGE)
-	assert_bool(village.open_item_menu()).is_false()
-	assert_bool(village.hud.item_menu.is_open()).is_false()
+	assert_bool(village.open_item_menu()).is_true()
+	var menu: ItemMenu = village.hud.item_menu
+	assert_that(menu.list).override_failure_message("no food: it opens on Pack").is_equal(ItemMenu.PACK)
+	assert_array(Array(menu.shown_lines())).is_equal(["> Wooden Sword"])
+	assert_that(menu.confirm()).is_equal(&"")
+	menu.close()
 	assert_bool(village.player.controls_enabled).is_true()
 	assert_bool(village.use_item()).override_failure_message("nothing on the button").is_false()
 

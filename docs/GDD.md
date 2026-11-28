@@ -37,8 +37,10 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
   down (one way, never hurts); trees, rocks, walls, fences and water block the way. No swimming or climbing.
 - **Hearthvale:** houses you can enter, a well, a chapel on the rise, a shop, a fenced field, a pond, and
   **cherry blossom trees** by the chapel, round the pond and along the main path *(P1)*.
-- **The hero's home:** the thatched cottage west of the weaver's, with a bed and a hearth, and a plot of soil
-  across the road, between the shop and the well.
+- **The hero's home** *(moved by the Homestead, 2026-11-17; §15)*: the farmhouse on his own land, an old
+  farmstead out the lane's west end, with a bed and a hearth, and his field below it across the road. Until
+  then it was the thatched cottage west of the weaver's, which now stands empty and locked, and the plot
+  lay in Hearthvale between the shop and the well.
 - **The countryside:** the South Field, the North Fields and the Old Wood.
 - **Willowmere** *(2026-11-17)*: a misty marsh east of the village, reached by planks across the east
   meadow. Open from the first day and never needed for the story. Shallow pools and deep reeds block, and
@@ -46,6 +48,8 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
   there (two of them make Marsh Stew), a ruined fisher's hut stands in the middle, and a heart piece lies
   behind the willows. After dark the mist thickens and **Bogwisps** rise over the pools (§8). **Old
   Henrik** stands by the hut by day (§10): his favour lights the six lanterns where the boards meet land.
+- **The Old Quarry** *(2026-11-17)*: a disused mine in the north-east corner of the North Fields, past
+  the stream. Open from the first day and never needed for the story (§14).
 - **The dungeons:** the Old Keep, north of the village, and the Chapel Crypt under the chapel. The crypt is
   barred until the keep is quiet. It's dark, and its floor has fallen in. A ruin in the South Field leads down
   to a small cellar and cistern.
@@ -158,10 +162,13 @@ The last three are not known from the start: a villager teaches each as a friend
 ## 7. Farming *(P3)*
 *(Built: the plot, the hoe and the watering can in step 3a; seeds and crops in 3b; buying, selling and the
 meals in 3c.)*
-- **The plot:** 18 cells of soil (6 by 3) across the road from the cottages, between Tilda's shop and the
-  well. It is ground: the hero walks over it.
+- **The plot** is the field on the homestead (§15): 72 cells of soil (12 by 6) below the farmhouse, across
+  the road. It is ground: the hero walks over it. Its corner by the house, 18 cells (6 by 3), is clear from
+  the first day; the rest starts overgrown. *(Until the Homestead the plot was those 18 cells, in Hearthvale
+  between Tilda's shop and the well: a save from then has its soil and crops in the clear corner.)*
 - Hoe a cell, plant a seed, water it. A crop grows one stage each morning if it was watered the day before. Two
-  dry mornings in a row and it withers. The watering can holds ten pours and refills at the well or the pond.
+  dry mornings in a row and it withers. The watering can holds ten pours and refills at water: the pond in the
+  corner of the farm, or the village's well and pond.
 - A tool works on the cell the hero faces, and takes a moment. A tool with nothing to do says so and costs
   nothing. Watered soil is dry again each morning; tilled soil stays tilled.
 - **Seeds** go on the item button like the tools: one is planted in the tilled, empty cell he faces. Planting
@@ -175,6 +182,7 @@ meals in 3c.)*
   pumpkin 22.
 - No seasons and no weather.
 - Harvested crops can be eaten, cooked, sold, or given to villagers *(P4)*.
+- Better hoes and cans, and sprinklers that water by themselves, are made at the workbench (§14).
 
 | Crop | Days | Seed price | Sells for |
 |---|---|---|---|
@@ -190,10 +198,18 @@ meals in 3c.)*
 | **Slime** | Countryside, dungeons | Hops toward you; weak |
 | **Goblin archer** | Countryside, dungeons | Keeps its distance and shoots arrows |
 | **Bat** | The ruin, dungeons | Erratic flight |
-| **Iron Warden** (keep boss) | The keep | Stomps after you; blows clink off its iron. It opens its eye (the tell): an arrow there stuns it, then the sword hurts it. Rages at half health |
-| **Crypt Shade** (crypt boss) | The crypt | Drifts after you; blows pass through it. Light all four braziers in its hall and the light binds it for a few seconds: now the sword hurts it. Then it snuffs them. Rages at half health: faster, with bolts |
+| **Iron Warden** (keep boss) | The keep | Stomps after you; blows clink off its iron. It opens its eye (the tell): an arrow there stuns it, then the sword hurts it. Rages at half health. *(Harder dungeons, 2026-11-23:)* 18 health, its eye open 1.6 s, stunned 2.4 s, and its touch costs a whole heart |
+| **Crypt Shade** (crypt boss) | The crypt | Drifts after you; blows pass through it. Light all four braziers in its hall and the light binds it for a few seconds: now the sword hurts it. Then it snuffs them. Rages at half health: faster, with bolts. *(Harder dungeons, 2026-11-23:)* 22 health, bound 2.4 s, a bolt every 2 s, its touch a whole heart; a brazier burns only 10 s, so all four are lit in one run, and one that goes out ends the binding |
 
 Enemies sometimes drop hearts or coins.
+- **Monsters in the dungeons are tougher** *(harder dungeons, 2026-11-23;
+  `docs/progress/dungeon-difficulty-plan.md`)*, each dungeon by its own numbers
+  (`data/rules/dungeon.json`). In the ruin's cellar, the cistern and the keep: half as much health again
+  (a slime takes two blows of the wooden sword, an archer three), 10% faster, seeing 20% further,
+  archers shooting a fifth more often, hearts dropped half as often; a touch is still half a heart. In
+  the crypt: twice the health, and a touch or an arrow costs a whole heart. On the quarry's floors 4 to
+  9 as in the keep (from floor 7, a whole heart). Bosses and Bogwisps keep their own numbers, and
+  monsters out of doors are as they were.
 - **Bogwisp** *(Willowmere, 2026-11-17)*: a pale blue-green light over the marsh's pools, there only from
   20:00 until the night ends.
   - It drifts slowly at the hero, flares brighter for half a second, then darts in a straight line the
@@ -215,13 +231,57 @@ Enemies sometimes drop hearts or coins.
   it. Enemies on foot keep out; bats and arrows cross.
 - **The dark and torches:** in a dark dungeon you see only what light reaches. With the Lantern, a right click lights a
   torch; lit torches open doors. Some burn only for a few seconds, so several must be lit in one go.
+- *(Harder dungeons, 2026-11-23; built, in no room yet until the next steps:)* **crystals that turn
+  back** to red a few seconds after a hit, blinking white in their last second, so several must be
+  blue at once; **plates pressed in an order** (told by an inscription in the room), where a wrong
+  step starts the set over; and **shutters that open while a crystal is red**, so one toggling
+  crystal opens one way and shuts another.
+- **The Old Keep, made harder (2026-11-23):**
+  - **The plate room** has three plates to hold at once, two blocks and two pillars. The plates lie in
+    the west, the blocks start in the east, and a block pushed against a wall is lost to it until he
+    leaves the room. It takes 20 pushes.
+  - **The quiver** in the armoury holds 25 arrows (it held 15).
+  - **The armoury's** crystal on the ledge (an arrow) and a second one in the far corner (the sword)
+    turn back after 4 s, and must be blue together.
+  - **The twin crystals are three:** one on the floor and one on a ledge in each northern corner, all
+    blue at once, each for 5 s.
+  - **The big key room's** bars want its guards beaten *and* the watch's rounds walked: four plates
+    in its corners, stepped onto in the order its plaque reads (north-east, south-west, north-west,
+    south-east).
+  - **More monsters:** a bat at the entrance, an archer among the guards, a slime in the store, a
+    slime and an archer in the great hall, two slimes in the plate room, a bat in the armoury, a
+    third archer and a bat in the gallery, a third bat by the crystals, and a second archer in the
+    big key room: 30 monsters where there were 18.
+- **The Chapel Crypt, made harder (2026-11-23):**
+  - **The Narthex's and the great hall's** two torches stand in opposite corners and burn 6 s: both
+    lit in one run (their bars stay open once lifted).
+  - **The Lantern's Tomb** is cut by a wall with two barred gaps: one open while its crystal is red,
+    the other while it is blue. The Lantern lies behind the blue one, the torch that opens the way
+    north behind the red one.
+  - **The Dark Path's** two torches stand at the two ends of its winding way and burn 8 s.
+  - **The Knight's Tomb** has four torches, burning 5.5 s.
+  - **The Ossuary's** key wants its guards beaten and three plates visited in the order its
+    inscription gives (the south torch, the north torch, the foot of the pillar).
+  - **The Broken Floor** has a pit before the Reliquary's door too, and a second block beyond the
+    first trench, against the north wall, to fill it. (A game saved past that door finds it filled.)
+  - **The Reliquary's** two crystals across its pit turn back after 4 s: both blue at once.
+  - **More monsters:** a bat in the Narthex, the Tomb, the Dark Path and the Reliquary, a slime in the
+    Trench and the Broken Floor, an archer in the great hall and the Ossuary.
+- **The ruin's cellar and the cistern, made harder (2026-11-23):** the cellar has a bat in its hall;
+  the cistern, which had no monsters, has two slimes and a bat. The cistern's plate room has two
+  plates that don't latch, one for the hero and one for a block, and its treasure wants both its
+  plate (the block on it) and its crystal (an arrow), where either did.
+- **The quarry, made harder (2026-11-23):** one more monster on each floor below the first: an
+  archer on floors 2 and 3, a slime on 4 to 6, a Bogwisp on 7 to 9.
 - Each mechanic is introduced on its own, then combined.
 
 ## 10. Village & economy
-- **Coins** drop from enemies, grass and pots, and come from selling crops.
+- **Coins** drop from enemies, grass and pots, and come from selling crops and what the quarry gives.
 - **Tilda's shop** has a list to buy from and a list to sell on, opened from her conversation. She sells ten
-  arrows (5 coins), three bombs (8), a loaf of bread (6), and a seed of each crop at its price (§7). She buys
-  what the crops give, one at a time, at each crop's price, and nothing else. The list stays open for as many
+  arrows (5 coins), three bombs (8), a loaf of bread (6), the Pickaxe (25), for the homestead (§15) fibre five at a time (6), a hedge (5), a red, yellow or blue flower bed (3) and an oak or cherry sapling (10, 30), and a seed of each crop at its price (§7). She buys
+  what the crops give, one at a time, at each crop's price, and what the quarry gives (§14): copper ore (2
+  coins), iron ore (3), gold ore (7), a crystal (10), and a copper, iron or gold bar (8, 12, 25). Nothing
+  else: not stone, wood or coal. The list stays open for as many
   deals as he likes and says why one can't be made: not enough coins, no room to carry it, a full purse. She
   is open from 08:00 to 18:00 (§6).
 - Villagers give hints and small quests (data-driven).
@@ -244,6 +304,14 @@ Enemies sometimes drop hearts or coins.
 | Tilda | teaches carrot cake | |
 | Shepherd Edda | teaches shepherd's pie | |
 | Old Henrik | Lights on the Marsh: 3 wisp embers | the marsh lanterns lit, and ember tea |
+
+  - **At three marks** the two who taught a recipe at two ask a favour that wants something from the
+    quarry *(2026-11-17)*:
+
+| Villager | At three marks | Gives |
+|---|---|---|
+| Wenna | Black for the Loom: 5 coal, for dye | 30 coins and 2 cherry blossom tea |
+| Shepherd Edda | New Shears: 2 iron bars | 50 coins and a shepherd's pie |
 
   - **At four marks** each gives a present, once: Elder Bram 40 coins, Wenna 25 coins, Tilda 3 potato seeds,
     Farmer Oda 3 carrot seeds, Pip 10 coins, Guard Rolf 30 coins, Shepherd Edda 4 wheat seeds, Old Henrik
@@ -274,8 +342,9 @@ in the crypt, and the closing words of each dungeon. The main story ends when th
 
 **Over days (P4a).** The story is spread over the days of the game, and a main quest, "A Place of Your Own",
 is in the quest log from the first morning. Its words say where to go at each stage:
-1. Find the cottage and take what lies inside its door: the hoe, the watering can, a pouch of seeds.
-2. Till a patch of the plot and plant a seed.
+1. Follow the lane west out of Hearthvale to the old farmstead that was left to him, and take what lies
+   inside the farmhouse door: the hoe, the watering can, a pouch of seeds.
+2. Till a patch of the field's clear corner and plant a seed.
 3. See Elder Bram. Before the first crop he only welcomes the hero and sends him to settle in. After it he
    speaks of the lights over the keep and asks for the promise.
 4. Quiet the Old Keep. Its gate in the Old Wood is chained until Bram gives his word.
@@ -288,7 +357,7 @@ The aim is the main story in six to eight in-game days. Whether it runs to that 
 it took, the crops grown, and how many of the seven villagers are friends (three marks or more).
 
 **More of Sir Aldric** *(P4d)*: for his supper Elder Bram tells that Aldric was a farmer of the valley before
-he took up the sword, and that the hero's cottage was his.
+he took up the sword, and that the hero's farm was his.
 
 ## 12. Tone & look
 Warm and cosy: a storybook countryside in modern pixel art. Green meadows, cherry blossom, half-timbered houses
@@ -304,6 +373,211 @@ under thatch, red clay tiles or blue slate, with smoking chimneys, and a stone c
   on his back, and his hood worn down so his hair shows *(P1; today the hood is up)*.
 
 ## 13. Out of scope (unless asked)
-Multiplayer, procedural generation, 3D, voice acting, swimming, climbing, seasons, weather, livestock of your
-own, crafting beyond cooking, fishing, an inventory limit, an open world, new areas beyond the hero's home and
-plot.
+Multiplayer, procedural generation, 3D, voice acting, swimming, climbing, seasons, weather, crafting beyond cooking, the workbench and the furnace (§14), placing furniture by hand indoors (out of doors on the homestead things are set down by hand: §15), fishing, an inventory limit, an open world, new areas
+beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user asked for it on 2026-11-17).
+
+## 14. Mining and crafting *(2026-11-17)*
+**Mining**
+- **The Pickaxe** is sold at Tilda's for 25 coins. It goes on the item bar like the hoe, and strikes the
+  rock the hero faces. A blow costs 2 energy.
+- **The Old Quarry** has an entrance hall and nine floors, each one screen:
+  - floors 1 to 3: stone and copper ore, with slimes;
+  - floors 4 to 6: iron ore and coal, with bats and goblin archers;
+  - floors 7 to 9: gold ore and crystals, in the dark, with Bogwisps. The Lantern lights a pool round the
+    hero and gives a Bogwisp a body; without it he sees a cell or so and can only dodge.
+- **Rocks:** a plain rock, copper and coal take two blows; iron, gold and crystal three. Ore shows in the
+  rock. A broken rock leaves one of what it held lying in its cell. Only the pickaxe breaks a rock.
+- **The ladder down** is hidden under one of each floor's plain rocks. Every ladder up climbs out to the
+  entrance hall. Coming to floor 4 or floor 7 opens the lift in the hall to that floor, for good.
+- **Each morning** every rock is back in its own place, and which of them hold ore and which hides the
+  ladder is rolled anew.
+- **The clock runs** in the quarry, unlike in the keep and the crypt: a day spent mining is a day gone.
+- **A fall** in the quarry ends in the entrance hall, whole, with what he carries.
+- **A heart piece** is walled in by rocks on the last floor.
+- **Mining** is a fourth skill: a point for a rock of ore or coal, none for a plain rock. Each level takes a tenth
+  off the energy of a blow, and adds a twentieth to the chance that a rock of ore leaves one more.
+- **What he can't carry stays lying:** stone stacks to 50, ores and coal to 30, crystals to 10.
+
+**Crafting** *(built 2026-11-17)*
+- **The workbench** stands in the hero's home (the farmhouse, since the Homestead) from the first day. Its list (three tabs since the Homestead: "Make"; "Place" for what is set down on the farm; "Build" for the buildings' plans, §15) shows what he knows how to make,
+  what the thing under the cursor needs beside what he has ("Stone 12 of 20"), and greys out what he
+  can't make now. A recipe is known once the thing it waits on has been found (held even once), or once
+  a skill has risen; the Woven Rug is known from the start.
+- **The furnace** (20 stone, 5 copper ore) smelts overnight: three ore and a coal for a bar, one load a
+  night of one metal, five bars at the most. Lit today, the bars are there from the next morning. Coal
+  comes from floor 4 down, so nothing is smelted before the lift's first stop.
+- **Furnishings** each have their own place in the farmhouse (the same room the cottage was) and are made once: the furnace, the storage
+  chest (10 wood, 1 copper bar), the Standing Lamp (1 copper bar, 2 wood, 1 coal), which is a real
+  light, and the Woven Rug (8 wheat, 3 cherry blossoms), beside the bed.
+- **The chest** holds 24 stacks, and may hold several stacks of one thing. Its two lists are the pack
+  and the chest; choosing a line moves that stack across, as much of it as there is room for. It keeps
+  what stacks; coins, keys and quest things stay with the hero.
+- **Wood** comes from fallen branches (one blow of the axe, 1 wood) and old stumps (three blows, 2
+  wood): ten branches and five stumps across the North Fields, the Old Wood and the South Field, back
+  each morning. **The axe** (since 2026-11-27) lies in the farmhouse and is not sold; it cuts the wood
+  he faces, a blow for half a point of energy, and nothing else (not grass, weeds, bushes, pots or
+  trees). The sword only knocks on wood ("It wants an axe."); a bomb still breaks it.
+- **Bombs** can be made: 1 coal and 3 stone for three.
+- **Better tools** are made from the tool before them, and cost the same energy to use:
+
+| Tool | Plain | Copper (2 or 3 copper bars) | Iron (2 or 3 iron bars) |
+|---|---|---|---|
+| Hoe | tills 1 cell | 2 cells in a line | 3 cells in a line |
+| Watering Can | waters 1 cell a pour | 2 cells a pour | 3 cells a pour |
+| Pickaxe | 2 or 3 blows a rock | one blow fewer | two fewer (every rock in one) |
+| Axe | 1 blow a branch, 3 a stump or a log | a stump or a log in 2 | in 1 |
+
+- The cell he faces decides whether a stroke is made; the cells beyond it get it if they can. The
+  pickaxes wait on Mining 2 and 3; the hoes, cans and axes on a first bar of their metal.
+- **The sprinkler** (1 copper bar, 1 iron bar; Farming 2) is set on a tilled, empty cell of the plot from
+  the item bar, and taken up again with a right click. Each morning it waters the four cells beside it,
+  not the corners. Nothing can be planted in its own cell.
+- **The Miner's Lantern** (the Lantern, 1 gold bar, 1 crystal) lights 80 pixels round the hero, where the
+  Lantern lights 56.
+- **Materials** (stone, wood, ore, coal, bars, crystals) can't be eaten or given as gifts.
+
+**Balance** *(2026-11-17; the numbers were settled with the user the same day)*
+- **Tilda buys** ore, bars and crystals at the prices in §10. Three ore and a coal make a bar, and a bar
+  sells for more than its three ore. Stone, wood and coal are not bought.
+- **Two favours** want what the quarry gives: Wenna's five coal and Shepherd Edda's two iron bars (§10).
+- **Eight days were played** by a script that presses real keys, from a new game, with days on the plot
+  and days in the quarry. What each day cost and paid, set beside the plan's first guesses, and the
+  numbers proposed for changing are in `docs/progress/mining-balance-report.md`.
+- **Tuned on the user's word:** Tilda pays a third less than first set (the prices in §10 are the new
+  ones); Mining rises by a point for a rock of ore and none for a plain rock (it had been two and one,
+  and reached its top level on the second day); floors 4 to 6 have two coal rocks each, not four.
+
+## 15. The Homestead *(2026-11-17; `docs/progress/homestead-plan.md`)*
+*(Built: phase 1, the farm and the home's move, phase 2, placing things, phase 3, buildings, and phase 4,
+animals. Phase 5, the balance, is planned and not built.)*
+- **The farm** is an old farmstead on the road west of Hearthvale, left to the hero: the lane through the
+  village runs on through the west woods and comes in at the farm's east edge. It is a map of its own, 40
+  by 30 cells, with woods all round.
+- **The walk is short:** twelve cells from the edge to the farmhouse door (under three seconds), and about
+  eight seconds from the village square, where a new game still begins.
+- **The farmhouse** is the hero's home: the same room the cottage was, with the bed, the hearth, the
+  workbench and every furnishing in the same places. He sleeps there, and wakes there after staying up
+  until 02:00 or collapsing. Its door opens onto the farm. The tools and the first seeds lie inside it.
+- **The old cottage** in Hearthvale stands empty: "The cottage stands empty, and its door is locked."
+- **The field** lies below the farmhouse across the road (§7), and **a pond** in the south-west corner
+  fills the watering can. There is no well on the farm until one is built (phase 3).
+- **Nobody lives there, nothing hunts there, and nothing grows to be gathered.**
+- **The land starts overgrown.** The field's corner by the house (18 cells) is clear; the other 54 cells
+  of it, and about ninety places round the land, carry something: 145 in all.
+  - **The sword clears** weeds (one blow, 1 fibre) and a bush (two, 2 fibre); **the axe** a fallen log
+    (three, 3 wood) and an old stump (three, 2 wood; since 2026-11-27, the sword's until then). A bomb
+    does what either does.
+  - **The pickaxe clears** a rock (two blows, 1 stone). A boulder wants the Copper Pickaxe (three blows,
+    or two of the Iron; 4 stone) and a great boulder the Iron (three; 8 stone). A lesser pickaxe is told
+    "It wants a better pickaxe." and spends nothing. Nothing on the field needs a better tool.
+  - **What it leaves lies in its cell** until he walks onto it, and stays lying if his pack is full.
+  - **Cleared is cleared:** no morning brings it back. (A branch in the countryside is back the next
+    day, and a rock in the quarry too.)
+  - **A cell with something on it can't be tilled:** "Clear this first."
+  - **In all** the land gives 102 fibre, 58 wood and 80 stone. Fibre is a new material; the buildings of
+    phase 3 are thatched with it.
+- **It has music of its own:** an easy tune by day, and after dark a quieter one of its own in place of
+  the night tune the rest of the countryside has. The farmhouse plays the day's.
+- **The story's words** say so: the title ("An old farm, a field gone wild, and lights over the old
+  keep."), the main quest's first three stages and its last, Elder Bram's welcome and his tale of Sir
+  Aldric, whose farm it was. Nothing else in the story changed.
+- **An older save loads with nothing lost:** a hero saved in the cottage is in the farmhouse on the cell he
+  stood on, and his soil, crops and sprinklers are in the field's clear corner.
+- **Build mode** *(phase 2)*: B opens it, on the homestead only ("You can only build on your own land."
+  anywhere else). The hero stands still and the clock with him.
+  - **The mouse points at a cell,** and the movement keys move the ghost a cell at a time. The ghost
+    shows the thing chosen: green where it fits, red where it doesn't, with the reason in a line of
+    words. Only what is on screen can be built on.
+  - **A left click sets the thing down** and takes one from the pack; **a right click takes up** what
+    is under the ghost and gives it back, if there is room for it. Neither costs energy or time.
+  - **The build bar** takes the item bar's place: everything he carries that can be set down, each
+    with how many. The wheel and the keys 1 to 9 choose. B, Tab or Esc leave.
+  - **The hand** is the bar's first slot: with it a left click lifts a thing and the next sets it
+    down elsewhere, as it is (a sapling keeps the mornings it has grown). A right click lets it go.
+  - **Two things to a cell at most:** one lying (a path, a floor, a flower bed) and one standing (a
+    fence, a gate, a hedge, a lamp post, a bench, a sapling).
+  - **Never on** trees, water or the house; the road, the path to the door or the way out; a
+    doorstep; the field; anything that still wants clearing; and, for a standing thing, the cell he
+    stands in.
+  - **A fence blocks.** A gate lets the hero through and keeps animals in (phase 4). A path is walked on.
+    He walks before a fence and behind it.
+- **Buildings** *(phase 3)*: five, one of each, bought as plans at the workbench's "Build" tab with
+  materials and coins, and set down in build mode.
+  | Building | Cells | Costs | Known once | What it does |
+  |---|---|---|---|---|
+  | Well | 2 by 2 | 40 stone, 10 wood, a copper bar, 80 coins | a copper bar is found | the can fills at it |
+  | Silo | 2 by 2 | 30 stone, 10 wood, 2 copper bars, 100 coins | Farming 2 | holds 60 hay |
+  | Coop | 4 by 3 | 30 wood, 20 stone, 15 fibre, 150 coins | wood is found | a room (room for 4 animals) |
+  | Barn | 6 by 4 | 30 wood, 40 stone, 25 fibre, 4 iron bars, 600 coins | Farming 3 | a room (4 animals) |
+  | Shed | 4 by 3 | 30 wood, 20 stone, 15 fibre, 2 copper bars, 200 coins | a copper bar is found | a room for two chests and a furnace |
+  - **A plan bought is a kit** in the pack (never in a chest). In build mode its ghost covers the
+    building and the doorstep before its door, green or red with the reason; set down, it is a building
+    site that day, and **the building stands the next morning,** with a word and a sound.
+  - **A plan refused says what is short** ("You are short of 40 Stone, 10 Wood and 80 Coins.").
+  - **The Coop, the Barn and the Shed have rooms** of their own, entered by their doors; coming out, he
+    is before the door, wherever the building stands. The Coop's and the Barn's are where the animals
+    live.
+  - **The Shed** takes two more chests and a second furnace, made at the workbench once it stands (at
+    the farmhouse's own costs), each in its own place; each furnace takes one load a night.
+  - **The Big Coop** (20 wood, 10 fibre, 2 iron bars, 350 coins) **and the Big Barn** (30 wood, 30
+    stone, 2 gold bars, 800 coins) are bought like plans once their building stands, and finished the
+    next morning, in the same place: room for 8 animals.
+  - **The meadow's fourteen tufts of tall grass** leave a hay each when cut and are back the next
+    morning; a right click puts the hay he carries in the Silo, as much as it holds.
+  - **Moving is free and at once:** the hand lifts a building and sets it down elsewhere, with what is
+    in it. **Pulling one down** asks first, and only an empty building goes: half of each material that
+    went into it comes back (no coins), and what the pack can't take lies at his feet. A site taken up
+    gives its kit back.
+  - **A building looks of a piece with the farmhouse:** the village's own house tiles, a house's shadow
+    and a ridge he walks behind.
+  - **What is set down:** fifteen things, each taking one cell.
+- **Animals** *(phase 4)*: chickens, sheep and cows, bought from Farmer Oda.
+  | Animal | Lives in | At Oda's | Gives | Fed and petted | Tilda pays | Grass it eats |
+  |---|---|---|---|---|---|---|
+  | Chicken | the Coop | 60 coins | an egg | every morning | 8 | 4 cells |
+  | Sheep | the Barn | 180 coins | wool | every third morning | 40 | 6 cells |
+  | Cow | the Barn | 240 coins | milk | every second morning | 30 | 8 cells |
+  - **Farmer Oda's stall** stands beside her by her field. "Have you any animals to sell?" opens her
+    list. An animal is refused without its building standing on the farm, or with the building full (4,
+    or 8 in the big one; sheep and cows share the barn); bought, it is in its building.
+  - **Each morning each animal is fed,** in turn: by the grass of its building's pasture while there is
+    enough, else by a hay from the silo; else it goes hungry that day, and shows it.
+  - **A pasture** is the grass the animals can reach from their building's door without crossing a
+    fence, a gate, a hedge or anything that stands. Ground that runs on to the road is no pasture. A
+    path, a floor or a flower bed, and the field, are walked over and not grazed.
+  - **Fed and petted the day before, it comes a whole morning nearer** its egg, fleece or pail; fed and
+    not petted, half a morning; hungry, none. A product waiting stops the next. Nothing dies or runs
+    off.
+  - **By day (06:00 to 20:00)** the animals of a building with a pasture are out in it; the rest stay in
+    their room. **By night** all are in. They wander, block nobody and never use a door.
+  - **One right click pets an animal,** with its cluck, bleat or low, **and takes what it has ready**
+    (it shows over its head). With a full pack the product waits. Each product taken is a point of
+    Farming.
+  - **What the products are for:** eaten raw (an egg 6 energy, milk 18), given as gifts, sold to Tilda,
+    cooked at the hearth (all known from the start: a Fried Egg, one egg, 20 energy; an Omelette, two
+    eggs and a mushroom, 50 energy and half a heart; a Custard, an egg and milk, 65 energy and a heart),
+    and woven at the workbench: Cloth (2 wool, which Tilda buys for 100) and a Wool Blanket (2 cloth),
+    which lies on the bed, for show.
+
+    | Thing | Lies or stands | From | Cost |
+    |---|---|---|---|
+    | Dirt Path | lies | the workbench | 1 stone makes 4 |
+    | Stone Path | lies | the workbench | 2 stone make 4 |
+    | Wood Path | lies | the workbench | 1 wood makes 4 |
+    | Wooden Flooring | lies | the workbench | 2 wood make 4 |
+    | Stone Flooring | lies | the workbench | 3 stone make 4 |
+    | Fence | stands, blocks | the workbench | 1 wood makes 2 |
+    | Gate | stands; the hero walks through | the workbench | 3 wood |
+    | Lamp Post | stands, blocks; lit from dusk to dawn | the workbench | 1 iron bar, 1 coal, 2 wood |
+    | Bench | stands, blocks | the workbench | 4 wood |
+    | Hedge | stands, blocks | Tilda | 5 coins |
+    | Flower Bed: red, yellow, blue | lies | Tilda | 3 coins each |
+    | Oak Sapling | stands, blocks; a tree after 4 mornings | Tilda | 10 coins |
+    | Cherry Sapling | stands, blocks; a cherry tree after 6 mornings | Tilda | 30 coins |
+
+  - **A lamp post** burns with the village's lamps, from 18:30 to 06:30, steadily.
+  - **A sapling** needs no water. It shows three pictures as it grows, changing with the morning, and
+    is then a tree the hero walks behind. **A tree taken up gives back its sapling.**
+  - **The workbench has two tabs:** "Make", its list as it was, and "Place", the nine made there.
+    **Tilda sells** the hedge, the flower beds and the saplings, and fibre five at a time for 6 coins.
+  - **It is all kept in the save,** and there after a night.

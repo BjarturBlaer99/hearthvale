@@ -5,12 +5,14 @@ extends GdUnitTestSuite
 
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 const FontTool: GDScript = preload("res://tools/art/make_font.gd")
-const TitleTool: GDScript = preload("res://tools/art/make_title.gd")
 
 const VILLAGE: String = "res://world/areas/village/village.tscn"
 const TITLE: String = "res://ui/title_screen.tscn"
 const ENDING: String = "res://ui/ending_screen.tscn"
 const SCREEN: Vector2 = Vector2(640, 360)
+
+## A save slot of its own (tests use 940 and up).
+const TEST_SLOT: int = 941
 
 var _area: Node
 
@@ -18,12 +20,18 @@ var _area: Node
 func before_test() -> void:
 	GameState.clear()
 	GameState.new_game()
+	# The title reads the save of the slot in use: an empty one of its own, never the player's
+	# (whose finished game puts the keep's window out).
+	SaveSystem.current_slot = TEST_SLOT
+	SaveSystem.erase_slot(TEST_SLOT)
 
 
 func after_test() -> void:
 	if is_instance_valid(_area):
 		_area.free()
 	_area = null
+	SaveSystem.erase_slot(TEST_SLOT)
+	SaveSystem.current_slot = SaveSystem.GAME_SLOT
 	GameState.clear()
 
 
@@ -87,17 +95,29 @@ func test_every_heading_is_set_in_the_heading_face() -> void:
 		_area = null
 
 
-func test_the_frame_has_a_bracket_in_each_corner_and_a_rule_under_a_heading() -> void:
+func test_the_frame_has_a_gold_cap_in_each_corner_wood_all_round_and_a_rule_under_a_heading() -> void:
 	var box: Vector2 = Vector2(220.0, 204.0)
-	var arms: Array[Rect2] = PanelFrame.bracket_arms(box)
-	assert_int(arms.size()).override_failure_message("two arms to a corner").is_equal(8)
-	var whole: Rect2 = Rect2(Vector2.ZERO, box)
-	for corner: Vector2 in [Vector2.ZERO, Vector2(box.x - 1.0, 0.0), Vector2(0.0, box.y - 1.0), box - Vector2.ONE]:
-		var touching: int = 0
-		for arm: Rect2 in arms:
-			assert_bool(whole.encloses(arm)).override_failure_message("an arm stays inside the box: %s" % arm).is_true()
-			touching += 1 if arm.has_point(corner) else 0
-		assert_int(touching).override_failure_message("both arms meet at the corner %s" % corner).is_equal(2)
+	var pieces: Array[Array] = PanelFrame.pieces(box)
+	# The frame starts a pixel outside the box, over its Border.
+	var whole: Rect2 = Rect2(Vector2(-1.0, -1.0), box + Vector2(2.0, 2.0))
+	var corners: Array[Vector2] = [whole.position, Vector2(whole.end.x - 1.0, whole.position.y), Vector2(whole.position.x, whole.end.y - 1.0), whole.end - Vector2.ONE]
+	for i: int in 4:
+		var target: Rect2 = pieces[i][1]
+		assert_that(pieces[i][0]).override_failure_message("corner %d is its own gold cap" % i).is_equal(UiParts.CORNERS[i])
+		assert_bool(target.has_point(corners[i])).override_failure_message("a cap in the corner %s" % corners[i]).is_true()
+	for piece: Array in pieces:
+		var source: Rect2 = piece[0]
+		var target: Rect2 = piece[1]
+		assert_bool(whole.encloses(target)).override_failure_message("the frame stays on the box's edge: %s" % target).is_true()
+		assert_that(source.size).override_failure_message("a piece is drawn at its own size").is_equal(target.size)
+	# Every pixel of each side is covered, all the way round.
+	for x: int in range(int(whole.position.x), int(whole.end.x)):
+		for y: float in [whole.position.y, whole.end.y - 1.0]:
+			assert_bool(_covered(pieces, Vector2(x + 0.5, y + 0.5))).override_failure_message("the frame covers (%d, %d)" % [x, y]).is_true()
+	for y: int in range(int(whole.position.y), int(whole.end.y)):
+		for x: float in [whole.position.x, whole.end.x - 1.0]:
+			assert_bool(_covered(pieces, Vector2(x + 0.5, y + 0.5))).override_failure_message("the frame covers (%d, %d)" % [x, y]).is_true()
+	assert_array(PanelFrame.pieces(Vector2(6.0, 6.0))).override_failure_message("a box too small for two corners has none").is_empty()
 	var parts: Array[Rect2] = PanelFrame.rule_parts(box, 25.0)
 	assert_int(parts.size()).override_failure_message("the rule runs either side of its diamond").is_equal(2)
 	assert_float(parts[0].position.x).is_equal(PanelFrame.RULE_MARGIN)
@@ -122,8 +142,9 @@ func test_the_title_shows_a_painted_evening_with_the_keeps_window_lit() -> void:
 	assert_that(Vector2(TitlePicture.SIZE)).is_equal(SCREEN)
 	var image: Image = picture.get_image()
 	var top: Color = image.get_pixel(320, 0)
-	# Above the far hills (the highest of them tops out below this), clear of the clouds.
-	var low_sky: Color = image.get_pixel(40, 168)
+	# Above the far hills, in the last light low in the sky (PixelLab's picture since the PixelLab
+	# art plan's phase G: its hills top out lower down than the old picture's sky reached).
+	var low_sky: Color = image.get_pixel(40, 110)
 	var foot: Color = image.get_pixel(300, 300)
 	var same_sky: int = 0
 	for x: int in TitlePicture.SIZE.x:
@@ -140,17 +161,9 @@ func test_the_title_shows_a_painted_evening_with_the_keeps_window_lit() -> void:
 		assert_bool(star.y < TitlePicture.HORIZON - 60 and star.x >= 0 and star.x < TitlePicture.SIZE.x).override_failure_message("a star in the sky: %s" % star).is_true()
 	assert_int(TitlePicture.crowns().size()).is_equal(TitlePicture.CHERRY_FEET.size())
 	for foot_at: Vector2i in TitlePicture.CHERRY_FEET:
-		assert_bool(foot_at.y > TitleTool.ground_top(foot_at.x)).override_failure_message("a cherry tree stands on the village's ground: %s" % foot_at).is_true()
+		assert_bool(foot_at.y > TitlePicture.HORIZON).override_failure_message("a cherry tree stands on the land, below the sky: %s" % foot_at).is_true()
 		var blossom: Color = image.get_pixelv(foot_at - Vector2i(0, TitlePicture.CROWN_RISE))
 		assert_bool(blossom.r > blossom.g).override_failure_message("in blossom: %s" % foot_at).is_true()
-	# Dithering mixes two colours a share at a time.
-	var mixed: int = 0
-	for y: int in 4:
-		for x: int in 4:
-			assert_bool(TitleTool.dithered(x, y, 0.0)).is_false()
-			assert_bool(TitleTool.dithered(x, y, 1.0)).is_true()
-			mixed += 1 if TitleTool.dithered(x, y, 0.5) else 0
-	assert_int(mixed).override_failure_message("half and half").is_equal(8)
 	# On the screen.
 	var title: TitleScreen = (load(TITLE) as PackedScene).instantiate()
 	get_tree().root.add_child(title)
@@ -216,3 +229,10 @@ func _assert_heading(heading: Label, size: int) -> void:
 func _load(path: String) -> AreaController:
 	_area = Steps.load_area(path, _area)
 	return _area
+
+
+func _covered(pieces: Array[Array], point: Vector2) -> bool:
+	for piece: Array in pieces:
+		if (piece[1] as Rect2).has_point(point):
+			return true
+	return false

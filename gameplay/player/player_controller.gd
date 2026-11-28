@@ -4,7 +4,8 @@ extends CharacterBody2D
 ## takes hits, and draws the sprite (docs/TECH_DESIGN.md §4). Position comes from the motor,
 ## not from physics. The HurtBox child is where the hero can be hit; the Sword child is the
 ## swing's HitBox. PlayerAnimator picks the sprite's frame: walking, blinking, swinging the
-## sword, holding up an item just taken (hold_up), or fallen.
+## sword, working with a tool (work(): the tool in his hands is the HeldTool child), holding up
+## an item just taken (hold_up), or fallen.
 
 const HOP_TIME: float = 0.22
 const HOP_HEIGHT: float = 4.0
@@ -17,8 +18,13 @@ const HURT_TINT: Color = Color(1.0, 0.55, 0.55)
 const DUST_EVERY: float = 0.16
 ## How long an item just taken is held overhead (moving or swinging ends it sooner).
 const HOLD_TIME: float = 1.1
-## Where a held item's picture is drawn, from the hero's feet: just above the raised hands.
-const HOLD_OFFSET: Vector2 = Vector2(-8.0, -47.0)
+## Where a held item's picture is drawn, from the hero's feet: resting on the top of his hold
+## pose (his raised hands and head).
+const HOLD_OFFSET: Vector2 = Vector2(-8.0, -31.0)
+## Work by hand (tool polish, D7): how long he reaches before him, and how long he then holds up
+## what he took (a crop, an egg). Moving ends either at once.
+const REACH_TIME: float = 0.15
+const HAND_UP_TIME: float = 0.6
 
 var motor: PlayerMotor
 ## Whether input moves the hero (off while talking, going through a door, or down).
@@ -37,11 +43,17 @@ var _shake_time: float = 0.0
 var _shake_strength: float = 0.0
 var _dust_left: float = 0.0
 var _hold_left: float = 0.0
+var _reach_left: float = 0.0
 var _hold_icon: StringName = &""
 var _falling: bool = false
 var _fall_left: float = 0.0
 var _fall_time: float = 1.0
 var _lying: bool = false
+## The stroke of work under way (ToolStroke's kind; "" for a swing or none) and its item.
+var _work_stroke: StringName = &""
+var _work_item: StringName = &""
+## Made in _ready(), so a hero who is never put in a scene leaves nothing behind.
+var _held: HeldTool
 
 @onready var hurt_box: HurtBox = $HurtBox
 @onready var sword: Sword = $Sword
@@ -51,6 +63,8 @@ var _lying: bool = false
 
 
 func _ready() -> void:
+	_held = HeldTool.new()
+	add_child(_held)
 	hurt_box.hit_taken.connect(_on_hit_taken)
 	EventBus.shake.connect(shake)
 
@@ -58,6 +72,7 @@ func _ready() -> void:
 ## Called by the area once its terrain is known.
 func setup(terrain: TerrainQuery, start_cell: Vector2i, bounds: Rect2i) -> void:
 	motor = PlayerMotor.new(terrain)
+	sword.terrain = terrain
 	motor.place(start_cell)
 	motor.dropped.connect(_on_dropped)
 	set_camera_bounds(bounds)
@@ -116,11 +131,33 @@ func swing() -> bool:
 	var energy: EnergyRules = GameState.energy_rules()
 	if not motor.attack(direction, float(stats["cooldown"]) * energy.cooldown_factor(GameState.energy)):
 		return false
+	_work_stroke = &""
 	GameState.spend_energy(GameState.energy_cost(EnergyRules.SWING))
 	sword.swing(Vector2(direction), stats, ItemIcons.name_for(StringName(str(weapon.get("id", "")))))
 	EventBus.sound.emit(&"sword")
 	sync_from_motor()
 	return true
+
+
+## Shows the stroke the motor has just begun as work of `kind` (a ToolStroke kind) with
+## `item_id` in his hands, in place of a swing: the area calls it once the motor's attack has
+## started. For show only: how long it lasts is the motor's.
+func work(item_id: StringName, kind: StringName) -> void:
+	if motor == null or not motor.is_attacking():
+		return
+	_work_item = item_id
+	_work_stroke = kind
+	sync_from_motor()
+
+
+## The kind of stroke of work under way (ToolStroke), or "" (a swing, or none).
+func work_stroke() -> StringName:
+	return _work_stroke
+
+
+## The tool in his hands (shown only while he works).
+func held_tool() -> HeldTool:
+	return _held
 
 
 ## Moves the node to the motor's position and redraws (after anything outside the
@@ -158,6 +195,11 @@ func _physics_process(delta: float) -> void:
 	_land_left = LAND_TIME if was_in_the_air and _hop_left <= 0.0 else maxf(0.0, _land_left - delta)
 	_animator.tick(delta)
 	_fall_left = maxf(0.0, _fall_left - delta)
+	if _reach_left > 0.0:
+		_reach_left = maxf(0.0, _reach_left - delta)
+		if _reach_left <= 0.0:
+			# The reach is over: what he took is up in his hands now.
+			queue_redraw()
 	if _hold_left > 0.0:
 		_hold_left -= delta
 		if _hold_left <= 0.0:
@@ -170,9 +212,34 @@ func _physics_process(delta: float) -> void:
 func hold_up(icon: StringName) -> void:
 	_hold_icon = icon
 	_hold_left = HOLD_TIME
+	_reach_left = 0.0
 	queue_redraw()
 	if motor != null:
 		sync_from_motor()
+
+
+## He reaches down before him for a moment (tool polish, D7: a crop cleared, an animal petted,
+## hay put in the silo). For show only: he is free to move, and moving ends it.
+func reach() -> void:
+	_end_hold()
+	_reach_left = REACH_TIME
+	if motor != null:
+		sync_from_motor()
+
+
+## He reaches before him, then holds `icon` (ItemIcons) up over his head for HAND_UP_TIME: what
+## his hands just took (a crop, an egg, wool). For show only: moving ends it.
+func hand_up(icon: StringName) -> void:
+	_hold_icon = icon
+	_reach_left = REACH_TIME
+	_hold_left = REACH_TIME + HAND_UP_TIME
+	queue_redraw()
+	if motor != null:
+		sync_from_motor()
+
+
+func is_reaching() -> bool:
+	return _reach_left > 0.0
 
 
 ## The hero drops out of sight (into a pit) over `seconds`, and stays gone until end_fall().
@@ -230,7 +297,7 @@ func _end_hold() -> void:
 
 
 func _draw() -> void:
-	if _hold_left > 0.0:
+	if _hold_left > 0.0 and _reach_left <= 0.0:
 		ItemIcons.draw(self, _hold_icon, HOLD_OFFSET)
 
 
@@ -286,17 +353,24 @@ func _update_sword() -> void:
 func _update_visuals() -> void:
 	var moved: float = motor.position.distance_to(_last_position)
 	_last_position = motor.position
-	if _hold_left > 0.0 and (moved > 0.0 or motor.is_attacking()):
+	if (_hold_left > 0.0 or _reach_left > 0.0) and (moved > 0.0 or motor.is_attacking()):
 		_end_hold()
+		_reach_left = 0.0
 	_animator.sprinting = motor.sprinting and moved > 0.0
 	_animator.update(motor.facing, moved)
 	if motor.state_name == PlayerMotor.DEAD or _lying:
 		_animator.pose = PlayerAnimator.Pose.FALLEN
+	elif motor.is_attacking() and _work_stroke != &"":
+		_animator.pose = PlayerAnimator.Pose.WORK
+		_animator.work_pose = ToolStroke.hero_pose(ToolStroke.pose(_work_stroke, (motor.state as PlayerAttackState).progress()))
 	elif motor.is_attacking():
 		_animator.pose = PlayerAnimator.Pose.ATTACK
 		_animator.attack_progress = (motor.state as PlayerAttackState).progress()
 	elif motor.state_name == PlayerMotor.HURT:
 		_animator.pose = PlayerAnimator.Pose.HURT
+	elif _reach_left > 0.0:
+		_animator.pose = PlayerAnimator.Pose.WORK
+		_animator.work_pose = ToolStroke.REACH
 	elif _hold_left > 0.0:
 		_animator.pose = PlayerAnimator.Pose.HOLD
 	elif _land_left > 0.0:
@@ -308,12 +382,32 @@ func _update_visuals() -> void:
 	# Falling into a pit, the hero shrinks toward their feet and is gone.
 	var shrink: float = _fall_left / _fall_time if _falling else 1.0
 	_sprite.scale = Vector2(shrink, shrink)
-	_sprite.position = Vector2(-PlayerAnimator.FRAME_SIZE.x / 2.0, -PlayerAnimator.FRAME_SIZE.y + _animator.bob() - roundi(lift)) * shrink
+	_sprite.position = Vector2(-PlayerAnimator.FEET.x, -PlayerAnimator.FEET.y + _animator.bob() - roundi(lift)) * shrink
 	_shadow.visible = not _falling
 	_sprite.flip_h = _animator.shows_flipped()
 	_sprite.modulate = HURT_TINT if motor.state_name == PlayerMotor.HURT else Color.WHITE
 	var blinking: bool = motor.is_invincible() and motor.state_name != PlayerMotor.DEAD
 	_sprite.visible = not blinking or fmod(motor.invincible_left, BLINK_PERIOD) < BLINK_PERIOD / 2.0
+	_update_held()
+
+
+## The tool in his hands: shown while a stroke of work lasts, in the pose ToolStroke gives, under
+## the hero when he faces up and over him otherwise. A stroke over, the work is forgotten.
+func _update_held() -> void:
+	if not motor.is_attacking():
+		_work_stroke = &""
+		_work_item = &""
+	var frame: int = -1
+	if _work_stroke != &"" and _animator.pose == PlayerAnimator.Pose.WORK and not _falling:
+		var progress: float = (motor.state as PlayerAttackState).progress()
+		if ToolStroke.holds(_work_stroke, progress):
+			frame = HeldTools.frame_of(_work_item, HeldTools.FACINGS[int(_animator.facing)], ToolStroke.pose(_work_stroke, progress))
+	if _held == null:
+		return
+	_held.show_frame(frame, _animator.shows_flipped())
+	var behind: bool = _animator.facing == PlayerAnimator.Facing.UP
+	if behind != (_held.get_index() < _sprite.get_index()):
+		move_child(_held, _sprite.get_index() if behind else -1)
 
 
 ## Shows everything `times` bigger than life: 1 outdoors, 2 in houses and dungeons, whose rooms
