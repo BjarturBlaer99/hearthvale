@@ -11,7 +11,24 @@ seven phases (A to G), each built by a session of its own and stopped for the us
 
 ## What the user has decided
 
-*Nothing yet.* The decisions are in section 8 (P1 to P14), each with a recommendation.
+**2026-11-28, shown the plan, the probe pictures, the budget and the fourteen questions: "Approve as
+recommended".** All fourteen stand as section 8 recommends them:
+
+- **P1** people stay 16 px, one cell; **P2** the hero is the trial's 16 px wanderer
+  (`ecd21e1f-f700-4213-abcb-37216b39fca6`); **P3** the style pictures are the wanderer, then the
+  approved people, then the approved items; **P4** a new master palette of about 48 colours from the
+  approved art replaces the pack's 53; **P5** no frame size or pivot changes.
+- **P6** the ground is made with the pro tilesets, one shown to the user first; **P7** the pack's
+  folder is removed from the working tree at the end of phase G, kept in git history; **P8** the
+  coordinator changes CLAUDE.md's pack rules at each phase's end and replaces them after phase G.
+- **P9** `docs/ASSETS.md` gets a PixelLab section (plan, dates, terms as read), and the game's credits
+  say "Art made with PixelLab"; **P10** what is drawn in code stays drawn in code; **P11** villagers
+  face the viewer only, breathing and blinking by script; **P12** a new title picture, the places in
+  `TitlePicture` moved to it; **P13** a phase that would spend more than half again its estimate
+  stops and asks; **P14** near misses are put right by hand edits, and `docs/ASSETS.md` says so.
+
+**How far it has come:** step 1 (this plan and the probes) written and committed (`f249833`), approved
+2026-11-28. Phase A is next, in a session of its own.
 
 ## 0. In short
 

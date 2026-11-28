@@ -2035,3 +2035,15 @@ building it decided these, none of which the plan named:
 - **The rows:** two always, and as many more as the columns fill (`BarCursor.rows_for()`); a thing
   can be set down in any slot of them, so the bar can be spread past nine.
 - **Sounds:** a lift is `take_up`, a set-down `set_down` (build mode's), a put-back the menu's move.
+- 2026-11-28 — **All the art from PixelLab: the plan approved** (`docs/progress/pixellab-art-plan.md`).
+  The user: "Lets ditch the pack and use pixellab to generate all the art", then, shown the plan, the
+  style probes and the budget, "Approve as recommended". Fourteen decisions, P1 to P14, at the head of
+  the plan: people stay 16 px (P1); the hero is the trial's 16 px wanderer (P2) and the style picture of
+  every call, joined by the approved people and items (P3); a new master palette of about 48 colours
+  from the approved art replaces the pack's 53 (P4); no frame size or pivot changes (P5); the ground
+  from PixelLab's pro tilesets, one shown first (P6); the pack's folder removed at the end, kept in
+  git history (P7); CLAUDE.md's pack rules changed by the coordinator phase by phase (P8); a PixelLab
+  section in `docs/ASSETS.md` and "Art made with PixelLab" in the credits (P9); what is drawn in code
+  stays (P10); villagers face the viewer only (P11); a new title, `TitlePicture`'s places moved to it
+  (P12); a phase over half again its estimate stops and asks (P13); near misses put right by hand,
+  and said so (P14). Seven phases, A to G, each built by its own session and stopped for review.
