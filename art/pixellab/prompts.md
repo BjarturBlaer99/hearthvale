@@ -96,3 +96,106 @@ A8 (the arms spread rather than rise), the north and south of A5/A3's walk where
 Henrik 57. Each at the foot of its 16x32 frame; breathing **a breath in, the head a row higher** (PixelLab's people are 14 rows tall, and the head lowered would sink below the frame's middle row the tests hold); blinking **the
 eyes shut to the face's darker tone**; **Tilda was drawn with no eyes: two are put in** at (6, 5) and
 (9, 5) of her 16x16 picture.
+
+## Phase B: monsters, animals and critters (2026-11-28)
+
+**The style pictures.** B1: the wanderer's `south.png` and `east.png` and four of phase A's villagers
+as drawn (A9's candidates 1, 9, 33, 42: Bram, Tilda, Rolf, Oda), 16x16, so the call is 16 px. B2 and
+B3: the wanderer's south and east and Bram and Rolf, each laid at the foot of a clear 24x24 or 40x40
+canvas (`phase-b/style-pads/`), so the call is 24 or 40 px and the person shows the creatures' scale.
+No palette (phase A's finding): the fitting script brings the picks onto the master palette.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| B1 | `create_1_direction_object` | description: "tiny creature of a cosy medieval farming RPG," + the style sentence; 64 `item_descriptions` (below) | top-down, the six 16 px style pictures | 10 | object `cc131ffc-cd7e-4ada-a474-2293fc79666e`, all 64 in `phase-b/creatures-16/` |
+| B2 | `create_1_direction_object` | description: "farm animal of a cosy medieval farming RPG," + the style sentence; 64 `item_descriptions` (below) | top-down, the four 24 px pads | 10 | object `d15b4d7b-6c81-4af8-87a9-0e3fdec18e6a`, `phase-b/animals-24/` |
+| B3 | `create_1_direction_object` | description: "boss monster of a cosy medieval farming RPG dungeon," + the style sentence; 64 `item_descriptions` (below) | top-down, the four 40 px pads | 15 | object `10dd9669-9a36-4fe4-83a9-f3a26caae836`, `phase-b/bosses-40/` |
+| B4 | `animate_object` v3 | "slime hopping in place: squashes down flat and wide, then springs up tall and stretched into a little hop, lands and settles" | B1's 0 (object `3d432be3-04e5-42e6-800b-85bb25d8ab85`), 8 frames, no first frame | 1 | group `d495d2f3-c277-4989-a065-b0f53899d3c3` |
+| B5 | `animate_object` v3 | "bat hovering in place, flapping its wings fully up above its body and then fully down below it" | B1's 12 (`2be19961-c532-44f3-919e-c6cc6101096c`), 4 frames | 1 | group `95e90b51-1fbc-48b6-8d01-cc9df626bb29` |
+| B6 | `animate_object` v3 | "ghostly flame flickering in place, its curling tip swaying gently from side to side, the body staying the same size" | B1's 16 (`6ab24b1c-f30e-49f9-ba05-e139991c6266`), 4 frames | 1 | group `1b1bc2c8-b21b-49b1-8b95-c6d442f71ed3` |
+| B7 | `animate_object` v3 | "hen pecking at the ground: lowers its head down to the ground to peck, then raises it again, body and feet staying in place" | B1's 27 (`dc65317d-7b9f-49c8-b09b-24621d152c72`), 4 frames | 1 | group `185b6668-17bd-4722-86e2-eb3da51f45c1` |
+| B8 | `animate_object` v3 | "hen walking in place, stepping its legs one after the other, head bobbing slightly" | the same hen, 4 frames | 1 | group `6d2aee2d-1d62-43f8-86e5-fb670b88d1b9` |
+| B9 | `animate_object` v3 | "sheep walking in place, its four legs stepping, body steady" | B2's 7 (`062fa147-2367-4134-b620-91558d5ec1e9`), 4 frames | 1 | group `3c4a3acf-f981-4102-ac4e-ef4e3ba1ffcf` |
+| B10 | `animate_object` v3 | "sheep grazing: lowers its head down to the grass to eat, legs and body staying in place" | the same sheep, 4 frames | 1 | group `bcb822af-b7f8-4ebf-b4a1-c06e14a0844b` |
+| B11 | `animate_object` v3 | "cow walking in place, its four legs stepping, body steady" | B2's 16 (`eb9c2043-5507-4b09-ac9f-3786b45c2d95`), 4 frames | 1 | group `2772d1b5-9f35-4941-8d14-42464f362c2e` |
+| B12 | `animate_object` v3 | "cow grazing: lowers its head down to the grass to eat, legs and body staying in place" | the same cow, 4 frames | 1 | group `e64e0fbf-5373-46e9-9aac-b28615087901` |
+| B13 | `animate_object` v3 | "heavy armoured knight stomping in place: lifts one iron boot and sets it down, then the other, arms swinging slightly, body staying the same size" | B3's 2 (`5abee37b-5bc5-44c7-9d5a-55f37f963b36`), 4 frames | 1 | group `8b61b9bf-2204-4545-a778-d695a7b4b388` |
+| B14 | `animate_object` v3 | "armoured knight stunned and dazed: slumps forward, shoulders sag, helm droops down, arms hang limp, sinking a little lower" | the same Warden, 4 frames | 1 | group `a365f79f-1107-4f66-8312-b8a7c8329cfb` |
+| B15 | `animate_object` v3 | "ghost floating in place, its ragged cloak hem and arms rippling gently, bobbing slightly, staying the same size" | B3's 48 (`64f5503b-c307-450f-ac51-122a6be887d2`), 4 frames | 1 | group `c4544d92-29fc-4d15-81fa-6059702d720c` |
+| B16 | `animate_object` v3 | "ghost being bound and shrinking: pulls its arms in tight to its body, curls up smaller and narrower, its glowing eyes closing" | the same Shade, 4 frames | 1 | group `85b91db5-2c02-44ae-9e68-4ade528370fc` |
+| B17 | `create_character` v3, reference | "small green goblin archer with big pointed ears, red tunic, short wooden bow, chunky readable shape, dark outline" | reference B2's 53 laid in a 32x32 canvas (`phase-b/goblin_ref_32.png`; v3 takes 32 at the least), 4 directions | 1 | character `fc2eee55-0106-4203-a450-686e0776f8ef`, `phase-b/goblin/` |
+| B18 | `animate_character` v3 | "raising the short bow and drawing the bowstring back to aim an arrow, holding the drawn bow steady" | south, west, 4 frames, no first frame | 2 | group `c58507f1-5ac3-4b6e-956e-3b4892edb927` |
+
+A first try of B17 with the 24x24 picture was refused, free ("v3 reference output size must be 32-256px").
+
+**B1's words** (the numbers are the candidates): 0-3 "round green slime blob monster with a glossy
+highlight, two small dark eyes, sitting still, front view"; 4-7 "small green jelly slime, dome shaped,
+shiny, cute dark eyes, front view"; 8-11 "purple cave bat flying, wings spread wide, small round body,
+pointed ears, tiny fangs, front view"; 12-15 "dusky violet bat with leathery wings outstretched, round
+furry body, glowing eyes, front view"; 16-20 "marsh wisp, a small floating ghostly flame spirit of pale
+blue light, teardrop shape with a curling tip, two small dark eyes, glowing"; 21-24 "will-o-the-wisp, a
+little hovering pale cyan flame with a soft white core and two dark eyes, glowing"; 25-29 "white farm
+hen standing, seen from the side facing left, red comb and wattle, yellow beak and legs, plump body";
+30-33 "white chicken in side view facing left, round fluffy body, small red comb, orange beak, two thin
+legs"; 34-36 "very small orange butterfly with wings open, seen from above, tiny dark body, small in the
+middle of the canvas"; 37-38 "very small yellow and orange butterfly, wings spread, seen from above,
+tiny"; 39-41 as 34-36 in blue; 42-43 "very small pale blue butterfly, wings spread, seen from above,
+tiny"; 44-47 "thorny bramble bush, tangled dark green stems with sharp thorns and a few small red
+berries, round clump"; 48-49 "prickly briar patch, tangled thorny vines in dark green and brown, a few
+red berries, round clump"; 50-54 "small green goblin archer, pointed ears, big head, leather hood, red
+tunic, holding a short wooden bow, standing facing the viewer"; 55-57 "little goblin bowman with green
+skin and long pointy ears, brown leather vest, short bow in hand, standing facing the viewer"; 58-61
+"straw training dummy on a wooden post, burlap sack head, straw body tied with rope, crossbar arms,
+front view"; 62-63 "sword practice dummy, a stuffed burlap figure on a stake, rope bindings, front
+view".
+
+**B2's words:** 0-7 and 60-61 "fluffy white sheep in side view facing left, cream woolly body filling
+the width, small dark face and dark legs, standing"; 8-15 "woolly farm sheep seen from the side, head
+on the left, round cloud of cream wool, black face and ears, four short black legs"; 16-23 and 62-63
+"plump dairy cow in side view facing left, white with brown patches, pink muzzle, small horns, four
+legs, standing, body filling the width"; 24-31 "cute farm cow seen from the side, head on the left,
+brown and white spotted coat, pink nose, short horns, swishing tail on the right"; 32-35 the first
+sheep's words with "head lowered to the grass grazing"; 36-39 the first cow's the same; 40-45 "straw
+training dummy on a single wooden post, burlap sack head, straw-stuffed body tied with rope, a crossbar
+for arms, front view, tall and thin"; 46-51 "sword practice dummy, a stuffed burlap figure tied to a
+wooden stake, rope bindings, round sack head, front view"; 52-59 "small green goblin archer, short and
+squat, pointed ears, big head, leather hood, red tunic, short wooden bow, standing facing the viewer,
+as small as a child". Asked to face left, most animals face right: the script mirrors them.
+
+**B3's words:** 0-7 and 24-27 "the Iron Warden, a huge hulking suit of dark iron armour standing
+guard, broad pauldrons, a great helm with a narrow black visor slit, thick iron arms hanging at its
+sides, heavy iron boots, steel grey with blue-grey shading, front view, filling the canvas"; 8-15 and
+28-31 "empty animated knight armour, a giant iron golem knight, round iron helm with a dark visor slit,
+massive riveted chest plate, big gauntlets, stocky iron legs, grey steel, front view, standing,
+filling the canvas"; 16-23 "ancient guardian of a keep, a tall stocky iron sentinel in plate armour
+with a bucket helm and one dark eye slit, a faded blue cloth sash, arms at its sides, front view,
+filling the canvas"; 32-39 and 56-59 "the Crypt Shade, a large hooded ghost of deep violet shadow
+floating above the ground, a ragged cloak that tapers to a wisp at the bottom, two small glowing pale
+blue eyes in the dark hood, short ghostly arms, front view, filling the canvas"; 40-47 and 60-63 "a
+plump round phantom of dark purple smoke, egg shaped body with a pointed wispy tail below, two glowing
+pale cyan eyes, two stubby arms, floating, front view, filling the canvas"; 48-55 "spectre of an old
+crypt, a wide violet hooded wraith hovering, tattered robe edges, dark face with two pale glowing eyes,
+arms outstretched a little, front view, filling the canvas".
+
+**Spent in phase B: 51 generations** (the plan's estimate 70 with retries, cap 110). The balance
+before was 1,926; after, 1,875.
+
+## What phase B used (the fitting script: hand edits in **bold**)
+
+| Sheet | Frames, in order | From |
+|---|---|---|
+| `slime` | rest, wide, hop | B1's 0; **wide: three body rows out and the middle two columns doubled; hop: two body rows doubled and a column out each side** (B4's hop hardly moved) |
+| `bat` | rest, up, down | B5's frame 1 (wings folded about it), B5's 2 (raised), B1's 12 (spread) |
+| `wisp` | a, b, flare | B1's 16, B6's frame 0 (its tip swayed), **B1's 16 with every colour lifted toward white** |
+| `goblin` | front, front_draw, back, side, side_draw | B17's south, B18's south frame 0 (the bow held across before it), B17's north, B17's west, B18's west frame 3 |
+| `warden` | stand, step, gaze, stunned | B13's frames 0 and 2, **frame 0 with its two eye slits lit gold**, B14's frame 2 |
+| `shade` | drift_a, drift_b, bound | B3's 48, B15's frame 1, B16's frame 1 (its eyes shut), each on row 38 |
+| `animals` | sheep, sheep_walk, sheep_graze, cow, cow_walk, cow_graze, sheep_blink, cow_blink | B2's 7, B9's 1, B10's 2; B2's 16, B11's 1, B12's 2; mirrored to face left; **the blinks: the eyes painted the face's own colour** |
+| `critters` | chicken, chicken_peck, chicken_walk, butterfly_open, butterfly_closed, bluefly_open, bluefly_closed, chicken_blink | B1's 27, B7's 1, B8's 1, mirrored to face left; B1's 34 and 39, **closed: the wings folded to the body's four middle columns**; **the blink: the eye painted the feathers' colour** |
+| `dummy` | dummy | B2's 41 |
+| `brambles` | brambles | B1's 47, **lightened: each black pixel inside the clump a dark leaf green and every green a step lighter** (PixelLab drew it half in black; it read as a hole in the grass) |
+
+**The palette.** The creatures' violets, pale blues and slime greens lie far from phase A's 48: the
+fitting script adds 24 colours they draw (brought down by the same k-means, each colour weighed by
+how often it is drawn, from those lying more than about 8 units from the 48) after phase A's, which
+stay as they were. The master palette is 72.

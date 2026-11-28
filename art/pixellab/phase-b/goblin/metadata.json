@@ -1,0 +1,47 @@
+{
+  "group_id": "1f19f1f7-0a82-423b-aa01-09ad0b6da7d9",
+  "states": [
+    {
+      "character": {
+        "id": "fc2eee55-0106-4203-a450-686e0776f8ef",
+        "name": "Idle",
+        "prompt": "small green goblin archer with big pointed ears, red tunic, short wooden bow, chunky readable shape, dark outline",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 4,
+        "view": "low top-down",
+        "created_at": "2026-11-28T01:23:40.908655+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "west": "Idle/rotations/west.png",
+          "east": "Idle/rotations/east.png",
+          "north": "Idle/rotations/north.png"
+        },
+        "animations": {
+          "draw": {
+            "west": [
+              "Idle/animations/draw/west/frame_000.png",
+              "Idle/animations/draw/west/frame_001.png",
+              "Idle/animations/draw/west/frame_002.png",
+              "Idle/animations/draw/west/frame_003.png"
+            ],
+            "south": [
+              "Idle/animations/draw/south/frame_000.png",
+              "Idle/animations/draw/south/frame_001.png",
+              "Idle/animations/draw/south/frame_002.png",
+              "Idle/animations/draw/south/frame_003.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-11-28T01:28:07.287624"
+}

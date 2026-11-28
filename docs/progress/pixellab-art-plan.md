@@ -28,7 +28,7 @@ recommended".** All fourteen stand as section 8 recommends them:
   stops and asks; **P14** near misses are put right by hand edits, and `docs/ASSETS.md` says so.
 
 **How far it has come:** step 1 (this plan and the probes) written and committed (`f249833`), approved
-2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". Phase B is next, in a session of its own.
+2026-11-28. **Phase A (the hero and the villagers): built on 2026-11-28 (`a5c42a7`) and approved the same day.** Shown the summary and the before-and-after pictures, the user said: "Approve, start B". **Phase B (monsters, animals and critters): built on 2026-11-28, waiting for the user's review** ("Phase B as built", at the end).
 
 ## 0. In short
 
@@ -553,3 +553,110 @@ people" becomes PixelLab's; and the plan's status (phase A built, waiting for re
 **For the review:** whether the hero's poses and the eight villagers suit (any villager can be
 another of the 64: a number in the script; any pose another frame of its clip), and whether to go
 on to phase B.
+
+## Phase B as built (2026-11-28): monsters, animals and critters
+
+Built in a session of its own, from this plan as approved and phase A's findings. **Ten PNGs
+changed,** each with its flash row made from the new frames' shape and its own palette written
+again: `slime`, `bat`, `wisp`, `goblin`, `warden`, `shade`, `animals`, `critters`, `dummy` and
+`brambles.png`. Every sheet keeps its size, its frames in their order and its pivot; no map, data,
+hit area, timing or collision changed. Every call is in `art/pixellab/prompts.md` (B1 to B18), the
+raw output under `art/pixellab/phase-b/` (the candidates, each picked creature with its clips, the
+goblin character, the style pads). The fitting script is kept with the session's notes
+(`pixellab-phase-b/fit_phase_b.py`, reusing phase A's `palette.py`), not in the project.
+
+**Generations: 51** of the estimate's 70 with retries (cap 110): three object calls (10 at 16 px,
+10 at 24 px, 15 at 40 px), thirteen `animate_object` clips at 1 each, the goblin made a character
+(1) and its bow drawn (2). The balance is 1,875 of 2,000.
+
+**How.** Three `create_1_direction_object` calls of 64, without a palette (phase A's finding), the
+wanderer and phase A's villagers as style pictures: at 16 px the slime, bat, wisp, hen, two
+butterflies, brambles, goblin and dummy; at 24 px (the people laid at the foot of a clear 24x24
+canvas, so the call is 24 px and shows their scale) the sheep, the cow, the dummy and the goblin
+again; at 40 px the Warden and the Shade. The best of each was picked, and its other frames are
+`animate_object` v3 clips of that same object, so each creature stays one shape. The goblin's back
+and side come from making B2's goblin a 4-direction character (`create_character` v3 with it as the
+front, 1 generation), its two drawing frames from `animate_character` v3 on it. Asked to face left,
+the hen and the animals faced right: the script mirrors them.
+
+| Sheet | Now | Before | What |
+|---|---|---|---|
+| slime | 14x13 at rest | 14x13 | a round green slime with a glossy highlight |
+| bat | 12x10 resting and wings up, 16x10 wings down | 16x15 | a dark violet bat |
+| wisp | 9x14 | 12x14 | a pale blue flame with a curling tip and two dark eyes |
+| goblin | 15x14 front; 15 to 20 tall with the bow's tips | 16x16 | a green goblin with big ears, a red tunic and a short bow |
+| warden | 28x36; stunned 30x30 | 28x38 | a hulking suit of dark iron, a great helm with a T visor |
+| shade | 31x28 drifting, 26x27 bound, its foot on row 38 | 32x38, 25x34 | a violet hooded wraith with short arms and pale eyes |
+| animals | sheep 18x16, cow 18x15 | 23x15, 24x16 | a cream sheep with a dark face; a brown-and-white cow |
+| critters | hen 13x14; butterflies 6x6 open, 4x7 closed | 16x16; 10x5, 5x4 | a cream hen with a red comb; an orange and a blue butterfly |
+| dummy | 14x19 | 16x20 | a straw dummy on a post |
+| brambles | 14x13 | 14x13 | a thorny green clump with red berries |
+
+Each smaller picture still covers its hit area (the Warden's and the Shade's circle of 13 at
+(0, -16) lies inside them), so nothing looks hittable where it is not.
+
+**Hand edits (P14), by the script:** the slime's wide and hop (body rows and columns taken out or
+doubled: PixelLab's hop clip hardly moved), the wisp's flare (its colours lifted toward white), the
+Warden's gaze (its two visor slits lit gold), the blinks of the hen, the sheep and the cow (each eye
+painted the face's own colour), the butterflies' closed frames (the wings folded to the body's four
+middle columns), and the brambles lightened (PixelLab drew them half in black, and in the game they
+read as holes in the grass: each black pixel inside the clump a dark leaf green, every green a step
+lighter).
+
+**In code:** `Enemy.WISP_COLOR` is the new wisp's pale core, `d1f6f8` (was `b8dce5`; its mid blue
+`abc9d5` was tried first and its glow came out greyer and dimmer than before). Nothing else:
+`Boss.EYE_AT` (0, -31.5) still lies on the new visor's slits (row 7 of the frame), so the gaze's glow
+is where it was.
+
+**The palette (P4).** The creatures' violets, pale blues, greens and creams lie far from phase A's
+48 (on them the slime turned olive, the wisp grey, the sheep's wool and the hen beige): the script
+adds 24 colours they draw, brought down by the same k-means (each colour weighed by how often it is
+drawn) from those lying more than about 8 units from the 48, after phase A's 48, which stay as they
+were. `hearthvale.gpl` is 72 colours; a comment line says where phase B's begin.
+
+**Gaps.**
+
+1. **PixelLab's hop is no hop:** the slime's wide and hop are its rest squashed and stretched by
+   script.
+2. **The butterflies' closed wings** are a fold by script, not drawn.
+3. **Oda's list still shows the old icons** of the hen, the sheep and the cow (`items.png` is phase
+   C's).
+
+**What fits badly, said plainly.**
+
+- **The world is still the pack's,** brighter and flatter than the new creatures, as after phase A:
+  the slime is a softer green that sits close to the grass's, where the pack's was a yellow-green
+  with a red eye; the Warden is dark iron on the keep's dark floor, where the old one was pale.
+- **The animals are 5 or 6 pixels narrower** than the old sheep and cow (18 wide in their 24x20
+  frame, the same height), chunkier and closer to the hero's scale. They fill no cell, so nothing in
+  play changes.
+- **The goblin's drawing frames are busy** at 16 px: the bow and the string cross its face facing
+  down, and its bow's tips stand above its head facing up and to the side.
+- **A Bogwisp with no body is fainter** than the old one: the new flame has a blue rim, not a white
+  one, and fades into its own glow until a light reaches it.
+- **The bat is smaller** (10 tall where the pack's was 15) and dark violet, harder to see by night.
+- **The hen is a buff, brown-shaded hen,** not white; the Shade is shorter (28 tall, its hit area
+  inside it) and hooded rather than an egg with eyes.
+
+**Verified:** the whole suite, 1,339 cases, exit 0 (headless, `--continue`), before and after the
+last change. Seen in 18 capture shots before and after, from the same spots (shots 4, 11 to 14, 37
+to 39, 53, 57, 79, 80, 142, 193 to 197: the slimes, the goblin, the bats, the Warden awake, gazing
+and beaten, the hens, the dummy and the brambles, the butterflies, the Shade haunting and bound,
+the Bogwisps by night, the herd in its pastures and rooms), kept with the session's notes
+(`pixellab-phase-b/compare/`, and `sheets_before_after.png` for the ten sheets side by side). Not
+played by hand.
+
+**Tests:** none changed. The sheets keep their sizes, frames, pivots and flash rows, and the art,
+enemy, boss, critter and animal tests pass as they stand; `tests/world/bogwisp_test.gd` reads
+`Enemy.WISP_COLOR` itself.
+
+**For CLAUDE.md (the coordinator's):** in "Most of the art is the pack's", `slime`, `bat`, `wisp`,
+`goblin`, the hens of `critters` and the cow of `animals` are no longer the pack's but PixelLab's
+(phase B); "Still today's (gaps)" loses the sheep, the butterflies, the Iron Warden and the Crypt
+Shade (the sheep's icon in Oda's list stays until phase C); the master palette is 72 colours (phase
+A's 48 and phase B's 24); "Colours in code that match the art" names a Bogwisp's light, now
+`d1f6f8`; and the plan's status (phase B built, waiting for review).
+
+**For the review:** whether the creatures suit (any can be another of its call's 64 candidates: a
+number in the script, and a new clip costs 1); the slime's softer green; the animals' narrower size;
+and whether to go on to phase C, the items, crops and the small things of the world.

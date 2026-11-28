@@ -21,7 +21,7 @@
 			"frames": ["rest", "wide", "hop"],
 			"flash_row": true,
 			"pivot": [8, 15],
-			"pivot_is": "a slime's feet",
+			"pivot_is": "a slime's feet; PixelLab's slime (PixelLab art plan, phase B)",
 			"names": "Enemy.SLIME_FRAMES"
 		},
 		{
@@ -32,7 +32,7 @@
 			"frames": ["a", "b", "flare"],
 			"flash_row": true,
 			"pivot": [8, 18],
-			"pivot_is": "below its middle: it floats",
+			"pivot_is": "below its middle: it floats; PixelLab's marsh wisp (phase B)",
 			"names": "Enemy.WISP_FRAMES"
 		},
 		{
@@ -43,7 +43,7 @@
 			"frames": ["rest", "up", "down"],
 			"flash_row": true,
 			"pivot": [8, 8],
-			"pivot_is": "its middle: it flies",
+			"pivot_is": "its middle: it flies; PixelLab's bat (phase B)",
 			"names": "Enemy.BAT_FRAMES"
 		},
 		{
@@ -54,7 +54,7 @@
 			"frames": ["front", "front_draw", "back", "side", "side_draw"],
 			"flash_row": true,
 			"pivot": [8, 23],
-			"pivot_is": "its feet; the side frames face left",
+			"pivot_is": "its feet; the side frames face left; PixelLab's goblin archer (phase B)",
 			"names": "Enemy.GOBLIN_FRAMES"
 		},
 		{
@@ -65,7 +65,7 @@
 			"frames": ["stand", "step", "gaze", "stunned"],
 			"flash_row": true,
 			"pivot": [16, 39],
-			"pivot_is": "its feet",
+			"pivot_is": "its feet; PixelLab's Iron Warden (phase B)",
 			"names": "Boss.FRAMES"
 		},
 		{
@@ -142,7 +142,7 @@
 			"frames": ["dummy"],
 			"flash_row": true,
 			"pivot": [8, 23],
-			"pivot_is": "its foot",
+			"pivot_is": "its foot; PixelLab's training dummy (phase B)",
 			"names": "TrainingDummy"
 		},
 		{
@@ -153,7 +153,7 @@
 			"frames": ["brambles"],
 			"flash_row": true,
 			"pivot": [0, 0],
-			"pivot_is": "the cell's top-left",
+			"pivot_is": "the cell's top-left; PixelLab's brambles (phase B)",
 			"names": "Brambles"
 		},
 		{
@@ -197,7 +197,7 @@
 			"frames": ["chicken", "chicken_peck", "chicken_walk", "butterfly_open", "butterfly_closed", "bluefly_open", "bluefly_closed", "chicken_blink"],
 			"flash_row": true,
 			"pivot": [8, 14],
-			"pivot_is": "a hen's feet (butterflies: (8, 8)); faces left",
+			"pivot_is": "a hen's feet (butterflies: (8, 8)); faces left; PixelLab's hen and butterflies (phase B)",
 			"names": "Critter.FRAMES"
 		},
 		{
@@ -208,7 +208,7 @@
 			"frames": ["sheep", "sheep_walk", "sheep_graze", "cow", "cow_walk", "cow_graze", "sheep_blink", "cow_blink"],
 			"flash_row": true,
 			"pivot": [12, 18],
-			"pivot_is": "its feet; faces left",
+			"pivot_is": "its feet; faces left; PixelLab's sheep and cow (phase B)",
 			"names": "Animal.FRAMES"
 		},
 		{
@@ -230,7 +230,7 @@
 			"frames": ["drift_a", "drift_b", "bound"],
 			"flash_row": true,
 			"pivot": [16, 42],
-			"pivot_is": "below its frame: it floats",
+			"pivot_is": "below its frame: it floats; PixelLab's Crypt Shade (phase B)",
 			"names": "ShadeBoss.FRAMES"
 		},
 		{
