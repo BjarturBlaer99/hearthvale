@@ -1,0 +1,36 @@
+{
+  "group_id": "5e81d230-2641-49ef-b661-33dce1cf478a",
+  "states": [
+    {
+      "character": {
+        "id": "eace4975-6969-46b8-a74f-fce13316deab",
+        "name": "Idle",
+        "prompt": "a young farmer and wanderer, short brown hair under a soft brown hood, a dusty blue tunic with a brown leather belt, brown trousers and brown boots, empty hands, NO backpack, no bag, no bedroll, nothing on his back, tiny cosy medieval farming RPG sprite, chunky readable shape, dark outline, warm earthy colours, light from the top left",
+        "size": {
+          "width": 20,
+          "height": 20
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-11-28T23:02:37.409466+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-11-28T23:04:07.324248"
+}

@@ -29,8 +29,9 @@ func after_test() -> void:
 
 
 func test_villagers_stand_where_they_stood_in_a_frame_as_tall_as_the_heros() -> void:
-	# Since the farm-look plan's phase E the hero's frame is the art pack's, 32 wide: a
-	# villager's is as tall, a cell wide, and both are short people of the pack.
+	# Since the farm-look plan's phase E the hero's frame is 32 wide: a villager's is as tall and a
+	# cell wide. Since the user's word of 2026-11-28 ("the main character is to small") the hero and
+	# the villagers are PixelLab's people about 22 px tall (Pip, a child, a few rows shorter).
 	assert_that(Villager.SIZE).is_equal(Vector2i(16, PlayerAnimator.FRAME_SIZE.y))
 	assert_that(Vector2i(Villager.SHEET.get_size())).is_equal(Vector2i(Villager.SIZE.x * Villager.FRAMES.size(), Villager.SIZE.y * 2))
 	assert_float(Villager.FEET_Y).override_failure_message("their feet are where they were, mid-cell").is_equal(9.0)
@@ -45,7 +46,7 @@ func test_villagers_stand_where_they_stood_in_a_frame_as_tall_as_the_heros() -> 
 					soles += 1 if y == Villager.SIZE.y - 1 else 0
 					crown = y if crown < 0 else crown
 		assert_int(soles).override_failure_message("%s stands on the last row" % frame).is_greater(0)
-		assert_int(crown).override_failure_message("%s: a short person, the head halfway up the frame" % frame).is_between(16, 18)
+		assert_int(crown).override_failure_message("%s: as tall as the hero, the head a third of the way down the frame" % frame).is_between(8, 14)
 	var village: AreaController = _load(VILLAGE)
 	var oda: Villager = village.interactables.get_node(^"FarmerOda")
 	assert_bool(oda.covers(oda.cell())).is_true()
