@@ -8,8 +8,9 @@ extends SceneTree
 ## Layout rules the tests check (tests/world/village_test.gd):
 ## - the north rise is reached by its stairs; the east meadow by the stairs at its south end,
 ##   and its long west edge is a one-way ledge down to the road;
-## - houses, the chapel, the well, the pond and the woods are solid;
-## - the south road leaves the map through a gap in the woods;
+## - houses, the chapel, the well, the pond and the trees are solid;
+## - the south road leaves the map at its edge (no woods round the edges since the vibrant
+##   plan's V2, 2026-11-29: the map's edge itself keeps the hero in);
 ## - the houses have a door in their front wall (tests/world/doors_test.gd): the weaver's, the
 ##   elder's, the shop's and (P2b) the hero's own cottage, west of the weaver's.
 ## House interiors are 11x9 rooms: log walls, the way out a doormat in the middle of the
@@ -31,7 +32,7 @@ extends SceneTree
 ## "pit" blocks (the top row of each shows the far wall).
 ## The countryside (H8, tests/world/countryside_test.gd): the village's north road leads to the
 ## North Fields (a stream and its bridge, a plateau, a farm plot, a hidden meadow behind a gap in
-## the tree line), then the Old Wood (clearings off a winding road, the keep's front and gate,
+## its thicket), then the Old Wood (clearings off a winding road, the keep's front and gate,
 ## and a walled shrine with a cracked wall and a heart piece).
 ## Willowmere (2026-11-17, tests/world/willowmere_test.gd): a marsh reached from the village's
 ## east meadow; water and reeds block, boardwalks are the paths, a nook behind the willows.
@@ -69,9 +70,9 @@ const MAPS: Dictionary = {
 		"scene": "res://world/areas/village/village.tscn",
 		"size": Vector2i(48, 36),
 		"blocks": [
-			# The north rise, wooded along the top, with the old chapel on it.
+			# The north rise, with the old chapel on it. Its woods along the top were taken away at
+			# the user's word (the vibrant plan, V2, 2026-11-29), as were the woods round the edges.
 			[0, 0, 48, 8, 2, "ground"],
-			[0, 0, 48, 2, 2, "tree"],
 			# The chapel: slate over stone, with lancet windows and an arched double door.
 			[18, 2, 12, 2, 3, "roof_blue"],
 			[18, 4, 12, 1, 3, "chapel_window"],
@@ -81,8 +82,9 @@ const MAPS: Dictionary = {
 			# The road north to the fields: along the chapel front, then up through a gap in the woods.
 			[22, 6, 16, 2, 2, "path"],
 			[36, 0, 2, 6, 2, "path"],
-			# The east meadow: a long ledge down to the road, stairs at its south end.
-			[38, 12, 9, 18, 1, "ground"],
+			# The east meadow: a long ledge down to the road, stairs at its south end. It runs to the
+			# map's edge (where the woods stood until the vibrant plan's V2).
+			[38, 12, 10, 18, 1, "ground"],
 			[40, 30, 3, 1, 1, "stairs"],
 			[42, 15, 2, 2, 1, "tree"],
 			[44, 22, 2, 2, 1, "tree"],
@@ -134,13 +136,6 @@ const MAPS: Dictionary = {
 			[26, 10, 1, 1, 0, "cherry"],
 			[26, 22, 1, 1, 0, "cherry"],
 			[21, 27, 1, 1, 0, "cherry"],
-			# Woods round the edges; the south road leaves through a gap.
-			[0, 8, 2, 26, 0, "tree"],
-			[46, 8, 2, 4, 0, "tree"],
-			[47, 12, 1, 18, 0, "tree"],
-			[44, 30, 4, 4, 0, "tree"],
-			[0, 34, 22, 2, 0, "tree"],
-			[26, 34, 22, 2, 0, "tree"],
 			# H12: a market stall in the square with a keg and a crate, lamp posts along the road.
 			[29, 19, 3, 2, 0, "stall"],
 			[32, 19, 1, 1, 0, "keg"],
@@ -158,14 +153,8 @@ const MAPS: Dictionary = {
 			# A standing stone and a stump on the north rise.
 			[12, 4, 1, 1, 2, "standing_stone"],
 			[33, 3, 1, 1, 2, "stump"],
-			# A nook in the woods by the field, behind tall grass, with a heart piece.
-			[0, 30, 2, 1, 0, "ground"],
-			# The way east to Willowmere (2026-11-17): two cells of the east tree line opened,
-			# level with the east meadow, approved by the user (tests/world/willowmere_test.gd).
-			[47, 17, 1, 2, 1, "ground"],
-			# The way west to the Homestead (2026-11-17): two cells of the west tree line opened
-			# on the lane's rows, and the lane run on to the edge, approved by the user (the
-			# Homestead's plan, D1; tests/world/homestead_test.gd).
+			# The way west to the Homestead (2026-11-17): the lane run on to the edge, approved by
+			# the user (the Homestead's plan, D1; tests/world/homestead_test.gd).
 			[0, 16, 3, 2, 0, "path"],
 			# Farmer Oda's stall (the Homestead, phase 4): beside her by her field, where she
 			# sells hens, sheep and cows. The plan's one more small re-bake of the village
@@ -173,8 +162,11 @@ const MAPS: Dictionary = {
 			[16, 30, 3, 2, 0, "stall"],
 		],
 		"spawns": [
-			# Tall grass (one tuft hides the heart piece's nook), pots, chickens in and by the field, butterflies over flowers.
+			# Tall grass (three tufts round the heart piece in the west edge's corner hide it: with the
+			# woods gone, the vibrant plan's V2), pots, chickens in and by the field, butterflies over flowers.
 			[1, 30, 1, 1, "grass"],
+			[0, 29, 1, 1, "grass"],
+			[0, 31, 1, 1, "grass"],
 			[2, 12, 2, 1, "grass"],
 			[44, 13, 2, 1, "grass"],
 			[34, 30, 2, 1, "grass"],
@@ -621,13 +613,10 @@ const MAPS: Dictionary = {
 		"scene": "res://world/areas/north_fields/north_fields.tscn",
 		"size": Vector2i(40, 30),
 		"blocks": [
-			# Woods round the edges; the road comes in at the bottom and leaves at the top.
-			[0, 0, 40, 2, 0, "tree"],
-			[0, 28, 40, 2, 0, "tree"],
-			[0, 2, 2, 26, 0, "tree"],
-			[38, 2, 2, 26, 0, "tree"],
+			# The road comes in at the bottom and leaves at the top. (The woods round the edges were
+			# taken away at the user's word: the vibrant plan, V2, 2026-11-29.)
 			# A thicket in the north-west hiding a meadow, reached by a narrow path from a gap
-			# in the tree line beside the road (the first secret).
+			# in its east side beside the road (the first secret). It is a grove, not the edge: it stays.
 			[2, 2, 11, 7, 0, "tree"],
 			[3, 3, 5, 4, 0, "ground"],
 			[8, 5, 5, 1, 0, "ground"],
@@ -662,8 +651,8 @@ const MAPS: Dictionary = {
 			[3, 26, 1, 1, 0, "logs"],
 			[24, 9, 1, 1, 0, "standing_stone"],
 			[30, 23, 1, 1, 0, "stump"],
-			# The Old Quarry (2026-11-17): six cells of the east tree line are an outcrop of rock,
-			# with the mine's mouth cut through it.
+			# The Old Quarry (2026-11-17): an outcrop of rock on the east edge (it stood in the tree
+			# line until the vibrant plan's V2), with the mine's mouth cut through it.
 			[38, 5, 2, 3, 0, "quarry_rock"],
 			[38, 6, 2, 1, 0, "mine_mouth"],
 		],
@@ -800,11 +789,9 @@ const MAPS: Dictionary = {
 			[25, 14, 6, 2, 0, "boardwalk"],
 			[20, 6, 2, 4, 0, "boardwalk"],
 			[20, 18, 2, 5, 0, "boardwalk"],
-			# Woods round the edges; the walk from Hearthvale comes in through a gap in the west.
-			[0, 0, 40, 2, 0, "tree"],
-			[0, 28, 40, 2, 0, "tree"],
-			[0, 2, 2, 26, 0, "tree"],
-			[38, 2, 2, 26, 0, "tree"],
+			# The walk from Hearthvale comes in on a strip of land in the west. (The woods round the
+			# edges were taken away at the user's word, the vibrant plan's V2, 2026-11-29: open
+			# water lies there now, the marsh's base, so the marsh stays closed by its pools.)
 			[0, 14, 2, 2, 0, "marsh"],
 			# The ruined fisher's hut, in the island's north-west corner (clear of where the north
 			# walk lands): a fallen roof over its front wall.
@@ -872,8 +859,9 @@ const MAPS: Dictionary = {
 	# woods (">", rows 14 and 15) and runs west as the road ("="), with a path up to the
 	# farmhouse's door. The farmhouse (H, its door D) is laid by the blocks below, with the
 	# village's own house tiles. "F" is the field's clear corner; the whole field is the
-	# FarmPlot node in the scene, (22..33, 17..22). "~" is the pond. "T" is the woods round the
-	# edge and "t" an old tree left standing. The other letters are the land's overgrowth,
+	# FarmPlot node in the scene, (22..33, 17..22). "~" is the pond. "t" is an old tree left
+	# standing (the woods round the edge, "T", were taken away at the user's word: the vibrant
+	# plan, V2, 2026-11-29; the land runs to the map's edge). The other letters are the land's overgrowth,
 	# spawn markers named by "marks": "w" weeds, "b" a bush, "l" a fallen log, "s" an old
 	# stump, "o" a rock, "O" a boulder, "@" a great boulder. The quote marks are the meadow's
 	# tall grass (phase 3): cut, each leaves a hay and is back the next morning.
@@ -881,39 +869,39 @@ const MAPS: Dictionary = {
 		"scene": "res://world/areas/homestead/homestead.tscn",
 		"size": Vector2i(40, 30),
 		"sketch": [
-			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-			"TT.........ww...........s.............TT",
-			"TT..\".\"..\".\".\"..................o..t..TT",
-			"TT.o.\".l\".\".\".b.t.............o...t.t.TT",
-			"TT..\"..\".\".\".\"..s.............o...l.w.TT",
-			"TT...............oww.......l..........TT",
-			"TT............O.w..............ww...w.TT",
-			"TT...w....w........w......HHHHHH..t.l.TT",
-			"TT.t.O..oOs..........w.t..HHHHHH...ow.TT",
-			"TT.s...b....O...O......wsbHHHHHH......TT",
-			"TT.w............o.b....o..HHDHHH......TT",
-			"TT........w...l..o.s........=.........TT",
-			"TT.O.....w.....w............=.........TT",
-			"TT.s...O..w.l.......==================>>",
-			"TT...............w..==================>>",
-			"TT....................................TT",
-			"TT.....b......o....b..FFFFFFwwwwww....TT",
-			"TT.t..................FFFFFFwwwsww....TT",
-			"TT.ow.......o.O.b.....FFFFFFwbwbww..o.TT",
-			"TT.b.w....wl....o...s.wowwblowwbww....TT",
-			"TT..~~~~~~w@.@........wwwwwlwwooww..b.TT",
-			"TT..~~~~~~.....b...l..wsbwwwwwwwwo....TT",
-			"TT..~~~~~~..wo........................TT",
-			"TT..~~~~~~....s........b............t.TT",
-			"TT.s..@.s.w...wo....o..sw.......ow.t..TT",
-			"TT..........t.........................TT",
-			"TT....................................TT",
-			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"........................................",
+			"........................................",
+			"...........ww...........s...............",
+			"....\".\"..\".\".\"..................o..t....",
+			"...o.\".l\".\".\".b.t.............o...t.t...",
+			"....\"..\".\".\".\"..s.............o...l.w...",
+			".................oww.......l............",
+			"..............O.w..............ww...w...",
+			".....w....w........w......HHHHHH..t.l...",
+			"...t.O..oOs..........w.t..HHHHHH...ow...",
+			"...s...b....O...O......wsbHHHHHH........",
+			"...w............o.b....o..HHDHHH........",
+			"..........w...l..o.s........=...........",
+			"...O.....w.....w............=...........",
+			"...s...O..w.l.......==================>>",
+			".................w..==================>>",
+			"........................................",
+			".......b......o....b..FFFFFFwwwwww......",
+			"...t..................FFFFFFwwwsww......",
+			"...ow.......o.O.b.....FFFFFFwbwbww..o...",
+			"...b.w....wl....o...s.wowwblowwbww......",
+			"....~~~~~~w@.@........wwwwwlwwooww..b...",
+			"....~~~~~~.....b...l..wsbwwwwwwwwo......",
+			"....~~~~~~..wo..........................",
+			"....~~~~~~....s........b............t...",
+			"...s..@.s.w...wo....o..sw.......ow.t....",
+			"............t...........................",
+			"........................................",
+			"........................................",
+			"........................................",
 		],
 		"legend": {
-			"T": ["tree", 0], "t": ["tree", 0], "~": ["water", 0], "=": ["path", 0], ">": ["path", 0],
+			"t": ["tree", 0], "~": ["water", 0], "=": ["path", 0], ">": ["path", 0],
 		},
 		"marks": {
 			"w": "weeds", "b": "bush", "l": "log", "s": "farm_stump",
@@ -962,12 +950,8 @@ const MAPS: Dictionary = {
 			[27, 18, 9, 1, 0, "stone"],
 			[27, 18, 1, 6, 0, "stone"],
 			[35, 18, 1, 6, 0, "stone"],
-			# Woods round the edges; the road comes in from the north.
-			[0, 0, 18, 2, 0, "tree"],
-			[22, 0, 18, 2, 0, "tree"],
-			[0, 2, 2, 26, 0, "tree"],
-			[38, 2, 2, 26, 0, "tree"],
-			[0, 26, 40, 2, 0, "tree"],
+			# The road comes in from the north. (The woods round the edges were taken away at the
+			# user's word: the vibrant plan, V2, 2026-11-29.)
 			# H12: logs, a stump and a pair of standing stones.
 			[4, 22, 1, 1, 0, "logs"],
 			[36, 24, 1, 1, 0, "stump"],

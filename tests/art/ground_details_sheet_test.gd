@@ -9,7 +9,7 @@ const ATLAS: String = "res://world/tiles/greybox_tiles.png"
 const EDGES: String = "res://world/tiles/ground_edges.png"
 ## The petals: the two colours of the daisies and buttercups that no ground tile has (the master
 ## palette's white and yellow).
-const SMALL_PIECES: Array[String] = ["fcf8ef", "e8cb44"]
+const SMALL_PIECES: Array[String] = ["fffdf8", "fee248"]
 const SIZE: int = GreyboxTiles.TILE_SIZE
 ## The most of a frame's 256 pixels a detail may paint: it is a touch on the ground, not a thing.
 const MOST_PAINTED: int = 48

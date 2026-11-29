@@ -10,8 +10,10 @@ art/
   README.md           this how-to
   sheets.json         every art PNG: size, frames in order, rows, flash row, pivot (tests read it)
   palettes/
-    hearthvale.gpl    the master palette: 168 colours from PixelLab's art (PixelLab art plan, P4,
-                      phases A to E), each phase's after a comment line; the first ones never change
+    hearthvale.gpl    the master palette: 175 colours from PixelLab's art (PixelLab art plan, P4,
+                      phases A to E, then the cat hero's 7), each phase's after a comment line, all brightened as one on
+                      2026-11-29 (the vibrant plan); the colours there never change, a new one goes
+                      at the end
     <sheet>.gpl       each sheet's own colours, exactly
   pixellab/           PixelLab's raw output, the style pictures and every call (prompts.md)
   aseprite/           your .aseprite files, named after their PNG (player_sheet.aseprite)
@@ -48,7 +50,7 @@ art/
 
 | Kind | File | Export | Pivot |
 |---|---|---|---|
-| Hero | `gameplay/player/player_sheet.png` | 800x96: 25 frames of 32x32 a row (since the farm look's phase E; the hero PixelLab's 16 px wanderer since the PixelLab art plan's phase A), rows facing down, up, left (right is the left row mirrored). Columns: idle, blink, walk 1 to 6, windup, slash, follow, hold (seen from the front in every row), fallen (the same in every row), breathe, hurt, run 1 to 6, raise, strike, pour, reach. A short person (about 15x15) in the middle of the frame. No flash row. | his feet, (16, 24): soles on row 23, centred; a lunge or a fall may reach a row or three lower |
+| Hero | `gameplay/player/player_sheet.png` | 800x96: 25 frames of 32x32 a row (since the farm look's phase E; the hero PixelLab's since the PixelLab art plan's phase A, and the user's tabby cat since 2026-11-29), rows facing down, up, left (right is the left row mirrored). Columns: idle, blink, walk 1 to 6, windup, slash, follow, hold (seen from the front in every row), fallen (the same in every row), breathe, hurt, run 1 to 6, raise, strike, pour, reach. A tabby cat about 22 rows tall with his ears (from behind and the side a row or two of his cape taken out to fit), in the middle of the frame. No flash row. | his feet, (16, 24): soles on row 23, centred; a lunge or a fall may reach a row or three lower |
 | Tools in his hands | `gameplay/art/held_tools.png` | 3000x112: 75 frames of 40x56 + flash row, order in `sheets.json` | his feet at (20, 40); the tool where his work pose's hands are |
 | Villagers | `gameplay/art/villager.png` | 384x64: 24 frames of 16x32 + flash row: eight figures (Bram, Tilda, Wenna, Pip, Rolf, Oda, Edda, Henrik), each resting, breathing and blinking; each a short person (16x16) at the foot of the frame, in their own colours. A villager names theirs (`figure` in their scene) | feet on the last row |
 | Slime, wisp, bat | `slime.png`, `wisp.png`, `bat.png` | 16x16, 3 frames each + flash row | slime (8, 15); wisp (8, 18); bat (8, 8) |

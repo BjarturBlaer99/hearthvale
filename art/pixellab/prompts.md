@@ -473,3 +473,77 @@ and the pour's water drops taken off, and loose bits apart from the body; the vi
 column), breathing and blinking by script; **Pip three rows shorter** (two of his body, one of his
 legs), a child. The tools in his hands re-laid about four rows higher, at the bigger hero's hands
 (`fit_held_big.py`).
+
+## The cat hero (2026-11-29; `docs/progress/cat-hero-plan.md`)
+
+The user's request: "we are making a change this will be the main characther", with their picture
+`art/incoming/hero-cat-reference.png` (a grey tabby cat adventurer, three-quarter view, walking).
+Asked, they chose (K1 to K4): both ways, pick by eye; 22 px with the ears; no sword or bedroll on
+his back; the villagers stay people. Raw output under `art/pixellab/cat-hero/<character id>/`.
+The user's picture and today's hero's south rotation (H1) were uploaded (`get_upload_url`, free)
+for C4: `upload:587c3532-...` and `upload:6fe3e8c0-...`.
+
+**Step C1, the cat as a still:**
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| C1 | `create_character` v3 | "a grey tabby cat adventurer walking upright like a person, a cat's head with pointed ears and green eyes, a red scarf round the neck, a brown leather jerkin with a belt and small pouches, a blue cape with a thin gold edge, bandaged forearms, white paws, a long striped grey tail, empty paws, NO sword, nothing on his back, no backpack, no bedroll," + the style sentence | 24 px, low top-down | 2 | `86e16b71-7e9f-4482-9534-0e9ce98a7dc2` ("K1" in the stills): 20 px, green eyes, the tail up beside him |
+| C2 | `create_character` v3 | "an anthropomorphic grey tabby cat hero standing on two legs, round friendly cat face with big green eyes and tall pointed ears, dark grey stripes, a red neckerchief, a brown leather vest belted at the waist, a short blue cloak with gold trim over the shoulders, white bandages wrapped round the forearms, white paws and white chest, a striped tail curling behind, nothing carried and nothing on his back," + the style sentence | 24 px | 2 | `61830f57-f1b3-4345-9a81-aa2556fe9def` ("K2"): 22 px, the eyes drawn pale, not green |
+| C3 | `create_character` v3 | "a small brave tabby cat wanderer walking on his hind legs, grey fur with dark tabby stripes, green eyes, pointed cat ears, red scarf, brown leather jerkin with a belt, blue cape with a gold edge hanging behind, bandaged arms, white paws, grey striped tail, empty hands, no weapon, no backpack, no bedroll, chibi with a large cat head and a short body, few flat colours, simple shapes that read at small size," + the style sentence | 24 px | 2 | `5fc151b4-c004-4c2b-bcea-91a51f098dd2` ("K3"): 21 px, the cape's gold edge at its hem |
+| C4 | `create_character` pro | "a grey tabby cat adventurer walking upright: green eyes, red scarf, brown leather jerkin with a belt and pouches, blue cape with a gold edge, bandaged forearms, white paws, striped tail. Empty paws, NO sword on his back, no bedroll, no backpack. Tiny cosy medieval farming RPG sprite, top-down three-quarter view, dark outline, warm earthy colours, light from the top left." | `concept_image_url` the user's picture, `style_image_url` H1's south (trimmed to 14x22), size 32, low top-down | 10 | `751b6090-84c7-41a0-bc71-64b8cfddc23f` ("P1"): 22 px on a 32x32 canvas, the gold-edged cape, scarf, bandages, stripes and tail |
+
+**Spent in C1: 16 generations.** The balance after: 1,574 (the brief said 1,620 before; the 30
+between were not spent by this work).
+
+**The stills** were taken by `tools/capture.gd` (shots 1 and 8) with a stand-in sheet, each
+candidate's south, north and west rotation in every column, stood on (16, 24); the real sheet was
+put back from git afterwards. The colours are PixelLab's raw ones, not yet on the master palette.
+The scripts and pictures are with the session's notes (`cat-hero/`).
+
+**Step C2, his poses** (all `animate_character` on C4, `751b6090-...`; v3 clips without a palette;
+the words are phase A's and H16/H17's, so the clips carry the same names in
+`cat-hero/751b6090-.../Idle/animations/`):
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| C5 | v3 | A3's walk | south, north, west, 6 frames, no first frame | 3 | `phase-a-walk-v3` (group `cc19592a-...`) |
+| C6 | template | `running-6-frames` | south, north, west | 3 | `phase-a-run` (`c8b8e8cb-...`); facing up not used: his jerkin showed through the cape |
+| C7 | template | `falling-back-death` | south | 1 | `phase-a-fallen` (`3daa2418-...`) |
+| C8 | v3 | A8's hold | south, 4 frames | 1 | `phase-a-hold` (`15e53cb1-...`) |
+| C9 | v3 | A10's swing | south, north, west, 6 frames | 3 | `phase-a-swing` (`57a2e822-...`); facing left not used: the cape turned red and a blade appeared |
+| C10 | v3 | A11's chop | south, north, west, 6 frames | 3 | `phase-a-chop` (`881b684d-...`); facing left not used: a long pole in his paws |
+| C11 | skeleton-v3 | template `walking`, stride 1.5, arm_swing 1.2, leg_extension 0.5 (A15's) | north | 3 | `phase-a-walk-skel` (`e0929dce-...`) |
+| C12 | v3 | A13's pour | south, north, west, 4 frames | 3 | `phase-a-pour` (`3cd71cc0-...`) |
+| C13 | v3 | H16's hurt | south, north, west, 4 frames | 3 | `phase-a-hurt-v3` (`ebb612c5-...`) |
+| C14 | v3 | H17's reach | south, north, west, 4 frames | 3 | `phase-a-reach-v3` (`b106aae6-...`) |
+| C15 | v3 | "a quick slash with an empty paw, nothing held: wind the arm back behind the shoulder, swing it hard forward across the body, and follow through low; the blue cape stays blue and hangs behind" | west, 6 frames | 1 | `phase-a-swing-w2` (`6cfcb890-...`): its first three frames used |
+| C16 | v3 | "chopping with both bare empty paws clasped together, nothing held, no tool: raise both paws high overhead, then bring them down hard in front toward the ground, bending forward" | west, 6 frames | 1 | `phase-a-chop-w2` (`a933d477-...`) |
+| C17 | v3 | "running fast away from the viewer, seen from behind: legs pumping, arms swinging, the blue cape covering the back and flapping, a looping run cycle" | north, 6 frames | 1 | `phase-a-run-n2` (`cec0b26e-...`) |
+
+**Spent in C2: 29 generations** (45 for the cat in all). The balance after: 1,545.
+
+## What the cat hero used (the fitting script `cat-hero/fit_cat.py`: hand edits in **bold**)
+
+| Column | Down | Up | Side |
+|---|---|---|---|
+| idle | the rotation | the rotation, **the tail's tip below his feet cut** | the rotation |
+| blink | idle, **the green eyes shut** (the upper row fur, the lower the dark stripe) | idle (seen from behind) | idle, **the eye shut** |
+| walk 1 to 6 | C5, its six | C11, its six | C5, its six |
+| windup, slash, follow | C9 1, 3, 5, **the blade taken out** | C9 1, 3, 5, **the blade taken out** | C15 0, 1, 2 |
+| hold | C8 frame 2 (south) in every row | | |
+| fallen | C7's last frame (south) in every row | | |
+| breathe | idle, **the head a row lower** | the same | the same |
+| hurt | C13 frame 1 | C13 1 | C13 1 |
+| run 1 to 6 | C6, its six | C17, its six | C6, its six |
+| raise, strike | C10 frames 3, 5 | C10 2, 4 | C16 1, 3 |
+| pour | C12 frame 2, **the water drops taken off** | C12 0 | C12 2, **the drops taken off** |
+| reach | C14 frame 2 | C14 2 | C14 1 |
+
+**By script, for every frame (P14):** each pixel the nearest of the colours his own eight rotations
+are drawn in (the templates let the cape drift to a loud royal blue); then **the vibrant plan's
+change** (`vibrant/vivid.py`, `remap(rgb, chroma=1.5, lift=1.3, green_hue=8.0)`), as every other
+picture had on 2026-11-29; then onto the master palette, to which **seven colours were added** after
+a comment line (`# cat hero:`; his cape's blues, his nose and ears' pinks, his eyes' green).
+**Seen from behind and from the side** he is drawn a row or two taller than from the front (the ears
+stand higher): rows 8 and 11 above his soles (behind) and row 9 (side), in the cape, are taken out
+of every frame of those rows, so the ears keep their tips and his height holds steady in a row.

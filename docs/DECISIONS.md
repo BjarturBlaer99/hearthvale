@@ -2047,3 +2047,21 @@ building it decided these, none of which the plan named:
   stays (P10); villagers face the viewer only (P11); a new title, `TitlePicture`'s places moved to it
   (P12); a phase over half again its estimate stops and asks (P13); near misses put right by hand,
   and said so (P14). Seven phases, A to G, each built by its own session and stopped for review.
+- 2026-11-29 — **A vibrant look, and the woods round the maps taken away**
+  (`docs/progress/vibrant-plan.md`). The user: "make the colors much brighter the atmoshpere should
+  be vibrant and also remove all the trees that surround the map"; shown mock-ups, they chose
+  **V-1 "B vibrant"** (the master palette brightened as one: OKLab chroma x1.5, lightness gamma 1.3,
+  olive 8 degrees greener; every picture remapped through it, not the HUD), **V-2 "Keep it"** (the
+  Old Wood keeps its trees), **V-3 "Nothing"** (nothing stands at the map's edge; the edge and the
+  camera's limit keep the hero in) and **V-4 "Daylight only"** (noon white light). The rule "the
+  colours already there never change" holds again for the brightened palette.
+  - **The edge of the map closes a pasture as a fence does** (a change to the Homestead's D25, which
+    called ground running off the map open). With the woods there, no pasture could reach the edge,
+    so the rule never came into play; with them gone, a pasture fenced against the woods (in a
+    player's save) would have opened. The edge keeps the animals in as it keeps the hero in
+    (`Pasture._kind()`, `GameState.pasture_kind()`; `tests/core/homestead/pasture_test.gd`).
+  - **Hearthvale's heart piece** in its nook at (0, 30) is hidden by three tufts of tall grass, at
+    (1, 30), (0, 29) and (0, 31), where the woods and one tuft hid it.
+  - **The east meadow runs to the map's edge** (column 47 at its height), so no one-cell trench lies
+    where the woods stood. **Willowmere's edge is open water** (the marsh's base). **The North
+    Fields' thicket** that hides the meadow is a grove and stays.

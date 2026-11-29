@@ -117,6 +117,22 @@ Apprentice, until 2026-12-28). What each phase built, its gaps and what fits bad
 by `tools/play_days.gd`. **The user played it by hand on 2026-11-28 and asked for a bigger hero
 without his pack** (merged as pull request 3); **played again on 2026-11-29: "he feels right".**
 Nothing further is planned: ask before building more.
+**The hero becomes a tabby cat (the user's request, 2026-11-29: "we are making a change this will be the
+main characther", with their own picture, `art/incoming/hero-cat-reference.png`;
+`docs/progress/cat-hero-plan.md`):** the user chose (K1 to K5) both ways tried and picked by eye, 22 px
+with the ears, no sword or bedroll on his back, the villagers staying people, and the cat PixelLab drew
+from their picture (C4, shown as stills in the village first). **C2 is built and approved (2026-11-29, "Approve",
+shown the summary and the pictures):** his 75 frames, fitted onto the brightened palette. Seen in capture shots and films,
+not played by hand. Build nothing beyond the plan's list.
+**A vibrant look, and the woods round the maps taken away (the user's request, 2026-11-29;
+`docs/progress/vibrant-plan.md`):** two steps, each stopped for review. **V1 is built and approved:**
+the master palette brightened as one (the user's "B vibrant": OKLab chroma x1.5, lightness gamma
+1.3, olive 8 degrees greener) and every PNG but `ui_parts.png` remapped through it, the colours in
+code that match the art with it, and noon plain white light ("Daylight only"). **V2 is built and
+approved (2026-11-29, "Approve V2"):** the woods round the edges of Hearthvale, the North Fields, the South
+Field, Willowmere and the homestead are gone ("Nothing" at the edge: the map's edge and the camera
+keep him in); the Old Wood keeps its trees ("Keep it"). Seen in capture shots and two days played by
+`tools/play_days.gd`, not by hand. Nothing further is planned: ask before building more.
 
 It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
 
@@ -138,7 +154,8 @@ in `docs/DECISIONS.md` are superseded.
   brings, AI-made art included; each is listed in `docs/ASSETS.md` with where it came from. **New art
   fits as the old does:** the size, frames, order, rows and pivot in `art/sheets.json` (tests in
   `tests/art/` check them), a white flash row under every sheet of `gameplay/art/`, colours from
-  `art/palettes/hearthvale.gpl` (PixelLab's master palette, 168 colours: see below), and
+  `art/palettes/hearthvale.gpl` (PixelLab's master palette, 175 colours, brightened as one by the
+  vibrant plan: see below), and
   tiles in their atlas places (an older tile never changes place; new tiles go at the end).
   How-to: `art/README.md`. Art never changes timing, hits or collisions. Hearthvale's own look: never
   another game's art. The six tools that painted the art until then are retired in `tools/retired/`
@@ -152,10 +169,15 @@ in `docs/DECISIONS.md` are superseded.
   wanderer, the approved villagers, the items sheet). Godot ignores `art/`. **A new picture is made
   the same way:** PixelLab with those style pictures and the style sentence (in `prompts.md`), no
   palette in the call (with one the art came out noisier), then brought onto the master palette by
-  script, its call logged in `prompts.md` and its source in `docs/ASSETS.md`. Near misses are put
+  script, its call logged in `prompts.md` and its source in `docs/ASSETS.md`. **Since the vibrant
+  plan (2026-11-29) the palette is brighter and richer:** every colour of it was remapped one-to-one
+  and every PNG with it (`ui_parts.png`, the HUD's frame and dial, kept its colours, and so did the
+  hearts, the energy bar, the item bar and `PanelFrame` in code); a new picture is brought onto
+  the palette as it stands now. Near misses are put
   right by script or by hand (P14) and `docs/ASSETS.md` says so. **The master palette**
-  (`hearthvale.gpl`) is 168 colours: phase A's 48, then B's 24, C's 32, D's 32 and E's 32, each
-  after a comment line; **the colours already there never change**, a phase adds after them. The
+  (`hearthvale.gpl`) is 175 colours: phase A's 48, then B's 24, C's 32, D's 32, E's 32 and the cat hero's 7, each
+  after a comment line; **the colours already there never change** (but for the vibrant plan,
+  which brightened them all at the user's word), a phase adds after them. The
   tests hold the sheets of `gameplay/art/`, the whole atlas (but the marker rows and the grass at
   heights 1 to 7, the meadow's tile in another tone), `relief.png`, the trees and the ground details
   to it. **Each villager is a figure of their own** on `villager.png` (24 frames: eight figures,
@@ -180,16 +202,18 @@ in `docs/DECISIONS.md` are superseded.
 - **Sound and fonts are made in code:** `tools/audio/make_audio.gd` bakes `audio/` (edit the tool,
   never the WAVs); `tools/art/make_font.gd` bakes the two pixel faces and the theme. No external audio
   or fonts.
-- **What the art passes left, still true:** the hero is PixelLab's wanderer, **22 px tall and without
-  his pack since the user's word of 2026-11-28** ("the main charachter is to small"; the plan's P1
-  of 16 px people changed by it), in his 32x32 frames (`PlayerAnimator.FRAME_SIZE`), his feet at `PlayerAnimator.FEET`
+- **What the art passes left, still true:** the hero is **the user's grey tabby cat since 2026-11-29** (PixelLab's
+  character from their picture: green eyes, red scarf, leather jerkin, blue cape with a gold edge;
+  `cat-hero-plan.md`), **22 px tall with his ears** from the front (the size the wanderer had since the
+  user's word of 2026-11-28; from behind and the side a row or two of his cape is taken out so his ears
+  fit the frame), in his 32x32 frames (`PlayerAnimator.FRAME_SIZE`), his feet at `PlayerAnimator.FEET`
   (16, 24): soles on row 23, and a lunge or a fall reaches up to three rows lower. 25 frames a row in
   three rows (walk and run of six, a three-frame swing, four work poses), his feet and collisions
   where they always were, and the sword's reach measured from his feet (`Sword.HAND`, his belt at
   (0, -8), only says where the blade is drawn from; the reach is `CombatRules.SWORD_REACH`, 28 px
   since the user's word of 2026-11-25, was 20, and a blow never passes a wall, a closed door or
   higher ground: `TerrainQuery.stops_blow`). What he holds up is drawn at
-  `PlayerController.HOLD_OFFSET` (-8, -37), on his raised hands, and his reflection is laid from his soles. The animator
+  `PlayerController.HOLD_OFFSET` (-8, -38), on his raised paws (the cat's, a row higher than the wanderer's -37), and his reflection is laid from his soles. The animator
   only picks pictures, and swing timing and hits belong to the motor. The tools in his hands are
   40x56 with his feet at (20, 40) (`HeldTools`), phase C's icons and PixelLab's upright tools laid at
   his hands. Villagers are PixelLab's people at the hero's height too (about 22 rows, Pip a few rows
@@ -197,7 +221,11 @@ in `docs/DECISIONS.md` are superseded.
   Trees stand up from their cell (`Scenery`, the hero walks behind them, a crown fades when
   anything that matters is behind it) and block only that cell; their pictures are 48x48 in cells
   of 56x56, the trunk's foot at (24, 45) (`SceneryAtlas`); cherry trees are `"cherry"` blocks in
-  `build_maps.gd`. The grass and the marsh's ground are a quiet grain on a plain colour (the plain
+  `build_maps.gd`. **No woods ring the outdoor maps** (the vibrant plan's V2, 2026-11-29): the ground
+  runs to the map's edge, which keeps the hero in (`TerrainQuery`: "out of bounds") as the camera
+  stops there; the ways out are the roads' ends. Only the Old Wood is a wood (and the North Fields'
+  thicket round the hidden meadow, a grove); Willowmere's edge is open water. **A test that wants a
+  solid cell at an edge, or counts the village's reachable cells, carries this** (266 more). The grass and the marsh's ground are a quiet grain on a plain colour (the plain
   colour most of the tile): the ground details carry the tufts and flowers. The houses are
   PixelLab's thatch, clay and slate roofs (each roof's gables, ridge and eave drawn by script on one
   surface tile) over a half-timbered upper floor and pale stone below, built from the same tiles;
@@ -832,7 +860,8 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   - **A pasture** is `GameState.pasture_of(id)` (`Pasture.reach` from the doorstep): anything standing
     stops it (a gate, a bench or a sapling as a fence does: the user kept this at the review), as do
     buildings, sites, debris and the map's solid cells; ground that reaches the road or a way out is no
-    pasture; what lies on the grass and the field are crossed and not grazed; the meadow's tall grass is
+    pasture; **the edge of the map closes a pasture as a fence does** (since the vibrant plan's V2: the
+    woods that closed the land are gone, and the land runs to the edge); what lies on the grass and the field are crossed and not grazed; the meadow's tall grass is
     grass. `has_pasture(id)`; `pastures()` shares one pasture between doors that open on it. The land as
     it was is `GameState.land_map()`, read from the scene once a run.
   - **In the world:** `AreaController.animals` (`PlacedAnimals`, on the homestead and in the coop's and

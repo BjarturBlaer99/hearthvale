@@ -3,7 +3,9 @@ extends RefCounted
 ## A pasture on the hero's land (the Homestead, phase 4; docs/TECH_DESIGN.md §30; the plan's
 ## D25), pure: the ground an animal can reach from its building's door without crossing a
 ## fence, a gate, a hedge or anything that stands, and how much of it is grass. Ground that runs
-## on to the road or off the edge of the map is not fenced, and is no pasture.
+## on to the road is not fenced, and is no pasture. The edge of the map closes a pasture as a fence
+## does (since the vibrant plan's V2, 2026-11-29: the woods that closed the land all round were
+## taken away, and the edge keeps everyone in, as they did).
 ##
 ## What a cell is, is asked of `kind_of` (a cell -> one of the kinds below), so this knows
 ## nothing of maps or of what is set down: GameState says what each cell of the land is.
@@ -20,7 +22,7 @@ const OPEN: StringName = &"open"
 
 
 ## The ground reached from `start` (a building's doorstep) through what can be crossed, in
-## `size` cells (anything outside them is the edge of the map, and open):
+## `size` cells (anything outside them is the edge of the map, which nothing crosses):
 ## { "fenced": whether it is closed all round, "cells": Array[Vector2i] of what is reached, row
 ##   by row, "grass": how many of them are grass }.
 ## A start that can't be stood on (a wall, the road) reaches nothing, and is not fenced.
@@ -66,5 +68,5 @@ static func feeds(grass: int, grazes: int) -> int:
 
 static func _kind(cell: Vector2i, bounds: Rect2i, kind_of: Callable) -> StringName:
 	if not bounds.has_point(cell):
-		return OPEN
+		return WALL
 	return StringName(str(kind_of.call(cell)))

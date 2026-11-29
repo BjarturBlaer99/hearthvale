@@ -157,9 +157,11 @@ func test_woods_mix_three_kinds_of_tree_and_close_into_a_canopy() -> void:
 				if bounds.has_point(cell + side) and beside != canopy and not trees.has(beside):
 					hemmed_in = false
 			assert_bool(tile == canopy).override_failure_message("%s %s: a canopy exactly where trees stand on every side" % [area_id, cell]).is_equal(hemmed_in)
-		for tree: Vector2i in trees:
-			assert_int(int(counts.get(tree, 0))).override_failure_message("%s has every kind of tree" % area_id).is_greater(2)
+		# Only the Old Wood is a wood since the vibrant plan's V2 (2026-11-29): the woods round
+		# the other maps' edges were taken away, and their few trees stand alone or in groves.
 		if area_id == &"old_wood":
+			for tree: Vector2i in trees:
+				assert_int(int(counts.get(tree, 0))).override_failure_message("%s has every kind of tree" % area_id).is_greater(2)
 			assert_int(int(counts.get(canopy, 0))).override_failure_message("the Old Wood is thick").is_greater(40)
 
 

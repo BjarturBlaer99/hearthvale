@@ -9,7 +9,7 @@ const TEXTURE_PATH: String = "res://ui/title/backdrop.png"
 ## The picture is the size of the screen.
 const SIZE: Vector2i = Vector2i(640, 360)
 ## The sky at the very top, as painted (the tool warms it; so does whoever draws more of it).
-const SKY_TOP: Color = Color("1c1b47")
+const SKY_TOP: Color = Color("29246c")
 ## Where the land meets the sky, down from the top (px): stars are above it.
 const HORIZON: int = 130
 ## The keep's window: dark in the picture, lit by the screen until the game is finished.

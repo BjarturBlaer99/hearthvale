@@ -60,10 +60,11 @@ func test_the_light_follows_the_hour() -> void:
 	var late_dusk: Color = _clock.light_at(_clock.in_day("19:45"))
 	var night: Color = _clock.light_at(_clock.in_day("23:00"))
 	var small_hours: Color = _clock.light_at(_clock.in_day("02:00"))
-	# By day a faint gold (the warm-ground plan, Q2): warm white, near white, bright.
-	assert_bool(noon.r >= noon.g and noon.g >= noon.b).override_failure_message("warm white by day: %s" % noon).is_true()
-	assert_float(noon.b).override_failure_message("only a tint by day: %s" % noon).is_greater(0.9)
-	assert_float(noon.get_luminance()).override_failure_message("bright by day: %s" % noon).is_greater(0.95)
+	# By day plain white light, so the pictures show their own colours (the vibrant plan, V-4
+	# "Daylight only", 2026-11-29; it was a faint gold, the warm-ground plan's Q2).
+	assert_that(noon).override_failure_message("white by day: %s" % noon).is_equal(Color.WHITE)
+	assert_that(_clock.light_at(_clock.in_day("07:30"))).override_failure_message("white from 07:30").is_equal(Color.WHITE)
+	assert_that(_clock.light_at(_clock.in_day("17:00"))).override_failure_message("white until 17:00").is_equal(Color.WHITE)
 	assert_bool(dawn.r > dawn.g and dawn.g > dawn.b).override_failure_message("peach at dawn: %s" % dawn).is_true()
 	assert_bool(dusk.r > dusk.g and dusk.g > dusk.b and dusk.b < dawn.b).override_failure_message("orange at dusk, deeper than dawn: %s" % dusk).is_true()
 	assert_bool(late_dusk.b > late_dusk.g and late_dusk.r > late_dusk.g).override_failure_message("then violet: %s" % late_dusk).is_true()

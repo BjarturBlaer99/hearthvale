@@ -76,20 +76,22 @@ func mouth_covers(fields: AreaController, cell: Vector2i) -> bool:
 func test_only_six_cells_of_the_north_fields_changed() -> void:
 	var fields: AreaController = _load(FIELDS)
 	var height: TileMapLayer = fields.get_node(^"Height")
-	# The east tree line is solid from top to bottom but for the mouth.
+	# The east edge is open ground since the vibrant plan's V2 (2026-11-29: the woods round the
+	# edges taken away) but for the outcrop, which is solid but for the mouth.
 	var open: Array[Vector2i] = []
-	for y: int in range(0, 30):
+	for y: int in range(OUTCROP.position.y, OUTCROP.end.y):
 		for x: int in [38, 39]:
 			if not fields.grid.is_solid(Vector2i(x, y)):
 				open.append(Vector2i(x, y))
 	assert_array(open).is_equal([Vector2i(38, MOUTH_ROW), Vector2i(39, MOUTH_ROW)])
+	for y: int in range(0, 30):
+		if y < OUTCROP.position.y or y >= OUTCROP.end.y:
+			assert_bool(fields.grid.is_solid(Vector2i(39, y))).override_failure_message("(39, %d) is open" % y).is_false()
 	for y: int in range(OUTCROP.position.y, OUTCROP.end.y):
 		for x: int in range(OUTCROP.position.x, OUTCROP.end.x):
 			var kind: String = "mine_mouth" if y == MOUTH_ROW else "quarry_rock"
 			assert_that(height.get_cell_atlas_coords(Vector2i(x, y))).override_failure_message("(%d, %d) is %s" % [x, y, kind]).is_equal(GreyboxTiles.coords(kind))
-	# The trees above and below it stand where they stood, and the ground before it is open.
-	for cell: Vector2i in [Vector2i(38, 4), Vector2i(39, 4), Vector2i(38, 8), Vector2i(39, 8)]:
-		assert_int(height.get_cell_atlas_coords(cell).y).override_failure_message("%s is still a tree's ground" % cell).is_equal(GreyboxTiles.ROW_SOLID_GROUND)
+	# The ground before it is open.
 	for y: int in [5, 6, 7]:
 		assert_bool(fields.grid.is_solid(Vector2i(37, y))).override_failure_message("(37, %d) is open" % y).is_false()
 
