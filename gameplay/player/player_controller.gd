@@ -19,8 +19,8 @@ const DUST_EVERY: float = 0.16
 ## How long an item just taken is held overhead (moving or swinging ends it sooner).
 const HOLD_TIME: float = 1.1
 ## Where a held item's picture is drawn, from the hero's feet: resting on the top of his hold
-## pose (his raised hands and head).
-const HOLD_OFFSET: Vector2 = Vector2(-8.0, -37.0)
+## pose (his raised paws and ears: the tabby cat since 2026-11-29, was -37).
+const HOLD_OFFSET: Vector2 = Vector2(-8.0, -38.0)
 ## Work by hand (tool polish, D7): how long he reaches before him, and how long he then holds up
 ## what he took (a crop, an egg). Moving ends either at once.
 const REACH_TIME: float = 0.15

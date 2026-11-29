@@ -499,3 +499,51 @@ between were not spent by this work).
 candidate's south, north and west rotation in every column, stood on (16, 24); the real sheet was
 put back from git afterwards. The colours are PixelLab's raw ones, not yet on the master palette.
 The scripts and pictures are with the session's notes (`cat-hero/`).
+
+**Step C2, his poses** (all `animate_character` on C4, `751b6090-...`; v3 clips without a palette;
+the words are phase A's and H16/H17's, so the clips carry the same names in
+`cat-hero/751b6090-.../Idle/animations/`):
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| C5 | v3 | A3's walk | south, north, west, 6 frames, no first frame | 3 | `phase-a-walk-v3` (group `cc19592a-...`) |
+| C6 | template | `running-6-frames` | south, north, west | 3 | `phase-a-run` (`c8b8e8cb-...`); facing up not used: his jerkin showed through the cape |
+| C7 | template | `falling-back-death` | south | 1 | `phase-a-fallen` (`3daa2418-...`) |
+| C8 | v3 | A8's hold | south, 4 frames | 1 | `phase-a-hold` (`15e53cb1-...`) |
+| C9 | v3 | A10's swing | south, north, west, 6 frames | 3 | `phase-a-swing` (`57a2e822-...`); facing left not used: the cape turned red and a blade appeared |
+| C10 | v3 | A11's chop | south, north, west, 6 frames | 3 | `phase-a-chop` (`881b684d-...`); facing left not used: a long pole in his paws |
+| C11 | skeleton-v3 | template `walking`, stride 1.5, arm_swing 1.2, leg_extension 0.5 (A15's) | north | 3 | `phase-a-walk-skel` (`e0929dce-...`) |
+| C12 | v3 | A13's pour | south, north, west, 4 frames | 3 | `phase-a-pour` (`3cd71cc0-...`) |
+| C13 | v3 | H16's hurt | south, north, west, 4 frames | 3 | `phase-a-hurt-v3` (`ebb612c5-...`) |
+| C14 | v3 | H17's reach | south, north, west, 4 frames | 3 | `phase-a-reach-v3` (`b106aae6-...`) |
+| C15 | v3 | "a quick slash with an empty paw, nothing held: wind the arm back behind the shoulder, swing it hard forward across the body, and follow through low; the blue cape stays blue and hangs behind" | west, 6 frames | 1 | `phase-a-swing-w2` (`6cfcb890-...`): its first three frames used |
+| C16 | v3 | "chopping with both bare empty paws clasped together, nothing held, no tool: raise both paws high overhead, then bring them down hard in front toward the ground, bending forward" | west, 6 frames | 1 | `phase-a-chop-w2` (`a933d477-...`) |
+| C17 | v3 | "running fast away from the viewer, seen from behind: legs pumping, arms swinging, the blue cape covering the back and flapping, a looping run cycle" | north, 6 frames | 1 | `phase-a-run-n2` (`cec0b26e-...`) |
+
+**Spent in C2: 29 generations** (45 for the cat in all). The balance after: 1,545.
+
+## What the cat hero used (the fitting script `cat-hero/fit_cat.py`: hand edits in **bold**)
+
+| Column | Down | Up | Side |
+|---|---|---|---|
+| idle | the rotation | the rotation, **the tail's tip below his feet cut** | the rotation |
+| blink | idle, **the green eyes shut** (the upper row fur, the lower the dark stripe) | idle (seen from behind) | idle, **the eye shut** |
+| walk 1 to 6 | C5, its six | C11, its six | C5, its six |
+| windup, slash, follow | C9 1, 3, 5, **the blade taken out** | C9 1, 3, 5, **the blade taken out** | C15 0, 1, 2 |
+| hold | C8 frame 2 (south) in every row | | |
+| fallen | C7's last frame (south) in every row | | |
+| breathe | idle, **the head a row lower** | the same | the same |
+| hurt | C13 frame 1 | C13 1 | C13 1 |
+| run 1 to 6 | C6, its six | C17, its six | C6, its six |
+| raise, strike | C10 frames 3, 5 | C10 2, 4 | C16 1, 3 |
+| pour | C12 frame 2, **the water drops taken off** | C12 0 | C12 2, **the drops taken off** |
+| reach | C14 frame 2 | C14 2 | C14 1 |
+
+**By script, for every frame (P14):** each pixel the nearest of the colours his own eight rotations
+are drawn in (the templates let the cape drift to a loud royal blue); then **the vibrant plan's
+change** (`vibrant/vivid.py`, `remap(rgb, chroma=1.5, lift=1.3, green_hue=8.0)`), as every other
+picture had on 2026-11-29; then onto the master palette, to which **seven colours were added** after
+a comment line (`# cat hero:`; his cape's blues, his nose and ears' pinks, his eyes' green).
+**Seen from behind and from the side** he is drawn a row or two taller than from the front (the ears
+stand higher): rows 8 and 11 above his soles (behind) and row 9 (side), in the cape, are taken out
+of every frame of those rows, so the ears keep their tips and his height holds steady in a row.

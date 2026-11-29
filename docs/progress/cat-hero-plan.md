@@ -154,3 +154,66 @@ stops and asks (P13).
   drew another person); pro reads the picture but draws bigger. Hence trying both.
 - **The colour session.** If V1 lands while C2 is being fitted, the cat is fitted again onto the
   new palette (the script runs in seconds).
+
+## C2 as built (2026-11-29): his poses and the sheet
+
+**One PNG changed:** `gameplay/player/player_sheet.png` (75 frames, no flash row), with its palette
+`art/palettes/player_sheet.gpl`. The master palette `art/palettes/hearthvale.gpl` gains 7 colours
+after a comment line (`# cat hero:`), the 168 before them untouched: 175. **One number in code:**
+`PlayerController.HOLD_OFFSET` is (-8, -38), a row higher, on the cat's raised paws and ears (was
+(-8, -37)); a test holds it to the hold frame's top row. `Sword.HAND` stays (0, -8): his belt is
+eight rows above his soles, as the old hero's was. **The tools in his hands (`held_tools.png`) are
+unchanged:** laid over the cat's work poses they sit at his paws as they sat at the old hero's
+hands. His frame (32x32), feet (16, 24), collisions, the sword's reach and every timing are as they
+were.
+
+**How he was made.** On the cat the user chose (C4), the ten clips of yesterday's hero with the same
+words and templates (C5 to C14), and three tried again (C15 to C17): the side swing turned his cape
+red and drew a blade after its third frame, the side chop put a long pole in his paws, and the run
+from behind showed his jerkin through the cape. **29 generations** (the plan's estimate 35, cap 60);
+45 for the cat in all; the balance is 1,545. Every call is in `art/pixellab/prompts.md` (C5 to C17)
+with the table of which frame became which column; the raw output is in
+`art/pixellab/cat-hero/751b6090-.../Idle/`.
+
+**Fitted by script** (`cat-hero/fit_cat.py` with the session's notes, yesterday's script made for
+the cat):
+
+- each clip laid over his idle by its shape, then stood on his soles (row 23, his feet's middle on
+  column 16): exactly for idle, walk and run, a lunge or a fall at most three rows lower;
+- **the blink** shuts his green eyes (their upper row the fur round them, the lower the fur's dark
+  stripe): both eyes from the front, one from the side, none from behind;
+- the breath, the blade taken off the swing, the water drops off the pour, as before; yesterday's
+  "undrift" (greens and reds to brown) is not used: it would have browned his eyes and scarf;
+- **every frame held to his own colours** (the nearest of those his eight rotations are drawn in),
+  since the run and fall templates turned his cape a loud royal blue;
+- **then brightened as the world was** (the vibrant plan's V1 change, its own function), and put
+  onto the master palette;
+- **from behind, his tail's tip** hangs a row below his feet: it is cut, so his feet are on the
+  sole row as the tests hold;
+- **from behind and from the side he is drawn taller than from the front** (his ears stand higher:
+  24 and 25 rows against 22): one row of his cape (side) and two (behind), counted from his soles,
+  are taken out of every frame of those rows, so his ears keep their tips inside the frame and each
+  row keeps one height. From the front he is 22 rows, his ears on row 2; from behind and the side
+  his ears reach row 0 or 1.
+
+**Gaps and what fits badly, said plainly.**
+
+1. **The swing is small** from the front and behind (an empty paw at this size); the blade drawn in
+   code carries the stroke, as before. From the side he swings the first three frames of C15.
+2. **The chop seen from behind** shows no paws (the cape spreads), so the raised tool rises from
+   behind his head; from the side he leans in with his paws low.
+3. **Hold** spreads his arms up and out, as the old hero's did.
+4. **The side view has a brown pouch** at his front in most poses (his jerkin's pouch, drawn
+   large), as the picture's pouches.
+5. **His tail** is drawn by each clip as it likes: up beside him, curled, or straight out.
+
+**Tests:** none changed: the sheet keeps its size, frames, feet and soles, and the hold frame's top
+row still meets `HOLD_OFFSET`. The whole suite passes, 1,345 cases (`--continue`, exit 0).
+
+**Seen in** 14 capture shots and 5 films before and after, from the same spots (the village, the
+doors, Bram, the dummy, Tilda, Wenna, holding up the sword, walking, the fall, out of energy, a gift
+for Pip, Edda, the farm, Oda's list; the hoe, the can, the pickaxe, the axe and the sprinkler),
+kept with the session's notes (`cat-hero/compare/`). Not played by hand.
+
+**For the review:** whether the cat suits in play, any pose another frame of its clip (a number in
+the script), and the gaps above.

@@ -117,6 +117,13 @@ Apprentice, until 2026-12-28). What each phase built, its gaps and what fits bad
 by `tools/play_days.gd`. **The user played it by hand on 2026-11-28 and asked for a bigger hero
 without his pack** (merged as pull request 3); **played again on 2026-11-29: "he feels right".**
 Nothing further is planned: ask before building more.
+**The hero becomes a tabby cat (the user's request, 2026-11-29: "we are making a change this will be the
+main characther", with their own picture, `art/incoming/hero-cat-reference.png`;
+`docs/progress/cat-hero-plan.md`):** the user chose (K1 to K5) both ways tried and picked by eye, 22 px
+with the ears, no sword or bedroll on his back, the villagers staying people, and the cat PixelLab drew
+from their picture (C4, shown as stills in the village first). **C2 is built (2026-11-29) and waits for
+the user's review:** his 75 frames, fitted onto the brightened palette. Seen in capture shots and films,
+not played by hand. Build nothing beyond the plan's list.
 **A vibrant look, and the woods round the maps taken away (the user's request, 2026-11-29;
 `docs/progress/vibrant-plan.md`):** two steps, each stopped for review. **V1 is built and approved:**
 the master palette brightened as one (the user's "B vibrant": OKLab chroma x1.5, lightness gamma
@@ -147,7 +154,7 @@ in `docs/DECISIONS.md` are superseded.
   brings, AI-made art included; each is listed in `docs/ASSETS.md` with where it came from. **New art
   fits as the old does:** the size, frames, order, rows and pivot in `art/sheets.json` (tests in
   `tests/art/` check them), a white flash row under every sheet of `gameplay/art/`, colours from
-  `art/palettes/hearthvale.gpl` (PixelLab's master palette, 168 colours, brightened as one by the
+  `art/palettes/hearthvale.gpl` (PixelLab's master palette, 175 colours, brightened as one by the
   vibrant plan: see below), and
   tiles in their atlas places (an older tile never changes place; new tiles go at the end).
   How-to: `art/README.md`. Art never changes timing, hits or collisions. Hearthvale's own look: never
@@ -168,7 +175,7 @@ in `docs/DECISIONS.md` are superseded.
   hearts, the energy bar, the item bar and `PanelFrame` in code); a new picture is brought onto
   the palette as it stands now. Near misses are put
   right by script or by hand (P14) and `docs/ASSETS.md` says so. **The master palette**
-  (`hearthvale.gpl`) is 168 colours: phase A's 48, then B's 24, C's 32, D's 32 and E's 32, each
+  (`hearthvale.gpl`) is 175 colours: phase A's 48, then B's 24, C's 32, D's 32, E's 32 and the cat hero's 7, each
   after a comment line; **the colours already there never change** (but for the vibrant plan,
   which brightened them all at the user's word), a phase adds after them. The
   tests hold the sheets of `gameplay/art/`, the whole atlas (but the marker rows and the grass at
@@ -195,16 +202,18 @@ in `docs/DECISIONS.md` are superseded.
 - **Sound and fonts are made in code:** `tools/audio/make_audio.gd` bakes `audio/` (edit the tool,
   never the WAVs); `tools/art/make_font.gd` bakes the two pixel faces and the theme. No external audio
   or fonts.
-- **What the art passes left, still true:** the hero is PixelLab's wanderer, **22 px tall and without
-  his pack since the user's word of 2026-11-28** ("the main charachter is to small"; the plan's P1
-  of 16 px people changed by it), in his 32x32 frames (`PlayerAnimator.FRAME_SIZE`), his feet at `PlayerAnimator.FEET`
+- **What the art passes left, still true:** the hero is **the user's grey tabby cat since 2026-11-29** (PixelLab's
+  character from their picture: green eyes, red scarf, leather jerkin, blue cape with a gold edge;
+  `cat-hero-plan.md`), **22 px tall with his ears** from the front (the size the wanderer had since the
+  user's word of 2026-11-28; from behind and the side a row or two of his cape is taken out so his ears
+  fit the frame), in his 32x32 frames (`PlayerAnimator.FRAME_SIZE`), his feet at `PlayerAnimator.FEET`
   (16, 24): soles on row 23, and a lunge or a fall reaches up to three rows lower. 25 frames a row in
   three rows (walk and run of six, a three-frame swing, four work poses), his feet and collisions
   where they always were, and the sword's reach measured from his feet (`Sword.HAND`, his belt at
   (0, -8), only says where the blade is drawn from; the reach is `CombatRules.SWORD_REACH`, 28 px
   since the user's word of 2026-11-25, was 20, and a blow never passes a wall, a closed door or
   higher ground: `TerrainQuery.stops_blow`). What he holds up is drawn at
-  `PlayerController.HOLD_OFFSET` (-8, -37), on his raised hands, and his reflection is laid from his soles. The animator
+  `PlayerController.HOLD_OFFSET` (-8, -38), on his raised paws (the cat's, a row higher than the wanderer's -37), and his reflection is laid from his soles. The animator
   only picks pictures, and swing timing and hits belong to the motor. The tools in his hands are
   40x56 with his feet at (20, 40) (`HeldTools`), phase C's icons and PixelLab's upright tools laid at
   his hands. Villagers are PixelLab's people at the hero's height too (about 22 rows, Pip a few rows
