@@ -227,4 +227,5 @@ At each stop all tests pass (`--continue`). Nothing is pushed or merged until as
   so: a road's end and any other cell of the edge look alike; the North Fields' thicket and the
   quarry's outcrop now stand alone at their edges; the Old Wood is the one map still ringed.
 - **Tests:** the whole suite, 1,345 cases, exit 0.
-
+- **Approved** by the user on 2026-11-29 ("Approve V2"), shown the summary and the before-and-after
+  shots. Both steps are built and approved: the plan is finished.

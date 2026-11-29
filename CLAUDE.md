@@ -129,7 +129,7 @@ not played by hand. Build nothing beyond the plan's list.
 the master palette brightened as one (the user's "B vibrant": OKLab chroma x1.5, lightness gamma
 1.3, olive 8 degrees greener) and every PNG but `ui_parts.png` remapped through it, the colours in
 code that match the art with it, and noon plain white light ("Daylight only"). **V2 is built and
-waits for the user's review:** the woods round the edges of Hearthvale, the North Fields, the South
+approved (2026-11-29, "Approve V2"):** the woods round the edges of Hearthvale, the North Fields, the South
 Field, Willowmere and the homestead are gone ("Nothing" at the edge: the map's edge and the camera
 keep him in); the Old Wood keeps its trees ("Keep it"). Seen in capture shots and two days played by
 `tools/play_days.gd`, not by hand. Nothing further is planned: ask before building more.
