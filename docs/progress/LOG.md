@@ -4250,3 +4250,5 @@ The sixth and last step of `docs/progress/icons-axe-bar-plan.md` (the user's Q12
 **Approved (the cat hero, C2).** Shown the summary, his sheet and before-and-after shots and films, the user said "Approve" on 2026-11-29. The plan is finished; he has not yet been played by hand.
 
 **Approved (vibrant V2).** Shown the summary and before-and-after shots, the user said "Approve V2" on 2026-11-29. The vibrant plan is finished; neither step has been played by hand.
+
+**Played (the cat hero, 2026-11-29).** Merged into `main` (pull request 5), then played by the user by hand: "he feels right".
