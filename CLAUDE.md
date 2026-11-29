@@ -139,8 +139,9 @@ the bow"; `docs/progress/attacks-shield-bow-plan.md`, all six questions as recom
 each stopped for review: A the attacks in play, B their poses, C the shield (found in the training
 yard, held on F, a block from the front), D the bow drawn and loosed (the arrow at the loose). **A is
 built and approved (2026-11-29, "Approve, start B"), seen in films, not played by hand. B is built
-(2026-11-29) and waits for the user's review: eleven columns at the end of each row of the hero's
-sheet.** Build nothing beyond the plan's list.
+and approved (2026-11-29, "Approve, start C"). C is built (2026-11-29) and waits for the user's
+review: the Wooden Shield by the sword in the training yard, held on F.** Build nothing beyond the
+plan's list.
 
 It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
 
@@ -215,10 +216,10 @@ in `docs/DECISIONS.md` are superseded.
   `cat-hero-plan.md`), **22 px tall with his ears** from the front (the size the wanderer had since the
   user's word of 2026-11-28; from behind and the side a row or two of his cape is taken out so his ears
   fit the frame), in his 32x32 frames (`PlayerAnimator.FRAME_SIZE`), his feet at `PlayerAnimator.FEET`
-  (16, 24): soles on row 23, and a lunge or a fall reaches up to three rows lower. 36 frames a row in
+  (16, 24): soles on row 23, and a lunge or a fall reaches up to three rows lower. 38 frames a row in
   three rows (walk and run of six, a three-frame swing, four work poses, then the sword's other
   attacks since the attacks plan's step B: the heavy blow's three, the charge, the spin's four, the
-  same in every row, and the lunge's three), his feet and collisions
+  same in every row, and the lunge's three; then the shield held up and jolted, step C), his feet and collisions
   where they always were, and the sword's reach measured from his feet (`Sword.HAND`, his belt at
   (0, -8), only says where the blade is drawn from; the reach is `CombatRules.SWORD_REACH`, 28 px
   since the user's word of 2026-11-25, was 20, and a blow never passes a wall, a closed door or
@@ -912,3 +913,14 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     shot); `PlayerMotor.CHARGE` is a state of its own. `energy.json` names `heavy`, `spin`, `lunge`, and
     Combat eases them: **a test that lists the energy costs carries ten.**
   - **Do not** change an attack's numbers without the user's word, or let anything but a slash lead on.
+- **The shield (2026-11-29; the attacks plan's step C):** the Wooden Shield (`wooden_shield`, type
+  `shield`, carried, never on the item bar) lies in the village's training yard at (5, 29), the flag
+  `took_wooden_shield`. **F (the action `block`; a pad's left trigger) holds it up** while he carries
+  it: `PlayerMotor.BLOCK`, standing, turning four ways; no swing, shot or item. A blow from inside
+  the 120 degrees he faces (`BlockRules`, `data/rules/shield.json`) costs no hearts and no drained
+  energy, a quarter of its push, `energy.json`'s `block` (2, eased by Combat), and guards 0.3 s
+  (`motor.guard_left`). **A test that blocks** adds `wooden_shield`, holds `block` with
+  `Input.action_press()` and steps `player._physics_process(FRAME)` (as `tests/world/shield_test.gd`);
+  a hit's source is compared with the hero's node, so a test's touch is placed against his hurt box.
+  **A test that lists every item carries the shield; the axe icons are the three after the cow,
+  and the shield's icon is the last.** `energy.json` names eleven costs.

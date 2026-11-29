@@ -13,7 +13,7 @@ extends RefCounted
 ## - Standing: idle, breathing out every BREATH_EVERY seconds, with a blink every BLINK_EVERY.
 ## - A pose overrides both: ATTACK (a wind-up, the slash, then the follow-through, by
 ##   `attack_progress`; the sword's other attacks by `attack_kind`), CHARGE (a spin being
-##   charged), HURT (flinching), HOLD (an item held overhead, always seen from the
+##   charged), BLOCK and BLOCK_HIT (the shield held up, and jolted by a blow), HURT (flinching), HOLD (an item held overhead, always seen from the
 ##   front), LAND (knees bent after a hop), FALLEN (out of hearts) or WORK (a tool at work: its
 ##   `work_pose`, one of raise, strike, pour or reach, which ToolStroke chooses).
 ## It only picks pictures: how fast the hero moves, when a swing hits and how long anything
@@ -21,7 +21,7 @@ extends RefCounted
 
 ## Rows of the sheet.
 enum Facing { DOWN, UP, SIDE }
-enum Pose { NONE, ATTACK, HOLD, FALLEN, HURT, LAND, WORK, CHARGE }
+enum Pose { NONE, ATTACK, HOLD, FALLEN, HURT, LAND, WORK, CHARGE, BLOCK, BLOCK_HIT }
 
 ## A frame of the sheet: the art pack's own (farm-look plan, phase E), the short hero standing
 ## in the middle of it with room round him for a swing, a lunge or lying down.
@@ -78,7 +78,10 @@ const SPIN_4: int = 32
 const LUNGE_BACK: int = 33
 const LUNGE: int = 34
 const LUNGE_RECOVER: int = 35
-const COLUMNS: int = 36
+## The shield held up, and jolted by a blow stopped on it (attacks-shield-bow plan, step C).
+const BLOCK: int = 36
+const BLOCK_HIT: int = 37
+const COLUMNS: int = 38
 ## The spin's frames, in the order of the turn from facing down.
 const SPIN_FRAMES: int = 4
 ## The work poses by name (ToolStroke.hero_pose()).
@@ -155,6 +158,10 @@ func frame() -> int:
 			return _attack_frame()
 		Pose.CHARGE:
 			return CHARGE
+		Pose.BLOCK:
+			return BLOCK
+		Pose.BLOCK_HIT:
+			return BLOCK_HIT
 		Pose.HURT:
 			return HURT
 		Pose.LAND:

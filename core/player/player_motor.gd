@@ -25,6 +25,8 @@ const HURT: StringName = &"hurt"
 const DEAD: StringName = &"dead"
 ## Charging a spin: standing, turning only (attacks-shield-bow plan, step A).
 const CHARGE: StringName = &"charge"
+## Holding the shield up: standing, turning only (attacks-shield-bow plan, step C).
+const BLOCK: StringName = &"block"
 
 ## Last non-zero movement direction.
 var facing: Vector2 = Vector2.DOWN
@@ -39,6 +41,8 @@ var state: PlayerState
 var state_name: StringName = &""
 ## Seconds of invincibility left after a hit.
 var invincible_left: float = 0.0
+## Seconds left after a blow stopped on the shield in which no blow lands (he doesn't blink).
+var guard_left: float = 0.0
 
 var _states: Dictionary[StringName, PlayerState] = {}
 
@@ -52,6 +56,7 @@ func _init(terrain_query: TerrainQuery = null) -> void:
 		HURT: PlayerHurtState.new(),
 		DEAD: PlayerDeadState.new(),
 		CHARGE: PlayerChargeState.new(),
+		BLOCK: PlayerBlockState.new(),
 	}
 
 
@@ -64,12 +69,14 @@ func walk_speed() -> float:
 func place(at_cell: Vector2i) -> void:
 	super(at_cell)
 	invincible_left = 0.0
+	guard_left = 0.0
 	state_name = &""
 	change_state(GROUND)
 
 
 func step(input: Vector2, delta: float) -> void:
 	invincible_left = maxf(0.0, invincible_left - delta)
+	guard_left = maxf(0.0, guard_left - delta)
 	var direction: Vector2 = snap_to_8(input)
 	held = direction
 	# Only on foot does input turn the hero; a swing or a knockback keeps their facing.
@@ -118,6 +125,47 @@ func end_charge() -> void:
 		change_state(GROUND)
 
 
+## Raises the shield: only on foot. Returns whether he is blocking.
+func block() -> bool:
+	if state_name != GROUND:
+		return false
+	change_state(BLOCK)
+	return true
+
+
+func is_blocking() -> bool:
+	return state_name == BLOCK
+
+
+## Lowers the shield: back on his feet.
+func end_block() -> void:
+	if state_name == BLOCK:
+		change_state(GROUND)
+
+
+## A blow lands on the shield: the shield stays up, he is shoved `push` (direction times px),
+## and for `guard` seconds no blow lands. Ignored unless he is blocking, or while a blow is
+## still being guarded against. Returns whether it was taken on the shield.
+func take_blocked(push: Vector2, guard: float) -> bool:
+	if state_name != BLOCK or guard_left > 0.0:
+		return false
+	guard_left = guard
+	(state as PlayerBlockState).shove(push)
+	return true
+
+
+## The nearest of the four ways to `direction`, keeping `current` when a diagonal matches it
+## (as the hero's picture faces).
+static func four_way(direction: Vector2, current: Vector2) -> Vector2:
+	var horizontal: Vector2 = Vector2(signf(direction.x), 0.0)
+	var vertical: Vector2 = Vector2(0.0, signf(direction.y))
+	if horizontal != Vector2.ZERO and vertical != Vector2.ZERO:
+		if current == horizontal or current == vertical:
+			return current
+		return vertical
+	return horizontal if horizontal != Vector2.ZERO else vertical
+
+
 func is_invincible() -> bool:
 	return invincible_left > 0.0
 
@@ -125,7 +173,7 @@ func is_invincible() -> bool:
 ## A hit lands: knocked back by `push` (direction times px) and invincible for a while.
 ## Ignored while invincible or down. Returns whether the hit landed.
 func take_hit(push: Vector2) -> bool:
-	if is_invincible() or state_name == DEAD:
+	if is_invincible() or guard_left > 0.0 or state_name == DEAD:
 		return false
 	invincible_left = INVINCIBLE_TIME
 	change_state(HURT, {"push": push})

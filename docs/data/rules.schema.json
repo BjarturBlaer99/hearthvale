@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "rules.schema.json",
   "title": "Rules file (data/rules/<id>.json, one set of rules per file)",
-  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) and 'attacks' (the sword's four attacks, read by AttackRules).",
+  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) 'attacks' (the sword's four attacks, read by AttackRules) and 'shield' (the shield's block, read by BlockRules).",
   "type": "object",
   "required": ["id"],
   "properties": {
-    "id": { "enum": ["time", "energy", "hours", "night", "farm", "skills", "friendship", "mine", "crafting", "homestead", "dungeon", "ground_detail", "attacks"], "description": "Which rules these are." }
+    "id": { "enum": ["time", "energy", "hours", "night", "farm", "skills", "friendship", "mine", "crafting", "homestead", "dungeon", "ground_detail", "attacks", "shield"], "description": "Which rules these are." }
   },
   "allOf": [
     {
@@ -46,7 +46,7 @@
           "maximum": { "type": "number", "exclusiveMinimum": 0, "description": "A full bar." },
           "costs": {
             "type": "object",
-            "required": ["sprint_per_second", "swing", "shot", "hoe", "water", "mine", "chop", "heavy", "spin", "lunge"],
+            "required": ["sprint_per_second", "swing", "shot", "hoe", "water", "mine", "chop", "heavy", "spin", "lunge", "block"],
             "description": "What things cost. Anything not named here is free.",
             "properties": {
               "sprint_per_second": { "type": "number", "minimum": 0, "description": "Each second the hero runs." },
@@ -58,7 +58,8 @@
               "chop": { "type": "number", "minimum": 0, "description": "A blow of the axe on a branch, a stump or a log (no skill eases it)." },
               "heavy": { "type": "number", "minimum": 0, "description": "The sword's heavy blow (attacks.json)." },
               "spin": { "type": "number", "minimum": 0, "description": "The sword's spin (attacks.json)." },
-              "lunge": { "type": "number", "minimum": 0, "description": "The sword's lunge (attacks.json)." }
+              "lunge": { "type": "number", "minimum": 0, "description": "The sword's lunge (attacks.json)." },
+              "block": { "type": "number", "minimum": 0, "description": "A blow stopped on the shield (shield.json)." }
             }
           },
           "low": {
@@ -187,7 +188,7 @@
                 },
                 "eases": {
                   "type": "array",
-                  "items": { "enum": ["sprint_per_second", "swing", "shot", "hoe", "water", "mine", "chop", "heavy", "spin", "lunge"] },
+                  "items": { "enum": ["sprint_per_second", "swing", "shot", "hoe", "water", "mine", "chop", "heavy", "spin", "lunge", "block"] },
                   "description": "The energy costs (the energy rules' names) each level makes cheaper."
                 },
                 "enriches_dishes": { "type": "boolean", "default": false, "description": "Each level makes a cooked dish give more energy." },
@@ -379,8 +380,19 @@
         }
       }
     }
+    {
+      "if": { "properties": { "id": { "const": "shield" } } },
+      "then": {
+        "required": ["arc", "push_kept", "guard"],
+        "properties": {
+          "arc": { "type": "number", "exclusiveMinimum": 0, "maximum": 360, "description": "Degrees, centred on the way he faces: a blow from inside it is blocked." },
+          "push_kept": { "type": "number", "minimum": 0, "maximum": 1, "description": "The share of a blocked blow's push he still feels." },
+          "guard": { "type": "number", "minimum": 0, "description": "Seconds after a blocked blow in which no blow lands." }
+        }
+      }
+    }
   ],
-  "$comment": "One entry of allOf for each id: time, energy, hours, night, farm, skills, mine, friendship, crafting, homestead, ground_detail, attacks.",
+  "$comment": "One entry of allOf for each id: time, energy, hours, night, farm, skills, mine, friendship, crafting, homestead, ground_detail, attacks, shield.",
   "$defs": {
     "time_of_day": { "type": "string", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$", "description": "A time on a 24-hour clock, like \"06:00\"." },
     "span": {

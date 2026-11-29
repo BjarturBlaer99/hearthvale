@@ -1,0 +1,6 @@
+{
+	"id": "shield",
+	"arc": 120,
+	"push_kept": 0.25,
+	"guard": 0.3
+}

@@ -92,6 +92,7 @@
     { "id": "custard", "name": "Custard", "type": "food", "icon": "custard", "stackable": true, "max_stack": 10, "stats": { "energy": 65, "hearts": 1 } },
     { "id": "axe", "name": "Axe", "type": "tool", "icon": "axe", "stats": { "tool": "chop", "cooldown": 0.4 } },
     { "id": "copper_axe", "name": "Copper Axe", "type": "tool", "icon": "copper_axe", "stats": { "tool": "chop", "cooldown": 0.4, "fewer_blows": 1 } },
-    { "id": "iron_axe", "name": "Iron Axe", "type": "tool", "icon": "iron_axe", "stats": { "tool": "chop", "cooldown": 0.4, "fewer_blows": 2 } }
+    { "id": "iron_axe", "name": "Iron Axe", "type": "tool", "icon": "iron_axe", "stats": { "tool": "chop", "cooldown": 0.4, "fewer_blows": 2 } },
+    { "id": "wooden_shield", "name": "Wooden Shield", "type": "shield", "icon": "wooden_shield", "taken_words": "You pick up the Wooden Shield. Hold F to raise it." }
   ]
 }

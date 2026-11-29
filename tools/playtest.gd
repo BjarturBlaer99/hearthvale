@@ -199,15 +199,24 @@ const SCENARIOS: Dictionary = {
 		"items": [],
 		"flags": [],
 	},
-	# In the training yard two cells west of the dummy, with the Wooden Sword: for trying the
-	# sword's four attacks (attacks-shield-bow plan, step A). Press for a slash, again as it
-	# finishes for a heavy blow; hold through a slash and let go once the blade glints for a spin;
-	# attack while sprinting for a lunge.
+	# In the training yard two cells west of the dummy, with the Wooden Sword and the Wooden
+	# Shield: for trying the sword's four attacks (attacks-shield-bow plan, steps A and B). Press
+	# for a slash, again as it finishes for a heavy blow; hold through a slash and let go once the
+	# blade glints for a spin; attack while sprinting for a lunge. Hold F to raise the shield.
 	"attacks": {
 		"area": &"village",
 		"cell": Vector2i(8, 29),
-		"items": [[&"wooden_sword", 1]],
-		"flags": [&"took_wooden_sword"],
+		"items": [[&"wooden_sword", 1], [&"wooden_shield", 1]],
+		"flags": [&"took_wooden_sword", &"took_wooden_shield"],
+	},
+	# In the North Fields between a slime (seven cells west) and the goblin archer on its plateau
+	# (seven east), with the sword and the Wooden Shield: for trying the block (step C). Hold F
+	# facing a blow: from the front it costs no hearts.
+	"shield": {
+		"area": &"north_fields",
+		"cell": Vector2i(24, 19),
+		"items": [[&"wooden_sword", 1], [&"wooden_shield", 1]],
+		"flags": [&"took_wooden_sword", &"took_wooden_shield", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
 	},
 	# In the village square at the start of the game, with nothing: for watching a day go by.
 	"village": {

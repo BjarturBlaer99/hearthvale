@@ -256,7 +256,9 @@ func test_the_swords_other_attacks_have_columns_of_their_own() -> void:
 	}
 	for column: String in named:
 		assert_int(columns.find(column)).override_failure_message(column).is_equal(int(named[column]))
-	assert_int(PlayerAnimator.LUNGE_RECOVER).override_failure_message("the last column").is_equal(PlayerAnimator.COLUMNS - 1)
+	assert_int(PlayerAnimator.BLOCK_HIT).override_failure_message("the last column").is_equal(PlayerAnimator.COLUMNS - 1)
+	assert_int(columns.find("block")).is_equal(PlayerAnimator.BLOCK)
+	assert_int(columns.find("block_hit")).is_equal(PlayerAnimator.BLOCK_HIT)
 	assert_int(PlayerAnimator.SPIN_4 - PlayerAnimator.SPIN_1 + 1).is_equal(PlayerAnimator.SPIN_FRAMES)
 	_anim.pose = PlayerAnimator.Pose.ATTACK
 	_anim.attack_kind = AttackRules.HEAVY
@@ -276,6 +278,11 @@ func test_the_swords_other_attacks_have_columns_of_their_own() -> void:
 	_anim.pose = PlayerAnimator.Pose.CHARGE
 	_anim.update(Vector2.LEFT, 0.0)
 	assert_int(_anim.frame()).is_equal(PlayerAnimator.CHARGE)
+	_anim.pose = PlayerAnimator.Pose.BLOCK
+	assert_int(_anim.frame()).override_failure_message("the shield held up").is_equal(PlayerAnimator.BLOCK)
+	_anim.pose = PlayerAnimator.Pose.BLOCK_HIT
+	assert_int(_anim.frame()).override_failure_message("and jolted").is_equal(PlayerAnimator.BLOCK_HIT)
+	assert_int(_anim.bob()).is_equal(0)
 	assert_int(_anim.row()).override_failure_message("the charge in each facing").is_equal(int(PlayerAnimator.Facing.SIDE))
 
 

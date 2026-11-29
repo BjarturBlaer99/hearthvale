@@ -996,7 +996,8 @@ func pick_up(pickup: ItemPickup) -> bool:
 		return true
 	if not pickup.take():
 		return false
-	hud.show_message("You pick up the %s." % pickup.item_name())
+	var words: String = str(DataRegistry.get_item(pickup.item_id).get("taken_words", ""))
+	hud.show_message(words if not words.is_empty() else "You pick up the %s." % pickup.item_name())
 	player.hold_up(ItemIcons.name_for(pickup.item_id))
 	return true
 
@@ -1085,7 +1086,7 @@ func is_talking() -> bool:
 ## and the hero stands still for its cooldown); bombs are set down at the hero's feet. Says so
 ## and does nothing with nothing equipped or no ammo left. Returns whether it was used.
 func use_item() -> bool:
-	if _busy() or not player.controls_enabled:
+	if _busy() or not player.controls_enabled or player.is_blocking():
 		return false
 	var item: Dictionary = DataRegistry.get_item(GameState.equipped)
 	if item.is_empty():

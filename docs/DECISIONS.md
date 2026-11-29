@@ -2104,3 +2104,8 @@ building it decided these, none of which the plan named:
   row too, started at each row's facing; one set read from the front row turns every facing the
   same way, right included). No blade is taken off the new clips (none was drawn; his paws are
   white). The spin's back views lose the pinks PixelLab left on the back of his head.
+- **Step C (the shield), chosen in building:** the shield is a new item type, `shield`,
+  carried as the Lantern is; one Wooden Shield, by the sword at (5, 29). An item's data may say
+  `taken_words` for its pickup (the shield names F). With the shield up he turns four ways, not
+  eight, and the item button does nothing (as the sword's). A blocked blow leaves 0.3 s in which
+  nothing lands, without the blink of being hurt. The shield is drawn in his own colours.

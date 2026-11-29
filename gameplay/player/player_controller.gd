@@ -25,6 +25,9 @@ const HOLD_OFFSET: Vector2 = Vector2(-8.0, -38.0)
 ## what he took (a crop, an egg). Moving ends either at once.
 const REACH_TIME: float = 0.15
 const HAND_UP_TIME: float = 0.6
+## How long the shield is shown jolted after a blow stopped on it (attacks-shield-bow plan,
+## step C). For show only.
+const BLOCK_HIT_TIME: float = 0.2
 
 var motor: PlayerMotor
 ## Whether input moves the hero (off while talking, going through a door, or down).
@@ -56,6 +59,8 @@ var _work_stroke: StringName = &""
 var _work_item: StringName = &""
 ## Made in _ready(), so a hero who is never put in a scene leaves nothing behind.
 var _held: HeldTool
+## Seconds left of the shield shown jolted.
+var _block_hit_left: float = 0.0
 
 @onready var hurt_box: HurtBox = $HurtBox
 @onready var sword: Sword = $Sword
@@ -256,9 +261,11 @@ func _physics_process(delta: float) -> void:
 	var energy: EnergyRules = GameState.energy_rules()
 	motor.sprinting = controls_enabled and Input.is_action_pressed(&"sprint") and energy.can_sprint(GameState.energy)
 	motor.speed_scale = energy.move_factor(GameState.energy)
+	_follow_block()
 	var before: Vector2 = motor.position
 	motor.step(input, delta)
 	_follow_attacks(delta)
+	_block_hit_left = maxf(0.0, _block_hit_left - delta)
 	if motor.sprinting and motor.position != before and motor.state_name == PlayerMotor.GROUND:
 		GameState.spend_energy(energy.cost(EnergyRules.SPRINT) * delta)
 	_kick_up_dust(motor.position != before, delta)
@@ -374,10 +381,43 @@ func _draw() -> void:
 		ItemIcons.draw(self, _hold_icon, HOLD_OFFSET)
 
 
+## The shield (attacks-shield-bow plan, step C): held up while the block key is down, he carries
+## a shield, he is free to act and on his feet; lowered when the key is let go.
+func _follow_block() -> void:
+	var held: bool = controls_enabled and Input.is_action_pressed(&"block") and GameState.has_shield()
+	if held and motor.state_name == PlayerMotor.GROUND:
+		motor.block()
+	elif not held and motor.is_blocking():
+		motor.end_block()
+
+
+## Whether he holds the shield up.
+func is_blocking() -> bool:
+	return motor != null and motor.is_blocking()
+
+
+## Whether the shield is shown jolted by a blow just stopped on it.
+func is_block_jolted() -> bool:
+	return _block_hit_left > 0.0
+
+
 ## A HitBox of the other team touched the hero: knockback and invincibility from the motor,
-## and the damage off the hearts, unless the hero can't be hurt right now.
+## and the damage off the hearts, unless the hero can't be hurt right now. A blow from the front
+## while he holds the shield up is stopped on it (BlockRules): no hearts, no energy drained, a
+## little of its push, and the energy rules' `block`.
 func _on_hit_taken(hit: Hit) -> void:
-	if motor != null and motor.take_hit(hit.push):
+	if motor == null or motor.guard_left > 0.0:
+		return
+	if motor.is_blocking() and GameState.block_rules().blocks(hit.source - global_position, Vector2(facing_direction())):
+		if motor.take_blocked(GameState.block_rules().kept_push(hit.push), GameState.block_rules().guard):
+			GameState.spend_energy(GameState.energy_cost(EnergyRules.BLOCK))
+			EventBus.sound.emit(&"clink")
+			_block_hit_left = BLOCK_HIT_TIME
+			if get_parent() != null:
+				Burst.spawn(get_parent(), position + Vector2(facing_direction()) * 7.0 + Vector2(0.0, -8.0), &"spark")
+			sync_from_motor()
+		return
+	if motor.take_hit(hit.push):
 		GameState.damage(hit.damage)
 		# A Bogwisp's touch drains him too: energy as well as hearts, never energy for hearts.
 		if hit.energy > 0.0:
@@ -455,6 +495,8 @@ func _update_visuals() -> void:
 		_animator.attack_progress = (motor.state as PlayerAttackState).progress()
 	elif motor.is_charging():
 		_animator.pose = PlayerAnimator.Pose.CHARGE
+	elif motor.is_blocking():
+		_animator.pose = PlayerAnimator.Pose.BLOCK_HIT if _block_hit_left > 0.0 else PlayerAnimator.Pose.BLOCK
 	elif motor.state_name == PlayerMotor.HURT:
 		_animator.pose = PlayerAnimator.Pose.HURT
 	elif _reach_left > 0.0:

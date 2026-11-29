@@ -91,6 +91,12 @@ script = ExtResource("8_pickup")
 item_id = &"wooden_sword"
 taken_flag = &"took_wooden_sword"
 
+[node name="WoodenShield" type="Node2D" parent="Interactables" unique_id=1902447731]
+position = Vector2(80, 464)
+script = ExtResource("8_pickup")
+item_id = &"wooden_shield"
+taken_flag = &"took_wooden_shield"
+
 [node name="TrainingDummy" parent="Interactables" unique_id=1156309230 instance=ExtResource("9_dummy")]
 position = Vector2(160, 464)
 

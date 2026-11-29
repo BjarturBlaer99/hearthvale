@@ -25,7 +25,9 @@ approves it.
 - **P1 "In his own frames":** PixelLab draws the bow and the shield in his new poses.
 
 **2026-11-29, "Start step A".** Step A is built (section 8). Shown the summary and the six films
-before and after, the user said **"Approve, start B"**. Step B, the attacks' poses, is next.
+before and after, the user said **"Approve, start B"**. Step B is built (section 9); shown the
+summary, the new poses and the films, the user said **"Approve, start C"**. Step C is built
+(section 10); waiting for the user's review.
 
 ## 1. How it is today
 
@@ -282,3 +284,41 @@ lunge's, the charge's and the spin's frames from every facing; `art_sheets_test.
 them; the sheet tests check every new frame is painted and stands on his feet. Films before
 (step A's stand-ins) and after: `tools/capture.gd -- <dir> film sword_heavy_down sword_heavy_side
 sword_spin sword_spin_up sword_lunge_side sword_lunge_up`.
+
+## 10. Step C as built (2026-11-29)
+
+**The Wooden Shield** (`wooden_shield`, a new item type `shield`, carried as the Lantern is, never
+on the item bar, in the Tab menu's Pack) lies in the training yard beside the Wooden Sword at
+(5, 29), an `ItemPickup` with the flag `took_wooden_shield`; an older save finds it lying there.
+Picked up, it says "You pick up the Wooden Shield. Hold F to raise it." (an item's data may name
+its `taken_words`). **The save is as it was** (an item in the pack).
+
+**The block:** the action `block`, F or a pad's left trigger (`tools/setup_input_map.gd`). While he
+holds it, carries a shield and is free to act and on his feet, the motor's `block` state stands
+him and the keys turn him four ways; he can't swing, shoot or use an item (`use_item()` refuses).
+A blow whose source is inside the 120 degrees he faces (`BlockRules`, `data/rules/shield.json`,
+checked on load) is taken on the shield (`PlayerMotor.take_blocked()`): no hearts, no energy
+drained (a Bogwisp's), a quarter of its push (the shield stays up), 0.3 s in which no blow lands
+(`guard_left`; he doesn't blink), a clink and a spark, and 2 energy (`energy.json`'s `block`,
+eased by Combat). An arrow from the front stops on it. From the side or behind a blow lands as
+before. Let go, the shield comes down.
+
+**Pictures:** two columns at the end of each row of the hero's sheet (38 now): `block` and
+`block_hit` (shown for 0.2 s after a blow is stopped), PixelLab's clip with the shield in his
+paws (`prompts.md` S5; from behind only its edge shows, and the jolt is that frame a row lower);
+the shield's icon at the end of `items.png` (S6, candidate 0 of 64). 13 generations (balance
+1,520). The first 36 columns and the first 80 icons are as they were.
+
+**Tests:** `tests/core/combat/block_rules_test.gd` (4), two motor cases, `tests/world/shield_test.gd`
+(7: the pickup and its words; an arrow from the front and from behind; a Bogwisp's touch from the
+front pushes a quarter as far and drains nothing, unguarded it costs hearts and 15; no walking,
+swinging or bombs with it up; no shield, no block), `tests/art/shield_art_test.gd` (2); the
+registry's item list, the axe icons' place ("the three after the cow") and the skills' list of
+costs carry the shield. Films before (the same keys and arrow on the commit before) and after:
+`tools/capture.gd -- <dir> film shield_block_side shield_block_down shield_block_up
+shield_from_behind`. `tools/playtest.gd -- shield` (the North Fields between a slime and the
+archer) and `-- attacks` (the yard, with the shield too).
+
+**Fits badly:** the shield is drawn in his own colours (his frames are held to them), so it is the
+jerkin's browns and the cape's gold, not the icon's orange wood; the icon fills its 16 px, larger
+than the tools beside it.

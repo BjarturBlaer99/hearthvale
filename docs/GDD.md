@@ -71,6 +71,7 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
 | Sprinting | 0.25 a second |
 | A sword swing (a slash) or a bow shot | 0.5 |
 | The sword's heavy blow, spin, lunge | 1, 2, 1.5 |
+| A blow stopped on the shield | 2 |
 | Hoeing a cell | 2 |
 | Watering a cell | 1 |
 | Walking, talking, harvesting | nothing |
@@ -84,6 +85,7 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
 | Item | Where | Use |
 |---|---|---|
 | **Wooden Sword** | Hearthvale's training yard | Swing in an arc in front of you |
+| **Wooden Shield** *(step C of the attacks plan)* | Hearthvale's training yard, by the sword | Carried; hold **F** (a pad's left trigger) to raise it: he stands, the keys turn him, and a blow from the front costs no hearts and no drained energy, only 2 energy and a little push. From the side or behind a blow lands |
 | **Bow & arrows** | The Old Keep (its item) | Hit enemies and switches at range; arrows are ammo |
 | **Bombs** | Hearthvale shop | Blow open cracked walls; hurt enemies |
 | **Lantern** | The crypt (its item) | Carried: lights the dark around you, and lets you light torches with a right click |

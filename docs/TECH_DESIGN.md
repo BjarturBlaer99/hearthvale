@@ -191,6 +191,9 @@ res://
     attacks it is (`attack_kind()`, "" for a tool or a shot), and a lunge carries him through the terrain
     rules in the first part of it
   - `charge`: charging a spin, standing, the keys only turning him
+  - `block`: the shield held up (attacks-shield-bow plan, step C), standing, the keys turning him four ways; a
+    blow taken on it (`take_blocked()`) shoves him a little at `KNOCKBACK_SPEED` with the shield still up, and
+    leaves `guard_left` (0.3 s) in which no blow lands, without the blink
   - `hurt`: pushed along the hit at `KNOCKBACK_SPEED` through the terrain rules
   - `dead`: lies still
 
@@ -259,6 +262,12 @@ res://
   charges; a test that drives the hero only through `motor.step()` never runs the combo. The `Sword` HitBox
   takes each attack's arc and reach, draws each its way in code, and is drawn behind him when the blade
   points up (`points_up()`).
+- **The shield** (attacks-shield-bow plan, step C): an item of type `shield`, carried (`GameState.has_shield()`),
+  never on the item bar. `PlayerController._follow_block()` raises it while the action `block` (F, a pad's left
+  trigger) is held and he is free and on his feet. `_on_hit_taken()` asks `BlockRules` (pure,
+  `data/rules/shield.json`: `arc`, `push_kept`, `guard`) whether the hit's source, less his position, is in the
+  arc he faces: then no hearts, no energy drained, `kept_push()` of the push, the energy rules' `block`, a clink,
+  a spark and the `BLOCK_HIT` pose for `BLOCK_HIT_TIME`. `AreaController.use_item()` refuses while he blocks.
 - **The sword's blade** takes the colour of the weapon's picture: wood for the Wooden Sword, steel for the Iron
   Sword (damage 3 to the wooden one's 2). The strongest sword held is the one swung.
 

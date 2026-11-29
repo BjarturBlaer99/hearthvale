@@ -15,11 +15,13 @@ const AXES: Array[StringName] = [&"axe", &"copper_axe", &"iron_axe"]
 const POSES: Array[String] = ["down_raise", "down_strike", "up_raise", "up_strike", "side_raise", "side_strike"]
 
 
-func test_the_icons_are_the_last_three_in_their_order() -> void:
+func test_the_icons_are_the_three_after_the_cow_in_their_order() -> void:
+	# The Wooden Shield's icon came after them (attacks-shield-bow plan, step C).
 	var frames: Array = ArtSheets.frames("items")
-	assert_array(frames.slice(frames.size() - 3)).is_equal(["axe", "copper_axe", "iron_axe"])
+	var first: int = frames.find("cow") + 1
+	assert_array(frames.slice(first, first + 3)).is_equal(["axe", "copper_axe", "iron_axe"])
 	for index: int in AXES.size():
-		assert_int(int(ItemIcons.FRAMES[AXES[index]])).is_equal(frames.size() - 3 + index)
+		assert_int(int(ItemIcons.FRAMES[AXES[index]])).is_equal(first + index)
 
 
 func test_the_held_frames_are_the_last_eighteen_in_their_order() -> void:

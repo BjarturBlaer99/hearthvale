@@ -564,6 +564,15 @@ under `art/pixellab/attacks/751b6090-.../Idle/animations/<name>/<direction>/`.
 
 **Spent in step B: 12 generations.** The balance after: 1,533.
 
+**Step C, the shield** (the user's "Training yard", "Hold F", "Stand, stop it" and "In his own frames"):
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| S5 | `animate_character` v3 | "raising a round wooden shield with an iron rim in front of the body on the left arm, crouching a little behind it, braced and still; then the shield jolts back as a blow lands on it and he holds firm; the blue cape stays blue and hangs behind" | south, north, west, 4 frames, no first frame | 3 | `block-shield` (group `296a9cfd-e165-49bc-9a19-baa4d27a74ed`); from behind its frames 1 and 2 drew a shield at each side, so frame 0 (its edge at his side) is used |
+| S6 | `create_1_direction_object` | description "item icon, round wooden shield of planks with an iron rim and a small round iron boss in the middle, seen from the front," + the style sentence; eight `item_descriptions` of shields (plain, a buckler, planks up and down, a band across, three rivets, chunky, from the side, a red stripe), the rest from the description | top-down, 16 px, eight of today's icons as style pictures (sword, bow, bomb, lantern, iron sword, pickaxe, axe, hoe) | 10 | object `ce3ef5dc-c707-40d1-80a3-b00a3c23ace2`, 64 candidates in `attacks/shield-icon/`; candidate 0 used |
+
+**Spent in step C: 13 generations.** The balance after: 1,520.
+
 ## What the attacks used (the fitting script `attacks/fit/fit_attacks.py`: hand edits in **bold**)
 
 | Column | Down | Up | Side |
@@ -572,9 +581,13 @@ under `art/pixellab/attacks/751b6090-.../Idle/animations/<name>/<direction>/`.
 | charge | S2 frame 2 | S2 2 | S2 2 |
 | spin 1 to 4 | S3 frames 0, 2, 3, 4, **mirrored** (so he turns the blade's way, clockwise on the screen), the same in every row; **in the two back views (2, 3) the pinks PixelLab left on the back of his head turned to his fur** | | |
 | lunge back, lunge, recover | S4 frames 1, 3, 5 | S4 1, 3, 5 | S4 1, 3, 5 |
+| block, block hit | S5 frames 1, 2 | S5 frame 0, **the hit the same a row lower; the shield's edge, given his nose's pink by his own colours, turned to his leather's brown** | S5 1, 2 |
 
 **By script, as his 75 frames were (fit_cat.py's own steps):** each laid over his rotation by its
 shape, held to his own colours, the tail's tip cut from behind, the cape shortened from behind and
 the side, stood on his soles, brightened as the vibrant plan did, and onto the master palette (no
 colour added). **No blade was taken off:** the clips drew none, and his paws are white, which the
 blade's removal would have taken too. The first 25 columns of the sheet are as they were.
+
+**The shield's icon** (`attacks/fit/fit_icon.py`): S6's candidate 0, made solid, brightened as the
+vibrant plan did, onto the master palette, laid at the end of `items.png` with its white flash.
