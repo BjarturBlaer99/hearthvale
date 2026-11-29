@@ -138,7 +138,9 @@ where they are, at the end of their roads. Question 3 offers a low hedge along t
 
 ## 3. The steps
 
-- **V1, the colours.** The palette, every picture listed above, the code colours and the noon
+- **V1, the colours.** First, as a commit of its own, the brightened master palette with every
+  PNG remapped through it (the cat-hero session, local_299b572b, fits the new hero onto that
+  palette; the current hero's sheet is remapped only so the tests stay green). Then every picture listed above, the code colours and the noon
   light; tests; before-and-after capture shots of every outdoor area by day, dusk and night, a
   room, a dungeon, the title, and the HUD. Commit, stop for review.
 - **V2, the trees.** The sketches, the re-bake, the heart piece's tufts (and the hedge, if chosen);
