@@ -2112,3 +2112,19 @@ building it decided these, none of which the plan named:
 - **Step D (the bow), chosen in building:** the draw is a stat of the bow (`draw`, 0.15 s); the
   arrow leaves the way he faced as he drew (he is rooted, so it is the way he faces); tired, the
   shot is as long as it always was (only the sword's attacks slow when he is tired).
+  Building W2 and W3 decided, beyond the plan:
+  - **The walks' sheet keeps the villagers' pivot, feet on the frame's last row** (`[16, 31]`), not
+    the hero's (16, 24) the plan named: a villager never lunges or falls below his feet, and the
+    32x32 frame stands where the 16x32 one did, eight columns to the left.
+  - **It is a strip with a white flash row**, as every sheet of `gameplay/art/` is, though a
+    villager is never hit.
+  - **Facing the viewer and standing, a villager is drawn from `villager.png` as before** (resting,
+    breathing, blinking); walking, or standing facing up or to the side, from `villager_walk.png`,
+    which has no breath or blink. After a walk they stand facing the way they walked until the
+    next; spoken to, they face the hero.
+  - **A walk's frame follows the distance walked** (six frames to two cells, `Villager.STRIDE`),
+    so the feet keep pace with the ground at any speed.
+  - **Rolf's standing side pose is a frame of his side walk** (his rotation hardly showed his
+    spear), and four of the fifteen walks were made twice (Oda's away, Edda's down and to the
+    side, Rolf's to the side): the second tries, worded to keep the body's size and the crook or
+    spear in hand, are used.

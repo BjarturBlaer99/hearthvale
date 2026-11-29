@@ -13,7 +13,7 @@ func test_the_list_names_every_art_png_in_the_game() -> void:
 	var listed: Array = []
 	for entry: Dictionary in ArtSheets.all():
 		listed.append(str(entry["path"]))
-	assert_int(listed.size()).override_failure_message("art/sheets.json is read").is_equal(30)
+	assert_int(listed.size()).override_failure_message("art/sheets.json is read").is_equal(31)
 	for dir: String in ["res://gameplay/art", "res://gameplay/player", "res://world/tiles", "res://ui/title", "res://ui/art"]:
 		for file: String in DirAccess.get_files_at(dir):
 			if file.ends_with(".png"):
@@ -40,7 +40,7 @@ func test_every_png_is_the_size_its_frames_make() -> void:
 func test_the_game_names_the_frames_in_the_order_they_stand() -> void:
 	var named: Dictionary = {
 		"slime": Enemy.SLIME_FRAMES, "wisp": Enemy.WISP_FRAMES, "bat": Enemy.BAT_FRAMES, "goblin": Enemy.GOBLIN_FRAMES,
-		"warden": Boss.FRAMES, "villager": Villager.FRAMES, "items": ItemIcons.FRAMES, "soil": FarmPlot.FRAMES,
+		"warden": Boss.FRAMES, "villager": Villager.FRAMES, "villager_walk": Villager.WALK_FRAMES, "items": ItemIcons.FRAMES, "soil": FarmPlot.FRAMES,
 		"crops": FarmPlot.CROP_FRAMES, "forage": ForageSpot.FRAMES, "crystal": CrystalSwitch.FRAMES, "rocks": Rock.FRAMES,
 		"crafted": Furnishing.FRAMES, "breakables": Breakable.FRAMES, "critters": Critter.FRAMES, "animals": Animal.FRAMES,
 		"torch": Torch.FRAMES, "shade": ShadeBoss.FRAMES, "placed": PlacedArt.FRAMES,
@@ -118,7 +118,8 @@ func test_no_sprite_has_half_clear_pixels() -> void:
 ## the master palette (art/palettes/hearthvale.gpl), so no colour of the pack's is left in them, and
 ## each frame has a picture. The copper and iron tools are the plain ones recoloured onto it too.
 ## Since phase F the tools in his hands (`held_tools`) are held to the same.
-const SMALL_THINGS: Array[String] = ["items", "crops", "soil", "forage", "rocks", "breakables", "crafted", "placed", "crystal", "torch", "held_tools"]
+## Since the wandering villagers' W3 the villagers' walks (`villager_walk`) too.
+const SMALL_THINGS: Array[String] = ["items", "crops", "soil", "forage", "rocks", "breakables", "crafted", "placed", "crystal", "torch", "held_tools", "villager_walk"]
 
 
 func test_the_items_and_the_small_things_of_the_world_are_in_the_master_palette() -> void:
@@ -213,11 +214,11 @@ func test_the_hero_and_the_villagers_stand_on_their_feet() -> void:
 	# A villager's soles are on the frame's last row. The hero's are on the row above his pivot
 	# (farm-look plan, phase E: the art pack's frame, with room below his feet for a lunge or a
 	# fall), and his standing and walking frames are on it exactly.
-	for file: String in ["player_sheet", "villager"]:
+	for file: String in ["player_sheet", "villager", "villager_walk"]:
 		var entry: Dictionary = ArtSheets.sheet(file)
 		var image: Image = ArtSheets.image(entry)
 		var frame: Vector2i = Vector2i(entry["frame"][0], entry["frame"][1])
-		var soles_row: int = frame.y - 1 if file == "villager" else int(entry["pivot"][1]) - 1
+		var soles_row: int = frame.y - 1 if file.begins_with("villager") else int(entry["pivot"][1]) - 1
 		var rows: int = (entry["rows"] as Array).size() if entry.has("rows") else 1
 		for row: int in rows:
 			for column: int in (entry["frames"] as Array).size():
@@ -231,7 +232,7 @@ func test_the_hero_and_the_villagers_stand_on_their_feet() -> void:
 				var frame_name: String = str(entry["frames"][column])
 				var name: String = "%s row %d %s" % [file, row, frame_name]
 				assert_int(painted).override_failure_message("%s is painted" % name).is_greater(40)
-				if file == "villager" or frame_name == "idle" or frame_name.begins_with("walk_"):
+				if file.begins_with("villager") or frame_name == "idle" or frame_name.begins_with("walk_"):
 					assert_int(lowest).override_failure_message("%s stands on its soles' row" % name).is_equal(soles_row)
 				else:
 					assert_int(lowest).override_failure_message("%s stands on its feet" % name).is_between(soles_row, soles_row + 4)

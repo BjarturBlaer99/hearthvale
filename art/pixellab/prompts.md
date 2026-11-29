@@ -629,3 +629,29 @@ palette by the nearest colour in Lab (the worst 16.5, Rolf's west; no colour add
 lowest row on row 31 and its middle on column 16. The south views are today's fronts exactly.
 **By script (P14):** Pip's east, north and west made his front's 19 rows, as his front was (sides:
 two rows of his body and one of his legs; back: two of his hair and one of his legs).
+
+## Wandering villagers, W3: their walks (2026-11-29)
+
+All `animate_character` v3, 6 frames, `keep_first_frame` false, on W2's used characters; frames
+under `art/pixellab/villager-walk/<take>/walk/<direction>/` (and `walk-2/` for the second tries).
+Each direction 1 generation.
+
+| # | Character | Words | Directions | Cost | Result |
+|---|---|---|---|---|---|
+| V1 | Pip `efd9b803-...` | "walking forward with big clear steps, legs lifting and stepping wide apart, arms swinging, a looping walk cycle" (phase A's A3) | south, north, west | 3 | group `d1c274cc-a456-44be-a141-635e50c55842`: **used** |
+| V2 | Rolf `99d88dbc-...` | A3's | south, north, west | 3 | group `71931caa-1825-46bd-a530-8a390c4cf85b`: south and north **used**, west not (no spear) |
+| V3 | Oda `4e83d024-...` | A3's | south, north, west | 3 | group `cb7345dd-23dd-4ce9-8920-dde22c56f444`: south and west **used**, north not (she swelled and spread) |
+| V4 | Edda `8e7ebac5-...` | A3's | south, north, west | 3 | group `7512664b-7a11-41b7-84f6-6599216951d9`: north **used**; south (she shrank, the crook went) and west (the crook went) not |
+| V5 | Henrik `9c68f834-...` | A3's | south, north, west | 3 | group `fce08137-84bd-4f3a-86c1-cdea0ec277d3`: **used** |
+| V6 | Oda | "walking away at a steady pace, legs stepping, arms swinging gently at the sides, the body the same size in every frame, a looping walk cycle" | north | 1 | group `22b0a9e3-e4c3-4dab-94f3-94d03a4c27ef`: **used** |
+| V7 | Edda | "walking at a steady pace, legs stepping, one hand always gripping the tall crook upright beside her as she walks, the body the same size in every frame, a looping walk cycle" | south, west | 2 | group `6dedd77e-df96-4ba6-923f-89c5d388b2d7`: **used** |
+| V8 | Rolf | "walking at a steady pace, legs stepping, one hand always gripping the tall spear upright beside him as he walks, the helmet kept on, a looping walk cycle" | west | 1 | group `07646e71-4bc0-4bec-8313-589585a57146`: **used** (its third frame his standing side pose too) |
+
+**Spent in W3: 19 generations** (the plan's estimate 15). The balance after: 1,490 (1,525 before; the attacks session spent 16 meanwhile).
+
+**What became what** (`wandering/w3/fit_walks.py` with the session's notes): for each of Pip, Rolf,
+Oda, Edda and Henrik, the six frames of the walk facing south, north and west as drawn, then the
+rotations' north and west for standing (Rolf's standing west V8's frame 3); onto the master palette
+by the nearest colour in Lab (the worst 16.5), every frame on row 31, a walk's frames on one shared
+column so the body sways as drawn; Pip's frames his front's 19 rows (W2's rule, back views from his
+hair). `gameplay/art/villager_walk.png`, 100 frames with the white flash row.

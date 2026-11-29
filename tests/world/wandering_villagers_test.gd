@@ -150,6 +150,31 @@ func test_they_hold_still_in_a_conversation() -> void:
 	assert_bool(rolf.wander.is_walking()).is_false()
 
 
+func test_walking_they_show_their_walk_and_standing_they_face_the_way_they_turned() -> void:
+	# Facing the viewer and standing: the front picture, breathing and blinking as before.
+	assert_that(Villager.walk_frame_of(&"pip", Vector2i.DOWN, false, 0.0)).is_equal(Vector2i(-1, 0))
+	# Walking down, a frame of the walk each sixth of two cells, round and round.
+	var first: int = Villager.WALK_FRAMES[&"pip_down_1"]
+	assert_that(Villager.walk_frame_of(&"pip", Vector2i.DOWN, true, 0.0)).is_equal(Vector2i(first, 0))
+	assert_that(Villager.walk_frame_of(&"pip", Vector2i.DOWN, true, Villager.STRIDE * 2.5)).is_equal(Vector2i(first + 2, 0))
+	assert_that(Villager.walk_frame_of(&"pip", Vector2i.DOWN, true, 32.0)).is_equal(Vector2i(first, 0))
+	# Up, and to either side (facing right is facing left mirrored).
+	assert_that(Villager.walk_frame_of(&"oda", Vector2i.UP, true, 0.0)).is_equal(Vector2i(Villager.WALK_FRAMES[&"oda_up_1"], 0))
+	assert_that(Villager.walk_frame_of(&"rolf", Vector2i.LEFT, true, 0.0)).is_equal(Vector2i(Villager.WALK_FRAMES[&"rolf_side_1"], 0))
+	assert_that(Villager.walk_frame_of(&"rolf", Vector2i.RIGHT, true, 0.0)).is_equal(Vector2i(Villager.WALK_FRAMES[&"rolf_side_1"], 1))
+	assert_that(Villager.walk_frame_of(&"edda", Vector2i.UP, false, 50.0)).is_equal(Vector2i(Villager.WALK_FRAMES[&"edda_up"], 0))
+	assert_that(Villager.walk_frame_of(&"henrik", Vector2i.RIGHT, false, 0.0)).is_equal(Vector2i(Villager.WALK_FRAMES[&"henrik_side"], 1))
+	# The indoor three have no walking pictures (and never walk).
+	assert_that(Villager.walk_frame_of(&"bram", Vector2i.LEFT, true, 0.0)).is_equal(Vector2i(-1, 0))
+	# In the village: Pip turned to the hero beside him stands facing him.
+	var village: AreaController = _load(VILLAGE)
+	var pip: Villager = village.interactables.get_node("Pip") as Villager
+	village.player.motor.place(pip.cell() + Vector2i.RIGHT)
+	village.player.face(Vector2.LEFT)
+	assert_bool(village.interact()).is_true()
+	assert_that(pip.walk_frame()).is_equal(Vector2i(Villager.WALK_FRAMES[&"pip_side"], 1))
+
+
 ## Puts the hero on open ground far from every villager, so none of them holds still for him.
 func _hero_far_away(area: AreaController) -> void:
 	for y: int in area.grid.size.y:
