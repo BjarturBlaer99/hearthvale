@@ -109,6 +109,14 @@ too, and it edits `prompts.md` and the art tests.
   palette. If V1 is still being built, this session asks that session once and they agree an
   order (most likely: V1 first, then the cat onto its palette). Its uncommitted changes are never
   overwritten.
+- **Agreed (2026-11-29, that session's message):** the brightened master palette is committed
+  (`6e19e09`, "Vibrant V1: the master palette brightened"); the cat is fitted onto that
+  `hearthvale.gpl`. Its change is OKLab chroma x1.5, lightness 1-(1-L)^1.3, olive hues (95 to
+  150) up to 8 degrees greener (`vibrant/vivid.py` in the shared notes, `remap(rgb, chroma=1.5,
+  lift=1.3, green_hue=8.0)`; the old-to-new table `vibrant/palette_table.json`). From then on
+  that session doesn't touch `player_sheet.png`, `held_tools.png`, their `.gpl` files,
+  `prompts.md` or the art tests; its V2 touches only `build_maps.gd`, the outdoor scenes and
+  the map tests.
 
 ## 6. Questions for you
 
