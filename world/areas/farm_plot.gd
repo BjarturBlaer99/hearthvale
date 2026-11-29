@@ -25,7 +25,7 @@ const CROP_FRAMES: Dictionary = {
 ## The bed's rim: a dark shade of the soil (PixelLab's furrow brown, the tilled soil's darkest
 ## and the watered soil's middle: the PixelLab art plan, phase C), a pixel wide, so it reads as
 ## dug and not as a path.
-const RIM: Color = Color("593e2c")
+const RIM: Color = Color("7b5033")
 
 ## The cells (the plot's own) drawn as they were, each { "soil", "crop", "phase", "sprinkler" }.
 var _held: Dictionary = {}

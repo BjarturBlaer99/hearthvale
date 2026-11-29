@@ -13,9 +13,9 @@ const CODE: String = """
 shader_type canvas_item;
 uniform sampler2D cells : filter_nearest, repeat_disable;
 uniform vec2 map_cells = vec2(1.0);
-uniform vec4 glint : source_color = vec4(0.671, 0.788, 0.835, 0.9);
-uniform vec4 foam : source_color = vec4(0.859, 0.847, 0.804, 0.9);
-uniform vec4 deep : source_color = vec4(0.271, 0.435, 0.6, 0.35);
+uniform vec4 glint : source_color = vec4(0.710, 0.890, 0.965, 0.9);
+uniform vec4 foam : source_color = vec4(0.937, 0.918, 0.855, 0.9);
+uniform vec4 deep : source_color = vec4(0.278, 0.549, 0.808, 0.35);
 uniform float bank = 4.0;
 varying vec2 at;
 

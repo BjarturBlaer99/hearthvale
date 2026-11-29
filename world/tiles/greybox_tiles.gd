@@ -245,17 +245,17 @@ const DATA_SOLID: String = "solid"
 ## olive, then sand and pale stone. Each height's tile is the meadow's with every colour brought
 ## by the same ratio, which GroundDetail.tint_of() gives the details on a rise.
 const GROUND_COLORS: Array[Color] = [
-	Color("86a151"),
-	Color("98af58"),
-	Color("aabc64"),
-	Color("b4b46c"),
-	Color("baaa7c"),
-	Color("c8b48e"),
-	Color("d6c2a2"),
-	Color("e2d2b6"),
+	Color("8bc74c"),
+	Color("9cd54e"),
+	Color("afe056"),
+	Color("cad45f"),
+	Color("dec47b"),
+	Color("ebcc90"),
+	Color("f6d7a6"),
+	Color("fde4b9"),
 ]
-const STAIRS_COLOR: Color = Color("7e756c")
-const PATH_COLOR: Color = Color("b18960")
+const STAIRS_COLOR: Color = Color("9f9183")
+const PATH_COLOR: Color = Color("dea05e")
 
 
 ## Atlas coordinates for a kind of tile: "ground", "stairs" or "path" at `height`, or a
