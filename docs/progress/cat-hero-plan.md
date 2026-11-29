@@ -21,8 +21,10 @@ and every timing stay as they are. Art never changes play.
 - **K3 "Neither":** no sword and no bedroll on his back; the cape, scarf, jerkin and bandages stay.
 - **K4 "Stay people":** the villagers are not changed; step C3 is not built.
 
-Still to come: the user's yes to one cat, shown as stills in the game's view (section 3), before
-any animation.
+**2026-11-29, step C1:** shown four cats beside the picture and as stills in the village (by Pip)
+and in Bram's house, the user chose **K5 "P1, from your picture"**: the pro character
+`751b6090-84c7-41a0-bc71-64b8cfddc23f` (`prompts.md`, C4), 22 px on a 32x32 canvas. 16
+generations spent (C1 to C4).
 
 ## 1. How today's hero was made (what this plan reuses)
 
