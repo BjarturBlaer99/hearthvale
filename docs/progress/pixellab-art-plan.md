@@ -1230,3 +1230,24 @@ plan's last phase).
 
 **For the review:** whether the title, the frame and the dial suit; whether to delete the pack's
 `Audio` folder from the disk; and the plan as a whole.
+
+## After the plan (2026-11-28): a bigger hero without his pack, the villagers at his size
+
+The user played the game with every phase built and said: "the main charachter is to small and take
+the backback of him". Asked, they chose "About 20 px" and "Villagers too" (P1, people at 16 px, is
+changed by this), and approved the new hero and villagers shown as stills before the animations
+("Yes, go ahead"). **The hero** is a new PixelLab character (`create_character` v3 at 24 px), the
+same wanderer, 22 px tall (the 20 px canvas drew another person), his pack gone: from behind his
+hood and a short cape. His 25 poses in three facings are phase A's clips made again on him (hurt and
+reach as written motions: the templates drew him without his hood and, from the side, with a pack)
+and fitted by phase A's script; his frame (32x32), feet (16, 24), collisions, reach and timing are as
+they were. `Sword.HAND` is (0, -8), his belt (was (0, -4)); `PlayerController.HOLD_OFFSET` is (-8, -37),
+on his raised hands (was (-8, -31)). **The villagers** are drawn again at his height (one call of 64
+at 24 px, the new hero as style), each in its 16x32 frame with its feet on the last row, breathing
+and blinking; Pip three rows shorter by script, a child. **The tools in his hands** are re-laid
+about four rows higher. 50 generations (balance 1,620). Tests: `characters_test.gd` and
+`art_sheets_test.gd` hold the villagers at the new height (the head 8 to 14 rows down the frame,
+nothing in its top quarter), where they held them short; the whole suite passes, 1,344 cases. Seen
+in 14 capture shots and five films before and after; not yet played by hand. Every call is in
+`art/pixellab/prompts.md` ("After the plan"); the scripts are kept with the session's notes
+(`hero-bigger/`).

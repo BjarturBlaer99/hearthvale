@@ -441,3 +441,35 @@ Built in the phase D session, at the user's word ("Approve, start G").
 `TitlePicture` moved to the picture: `SKY_TOP` `1c1b47` (warmed by `PixelGrade.warm()` it is the
 painted top row's `191849`), `HORIZON` 130 (the far hills' tops), `WINDOW` (537, 91, 3, 4), the
 stars, and eight cherry trees' feet (each crown's middle 26 rows above its foot).
+
+## After the plan: a bigger hero without his pack, the villagers at his size (2026-11-28)
+
+The user, having played: "the main charachter is to small and take the backback of him". Asked how
+tall and whether the villagers grow too: "About 20 px", "Villagers too". Shown the new hero and
+villagers before the animations: "Yes, go ahead". Raw output under `art/pixellab/hero-24/` and
+`art/pixellab/villagers-24/`.
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| H1 | `create_character` v3 | "a young farmer and wanderer, short brown hair under a soft brown hood, a dusty blue tunic with a brown leather belt, brown trousers and brown boots, empty hands, NO backpack, no bag, no bedroll, nothing on his back," + the style sentence | 24 px, low top-down | 2 | **character `87a821aa-328f-48f0-a5be-c879d020757f`, the new hero** (22 px tall; from behind, his hood and a short cape) |
+| H2 | `create_character` v3 | "a cheerful young man, a farmer, a brown hood over short brown hair, a dusty blue tunic belted with brown leather, brown trousers, brown boots, nothing carried and nothing on his back," + the style sentence | 24 px | 2 | `4ec30538-...`, not used (hood down) |
+| H3 | `create_character` v3 | "a young male farmer in a brown hooded cowl, short brown hair, round friendly face, a plain dusty blue tunic, brown belt, brown trousers and boots, no backpack," + the style sentence | 24 px | 2 | `0907c5b1-...`, not used (grey, older) |
+| H4 | `create_character` v3 | H1's words | 20 px | 2 | `eace4975-...`, not used: 18 px tall and another person (hood down, long hair) |
+| H5 | `create_1_direction_object` | "a villager of a cosy medieval farming village, standing facing the viewer, the same size and style as the style pictures," + the style sentence; 64 `item_descriptions`, eight of each villager in A9's order with A9's words | 24 px (the style pictures H1's south and east) | 10 | object `790c63a7-70ee-4acd-b19d-b37798d22ac4`, all 64 in `villagers-24/` |
+| H6 to H15 | `animate_character` on H1 | A3's walk (v3, south, north, west), `running-6-frames`, `taking-punch` (not used), `falling-back-death` (south), A8's hold (v3, south), A10's swing (v3), A11's chop (v3), A13's pour (v3), `picking-up` (not used), A15's skeleton walk (north) | as phase A's | 26 | groups named `phase-a-*`, in `hero-24/87a821aa-.../Idle/animations/` |
+| H16 | `animate_character` v3 on H1 | "flinching back from a blow: the body jolts backwards, head tipped back, arms raised a little in front, then recovering" | south, north, west, 4 frames | 3 | `phase-a-hurt-v3` (the template's drew him without his hood) |
+| H17 | `animate_character` v3 on H1 | "crouching down low and reaching both empty hands to the ground just in front of the feet, as if setting something down or picking it up, then holding the crouch" | south, north, west, 4 frames | 3 | `phase-a-reach-v3` (the template's drew a pack on his back from the side) |
+
+**Spent: 50 generations** (the balance before 1,670, after 1,620).
+
+**What became what.** The hero's sheet by phase A's script (`fit_hero_big.py` with the session's
+notes): idle the rotations; blink and breathe by script; walk v3 (facing down its frames 1 to 5 and
+2 again, its first frame's face drawn dark), facing up the skeleton walk; run the template; windup,
+slash, follow the swing (1, 4, 5; facing up 1, 3, 5); hold the hold's frame 3; fallen
+`falling-back-death`'s last; hurt and reach the v3 clips' frame 2; raise and strike the chop's 2 and
+4; pour the pour's 2 (facing up its first, the back view). **By script (P14):** the swing's blade
+and the pour's water drops taken off, and loose bits apart from the body; the villagers H5's 0, 8,
+16, 24, 32, 40, 48, 56, each cut to the 16-wide frame round its middle (Edda's crook loses an outer
+column), breathing and blinking by script; **Pip three rows shorter** (two of his body, one of his
+legs), a child. The tools in his hands re-laid about four rows higher, at the bigger hero's hands
+(`fit_held_big.py`).

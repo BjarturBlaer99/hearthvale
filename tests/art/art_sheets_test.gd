@@ -236,8 +236,9 @@ func test_the_hero_and_the_villagers_stand_on_their_feet() -> void:
 
 
 func test_villagers_are_eight_short_figures_each_their_own() -> void:
-	# The farm-look plan, phase D (F3 and F5): the art pack's short people, one figure for each
-	# villager (resting, breathing, blinking), painted in the frame's lower half only.
+	# One figure for each villager (resting, breathing, blinking; the farm-look plan's F5), PixelLab's
+	# people at the hero's height since the user's word of 2026-11-28: about 22 px, nothing in the
+	# frame's top quarter.
 	var entry: Dictionary = ArtSheets.sheet("villager")
 	var image: Image = ArtSheets.image(entry)
 	var frame: Vector2i = Vector2i(entry["frame"][0], entry["frame"][1])
@@ -247,7 +248,7 @@ func test_villagers_are_eight_short_figures_each_their_own() -> void:
 		var picture: Image = image.get_region(Rect2i(index * frame.x, 0, frame.x, frame.y))
 		var used: Rect2i = picture.get_used_rect()
 		var name: String = entry["frames"][index]
-		assert_int(used.position.y).override_failure_message("%s is short: nothing above the frame's middle" % name).is_greater_equal(frame.y / 2)
+		assert_int(used.position.y).override_failure_message("%s: nothing in the frame's top quarter" % name).is_greater_equal(frame.y / 4)
 		if index % 3 == 0:
 			faces[picture.get_data()] = name
 		else:

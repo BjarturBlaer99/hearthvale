@@ -1,0 +1,279 @@
+{
+  "group_id": "1b793e7f-226b-4051-b30f-dedf647cf038",
+  "states": [
+    {
+      "character": {
+        "id": "87a821aa-328f-48f0-a5be-c879d020757f",
+        "name": "Idle",
+        "prompt": "a young farmer and wanderer, short brown hair under a soft brown hood, a dusty blue tunic with a brown leather belt, brown trousers and brown boots, empty hands, NO backpack, no bag, no bedroll, nothing on his back, tiny cosy medieval farming RPG sprite, chunky readable shape, dark outline, warm earthy colours, light from the top left",
+        "size": {
+          "width": 24,
+          "height": 24
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-11-28T23:00:13.352204+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "phase-a-walk-v3": {
+            "west": [
+              "Idle/animations/phase-a-walk-v3/west/frame_000.png",
+              "Idle/animations/phase-a-walk-v3/west/frame_001.png",
+              "Idle/animations/phase-a-walk-v3/west/frame_002.png",
+              "Idle/animations/phase-a-walk-v3/west/frame_003.png",
+              "Idle/animations/phase-a-walk-v3/west/frame_004.png",
+              "Idle/animations/phase-a-walk-v3/west/frame_005.png"
+            ],
+            "south": [
+              "Idle/animations/phase-a-walk-v3/south/frame_000.png",
+              "Idle/animations/phase-a-walk-v3/south/frame_001.png",
+              "Idle/animations/phase-a-walk-v3/south/frame_002.png",
+              "Idle/animations/phase-a-walk-v3/south/frame_003.png",
+              "Idle/animations/phase-a-walk-v3/south/frame_004.png",
+              "Idle/animations/phase-a-walk-v3/south/frame_005.png"
+            ],
+            "north": [
+              "Idle/animations/phase-a-walk-v3/north/frame_000.png",
+              "Idle/animations/phase-a-walk-v3/north/frame_001.png",
+              "Idle/animations/phase-a-walk-v3/north/frame_002.png",
+              "Idle/animations/phase-a-walk-v3/north/frame_003.png",
+              "Idle/animations/phase-a-walk-v3/north/frame_004.png",
+              "Idle/animations/phase-a-walk-v3/north/frame_005.png"
+            ]
+          },
+          "phase-a-hurt": {
+            "north": [
+              "Idle/animations/phase-a-hurt/north/frame_000.png",
+              "Idle/animations/phase-a-hurt/north/frame_001.png",
+              "Idle/animations/phase-a-hurt/north/frame_002.png",
+              "Idle/animations/phase-a-hurt/north/frame_003.png",
+              "Idle/animations/phase-a-hurt/north/frame_004.png",
+              "Idle/animations/phase-a-hurt/north/frame_005.png"
+            ],
+            "west": [
+              "Idle/animations/phase-a-hurt/west/frame_000.png",
+              "Idle/animations/phase-a-hurt/west/frame_001.png",
+              "Idle/animations/phase-a-hurt/west/frame_002.png",
+              "Idle/animations/phase-a-hurt/west/frame_003.png",
+              "Idle/animations/phase-a-hurt/west/frame_004.png",
+              "Idle/animations/phase-a-hurt/west/frame_005.png"
+            ],
+            "south": [
+              "Idle/animations/phase-a-hurt/south/frame_000.png",
+              "Idle/animations/phase-a-hurt/south/frame_001.png",
+              "Idle/animations/phase-a-hurt/south/frame_002.png",
+              "Idle/animations/phase-a-hurt/south/frame_003.png",
+              "Idle/animations/phase-a-hurt/south/frame_004.png",
+              "Idle/animations/phase-a-hurt/south/frame_005.png"
+            ]
+          },
+          "phase-a-reach-v3": {
+            "west": [
+              "Idle/animations/phase-a-reach-v3/west/frame_000.png",
+              "Idle/animations/phase-a-reach-v3/west/frame_001.png",
+              "Idle/animations/phase-a-reach-v3/west/frame_002.png",
+              "Idle/animations/phase-a-reach-v3/west/frame_003.png"
+            ],
+            "north": [
+              "Idle/animations/phase-a-reach-v3/north/frame_000.png",
+              "Idle/animations/phase-a-reach-v3/north/frame_001.png",
+              "Idle/animations/phase-a-reach-v3/north/frame_002.png",
+              "Idle/animations/phase-a-reach-v3/north/frame_003.png"
+            ],
+            "south": [
+              "Idle/animations/phase-a-reach-v3/south/frame_000.png",
+              "Idle/animations/phase-a-reach-v3/south/frame_001.png",
+              "Idle/animations/phase-a-reach-v3/south/frame_002.png",
+              "Idle/animations/phase-a-reach-v3/south/frame_003.png"
+            ]
+          },
+          "phase-a-hurt-v3": {
+            "south": [
+              "Idle/animations/phase-a-hurt-v3/south/frame_000.png",
+              "Idle/animations/phase-a-hurt-v3/south/frame_001.png",
+              "Idle/animations/phase-a-hurt-v3/south/frame_002.png",
+              "Idle/animations/phase-a-hurt-v3/south/frame_003.png"
+            ],
+            "west": [
+              "Idle/animations/phase-a-hurt-v3/west/frame_000.png",
+              "Idle/animations/phase-a-hurt-v3/west/frame_001.png",
+              "Idle/animations/phase-a-hurt-v3/west/frame_002.png",
+              "Idle/animations/phase-a-hurt-v3/west/frame_003.png"
+            ],
+            "north": [
+              "Idle/animations/phase-a-hurt-v3/north/frame_000.png",
+              "Idle/animations/phase-a-hurt-v3/north/frame_001.png",
+              "Idle/animations/phase-a-hurt-v3/north/frame_002.png",
+              "Idle/animations/phase-a-hurt-v3/north/frame_003.png"
+            ]
+          },
+          "phase-a-fallen": {
+            "south": [
+              "Idle/animations/phase-a-fallen/south/frame_000.png",
+              "Idle/animations/phase-a-fallen/south/frame_001.png",
+              "Idle/animations/phase-a-fallen/south/frame_002.png",
+              "Idle/animations/phase-a-fallen/south/frame_003.png",
+              "Idle/animations/phase-a-fallen/south/frame_004.png",
+              "Idle/animations/phase-a-fallen/south/frame_005.png",
+              "Idle/animations/phase-a-fallen/south/frame_006.png"
+            ]
+          },
+          "phase-a-run": {
+            "north": [
+              "Idle/animations/phase-a-run/north/frame_000.png",
+              "Idle/animations/phase-a-run/north/frame_001.png",
+              "Idle/animations/phase-a-run/north/frame_002.png",
+              "Idle/animations/phase-a-run/north/frame_003.png",
+              "Idle/animations/phase-a-run/north/frame_004.png",
+              "Idle/animations/phase-a-run/north/frame_005.png"
+            ],
+            "west": [
+              "Idle/animations/phase-a-run/west/frame_000.png",
+              "Idle/animations/phase-a-run/west/frame_001.png",
+              "Idle/animations/phase-a-run/west/frame_002.png",
+              "Idle/animations/phase-a-run/west/frame_003.png",
+              "Idle/animations/phase-a-run/west/frame_004.png",
+              "Idle/animations/phase-a-run/west/frame_005.png"
+            ],
+            "south": [
+              "Idle/animations/phase-a-run/south/frame_000.png",
+              "Idle/animations/phase-a-run/south/frame_001.png",
+              "Idle/animations/phase-a-run/south/frame_002.png",
+              "Idle/animations/phase-a-run/south/frame_003.png",
+              "Idle/animations/phase-a-run/south/frame_004.png",
+              "Idle/animations/phase-a-run/south/frame_005.png"
+            ]
+          },
+          "phase-a-reach": {
+            "north": [
+              "Idle/animations/phase-a-reach/north/frame_000.png",
+              "Idle/animations/phase-a-reach/north/frame_001.png",
+              "Idle/animations/phase-a-reach/north/frame_002.png",
+              "Idle/animations/phase-a-reach/north/frame_003.png",
+              "Idle/animations/phase-a-reach/north/frame_004.png"
+            ],
+            "west": [
+              "Idle/animations/phase-a-reach/west/frame_000.png",
+              "Idle/animations/phase-a-reach/west/frame_001.png",
+              "Idle/animations/phase-a-reach/west/frame_002.png",
+              "Idle/animations/phase-a-reach/west/frame_003.png",
+              "Idle/animations/phase-a-reach/west/frame_004.png"
+            ],
+            "south": [
+              "Idle/animations/phase-a-reach/south/frame_000.png",
+              "Idle/animations/phase-a-reach/south/frame_001.png",
+              "Idle/animations/phase-a-reach/south/frame_002.png",
+              "Idle/animations/phase-a-reach/south/frame_003.png",
+              "Idle/animations/phase-a-reach/south/frame_004.png"
+            ]
+          },
+          "phase-a-pour": {
+            "north": [
+              "Idle/animations/phase-a-pour/north/frame_000.png",
+              "Idle/animations/phase-a-pour/north/frame_001.png",
+              "Idle/animations/phase-a-pour/north/frame_002.png",
+              "Idle/animations/phase-a-pour/north/frame_003.png"
+            ],
+            "south": [
+              "Idle/animations/phase-a-pour/south/frame_000.png",
+              "Idle/animations/phase-a-pour/south/frame_001.png",
+              "Idle/animations/phase-a-pour/south/frame_002.png",
+              "Idle/animations/phase-a-pour/south/frame_003.png"
+            ],
+            "west": [
+              "Idle/animations/phase-a-pour/west/frame_000.png",
+              "Idle/animations/phase-a-pour/west/frame_001.png",
+              "Idle/animations/phase-a-pour/west/frame_002.png",
+              "Idle/animations/phase-a-pour/west/frame_003.png"
+            ]
+          },
+          "phase-a-hold": {
+            "south": [
+              "Idle/animations/phase-a-hold/south/frame_000.png",
+              "Idle/animations/phase-a-hold/south/frame_001.png",
+              "Idle/animations/phase-a-hold/south/frame_002.png",
+              "Idle/animations/phase-a-hold/south/frame_003.png"
+            ]
+          },
+          "phase-a-swing": {
+            "north": [
+              "Idle/animations/phase-a-swing/north/frame_000.png",
+              "Idle/animations/phase-a-swing/north/frame_001.png",
+              "Idle/animations/phase-a-swing/north/frame_002.png",
+              "Idle/animations/phase-a-swing/north/frame_003.png",
+              "Idle/animations/phase-a-swing/north/frame_004.png",
+              "Idle/animations/phase-a-swing/north/frame_005.png"
+            ],
+            "west": [
+              "Idle/animations/phase-a-swing/west/frame_000.png",
+              "Idle/animations/phase-a-swing/west/frame_001.png",
+              "Idle/animations/phase-a-swing/west/frame_002.png",
+              "Idle/animations/phase-a-swing/west/frame_003.png",
+              "Idle/animations/phase-a-swing/west/frame_004.png",
+              "Idle/animations/phase-a-swing/west/frame_005.png"
+            ],
+            "south": [
+              "Idle/animations/phase-a-swing/south/frame_000.png",
+              "Idle/animations/phase-a-swing/south/frame_001.png",
+              "Idle/animations/phase-a-swing/south/frame_002.png",
+              "Idle/animations/phase-a-swing/south/frame_003.png",
+              "Idle/animations/phase-a-swing/south/frame_004.png",
+              "Idle/animations/phase-a-swing/south/frame_005.png"
+            ]
+          },
+          "phase-a-chop": {
+            "north": [
+              "Idle/animations/phase-a-chop/north/frame_000.png",
+              "Idle/animations/phase-a-chop/north/frame_001.png",
+              "Idle/animations/phase-a-chop/north/frame_002.png",
+              "Idle/animations/phase-a-chop/north/frame_003.png",
+              "Idle/animations/phase-a-chop/north/frame_004.png",
+              "Idle/animations/phase-a-chop/north/frame_005.png"
+            ],
+            "west": [
+              "Idle/animations/phase-a-chop/west/frame_000.png",
+              "Idle/animations/phase-a-chop/west/frame_001.png",
+              "Idle/animations/phase-a-chop/west/frame_002.png",
+              "Idle/animations/phase-a-chop/west/frame_003.png",
+              "Idle/animations/phase-a-chop/west/frame_004.png",
+              "Idle/animations/phase-a-chop/west/frame_005.png"
+            ],
+            "south": [
+              "Idle/animations/phase-a-chop/south/frame_000.png",
+              "Idle/animations/phase-a-chop/south/frame_001.png",
+              "Idle/animations/phase-a-chop/south/frame_002.png",
+              "Idle/animations/phase-a-chop/south/frame_003.png",
+              "Idle/animations/phase-a-chop/south/frame_004.png",
+              "Idle/animations/phase-a-chop/south/frame_005.png"
+            ]
+          },
+          "phase-a-walk-skel": {
+            "north": [
+              "Idle/animations/phase-a-walk-skel/north/frame_000.png",
+              "Idle/animations/phase-a-walk-skel/north/frame_001.png",
+              "Idle/animations/phase-a-walk-skel/north/frame_002.png",
+              "Idle/animations/phase-a-walk-skel/north/frame_003.png",
+              "Idle/animations/phase-a-walk-skel/north/frame_004.png",
+              "Idle/animations/phase-a-walk-skel/north/frame_005.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-11-28T23:16:46.081836"
+}

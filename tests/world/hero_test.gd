@@ -101,7 +101,7 @@ func test_the_short_hero_stands_on_the_same_spot() -> void:
 				top = y
 	var hands: float = top - PlayerAnimator.FEET.y
 	assert_float(PlayerController.HOLD_OFFSET.y + ItemIcons.SIZE.y).override_failure_message("the item rests on his hands, neither floating nor sunk into them").is_equal(hands)
-	# The short hero is 15 pixels tall: his belt is a third of the way up.
+	# The hero is 22 pixels tall (since the user's word of 2026-11-28): his belt is a third of the way up.
 	assert_float(Sword.HAND.y).override_failure_message("the sword is drawn from his belt, not his boots or his head").is_between(-9.0, -3.0)
 
 

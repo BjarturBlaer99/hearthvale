@@ -179,19 +179,20 @@ in `docs/DECISIONS.md` are superseded.
 - **Sound and fonts are made in code:** `tools/audio/make_audio.gd` bakes `audio/` (edit the tool,
   never the WAVs); `tools/art/make_font.gd` bakes the two pixel faces and the theme. No external audio
   or fonts.
-- **What the art passes left, still true:** the hero is PixelLab's 16 px wanderer (the PixelLab art
-  plan, phase A; the frame since the farm look's phase E) in its 32x32 frames (`PlayerAnimator.FRAME_SIZE`), his feet at `PlayerAnimator.FEET`
+- **What the art passes left, still true:** the hero is PixelLab's wanderer, **22 px tall and without
+  his pack since the user's word of 2026-11-28** ("the main charachter is to small"; the plan's P1
+  of 16 px people changed by it), in his 32x32 frames (`PlayerAnimator.FRAME_SIZE`), his feet at `PlayerAnimator.FEET`
   (16, 24): soles on row 23, and a lunge or a fall reaches up to three rows lower. 25 frames a row in
   three rows (walk and run of six, a three-frame swing, four work poses), his feet and collisions
-  where they always were, and the sword's reach measured from his feet (`Sword.HAND`, his hands at
-  (0, -4), only says where the blade is drawn from; the reach is `CombatRules.SWORD_REACH`, 28 px
+  where they always were, and the sword's reach measured from his feet (`Sword.HAND`, his belt at
+  (0, -8), only says where the blade is drawn from; the reach is `CombatRules.SWORD_REACH`, 28 px
   since the user's word of 2026-11-25, was 20, and a blow never passes a wall, a closed door or
   higher ground: `TerrainQuery.stops_blow`). What he holds up is drawn at
-  `PlayerController.HOLD_OFFSET` (-8, -31), and his reflection is laid from his soles. The animator
+  `PlayerController.HOLD_OFFSET` (-8, -37), on his raised hands, and his reflection is laid from his soles. The animator
   only picks pictures, and swing timing and hits belong to the motor. The tools in his hands are
   40x56 with his feet at (20, 40) (`HeldTools`), phase C's icons and PixelLab's upright tools laid at
-  his hands. Villagers are PixelLab's short people too (about 14 rows tall), each
-  16x16 at the foot of a 16x32 frame (feet and cell as before), and breathe and blink (`Idling`).
+  his hands. Villagers are PixelLab's people at the hero's height too (about 22 rows, Pip a few rows
+  shorter), each at the foot of a 16x32 frame (feet and cell as before), and breathe and blink (`Idling`).
   Trees stand up from their cell (`Scenery`, the hero walks behind them, a crown fades when
   anything that matters is behind it) and block only that cell; their pictures are 48x48 in cells
   of 56x56, the trunk's foot at (24, 45) (`SceneryAtlas`); cherry trees are `"cherry"` blocks in

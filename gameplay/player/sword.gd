@@ -15,7 +15,7 @@ const TRAIL: Color = Color(1.0, 1.0, 1.0, 0.35)
 ## phase A: the wanderer's hands are four rows above his soles; it was -6 on the pack's hero,
 ## -11 on the tall one). Only the drawing uses it; the arc that hits is measured from his feet,
 ## as it always was.
-const HAND: Vector2 = Vector2(0.0, -4.0)
+const HAND: Vector2 = Vector2(0.0, -8.0)
 ## The drawn blade grows with the reach (13 px at the old 20, 18 at 28), so a longer reach shows.
 const BLADE_LENGTH: float = CombatRules.SWORD_REACH * 0.65
 ## How faint the sweep at the reach is: the ground the swing covers, drawn round his feet.
