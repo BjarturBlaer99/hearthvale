@@ -1248,6 +1248,7 @@ and blinking; Pip three rows shorter by script, a child. **The tools in his hand
 about four rows higher. 50 generations (balance 1,620). Tests: `characters_test.gd` and
 `art_sheets_test.gd` hold the villagers at the new height (the head 8 to 14 rows down the frame,
 nothing in its top quarter), where they held them short; the whole suite passes, 1,344 cases. Seen
-in 14 capture shots and five films before and after; not yet played by hand. Every call is in
+in 14 capture shots and five films before and after. Merged into `main` (pull request 3). **The
+user played it by hand on 2026-11-29: "he feels right".** Every call is in
 `art/pixellab/prompts.md` ("After the plan"); the scripts are kept with the session's notes
 (`hero-bigger/`).

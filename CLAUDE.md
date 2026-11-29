@@ -114,8 +114,9 @@ out. **All seven are built and approved (2026-11-28)**, A to C in sessions of th
 one; the work is merged into `main` (pull request 1). Generations: 330 of the month's 2,000 (Pixel
 Apprentice, until 2026-12-28). What each phase built, its gaps and what fits badly are the plan's
 "Phase A as built" to "Phase G as built". Seen in capture shots and films and in two days played
-by `tools/play_days.gd`, **not yet played by hand.** Nothing further is planned: ask before
-building more.
+by `tools/play_days.gd`. **The user played it by hand on 2026-11-28 and asked for a bigger hero
+without his pack** (merged as pull request 3); **played again on 2026-11-29: "he feels right".**
+Nothing further is planned: ask before building more.
 
 It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
 
