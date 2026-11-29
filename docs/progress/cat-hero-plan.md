@@ -27,7 +27,8 @@ and in Bram's house, the user chose **K5 "P1, from your picture"**: the pro char
 generations spent (C1 to C4).
 
 **2026-11-29, step C2:** shown the summary, his sheet and the before-and-after shots and films, the
-user said **"Approve"**. C3 is not built (K4). The plan is finished.
+user said **"Approve"**. C3 is not built (K4). The plan is finished. Merged into `main` (pull request 5), then played by the
+user by hand the same day: **"he feels right"**.
 
 ## 1. How today's hero was made (what this plan reuses)
 

@@ -122,8 +122,8 @@ main characther", with their own picture, `art/incoming/hero-cat-reference.png`;
 `docs/progress/cat-hero-plan.md`):** the user chose (K1 to K5) both ways tried and picked by eye, 22 px
 with the ears, no sword or bedroll on his back, the villagers staying people, and the cat PixelLab drew
 from their picture (C4, shown as stills in the village first). **C2 is built and approved (2026-11-29, "Approve",
-shown the summary and the pictures):** his 75 frames, fitted onto the brightened palette. Seen in capture shots and films,
-not played by hand. Build nothing beyond the plan's list.
+shown the summary and the pictures):** his 75 frames, fitted onto the brightened palette. Merged into
+`main` (pull request 5); **the user played him by hand on 2026-11-29: "he feels right".** Build nothing beyond the plan's list.
 **A vibrant look, and the woods round the maps taken away (the user's request, 2026-11-29;
 `docs/progress/vibrant-plan.md`):** two steps, each stopped for review. **V1 is built and approved:**
 the master palette brightened as one (the user's "B vibrant": OKLab chroma x1.5, lightness gamma
