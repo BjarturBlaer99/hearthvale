@@ -61,6 +61,7 @@ var arrival_notice: String = ""
 
 var _day_clock: DayClock
 var _energy_rules: EnergyRules
+var _attack_rules: AttackRules
 var _skills: Skills
 var _friendship: Friendship
 ## The hero's plot (P3): made from the farm's rules when first asked for. Saved.
@@ -252,6 +253,15 @@ func learn_recipe(recipe_id: StringName) -> bool:
 	set_flag(Cooking.known_flag(recipe_id), true)
 	EventBus.recipe_learned.emit(recipe_id)
 	return true
+
+
+# --- Attacks ---------------------------------------------------------------
+
+## The sword's four attacks, from data (data/rules/attacks.json; attacks-shield-bow plan, step A).
+func attack_rules() -> AttackRules:
+	if _attack_rules == null:
+		_attack_rules = AttackRules.new(DataRegistry.get_rules(DataRegistry.RULES_ATTACKS))
+	return _attack_rules
 
 
 # --- Skills ----------------------------------------------------------------

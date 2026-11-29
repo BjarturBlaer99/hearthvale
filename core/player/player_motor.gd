@@ -23,6 +23,8 @@ const GROUND: StringName = &"ground"
 const ATTACK: StringName = &"attack"
 const HURT: StringName = &"hurt"
 const DEAD: StringName = &"dead"
+## Charging a spin: standing, turning only (attacks-shield-bow plan, step A).
+const CHARGE: StringName = &"charge"
 
 ## Last non-zero movement direction.
 var facing: Vector2 = Vector2.DOWN
@@ -49,6 +51,7 @@ func _init(terrain_query: TerrainQuery = null) -> void:
 		ATTACK: PlayerAttackState.new(),
 		HURT: PlayerHurtState.new(),
 		DEAD: PlayerDeadState.new(),
+		CHARGE: PlayerChargeState.new(),
 	}
 
 
@@ -75,19 +78,44 @@ func step(input: Vector2, delta: float) -> void:
 	state.step(self, direction, delta)
 
 
-## Starts a sword swing toward `direction` lasting `duration` s. Only on foot; returns whether
-## the swing started.
+## Starts a sword swing toward `direction` lasting `duration` s. Only on foot (or charging, for
+## the spin that ends a charge); returns whether the swing started.
 ## `blow` (0 to 1, or -1 for none) is how far through the stroke `struck` is emitted; it doesn't
-## change how long the stroke lasts.
-func attack(direction: Vector2i, duration: float, blow: float = -1.0) -> bool:
-	if state_name != GROUND:
+## change how long the stroke lasts. `kind` is which of the sword's attacks it is (AttackRules;
+## "" for a tool or a shot); a lunge carries him `lunge` px the way he faces in the first
+## `lunge_share` of the stroke.
+func attack(direction: Vector2i, duration: float, blow: float = -1.0, kind: StringName = &"", lunge: float = 0.0, lunge_share: float = 1.0) -> bool:
+	if state_name != GROUND and state_name != CHARGE:
 		return false
-	change_state(ATTACK, {"direction": direction, "time": duration, "blow": blow})
+	change_state(ATTACK, {"direction": direction, "time": duration, "blow": blow, "attack": kind, "lunge": lunge, "lunge_share": lunge_share})
 	return true
 
 
 func is_attacking() -> bool:
 	return state_name == ATTACK
+
+
+## Which of the sword's attacks is under way (AttackRules), or "" (none, a tool or a shot).
+func attack_kind() -> StringName:
+	return (state as PlayerAttackState).attack if state_name == ATTACK else &""
+
+
+## Begins charging a spin: only on foot. Returns whether he is charging.
+func charge() -> bool:
+	if state_name != GROUND:
+		return false
+	change_state(CHARGE)
+	return true
+
+
+func is_charging() -> bool:
+	return state_name == CHARGE
+
+
+## Ends a charge with nothing to show for it: back on his feet.
+func end_charge() -> void:
+	if state_name == CHARGE:
+		change_state(GROUND)
 
 
 func is_invincible() -> bool:

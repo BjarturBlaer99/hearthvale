@@ -139,6 +139,10 @@ res://
   - a swing by `attack_progress` (the motor's): wind-up until `WINDUP_UNTIL`, the slash, the follow-through
     from `FOLLOW_FROM`, each drawn for every facing. Pictures only: the sword's HitBox is live for the whole
     swing, as before, and is measured from his feet. `Sword.HAND` (his belt) is only where the blade is drawn from
+  - the sword's other attacks by `attack_kind` (attacks-shield-bow plan, step A): the heavy blow raised until
+    `HEAVY_RAISED_UNTIL` then struck, the lunge drawn back, thrust and recovered, the spin turning through the
+    four facings from his own (`SPIN_TURN`), and the `CHARGE` pose. Until step B they show frames he has
+    (`STAND_INS`: the raise and strike, the swing's three, the wind-up)
   - poses for a hit (`HURT`, a flinch) and for landing from a ledge hop (`LAND`, for `LAND_TIME`)
   - a pose that overrides both: swinging the sword, lying fallen at zero hearts, or holding an item
     overhead (always seen from the front)
@@ -182,7 +186,10 @@ res://
   The motor's state machine has one script per state:
   - `ground`: walks at `WALK_SPEED`, or `SPRINT_SPEED` while sprinting, times `speed_scale` (the controller
     sets both from the energy rules, §17)
-  - `attack`: stands still for the weapon's cooldown
+  - `attack`: stands still for the weapon's cooldown (or the attack's time); it knows which of the sword's
+    attacks it is (`attack_kind()`, "" for a tool or a shot), and a lunge carries him through the terrain
+    rules in the first part of it
+  - `charge`: charging a spin, standing, the keys only turning him
   - `hurt`: pushed along the hit at `KNOCKBACK_SPEED` through the terrain rules
   - `dead`: lies still
 
@@ -238,6 +245,19 @@ res://
   `ItemMenu` (Tab / I / Back) is the food menu: it lists the food he carries and eats the chosen one.
 - **The Lantern** (type `lantern`) is carried, not put on the item button. Its `radius` is how far the hero's
   light reaches in a dark area (`Inventory.light_radius`), and carrying one lets E light torches.
+- **The sword's four attacks** (attacks-shield-bow plan, step A, 2026-11-29): `AttackRules` (`core/combat/`,
+  pure) reads `data/rules/attacks.json` (checked on load; `docs/data/rules.schema.json`): each attack's arc,
+  reach, damage added, knockback (fixed or a multiple of the sword's), time (or the sword's cooldown), the
+  energy cost it names (`energy.json`'s `swing`, `heavy`, `spin`, `lunge`, all eased by Combat), the lunge,
+  and the combo's and charge's windows. `AttackInput` (pure) follows the button over time: a press makes a
+  slash, a heavy blow (again from 0.6 of a slash, queued until it ends, or within 0.15 s after) or a lunge
+  (sprinting and moving); the button held without a break through a slash begins a charge as it ends, and
+  let go once charged (0.6 s) a spin, too soon nothing. `PlayerController.swing()` is the press (the area's
+  `use_hand()` and Space both call it); `_follow_attacks()` steps it after the motor each physics frame, with
+  "held" being Space or the left click down. A press made in code (a test's `swing()`) is not held and never
+  charges; a test that drives the hero only through `motor.step()` never runs the combo. The `Sword` HitBox
+  takes each attack's arc and reach, draws each its way in code, and is drawn behind him when the blade
+  points up (`points_up()`).
 - **The sword's blade** takes the colour of the weapon's picture: wood for the Wooden Sword, steel for the Iron
   Sword (damage 3 to the wooden one's 2). The strongest sword held is the one swung.
 

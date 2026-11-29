@@ -9,7 +9,7 @@ extends RefCounted
 ## What a missing rule falls back to (a test checks they are the game's own rules).
 const DEFAULTS: Dictionary = {
 	"maximum": 100.0,
-	"costs": {"sprint_per_second": 0.25, "swing": 0.5, "shot": 0.5, "hoe": 2.0, "water": 1.0, "mine": 2.0, "chop": 0.5},
+	"costs": {"sprint_per_second": 0.25, "swing": 0.5, "shot": 0.5, "hoe": 2.0, "water": 1.0, "mine": 2.0, "chop": 0.5, "heavy": 1.0, "spin": 2.0, "lunge": 1.5},
 	"low": {"below": 25.0, "move": 0.85, "cooldown": 1.3},
 	"no_sprint_below": 10.0,
 	"collapse": {"wake_share": 0.5, "coins_lost_share": 0.1, "coins_lost_most": 30},
@@ -25,8 +25,13 @@ const WATER: String = "water"
 const MINE: String = "mine"
 ## The axe (icons-axe-bar plan, step A2): a blow on a branch, a stump or a log.
 const CHOP: String = "chop"
+## The sword's other attacks (attacks-shield-bow plan, step A): the heavy blow, the spin and the
+## lunge (AttackRules names each attack's cost).
+const HEAVY: String = "heavy"
+const SPIN: String = "spin"
+const LUNGE: String = "lunge"
 ## Every cost the rules name: what a skill may make cheaper (Skills' `eases`).
-const COSTS: Array[String] = [SPRINT, SWING, SHOT, HOE, WATER, MINE, CHOP]
+const COSTS: Array[String] = [SPRINT, SWING, SHOT, HOE, WATER, MINE, CHOP, HEAVY, SPIN, LUNGE]
 
 ## A full bar.
 var maximum: float

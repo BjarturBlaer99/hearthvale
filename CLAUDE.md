@@ -133,6 +133,12 @@ approved (2026-11-29, "Approve V2"):** the woods round the edges of Hearthvale, 
 Field, Willowmere and the homestead are gone ("Nothing" at the edge: the map's edge and the camera
 keep him in); the Old Wood keeps its trees ("Keep it"). Seen in capture shots and two days played by
 `tools/play_days.gd`, not by hand. Nothing further is planned: ask before building more.
+**Three attacks, a shield and the bow drawn (the user's request, 2026-11-29: "add more attack
+animations and add 3 different attacks also also a block with a shield and a real animation for using
+the bow"; `docs/progress/attacks-shield-bow-plan.md`, all six questions as recommended):** four steps,
+each stopped for review: A the attacks in play, B their poses, C the shield (found in the training
+yard, held on F, a block from the front), D the bow drawn and loosed (the arrow at the loose). **A is
+built (2026-11-29) and waits for the user's review.** Build nothing beyond the plan's list.
 
 It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
 
@@ -886,3 +892,19 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   - **Do not** let an animal die, run off, block anyone or use a door, sell one back, give a product the
     pack has no room for, or change a price, a pace or a pasture's grass without the user's word: each
     was decided with the plan.
+
+- **The sword's four attacks (2026-11-29; `docs/progress/attacks-shield-bow-plan.md`, step A, approved
+  as recommended; steps B to D, their poses, the shield and the bow, are not built yet):** the slash,
+  a heavy blow (pressed again as a slash follows through, or within 0.15 s after), a spin (the button
+  held through a slash, 0.6 s more, let go) and a lunge (pressed while sprinting). The numbers are in
+  `data/rules/attacks.json`, read by `AttackRules` (pure); `AttackInput` (pure) follows the button.
+  - **`PlayerController.swing()` is a press of the button,** not "a slash": pressed again in the
+    window it makes a heavy blow. **A test that swings twice and wants two slashes waits 0.5 s
+    between,** or drives the hero only through `motor.step()`, where no combo runs (the combo and the
+    charge are stepped in the controller's `_physics_process()`).
+  - **A press made in code never charges;** a test that charges holds `attack` or `use_hand` with
+    `Input.action_press()` and steps `player._physics_process(FRAME)` (as `tests/world/attacks_test.gd`).
+  - `motor.attack()` takes the attack's name and its lunge (`attack_kind()` is "" for a tool or a
+    shot); `PlayerMotor.CHARGE` is a state of its own. `energy.json` names `heavy`, `spin`, `lunge`, and
+    Combat eases them: **a test that lists the energy costs carries ten.**
+  - **Do not** change an attack's numbers without the user's word, or let anything but a slash lead on.

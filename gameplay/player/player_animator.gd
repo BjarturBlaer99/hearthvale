@@ -12,7 +12,8 @@ extends RefCounted
 ##   sprinting alike. Sprinting uses the leaning run frames and a longer stride.
 ## - Standing: idle, breathing out every BREATH_EVERY seconds, with a blink every BLINK_EVERY.
 ## - A pose overrides both: ATTACK (a wind-up, the slash, then the follow-through, by
-##   `attack_progress`), HURT (flinching), HOLD (an item held overhead, always seen from the
+##   `attack_progress`; the sword's other attacks by `attack_kind`), CHARGE (a spin being
+##   charged), HURT (flinching), HOLD (an item held overhead, always seen from the
 ##   front), LAND (knees bent after a hop), FALLEN (out of hearts) or WORK (a tool at work: its
 ##   `work_pose`, one of raise, strike, pour or reach, which ToolStroke chooses).
 ## It only picks pictures: how fast the hero moves, when a swing hits and how long anything
@@ -20,7 +21,7 @@ extends RefCounted
 
 ## Rows of the sheet.
 enum Facing { DOWN, UP, SIDE }
-enum Pose { NONE, ATTACK, HOLD, FALLEN, HURT, LAND, WORK }
+enum Pose { NONE, ATTACK, HOLD, FALLEN, HURT, LAND, WORK, CHARGE }
 
 ## A frame of the sheet: the art pack's own (farm-look plan, phase E), the short hero standing
 ## in the middle of it with room round him for a swing, a lunge or lying down.
@@ -77,6 +78,23 @@ const BREATH_OUT: float = 0.9
 ## follow-through.
 const WINDUP_UNTIL: float = 0.18
 const FOLLOW_FROM: float = 0.6
+## The sword's other attacks (attacks-shield-bow plan, step A), by how far through they are:
+## the heavy blow is raised until HEAVY_RAISED_UNTIL, then struck; the lunge drawn back until
+## LUNGE_BACK_UNTIL, thrust, then recovered from LUNGE_RECOVER_FROM. Until step B gives them
+## their own columns they show frames he has (STAND_INS); the spin shows the slash turning
+## through the four facings, a quarter of the turn each (SPIN_TURN).
+const HEAVY_RAISED_UNTIL: float = 0.35
+const LUNGE_BACK_UNTIL: float = 0.15
+const LUNGE_RECOVER_FROM: float = 0.7
+## The frames each attack's parts show, and the charge's.
+const STAND_INS: Dictionary = {
+	&"heavy_raise": RAISE, &"heavy_blow": STRIKE,
+	&"lunge_back": WINDUP, &"lunge": ATTACK, &"lunge_recover": FOLLOW,
+	&"spin": ATTACK, &"charge": WINDUP,
+}
+## The spin's turn from facing down, as [facing, mirrored]: down, left, up, right (clockwise on
+## the screen, as the blade turns).
+const SPIN_TURN: Array = [[Facing.DOWN, false], [Facing.SIDE, false], [Facing.UP, false], [Facing.SIDE, true]]
 ## Standing, the eyes close for BLINK_TIME every BLINK_EVERY seconds.
 const BLINK_EVERY: float = 3.4
 const BLINK_TIME: float = 0.14
@@ -88,6 +106,8 @@ var pose: Pose = Pose.NONE
 ## Whether the hero is sprinting (the run frames) and how far through a swing they are (0-1).
 var sprinting: bool = false
 var attack_progress: float = 0.5
+## Which of the sword's attacks ATTACK shows (AttackRules; "" or SLASH for the slash).
+var attack_kind: StringName = &""
 ## Which work pose WORK shows (a key of WORK_COLUMNS).
 var work_pose: StringName = &"raise"
 
@@ -123,9 +143,9 @@ func tick(delta: float) -> void:
 func frame() -> int:
 	match pose:
 		Pose.ATTACK:
-			if attack_progress < WINDUP_UNTIL:
-				return WINDUP
-			return FOLLOW if attack_progress >= FOLLOW_FROM else ATTACK
+			return _attack_frame()
+		Pose.CHARGE:
+			return int(STAND_INS[&"charge"])
 		Pose.HURT:
 			return HURT
 		Pose.LAND:
@@ -143,9 +163,45 @@ func frame() -> int:
 	return BREATHE if fmod(_clock, BREATH_EVERY) >= BREATH_EVERY - BREATH_OUT else IDLE
 
 
-## Sheet row of the current frame: the facing, but an item is always held up facing front.
+## The column of the sword's attack under way, by `attack_kind` and how far through it is.
+func _attack_frame() -> int:
+	match attack_kind:
+		&"heavy":
+			return int(STAND_INS[&"heavy_raise" if attack_progress < HEAVY_RAISED_UNTIL else &"heavy_blow"])
+		&"spin":
+			return int(STAND_INS[&"spin"])
+		&"lunge":
+			if attack_progress < LUNGE_BACK_UNTIL:
+				return int(STAND_INS[&"lunge_back"])
+			return int(STAND_INS[&"lunge_recover" if attack_progress >= LUNGE_RECOVER_FROM else &"lunge"])
+	if attack_progress < WINDUP_UNTIL:
+		return WINDUP
+	return FOLLOW if attack_progress >= FOLLOW_FROM else ATTACK
+
+
+## Sheet row of the current frame: the facing, but an item is always held up facing front, and
+## a spin turns through the facings.
 func row() -> int:
-	return int(Facing.DOWN) if pose == Pose.HOLD else int(facing)
+	if pose == Pose.HOLD:
+		return int(Facing.DOWN)
+	if _spinning():
+		return int(_spin_step()[0])
+	return int(facing)
+
+
+func _spinning() -> bool:
+	return pose == Pose.ATTACK and attack_kind == &"spin"
+
+
+## Where the spin has turned him: [facing, mirrored], starting from the way he faces.
+func _spin_step() -> Array:
+	var start: int = 0
+	for i: int in SPIN_TURN.size():
+		var turn: Array = SPIN_TURN[i]
+		if int(turn[0]) == int(facing) and (facing != Facing.SIDE or bool(turn[1]) == flip_h):
+			start = i
+	var quarter: int = mini(floori(attack_progress * SPIN_TURN.size()), SPIN_TURN.size() - 1)
+	return SPIN_TURN[(start + quarter) % SPIN_TURN.size()]
 
 
 ## Texture region of the current frame.
@@ -155,6 +211,8 @@ func region() -> Rect2:
 
 ## Whether to mirror the frame: facing right, on the side row.
 func shows_flipped() -> bool:
+	if _spinning():
+		return bool(_spin_step()[1]) and row() == int(Facing.SIDE)
 	return flip_h and row() == int(Facing.SIDE)
 
 

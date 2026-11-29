@@ -34,6 +34,8 @@ var controls_enabled: bool = true
 var held_back: Vector2 = Vector2.ZERO
 
 var _animator: PlayerAnimator = PlayerAnimator.new()
+## Which of the sword's attacks the button makes (the combo, the charge).
+var _attacks: AttackInput = AttackInput.new()
 var _last_position: Vector2 = Vector2.ZERO
 var _hop_left: float = 0.0
 var _land_left: float = 0.0
@@ -72,6 +74,7 @@ func _ready() -> void:
 ## Called by the area once its terrain is known.
 func setup(terrain: TerrainQuery, start_cell: Vector2i, bounds: Rect2i) -> void:
 	motor = PlayerMotor.new(terrain)
+	_attacks = AttackInput.new(GameState.attack_rules())
 	sword.terrain = terrain
 	motor.place(start_cell)
 	motor.dropped.connect(_on_dropped)
@@ -117,26 +120,95 @@ static func best_sword() -> Dictionary:
 	return CombatRules.best_melee_weapon(GameState.inventory, DataRegistry.entries(&"items"))
 
 
-## Swings the best sword the hero has, the way they face. Needs a sword, free hands and the
-## hero on foot. Returns whether a swing started.
+## The sword's button is pressed (Space, or the left click with the sword in hand): one of the
+## sword's attacks with the best sword the hero has, the way he faces (AttackInput chooses: a
+## slash; a heavy blow pressed again as a slash follows through or just after; a lunge while
+## sprinting; the spin comes of holding, in _physics_process). Needs a sword and free hands.
+## Returns whether an attack started, or a heavy blow now waits for the slash to end.
 func swing() -> bool:
-	if not controls_enabled:
+	if not controls_enabled or motor == null:
 		return false
+	if best_sword().is_empty():
+		return false
+	var progress: float = (motor.state as PlayerAttackState).progress() if motor.is_attacking() else 0.0
+	var running: bool = motor.sprinting and motor.held != Vector2.ZERO
+	var choice: StringName = _attacks.press(_stroke_now(), progress, running, _attack_button_held())
+	if choice == AttackInput.QUEUED:
+		return true
+	if choice == &"":
+		return false
+	return _start_attack(choice)
+
+
+## Starts `attack` (AttackRules) with the best sword held: its time (longer when tired), its
+## energy, and the blade's arc and reach. Returns whether it started.
+func _start_attack(attack: StringName) -> bool:
 	var weapon: Dictionary = best_sword()
 	if weapon.is_empty():
 		return false
-	var stats: Dictionary = CombatRules.weapon_stats(weapon)
+	var stats: Dictionary = GameState.attack_rules().stats(attack, CombatRules.weapon_stats(weapon))
 	var direction: Vector2i = facing_direction()
-	# Tired, he is slower to be ready again; and every swing costs a little energy.
+	# Tired, he is slower to be ready again; and every attack costs a little energy.
 	var energy: EnergyRules = GameState.energy_rules()
-	if not motor.attack(direction, float(stats["cooldown"]) * energy.cooldown_factor(GameState.energy)):
+	var time: float = float(stats["time"]) * energy.cooldown_factor(GameState.energy)
+	if not motor.attack(direction, time, -1.0, attack, float(stats["lunge"]), float(stats["lunge_share"])):
 		return false
 	_work_stroke = &""
-	GameState.spend_energy(GameState.energy_cost(EnergyRules.SWING))
-	sword.swing(Vector2(direction), stats, ItemIcons.name_for(StringName(str(weapon.get("id", "")))))
+	GameState.spend_energy(GameState.energy_cost(str(stats["cost"])))
+	sword.swing(Vector2(direction), stats, ItemIcons.name_for(StringName(str(weapon.get("id", "")))), attack)
 	EventBus.sound.emit(&"sword")
 	sync_from_motor()
 	return true
+
+
+## Which of the sword's attacks is under way, or "" if none (attacks-shield-bow plan, step A).
+func attack_kind() -> StringName:
+	return motor.attack_kind() if motor != null and _work_stroke == &"" else &""
+
+
+## Whether he is charging a spin, and whether he is charged enough to let it go.
+func is_charging() -> bool:
+	return motor != null and motor.is_charging()
+
+
+func is_charged() -> bool:
+	return is_charging() and _attacks.is_charged()
+
+
+## What the hero is doing, as AttackInput sees it.
+func _stroke_now() -> StringName:
+	if motor.state_name == PlayerMotor.GROUND:
+		return &""
+	if motor.is_charging():
+		return AttackInput.CHARGE
+	if motor.is_attacking() and _work_stroke == &"" and motor.attack_kind() != &"":
+		return motor.attack_kind()
+	return AttackInput.BUSY
+
+
+## Whether a button that swings the sword is down: Space, or the left click.
+func _attack_button_held() -> bool:
+	return Input.is_action_pressed(&"attack") or Input.is_action_pressed(&"use_hand")
+
+
+## Lets AttackInput follow the button after the motor has stepped: the heavy blow waiting for a
+## slash to end, a charge begun, a spin let go, or a charge let go too soon.
+func _follow_attacks(delta: float) -> void:
+	if not controls_enabled:
+		if motor.is_charging():
+			motor.end_charge()
+		_attacks.reset()
+		return
+	var action: StringName = _attacks.step(delta, _stroke_now(), _attack_button_held())
+	match action:
+		AttackInput.CHARGE:
+			if best_sword().is_empty() or not motor.charge():
+				_attacks.reset()
+		AttackInput.CANCEL:
+			motor.end_charge()
+		AttackRules.HEAVY, AttackRules.SPIN:
+			if not _start_attack(action):
+				motor.end_charge()
 
 
 ## Shows the stroke the motor has just begun as work of `kind` (a ToolStroke kind) with
@@ -186,6 +258,7 @@ func _physics_process(delta: float) -> void:
 	motor.speed_scale = energy.move_factor(GameState.energy)
 	var before: Vector2 = motor.position
 	motor.step(input, delta)
+	_follow_attacks(delta)
 	if motor.sprinting and motor.position != before and motor.state_name == PlayerMotor.GROUND:
 		GameState.spend_energy(energy.cost(EnergyRules.SPRINT) * delta)
 	_kick_up_dust(motor.position != before, delta)
@@ -336,18 +409,31 @@ func _process(delta: float) -> void:
 	_camera.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * amount if _shake_left > 0.0 else Vector2.ZERO
 
 
-## The sword's arc is live only while the motor is swinging; it draws behind the hero when
-## they face up.
+## The sword's arc is live only while the motor is swinging; it draws behind the hero when the
+## blade points up, away from the viewer (Sword.points_up()).
 func _update_sword() -> void:
+	if motor.is_charging():
+		# The slash that began it is over: its arc hits nothing more.
+		if sword.active:
+			sword.end_swing()
+		sword.show_charge(motor.facing, ItemIcons.name_for(StringName(str(best_sword().get("id", "")))), _attacks.is_charged())
+		_put_sword_behind(sword.points_up())
+		return
+	elif sword.charging:
+		sword.end_charge()
 	if not motor.is_attacking():
 		if sword.active:
 			sword.end_swing()
 		return
 	sword.progress = (motor.state as PlayerAttackState).progress()
-	var behind: bool = sword.facing.y < 0.0
+	_put_sword_behind(sword.points_up())
+	sword.queue_redraw()
+
+
+## Draws the blade behind the hero (pointing up, away from the viewer) or over him.
+func _put_sword_behind(behind: bool) -> void:
 	if behind != (sword.get_index() < _sprite.get_index()):
 		move_child(sword, _sprite.get_index() if behind else -1)
-	sword.queue_redraw()
 
 
 func _update_visuals() -> void:
@@ -365,7 +451,10 @@ func _update_visuals() -> void:
 		_animator.work_pose = ToolStroke.hero_pose(ToolStroke.pose(_work_stroke, (motor.state as PlayerAttackState).progress()))
 	elif motor.is_attacking():
 		_animator.pose = PlayerAnimator.Pose.ATTACK
+		_animator.attack_kind = motor.attack_kind()
 		_animator.attack_progress = (motor.state as PlayerAttackState).progress()
+	elif motor.is_charging():
+		_animator.pose = PlayerAnimator.Pose.CHARGE
 	elif motor.state_name == PlayerMotor.HURT:
 		_animator.pose = PlayerAnimator.Pose.HURT
 	elif _reach_left > 0.0:

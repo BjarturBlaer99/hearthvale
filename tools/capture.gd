@@ -103,7 +103,21 @@ const FILMS: Array = [
 	["take_wool", Vector2i(6, 13), Vector2.RIGHT, "a:sheep", "interact", 1],
 	["pet_hen", Vector2i(6, 13), Vector2.RIGHT, "a:hen", "interact", 1],
 	["silo_hay", Vector2i(35, 11), Vector2.RIGHT, "a:silo", "interact", 1],
+	# The sword's other attacks (attacks-shield-bow plan, step A), pressed as a player would
+	# (ATTACK_FILMS): the heavy blow into the weeds of column 28, the spin among the weeds and
+	# the rock east of the farmhouse, the lunge running east on open ground.
+	["sword_heavy_down", Vector2i(28, 16), Vector2.DOWN, "sword", "heavy", 1],
+	["sword_heavy_side", Vector2i(26, 18), Vector2.RIGHT, "sword", "heavy", 1],
+	["sword_spin", Vector2i(36, 8), Vector2.DOWN, "sword", "spin", 1],
+	["sword_spin_up", Vector2i(34, 13), Vector2.UP, "sword", "spin", 1],
+	["sword_lunge_side", Vector2i(32, 12), Vector2.RIGHT, "sword", "lunge", 1],
+	["sword_lunge_up", Vector2i(36, 13), Vector2.UP, "sword", "lunge", 1],
 ]
+## How each of the sword's other attacks is pressed in a film, and how many pictures it takes:
+## "heavy" presses, then again 0.2 s on, as the slash follows through; "spin" holds the button
+## through the slash and lets go at 1.0 s, once charged; "lunge" runs the way he faces for a
+## moment and presses. The same presses on the game before the attacks show what they did then.
+const ATTACK_FILMS: Dictionary = {"heavy": 24, "spin": 36, "lunge": 12}
 const FILM_PICTURES: int = 12
 const FILM_EVERY: float = 0.04
 ## How much of the area round the hero a film's picture shows (px), and how much bigger.
@@ -1240,6 +1254,9 @@ func _film(out_dir: String, names: PackedStringArray) -> void:
 		await _frames(30)
 		var pictures: Array[Image] = []
 		for blow: int in int(film[5]):
+			if ATTACK_FILMS.has(str(film[4])):
+				pictures.append_array(await _attack_film(player, str(film[4]), film[2]))
+				continue
 			match str(film[4]):
 				"use":
 					scene.call(&"use_item")
@@ -1254,6 +1271,38 @@ func _film(out_dir: String, names: PackedStringArray) -> void:
 		_save_film(pictures, out_dir.path_join("film_%s.png" % film[0]))
 		scene.queue_free()
 		await _frames(3)
+
+
+## Presses the sword's button as `what` (a key of ATTACK_FILMS) wants, facing `facing`, and takes
+## its pictures, FILM_EVERY seconds apart.
+func _attack_film(player: Node2D, what: String, facing: Vector2) -> Array[Image]:
+	var pictures: Array[Image] = []
+	var move: StringName = &"move_up"
+	if facing.x != 0.0:
+		move = &"move_right" if facing.x > 0.0 else &"move_left"
+	elif facing.y > 0.0:
+		move = &"move_down"
+	match what:
+		"lunge":
+			Input.action_press(&"sprint")
+			Input.action_press(move)
+			await _frames(8)
+			player.call(&"swing")
+			Input.action_release(move)
+			Input.action_release(&"sprint")
+		"spin":
+			Input.action_press(&"attack")
+		_:
+			player.call(&"swing")
+	for i: int in int(ATTACK_FILMS[what]):
+		if what == "heavy" and i == 5:
+			player.call(&"swing")
+		if what == "spin" and i == 25:
+			Input.action_release(&"attack")
+		await create_timer(FILM_EVERY).timeout
+		pictures.append(_film_picture(player))
+	Input.action_release(&"attack")
+	return pictures
 
 
 ## What a film's hero carries and the plot he works: the plot's clear corner tilled where he

@@ -199,6 +199,16 @@ const SCENARIOS: Dictionary = {
 		"items": [],
 		"flags": [],
 	},
+	# In the training yard two cells west of the dummy, with the Wooden Sword: for trying the
+	# sword's four attacks (attacks-shield-bow plan, step A). Press for a slash, again as it
+	# finishes for a heavy blow; hold through a slash and let go once the blade glints for a spin;
+	# attack while sprinting for a lunge.
+	"attacks": {
+		"area": &"village",
+		"cell": Vector2i(8, 29),
+		"items": [[&"wooden_sword", 1]],
+		"flags": [&"took_wooden_sword"],
+	},
 	# In the village square at the start of the game, with nothing: for watching a day go by.
 	"village": {
 		"area": &"village",

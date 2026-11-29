@@ -24,7 +24,7 @@ approves it.
   during the draw spoils it and spends nothing.
 - **P1 "In his own frames":** PixelLab draws the bow and the shield in his new poses.
 
-**Next:** step A, the attacks in play.
+**2026-11-29, "Start step A".** Step A is built (section 8); waiting for the user's review.
 
 ## 1. How it is today
 
@@ -215,3 +215,42 @@ only this plan's files.
    speed, or halving a blow.
 5. The bow: W1 (the arrow at the loose, 0.15 s later), W2 (hold to draw), W3 (art only).
 6. The bow and shield's pictures: in his frames, a held sheet, or in code.
+
+## 8. Step A as built (2026-11-29)
+
+**What is in play:** the four attacks of section 2, with its numbers, from `data/rules/attacks.json`
+(new, checked on load), read by `AttackRules` (`core/combat/`, pure). `AttackInput` (pure) follows
+the sword's button over time: a press, a press again as a slash follows through (queued until it
+ends) or within 0.15 s after it, the button held through a slash (a charge as it ends, a spin when
+let go once charged), and a press while sprinting. `PlayerController.swing()` is the press (Space,
+and the area's left click, call it as before); `_follow_attacks()` steps `AttackInput` after the
+motor each physics frame. The motor's `attack` state knows which attack it is (`attack_kind()`) and
+carries a lunge through the terrain rules; a new `charge` state stands him and lets the keys turn
+him. `energy.json` gains `heavy` 1, `spin` 2, `lunge` 1.5, and Combat eases them (`skills.json`).
+The `Sword` HitBox takes each attack's arc and reach; the blade is drawn in code for each (raised
+and brought down, round him once, thrust out, held back with a glint while charged) and behind him
+when it points up.
+
+**Pictures until step B** (`PlayerAnimator.STAND_INS`): the heavy blow his raise and strike, the
+lunge the swing's wind-up, slash and follow, the charge the wind-up, and the spin the slash turning
+through the four facings from his own (`SPIN_TURN`).
+
+**Chosen in building** (in `docs/DECISIONS.md`): only a slash leads on (no heavy after a heavy, a
+lunge or a spin); "held" is Space or the left click; a press made in code never charges; a lunge
+wants him running; a charge ends with nothing if he is stopped or hit; no new sound.
+
+**Tests:** `tests/core/combat/attack_rules_test.gd` (8), `attack_input_test.gd` (12),
+`tests/world/attacks_test.gd` (9, played through the hero's own physics step with the buttons held),
+`tests/gameplay/sword_test.gd` (2), and new cases in `player_motor_test.gd` (3) and
+`player_animator_test.gd` (2); `skills_test.gd` names the three new costs. No old test changed its
+numbers: the old tests step the motor alone, where no combo runs.
+
+**To try it:** `godot --path . -s res://tools/playtest.gd -- attacks` (the training yard, two cells
+west of the dummy, with the Wooden Sword). Films: `tools/capture.gd -- <dir> film sword_heavy_down
+sword_heavy_side sword_spin sword_spin_up sword_lunge_side sword_lunge_up` (pressed as a player
+would, so the same films on the commit before show what those presses did then: two slashes or
+one, and a slash standing).
+
+**Fits badly, for step B:** the stand-in frames (the heavy blow's raise is both paws clasped over
+his head, the tool's; the spin jumps between four facings); the heavy blow's blade, brought down
+toward the viewer, reads as a stick held out below him when he faces down.

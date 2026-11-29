@@ -2084,3 +2084,18 @@ building it decided these, none of which the plan named:
   - **A walking villager makes a tree's crown fade** as the hero, a monster and a pickup do.
   - **Nothing is saved:** each stands where the scene puts them as an area loads and each
     morning, as before.
+
+## The sword's four attacks (2026-11-29; `docs/progress/attacks-shield-bow-plan.md`, step A)
+- **Approved with the plan (A1):** the slash stays; a heavy blow, a spin and a lunge come of the
+  same button, with the numbers of the plan's section 2, in `data/rules/attacks.json`.
+- **Chosen in building, the simplest readings:**
+  - **Only a slash leads on:** a heavy blow follows a slash, never another heavy blow, a lunge or
+    a spin; a charge begins only from a slash held through. A press during a slash before its
+    follow-through is ignored, as a press mid-swing always was.
+  - **"Held" is Space or the left click down,** whichever began the slash; a press made in code
+    (a test's or a script's `swing()`) is not held, so it never charges.
+  - **A lunge wants him running:** sprint held, the energy for it, and a direction held.
+  - **A charge ends with nothing** if he is stopped from acting (a conversation, a door) or hit.
+  - **No new sound:** every attack plays the sword's; the charge's glint is drawn, not heard.
+  - **Until step B the new attacks show frames he has** (the raise and strike, the swing's three,
+    the wind-up; the spin the slash turning through the four facings).

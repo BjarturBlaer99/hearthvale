@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "rules.schema.json",
   "title": "Rules file (data/rules/<id>.json, one set of rules per file)",
-  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) and 'ground_detail' (the small still details drawn on the ground, read by GroundDetails).",
+  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) and 'attacks' (the sword's four attacks, read by AttackRules).",
   "type": "object",
   "required": ["id"],
   "properties": {
-    "id": { "enum": ["time", "energy", "hours", "night", "farm", "skills", "friendship", "mine", "crafting", "homestead", "dungeon", "ground_detail"], "description": "Which rules these are." }
+    "id": { "enum": ["time", "energy", "hours", "night", "farm", "skills", "friendship", "mine", "crafting", "homestead", "dungeon", "ground_detail", "attacks"], "description": "Which rules these are." }
   },
   "allOf": [
     {
@@ -46,7 +46,7 @@
           "maximum": { "type": "number", "exclusiveMinimum": 0, "description": "A full bar." },
           "costs": {
             "type": "object",
-            "required": ["sprint_per_second", "swing", "shot", "hoe", "water", "mine", "chop"],
+            "required": ["sprint_per_second", "swing", "shot", "hoe", "water", "mine", "chop", "heavy", "spin", "lunge"],
             "description": "What things cost. Anything not named here is free.",
             "properties": {
               "sprint_per_second": { "type": "number", "minimum": 0, "description": "Each second the hero runs." },
@@ -55,7 +55,10 @@
               "hoe": { "type": "number", "minimum": 0, "description": "Tilling a cell of the plot with the hoe." },
               "water": { "type": "number", "minimum": 0, "description": "Watering a cell of the plot with the can." },
               "mine": { "type": "number", "minimum": 0, "description": "A blow of the pickaxe on a rock." },
-              "chop": { "type": "number", "minimum": 0, "description": "A blow of the axe on a branch, a stump or a log (no skill eases it)." }
+              "chop": { "type": "number", "minimum": 0, "description": "A blow of the axe on a branch, a stump or a log (no skill eases it)." },
+              "heavy": { "type": "number", "minimum": 0, "description": "The sword's heavy blow (attacks.json)." },
+              "spin": { "type": "number", "minimum": 0, "description": "The sword's spin (attacks.json)." },
+              "lunge": { "type": "number", "minimum": 0, "description": "The sword's lunge (attacks.json)." }
             }
           },
           "low": {
@@ -184,7 +187,7 @@
                 },
                 "eases": {
                   "type": "array",
-                  "items": { "enum": ["sprint_per_second", "swing", "shot", "hoe", "water", "mine"] },
+                  "items": { "enum": ["sprint_per_second", "swing", "shot", "hoe", "water", "mine", "chop", "heavy", "spin", "lunge"] },
                   "description": "The energy costs (the energy rules' names) each level makes cheaper."
                 },
                 "enriches_dishes": { "type": "boolean", "default": false, "description": "Each level makes a cooked dish give more energy." },
@@ -336,9 +339,48 @@
           }
         }
       }
+    },
+    {
+      "if": { "properties": { "id": { "const": "attacks" } } },
+      "then": {
+        "required": ["combo", "charge", "attacks"],
+        "properties": {
+          "combo": {
+            "type": "object", "required": ["from", "after"],
+            "description": "When a second press makes a heavy blow: from 'from' of the way through a slash (it waits for the slash to end), or up to 'after' seconds after it ends.",
+            "properties": {
+              "from": { "type": "number", "minimum": 0, "maximum": 1 },
+              "after": { "type": "number", "minimum": 0 }
+            }
+          },
+          "charge": {
+            "type": "object", "required": ["after_slash"],
+            "description": "The button kept held after a slash: 'after_slash' seconds more and he is charged; letting go then spins him.",
+            "properties": { "after_slash": { "type": "number", "minimum": 0 } }
+          },
+          "attacks": {
+            "type": "object", "required": ["slash", "heavy", "spin", "lunge"],
+            "description": "Each attack (AttackRules.ATTACKS). Its damage is the sword's plus 'damage_added'.",
+            "additionalProperties": {
+              "type": "object", "required": ["arc", "reach", "damage_added", "cost"],
+              "properties": {
+                "arc": { "type": "number", "exclusiveMinimum": 0, "maximum": 360, "description": "Degrees, centred on the way he faces; 360 is all round him." },
+                "reach": { "type": "number", "exclusiveMinimum": 0, "description": "Px from his feet (a target's own radius counts too)." },
+                "damage_added": { "type": "integer", "description": "Added to the sword's damage." },
+                "knockback": { "type": "number", "minimum": 0, "description": "Px a hit pushes, whatever the sword. Left out: the sword's times 'knockback_scale'." },
+                "knockback_scale": { "type": "number", "minimum": 0, "description": "The sword's knockback times this (when 'knockback' is left out)." },
+                "time": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds he stands in the stroke (1.3 times as long when tired). Left out: the sword's own cooldown." },
+                "cost": { "type": "string", "description": "The energy rules' cost it spends (eased by Combat if the skill names it)." },
+                "lunge": { "type": "number", "minimum": 0, "description": "Px he is carried the way he faces, through the terrain rules." },
+                "lunge_share": { "type": "number", "minimum": 0, "maximum": 1, "description": "The share of the stroke he is carried in, from its start." }
+              }
+            }
+          }
+        }
+      }
     }
   ],
-  "$comment": "One entry of allOf for each id: time, energy, hours, night, farm, skills, mine, friendship, crafting, homestead, ground_detail.",
+  "$comment": "One entry of allOf for each id: time, energy, hours, night, farm, skills, mine, friendship, crafting, homestead, ground_detail, attacks.",
   "$defs": {
     "time_of_day": { "type": "string", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$", "description": "A time on a 24-hour clock, like \"06:00\"." },
     "span": {

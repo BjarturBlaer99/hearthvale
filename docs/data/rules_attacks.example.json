@@ -1,0 +1,11 @@
+{
+	"id": "attacks",
+	"combo": { "from": 0.6, "after": 0.15 },
+	"charge": { "after_slash": 0.6 },
+	"attacks": {
+		"slash": { "arc": 120, "reach": 28, "damage_added": 0, "knockback_scale": 1.0, "cost": "swing" },
+		"heavy": { "arc": 60, "reach": 30, "damage_added": 1, "knockback_scale": 1.5, "time": 0.42, "cost": "heavy" },
+		"spin": { "arc": 360, "reach": 26, "damage_added": 0, "knockback": 48, "time": 0.5, "cost": "spin" },
+		"lunge": { "arc": 40, "reach": 36, "damage_added": 1, "knockback": 56, "time": 0.38, "cost": "lunge", "lunge": 14, "lunge_share": 0.4 }
+	}
+}

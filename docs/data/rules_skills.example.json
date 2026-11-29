@@ -6,7 +6,7 @@
     "combat": {
       "name": "Combat",
       "gains": { "monster": 1, "boss": 10 },
-      "eases": ["swing", "shot"]
+      "eases": ["swing", "shot", "heavy", "spin", "lunge"]
     },
     "farming": {
       "name": "Farming",

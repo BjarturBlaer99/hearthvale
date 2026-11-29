@@ -242,3 +242,45 @@ func test_the_work_poses_are_the_last_four_columns() -> void:
 	_anim.work_pose = &"reach"
 	assert_int(_anim.frame()).is_equal(PlayerAnimator.REACH)
 	assert_int(_anim.bob()).is_equal(0)
+
+
+## The sword's other attacks (attacks-shield-bow plan, step A): until step B gives them their own
+## columns, the heavy blow shows the raise and the strike, the lunge the swing's three frames,
+## the charge the wind-up, and the spin the slash turning through the four facings.
+func test_the_swords_other_attacks_show_stand_in_frames() -> void:
+	_anim.pose = PlayerAnimator.Pose.ATTACK
+	_anim.attack_kind = AttackRules.HEAVY
+	var heavy: Dictionary = {0.0: PlayerAnimator.RAISE, 0.3: PlayerAnimator.RAISE, 0.4: PlayerAnimator.STRIKE, 1.0: PlayerAnimator.STRIKE}
+	for progress: float in heavy:
+		_anim.attack_progress = progress
+		assert_int(_anim.frame()).override_failure_message("heavy at %.1f" % progress).is_equal(int(heavy[progress]))
+	_anim.attack_kind = AttackRules.LUNGE
+	var lunge: Dictionary = {0.1: PlayerAnimator.WINDUP, 0.3: PlayerAnimator.ATTACK, 0.8: PlayerAnimator.FOLLOW}
+	for progress: float in lunge:
+		_anim.attack_progress = progress
+		assert_int(_anim.frame()).override_failure_message("lunge at %.1f" % progress).is_equal(int(lunge[progress]))
+	_anim.attack_kind = AttackRules.SLASH
+	_anim.attack_progress = 0.1
+	assert_int(_anim.frame()).is_equal(PlayerAnimator.WINDUP)
+	_anim.pose = PlayerAnimator.Pose.CHARGE
+	assert_int(_anim.frame()).is_equal(PlayerAnimator.WINDUP)
+
+
+func test_the_spin_turns_him_through_the_four_facings_from_his_own() -> void:
+	_anim.update(Vector2.UP, 0.0)
+	_anim.pose = PlayerAnimator.Pose.ATTACK
+	_anim.attack_kind = AttackRules.SPIN
+	var down: int = int(PlayerAnimator.Facing.DOWN)
+	var up: int = int(PlayerAnimator.Facing.UP)
+	var side: int = int(PlayerAnimator.Facing.SIDE)
+	# Up, then right, down, left: the blade's way round (clockwise on the screen).
+	var turns: Array = [[0.1, up, false], [0.3, side, true], [0.6, down, false], [0.9, side, false], [1.0, side, false]]
+	for turn: Array in turns:
+		_anim.attack_progress = turn[0]
+		assert_int(_anim.row()).override_failure_message("row at %.1f" % turn[0]).is_equal(int(turn[1]))
+		assert_bool(_anim.shows_flipped()).override_failure_message("mirrored at %.1f" % turn[0]).is_equal(turn[2])
+		assert_int(_anim.frame()).is_equal(PlayerAnimator.ATTACK)
+	assert_int(int(_anim.facing)).override_failure_message("his facing is his own after").is_equal(up)
+	_anim.update(Vector2.RIGHT, 0.0)
+	_anim.attack_progress = 0.3
+	assert_int(_anim.row()).override_failure_message("from facing right, a quarter on is down").is_equal(down)
