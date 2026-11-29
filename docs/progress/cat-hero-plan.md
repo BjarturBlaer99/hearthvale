@@ -26,6 +26,9 @@ and in Bram's house, the user chose **K5 "P1, from your picture"**: the pro char
 `751b6090-84c7-41a0-bc71-64b8cfddc23f` (`prompts.md`, C4), 22 px on a 32x32 canvas. 16
 generations spent (C1 to C4).
 
+**2026-11-29, step C2:** shown the summary, his sheet and the before-and-after shots and films, the
+user said **"Approve"**. C3 is not built (K4). The plan is finished.
+
 ## 1. How today's hero was made (what this plan reuses)
 
 Yesterday's bigger hero (`pixellab-art-plan.md`, "After the plan"; `art/pixellab/prompts.md`, H1 to
