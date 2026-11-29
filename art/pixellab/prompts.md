@@ -591,3 +591,32 @@ blade's removal would have taken too. The first 25 columns of the sheet are as t
 
 **The shield's icon** (`attacks/fit/fit_icon.py`): S6's candidate 0, made solid, brightened as the
 vibrant plan did, onto the master palette, laid at the end of `items.png` with its white flash.
+
+## Wandering villagers, W2: the five outdoor villagers as characters (2026-11-29; `docs/progress/wandering-villagers-plan.md`)
+
+The user's choice "Four-way walking". Each villager's front frame of today's `villager.png` (after
+the vibrant remap) laid at x 8 in a 32x32 canvas is the reference (kept by v3 as drawn, as the
+south view). Words: the villager's A9 words + the style sentence (Henrik's "muted green and brown
+colours"). Settings: `create_character` v3, reference, `n_directions` 4, low top-down; no palette.
+Raw rotations under `art/pixellab/villager-walk/<name>/`. A first try of all five failed (PixelLab
+down for over half an hour: no character made, nothing charged).
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| W1 | `create_character` v3, reference | Pip's words + the style sentence | as above | 1 | `efd9b803-a422-46ef-a95e-578c3c67ec53`, `villager-walk/pip/`: **used** |
+| W2 | `create_character` v3, reference | Rolf's words + the style sentence | as above | 1 | `7009e9ad-efea-4789-a01a-aa969182b717`, `rolf/`: not used (spear gone from the side) |
+| W3 | `create_character` v3, reference | Oda's words + the style sentence | as above | 1 | `4e83d024-d0f3-4c1d-8a73-bbd812ae590a`, `oda/`: **used** |
+| W4 | `create_character` v3, reference | Edda's words + the style sentence | as above | 1 | `b5aa96dc-5ea0-43ee-8343-749e07ce4d33`, `edda/`: not used (crook gone from the side) |
+| W5 | `create_character` v3, reference | Henrik's words + the style sentence | as above | 1 | `2eab02b0-2f32-4945-953d-61118c4f0cb6`, `henrik/`: not used (his face on his back view) |
+| W6 | `create_character` v3, reference | "Guard Rolf, village guard, iron helmet, chainmail under a blue tabard, holding a tall wooden spear upright in one hand, the spear always held and seen from every side." + the style sentence | as above | 1 | `99d88dbc-c3ea-4791-9ca5-d938218dd3b7`, `rolf-2/`: **used** (the spear faint from the side) |
+| W7 | `create_character` v3, reference | "Shepherd Edda, sturdy shepherd woman, straw hat, grey wool shawl over a brown dress, holding a tall wooden shepherd's crook upright in one hand, the crook always held and seen from every side." + the style sentence | as above | 1 | `8e7ebac5-3df0-4937-bba6-9a753838d129`, `edda-2/`: **used** |
+| W8 | `create_character` v3, reference | "Old Henrik of the marsh, thin old man with grey stubble, wide reed hat, patched olive coat, muddy boots; from behind only the back of his reed hat and his coat are seen, never his face." + the style sentence (muted) | as above | 1 | `9c68f834-8ea2-47b0-968b-9ee95c0c06a4`, `henrik-2/`: **used** |
+
+**Spent in W2: 8 generations** (the plan's estimate 10). The balance before 1,533 (the attacks
+session had spent 12 since 1,545); after, 1,525.
+
+**Fitting** (`wandering/w2/fit_figures.py` with the session's notes): each rotation onto the master
+palette by the nearest colour in Lab (the worst 16.5, Rolf's west; no colour added), stood with its
+lowest row on row 31 and its middle on column 16. The south views are today's fronts exactly.
+**By script (P14):** Pip's east, north and west made his front's 19 rows, as his front was (sides:
+two rows of his body and one of his legs; back: two of his hair and one of his legs).
