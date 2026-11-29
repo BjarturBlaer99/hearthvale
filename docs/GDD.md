@@ -86,7 +86,7 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
 |---|---|---|
 | **Wooden Sword** | Hearthvale's training yard | Swing in an arc in front of you |
 | **Wooden Shield** *(step C of the attacks plan)* | Hearthvale's training yard, by the sword | Carried; hold **F** (a pad's left trigger) to raise it: he stands, the keys turn him, and a blow from the front costs no hearts and no drained energy, only 2 energy and a little push. From the side or behind a blow lands |
-| **Bow & arrows** | The Old Keep (its item) | Hit enemies and switches at range; arrows are ammo |
+| **Bow & arrows** | The Old Keep (its item) | Hit enemies and switches at range; arrows are ammo. *(Attacks plan, step D:)* drawn for 0.15 s, the arrow leaving at the loose; the shot lasts 0.45 s, and a hit during the draw spoils it and costs nothing |
 | **Bombs** | Hearthvale shop | Blow open cracked walls; hurt enemies |
 | **Lantern** | The crypt (its item) | Carried: lights the dark around you, and lets you light torches with a right click |
 | **Iron Sword** | The crypt's Knight's Tomb | Stronger sword: half as hard again as the wooden one |

@@ -1328,11 +1328,28 @@ static func equipped_text() -> String:
 	return "Item: %s" % (ItemMenu.describe(item) if not item.is_empty() else "none")
 
 
+## Draws the bow the way the hero faces (attacks-shield-bow plan, step D): he stands still for
+## the bow's cooldown, and the arrow leaves at the loose, its draw into the shot (BowShot). The
+## arrow and the energy are spent at the loose; a hit before it spoils the shot.
 func _shoot(bow: Dictionary, ammo: StringName) -> bool:
 	var stats: Dictionary = bow.get("stats", {})
 	var direction: Vector2i = player.facing_direction()
-	if not player.motor.attack(direction, float(stats.get("cooldown", 0.45))):
+	if not player.motor.attack(direction, BowShot.time_of(stats), BowShot.loose_at(stats), BowShot.KIND):
 		return false
+	_blow_waits = true
+	at_the_blow(func() -> void: _loose(stats, ammo, direction))
+	player.sync_from_motor()
+	return true
+
+
+## The bow is loosed: an arrow, the way he faced as he drew, unless the shot was cut short
+## before it (the stroke ended early: a hit) or there is no arrow left.
+func _loose(stats: Dictionary, ammo: StringName, direction: Vector2i) -> void:
+	var shot: PlayerAttackState = player.motor.state as PlayerAttackState
+	if not player.motor.is_attacking() or shot == null or shot.progress() < shot.blow:
+		return
+	if GameState.item_count(ammo) <= 0:
+		return
 	GameState.spend_energy(GameState.energy_cost(EnergyRules.SHOT))
 	GameState.add_item(ammo, -1)
 	EventBus.sound.emit(&"arrow")
@@ -1342,8 +1359,6 @@ func _shoot(bow: Dictionary, ammo: StringName) -> bool:
 	arrow.position = player.motor.position + Vector2(direction) * 8.0
 	interactables.add_child(arrow)
 	last_projectile = arrow
-	player.sync_from_motor()
-	return true
 
 
 ## Works the cell the hero faces with what is on the item button (P3, GDD §7): the hoe tills,

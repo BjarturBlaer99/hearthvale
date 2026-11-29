@@ -118,6 +118,10 @@ const FILMS: Array = [
 	["shield_block_down", Vector2i(34, 10), Vector2.DOWN, "shield", "block", 1],
 	["shield_block_up", Vector2i(34, 13), Vector2.UP, "shield", "block", 1],
 	["shield_from_behind", Vector2i(33, 12), Vector2.LEFT, "shield", "block_behind", 1],
+	# The bow drawn and loosed (step D): one shot each way, the arrow leaving at the loose.
+	["bow_side", Vector2i(33, 12), Vector2.RIGHT, "bow", "use", 1],
+	["bow_down", Vector2i(34, 10), Vector2.DOWN, "bow", "use", 1],
+	["bow_up", Vector2i(34, 13), Vector2.UP, "bow", "use", 1],
 ]
 ## How each of the sword's other attacks is pressed in a film, and how many pictures it takes:
 ## "heavy" presses, then again 0.2 s on, as the slash follows through; "spin" holds the button
@@ -1347,6 +1351,10 @@ func _set_up_film(game_state: Node, what: String) -> void:
 		"axe":
 			game_state.call(&"add_item", &"axe", 1)
 			game_state.call(&"equip", &"axe")
+		"bow":
+			game_state.call(&"add_item", &"bow", 1)
+			game_state.call(&"add_item", &"arrow", 10)
+			game_state.call(&"equip", &"bow")
 		_:
 			for item: Array in [[&"hoe", 1], [&"watering_can", 1], [&"turnip_seeds", 3], [&"sprinkler", 1]]:
 				game_state.call(&"add_item", item[0], item[1])

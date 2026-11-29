@@ -64,7 +64,7 @@ func test_the_game_names_the_frames_in_the_order_they_stand() -> void:
 		"run_6": PlayerAnimator.RUN_6, "raise": PlayerAnimator.RAISE, "strike": PlayerAnimator.STRIKE, "pour": PlayerAnimator.POUR,
 		"reach": PlayerAnimator.REACH, "heavy_raise": PlayerAnimator.HEAVY_RAISE, "charge": PlayerAnimator.CHARGE,
 		"spin_1": PlayerAnimator.SPIN_1, "lunge_recover": PlayerAnimator.LUNGE_RECOVER, "block": PlayerAnimator.BLOCK,
-		"block_hit": PlayerAnimator.BLOCK_HIT,
+		"block_hit": PlayerAnimator.BLOCK_HIT, "bow_draw": PlayerAnimator.BOW_DRAW, "bow_loose": PlayerAnimator.BOW_LOOSE,
 	}
 	for column: String in columns:
 		assert_int((hero["frames"] as Array).find(column)).override_failure_message("the hero's %s" % column).is_equal(int(columns[column]))

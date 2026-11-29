@@ -81,7 +81,13 @@ const LUNGE_RECOVER: int = 35
 ## The shield held up, and jolted by a blow stopped on it (attacks-shield-bow plan, step C).
 const BLOCK: int = 36
 const BLOCK_HIT: int = 37
-const COLUMNS: int = 38
+## The bow drawn, at full draw, and loosed (attacks-shield-bow plan, step D; BowShot.pose()).
+const BOW_DRAW: int = 38
+const BOW_FULL: int = 39
+const BOW_LOOSE: int = 40
+const COLUMNS: int = 41
+## The bow's pictures by name (BowShot's poses).
+const BOW_COLUMNS: Dictionary = {&"draw": BOW_DRAW, &"full": BOW_FULL, &"loose": BOW_LOOSE}
 ## The spin's frames, in the order of the turn from facing down.
 const SPIN_FRAMES: int = 4
 ## The work poses by name (ToolStroke.hero_pose()).
@@ -118,8 +124,11 @@ var pose: Pose = Pose.NONE
 ## Whether the hero is sprinting (the run frames) and how far through a swing they are (0-1).
 var sprinting: bool = false
 var attack_progress: float = 0.5
-## Which of the sword's attacks ATTACK shows (AttackRules; "" or SLASH for the slash).
+## Which of the sword's attacks ATTACK shows (AttackRules; "" or SLASH for the slash), or the
+## bow's shot (BowShot.KIND).
 var attack_kind: StringName = &""
+## How far through a shot of the bow the arrow leaves (the motor's blow; BowShot.loose_at()).
+var attack_blow: float = 1.0 / 3.0
 ## Which work pose WORK shows (a key of WORK_COLUMNS).
 var work_pose: StringName = &"raise"
 
@@ -192,6 +201,8 @@ func _attack_frame() -> int:
 			if attack_progress < LUNGE_BACK_UNTIL:
 				return LUNGE_BACK
 			return LUNGE_RECOVER if attack_progress >= LUNGE_RECOVER_FROM else LUNGE
+		&"bow":
+			return int(BOW_COLUMNS[BowShot.pose(attack_progress, attack_blow)])
 	if attack_progress < WINDUP_UNTIL:
 		return WINDUP
 	return FOLLOW if attack_progress >= FOLLOW_FROM else ATTACK

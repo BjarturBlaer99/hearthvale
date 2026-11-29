@@ -256,7 +256,9 @@ func test_the_swords_other_attacks_have_columns_of_their_own() -> void:
 	}
 	for column: String in named:
 		assert_int(columns.find(column)).override_failure_message(column).is_equal(int(named[column]))
-	assert_int(PlayerAnimator.BLOCK_HIT).override_failure_message("the last column").is_equal(PlayerAnimator.COLUMNS - 1)
+	assert_int(PlayerAnimator.BOW_LOOSE).override_failure_message("the last column").is_equal(PlayerAnimator.COLUMNS - 1)
+	for pose: StringName in PlayerAnimator.BOW_COLUMNS:
+		assert_int(columns.find("bow_" + String(pose))).is_equal(int(PlayerAnimator.BOW_COLUMNS[pose]))
 	assert_int(columns.find("block")).is_equal(PlayerAnimator.BLOCK)
 	assert_int(columns.find("block_hit")).is_equal(PlayerAnimator.BLOCK_HIT)
 	assert_int(PlayerAnimator.SPIN_4 - PlayerAnimator.SPIN_1 + 1).is_equal(PlayerAnimator.SPIN_FRAMES)
@@ -302,3 +304,18 @@ func test_the_spin_turns_once_from_the_frame_that_faces_his_way() -> void:
 	assert_int(_anim.frame()).override_failure_message("the turn's end").is_equal(PlayerAnimator.SPIN_1 + (3 + 3) % 4)
 	_anim.update(Vector2.UP, 0.0)
 	assert_int(int(_anim.facing)).override_failure_message("his facing is his own after").is_equal(int(PlayerAnimator.Facing.UP))
+
+
+## The bow drawn and loosed (attacks-shield-bow plan, step D): the draw, the full draw until the
+## arrow leaves (the motor's blow), then the loose, in each facing.
+func test_a_shot_of_the_bow_draws_holds_and_looses() -> void:
+	_anim.pose = PlayerAnimator.Pose.ATTACK
+	_anim.attack_kind = BowShot.KIND
+	_anim.attack_blow = 1.0 / 3.0
+	var shot: Dictionary = {0.0: PlayerAnimator.BOW_DRAW, 0.1: PlayerAnimator.BOW_DRAW, 0.2: PlayerAnimator.BOW_FULL,
+		0.34: PlayerAnimator.BOW_LOOSE, 1.0: PlayerAnimator.BOW_LOOSE}
+	for progress: float in shot:
+		_anim.attack_progress = progress
+		assert_int(_anim.frame()).override_failure_message("the bow at %.2f" % progress).is_equal(int(shot[progress]))
+	_anim.update(Vector2.UP, 0.0)
+	assert_int(_anim.row()).override_failure_message("in his facing").is_equal(int(PlayerAnimator.Facing.UP))

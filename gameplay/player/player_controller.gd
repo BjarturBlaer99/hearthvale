@@ -493,6 +493,7 @@ func _update_visuals() -> void:
 		_animator.pose = PlayerAnimator.Pose.ATTACK
 		_animator.attack_kind = motor.attack_kind()
 		_animator.attack_progress = (motor.state as PlayerAttackState).progress()
+		_animator.attack_blow = (motor.state as PlayerAttackState).blow
 	elif motor.is_charging():
 		_animator.pose = PlayerAnimator.Pose.CHARGE
 	elif motor.is_blocking():

@@ -25,6 +25,7 @@
               "damage": { "type": "number", "minimum": 0 },
               "knockback": { "type": "number", "minimum": 0 },
               "cooldown": { "type": "number", "minimum": 0 },
+              "draw": { "type": "number", "minimum": 0, "description": "A bow's: seconds it is drawn before the arrow leaves, within its cooldown (attacks-shield-bow plan, step D)." },
               "ammo": { "type": "string" },
               "speed": { "type": "number", "minimum": 1 },
               "fuse": { "type": "number", "minimum": 0 },

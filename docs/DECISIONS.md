@@ -2109,3 +2109,6 @@ building it decided these, none of which the plan named:
   `taken_words` for its pickup (the shield names F). With the shield up he turns four ways, not
   eight, and the item button does nothing (as the sword's). A blocked blow leaves 0.3 s in which
   nothing lands, without the blink of being hurt. The shield is drawn in his own colours.
+- **Step D (the bow), chosen in building:** the draw is a stat of the bow (`draw`, 0.15 s); the
+  arrow leaves the way he faced as he drew (he is rooted, so it is the way he faces); tired, the
+  shot is as long as it always was (only the sword's attacks slow when he is tired).

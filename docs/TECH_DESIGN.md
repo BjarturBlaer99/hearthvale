@@ -239,7 +239,10 @@ res://
 
   `GameState.equipped` is the item on the button. It's saved, and the first equippable item picked up is
   equipped. The area's `use_item()` (Q / K / Y):
-  - The bow stands the hero still for its cooldown and shoots a hero-team `Arrow`.
+  - The bow stands the hero still for its cooldown and shoots a hero-team `Arrow`, at the loose
+    (attacks-shield-bow plan, step D): the motor's attack is a shot (`BowShot.KIND`) whose blow is the
+    bow's `draw` into its `cooldown`; `_shoot()` waits for the blow and `_loose()` makes the arrow and spends
+    it and the energy, unless the stroke was cut short before it. The animator shows `BowShot.pose()`.
   - Bombs set down a `Bomb`: a fuse, then a blast HitBox that hits each enemy once and spares the hero.
 
   What is on the button is chosen on **the item bar** (below, with the mouse). `GameState.equipped` is always

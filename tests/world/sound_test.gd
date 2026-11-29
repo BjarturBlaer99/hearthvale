@@ -109,6 +109,7 @@ func test_items_sound_when_used_and_say_no_when_they_cant_be() -> void:
 	field.player.face(Vector2.DOWN)
 	GameState.equip(&"bow")
 	assert_bool(field.use_item()).is_true()
+	Steps.to_the_loose(field)
 	assert_array(_heard).contains([&"arrow"])
 	_play(field, 0.6)
 	assert_bool(field.use_item()).override_failure_message("out of arrows").is_false()

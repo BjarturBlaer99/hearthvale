@@ -27,7 +27,9 @@ approves it.
 **2026-11-29, "Start step A".** Step A is built (section 8). Shown the summary and the six films
 before and after, the user said **"Approve, start B"**. Step B is built (section 9); shown the
 summary, the new poses and the films, the user said **"Approve, start C"**. Step C is built
-(section 10); waiting for the user's review.
+(section 10); shown the summary, the block's poses, the icon and the films, the user said
+**"Approve, start D"**. Step D is built (section 11): the plan is built; waiting for the user's
+review.
 
 ## 1. How it is today
 
@@ -322,3 +324,28 @@ archer) and `-- attacks` (the yard, with the shield too).
 **Fits badly:** the shield is drawn in his own colours (his frames are held to them), so it is the
 jerkin's browns and the cape's gold, not the icon's orange wood; the icon fills its 16 px, larger
 than the tools beside it.
+
+## 11. Step D as built (2026-11-29)
+
+**The arrow leaves at the loose (W1).** A press of the item key (or the left click with the bow in
+hand) starts the motor's attack as a shot (`BowShot.KIND`, `core/combat/bow_shot.gd`, pure) lasting
+the bow's `cooldown`, 0.45 s as before, with its blow at `draw` / `cooldown` (`items.json`'s new
+`draw`, 0.15 s). `AreaController._shoot()` waits for the blow (`at_the_blow()`, the motor's
+`struck`) and `_loose()` makes the arrow then, the way he faced as he drew, and spends the arrow
+and the shot's energy; a stroke cut short before the blow (a hit) spoils the shot and spends
+nothing. The left click's fallback to the sword with no arrows is as it was.
+
+**Pictures:** three columns at the end of each row of the hero's sheet (41 now): `bow_draw`,
+`bow_full`, `bow_loose`, by `BowShot.pose()` (the draw for the first half of the draw, then full
+until the loose, then loosed), from PixelLab's clip with the bow in his paws (`prompts.md` S7, 3
+generations; balance 1,517, 40 for the whole plan). The first 38 columns are as they were.
+
+**Tests:** `tests/core/combat/bow_shot_test.gd` (3), `tests/world/bow_test.gd` (3: no arrow until
+the loose and the shot as long as before; a hit during the draw spends nothing; the arrow's way),
+the animator's shot from draw to loose. **Six old tests that shot the bow now step it to the loose**
+(`Steps.to_the_loose()` in `tests/support/area_steps.gd`): `items_test`, `menus_test` (two),
+`mouse_test` (two), `sound_test`, `item_bar_test`, `energy_test` and `skills_test`. Films before and
+after: `tools/capture.gd -- <dir> film bow_side bow_down bow_up`.
+
+**Fits badly:** from the front and behind PixelLab drew the bow upright at his side rather than
+before him; the arrow (drawn in code) leaves from before him, as it always did.

@@ -41,3 +41,13 @@ static func to_the_blow(area: AreaController) -> void:
 	while motor.is_attacking() and (motor.state as PlayerAttackState).progress() < ToolStroke.BLOW:
 		motor.step(Vector2.ZERO, 1.0 / 60.0)
 	area.player.sync_from_motor()
+
+
+## Steps the hero's shot of the bow until the arrow has left (attacks-shield-bow plan, step D: it
+## leaves at the loose, its draw into the shot, not as the button is pressed). Leaves him
+## lowering the bow.
+static func to_the_loose(area: AreaController) -> void:
+	var motor: PlayerMotor = area.player.motor
+	while motor.is_attacking() and (motor.state as PlayerAttackState).progress() < (motor.state as PlayerAttackState).blow:
+		motor.step(Vector2.ZERO, 1.0 / 60.0)
+	area.player.sync_from_motor()

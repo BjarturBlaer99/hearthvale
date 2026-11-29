@@ -91,6 +91,7 @@ func test_a_swing_and_a_shot_cost_less_as_combat_rises() -> void:
 		_rest(village)
 		GameState.equip(&"bow")
 		assert_bool(village.use_item()).override_failure_message("a shot at %d points" % case[0]).is_true()
+		Steps.to_the_loose(village)
 		assert_float(GameState.energy).override_failure_message("a shot at %d points" % case[0]).is_equal_approx(50.0 - 2.0 * float(case[1]), 0.0001)
 		_rest(village)
 	# The sword is the sword it was: only its cost in energy changed.

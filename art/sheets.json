@@ -6,7 +6,7 @@
 			"what": "the hero",
 			"kind": "grid",
 			"frame": [32, 32],
-			"frames": ["idle", "blink", "walk_1", "walk_2", "walk_3", "walk_4", "walk_5", "walk_6", "windup", "slash", "follow", "hold", "fallen", "breathe", "hurt", "run_1", "run_2", "run_3", "run_4", "run_5", "run_6", "raise", "strike", "pour", "reach", "heavy_raise", "heavy_blow", "heavy_follow", "charge", "spin_1", "spin_2", "spin_3", "spin_4", "lunge_back", "lunge", "lunge_recover", "block", "block_hit"],
+			"frames": ["idle", "blink", "walk_1", "walk_2", "walk_3", "walk_4", "walk_5", "walk_6", "windup", "slash", "follow", "hold", "fallen", "breathe", "hurt", "run_1", "run_2", "run_3", "run_4", "run_5", "run_6", "raise", "strike", "pour", "reach", "heavy_raise", "heavy_blow", "heavy_follow", "charge", "spin_1", "spin_2", "spin_3", "spin_4", "lunge_back", "lunge", "lunge_recover", "block", "block_hit", "bow_draw", "bow_full", "bow_loose"],
 			"rows": ["down", "up", "side"],
 			"flash_row": false,
 			"pivot": [16, 24],

@@ -124,6 +124,7 @@ func test_the_wheel_steps_through_the_bar_and_the_number_keys_choose_a_slot() ->
 	assert_int(GameState.item_count(&"bomb")).override_failure_message("the bombs in hand are set down").is_equal(1)
 	village._unhandled_input(_key(KEY_2))
 	assert_bool(village.use_hand()).is_true()
+	Steps.to_the_loose(village)
 	assert_int(GameState.item_count(&"arrow")).override_failure_message("the bow in hand shoots").is_equal(2)
 
 

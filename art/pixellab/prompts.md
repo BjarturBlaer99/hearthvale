@@ -573,6 +573,14 @@ under `art/pixellab/attacks/751b6090-.../Idle/animations/<name>/<direction>/`.
 
 **Spent in step C: 13 generations.** The balance after: 1,520.
 
+**Step D, the bow** (the user's "At the loose" and "In his own frames"):
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| S7 | `animate_character` v3 | "shooting a wooden short bow: raise the bow in the left paw and nock an arrow, pull the string back to the cheek with the right paw and hold at full draw, then release the string so the arrow flies and the right paw springs back; the blue cape stays blue and hangs behind" | south, north, west, 6 frames, no first frame | 3 | `bow-shot` (group `f28546c0-e36a-4291-8676-f60eaffa75cd`) |
+
+**Spent in step D: 3 generations; in the whole plan 40.** The balance after: 1,517.
+
 ## What the attacks used (the fitting script `attacks/fit/fit_attacks.py`: hand edits in **bold**)
 
 | Column | Down | Up | Side |
@@ -581,6 +589,7 @@ under `art/pixellab/attacks/751b6090-.../Idle/animations/<name>/<direction>/`.
 | charge | S2 frame 2 | S2 2 | S2 2 |
 | spin 1 to 4 | S3 frames 0, 2, 3, 4, **mirrored** (so he turns the blade's way, clockwise on the screen), the same in every row; **in the two back views (2, 3) the pinks PixelLab left on the back of his head turned to his fur** | | |
 | lunge back, lunge, recover | S4 frames 1, 3, 5 | S4 1, 3, 5 | S4 1, 3, 5 |
+| bow draw, full, loose | S7 frames 2, 3, 4 | S7 1, 3, 4, **the specks where the bow faded as it was loosed cleared** | S7 1, 3, 4 |
 | block, block hit | S5 frames 1, 2 | S5 frame 0, **the hit the same a row lower; the shield's edge, given his nose's pink by his own colours, turned to his leather's brown** | S5 1, 2 |
 
 **By script, as his 75 frames were (fit_cat.py's own steps):** each laid over his rotation by its

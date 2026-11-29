@@ -139,8 +139,9 @@ the bow"; `docs/progress/attacks-shield-bow-plan.md`, all six questions as recom
 each stopped for review: A the attacks in play, B their poses, C the shield (found in the training
 yard, held on F, a block from the front), D the bow drawn and loosed (the arrow at the loose). **A is
 built and approved (2026-11-29, "Approve, start B"), seen in films, not played by hand. B is built
-and approved (2026-11-29, "Approve, start C"). C is built (2026-11-29) and waits for the user's
-review: the Wooden Shield by the sword in the training yard, held on F.** Build nothing beyond the
+and approved (2026-11-29, "Approve, start C"). C is built and approved (2026-11-29, "Approve, start
+D"): the Wooden Shield by the sword in the training yard, held on F. D is built (2026-11-29): the bow
+drawn and loosed. The plan is built and waits for the user's review.** Build nothing beyond the
 plan's list.
 
 It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
@@ -219,7 +220,8 @@ in `docs/DECISIONS.md` are superseded.
   (16, 24): soles on row 23, and a lunge or a fall reaches up to three rows lower. 38 frames a row in
   three rows (walk and run of six, a three-frame swing, four work poses, then the sword's other
   attacks since the attacks plan's step B: the heavy blow's three, the charge, the spin's four, the
-  same in every row, and the lunge's three; then the shield held up and jolted, step C), his feet and collisions
+  same in every row, and the lunge's three; then the shield held up and jolted, step C; then the
+  bow drawn, at full draw and loosed, step D), his feet and collisions
   where they always were, and the sword's reach measured from his feet (`Sword.HAND`, his belt at
   (0, -8), only says where the blade is drawn from; the reach is `CombatRules.SWORD_REACH`, 28 px
   since the user's word of 2026-11-25, was 20, and a blow never passes a wall, a closed door or
@@ -924,3 +926,8 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   a hit's source is compared with the hero's node, so a test's touch is placed against his hurt box.
   **A test that lists every item carries the shield; the axe icons are the three after the cow,
   and the shield's icon is the last.** `energy.json` names eleven costs.
+- **The bow is drawn and loosed (2026-11-29; the attacks plan's step D):** `use_item()` with the bow
+  starts the shot, and **the arrow leaves 0.15 s on** (the bow's `draw`; `BowShot`), when the arrow
+  and the shot's energy are spent. **A test that shoots and wants the arrow (`last_projectile`, the
+  count of arrows, the energy, the sound `arrow`) steps to the loose with `Steps.to_the_loose(area)`**
+  first. A hit during the draw spoils the shot and spends nothing.
