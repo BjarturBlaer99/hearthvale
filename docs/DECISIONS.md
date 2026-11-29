@@ -2065,3 +2065,22 @@ building it decided these, none of which the plan named:
   - **The east meadow runs to the map's edge** (column 47 at its height), so no one-cell trench lies
     where the woods stood. **Willowmere's edge is open water** (the marsh's base). **The North
     Fields' thicket** that hides the meadow is a grove and stays.
+- 2026-11-29 — **Villagers who walk about** (`docs/progress/wandering-villagers-plan.md`). The
+  user: "make all npcs that are not in houses walk around"; asked, they chose **WV-1 "Four-way
+  walking"** (each outdoor villager becomes a PixelLab character from their picture, walking down,
+  up and to the side, and turning to the hero: a change to the PixelLab plan's P11 for those five),
+  **WV-2 "All five"** (Pip, Guard Rolf, Farmer Oda, Shepherd Edda, Old Henrik; Oda and Henrik 2
+  cells each way, so she stays by her stall and he before his hut) and **WV-3 "About 3 cells"**.
+  Three steps, W1 to W3. Building W1 decided, beyond the plan:
+  - **A patch keeps a cell's width from every way out** (the cells beside an `AreaExit`, which
+    covers both doorsteps and the roads' ends) and off every entry the hero arrives on, so nobody
+    ever stands where he comes in or goes out.
+  - **The patch is worked out once, after everything in the area has taken its cell**, so a sign,
+    a forage spot, the stall or another villager is never in it; what lies on the ground later (a
+    drop, a pickup) is asked about at each step.
+  - **They hold still for the hero within a cell of them, and while the clock stands** (a
+    conversation, any list, build mode), finishing a step first; spoken to, they stay turned three
+    seconds, then pause as after a walk.
+  - **A walking villager makes a tree's crown fade** as the hero, a monster and a pickup do.
+  - **Nothing is saved:** each stands where the scene puts them as an area loads and each
+    morning, as before.

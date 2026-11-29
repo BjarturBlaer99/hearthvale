@@ -6,6 +6,9 @@ extends Talkable
 ## farm-look plan, phase D: F5, "Eight faces"), named by `figure`. They are the pack's short
 ## people (F3), standing at the foot of a frame as tall as the hero's, feet in the middle of the
 ## cell as before. They breathe and blink in their own time (Idling), for show only.
+## One who stands out of doors walks about a patch round where they stand (`reach`; a Wander,
+## set up by the area, which also keeps the cells they hold; docs/progress/wandering-villagers-plan.md).
+## Until they have walking pictures, the front picture is shown, with a small hop at each step.
 
 const SHEET: Texture2D = preload("res://gameplay/art/villager.png")
 ## The figures, in the sheet's order: each has three frames, resting, breathing out and blinking.
@@ -29,13 +32,22 @@ const LOOKS: Dictionary = {Idling.Look.REST: "", Idling.Look.BREATHE: "_breathe"
 const LIFT: float = 5.0
 ## Where the feet are, down from the top of the cell.
 const FEET_Y: float = 14.0 - LIFT
+## How high the hop of a step is, in px, and how far apart the hops are (two to a cell).
+const HOP: float = 1.0
+const HOP_EVERY: float = 8.0
 
 ## Which figure of the sheet is theirs (one of FIGURES; any other name shows the first).
 @export var figure: StringName = &"pip"
+## How far they walk from where the scene stands them, in cells each way; 0 stands still (the
+## villagers indoors).
+@export var reach: int = 0
 
 ## Whether they are here. A villager who stands outdoors goes home for the night (P2e): the area
 ## keeps their hours, and frees their cell while they are away.
 var present: bool = true
+
+## How they walk about, once the area has set it up (null for one who stands still).
+var wander: Wander = null
 
 var _idling: Idling
 var _look: Idling.Look = Idling.Look.REST
@@ -53,6 +65,57 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## Sets up their walk: `cells` is their patch (the area works it out), `rng` its random numbers.
+func set_up_wander(cells: Array[Vector2i], rng: RandomNumberGenerator) -> void:
+	wander = Wander.new(cell(), cells, rng)
+	position = wander.position
+
+
+## Whether they walk about (once set up).
+func wanders() -> bool:
+	return wander != null
+
+
+## Moves them on by `delta` (see Wander.step()). Returns whether the cells they hold changed.
+func walk(delta: float, blocked: Callable, hold: bool) -> bool:
+	if wander == null or not present:
+		return false
+	var changed: bool = wander.step(delta, blocked, hold)
+	if position != wander.position:
+		position = wander.position
+		queue_redraw()
+	return changed
+
+
+## The cells nobody else may enter: theirs, and while they step the next too.
+func held_cells() -> Array[Vector2i]:
+	if wander == null:
+		return [cell()]
+	return wander.held_cells()
+
+
+## Turns them to whoever speaks to them from `at`.
+func face_toward(at: Vector2i) -> void:
+	if wander != null:
+		wander.face_toward(at)
+		queue_redraw()
+
+
+## The cell they stand in, or are leaving while they step.
+func cell() -> Vector2i:
+	if wander != null:
+		return wander.cell()
+	return super()
+
+
+## How far up the picture is drawn this moment: a small hop at each half of a step.
+func hop() -> float:
+	if wander == null or not wander.is_walking():
+		return 0.0
+	var gone: float = position.distance_to(Vector2(wander.cell() * GridBody.TILE))
+	return HOP if fmod(gone, HOP_EVERY) >= HOP_EVERY * 0.5 else 0.0
+
+
 ## The frame of the sheet showing now: this villager's figure, resting, breathing out or blinking.
 func frame() -> StringName:
 	var own: StringName = figure if FIGURES.has(figure) else FIGURES[0]
@@ -60,14 +123,19 @@ func frame() -> StringName:
 
 
 ## Sends them home, or brings them back.
+## Sent home, one who walks about is back where the scene stands them when they come.
 func set_present(here: bool) -> void:
 	present = here
 	visible = here
+	if not here and wander != null:
+		wander.reset()
+		position = wander.position
 
 
 ## Gone home, they are nowhere to be talked to.
+## Stepping, they are in both cells.
 func covers(at: Vector2i) -> bool:
-	return present and super(at)
+	return present and held_cells().has(at)
 
 
 func display_name() -> String:
@@ -85,4 +153,4 @@ func prompt() -> String:
 
 func _draw() -> void:
 	SoftShadow.draw(self, Vector2(8, FEET_Y - 1.0), Vector2(6, 2.5), 1.1)
-	SpriteSheet.draw(self, SHEET, FRAMES[frame()], SIZE, Vector2(0, FEET_Y - SIZE.y + 1))
+	SpriteSheet.draw(self, SHEET, FRAMES[frame()], SIZE, Vector2(0, FEET_Y - SIZE.y + 1 - hop()))

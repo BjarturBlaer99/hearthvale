@@ -120,6 +120,7 @@ position = Vector2(288, 208)
 script = ExtResource("10_villager")
 figure = &"henrik"
 dialogue_id = &"old_henrik"
+reach = 2
 
 [node name="Entries" type="Node2D" parent="." unique_id=1936141583]
 

@@ -152,17 +152,20 @@ position = Vector2(240, 496)
 script = ExtResource("v12_villager")
 figure = &"oda"
 dialogue_id = &"farmer_oda"
+reach = 2
 
 [node name="Pip" type="Node2D" parent="Interactables" unique_id=70427012]
 position = Vector2(432, 384)
 script = ExtResource("v12_villager")
 dialogue_id = &"pip"
+reach = 3
 
 [node name="GuardRolf" type="Node2D" parent="Interactables" unique_id=2092860401]
 position = Vector2(560, 80)
 script = ExtResource("v12_villager")
 figure = &"rolf"
 dialogue_id = &"guard_rolf"
+reach = 3
 
 [node name="CryptBars" type="Node2D" parent="Interactables" unique_id=1560067211]
 position = Vector2(368, 80)
