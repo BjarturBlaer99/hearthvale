@@ -1,0 +1,36 @@
+{
+  "group_id": "6aa6a345-850e-4f11-b867-a23097b5dd7c",
+  "states": [
+    {
+      "character": {
+        "id": "61830f57-f1b3-4345-9a81-aa2556fe9def",
+        "name": "Idle",
+        "prompt": "an anthropomorphic grey tabby cat hero standing on two legs, round friendly cat face with big green eyes and tall pointed ears, dark grey stripes, a red neckerchief, a brown leather vest belted at the waist, a short blue cloak with gold trim over the shoulders, white bandages wrapped round the forearms, white paws and white chest, a striped tail curling behind, nothing carried and nothing on his back, tiny cosy medieval farming RPG sprite, top-down three-quarter view, chunky readable shape, dark outline, warm earthy colours, light from the top left.",
+        "size": {
+          "width": 24,
+          "height": 24
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-11-29T01:47:29.719391+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-11-29T01:49:15.416083"
+}

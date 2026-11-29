@@ -1,0 +1,36 @@
+{
+  "group_id": "d74ee844-27d0-4d88-8b75-ded904699725",
+  "states": [
+    {
+      "character": {
+        "id": "5fc151b4-c004-4c2b-bcea-91a51f098dd2",
+        "name": "Idle",
+        "prompt": "a small brave tabby cat wanderer walking on his hind legs, grey fur with dark tabby stripes, green eyes, pointed cat ears, red scarf, brown leather jerkin with a belt, blue cape with a gold edge hanging behind, bandaged arms, white paws, grey striped tail, empty hands, no weapon, no backpack, no bedroll, chibi with a large cat head and a short body, few flat colours, simple shapes that read at small size, tiny cosy medieval farming RPG sprite, top-down three-quarter view, dark outline, warm earthy colours, light from the top left.",
+        "size": {
+          "width": 24,
+          "height": 24
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-11-29T01:47:29.863678+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-11-29T01:49:15.959832"
+}
