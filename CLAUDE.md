@@ -138,7 +138,8 @@ animations and add 3 different attacks also also a block with a shield and a rea
 the bow"; `docs/progress/attacks-shield-bow-plan.md`, all six questions as recommended):** four steps,
 each stopped for review: A the attacks in play, B their poses, C the shield (found in the training
 yard, held on F, a block from the front), D the bow drawn and loosed (the arrow at the loose). **A is
-built (2026-11-29) and waits for the user's review.** Build nothing beyond the plan's list.
+built and approved (2026-11-29, "Approve, start B"), seen in films, not played by hand.** Build
+nothing beyond the plan's list.
 
 It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
 

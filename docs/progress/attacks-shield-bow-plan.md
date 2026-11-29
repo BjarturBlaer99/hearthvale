@@ -24,7 +24,8 @@ approves it.
   during the draw spoils it and spends nothing.
 - **P1 "In his own frames":** PixelLab draws the bow and the shield in his new poses.
 
-**2026-11-29, "Start step A".** Step A is built (section 8); waiting for the user's review.
+**2026-11-29, "Start step A".** Step A is built (section 8). Shown the summary and the six films
+before and after, the user said **"Approve, start B"**. Step B, the attacks' poses, is next.
 
 ## 1. How it is today
 
