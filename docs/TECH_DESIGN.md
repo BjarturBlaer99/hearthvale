@@ -139,10 +139,11 @@ res://
   - a swing by `attack_progress` (the motor's): wind-up until `WINDUP_UNTIL`, the slash, the follow-through
     from `FOLLOW_FROM`, each drawn for every facing. Pictures only: the sword's HitBox is live for the whole
     swing, as before, and is measured from his feet. `Sword.HAND` (his belt) is only where the blade is drawn from
-  - the sword's other attacks by `attack_kind` (attacks-shield-bow plan, step A): the heavy blow raised until
-    `HEAVY_RAISED_UNTIL` then struck, the lunge drawn back, thrust and recovered, the spin turning through the
-    four facings from his own (`SPIN_TURN`), and the `CHARGE` pose. Until step B they show frames he has
-    (`STAND_INS`: the raise and strike, the swing's three, the wind-up)
+  - the sword's other attacks by `attack_kind` (attacks-shield-bow plan, steps A and B), in columns of their own
+    after the work poses: the heavy blow raised until `HEAVY_RAISED_UNTIL`, struck, then followed through from
+    `HEAVY_FOLLOW_FROM`; the lunge drawn back, thrust and recovered; the `CHARGE` pose; and the spin's
+    `SPIN_FRAMES` frames (front, turned left, back, turned right), the same in every row, started at the one
+    that faces his way (`spin_step()`) and always read from the front row, so he turns the way the blade does
   - poses for a hit (`HURT`, a flinch) and for landing from a ledge hop (`LAND`, for `LAND_TIME`)
   - a pose that overrides both: swinging the sword, lying fallen at zero hearts, or holding an item
     overhead (always seen from the front)

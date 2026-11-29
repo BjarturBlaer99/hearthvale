@@ -2099,3 +2099,8 @@ building it decided these, none of which the plan named:
   - **No new sound:** every attack plays the sword's; the charge's glint is drawn, not heard.
   - **Until step B the new attacks show frames he has** (the raise and strike, the swing's three,
     the wind-up; the spin the slash turning through the four facings).
+- **Step B (the poses), chosen in building:** the spin is four frames from one clip seen from the
+  front, mirrored to turn the blade's way and the same in every row (the plan's table had four a
+  row too, started at each row's facing; one set read from the front row turns every facing the
+  same way, right included). No blade is taken off the new clips (none was drawn; his paws are
+  white). The spin's back views lose the pinks PixelLab left on the back of his head.

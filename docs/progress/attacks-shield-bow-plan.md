@@ -255,3 +255,30 @@ one, and a slash standing).
 **Fits badly, for step B:** the stand-in frames (the heavy blow's raise is both paws clasped over
 his head, the tool's; the spin jumps between four facings); the heavy blow's blade, brought down
 toward the viewer, reads as a stick held out below him when he faces down.
+
+## 9. Step B as built (2026-11-29)
+
+**His own poses for the three attacks:** eleven columns at the end of each row of
+`gameplay/player/player_sheet.png` (now 36 columns, 1,152 px wide): heavy raise, heavy blow, heavy
+follow, charge, spin 1 to 4, lunge back, lunge, lunge recover. Four PixelLab clips on the cat
+(`art/pixellab/prompts.md`, S1 to S4: v3 for the heavy blow, the charge and the lunge in three
+facings, skeleton-v3's `spin_once` for the spin), 12 generations (balance 1,533), fitted by
+`fit_attacks.py` (the cat's script's own steps; in the notes folder `attacks/fit/`). The first 25
+columns are as they were, pixel for pixel; no colour joined the palette.
+
+**One change from section 5's table:** the spin is **four frames, the same in every row**, one
+clip seen from the front turning once (front, turned left, back, turned right), mirrored so he
+turns the way the blade does. `PlayerAnimator` starts the turn at the frame that faces his way
+(down 0, left 1, up 2, right 3) and shows the front row's frames (`spin_step()`), so every facing,
+right included, turns the same way as the blade. The stand-ins of step A are gone
+(`STAND_INS`, `SPIN_TURN`); the heavy blow follows through from 0.75 (`HEAVY_FOLLOW_FROM`).
+
+**Fits badly:** the heavy blow from behind (up) hardly moves his arm (the cape flares; the blade
+in code carries the blow); from the front the lunge's paw out toward the viewer reads as a crouch;
+the spin's turned-away frame still shows a little of his face's side.
+
+**Tests:** `player_animator_test.gd` names the new columns and checks the heavy blow's, the
+lunge's, the charge's and the spin's frames from every facing; `art_sheets_test.gd` names four of
+them; the sheet tests check every new frame is painted and stands on his feet. Films before
+(step A's stand-ins) and after: `tools/capture.gd -- <dir> film sword_heavy_down sword_heavy_side
+sword_spin sword_spin_up sword_lunge_side sword_lunge_up`.

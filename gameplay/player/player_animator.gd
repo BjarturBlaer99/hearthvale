@@ -63,7 +63,24 @@ const RAISE: int = 21
 const STRIKE: int = 22
 const POUR: int = 23
 const REACH: int = 24
-const COLUMNS: int = 25
+## The sword's other attacks (attacks-shield-bow plan, step B), at the end of each row: the heavy
+## blow raised, struck and followed through; the charge; the spin's 4 frames, the same in every
+## row, in the order of the turn (front, his left side, back, his right side, clockwise on the
+## screen as the blade turns); the lunge drawn back, thrust and recovered.
+const HEAVY_RAISE: int = 25
+const HEAVY_BLOW: int = 26
+const HEAVY_FOLLOW: int = 27
+const CHARGE: int = 28
+const SPIN_1: int = 29
+const SPIN_2: int = 30
+const SPIN_3: int = 31
+const SPIN_4: int = 32
+const LUNGE_BACK: int = 33
+const LUNGE: int = 34
+const LUNGE_RECOVER: int = 35
+const COLUMNS: int = 36
+## The spin's frames, in the order of the turn from facing down.
+const SPIN_FRAMES: int = 4
 ## The work poses by name (ToolStroke.hero_pose()).
 const WORK_COLUMNS: Dictionary = {&"raise": RAISE, &"strike": STRIKE, &"pour": POUR, &"reach": REACH}
 ## Walk order from standing: legs passing first, then a step, so setting off doesn't jump.
@@ -78,23 +95,15 @@ const BREATH_OUT: float = 0.9
 ## follow-through.
 const WINDUP_UNTIL: float = 0.18
 const FOLLOW_FROM: float = 0.6
-## The sword's other attacks (attacks-shield-bow plan, step A), by how far through they are:
-## the heavy blow is raised until HEAVY_RAISED_UNTIL, then struck; the lunge drawn back until
-## LUNGE_BACK_UNTIL, thrust, then recovered from LUNGE_RECOVER_FROM. Until step B gives them
-## their own columns they show frames he has (STAND_INS); the spin shows the slash turning
-## through the four facings, a quarter of the turn each (SPIN_TURN).
+## The sword's other attacks (attacks-shield-bow plan, steps A and B), by how far through they
+## are: the heavy blow is raised until HEAVY_RAISED_UNTIL (the Sword brings the blade down then),
+## struck, then followed through from HEAVY_FOLLOW_FROM; the lunge drawn back until
+## LUNGE_BACK_UNTIL, thrust, then recovered from LUNGE_RECOVER_FROM; the spin turns once, its
+## frames started at the one that faces his way.
 const HEAVY_RAISED_UNTIL: float = 0.35
+const HEAVY_FOLLOW_FROM: float = 0.75
 const LUNGE_BACK_UNTIL: float = 0.15
 const LUNGE_RECOVER_FROM: float = 0.7
-## The frames each attack's parts show, and the charge's.
-const STAND_INS: Dictionary = {
-	&"heavy_raise": RAISE, &"heavy_blow": STRIKE,
-	&"lunge_back": WINDUP, &"lunge": ATTACK, &"lunge_recover": FOLLOW,
-	&"spin": ATTACK, &"charge": WINDUP,
-}
-## The spin's turn from facing down, as [facing, mirrored]: down, left, up, right (clockwise on
-## the screen, as the blade turns).
-const SPIN_TURN: Array = [[Facing.DOWN, false], [Facing.SIDE, false], [Facing.UP, false], [Facing.SIDE, true]]
 ## Standing, the eyes close for BLINK_TIME every BLINK_EVERY seconds.
 const BLINK_EVERY: float = 3.4
 const BLINK_TIME: float = 0.14
@@ -145,7 +154,7 @@ func frame() -> int:
 		Pose.ATTACK:
 			return _attack_frame()
 		Pose.CHARGE:
-			return int(STAND_INS[&"charge"])
+			return CHARGE
 		Pose.HURT:
 			return HURT
 		Pose.LAND:
@@ -167,25 +176,25 @@ func frame() -> int:
 func _attack_frame() -> int:
 	match attack_kind:
 		&"heavy":
-			return int(STAND_INS[&"heavy_raise" if attack_progress < HEAVY_RAISED_UNTIL else &"heavy_blow"])
+			if attack_progress < HEAVY_RAISED_UNTIL:
+				return HEAVY_RAISE
+			return HEAVY_FOLLOW if attack_progress >= HEAVY_FOLLOW_FROM else HEAVY_BLOW
 		&"spin":
-			return int(STAND_INS[&"spin"])
+			return SPIN_1 + spin_step()
 		&"lunge":
 			if attack_progress < LUNGE_BACK_UNTIL:
-				return int(STAND_INS[&"lunge_back"])
-			return int(STAND_INS[&"lunge_recover" if attack_progress >= LUNGE_RECOVER_FROM else &"lunge"])
+				return LUNGE_BACK
+			return LUNGE_RECOVER if attack_progress >= LUNGE_RECOVER_FROM else LUNGE
 	if attack_progress < WINDUP_UNTIL:
 		return WINDUP
 	return FOLLOW if attack_progress >= FOLLOW_FROM else ATTACK
 
 
 ## Sheet row of the current frame: the facing, but an item is always held up facing front, and
-## a spin turns through the facings.
+## the spin's frames are the front row's (every row has the same).
 func row() -> int:
-	if pose == Pose.HOLD:
+	if pose == Pose.HOLD or _spinning():
 		return int(Facing.DOWN)
-	if _spinning():
-		return int(_spin_step()[0])
 	return int(facing)
 
 
@@ -193,15 +202,19 @@ func _spinning() -> bool:
 	return pose == Pose.ATTACK and attack_kind == &"spin"
 
 
-## Where the spin has turned him: [facing, mirrored], starting from the way he faces.
-func _spin_step() -> Array:
-	var start: int = 0
-	for i: int in SPIN_TURN.size():
-		var turn: Array = SPIN_TURN[i]
-		if int(turn[0]) == int(facing) and (facing != Facing.SIDE or bool(turn[1]) == flip_h):
-			start = i
-	var quarter: int = mini(floori(attack_progress * SPIN_TURN.size()), SPIN_TURN.size() - 1)
-	return SPIN_TURN[(start + quarter) % SPIN_TURN.size()]
+## Which of the spin's frames shows now: the turn started at the frame that faces his way (down
+## 0, left a quarter on, up half, right three quarters), a frame each 1 / SPIN_FRAMES of the turn.
+func spin_step() -> int:
+	var quarter: int = 0
+	match facing:
+		Facing.SIDE:
+			quarter = 3 if flip_h else 1
+		Facing.UP:
+			quarter = 2
+	@warning_ignore("integer_division")
+	var start: int = quarter * SPIN_FRAMES / 4
+	var step: int = mini(floori(attack_progress * SPIN_FRAMES), SPIN_FRAMES - 1)
+	return (start + step) % SPIN_FRAMES
 
 
 ## Texture region of the current frame.
@@ -211,8 +224,6 @@ func region() -> Rect2:
 
 ## Whether to mirror the frame: facing right, on the side row.
 func shows_flipped() -> bool:
-	if _spinning():
-		return bool(_spin_step()[1]) and row() == int(Facing.SIDE)
 	return flip_h and row() == int(Facing.SIDE)
 
 

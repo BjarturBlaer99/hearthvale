@@ -138,8 +138,9 @@ animations and add 3 different attacks also also a block with a shield and a rea
 the bow"; `docs/progress/attacks-shield-bow-plan.md`, all six questions as recommended):** four steps,
 each stopped for review: A the attacks in play, B their poses, C the shield (found in the training
 yard, held on F, a block from the front), D the bow drawn and loosed (the arrow at the loose). **A is
-built and approved (2026-11-29, "Approve, start B"), seen in films, not played by hand.** Build
-nothing beyond the plan's list.
+built and approved (2026-11-29, "Approve, start B"), seen in films, not played by hand. B is built
+(2026-11-29) and waits for the user's review: eleven columns at the end of each row of the hero's
+sheet.** Build nothing beyond the plan's list.
 
 It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
 
@@ -214,8 +215,10 @@ in `docs/DECISIONS.md` are superseded.
   `cat-hero-plan.md`), **22 px tall with his ears** from the front (the size the wanderer had since the
   user's word of 2026-11-28; from behind and the side a row or two of his cape is taken out so his ears
   fit the frame), in his 32x32 frames (`PlayerAnimator.FRAME_SIZE`), his feet at `PlayerAnimator.FEET`
-  (16, 24): soles on row 23, and a lunge or a fall reaches up to three rows lower. 25 frames a row in
-  three rows (walk and run of six, a three-frame swing, four work poses), his feet and collisions
+  (16, 24): soles on row 23, and a lunge or a fall reaches up to three rows lower. 36 frames a row in
+  three rows (walk and run of six, a three-frame swing, four work poses, then the sword's other
+  attacks since the attacks plan's step B: the heavy blow's three, the charge, the spin's four, the
+  same in every row, and the lunge's three), his feet and collisions
   where they always were, and the sword's reach measured from his feet (`Sword.HAND`, his belt at
   (0, -8), only says where the blade is drawn from; the reach is `CombatRules.SWORD_REACH`, 28 px
   since the user's word of 2026-11-25, was 20, and a blow never passes a wall, a closed door or

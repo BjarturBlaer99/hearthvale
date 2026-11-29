@@ -547,3 +547,34 @@ a comment line (`# cat hero:`; his cape's blues, his nose and ears' pinks, his e
 **Seen from behind and from the side** he is drawn a row or two taller than from the front (the ears
 stand higher): rows 8 and 11 above his soles (behind) and row 9 (side), in the cape, are taken out
 of every frame of those rows, so the ears keep their tips and his height holds steady in a row.
+
+## The sword's other attacks (2026-11-29; `docs/progress/attacks-shield-bow-plan.md`, step B)
+
+The user's request: "add more attack animations and add 3 different attacks"; step A made the
+heavy blow, the spin and the lunge play, and step B gives them poses of their own. All four calls
+are on the cat, `751b6090-84c7-41a0-bc71-64b8cfddc23f`, without a palette; the raw frames are
+under `art/pixellab/attacks/751b6090-.../Idle/animations/<name>/<direction>/`.
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| S1 | `animate_character` v3 | "an overhead chop with one empty paw, nothing held, no weapon: raise the right arm high straight above the head, then bring it down hard in front, bending forward a little, and follow through low; the blue cape stays blue and hangs behind" | south, north, west, 6 frames, no first frame | 3 | `attack-heavy` (group `f2cd186a-8035-4e76-9226-e16a3cb49471`) |
+| S2 | `animate_character` v3 | "crouching ready to spin with empty paws, nothing held, no weapon: knees bent, the body twisted away, one arm drawn back low behind the hip, holding the pose still and tense; the blue cape stays blue and hangs behind" | south, north, west, 4 frames, no first frame | 3 | `attack-charge` (`0d122988-6e26-497b-b50a-57afa22f1686`) |
+| S3 | `animate_character` skeleton-v3 | the library move `spin_once` ("spinning around once on the spot with one arm stretched out, nothing held") | south, 8 frames | 3 | `attack-spin` (`ea79579f-3f0f-4941-bdab-b9651b651d7f`): front, turned away, back, turned round, then front again |
+| S4 | `animate_character` v3 | "a lunging thrust with one empty paw, nothing held, no weapon: draw the arm back, then take a long step forward and stab the paw straight ahead with the arm fully stretched, then pull back; the blue cape stays blue and flows behind" | south, north, west, 6 frames, no first frame | 3 | `attack-lunge` (`c8259523-606d-43a5-a9c9-9b7475317ecf`) |
+
+**Spent in step B: 12 generations.** The balance after: 1,533.
+
+## What the attacks used (the fitting script `attacks/fit/fit_attacks.py`: hand edits in **bold**)
+
+| Column | Down | Up | Side |
+|---|---|---|---|
+| heavy raise, blow, follow | S1 frames 1, 3, 4 | S1 1, 3, 4 | S1 2, 3, 4 |
+| charge | S2 frame 2 | S2 2 | S2 2 |
+| spin 1 to 4 | S3 frames 0, 2, 3, 4, **mirrored** (so he turns the blade's way, clockwise on the screen), the same in every row; **in the two back views (2, 3) the pinks PixelLab left on the back of his head turned to his fur** | | |
+| lunge back, lunge, recover | S4 frames 1, 3, 5 | S4 1, 3, 5 | S4 1, 3, 5 |
+
+**By script, as his 75 frames were (fit_cat.py's own steps):** each laid over his rotation by its
+shape, held to his own colours, the tail's tip cut from behind, the cape shortened from behind and
+the side, stood on his soles, brightened as the vibrant plan did, and onto the master palette (no
+colour added). **No blade was taken off:** the clips drew none, and his paws are white, which the
+blade's removal would have taken too. The first 25 columns of the sheet are as they were.
