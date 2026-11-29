@@ -194,3 +194,37 @@ At each stop all tests pass (`--continue`). Nothing is pushed or merged until as
   HUD's gold is now a step duller than the world's golds beside it.
 - **Tests:** the whole suite, 1,344 cases, exit 0.
 
+## V2 as built (2026-11-29): the woods round the maps taken away
+
+- **The sketches** (`tools/greybox/build_maps.gd`): Hearthvale's north rise row and its ring blocks
+  gone, the east meadow one column wider (to the edge, at height 1), the two opened gaps and the
+  nook's block no longer needed; the North Fields', the South Field's and Willowmere's four or five
+  ring blocks gone (Willowmere's edge is its base, open water); the homestead sketch's `T` are `.`
+  and the legend's `T` gone. The Old Wood, the North Fields' thicket, the meadow's and the farm's
+  old trees, the cherries and the willows stay. The five maps re-baked: only their tile layers
+  changed (and Pip's `figure` line, its default, dropped by the save: nothing changes).
+- **The heart piece** in Hearthvale's west edge at (0, 30): two more tufts of tall grass, (0, 29)
+  and (0, 31), so it is still reached only by cutting (he moves one axis at a time, so the corner
+  between two tufts is closed).
+- **Pastures:** the edge of the map closes a pasture as a fence does (`Pasture._kind()` and
+  `GameState.pasture_kind()` answer `WALL` off the map, where they answered `OPEN`), so a pen
+  fenced against the woods in a save stays a pen, and gains the rim's grass. `docs/DECISIONS.md`
+  says why.
+- **Tests that followed:** `village_test.gd` (the edge is open and keeps him in; the east meadow at
+  height 1 to the edge; a house's roof for the wall a save left him in), `home_test.gd` and
+  `nature_test.gd` (266 more cells reachable), `homestead_test.gd` (the village's west edge open;
+  the farm's edge open, no tree on it, and the edge keeps him in), `willowmere_test.gd` (the meadow
+  to the edge, the way out only at the planks), `quarry_test.gd` (the outcrop on an open edge),
+  `decor_test.gd` (every kind of tree only in the Old Wood), `animals_state_test.gd` and
+  `build_mode_test.gd` (the land at the edge is grass and can be built on). **Added:**
+  `pasture_test.gd`, a pen against the map's edge is closed.
+- **Seen:** 15 capture shots before and after (`vibrant/v2/compare/`): the north rise, the east
+  meadow, the keep road, the washing line and the nook, the North Fields' road, hidden meadow,
+  stream and quarry mouth, the South Field and its ruin, Willowmere by day and night, the farm by
+  day and night, the sheep and cows. `tools/play_days.gd` days=2 speed=4: two days, nothing failed
+  (`vibrant/v2/play/`).
+- **What fits less well, said plainly:** the maps end at the screen's edge with nothing to say
+  so: a road's end and any other cell of the edge look alike; the North Fields' thicket and the
+  quarry's outcrop now stand alone at their edges; the Old Wood is the one map still ringed.
+- **Tests:** the whole suite, 1,345 cases, exit 0.
+

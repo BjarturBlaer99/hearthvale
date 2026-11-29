@@ -19,8 +19,9 @@ const FRAME: float = 1.0 / 60.0
 ## Open grass east of the path to the farmhouse's door: rows 12 and 13, columns 29 to 37.
 const START: Vector2i = Vector2i(30, 13)
 const YARD: Vector2i = Vector2i(33, 12)
+## The land at the map's edge: the woods until the vibrant plan's V2 (2026-11-29), open land now.
+const EDGE: Vector2i = Vector2i(1, 13)
 ## One cell of each thing the plan says is never built on.
-const WOODS: Vector2i = Vector2i(1, 13)
 const OLD_TREE: Vector2i = Vector2i(34, 8)
 const HOUSE: Vector2i = Vector2i(27, 10)
 const ROAD: Vector2i = Vector2i(31, 14)
@@ -330,8 +331,7 @@ func test_the_ghost_is_green_where_it_fits_and_red_with_the_reason_where_not() -
 	assert_str(farm.hud.build_words()).is_equal("Fence x12")
 	# Every refusal of the plan's table that the land can show, with its words.
 	var rows: Array = [
-		[WOODS, Placement.NO_GROUND_WORDS, "the woods at the edge"], [OLD_TREE, Placement.NO_GROUND_WORDS, "an old tree"],
-		[HOUSE, Placement.NO_GROUND_WORDS, "the house"], [Vector2i(0, 12), Placement.NO_GROUND_WORDS, "the edge of the map"],
+		[OLD_TREE, Placement.NO_GROUND_WORDS, "an old tree"], [HOUSE, Placement.NO_GROUND_WORDS, "the house"],
 		[ROAD, Placement.ROAD_WORDS, "the road"], [DOOR_PATH, Placement.ROAD_WORDS, "the path to the door"],
 		[WAY_OUT, Placement.ROAD_WORDS, "the way out"], [DOOR, Placement.ROAD_WORDS, "the door itself is a way out"],
 		[FIELD, Placement.FIELD_WORDS, "the field"], [Vector2i(33, 22), Placement.FIELD_WORDS, "the field's far corner"],
@@ -351,6 +351,11 @@ func test_the_ghost_is_green_where_it_fits_and_red_with_the_reason_where_not() -
 	assert_int(GameState.homestead().placed_count()).is_equal(0)
 	assert_int(GameState.item_count(&"fence")).is_equal(12)
 	assert_int(_changes).is_equal(0)
+	# The land runs to the map's edge, and can be built on there (the woods are gone).
+	for edge: Vector2i in [EDGE, Vector2i(0, 12)]:
+		farm.build.point_at(edge)
+		assert_that(farm.build.cell).override_failure_message("%s is on screen" % edge).is_equal(edge)
+		assert_bool(farm.build.fits()).override_failure_message("%s, at the edge, is land to build on" % edge).is_true()
 	# The pond: water is nowhere to stand. (He walks there to see it.)
 	farm.build.close()
 	farm.player.motor.place(Vector2i(12, 20))

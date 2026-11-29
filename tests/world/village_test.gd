@@ -46,9 +46,16 @@ func test_the_layout_has_stairs_a_one_way_ledge_solid_buildings_and_a_way_out() 
 	assert_bool(reachable.has(Vector2i(23, 35))).override_failure_message("the south road out").is_true()
 	assert_that(query.check_move(Vector2i(38, 16), Vector2i(37, 16)).kind).is_equal(MoveResult.Kind.DROP)
 	assert_that(query.check_move(Vector2i(37, 16), Vector2i(38, 16)).kind).override_failure_message("the ledge is one way").is_equal(MoveResult.Kind.BLOCKED)
-	for solid: Vector2i in [Vector2i(8, 12), Vector2i(17, 14), Vector2i(24, 3), Vector2i(18, 19), Vector2i(30, 27), Vector2i(0, 20)]:
+	for solid: Vector2i in [Vector2i(8, 12), Vector2i(17, 14), Vector2i(24, 3), Vector2i(18, 19), Vector2i(30, 27)]:
 		assert_bool(query.grid.is_solid(solid)).override_failure_message("%s is solid" % solid).is_true()
 		assert_bool(reachable.has(solid)).override_failure_message("%s can't be entered" % solid).is_false()
+	# No woods round the edges (the vibrant plan, V2, 2026-11-29): the ground runs to the map's
+	# edge, and the edge itself keeps him in.
+	for edge: Vector2i in [Vector2i(0, 20), Vector2i(47, 20), Vector2i(10, 35), Vector2i(30, 35)]:
+		assert_bool(reachable.has(edge)).override_failure_message("%s, at the edge, is open ground" % edge).is_true()
+	assert_str(query.check_move(Vector2i(0, 20), Vector2i(-1, 20)).reason).override_failure_message("the edge keeps him in").is_equal("out of bounds")
+	assert_str(query.check_move(Vector2i(47, 20), Vector2i(48, 20)).reason).is_equal("out of bounds")
+	assert_int(query.grid.height_at(Vector2i(47, 20))).override_failure_message("the east meadow runs to the edge").is_equal(1)
 
 
 func test_standing_on_an_item_and_using_it_picks_it_up() -> void:
@@ -90,12 +97,8 @@ func test_a_save_that_left_the_hero_in_a_wall_starts_him_at_the_areas_start() ->
 	var plan: Node = (load(SCENE) as PackedScene).instantiate()
 	var grid: HeightGrid = HeightGridBuilder.from_layer(plan.get_node(^"Height") as TileMapLayer)
 	plan.free()
-	var wall: Vector2i = Vector2i(-1, -1)
-	for x: int in grid.size.x:
-		if grid.is_solid(Vector2i(x, 0)):
-			wall = Vector2i(x, 0)
-			break
-	assert_that(wall).override_failure_message("the village's north edge has something solid in it").is_not_equal(Vector2i(-1, -1))
+	var wall: Vector2i = Vector2i(8, 12)
+	assert_bool(grid.is_solid(wall)).override_failure_message("a house's roof is solid").is_true()
 	GameState.new_game()
 	GameState.update_player(&"village", wall)
 	var area: AreaController = await _village()

@@ -72,17 +72,16 @@ func test_the_marsh_is_reached_from_the_east_meadow_and_back() -> void:
 
 
 func test_only_two_cells_of_the_village_changed() -> void:
-	# The east tree line is solid from top to bottom but for the two cells of the way out.
+	# The east tree line is gone since the vibrant plan's V2 (2026-11-29): the east meadow runs to
+	# the map's edge, open and at its own height. The way out is still the two cells at the
+	# planks' end, and no other cell of the edge.
 	var village: AreaController = _load(VILLAGE)
-	var open: Array[Vector2i] = []
-	for y: int in range(8, 34):
-		if not village.grid.is_solid(Vector2i(47, y)):
-			open.append(Vector2i(47, y))
-	assert_array(open).is_equal([Vector2i(47, 17), Vector2i(47, 18)])
 	var walk: AreaExit = village.interactables.get_node(^"MarshWalk")
-	for cell: Vector2i in open:
-		assert_bool(walk.covers(cell)).override_failure_message("%s is the way out, nothing else" % cell).is_true()
+	for y: int in range(12, 30):
+		var cell: Vector2i = Vector2i(47, y)
+		assert_bool(village.grid.is_solid(cell)).override_failure_message("%s is open" % cell).is_false()
 		assert_int(village.grid.height_at(cell)).override_failure_message("level with the meadow").is_equal(1)
+		assert_bool(walk.covers(cell)).override_failure_message("%s is the way out only at the planks" % cell).is_equal(y == 17 or y == 18)
 
 
 func test_water_and_reeds_stop_him_and_the_boards_do_not() -> void:

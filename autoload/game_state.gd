@@ -971,7 +971,9 @@ func land_map() -> LandMap:
 ## with what he has cleared, set down and built laid over it.
 func pasture_kind(cell: Vector2i) -> StringName:
 	var land: LandMap = land_map()
-	if not land.in_bounds(cell) or land.is_road(cell):
+	if not land.in_bounds(cell):
+		return Pasture.WALL
+	if land.is_road(cell):
 		return Pasture.OPEN
 	var home: Homestead = homestead()
 	if land.is_solid(cell) or home.standing_at(cell) != &"" or building_covering(homestead_rules().area, cell) != &"":

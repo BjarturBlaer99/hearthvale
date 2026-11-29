@@ -81,14 +81,11 @@ func test_the_farm_is_reached_by_the_lanes_west_end_and_back() -> void:
 func test_four_cells_of_the_village_changed_and_no_others() -> void:
 	var village: AreaController = _load(VILLAGE)
 	var layer: TileMapLayer = village.get_node(^"Height")
-	# The west tree line is solid from top to bottom but for the lane's two rows, and the nook
-	# by the field that was always there.
-	var open: Array[Vector2i] = []
+	# The west edge is open ground from top to bottom since the vibrant plan's V2 (2026-11-29:
+	# the woods round the edges taken away); the lane's two rows are still the lane.
 	for y: int in range(8, 34):
 		for x: int in 2:
-			if not village.grid.is_solid(Vector2i(x, y)):
-				open.append(Vector2i(x, y))
-	assert_array(open).is_equal([Vector2i(0, 16), Vector2i(1, 16), Vector2i(0, 17), Vector2i(1, 17), Vector2i(0, 30), Vector2i(1, 30)])
+			assert_bool(village.grid.is_solid(Vector2i(x, y))).override_failure_message("(%d, %d) is open" % [x, y]).is_false()
 	# The four new cells are lane, level with the lane, and the lane runs unbroken from the
 	# edge to where it always began.
 	var road: AreaExit = village.interactables.get_node(^"WestRoad")
@@ -102,7 +99,7 @@ func test_four_cells_of_the_village_changed_and_no_others() -> void:
 	# Nothing else: every other cell is as solid or as open as it was (the count of cells that
 	# can be walked to from the square is the old count and four; tests/world/home_test.gd and
 	# nature_test.gd hold the number), and the houses, the well and the pond stand where they did.
-	for solid: Vector2i in [Vector2i(8, 12), Vector2i(17, 14), Vector2i(24, 3), Vector2i(18, 19), Vector2i(30, 27), Vector2i(0, 15), Vector2i(1, 18), Vector2i(0, 20), Vector2i(2, 19)]:
+	for solid: Vector2i in [Vector2i(8, 12), Vector2i(17, 14), Vector2i(24, 3), Vector2i(18, 19), Vector2i(30, 27), Vector2i(2, 19)]:
 		assert_bool(village.grid.is_solid(solid)).override_failure_message("%s is solid" % solid).is_true()
 	for cottage_cell: Vector2i in [Vector2i(6, 11), Vector2i(11, 13), Vector2i(7, 14), Vector2i(9, 14)]:
 		assert_bool(village.grid.is_solid(cottage_cell)).override_failure_message("the old cottage still stands: %s" % cottage_cell).is_true()
@@ -161,7 +158,8 @@ func test_the_land_is_as_the_plan_drew_it() -> void:
 	var farm: AreaController = _load(FARM)
 	var layer: TileMapLayer = farm.get_node(^"Height")
 	assert_that(farm.grid.size).override_failure_message("the size of the North Fields and Willowmere: one screen wide").is_equal(Vector2i(40, 30))
-	# Woods all round, two deep, but for the way out.
+	# No woods round the edges since the vibrant plan's V2 (2026-11-29): the land runs to the
+	# map's edge, open all round, and the edge itself keeps him in. The way out is the road's end.
 	var way_out: AreaExit = farm.interactables.get_node(^"EastRoad")
 	assert_that(way_out.cell()).is_equal(Vector2i(39, 14))
 	assert_that(way_out.size).is_equal(Vector2i(1, 2))
@@ -170,8 +168,9 @@ func test_the_land_is_as_the_plan_drew_it() -> void:
 			var cell: Vector2i = Vector2i(x, y)
 			if Rect2i(2, 2, 36, 26).has_point(cell):
 				continue
-			var is_way: bool = Rect2i(38, 14, 2, 2).has_point(cell)
-			assert_bool(farm.grid.is_solid(cell)).override_failure_message("the edge at %s" % cell).is_equal(not is_way)
+			assert_bool(farm.grid.is_solid(cell)).override_failure_message("the edge at %s is open" % cell).is_false()
+			assert_bool(farm.scenery.by_cell.has(cell)).override_failure_message("no tree at the edge, %s" % cell).is_false()
+	assert_str(farm.terrain.check_move(Vector2i(0, 10), Vector2i(-1, 10)).reason).override_failure_message("the edge keeps him in").is_equal("out of bounds")
 	# The farmhouse: thatch, a half-timbered floor, a ground floor, solid but for its door.
 	for x: int in HOUSE.size.x:
 		for y: int in HOUSE.size.y:

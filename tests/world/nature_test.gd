@@ -95,8 +95,9 @@ func test_hearthvale_has_cherry_trees_in_the_eight_approved_cells_and_no_other_c
 	# (And one more since P2b: the doorway of the hero's cottage, tests/world/home_test.gd; two
 	# since Willowmere: the way out through the east tree line, tests/world/willowmere_test.gd;
 	# four since the Homestead: the lane's west end, tests/world/homestead_test.gd; and six fewer
-	# since its phase 4: Farmer Oda's stall, tests/world/oda_stall_test.gd.)
-	assert_int(reachable.size()).is_equal(REACHABLE_BEFORE - NEW_CHERRY_CELLS.size() + 1 + 2 + 4 - 6)
+	# since its phase 4: Farmer Oda's stall, tests/world/oda_stall_test.gd; and 266 more since the
+	# vibrant plan's V2, 2026-11-29: the woods round the edges taken away, tests/world/village_test.gd.)
+	assert_int(reachable.size()).is_equal(REACHABLE_BEFORE - NEW_CHERRY_CELLS.size() + 1 + 2 + 4 - 6 + 266)
 	for must: Vector2i in [Vector2i(10, 4), Vector2i(42, 20), Vector2i(23, 35), Vector2i(36, 1), Vector2i(16, 15), Vector2i(30, 15), Vector2i(8, 25), Vector2i(23, 6), Vector2i(0, 30)]:
 		assert_bool(reachable.has(must)).override_failure_message("%s can still be walked to" % must).is_true()
 	var fields: AreaController = _load(NORTH_FIELDS)
@@ -196,7 +197,9 @@ func test_nothing_in_the_scenery_moves_but_the_water() -> void:
 	assert_array(layers).override_failure_message("no layer for the wind").contains_exactly(["Height", "Decor", "Spawns"])
 	assert_bool(&"sway" in village or &"motes" in village).override_failure_message("no wind and no specks in the air").is_false()
 	# Trees stand still, and no petal is in the air.
-	assert_int(village.scenery.by_cell.size()).is_greater(50)
+	# (Its cherries and the meadow's trees: the woods round its edges were taken away in the
+	# vibrant plan's V2, 2026-11-29.)
+	assert_int(village.scenery.by_cell.size()).is_greater(20)
 	for tree: Sprite2D in village.scenery.by_cell.values():
 		assert_object(tree.material).override_failure_message("%s doesn't sway" % tree.name).is_null()
 	assert_int(village.petals.get_child_count()).is_equal(0)
