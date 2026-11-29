@@ -167,3 +167,30 @@ At each stop all tests pass (`--continue`). Nothing is pushed or merged until as
 - **A bright ground under a dark HUD** is a stronger contrast than today; the HUD is left as it is.
 - **The edges of the maps are plain** once the woods are gone: a road meets the screen's edge with
   no woods round its gap.
+
+## V1 as built (2026-11-29): the colours
+
+- **Commit 6e19e09:** `hearthvale.gpl` brightened colour by colour (168 in, 168 distinct out, the
+  order and comments kept, a comment after `Columns:` saying so); the 29 PNGs of `art/sheets.json`
+  but `ui_parts.png` remapped through it; colours outside the palette (the grass on the rises,
+  soft edges, the title's painting) by the same change; each sheet's `.gpl` written again; the
+  code colours: `GROUND_COLORS` (`8bc74c` ... `fde4b9`, was `86a151` ...), `STAIRS_COLOR`,
+  `PATH_COLOR`, `WaterSurface` (glint `b5e3f6`, foam `efeada`, swell `478cce`), `FarmPlot.RIM`
+  `7b5033`, `Enemy.WISP_COLOR` `e5fdff`, `TitlePicture.SKY_TOP` `29246c`. The keep's window in the
+  title (`TitlePicture.WINDOW`, 12 pixels) keeps its old dark: the screen draws the lit window
+  over it, and the title test holds it dark.
+- **Commit 76bf5f5:** daylight `(1, 1, 1)` at 07:30 and 17:00 (`data/rules/time.json`); the day's
+  test holds it white.
+- **Not changed:** `ui_parts.png`, `PanelFrame`, `HeartsBar`, `EnergyBar`, `ItemBar` (their colours
+  are the palette's from before V1, no longer in it: no test asks), `PixelGrade.INK`, the lights.
+- **The scripts** are kept with the session's notes (`vibrant/vivid.py`, `remap_art.py`,
+  `title_window.py`, the old-to-new table `palette_table.json`).
+- **Seen:** 23 capture shots before and after (`vibrant/v1/compare/`): the village by day, dawn,
+  dusk and night, the east meadow and the nook, the North Fields, the Old Wood, the South Field,
+  Willowmere by day and night, the farm by day and night with its animals, a house, the cistern,
+  the keep, the quarry, the title, the item bar and the Tab menu.
+- **What fits less well, said plainly:** the dark outlines and the night are lifted a little with
+  the rest (an outline `2c1917` is now a little lighter); the cream walls are a touch paler; the
+  HUD's gold is now a step duller than the world's golds beside it.
+- **Tests:** the whole suite, 1,344 cases, exit 0.
+

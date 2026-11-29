@@ -11,7 +11,9 @@ art/
   sheets.json         every art PNG: size, frames in order, rows, flash row, pivot (tests read it)
   palettes/
     hearthvale.gpl    the master palette: 168 colours from PixelLab's art (PixelLab art plan, P4,
-                      phases A to E), each phase's after a comment line; the first ones never change
+                      phases A to E), each phase's after a comment line, all brightened as one on
+                      2026-11-29 (the vibrant plan); the colours there never change, a new one goes
+                      at the end
     <sheet>.gpl       each sheet's own colours, exactly
   pixellab/           PixelLab's raw output, the style pictures and every call (prompts.md)
   aseprite/           your .aseprite files, named after their PNG (player_sheet.aseprite)

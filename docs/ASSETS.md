@@ -160,6 +160,14 @@ made by an AI may not be protected by copyright at all.
   `art/palettes/ninja_adventure.gpl` are taken out of the working tree** (P7), kept in git history;
   its `Audio` folder, never in git, is deleted from the disk at the user's word.
   With this phase every picture the game shows is PixelLab's.
+- **Brightened (the vibrant plan, V1, 2026-11-29):** at the user's word ("much brighter... vibrant",
+  their choice "B vibrant"), every colour of `hearthvale.gpl` was taken to a brighter, richer twin
+  by script (OKLab: chroma x1.5, lightness gamma 1.3, olive greens 8 degrees greener), one-to-one
+  and in its order, and every PNG above but `ui/art/ui_parts.png` remapped through it (colours
+  outside the palette by the same change; the keep's window in the title kept its old dark). Each
+  sheet's own `.gpl` was written again. No generation. The HUD (the boxes' frame, the dial, the
+  hearts, the energy bar, the item bar's slots) keeps the colours it had: they are the palette's
+  colours from before V1. The script is kept with the session's notes (`vibrant/remap_art.py`).
 
 ## Made in code, and still made in code
 
