@@ -1,0 +1,401 @@
+# Polishing the graphics and performance (plan)
+
+The user's request, 2026-11-30: "now polish the graphics and performance of the game". Nothing
+more specific was said, so this plan first measures and looks, then proposes. **Nothing is built
+yet:** this is the plan, waiting for the user's review and the decisions in section 5.
+
+## 0. In short
+
+- **The game runs well on this laptop** (Intel Core Ultra 5 135U, its built-in Intel graphics,
+  1920x1080 window): 110 to 280 frames a second in the heaviest places. The 60 fps budget of
+  `TECH_DESIGN.md` §11 holds almost everywhere. What hurts is **waiting and hitches**, not the
+  frame rate: about a second's pause on the first area after the title, 140 to 260 ms on every
+  area change (the budget is 200), and a 14 ms stall each time the farm changes (a till, a
+  watering, a weed cleared), which drops a frame.
+- **Most of that is three small things in code** (section 2): a slow lookup when the roofs' ridges
+  are set up (100 to 180 ms of every outdoor load), the game's scripts compiled only when the first
+  area loads (1.0 to 1.1 s), and the ground's details rebuilt whole for one changed cell.
+- **The draw calls are mostly two things:** the ground's shading (200 to 340 of a dungeon's 355 to
+  400 draw calls) and the homestead's overgrowth (each weed, log and rock draws its own shadow
+  between pictures: about 260 of the farm's 364).
+- **The worst-looking things** (section 3, pictures in `docs/progress/polish-plan/`): ponds and
+  streams in a flat brown frame, fences that look like ladders or loose hurdles when they run
+  north to south, the coop room furnished with bookshelves, a blank cream band for every room's
+  back wall, lamp light that turns the grass neon green, and the corner box covering a third of the
+  screen's width with lines the item bar already shows.
+- **Five steps** (section 4), each stopped for review, most valuable first: A loads and hitches,
+  B draw calls, C smooth motion on fast screens, D the look with the art we have (no
+  generations), E new art from PixelLab (about 30 to 60 generations).
+- **Eleven decisions** for the user (section 5).
+
+## 1. How it was measured
+
+**A new tool, `tools/perf.gd`** (committed with this plan; Godot loads nothing from it):
+
+```
+godot --path . -s res://tools/perf.gd -- <output_dir> [spot ...] [quick] [deps]
+```
+
+It sets each place up as `tools/playtest.gd`'s scenario does (at an hour), never saves (it points
+the game at slot 957 and empties it at the end), turns vsync off, and for each place records: the
+load (read, made, readied, first picture), then 240 frames standing and 240 walking (frame time
+median, mean, 95th percentile and worst; the scripts' share, from the start of a frame's
+processing to its drawing; the drawing's; the GPU's; draw calls, things drawn, primitives, video
+memory; nodes, lights, who processes each frame, which `_draw()` runs every frame), then the same
+with each part hidden or stopped in turn, then each part of the area's `_ready()` and `_process()`
+timed on its own. `deps` also reads each thing the village needs one at a time, cold. It writes
+`perf.json`, `perf.txt` and a picture of each place.
+
+**The machine:** Godot 4.7.2, the Compatibility renderer (OpenGL 3.3), Intel Core Ultra 5 135U
+with its Intel graphics, plugged in; the window 1920x1080 on the laptop's own screen
+(2880x1800, **120 Hz**; the two other screens are 60 and 75 Hz).
+
+**How far to trust it:** the GPU time and the frame time swing about twofold between runs on this
+laptop as it warms (the same farm with animals measured 11.8 ms and then 5.7 ms; the village at
+noon's GPU time was 0.9 ms in one run and 5 to 6 ms for every place after it). **Draw calls, node
+counts, load times and the scripts' times hold steady** between runs, and those are what this plan
+leans on. A part switched off that saves less than about 0.5 ms is within the noise. Each step's
+"after" will be measured by the same tool, on the same machine, in the same order, plugged in.
+
+## 2. Performance: the "before"
+
+### 2.1 Every place (run of 2026-11-30; the raw numbers in `polish-plan/before_perf.json` and `before_perf.txt`, the second run in `before_perf_second_run.json`)
+
+| Place (scenario, hour) | Load ms (of it `_ready`) | Frame ms median / p95 | Scripts ms | Draw calls | Nodes | Lights |
+|---|---|---|---|---|---|---|
+| Title screen | 88 (6) | 1.2 / 1.9 | 0.06 | 9 | | 0 |
+| Village, noon (`village 12:00`) | 234 (195) | 3.6 / 4.4 | 1.8 | 303 | 293 | 0 |
+| Village, night (`village 22:00`) | 314 (263) | 8.9 / 18.8 * | 2.0 | 304 | 299 | 6 |
+| Homestead, every building (`built`) | 190 (138) | 8.4 / 20.2 * | 2.1 | 364 | 497 | 0 |
+| Homestead, every building, night | 225 (147) | 5.8 / 7.2 | 1.7 | 366 | 497 | 0 |
+| Homestead with animals (`animals`) | 251 (160) | 5.7 to 11.8 / 7.2 to 19.3 * | 2.2 to 4.5 | 558 | 541 | 0 |
+| Willowmere, night (`marsh 22:30`) | 246 (145) | 7.1 / 12.8 | 2.0 | 267 | 241 | 12 |
+| North Fields (`shield 12:00`) | 230 (159) | 7.6 / 10.4 | 1.8 | 130 | 298 | 0 |
+| Old Wood (`gate 12:00`) | 219 (157) | 8.0 / 10.0 | 1.5 | 163 | 388 | 0 |
+| Quarry floor 7, dark (`deep`) | 110 (66) | 5.3 / 7.2 | 1.0 | 105 | 182 | 2 |
+| The keep (`keep`) | 366 (227) | 7.1 / 10.7 | 1.3 | 400 | 317 | 1 |
+| The crypt (`crypt`) | 388 (242) | 8.0 / 13.0 | 2.4 | 355 | 340 | 9 |
+| The farmhouse, night (`home 21:00`) | 69 (22) | 6.4 / 7.7 | 1.0 | 53 | 175 | 5 |
+
+\* Measured while the laptop ran hot: the second run of the farm with animals gave 5.7 / 7.2 ms
+and the village at night 4.9 / 7.8 ms. Worst single frames while walking: 73 ms once on the farm
+with animals (not seen again in the second run), 32 ms in the village at night, 33 ms on the
+built farm; every other place stayed under 22 ms.
+
+**Loaded a second time** (its pictures cached), each place's `_ready()` is about the same
+(134 to 231 ms outdoors, 222 to 224 ms in the keep and the crypt): the time is spent in code, not
+in reading files.
+
+**Start-up:** 1.2 s from launch to the first line of a script (the engine, the window, the
+autoloads; the game's data is 34 ms of it), then 88 ms to the title's first picture. Fine.
+
+### 2.2 What costs the most
+
+**P1. Setting up the roofs' ridges and the pillars: 100 to 180 ms of every outdoor area's load,
+and the keep's and the crypt's.** `Scenery.build_stone()` asks `kind_at()` three times for every
+used cell of the map, and `kind_at()` walks the 26 roof kinds calling `GreyboxTiles.coords()` on
+each, which searches lists in turn. Measured: village 146 to 174 ms, homestead 100 to 107, North
+Fields 114, Old Wood 106, Willowmere 108, keep 178, crypt 174 (the farmhouse 9, a quarry floor
+20). It is most of every load: the village's `_ready()` is 195 ms in all. **A table from atlas
+place to kind, made once, makes it a lookup**: expected 1 to 5 ms, so **every outdoor load about
+100 to 170 ms shorter** (the village's to about 70 ms, the keep's and the crypt's to about 190).
+
+**P2. The first area after the title waits 1.0 to 1.1 s** (cold, measured three times: 1,033,
+1,133 and 1,288 ms): reading `area_controller.gd` compiles it and every script it names, the whole
+game's code, the first time. Everything else the village needs reads in under 20 ms each. **The
+title screen can start reading the first area in the background** (`ResourceLoader.load_threaded_
+request()` for the area its "Continue" names, or the village for a new game) while the menu
+waits: expected **about 1 s off "Continue" and "New game"**. (An exported game parses scripts
+faster than one run from the project; the wait there will be shorter, but not gone.)
+
+**P3. Each change of the farm rebuilds all the ground's details: 14 ms on the farm** (24 ms the
+village's, which never changes). `GroundDetail` listens to `homestead_changed` and `farm_changed`
+and calls `rebuild()`, which places every detail of the map again. A till, a watering, a sown seed,
+a weed or rock cleared and anything set down in build mode each do it: with a normal frame of 4 to
+8 ms that is **a dropped frame on every stroke of work on the farm**. **Fix: rebuild only the cells
+that changed** (and their neighbours). Expected: under 1 ms a stroke.
+
+**P4. The HUD is worked out again every frame: 1.1 to 1.6 ms of the scripts' 1.7 to 2.2 ms.**
+`AreaController._update_hud()` costs 0.6 to 1.5 ms a frame (it formats the clock, the area's name,
+"Carrying:" and the item line, and looks for what he faces) and `_show_bar()` another 0.5 to
+0.6 ms (`GameState.hand_entries()` builds the bar's list and a string to compare, every frame).
+**Fix: set them when something changes** (the minute, the pack, the hand, his cell or facing), as
+the item bar already does for its drawing. Expected: about 1 ms a frame saved everywhere.
+
+**P5. The ground's shading is most of the draw calls:** hiding `HeightShading` takes the village
+from 303 to 91 draw calls, the keep from 400 to 58, the crypt from 355 to 72, Willowmere from 267
+to 67, the quarry floor from 105 to 69. Its `_draw()` mixes three kinds of drawing (the edges'
+pictures, filled rectangles and one-pixel lines), and the engine starts a new batch at each change.
+It is drawn once and replayed, so it costs the GPU and the driver, not the scripts. **Fix: put it
+together once into one picture, as `WallRelief` already does** (its notes: "Drawn per cell it
+tripled the keep's draw calls"), or at least draw all of one kind first. Expected: **200 to 340
+fewer draw calls**, with exactly the same pixels (a test compares them).
+
+**P6. The overgrowth on the homestead: about 260 of the farm's 364 draw calls, and 159 scripts
+asked every frame.** Each of the 124 breakables and 35 rocks draws a soft shadow (two filled
+polygons, `SoftShadow.draw()`) then its picture, so the batches break twice per thing; and each
+runs `_process()` every frame only to find it isn't shaking. Hiding the breakables takes the farm
+from 364 to 103 draw calls (558 to 276 with the animals). **Fix: a shadow as a small picture from
+the same sheet's texture (or all the overgrowth's shadows drawn by one node underneath), and
+`set_process(false)` until a blow lands.** Expected: about 250 fewer draw calls and about 0.2 ms
+of scripts on the farm; nothing changes on screen.
+
+**P7. Lights.** Up to 12 engine lights (Willowmere at night), 9 in the crypt. The Compatibility
+renderer draws what each light reaches again for that light. Switching them off saved 1.6 ms in
+the farmhouse at night, and less than the noise elsewhere. **No change proposed**; measured again
+after B.
+
+**Not costly:** `_draw()` that runs every frame is only the critters (two to eight a frame), the
+heart piece and Bogwisps; the trees' fading, the lights' list and the wandering villagers are under
+0.15 ms each; physics is under 0.1 ms; the start-up and the title are quick.
+
+### 2.3 Smooth motion
+
+**P8. The hero moves 60 times a second and the screen shows 120** (this laptop) **or 75** (one of
+the two other screens). Movement is in `_physics_process()` at 60 ticks a second
+(`physics/common/physics_ticks_per_second`, the default) with no interpolation, and the camera
+follows him. On the 120 Hz screen each step shows for two pictures: smooth, but only as smooth as
+60. On the 75 Hz screen one picture in five repeats: a judder in every scroll. Godot 4.3+ has
+**physics interpolation for 2D** (`physics/common/physics_interpolation`), which draws everything
+moved in physics between its last two places: the 120 Hz screen then shows 120 different pictures
+a second, and the 75 Hz one no longer judders. Things moved in `_process()` (critters, animals,
+walking villagers) and every place where something jumps (arriving, a respawn, a fall, a knock-back
+that teleports) must then be told (`reset_physics_interpolation()`), or they would slide from
+where they were. It changes nothing in timing, hits or collisions (they stay in the physics
+ticks). **A decision (D3).**
+
+**Sub-pixel positions:** the world is drawn at three screen pixels a game pixel with
+`canvas_items` stretching, so it scrolls in thirds of a game pixel (smooth), and a moving creature
+can sit a third of a pixel off the tiles' grid. It is hard to see at 3x and the usual trade for a
+smooth scroll; **no change proposed**.
+
+## 3. Graphics: what looks wrong or unfinished
+
+Seen in 59 capture shots across the game (`tools/capture.gd`, shots 1 to 210, every area by day and
+by night, the menus) and the measuring tool's twelve pictures. The pictures named here are in
+`docs/progress/polish-plan/`. Every art PNG was also checked against the master palette (all 31 of
+`art/sheets.json`): every sheet of `gameplay/art/`, the trees, the relief and the ground details
+are wholly in it; the atlas and the edges have their known exceptions (the grass at heights 1 to
+7, the markers); the title picture keeps its own painting's colours, as the vibrant plan left it;
+`ui_parts.png` keeps the colours from before the vibrant plan (G5).
+
+**G1. Ponds and streams sit in a picture frame** (`01_stream_in_a_frame.png`,
+`02_willowmere_boxes.png`, `12_bank_now_and_pixellab.png`). The bank is a flat band of one brown
+with a line of foam, three to five pixels deep all round, with square corners: every pond reads as
+a framed painting and Willowmere's islands as boxes. Phase D brought PixelLab's bank (D2) down to
+two colours by script; PixelLab's own drawing has a dark rim, two earth browns and the foam, and
+rounder corners. **The worst-looking thing in the game, seen on every outdoor map.** Fix: the bank
+pieces of `ground_edges.png` (row 8) cut again from D2 with its four colours and its corners;
+inner and outer corners rounded by a pixel or two. No generation (D2's sheet is on disk). A rule
+of the art holds: `WaterSurface.BANK` stays how deep the bank lies.
+
+**G2. Fences that run north to south don't look like fences** (`03_fence_runs_as_ladders.png`,
+`04_village_fence_hurdles.png`). On the homestead a north-south run of placed fence is the rail
+piece stood on end: a ladder (phase C's gap 2, "cut by script"). On the maps (the village's yard,
+the North Fields' berry field) every cell is a separate hurdle with its own two posts, east-west
+and north-south alike; so the game has two looks of fence, and neither joins down the screen.
+Fix: a north-south piece and corner posts drawn for both (G2 is the probe's subject, section 6).
+
+**G3. The coop is furnished as a house** (`05_coop_with_bookshelves.png`): six bookshelves, the red
+and white rug and two barrels, in the room hens live in; the barn's room is the same. (The user had
+the shed's bookshelves changed before phase 4; the coop and barn were left.) **And every room's
+back wall is a blank band of cream** (the farmhouse, Bram's, Wenna's, Tilda's, the coop, the shed):
+no beams, no shelf, no window; the side walls are the floor's own planks. Fix: nest boxes, perches,
+straw and a feed trough for the coop; stalls, a hay rack, a pail and straw for the barn; a back wall
+of plaster between beams (and a window) for every room. Needs new art (section 6's probe).
+
+**G4. The corner box is too big** (`07_corner_box_covers_the_farm.png`): with the "Carrying:" and
+"Item:" lines it is up to 192 px of the 640 (a third of the screen's width) and 70 to 80 px tall,
+and covers the barn, the top of a dungeon room, a part of every map. Both lines say what the item
+bar (since step B1) and the Tab menu's Pack (step I2) show. **And the item bar covers the bottom row
+of a dungeon room** (`08_item_bar_over_the_hero.png`: the hero at the keep's door is drawn under
+it). A decision (D4, D5).
+
+**G5. The HUD is in the colours from before the vibrant plan** (its own note: "the HUD's gold is
+now a step duller than the world's golds"): `ui_parts.png`, `PanelFrame`, `HeartsBar`, `EnergyBar`
+and `ItemBar` were kept as they were. A decision (D6).
+
+**G6. Lamp light turns the grass neon green** (`06_lamp_light_neon_grass.png`): a lamp's warm
+"add" glow over green grass makes a lime blotch round every lamp post at night (the village, the
+homestead's lamp posts), brighter than the lamp. Fix (code only, `Ambience`/`AreaLighting`): a
+softer, warmer glow where the ground is grass (less "add", more of the "mix" pool), tried against
+the shots of the village and the farm at night. Nothing in play changes (lights are for show but
+the crypt's).
+
+**G7. The silo's shadow and the small buildings** (`09_silo_shadow_and_chimney.png`): the silo's
+picture is about half its 2x2 place, but the shadow `HeightShading` casts is the place's, so a
+large flat shadow stands beside a small hut; the well and the market stall are small in their
+places too (phase E's gap 2). Fix: the cast shadow follows the picture's own shape where a
+building is smaller than its cells (code), or the three drawn again at their full size (art).
+
+**G8. Every roof has the same red chimney** (`09_silo_shadow_and_chimney.png`): a red block with a
+dark top in the same place on thatch, clay and slate. It reads as a red box. Fix: a stone chimney
+on thatch and slate, brick on clay (the probe drew both).
+
+**G9. The wood's canopy is a wallpaper** (`10_canopy_repeats.png`): the closed canopy that fills
+the Old Wood repeats every 16 pixels (phase D's gap 4). Fix: three or four canopy tiles chosen by
+cell (a fixed rule, as the ground details are), from PixelLab's D-phase trees or one tileset call.
+
+**G10. A rise has no edges but its south face** (`11_rise_without_edges.png`): a plateau is a
+lighter green rectangle with a one-pixel line on its north, east and west sides; only its south
+side has a cliff. Fix (code, `HeightShading`): a lip of light on the north and west edges and a
+shade on the east, as the walls' tops have; no art.
+
+**G11. Smaller things, said plainly:** the slime's green is close to the grass's (it hides in the
+Old Wood and the fields); the bat is dark violet and hard to see at night; the five seed bags are
+the same bag; the keep's mossy wall tops repeat in rows; a road's end at the map's edge looks like
+any other edge (V2's note); the upper walls' beams repeat every cell (phase E's gap 3); the light
+pools in the crypt overlap into lumpy grey shapes (their rings are stepped on purpose). Each is a
+small fix; none is in the steps below unless the user asks (D10).
+
+**Seen and fine:** the hero (the cat) and the villagers at every size; dawn, dusk and night; the
+title and the ending; the menus' frames and text; the quarry's floors and ore; the item icons.
+
+## 4. The steps
+
+Each step: all tests pass (`--continue`), new logic has tests, the work is committed, and it stops
+for review with a short summary, the "after" numbers from `tools/perf.gd` and pictures before and
+after. Push only when asked. Nothing changes timing, hits or collisions; nothing makes the scenery
+move; what is drawn in code stays in code; new art follows `art/sheets.json` and the master palette.
+
+### Step A. Loads and hitches (P1 to P4). No visible change.
+
+| Fix | Expected gain | Files | Tests |
+|---|---|---|---|
+| A1 roof ridges by lookup (P1) | every outdoor load and the keep's and the crypt's 100 to 170 ms shorter | `world/areas/scenery.gd` (`kind_at`), maybe `world/tiles/greybox_tiles.gd` (a reverse table) | the ridges and pillars of every map are the same cells as before (a test builds each map's both ways) |
+| A2 the first area read during the title (P2) | about 1 s off "Continue" and "New game" | `ui/title_screen.gd` | the title asks for the area its "Continue" names; choosing before it is read still works (it waits) |
+| A3 ground details rebuilt by cell (P3) | the farm's 14 ms stall per stroke gone (under 1 ms) | `world/areas/ground_detail.gd`, `core/art/ground_details.gd` | after any change, what is shown equals a full rebuild (cell by cell, on the farm) |
+| A4 the HUD set on change (P4) | about 1 ms a frame everywhere | `world/areas/area_controller.gd` (`_update_hud`, `_show_bar`), `ui/area_hud.gd` | the HUD's tests as they stand; a test that the clock, the bar and the prompt follow a change within a frame |
+
+**Done when** `tools/perf.gd` shows every area's load under 120 ms (the keep and the crypt under
+200), the title-to-area wait under 0.3 s, and no frame over 25 ms while working the farm (a new
+"farm strokes" sample in the tool). No generations.
+
+### Step B. Draw calls (P5, P6). No visible change.
+
+| Fix | Expected gain | Files | Tests |
+|---|---|---|---|
+| B1 the ground's shading as one picture (P5) | 200 to 340 fewer draw calls (keep 400 to about 60, village 303 to about 90) | `world/areas/height_shading.gd` | the picture equals what `_draw()` drew, pixel for pixel, on every map (rendered both ways in a test or by a capture diff); `HeightShading`'s tests as they stand |
+| B2 the overgrowth's shadows batched, its scripts idle (P6) | about 250 fewer draw calls on the farm; about 0.2 ms | `gameplay/interactables/breakable.gd`, `rock.gd`, `gameplay/effects/soft_shadow.gd` | a struck weed or rock still shakes and flashes; the shadow's pixels are the same |
+
+**Done when** the farm with animals is under 320 draw calls, the keep under 100, and capture shots
+before and after are identical. No generations.
+
+### Step C. Smooth motion on fast screens (P8). Only if the user agrees (D3).
+
+Turn on 2D physics interpolation; tell everything that jumps (arrival, respawn, a fall, a knock-back
+that places him, a creature placed, a scene change) with `reset_physics_interpolation()`; move the
+critters', animals' and walking villagers' steps into `_physics_process()` or leave them out of the
+interpolation. **Files:** `project.godot`, `gameplay/player/player_controller.gd`,
+`world/areas/area_controller.gd`, `gameplay/ambient/critter.gd`, `world/areas/placed_animals.gd`,
+`gameplay/interactables/villager.gd`. **Tests:** the motor's tests as they stand (nothing in the
+physics changes); a test that every teleport resets the interpolation; films at 120 Hz and 75 Hz
+before and after (the user's own eyes are the real test: this one wants a hand on the keys).
+No generations.
+
+### Step D. The look with the art we have (G1, G6, G7, G10, and D4 to D6 as decided). No generations.
+
+| Fix | Files | Tests |
+|---|---|---|
+| D1 the banks from PixelLab's D2, four colours, rounder corners (G1) | `world/tiles/ground_edges.png` (row 8), `docs/ASSETS.md`, the bank's colours in `art/palettes/` | `ground_edges_sheet_test.gd` (a bank piece is D2's colours, at most five, never deeper than `WaterSurface.BANK`) |
+| D2 lamp light on grass (G6) | `world/areas/ambience.gd` or `area_lighting.gd` | the light tests as they stand (`brightness_at()` and `lights()` untouched) |
+| D3 the silo's shadow its picture's shape (G7) | `world/areas/height_shading.gd` or `placed_buildings.gd` | a building smaller than its cells casts no shadow beyond its picture |
+| D4 a rise's edges lit and shaded (G10) | `world/areas/height_shading.gd` | `HeightShading`'s tests; capture shots |
+| D5 the corner box and the bar (G4), as decided | `ui/area_hud.gd`, `world/areas/area_controller.gd` | the HUD's tests (a test that asks for the "Carrying" line changes) |
+| D6 the HUD's colours (G5), as decided | `ui/art/ui_parts.png`, `ui/panel_frame.gd`, `ui/hearts_bar.gd`, `ui/energy_bar.gd`, `ui/item_bar.gd` | the colours in code match the art (as the other "colours in code" are held) |
+
+### Step E. New art from PixelLab (G2, G3, G8, G9). About 30 to 60 generations.
+
+Each piece made as the PixelLab art plan made its pieces (the style pictures, the style sentence, no
+palette, then brought onto the master palette by script, every call in `art/pixellab/prompts.md`,
+its source in `docs/ASSETS.md`), new tiles and frames at the end of their sheets, an older one
+never moved:
+
+| Piece | What | Files | Generations (estimate) |
+|---|---|---|---|
+| E1 fences that join down the screen (G2) | a north-south rail piece and corner posts for the placed fence and gate; the map's fence tiles made joined, both ways, in the same wood | `gameplay/art/placed.png` (new frames at the end), `PlacedArt`, atlas tiles at the end of `greybox_tiles.png`, `build_maps.gd` where the maps' fences are | 0 to 10 (by script; section 7) |
+| E2 the coop's and the barn's rooms (G3) | nest boxes, a perch, straw, a feed trough; stalls, a hay rack, a pail; furnishings of the two rooms' scenes in place of the house's | `world/areas/coop/coop.tscn`, `barn/barn.tscn`, atlas tiles at the end | 10 to 20 |
+| E3 the rooms' back walls (G3) | plaster between beams with a window, for the farmhouse, the houses, the shop and the farm's rooms | atlas tiles at the end, the rooms' maps (`build_maps.gd`) | 10 to 15 |
+| E4 chimneys by roof (G8) | stone on thatch and slate, brick on clay | `relief.png` or atlas tiles at the end; `ReliefAtlas` | 0 (the probe's 12 and 13) |
+| E5 the canopy in three or four tiles (G9) | chosen by cell by a fixed rule | atlas tiles at the end, `Scenery` or the map baker | 10 to 15 |
+
+**Tests:** `art_sheets_test.gd` (sizes, frames, flash rows, the master palette), the rooms' tests
+(nothing in a room moves: the furnishings keep their cells), the fence's joins (`Placement.joins`)
+as they stand. Up to 60 generations of the 1,480 left (until 2026-12-28).
+
+## 5. Decisions for the user
+
+Each with a recommendation. The steps above assume the recommendation.
+
+- **D1. The order of the steps.** *Recommended: A, B, then D, E, and C last* (A and B are invisible
+  and measurable; C wants the user's own eyes on a fast screen). Or the look first (D, E).
+- **D2. One step at a time, each stopped for review**, as every plan has been. *Recommended: yes;
+  A and B may be shown together* (neither changes a pixel).
+- **D3. Physics interpolation for fast screens (step C).** *Recommended: yes, after A and B,*
+  judged by the user on the 120 Hz laptop screen and the 75 Hz screen. Or not at all (60 steps a
+  second stays the look).
+- **D4. The corner box.** *Recommended: drop the "Carrying:" and "Item:" lines* (the item bar and
+  the Pack show both) *and keep hearts, energy, the day and time, and the place's name*: the box
+  about 70 px narrower, two lines shorter. Or keep them; or keep only "Item:".
+- **D5. The item bar over the bottom row of a dungeon room.** *Recommended: the bar grows faint
+  (half seen) while the hero stands under it*, as a tree's crown does. Or move the bar's place in
+  dungeons; or leave it.
+- **D6. The HUD's colours.** *Recommended: bring `ui_parts.png` and the HUD's colours in code onto
+  the brightened palette* (the same remap the world had), so the gold matches. Or keep them as they
+  are.
+- **D7. The banks (G1).** *Recommended: PixelLab's own D2 bank, four colours, rounder corners.* Or a
+  softer change: the same two colours with a dark rim only.
+- **D8. Fences (G2, E1).** *Recommended: one fence for the whole game, the placed fence's look,
+  with new north-south pieces;* the maps' fence tiles redrawn to match. Or mend only the placed
+  fence's north-south run.
+- **D9. The coop and barn rooms and the back walls (G3, E2, E3).** *Recommended: both.* Or only the
+  coop and barn.
+- **D10. The smaller things of G11** (the slime's colour, the bat at night, the seed bags, the keep's
+  wall tops, the roads' ends, the repeated beams). *Recommended: leave them for now* and list them
+  for a later round. Or add any of them to step D or E.
+- **D11. The budget for step E.** *Recommended: up to 60 generations,* stopping at each piece for the
+  user's pick. (About 1,480 are left until 2026-12-28.)
+
+## 6. The PixelLab probe (10 generations)
+
+One call, `create_1_direction_object`, 16 px, 64 candidates, the style sentence and five of the
+game's own pictures as the style (the bench, the hedge, the red flower bed, the workbench's chest,
+the gate): sixteen pieces this plan needs to show can be drawn in the game's style (north-south
+fence runs, a corner post, the fence as it is, a nest box, a feed trough, straw, a hay rack, a stall
+door, a milk pail, a perch, a grain sack, a stone and a brick chimney, a plastered wall with beams, a
+plank wall with a shelf), the other 48 slots filled from the same words. Logged in
+`art/pixellab/prompts.md` ("Polish plan"); the candidates in `art/pixellab/polish-probe/`. What
+came out is said in section 7.
+
+## 7. The probe's result
+
+All 64 candidates are in `13_probe_candidates.png` (and `art/pixellab/polish-probe/sheet.png`),
+drawn six times larger on grass. Read slot by slot:
+
+- **Usable as they are, in the game's style:** the nest box full of straw with an egg (4), the feed
+  trough (5), the heap of straw (6), the hay rack (7), the stall's half-door (8), the milk churn
+  (9), the grain sack (11), the stone chimney (12), the brick chimney (13), the plastered wall with
+  beams (14) and the plank wall with a shelf (15). Of the 48 slots drawn from the description, more
+  for the farm's rooms: hay bales (23, 55), a crate (30), a cauldron (38), a stone oven (32), a
+  beehive (43), a seedling tray (49), sacks (31, 34). **So E2, E3 and E4 can be made this way**: one
+  call of 64 for the rooms at their final size, and E4 may need none (12 and 13 are fitted, not
+  drawn again).
+- **Not usable: the fence running north to south.** Asked for it three ways (0 to 2), PixelLab drew
+  a lone post (0, 1) or a tangle (2). Seen from above, a fence along the screen's length is two
+  thin rails and the posts' tops, too little for its object tool to draw at 16 px. **E1 therefore
+  builds the north-south pieces by script from the fence's own drawn wood** (the post of slot 3 and
+  of `placed.png`, the rails as two lines of the rail's colours, a post's top every cell), checked
+  by eye against the east-west run; PixelLab only if the user wants another try at a larger canvas
+  (a pen's corner drawn whole at 48 px, 10 generations). E1's estimate drops to 0 to 10.
+- The perch (10) came out as a bench; the corner post (2) as a broken tangle.
+
+Nothing was kept on PixelLab (the object is left in review) and nothing was fitted into the game.
+
+## 8. For CLAUDE.md (the coordinator's)
+
+Under "Current goal", a paragraph for this plan: "**Polish of the graphics and performance (the
+user's request, 2026-11-30; `docs/progress/polish-plan.md`):** measured with `tools/perf.gd`, five
+steps (A loads and hitches, B draw calls, C smooth motion, D the look with the art we have, E new
+art), eleven decisions; written and waiting for the user's review." And under "Commands", the new
+tool: `godot --path . -s res://tools/perf.gd -- <output_dir> [spot ...] [quick] [deps]` (needs a
+window; saves nothing; about 6 minutes for the twelve places).

@@ -655,3 +655,25 @@ rotations' north and west for standing (Rolf's standing west V8's frame 3); onto
 by the nearest colour in Lab (the worst 16.5), every frame on row 31, a walk's frames on one shared
 column so the body sways as drawn; Pip's frames his front's 19 rows (W2's rule, back views from his
 hair). `gameplay/art/villager_walk.png`, 100 frames with the white flash row.
+
+## The polish plan's probe (2026-11-30; `docs/progress/polish-plan.md`, section 6)
+
+| # | Tool | Words | Settings | Gens | Result |
+|---|---|---|---|---|---|
+| Q1 | `create_1_direction_object` | description: "small prop of a cosy medieval farming RPG," + the style sentence; 16 `item_descriptions` (below), the other 48 slots from the description | top-down, 16 px (64 candidates), style pictures five of the game's own 16 px frames: `placed.png`'s bench (12), hedge (11), red flower bed (14) and gate (7), `crafted.png`'s chest (0); no palette | 10 | object `437f9a6f-1b48-4e6e-9ee7-e846a580c123`, all 64 in `polish-probe/` (`frame_<i>.png`), a contact sheet `polish-probe/sheet.png`; left in review on PixelLab (nothing kept or fitted) |
+
+**Q1's words, slot by slot:** 0 "a wooden farm fence running up and down the screen seen from above
+at a slant: one post at the bottom and two thin rails going straight up out of the top edge"; 1 "a
+wooden farm fence running up and down the screen, two parallel vertical rails and one short post,
+top-down three-quarter view"; 2 "a wooden fence corner post seen from above, rails leaving to the
+right and downward"; 3 "a section of wooden farm fence, two posts joined by two horizontal rails,
+front view, filling the width"; 4 "a wooden hen nesting box full of straw with a brown egg, front
+view"; 5 "a long low wooden feed trough with grain in it, front view"; 6 "a heap of loose golden
+straw on a barn floor, seen from above"; 7 "a wooden hay rack fixed to a wall, full of hay, front
+view"; 8 "a wooden barn stall half-door, front view"; 9 "a grey metal milk pail, front view"; 10 "a
+wooden perch bar for hens on two legs, front view"; 11 "a burlap sack of grain, front view"; 12 "a
+short square stone chimney stack on a roof, grey stones, dark smoky top, seen from above at a
+slant"; 13 "a short red brick chimney stack with a dark opening on top, seen from above at a
+slant"; 14 "a cream plastered interior wall with dark timber beams, front view, filling the whole
+square edge to edge"; 15 "a wooden plank interior wall with a small shelf of clay jars, front
+view, filling the whole square edge to edge".
