@@ -2,7 +2,7 @@
   "items": [
     { "id": "wooden_sword", "name": "Wooden Sword", "type": "weapon_melee", "stats": { "damage": 2, "knockback": 40, "cooldown": 0.3 } },
     { "id": "iron_sword", "name": "Iron Sword", "type": "weapon_melee", "icon": "iron_sword", "stats": { "damage": 3, "knockback": 44, "cooldown": 0.3 } },
-    { "id": "bow", "name": "Bow", "type": "weapon_ranged", "stats": { "damage": 2, "knockback": 24, "cooldown": 0.45, "ammo": "arrow", "speed": 180 } },
+    { "id": "bow", "name": "Bow", "type": "weapon_ranged", "stats": { "damage": 2, "knockback": 24, "cooldown": 0.45, "draw": 0.15, "ammo": "arrow", "speed": 180 } },
     { "id": "arrow", "name": "Arrows", "type": "ammo", "stackable": true, "max_stack": 30 },
     { "id": "bomb", "name": "Bombs", "type": "bomb", "stackable": true, "max_stack": 10, "stats": { "damage": 4, "knockback": 32, "fuse": 2.0, "radius": 24 } },
     { "id": "lantern", "name": "Lantern", "type": "lantern", "icon": "lantern", "stats": { "radius": 56 } },
@@ -92,6 +92,7 @@
     { "id": "custard", "name": "Custard", "type": "food", "icon": "custard", "stackable": true, "max_stack": 10, "stats": { "energy": 65, "hearts": 1 } },
     { "id": "axe", "name": "Axe", "type": "tool", "icon": "axe", "stats": { "tool": "chop", "cooldown": 0.4 } },
     { "id": "copper_axe", "name": "Copper Axe", "type": "tool", "icon": "copper_axe", "stats": { "tool": "chop", "cooldown": 0.4, "fewer_blows": 1 } },
-    { "id": "iron_axe", "name": "Iron Axe", "type": "tool", "icon": "iron_axe", "stats": { "tool": "chop", "cooldown": 0.4, "fewer_blows": 2 } }
+    { "id": "iron_axe", "name": "Iron Axe", "type": "tool", "icon": "iron_axe", "stats": { "tool": "chop", "cooldown": 0.4, "fewer_blows": 2 } },
+    { "id": "wooden_shield", "name": "Wooden Shield", "type": "shield", "icon": "wooden_shield", "taken_words": "You pick up the Wooden Shield. Hold F to raise it." }
   ]
 }

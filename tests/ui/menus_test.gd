@@ -177,6 +177,7 @@ func test_closed_doors_stop_arrows() -> void:
 	keep.player.motor.place(Vector2i(22, 36))
 	keep.player.face(Vector2.UP)
 	assert_bool(keep.use_item()).is_true()
+	Steps.to_the_loose(keep)
 	var arrow: Arrow = keep.last_projectile
 	for i: int in roundi(1.0 / FRAME):
 		if not arrow.fly(FRAME):
@@ -188,6 +189,7 @@ func test_closed_doors_stop_arrows() -> void:
 	for i: int in roundi(0.6 / FRAME):
 		keep.player.motor.step(Vector2.ZERO, FRAME)
 	assert_bool(keep.use_item()).is_true()
+	Steps.to_the_loose(keep)
 	var through: Arrow = keep.last_projectile
 	for i: int in roundi(0.4 / FRAME):
 		through.fly(FRAME)

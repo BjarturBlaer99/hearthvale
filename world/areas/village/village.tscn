@@ -91,6 +91,12 @@ script = ExtResource("8_pickup")
 item_id = &"wooden_sword"
 taken_flag = &"took_wooden_sword"
 
+[node name="WoodenShield" type="Node2D" parent="Interactables" unique_id=1902447731]
+position = Vector2(80, 464)
+script = ExtResource("8_pickup")
+item_id = &"wooden_shield"
+taken_flag = &"took_wooden_shield"
+
 [node name="TrainingDummy" parent="Interactables" unique_id=1156309230 instance=ExtResource("9_dummy")]
 position = Vector2(160, 464)
 
@@ -152,17 +158,20 @@ position = Vector2(240, 496)
 script = ExtResource("v12_villager")
 figure = &"oda"
 dialogue_id = &"farmer_oda"
+reach = 2
 
 [node name="Pip" type="Node2D" parent="Interactables" unique_id=70427012]
 position = Vector2(432, 384)
 script = ExtResource("v12_villager")
 dialogue_id = &"pip"
+reach = 3
 
 [node name="GuardRolf" type="Node2D" parent="Interactables" unique_id=2092860401]
 position = Vector2(560, 80)
 script = ExtResource("v12_villager")
 figure = &"rolf"
 dialogue_id = &"guard_rolf"
+reach = 3
 
 [node name="CryptBars" type="Node2D" parent="Interactables" unique_id=1560067211]
 position = Vector2(368, 80)

@@ -61,6 +61,8 @@ var arrival_notice: String = ""
 
 var _day_clock: DayClock
 var _energy_rules: EnergyRules
+var _attack_rules: AttackRules
+var _block_rules: BlockRules
 var _skills: Skills
 var _friendship: Friendship
 ## The hero's plot (P3): made from the farm's rules when first asked for. Saved.
@@ -252,6 +254,30 @@ func learn_recipe(recipe_id: StringName) -> bool:
 	set_flag(Cooking.known_flag(recipe_id), true)
 	EventBus.recipe_learned.emit(recipe_id)
 	return true
+
+
+# --- Attacks ---------------------------------------------------------------
+
+## The sword's four attacks, from data (data/rules/attacks.json; attacks-shield-bow plan, step A).
+func attack_rules() -> AttackRules:
+	if _attack_rules == null:
+		_attack_rules = AttackRules.new(DataRegistry.get_rules(DataRegistry.RULES_ATTACKS))
+	return _attack_rules
+
+
+## The shield's block, from data (data/rules/shield.json; attacks-shield-bow plan, step C).
+func block_rules() -> BlockRules:
+	if _block_rules == null:
+		_block_rules = BlockRules.new(DataRegistry.get_rules(DataRegistry.RULES_SHIELD))
+	return _block_rules
+
+
+## Whether he carries a shield (an item of type `shield`): then the block key raises it.
+func has_shield() -> bool:
+	for stack: Dictionary in inventory:
+		if int(stack.get("count", 0)) > 0 and str(DataRegistry.get_item(StringName(str(stack.get("id", "")))).get("type", "")) == "shield":
+			return true
+	return false
 
 
 # --- Skills ----------------------------------------------------------------

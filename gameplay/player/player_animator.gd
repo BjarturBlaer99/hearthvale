@@ -12,7 +12,8 @@ extends RefCounted
 ##   sprinting alike. Sprinting uses the leaning run frames and a longer stride.
 ## - Standing: idle, breathing out every BREATH_EVERY seconds, with a blink every BLINK_EVERY.
 ## - A pose overrides both: ATTACK (a wind-up, the slash, then the follow-through, by
-##   `attack_progress`), HURT (flinching), HOLD (an item held overhead, always seen from the
+##   `attack_progress`; the sword's other attacks by `attack_kind`), CHARGE (a spin being
+##   charged), BLOCK and BLOCK_HIT (the shield held up, and jolted by a blow), HURT (flinching), HOLD (an item held overhead, always seen from the
 ##   front), LAND (knees bent after a hop), FALLEN (out of hearts) or WORK (a tool at work: its
 ##   `work_pose`, one of raise, strike, pour or reach, which ToolStroke chooses).
 ## It only picks pictures: how fast the hero moves, when a swing hits and how long anything
@@ -20,7 +21,7 @@ extends RefCounted
 
 ## Rows of the sheet.
 enum Facing { DOWN, UP, SIDE }
-enum Pose { NONE, ATTACK, HOLD, FALLEN, HURT, LAND, WORK }
+enum Pose { NONE, ATTACK, HOLD, FALLEN, HURT, LAND, WORK, CHARGE, BLOCK, BLOCK_HIT }
 
 ## A frame of the sheet: the art pack's own (farm-look plan, phase E), the short hero standing
 ## in the middle of it with room round him for a swing, a lunge or lying down.
@@ -62,7 +63,33 @@ const RAISE: int = 21
 const STRIKE: int = 22
 const POUR: int = 23
 const REACH: int = 24
-const COLUMNS: int = 25
+## The sword's other attacks (attacks-shield-bow plan, step B), at the end of each row: the heavy
+## blow raised, struck and followed through; the charge; the spin's 4 frames, the same in every
+## row, in the order of the turn (front, his left side, back, his right side, clockwise on the
+## screen as the blade turns); the lunge drawn back, thrust and recovered.
+const HEAVY_RAISE: int = 25
+const HEAVY_BLOW: int = 26
+const HEAVY_FOLLOW: int = 27
+const CHARGE: int = 28
+const SPIN_1: int = 29
+const SPIN_2: int = 30
+const SPIN_3: int = 31
+const SPIN_4: int = 32
+const LUNGE_BACK: int = 33
+const LUNGE: int = 34
+const LUNGE_RECOVER: int = 35
+## The shield held up, and jolted by a blow stopped on it (attacks-shield-bow plan, step C).
+const BLOCK: int = 36
+const BLOCK_HIT: int = 37
+## The bow drawn, at full draw, and loosed (attacks-shield-bow plan, step D; BowShot.pose()).
+const BOW_DRAW: int = 38
+const BOW_FULL: int = 39
+const BOW_LOOSE: int = 40
+const COLUMNS: int = 41
+## The bow's pictures by name (BowShot's poses).
+const BOW_COLUMNS: Dictionary = {&"draw": BOW_DRAW, &"full": BOW_FULL, &"loose": BOW_LOOSE}
+## The spin's frames, in the order of the turn from facing down.
+const SPIN_FRAMES: int = 4
 ## The work poses by name (ToolStroke.hero_pose()).
 const WORK_COLUMNS: Dictionary = {&"raise": RAISE, &"strike": STRIKE, &"pour": POUR, &"reach": REACH}
 ## Walk order from standing: legs passing first, then a step, so setting off doesn't jump.
@@ -77,6 +104,15 @@ const BREATH_OUT: float = 0.9
 ## follow-through.
 const WINDUP_UNTIL: float = 0.18
 const FOLLOW_FROM: float = 0.6
+## The sword's other attacks (attacks-shield-bow plan, steps A and B), by how far through they
+## are: the heavy blow is raised until HEAVY_RAISED_UNTIL (the Sword brings the blade down then),
+## struck, then followed through from HEAVY_FOLLOW_FROM; the lunge drawn back until
+## LUNGE_BACK_UNTIL, thrust, then recovered from LUNGE_RECOVER_FROM; the spin turns once, its
+## frames started at the one that faces his way.
+const HEAVY_RAISED_UNTIL: float = 0.35
+const HEAVY_FOLLOW_FROM: float = 0.75
+const LUNGE_BACK_UNTIL: float = 0.15
+const LUNGE_RECOVER_FROM: float = 0.7
 ## Standing, the eyes close for BLINK_TIME every BLINK_EVERY seconds.
 const BLINK_EVERY: float = 3.4
 const BLINK_TIME: float = 0.14
@@ -88,6 +124,11 @@ var pose: Pose = Pose.NONE
 ## Whether the hero is sprinting (the run frames) and how far through a swing they are (0-1).
 var sprinting: bool = false
 var attack_progress: float = 0.5
+## Which of the sword's attacks ATTACK shows (AttackRules; "" or SLASH for the slash), or the
+## bow's shot (BowShot.KIND).
+var attack_kind: StringName = &""
+## How far through a shot of the bow the arrow leaves (the motor's blow; BowShot.loose_at()).
+var attack_blow: float = 1.0 / 3.0
 ## Which work pose WORK shows (a key of WORK_COLUMNS).
 var work_pose: StringName = &"raise"
 
@@ -123,9 +164,13 @@ func tick(delta: float) -> void:
 func frame() -> int:
 	match pose:
 		Pose.ATTACK:
-			if attack_progress < WINDUP_UNTIL:
-				return WINDUP
-			return FOLLOW if attack_progress >= FOLLOW_FROM else ATTACK
+			return _attack_frame()
+		Pose.CHARGE:
+			return CHARGE
+		Pose.BLOCK:
+			return BLOCK
+		Pose.BLOCK_HIT:
+			return BLOCK_HIT
 		Pose.HURT:
 			return HURT
 		Pose.LAND:
@@ -143,9 +188,51 @@ func frame() -> int:
 	return BREATHE if fmod(_clock, BREATH_EVERY) >= BREATH_EVERY - BREATH_OUT else IDLE
 
 
-## Sheet row of the current frame: the facing, but an item is always held up facing front.
+## The column of the sword's attack under way, by `attack_kind` and how far through it is.
+func _attack_frame() -> int:
+	match attack_kind:
+		&"heavy":
+			if attack_progress < HEAVY_RAISED_UNTIL:
+				return HEAVY_RAISE
+			return HEAVY_FOLLOW if attack_progress >= HEAVY_FOLLOW_FROM else HEAVY_BLOW
+		&"spin":
+			return SPIN_1 + spin_step()
+		&"lunge":
+			if attack_progress < LUNGE_BACK_UNTIL:
+				return LUNGE_BACK
+			return LUNGE_RECOVER if attack_progress >= LUNGE_RECOVER_FROM else LUNGE
+		&"bow":
+			return int(BOW_COLUMNS[BowShot.pose(attack_progress, attack_blow)])
+	if attack_progress < WINDUP_UNTIL:
+		return WINDUP
+	return FOLLOW if attack_progress >= FOLLOW_FROM else ATTACK
+
+
+## Sheet row of the current frame: the facing, but an item is always held up facing front, and
+## the spin's frames are the front row's (every row has the same).
 func row() -> int:
-	return int(Facing.DOWN) if pose == Pose.HOLD else int(facing)
+	if pose == Pose.HOLD or _spinning():
+		return int(Facing.DOWN)
+	return int(facing)
+
+
+func _spinning() -> bool:
+	return pose == Pose.ATTACK and attack_kind == &"spin"
+
+
+## Which of the spin's frames shows now: the turn started at the frame that faces his way (down
+## 0, left a quarter on, up half, right three quarters), a frame each 1 / SPIN_FRAMES of the turn.
+func spin_step() -> int:
+	var quarter: int = 0
+	match facing:
+		Facing.SIDE:
+			quarter = 3 if flip_h else 1
+		Facing.UP:
+			quarter = 2
+	@warning_ignore("integer_division")
+	var start: int = quarter * SPIN_FRAMES / 4
+	var step: int = mini(floori(attack_progress * SPIN_FRAMES), SPIN_FRAMES - 1)
+	return (start + step) % SPIN_FRAMES
 
 
 ## Texture region of the current frame.

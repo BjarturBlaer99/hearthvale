@@ -2065,3 +2065,66 @@ building it decided these, none of which the plan named:
   - **The east meadow runs to the map's edge** (column 47 at its height), so no one-cell trench lies
     where the woods stood. **Willowmere's edge is open water** (the marsh's base). **The North
     Fields' thicket** that hides the meadow is a grove and stays.
+- 2026-11-29 — **Villagers who walk about** (`docs/progress/wandering-villagers-plan.md`). The
+  user: "make all npcs that are not in houses walk around"; asked, they chose **WV-1 "Four-way
+  walking"** (each outdoor villager becomes a PixelLab character from their picture, walking down,
+  up and to the side, and turning to the hero: a change to the PixelLab plan's P11 for those five),
+  **WV-2 "All five"** (Pip, Guard Rolf, Farmer Oda, Shepherd Edda, Old Henrik; Oda and Henrik 2
+  cells each way, so she stays by her stall and he before his hut) and **WV-3 "About 3 cells"**.
+  Three steps, W1 to W3. Building W1 decided, beyond the plan:
+  - **A patch keeps a cell's width from every way out** (the cells beside an `AreaExit`, which
+    covers both doorsteps and the roads' ends) and off every entry the hero arrives on, so nobody
+    ever stands where he comes in or goes out.
+  - **The patch is worked out once, after everything in the area has taken its cell**, so a sign,
+    a forage spot, the stall or another villager is never in it; what lies on the ground later (a
+    drop, a pickup) is asked about at each step.
+  - **They hold still for the hero within a cell of them, and while the clock stands** (a
+    conversation, any list, build mode), finishing a step first; spoken to, they stay turned three
+    seconds, then pause as after a walk.
+  - **A walking villager makes a tree's crown fade** as the hero, a monster and a pickup do.
+  - **Nothing is saved:** each stands where the scene puts them as an area loads and each
+    morning, as before.
+
+## The sword's four attacks (2026-11-29; `docs/progress/attacks-shield-bow-plan.md`, step A)
+- **Approved with the plan (A1):** the slash stays; a heavy blow, a spin and a lunge come of the
+  same button, with the numbers of the plan's section 2, in `data/rules/attacks.json`.
+- **Chosen in building, the simplest readings:**
+  - **Only a slash leads on:** a heavy blow follows a slash, never another heavy blow, a lunge or
+    a spin; a charge begins only from a slash held through. A press during a slash before its
+    follow-through is ignored, as a press mid-swing always was.
+  - **"Held" is Space or the left click down,** whichever began the slash; a press made in code
+    (a test's or a script's `swing()`) is not held, so it never charges.
+  - **A lunge wants him running:** sprint held, the energy for it, and a direction held.
+  - **A charge ends with nothing** if he is stopped from acting (a conversation, a door) or hit.
+  - **No new sound:** every attack plays the sword's; the charge's glint is drawn, not heard.
+  - **Until step B the new attacks show frames he has** (the raise and strike, the swing's three,
+    the wind-up; the spin the slash turning through the four facings).
+- **Step B (the poses), chosen in building:** the spin is four frames from one clip seen from the
+  front, mirrored to turn the blade's way and the same in every row (the plan's table had four a
+  row too, started at each row's facing; one set read from the front row turns every facing the
+  same way, right included). No blade is taken off the new clips (none was drawn; his paws are
+  white). The spin's back views lose the pinks PixelLab left on the back of his head.
+- **Step C (the shield), chosen in building:** the shield is a new item type, `shield`,
+  carried as the Lantern is; one Wooden Shield, by the sword at (5, 29). An item's data may say
+  `taken_words` for its pickup (the shield names F). With the shield up he turns four ways, not
+  eight, and the item button does nothing (as the sword's). A blocked blow leaves 0.3 s in which
+  nothing lands, without the blink of being hurt. The shield is drawn in his own colours.
+- **Step D (the bow), chosen in building:** the draw is a stat of the bow (`draw`, 0.15 s); the
+  arrow leaves the way he faced as he drew (he is rooted, so it is the way he faces); tired, the
+  shot is as long as it always was (only the sword's attacks slow when he is tired).
+  Building W2 and W3 decided, beyond the plan:
+  - **The walks' sheet keeps the villagers' pivot, feet on the frame's last row** (`[16, 31]`), not
+    the hero's (16, 24) the plan named: a villager never lunges or falls below his feet, and the
+    32x32 frame stands where the 16x32 one did, eight columns to the left.
+  - **It is a strip with a white flash row**, as every sheet of `gameplay/art/` is, though a
+    villager is never hit.
+  - **Facing the viewer and standing, a villager is drawn from `villager.png` as before** (resting,
+    breathing, blinking); walking, or standing facing up or to the side, from `villager_walk.png`,
+    which has no breath or blink. After a walk they stand facing the way they walked until the
+    next; spoken to, they face the hero.
+  - **A walk's frame follows the distance walked** (six frames to two cells, `Villager.STRIDE`),
+    so the feet keep pace with the ground at any speed.
+  - **Rolf's standing side pose is a frame of his side walk** (his rotation hardly showed his
+    spear), and four of the fifteen walks were made twice (Oda's away, Edda's down and to the
+    side, Rolf's to the side): the second tries, worded to keep the body's size and the crook or
+    spear in hand, are used.

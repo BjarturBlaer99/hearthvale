@@ -133,6 +133,16 @@ approved (2026-11-29, "Approve V2"):** the woods round the edges of Hearthvale, 
 Field, Willowmere and the homestead are gone ("Nothing" at the edge: the map's edge and the camera
 keep him in); the Old Wood keeps its trees ("Keep it"). Seen in capture shots and two days played by
 `tools/play_days.gd`, not by hand. Nothing further is planned: ask before building more.
+**Three attacks, a shield and the bow drawn (the user's request, 2026-11-29: "add more attack
+animations and add 3 different attacks also also a block with a shield and a real animation for using
+the bow"; `docs/progress/attacks-shield-bow-plan.md`, all six questions as recommended):** four steps,
+each stopped for review: A the attacks in play, B their poses, C the shield (found in the training
+yard, held on F, a block from the front), D the bow drawn and loosed (the arrow at the loose). **A is
+built and approved (2026-11-29, "Approve, start B"), seen in films, not played by hand. B is built
+and approved (2026-11-29, "Approve, start C"). C is built and approved (2026-11-29, "Approve, start
+D"): the Wooden Shield by the sword in the training yard, held on F. D is built (2026-11-29): the bow
+drawn and loosed. The user approved the plan on 2026-11-30 ("Approve the plan"); it is finished,
+seen in films and not played by hand.** Nothing further is planned: ask before building more.
 
 It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
 
@@ -207,8 +217,11 @@ in `docs/DECISIONS.md` are superseded.
   `cat-hero-plan.md`), **22 px tall with his ears** from the front (the size the wanderer had since the
   user's word of 2026-11-28; from behind and the side a row or two of his cape is taken out so his ears
   fit the frame), in his 32x32 frames (`PlayerAnimator.FRAME_SIZE`), his feet at `PlayerAnimator.FEET`
-  (16, 24): soles on row 23, and a lunge or a fall reaches up to three rows lower. 25 frames a row in
-  three rows (walk and run of six, a three-frame swing, four work poses), his feet and collisions
+  (16, 24): soles on row 23, and a lunge or a fall reaches up to three rows lower. 38 frames a row in
+  three rows (walk and run of six, a three-frame swing, four work poses, then the sword's other
+  attacks since the attacks plan's step B: the heavy blow's three, the charge, the spin's four, the
+  same in every row, and the lunge's three; then the shield held up and jolted, step C; then the
+  bow drawn, at full draw and loosed, step D), his feet and collisions
   where they always were, and the sword's reach measured from his feet (`Sword.HAND`, his belt at
   (0, -8), only says where the blade is drawn from; the reach is `CombatRules.SWORD_REACH`, 28 px
   since the user's word of 2026-11-25, was 20, and a blow never passes a wall, a closed door or
@@ -886,3 +899,35 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   - **Do not** let an animal die, run off, block anyone or use a door, sell one back, give a product the
     pack has no room for, or change a price, a pace or a pasture's grass without the user's word: each
     was decided with the plan.
+
+- **The sword's four attacks (2026-11-29; `docs/progress/attacks-shield-bow-plan.md`, step A; the plan's
+  four steps are built and approved, 2026-11-30):** the slash,
+  a heavy blow (pressed again as a slash follows through, or within 0.15 s after), a spin (the button
+  held through a slash, 0.6 s more, let go) and a lunge (pressed while sprinting). The numbers are in
+  `data/rules/attacks.json`, read by `AttackRules` (pure); `AttackInput` (pure) follows the button.
+  - **`PlayerController.swing()` is a press of the button,** not "a slash": pressed again in the
+    window it makes a heavy blow. **A test that swings twice and wants two slashes waits 0.5 s
+    between,** or drives the hero only through `motor.step()`, where no combo runs (the combo and the
+    charge are stepped in the controller's `_physics_process()`).
+  - **A press made in code never charges;** a test that charges holds `attack` or `use_hand` with
+    `Input.action_press()` and steps `player._physics_process(FRAME)` (as `tests/world/attacks_test.gd`).
+  - `motor.attack()` takes the attack's name and its lunge (`attack_kind()` is "" for a tool or a
+    shot); `PlayerMotor.CHARGE` is a state of its own. `energy.json` names `heavy`, `spin`, `lunge`, and
+    Combat eases them: **a test that lists the energy costs carries ten.**
+  - **Do not** change an attack's numbers without the user's word, or let anything but a slash lead on.
+- **The shield (2026-11-29; the attacks plan's step C):** the Wooden Shield (`wooden_shield`, type
+  `shield`, carried, never on the item bar) lies in the village's training yard at (5, 29), the flag
+  `took_wooden_shield`. **F (the action `block`; a pad's left trigger) holds it up** while he carries
+  it: `PlayerMotor.BLOCK`, standing, turning four ways; no swing, shot or item. A blow from inside
+  the 120 degrees he faces (`BlockRules`, `data/rules/shield.json`) costs no hearts and no drained
+  energy, a quarter of its push, `energy.json`'s `block` (2, eased by Combat), and guards 0.3 s
+  (`motor.guard_left`). **A test that blocks** adds `wooden_shield`, holds `block` with
+  `Input.action_press()` and steps `player._physics_process(FRAME)` (as `tests/world/shield_test.gd`);
+  a hit's source is compared with the hero's node, so a test's touch is placed against his hurt box.
+  **A test that lists every item carries the shield; the axe icons are the three after the cow,
+  and the shield's icon is the last.** `energy.json` names eleven costs.
+- **The bow is drawn and loosed (2026-11-29; the attacks plan's step D):** `use_item()` with the bow
+  starts the shot, and **the arrow leaves 0.15 s on** (the bow's `draw`; `BowShot`), when the arrow
+  and the shot's energy are spent. **A test that shoots and wants the arrow (`last_projectile`, the
+  count of arrows, the energy, the sound `arrow`) steps to the loose with `Steps.to_the_loose(area)`**
+  first. A hit during the draw spoils the shot and spends nothing.

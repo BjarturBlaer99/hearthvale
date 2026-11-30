@@ -25,6 +25,9 @@ const HOLD_OFFSET: Vector2 = Vector2(-8.0, -38.0)
 ## what he took (a crop, an egg). Moving ends either at once.
 const REACH_TIME: float = 0.15
 const HAND_UP_TIME: float = 0.6
+## How long the shield is shown jolted after a blow stopped on it (attacks-shield-bow plan,
+## step C). For show only.
+const BLOCK_HIT_TIME: float = 0.2
 
 var motor: PlayerMotor
 ## Whether input moves the hero (off while talking, going through a door, or down).
@@ -34,6 +37,8 @@ var controls_enabled: bool = true
 var held_back: Vector2 = Vector2.ZERO
 
 var _animator: PlayerAnimator = PlayerAnimator.new()
+## Which of the sword's attacks the button makes (the combo, the charge).
+var _attacks: AttackInput = AttackInput.new()
 var _last_position: Vector2 = Vector2.ZERO
 var _hop_left: float = 0.0
 var _land_left: float = 0.0
@@ -54,6 +59,8 @@ var _work_stroke: StringName = &""
 var _work_item: StringName = &""
 ## Made in _ready(), so a hero who is never put in a scene leaves nothing behind.
 var _held: HeldTool
+## Seconds left of the shield shown jolted.
+var _block_hit_left: float = 0.0
 
 @onready var hurt_box: HurtBox = $HurtBox
 @onready var sword: Sword = $Sword
@@ -72,6 +79,7 @@ func _ready() -> void:
 ## Called by the area once its terrain is known.
 func setup(terrain: TerrainQuery, start_cell: Vector2i, bounds: Rect2i) -> void:
 	motor = PlayerMotor.new(terrain)
+	_attacks = AttackInput.new(GameState.attack_rules())
 	sword.terrain = terrain
 	motor.place(start_cell)
 	motor.dropped.connect(_on_dropped)
@@ -117,26 +125,95 @@ static func best_sword() -> Dictionary:
 	return CombatRules.best_melee_weapon(GameState.inventory, DataRegistry.entries(&"items"))
 
 
-## Swings the best sword the hero has, the way they face. Needs a sword, free hands and the
-## hero on foot. Returns whether a swing started.
+## The sword's button is pressed (Space, or the left click with the sword in hand): one of the
+## sword's attacks with the best sword the hero has, the way he faces (AttackInput chooses: a
+## slash; a heavy blow pressed again as a slash follows through or just after; a lunge while
+## sprinting; the spin comes of holding, in _physics_process). Needs a sword and free hands.
+## Returns whether an attack started, or a heavy blow now waits for the slash to end.
 func swing() -> bool:
-	if not controls_enabled:
+	if not controls_enabled or motor == null:
 		return false
+	if best_sword().is_empty():
+		return false
+	var progress: float = (motor.state as PlayerAttackState).progress() if motor.is_attacking() else 0.0
+	var running: bool = motor.sprinting and motor.held != Vector2.ZERO
+	var choice: StringName = _attacks.press(_stroke_now(), progress, running, _attack_button_held())
+	if choice == AttackInput.QUEUED:
+		return true
+	if choice == &"":
+		return false
+	return _start_attack(choice)
+
+
+## Starts `attack` (AttackRules) with the best sword held: its time (longer when tired), its
+## energy, and the blade's arc and reach. Returns whether it started.
+func _start_attack(attack: StringName) -> bool:
 	var weapon: Dictionary = best_sword()
 	if weapon.is_empty():
 		return false
-	var stats: Dictionary = CombatRules.weapon_stats(weapon)
+	var stats: Dictionary = GameState.attack_rules().stats(attack, CombatRules.weapon_stats(weapon))
 	var direction: Vector2i = facing_direction()
-	# Tired, he is slower to be ready again; and every swing costs a little energy.
+	# Tired, he is slower to be ready again; and every attack costs a little energy.
 	var energy: EnergyRules = GameState.energy_rules()
-	if not motor.attack(direction, float(stats["cooldown"]) * energy.cooldown_factor(GameState.energy)):
+	var time: float = float(stats["time"]) * energy.cooldown_factor(GameState.energy)
+	if not motor.attack(direction, time, -1.0, attack, float(stats["lunge"]), float(stats["lunge_share"])):
 		return false
 	_work_stroke = &""
-	GameState.spend_energy(GameState.energy_cost(EnergyRules.SWING))
-	sword.swing(Vector2(direction), stats, ItemIcons.name_for(StringName(str(weapon.get("id", "")))))
+	GameState.spend_energy(GameState.energy_cost(str(stats["cost"])))
+	sword.swing(Vector2(direction), stats, ItemIcons.name_for(StringName(str(weapon.get("id", "")))), attack)
 	EventBus.sound.emit(&"sword")
 	sync_from_motor()
 	return true
+
+
+## Which of the sword's attacks is under way, or "" if none (attacks-shield-bow plan, step A).
+func attack_kind() -> StringName:
+	return motor.attack_kind() if motor != null and _work_stroke == &"" else &""
+
+
+## Whether he is charging a spin, and whether he is charged enough to let it go.
+func is_charging() -> bool:
+	return motor != null and motor.is_charging()
+
+
+func is_charged() -> bool:
+	return is_charging() and _attacks.is_charged()
+
+
+## What the hero is doing, as AttackInput sees it.
+func _stroke_now() -> StringName:
+	if motor.state_name == PlayerMotor.GROUND:
+		return &""
+	if motor.is_charging():
+		return AttackInput.CHARGE
+	if motor.is_attacking() and _work_stroke == &"" and motor.attack_kind() != &"":
+		return motor.attack_kind()
+	return AttackInput.BUSY
+
+
+## Whether a button that swings the sword is down: Space, or the left click.
+func _attack_button_held() -> bool:
+	return Input.is_action_pressed(&"attack") or Input.is_action_pressed(&"use_hand")
+
+
+## Lets AttackInput follow the button after the motor has stepped: the heavy blow waiting for a
+## slash to end, a charge begun, a spin let go, or a charge let go too soon.
+func _follow_attacks(delta: float) -> void:
+	if not controls_enabled:
+		if motor.is_charging():
+			motor.end_charge()
+		_attacks.reset()
+		return
+	var action: StringName = _attacks.step(delta, _stroke_now(), _attack_button_held())
+	match action:
+		AttackInput.CHARGE:
+			if best_sword().is_empty() or not motor.charge():
+				_attacks.reset()
+		AttackInput.CANCEL:
+			motor.end_charge()
+		AttackRules.HEAVY, AttackRules.SPIN:
+			if not _start_attack(action):
+				motor.end_charge()
 
 
 ## Shows the stroke the motor has just begun as work of `kind` (a ToolStroke kind) with
@@ -184,8 +261,11 @@ func _physics_process(delta: float) -> void:
 	var energy: EnergyRules = GameState.energy_rules()
 	motor.sprinting = controls_enabled and Input.is_action_pressed(&"sprint") and energy.can_sprint(GameState.energy)
 	motor.speed_scale = energy.move_factor(GameState.energy)
+	_follow_block()
 	var before: Vector2 = motor.position
 	motor.step(input, delta)
+	_follow_attacks(delta)
+	_block_hit_left = maxf(0.0, _block_hit_left - delta)
 	if motor.sprinting and motor.position != before and motor.state_name == PlayerMotor.GROUND:
 		GameState.spend_energy(energy.cost(EnergyRules.SPRINT) * delta)
 	_kick_up_dust(motor.position != before, delta)
@@ -301,10 +381,43 @@ func _draw() -> void:
 		ItemIcons.draw(self, _hold_icon, HOLD_OFFSET)
 
 
+## The shield (attacks-shield-bow plan, step C): held up while the block key is down, he carries
+## a shield, he is free to act and on his feet; lowered when the key is let go.
+func _follow_block() -> void:
+	var held: bool = controls_enabled and Input.is_action_pressed(&"block") and GameState.has_shield()
+	if held and motor.state_name == PlayerMotor.GROUND:
+		motor.block()
+	elif not held and motor.is_blocking():
+		motor.end_block()
+
+
+## Whether he holds the shield up.
+func is_blocking() -> bool:
+	return motor != null and motor.is_blocking()
+
+
+## Whether the shield is shown jolted by a blow just stopped on it.
+func is_block_jolted() -> bool:
+	return _block_hit_left > 0.0
+
+
 ## A HitBox of the other team touched the hero: knockback and invincibility from the motor,
-## and the damage off the hearts, unless the hero can't be hurt right now.
+## and the damage off the hearts, unless the hero can't be hurt right now. A blow from the front
+## while he holds the shield up is stopped on it (BlockRules): no hearts, no energy drained, a
+## little of its push, and the energy rules' `block`.
 func _on_hit_taken(hit: Hit) -> void:
-	if motor != null and motor.take_hit(hit.push):
+	if motor == null or motor.guard_left > 0.0:
+		return
+	if motor.is_blocking() and GameState.block_rules().blocks(hit.source - global_position, Vector2(facing_direction())):
+		if motor.take_blocked(GameState.block_rules().kept_push(hit.push), GameState.block_rules().guard):
+			GameState.spend_energy(GameState.energy_cost(EnergyRules.BLOCK))
+			EventBus.sound.emit(&"clink")
+			_block_hit_left = BLOCK_HIT_TIME
+			if get_parent() != null:
+				Burst.spawn(get_parent(), position + Vector2(facing_direction()) * 7.0 + Vector2(0.0, -8.0), &"spark")
+			sync_from_motor()
+		return
+	if motor.take_hit(hit.push):
 		GameState.damage(hit.damage)
 		# A Bogwisp's touch drains him too: energy as well as hearts, never energy for hearts.
 		if hit.energy > 0.0:
@@ -336,18 +449,31 @@ func _process(delta: float) -> void:
 	_camera.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * amount if _shake_left > 0.0 else Vector2.ZERO
 
 
-## The sword's arc is live only while the motor is swinging; it draws behind the hero when
-## they face up.
+## The sword's arc is live only while the motor is swinging; it draws behind the hero when the
+## blade points up, away from the viewer (Sword.points_up()).
 func _update_sword() -> void:
+	if motor.is_charging():
+		# The slash that began it is over: its arc hits nothing more.
+		if sword.active:
+			sword.end_swing()
+		sword.show_charge(motor.facing, ItemIcons.name_for(StringName(str(best_sword().get("id", "")))), _attacks.is_charged())
+		_put_sword_behind(sword.points_up())
+		return
+	elif sword.charging:
+		sword.end_charge()
 	if not motor.is_attacking():
 		if sword.active:
 			sword.end_swing()
 		return
 	sword.progress = (motor.state as PlayerAttackState).progress()
-	var behind: bool = sword.facing.y < 0.0
+	_put_sword_behind(sword.points_up())
+	sword.queue_redraw()
+
+
+## Draws the blade behind the hero (pointing up, away from the viewer) or over him.
+func _put_sword_behind(behind: bool) -> void:
 	if behind != (sword.get_index() < _sprite.get_index()):
 		move_child(sword, _sprite.get_index() if behind else -1)
-	sword.queue_redraw()
 
 
 func _update_visuals() -> void:
@@ -365,7 +491,13 @@ func _update_visuals() -> void:
 		_animator.work_pose = ToolStroke.hero_pose(ToolStroke.pose(_work_stroke, (motor.state as PlayerAttackState).progress()))
 	elif motor.is_attacking():
 		_animator.pose = PlayerAnimator.Pose.ATTACK
+		_animator.attack_kind = motor.attack_kind()
 		_animator.attack_progress = (motor.state as PlayerAttackState).progress()
+		_animator.attack_blow = (motor.state as PlayerAttackState).blow
+	elif motor.is_charging():
+		_animator.pose = PlayerAnimator.Pose.CHARGE
+	elif motor.is_blocking():
+		_animator.pose = PlayerAnimator.Pose.BLOCK_HIT if _block_hit_left > 0.0 else PlayerAnimator.Pose.BLOCK
 	elif motor.state_name == PlayerMotor.HURT:
 		_animator.pose = PlayerAnimator.Pose.HURT
 	elif _reach_left > 0.0:

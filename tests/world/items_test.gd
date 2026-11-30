@@ -47,6 +47,9 @@ func test_arrows_hurt_enemies_and_run_out() -> void:
 	field.player.motor.place(Vector2i(20, 9))
 	field.player.face(Vector2.UP)
 	assert_bool(field.use_item()).is_true()
+	assert_int(GameState.item_count(&"arrow")).override_failure_message("spent at the loose, not the press").is_equal(2)
+	assert_object(field.last_projectile).is_null()
+	Steps.to_the_loose(field)
 	assert_int(GameState.item_count(&"arrow")).is_equal(1)
 	var arrow: Arrow = field.last_projectile
 	assert_that(arrow.hit_box.team).is_equal(&"hero")

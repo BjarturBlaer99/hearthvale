@@ -69,7 +69,9 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
 | Action | Energy |
 |---|---|
 | Sprinting | 0.25 a second |
-| A sword swing or a bow shot | 0.5 |
+| A sword swing (a slash) or a bow shot | 0.5 |
+| The sword's heavy blow, spin, lunge | 1, 2, 1.5 |
+| A blow stopped on the shield | 2 |
 | Hoeing a cell | 2 |
 | Watering a cell | 1 |
 | Walking, talking, harvesting | nothing |
@@ -83,13 +85,28 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
 | Item | Where | Use |
 |---|---|---|
 | **Wooden Sword** | Hearthvale's training yard | Swing in an arc in front of you |
-| **Bow & arrows** | The Old Keep (its item) | Hit enemies and switches at range; arrows are ammo |
+| **Wooden Shield** *(step C of the attacks plan)* | Hearthvale's training yard, by the sword | Carried; hold **F** (a pad's left trigger) to raise it: he stands, the keys turn him, and a blow from the front costs no hearts and no drained energy, only 2 energy and a little push. From the side or behind a blow lands |
+| **Bow & arrows** | The Old Keep (its item) | Hit enemies and switches at range; arrows are ammo. *(Attacks plan, step D:)* drawn for 0.15 s, the arrow leaving at the loose; the shot lasts 0.45 s, and a hit during the draw spoils it and costs nothing |
 | **Bombs** | Hearthvale shop | Blow open cracked walls; hurt enemies |
 | **Lantern** | The crypt (its item) | Carried: lights the dark around you, and lets you light torches with a right click |
 | **Iron Sword** | The crypt's Knight's Tomb | Stronger sword: half as hard again as the wooden one |
 | **Hoe**, **watering can** | Home, by the door | Used from the item button, like the bow, on the cell you face |
 | **Seeds** *(3b)* | Home (a first pouch), Tilda's shop *(3c)* | Planted from the item button |
 
+- **The sword's four attacks** *(attacks-shield-bow plan, step A, 2026-11-29; the user's "Heavy, spin,
+  lunge")*, all on the sword's button (Space, or the left click with the sword in hand); the numbers are
+  in `data/rules/attacks.json`:
+
+| Attack | How | Arc | Reach | Damage | Knockback | Time |
+|---|---|---|---|---|---|---|
+| **Slash** | a press | 120° | 28 px | the sword's | the sword's | the sword's (0.3 s) |
+| **Heavy blow** | press again as the slash follows through (from 0.6 of it), or within 0.15 s after | 60° | 30 px | the sword's + 1 | x1.5 | 0.42 s |
+| **Spin** | keep the button held through a slash: 0.6 s more and the blade glints; let go | all round | 26 px | the sword's | 48 | 0.5 s |
+| **Lunge** | press while sprinting: he is carried 14 px | 40° | 36 px | the sword's + 1 | 56 | 0.38 s |
+
+  While he charges a spin he stands and the keys only turn him; let go before the glint and nothing
+  comes of it. Tired, each lasts 1.3 times as long; Combat eases each one's energy. Each is a sword's
+  blow to switches, grass, pots, wood (knocked only) and bosses, and none passes a wall.
 - The sword is always on the attack button (Space); one item is equipped on the item button (Q). The Lantern
   needs no button: it works while it's carried. Food is eaten from the food menu (Tab) *(P2)*.
 - **The item bar:** along the bottom of the screen, a slot for each thing that can be in hand: his best
@@ -109,7 +126,7 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
 
 | Skill | Raised by | Each level above the first |
 |---|---|---|
-| Combat | 1 for a monster beaten, 10 for a boss | A swing and a shot cost a tenth less energy |
+| Combat | 1 for a monster beaten, 10 for a boss | A swing (any of the sword's attacks) and a shot cost a tenth less energy |
 | Farming | 1 for a cell tilled, 2 for a crop picked | The hoe and the can cost a tenth less energy |
 | Cooking | 2 for a dish cooked | A dish gives a tenth more energy |
 

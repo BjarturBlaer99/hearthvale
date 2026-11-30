@@ -1,9 +1,13 @@
 class_name Sword
 extends HitBox
 ## The hero's sword: an arc-shaped HitBox in front of the hero, switched on for one swing.
-## Its damage and knockback come from the weapon's data. Draws the swing in code: a blade
-## sweeping across the arc, with a faint trail. The blade takes the colour of the weapon's
-## picture (ItemIcons): wood for the Wooden Sword, steel for the Iron Sword.
+## Its damage and knockback come from the weapon's data, and its arc and reach from the attack
+## (AttackRules: the slash, the heavy blow, the spin, the lunge; attacks-shield-bow plan, step
+## A). Draws each in code: the slash a blade sweeping across the arc with a faint trail, the
+## heavy blow brought down from over his head, the spin a full circle, the lunge straight out;
+## and, while he charges a spin, the blade held back, with a glint once he is charged. The
+## blade takes the colour of the weapon's picture (ItemIcons): wood for the Wooden Sword, steel
+## for the Iron Sword.
 
 ## Blade colours by the weapon's picture; anything else swings WOOD.
 const BLADES: Dictionary = {&"sword": Color(0.84, 0.66, 0.42), &"iron_sword": Color(0.86, 0.88, 0.92)}
@@ -18,11 +22,24 @@ const TRAIL: Color = Color(1.0, 1.0, 1.0, 0.35)
 const HAND: Vector2 = Vector2(0.0, -8.0)
 ## The drawn blade grows with the reach (13 px at the old 20, 18 at 28), so a longer reach shows.
 const BLADE_LENGTH: float = CombatRules.SWORD_REACH * 0.65
+## The blade's length is this share of the attack's reach.
+const BLADE_SHARE: float = 0.65
+## The heavy blow: the blade is up over his head until this far through, then comes down.
+const HEAVY_RAISED_UNTIL: float = 0.35
+## The lunge: the blade is drawn back until this far through, then thrust out.
+const LUNGE_BACK_UNTIL: float = 0.15
+## The glint on a charged blade.
+const GLINT: Color = Color(1.0, 1.0, 0.86)
 ## How faint the sweep at the reach is: the ground the swing covers, drawn round his feet.
 const SWEEP: Color = Color(1.0, 1.0, 1.0, 0.22)
 
 ## How far through the swing, 0 to 1 (the hero's controller sets it every frame).
 var progress: float = 0.0
+## Which attack is being swung (AttackRules).
+var attack: StringName = AttackRules.SLASH
+## Whether he is charging a spin (the blade held back), and whether he is charged.
+var charging: bool = false
+var charged: bool = false
 ## The colour of the blade being swung.
 var blade: Color = WOOD
 ## The area's ground (the hero's controller sets it): a blow stops at a wall or a closed door,
@@ -39,14 +56,36 @@ func _init() -> void:
 	active = false
 
 
-## Starts a swing toward `direction` with the weapon's stats; `picture` is the weapon's
-## picture (ItemIcons), which decides the blade's colour.
-func swing(direction: Vector2, stats: Dictionary, picture: StringName = &"sword") -> void:
+## Starts a swing toward `direction` with the weapon's stats (or an attack's, AttackRules.stats():
+## its "arc" and "reach" too); `picture` is the weapon's picture (ItemIcons), which decides the
+## blade's colour, and `kind` is which attack it is.
+func swing(direction: Vector2, stats: Dictionary, picture: StringName = &"sword", kind: StringName = AttackRules.SLASH) -> void:
 	blade = BLADES.get(picture, WOOD)
 	damage = int(stats.get("damage", 1))
 	knockback = float(stats.get("knockback", 0.0))
+	radius = float(stats.get("reach", CombatRules.SWORD_REACH))
+	arc_degrees = float(stats.get("arc", CombatRules.SWORD_ARC_DEGREES))
+	attack = kind
+	charging = false
+	charged = false
 	progress = 0.0
 	activate(direction)
+	queue_redraw()
+
+
+## Shows the blade held back while he charges a spin toward `direction`, with a glint once
+## `is_charged`. It hits nothing.
+func show_charge(direction: Vector2, picture: StringName, is_charged: bool) -> void:
+	blade = BLADES.get(picture, WOOD)
+	facing = direction
+	charging = true
+	charged = is_charged
+	queue_redraw()
+
+
+func end_charge() -> void:
+	charging = false
+	charged = false
 	queue_redraw()
 
 
@@ -70,18 +109,110 @@ func end_swing() -> void:
 
 
 func _draw() -> void:
+	if charging and not active:
+		_draw_charge()
+		return
 	if not active:
 		return
+	match attack:
+		AttackRules.HEAVY:
+			_draw_heavy()
+		AttackRules.SPIN:
+			_draw_spin()
+		AttackRules.LUNGE:
+			_draw_lunge()
+		_:
+			_draw_slash()
+
+
+## Whether the blade points up, away from the viewer, so it is drawn behind the hero: a swing
+## facing up, the spin as it passes over his back, and the blade held back while he charges
+## facing down.
+func points_up() -> bool:
+	if charging and not active:
+		return facing.y > 0.0
+	if active and attack == AttackRules.SPIN:
+		return Vector2.RIGHT.rotated(facing.angle() + TAU * progress).y < -0.3
+	if active and attack == AttackRules.HEAVY and progress < HEAVY_RAISED_UNTIL:
+		# Raised over his head: behind it, unless he faces aside.
+		return not is_zero_approx(facing.y)
+	return facing.y < 0.0
+
+
+## The length of the blade being swung (a longer reach shows).
+func blade_length() -> float:
+	return radius * BLADE_SHARE
+
+
+func _draw_slash() -> void:
+	var length: float = blade_length()
 	var half: float = deg_to_rad(arc_degrees) / 2.0
 	var start: float = facing.angle() - half
 	var angle: float = start + 2.0 * half * progress
 	if angle - start > 0.05:
-		draw_arc(HAND, BLADE_LENGTH - 2.0, start, angle, 12, TRAIL, 3.0)
+		draw_arc(HAND, length - 2.0, start, angle, 12, TRAIL, 3.0)
 		# The ground the blow covers: a faint sweep at the reach, round his feet.
 		draw_arc(Vector2.ZERO, radius - 1.0, start, angle, 16, SWEEP, 2.0)
-	var along: Vector2 = Vector2.RIGHT.rotated(angle)
-	var tip: Vector2 = HAND + along * BLADE_LENGTH
-	var guard: Vector2 = HAND + along * 3.0
+	_draw_blade(HAND, Vector2.RIGHT.rotated(angle), length)
+
+
+## Up over his head, then brought down before him across its narrow arc.
+func _draw_heavy() -> void:
+	var length: float = blade_length()
+	var over: Vector2 = HAND + Vector2(0.0, -6.0)
+	var raised: Vector2 = (Vector2.UP * 2.0 - facing).normalized()
+	if progress < HEAVY_RAISED_UNTIL:
+		# Raised: pointing up and a little back, foreshortened.
+		_draw_blade(over, raised, length * 0.7)
+		return
+	var t: float = clampf((progress - HEAVY_RAISED_UNTIL) / 0.25, 0.0, 1.0)
+	var along: Vector2 = raised.lerp(facing, t).normalized()
+	var half: float = deg_to_rad(arc_degrees) / 2.0
+	var root: Vector2 = over.lerp(HAND, t)
+	draw_line(root, root + along * length, TRAIL, 4.0)
+	draw_arc(Vector2.ZERO, radius - 1.0, facing.angle() - half, facing.angle() + half, 10, SWEEP, 2.0 + 2.0 * t)
+	_draw_blade(root, along, length * lerpf(0.7, 1.0, t))
+
+
+## Round him once, from the way he faces, with its trail.
+func _draw_spin() -> void:
+	var length: float = blade_length()
+	var start: float = facing.angle()
+	var angle: float = start + TAU * progress
+	if angle - start > 0.05:
+		var trail_from: float = maxf(start, angle - PI)
+		draw_arc(HAND, length - 2.0, trail_from, angle, 16, TRAIL, 3.0)
+		draw_arc(Vector2.ZERO, radius - 1.0, start, angle, 24, SWEEP, 2.0)
+	_draw_blade(HAND, Vector2.RIGHT.rotated(angle), length)
+
+
+## Drawn back, then thrust straight out along the way he faces.
+func _draw_lunge() -> void:
+	var length: float = blade_length()
+	var back: bool = progress < LUNGE_BACK_UNTIL
+	var root: Vector2 = HAND - facing * (4.0 if back else 0.0)
+	if not back:
+		var across: Vector2 = facing.orthogonal() * 2.0
+		for side: float in [-1.0, 1.0]:
+			draw_line(root + across * side, root + across * side + facing * length * 0.8, TRAIL, 1.0)
+	_draw_blade(root, facing, length * (0.55 if back else 1.0))
+
+
+## Held low and back at his side, ready; a glint at its tip once he is charged.
+func _draw_charge() -> void:
+	var length: float = BLADE_LENGTH * 0.85
+	var along: Vector2 = (-facing + facing.orthogonal() * 0.6).normalized()
+	_draw_blade(HAND, along, length)
+	if charged:
+		var tip: Vector2 = HAND + along * length
+		draw_line(tip + Vector2(-2.5, 0.0), tip + Vector2(2.5, 0.0), GLINT, 1.0)
+		draw_line(tip + Vector2(0.0, -2.5), tip + Vector2(0.0, 2.5), GLINT, 1.0)
+		draw_circle(tip, 1.0, GLINT)
+
+
+func _draw_blade(root: Vector2, along: Vector2, length: float) -> void:
+	var tip: Vector2 = root + along * length
+	var guard: Vector2 = root + along * 3.0
 	draw_line(guard, tip, EDGE, 3.0)
 	draw_line(guard, tip, blade, 1.0)
 	var across: Vector2 = along.orthogonal() * 2.5

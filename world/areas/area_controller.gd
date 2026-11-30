@@ -258,6 +258,7 @@ func _ready() -> void:
 		if child is PushBlock and (child as PushBlock).sunk:
 			terrain.set_pit((child as PushBlock).cell(), false)
 	_refresh_doors()
+	_set_up_villagers()
 	_shading.stone_faces = dungeon_id != &""
 	_shading.show_grid(grid, height_layer)
 	# The doors of his buildings are where they stand today (the Homestead): coming out of one,
@@ -369,6 +370,7 @@ func _process(delta: float) -> void:
 			# would write where he stood over where he is going).
 			end_the_day()
 			return
+	walk_villagers(delta)
 	if _dying:
 		_respawn_left -= delta
 		if _respawn_left <= 0.0:
@@ -994,7 +996,8 @@ func pick_up(pickup: ItemPickup) -> bool:
 		return true
 	if not pickup.take():
 		return false
-	hud.show_message("You pick up the %s." % pickup.item_name())
+	var words: String = str(DataRegistry.get_item(pickup.item_id).get("taken_words", ""))
+	hud.show_message(words if not words.is_empty() else "You pick up the %s." % pickup.item_name())
 	player.hold_up(ItemIcons.name_for(pickup.item_id))
 	return true
 
@@ -1010,6 +1013,8 @@ func talk_to(talkable: Talkable) -> bool:
 	if talkable is Furnishing and (talkable as Furnishing).opens() == Furnishing.STORE:
 		return open_store((talkable as Furnishing).keeps)
 	var data: Dictionary = talkable.dialogue()
+	if talkable is Villager:
+		(talkable as Villager).face_toward(player.motor.cell)
 	var villager: Dictionary = villager_of(talkable)
 	if not villager.is_empty() and not data.is_empty():
 		var who: StringName = StringName(str(villager["id"]))
@@ -1081,7 +1086,7 @@ func is_talking() -> bool:
 ## and the hero stands still for its cooldown); bombs are set down at the hero's feet. Says so
 ## and does nothing with nothing equipped or no ammo left. Returns whether it was used.
 func use_item() -> bool:
-	if _busy() or not player.controls_enabled:
+	if _busy() or not player.controls_enabled or player.is_blocking():
 		return false
 	var item: Dictionary = DataRegistry.get_item(GameState.equipped)
 	if item.is_empty():
@@ -1323,11 +1328,28 @@ static func equipped_text() -> String:
 	return "Item: %s" % (ItemMenu.describe(item) if not item.is_empty() else "none")
 
 
+## Draws the bow the way the hero faces (attacks-shield-bow plan, step D): he stands still for
+## the bow's cooldown, and the arrow leaves at the loose, its draw into the shot (BowShot). The
+## arrow and the energy are spent at the loose; a hit before it spoils the shot.
 func _shoot(bow: Dictionary, ammo: StringName) -> bool:
 	var stats: Dictionary = bow.get("stats", {})
 	var direction: Vector2i = player.facing_direction()
-	if not player.motor.attack(direction, float(stats.get("cooldown", 0.45))):
+	if not player.motor.attack(direction, BowShot.time_of(stats), BowShot.loose_at(stats), BowShot.KIND):
 		return false
+	_blow_waits = true
+	at_the_blow(func() -> void: _loose(stats, ammo, direction))
+	player.sync_from_motor()
+	return true
+
+
+## The bow is loosed: an arrow, the way he faced as he drew, unless the shot was cut short
+## before it (the stroke ended early: a hit) or there is no arrow left.
+func _loose(stats: Dictionary, ammo: StringName, direction: Vector2i) -> void:
+	var shot: PlayerAttackState = player.motor.state as PlayerAttackState
+	if not player.motor.is_attacking() or shot == null or shot.progress() < shot.blow:
+		return
+	if GameState.item_count(ammo) <= 0:
+		return
 	GameState.spend_energy(GameState.energy_cost(EnergyRules.SHOT))
 	GameState.add_item(ammo, -1)
 	EventBus.sound.emit(&"arrow")
@@ -1337,8 +1359,6 @@ func _shoot(bow: Dictionary, ammo: StringName) -> bool:
 	arrow.position = player.motor.position + Vector2(direction) * 8.0
 	interactables.add_child(arrow)
 	last_projectile = arrow
-	player.sync_from_motor()
-	return true
 
 
 ## Works the cell the hero faces with what is on the item button (P3, GDD §7): the hoe tills,
@@ -1813,6 +1833,89 @@ func chained_words_in_front() -> String:
 	return gate.words() if gate != null else ""
 
 
+## The villagers here, in the scene's order.
+func villagers() -> Array[Villager]:
+	var out: Array[Villager] = []
+	for child: Node in interactables.get_children():
+		if child is Villager:
+			out.append(child as Villager)
+	return out
+
+
+## Sets up the walk of each villager who walks about (`Villager.reach`; the wandering
+## villagers' plan): their patch is worked out once, as the area loads, from where the scene
+## stands them.
+func _set_up_villagers() -> void:
+	for villager: Villager in villagers():
+		if villager.reach > 0:
+			villager.set_up_wander(Wander.patch(villager.cell(), villager.reach, may_wander_onto), rng)
+
+
+## Whether a villager who walks about may have the step from `from` to `to` in their patch: open
+## ground at the same height (no stairs, ledges, water or pits), where nothing stands as the
+## area loads, not a way out or a door or the cell before one, and not where the hero arrives.
+func may_wander_onto(from: Vector2i, to: Vector2i) -> bool:
+	if not grid.in_bounds(to) or grid.is_solid(to) or terrain.is_occupied(to) or terrain.is_pit(to):
+		return false
+	if grid.is_ramp(from) or grid.is_ramp(to) or grid.height_at(to) != grid.height_at(from):
+		return false
+	for child: Node in interactables.get_children():
+		if child is Villager or not child.has_method(&"covers"):
+			continue
+		if child.call(&"covers", to):
+			return false
+		if child is AreaExit:
+			for way: Vector2i in Wander.STEPS:
+				if (child as AreaExit).covers(to + way):
+					return false
+	var entries: Node = get_node_or_null(^"Entries")
+	if entries != null:
+		for marker: Node in entries.get_children():
+			if marker is Node2D and PlayerMotor.cell_of((marker as Node2D).position) == to:
+				return false
+	return true
+
+
+## Moves on every villager who walks about, and keeps the cells they hold in the terrain. They
+## hold still while the hero is within a cell of them, and while he talks, is in a menu or the
+## clock stands.
+func walk_villagers(delta: float) -> void:
+	var still: bool = _busy() or not clock_runs()
+	for villager: Villager in villagers():
+		if not villager.wanders() or not villager.present:
+			continue
+		var before: Array[Vector2i] = villager.held_cells()
+		var hold: bool = still or _hero_beside(before)
+		if not villager.walk(delta, villager_blocked, hold):
+			continue
+		for cell: Vector2i in before:
+			terrain.set_occupied(cell, false)
+		for cell: Vector2i in villager.held_cells():
+			terrain.set_occupied(cell, true)
+
+
+## Whether the hero stands within a cell of any of `cells`.
+func _hero_beside(cells: Array[Vector2i]) -> bool:
+	var at: Vector2i = player.motor.cell
+	for cell: Vector2i in cells:
+		if absi(cell.x - at.x) <= 1 and absi(cell.y - at.y) <= 1:
+			return true
+	return false
+
+
+## Whether a villager may not step into `cell` now: something stands or lies there, or the hero
+## is there or about to be.
+func villager_blocked(cell: Vector2i) -> bool:
+	if grid.is_solid(cell) or terrain.is_occupied(cell) or cell == player.motor.cell or cell == player.front_cell():
+		return true
+	for child: Node in interactables.get_children():
+		if child is ItemPickup and (child as ItemPickup).covers(cell):
+			return true
+		if child is ItemDrop and not (child as ItemDrop).taken and PlayerMotor.cell_of((child as ItemDrop).position + Vector2(0.5, 0.5)) == cell:
+			return true
+	return false
+
+
 ## Tells the hero that `door` is shut.
 func _say_shut(door: AreaExit) -> void:
 	EventBus.sound.emit(&"nope")
@@ -1835,8 +1938,14 @@ func _keep_hours() -> void:
 		var villager: Villager = child as Villager
 		if villager == null or villager.present == out or (out and player.motor.cell == villager.cell()):
 			continue
+		# Going, they free every cell they hold (one who walks about, both while stepping);
+		# coming back, they stand where the scene puts them.
+		for held: Vector2i in villager.held_cells():
+			terrain.set_occupied(held, false)
 		villager.set_present(out)
-		terrain.set_occupied(villager.cell(), out)
+		if out:
+			for held: Vector2i in villager.held_cells():
+				terrain.set_occupied(held, true)
 
 
 ## A new minute of the day: the hours kept, and the tune.
@@ -1952,6 +2061,9 @@ func standing_points() -> Array[Vector2]:
 			continue
 		if child is Enemy or child is ItemPickup or child.has_method(&"collect"):
 			out.append((child as Node2D).position)
+		# A villager who walks about may walk behind a tree: their feet.
+		elif child is Villager and (child as Villager).wanders():
+			out.append((child as Villager).position + Vector2(8.0, Villager.FEET_Y))
 	return out
 
 

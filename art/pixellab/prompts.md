@@ -547,3 +547,111 @@ a comment line (`# cat hero:`; his cape's blues, his nose and ears' pinks, his e
 **Seen from behind and from the side** he is drawn a row or two taller than from the front (the ears
 stand higher): rows 8 and 11 above his soles (behind) and row 9 (side), in the cape, are taken out
 of every frame of those rows, so the ears keep their tips and his height holds steady in a row.
+
+## The sword's other attacks (2026-11-29; `docs/progress/attacks-shield-bow-plan.md`, step B)
+
+The user's request: "add more attack animations and add 3 different attacks"; step A made the
+heavy blow, the spin and the lunge play, and step B gives them poses of their own. All four calls
+are on the cat, `751b6090-84c7-41a0-bc71-64b8cfddc23f`, without a palette; the raw frames are
+under `art/pixellab/attacks/751b6090-.../Idle/animations/<name>/<direction>/`.
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| S1 | `animate_character` v3 | "an overhead chop with one empty paw, nothing held, no weapon: raise the right arm high straight above the head, then bring it down hard in front, bending forward a little, and follow through low; the blue cape stays blue and hangs behind" | south, north, west, 6 frames, no first frame | 3 | `attack-heavy` (group `f2cd186a-8035-4e76-9226-e16a3cb49471`) |
+| S2 | `animate_character` v3 | "crouching ready to spin with empty paws, nothing held, no weapon: knees bent, the body twisted away, one arm drawn back low behind the hip, holding the pose still and tense; the blue cape stays blue and hangs behind" | south, north, west, 4 frames, no first frame | 3 | `attack-charge` (`0d122988-6e26-497b-b50a-57afa22f1686`) |
+| S3 | `animate_character` skeleton-v3 | the library move `spin_once` ("spinning around once on the spot with one arm stretched out, nothing held") | south, 8 frames | 3 | `attack-spin` (`ea79579f-3f0f-4941-bdab-b9651b651d7f`): front, turned away, back, turned round, then front again |
+| S4 | `animate_character` v3 | "a lunging thrust with one empty paw, nothing held, no weapon: draw the arm back, then take a long step forward and stab the paw straight ahead with the arm fully stretched, then pull back; the blue cape stays blue and flows behind" | south, north, west, 6 frames, no first frame | 3 | `attack-lunge` (`c8259523-606d-43a5-a9c9-9b7475317ecf`) |
+
+**Spent in step B: 12 generations.** The balance after: 1,533.
+
+**Step C, the shield** (the user's "Training yard", "Hold F", "Stand, stop it" and "In his own frames"):
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| S5 | `animate_character` v3 | "raising a round wooden shield with an iron rim in front of the body on the left arm, crouching a little behind it, braced and still; then the shield jolts back as a blow lands on it and he holds firm; the blue cape stays blue and hangs behind" | south, north, west, 4 frames, no first frame | 3 | `block-shield` (group `296a9cfd-e165-49bc-9a19-baa4d27a74ed`); from behind its frames 1 and 2 drew a shield at each side, so frame 0 (its edge at his side) is used |
+| S6 | `create_1_direction_object` | description "item icon, round wooden shield of planks with an iron rim and a small round iron boss in the middle, seen from the front," + the style sentence; eight `item_descriptions` of shields (plain, a buckler, planks up and down, a band across, three rivets, chunky, from the side, a red stripe), the rest from the description | top-down, 16 px, eight of today's icons as style pictures (sword, bow, bomb, lantern, iron sword, pickaxe, axe, hoe) | 10 | object `ce3ef5dc-c707-40d1-80a3-b00a3c23ace2`, 64 candidates in `attacks/shield-icon/`; candidate 0 used |
+
+**Spent in step C: 13 generations.** The balance after: 1,520.
+
+**Step D, the bow** (the user's "At the loose" and "In his own frames"):
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| S7 | `animate_character` v3 | "shooting a wooden short bow: raise the bow in the left paw and nock an arrow, pull the string back to the cheek with the right paw and hold at full draw, then release the string so the arrow flies and the right paw springs back; the blue cape stays blue and hangs behind" | south, north, west, 6 frames, no first frame | 3 | `bow-shot` (group `f28546c0-e36a-4291-8676-f60eaffa75cd`) |
+
+**Spent in step D: 3 generations; in the whole plan 40.** The balance after: 1,517.
+
+## What the attacks used (the fitting script `attacks/fit/fit_attacks.py`: hand edits in **bold**)
+
+| Column | Down | Up | Side |
+|---|---|---|---|
+| heavy raise, blow, follow | S1 frames 1, 3, 4 | S1 1, 3, 4 | S1 2, 3, 4 |
+| charge | S2 frame 2 | S2 2 | S2 2 |
+| spin 1 to 4 | S3 frames 0, 2, 3, 4, **mirrored** (so he turns the blade's way, clockwise on the screen), the same in every row; **in the two back views (2, 3) the pinks PixelLab left on the back of his head turned to his fur** | | |
+| lunge back, lunge, recover | S4 frames 1, 3, 5 | S4 1, 3, 5 | S4 1, 3, 5 |
+| bow draw, full, loose | S7 frames 2, 3, 4 | S7 1, 3, 4, **the specks where the bow faded as it was loosed cleared** | S7 1, 3, 4 |
+| block, block hit | S5 frames 1, 2 | S5 frame 0, **the hit the same a row lower; the shield's edge, given his nose's pink by his own colours, turned to his leather's brown** | S5 1, 2 |
+
+**By script, as his 75 frames were (fit_cat.py's own steps):** each laid over his rotation by its
+shape, held to his own colours, the tail's tip cut from behind, the cape shortened from behind and
+the side, stood on his soles, brightened as the vibrant plan did, and onto the master palette (no
+colour added). **No blade was taken off:** the clips drew none, and his paws are white, which the
+blade's removal would have taken too. The first 25 columns of the sheet are as they were.
+
+**The shield's icon** (`attacks/fit/fit_icon.py`): S6's candidate 0, made solid, brightened as the
+vibrant plan did, onto the master palette, laid at the end of `items.png` with its white flash.
+
+## Wandering villagers, W2: the five outdoor villagers as characters (2026-11-29; `docs/progress/wandering-villagers-plan.md`)
+
+The user's choice "Four-way walking". Each villager's front frame of today's `villager.png` (after
+the vibrant remap) laid at x 8 in a 32x32 canvas is the reference (kept by v3 as drawn, as the
+south view). Words: the villager's A9 words + the style sentence (Henrik's "muted green and brown
+colours"). Settings: `create_character` v3, reference, `n_directions` 4, low top-down; no palette.
+Raw rotations under `art/pixellab/villager-walk/<name>/`. A first try of all five failed (PixelLab
+down for over half an hour: no character made, nothing charged).
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| W1 | `create_character` v3, reference | Pip's words + the style sentence | as above | 1 | `efd9b803-a422-46ef-a95e-578c3c67ec53`, `villager-walk/pip/`: **used** |
+| W2 | `create_character` v3, reference | Rolf's words + the style sentence | as above | 1 | `7009e9ad-efea-4789-a01a-aa969182b717`, `rolf/`: not used (spear gone from the side) |
+| W3 | `create_character` v3, reference | Oda's words + the style sentence | as above | 1 | `4e83d024-d0f3-4c1d-8a73-bbd812ae590a`, `oda/`: **used** |
+| W4 | `create_character` v3, reference | Edda's words + the style sentence | as above | 1 | `b5aa96dc-5ea0-43ee-8343-749e07ce4d33`, `edda/`: not used (crook gone from the side) |
+| W5 | `create_character` v3, reference | Henrik's words + the style sentence | as above | 1 | `2eab02b0-2f32-4945-953d-61118c4f0cb6`, `henrik/`: not used (his face on his back view) |
+| W6 | `create_character` v3, reference | "Guard Rolf, village guard, iron helmet, chainmail under a blue tabard, holding a tall wooden spear upright in one hand, the spear always held and seen from every side." + the style sentence | as above | 1 | `99d88dbc-c3ea-4791-9ca5-d938218dd3b7`, `rolf-2/`: **used** (the spear faint from the side) |
+| W7 | `create_character` v3, reference | "Shepherd Edda, sturdy shepherd woman, straw hat, grey wool shawl over a brown dress, holding a tall wooden shepherd's crook upright in one hand, the crook always held and seen from every side." + the style sentence | as above | 1 | `8e7ebac5-3df0-4937-bba6-9a753838d129`, `edda-2/`: **used** |
+| W8 | `create_character` v3, reference | "Old Henrik of the marsh, thin old man with grey stubble, wide reed hat, patched olive coat, muddy boots; from behind only the back of his reed hat and his coat are seen, never his face." + the style sentence (muted) | as above | 1 | `9c68f834-8ea2-47b0-968b-9ee95c0c06a4`, `henrik-2/`: **used** |
+
+**Spent in W2: 8 generations** (the plan's estimate 10). The balance before 1,533 (the attacks
+session had spent 12 since 1,545); after, 1,525.
+
+**Fitting** (`wandering/w2/fit_figures.py` with the session's notes): each rotation onto the master
+palette by the nearest colour in Lab (the worst 16.5, Rolf's west; no colour added), stood with its
+lowest row on row 31 and its middle on column 16. The south views are today's fronts exactly.
+**By script (P14):** Pip's east, north and west made his front's 19 rows, as his front was (sides:
+two rows of his body and one of his legs; back: two of his hair and one of his legs).
+
+## Wandering villagers, W3: their walks (2026-11-29)
+
+All `animate_character` v3, 6 frames, `keep_first_frame` false, on W2's used characters; frames
+under `art/pixellab/villager-walk/<take>/walk/<direction>/` (and `walk-2/` for the second tries).
+Each direction 1 generation.
+
+| # | Character | Words | Directions | Cost | Result |
+|---|---|---|---|---|---|
+| V1 | Pip `efd9b803-...` | "walking forward with big clear steps, legs lifting and stepping wide apart, arms swinging, a looping walk cycle" (phase A's A3) | south, north, west | 3 | group `d1c274cc-a456-44be-a141-635e50c55842`: **used** |
+| V2 | Rolf `99d88dbc-...` | A3's | south, north, west | 3 | group `71931caa-1825-46bd-a530-8a390c4cf85b`: south and north **used**, west not (no spear) |
+| V3 | Oda `4e83d024-...` | A3's | south, north, west | 3 | group `cb7345dd-23dd-4ce9-8920-dde22c56f444`: south and west **used**, north not (she swelled and spread) |
+| V4 | Edda `8e7ebac5-...` | A3's | south, north, west | 3 | group `7512664b-7a11-41b7-84f6-6599216951d9`: north **used**; south (she shrank, the crook went) and west (the crook went) not |
+| V5 | Henrik `9c68f834-...` | A3's | south, north, west | 3 | group `fce08137-84bd-4f3a-86c1-cdea0ec277d3`: **used** |
+| V6 | Oda | "walking away at a steady pace, legs stepping, arms swinging gently at the sides, the body the same size in every frame, a looping walk cycle" | north | 1 | group `22b0a9e3-e4c3-4dab-94f3-94d03a4c27ef`: **used** |
+| V7 | Edda | "walking at a steady pace, legs stepping, one hand always gripping the tall crook upright beside her as she walks, the body the same size in every frame, a looping walk cycle" | south, west | 2 | group `6dedd77e-df96-4ba6-923f-89c5d388b2d7`: **used** |
+| V8 | Rolf | "walking at a steady pace, legs stepping, one hand always gripping the tall spear upright beside him as he walks, the helmet kept on, a looping walk cycle" | west | 1 | group `07646e71-4bc0-4bec-8313-589585a57146`: **used** (its third frame his standing side pose too) |
+
+**Spent in W3: 19 generations** (the plan's estimate 15). The balance after: 1,490 (1,525 before; the attacks session spent 16 meanwhile).
+
+**What became what** (`wandering/w3/fit_walks.py` with the session's notes): for each of Pip, Rolf,
+Oda, Edda and Henrik, the six frames of the walk facing south, north and west as drawn, then the
+rotations' north and west for standing (Rolf's standing west V8's frame 3); onto the master palette
+by the nearest colour in Lab (the worst 16.5), every frame on row 31, a walk's frames on one shared
+column so the body sways as drawn; Pip's frames his front's 19 rows (W2's rule, back views from his
+hair). `gameplay/art/villager_walk.png`, 100 frames with the white flash row.

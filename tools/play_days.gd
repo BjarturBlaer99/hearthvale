@@ -2280,7 +2280,17 @@ func _pick_up(thing_name: String) -> bool:
 ## Stands before the person or thing called `who` and starts talking (right click).
 func _talk_to(who: String) -> bool:
 	var thing: Node2D = _thing(who)
-	if thing == null or not await _stand_by(_cell_of(thing)):
+	# A villager out of doors walks about (the wandering villagers' plan): he aims at where they
+	# stand as he sets out, and again once he is by them, when they hold still for him.
+	var before: bool = false
+	for attempt: int in 4:
+		if thing == null:
+			break
+		var at: Vector2i = thing.call(&"cell") if thing.has_method(&"cell") else _cell_of(thing)
+		if await _stand_by(at) and _front() == (thing.call(&"cell") if thing.has_method(&"cell") else at):
+			before = true
+			break
+	if not before:
 		_note("!! could not stand before %s" % who)
 		return false
 	await _click(MOUSE_BUTTON_RIGHT)

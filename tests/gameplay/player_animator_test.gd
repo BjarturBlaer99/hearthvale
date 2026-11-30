@@ -230,11 +230,12 @@ func test_the_columns_are_the_ones_the_sheet_list_names() -> void:
 			assert_int(lowest).override_failure_message("row %d column %d stands on his feet" % [row, column]).is_between(PlayerAnimator.FEET.y - 1, PlayerAnimator.FEET.y + 3)
 
 
-func test_the_work_poses_are_the_last_four_columns() -> void:
+func test_the_work_poses_are_the_four_columns_before_the_attacks() -> void:
 	var columns: Array = ArtSheets.frames("player_sheet")
 	for pose: StringName in PlayerAnimator.WORK_COLUMNS:
 		assert_int(columns.find(String(pose))).override_failure_message(String(pose)).is_equal(int(PlayerAnimator.WORK_COLUMNS[pose]))
-	assert_int(PlayerAnimator.REACH).override_failure_message("the last column").is_equal(PlayerAnimator.COLUMNS - 1)
+	assert_int(PlayerAnimator.REACH).override_failure_message("the last of the first 25 columns").is_equal(24)
+	assert_int(PlayerAnimator.HEAVY_RAISE).override_failure_message("the attacks after it").is_equal(PlayerAnimator.REACH + 1)
 	_anim.update(Vector2.LEFT, 0.0)
 	_anim.pose = PlayerAnimator.Pose.WORK
 	_anim.work_pose = &"strike"
@@ -242,3 +243,79 @@ func test_the_work_poses_are_the_last_four_columns() -> void:
 	_anim.work_pose = &"reach"
 	assert_int(_anim.frame()).is_equal(PlayerAnimator.REACH)
 	assert_int(_anim.bob()).is_equal(0)
+
+
+## The sword's other attacks (attacks-shield-bow plan, step B): their own columns at the end of
+## each row, named in art/sheets.json in the order they stand.
+func test_the_swords_other_attacks_have_columns_of_their_own() -> void:
+	var columns: Array = ArtSheets.frames("player_sheet")
+	var named: Dictionary = {
+		"heavy_raise": PlayerAnimator.HEAVY_RAISE, "heavy_blow": PlayerAnimator.HEAVY_BLOW, "heavy_follow": PlayerAnimator.HEAVY_FOLLOW,
+		"charge": PlayerAnimator.CHARGE, "spin_1": PlayerAnimator.SPIN_1, "spin_4": PlayerAnimator.SPIN_4,
+		"lunge_back": PlayerAnimator.LUNGE_BACK, "lunge": PlayerAnimator.LUNGE, "lunge_recover": PlayerAnimator.LUNGE_RECOVER,
+	}
+	for column: String in named:
+		assert_int(columns.find(column)).override_failure_message(column).is_equal(int(named[column]))
+	assert_int(PlayerAnimator.BOW_LOOSE).override_failure_message("the last column").is_equal(PlayerAnimator.COLUMNS - 1)
+	for pose: StringName in PlayerAnimator.BOW_COLUMNS:
+		assert_int(columns.find("bow_" + String(pose))).is_equal(int(PlayerAnimator.BOW_COLUMNS[pose]))
+	assert_int(columns.find("block")).is_equal(PlayerAnimator.BLOCK)
+	assert_int(columns.find("block_hit")).is_equal(PlayerAnimator.BLOCK_HIT)
+	assert_int(PlayerAnimator.SPIN_4 - PlayerAnimator.SPIN_1 + 1).is_equal(PlayerAnimator.SPIN_FRAMES)
+	_anim.pose = PlayerAnimator.Pose.ATTACK
+	_anim.attack_kind = AttackRules.HEAVY
+	var heavy: Dictionary = {0.0: PlayerAnimator.HEAVY_RAISE, 0.3: PlayerAnimator.HEAVY_RAISE, 0.4: PlayerAnimator.HEAVY_BLOW,
+		0.7: PlayerAnimator.HEAVY_BLOW, 0.8: PlayerAnimator.HEAVY_FOLLOW, 1.0: PlayerAnimator.HEAVY_FOLLOW}
+	for progress: float in heavy:
+		_anim.attack_progress = progress
+		assert_int(_anim.frame()).override_failure_message("heavy at %.1f" % progress).is_equal(int(heavy[progress]))
+	_anim.attack_kind = AttackRules.LUNGE
+	var lunge: Dictionary = {0.1: PlayerAnimator.LUNGE_BACK, 0.3: PlayerAnimator.LUNGE, 0.8: PlayerAnimator.LUNGE_RECOVER}
+	for progress: float in lunge:
+		_anim.attack_progress = progress
+		assert_int(_anim.frame()).override_failure_message("lunge at %.1f" % progress).is_equal(int(lunge[progress]))
+	_anim.attack_kind = AttackRules.SLASH
+	_anim.attack_progress = 0.1
+	assert_int(_anim.frame()).override_failure_message("the slash as it was").is_equal(PlayerAnimator.WINDUP)
+	_anim.pose = PlayerAnimator.Pose.CHARGE
+	_anim.update(Vector2.LEFT, 0.0)
+	assert_int(_anim.frame()).is_equal(PlayerAnimator.CHARGE)
+	_anim.pose = PlayerAnimator.Pose.BLOCK
+	assert_int(_anim.frame()).override_failure_message("the shield held up").is_equal(PlayerAnimator.BLOCK)
+	_anim.pose = PlayerAnimator.Pose.BLOCK_HIT
+	assert_int(_anim.frame()).override_failure_message("and jolted").is_equal(PlayerAnimator.BLOCK_HIT)
+	assert_int(_anim.bob()).is_equal(0)
+	assert_int(_anim.row()).override_failure_message("the charge in each facing").is_equal(int(PlayerAnimator.Facing.SIDE))
+
+
+func test_the_spin_turns_once_from_the_frame_that_faces_his_way() -> void:
+	_anim.pose = PlayerAnimator.Pose.ATTACK
+	_anim.attack_kind = AttackRules.SPIN
+	# [his facing, mirrored, the spin's first frame]: front, then turned left, back, turned right.
+	for start: Array in [[Vector2.DOWN, 0], [Vector2.LEFT, 1], [Vector2.UP, 2], [Vector2.RIGHT, 3]]:
+		_anim.update(start[0], 0.0)
+		for quarter: int in 4:
+			_anim.attack_progress = (quarter + 0.5) / 4.0
+			var expected: int = PlayerAnimator.SPIN_1 + (int(start[1]) + quarter) % PlayerAnimator.SPIN_FRAMES
+			assert_int(_anim.frame()).override_failure_message("facing %s, quarter %d" % [start[0], quarter]).is_equal(expected)
+			assert_int(_anim.row()).override_failure_message("the front row's frames").is_equal(int(PlayerAnimator.Facing.DOWN))
+			assert_bool(_anim.shows_flipped()).is_false()
+	_anim.attack_progress = 1.0
+	assert_int(_anim.frame()).override_failure_message("the turn's end").is_equal(PlayerAnimator.SPIN_1 + (3 + 3) % 4)
+	_anim.update(Vector2.UP, 0.0)
+	assert_int(int(_anim.facing)).override_failure_message("his facing is his own after").is_equal(int(PlayerAnimator.Facing.UP))
+
+
+## The bow drawn and loosed (attacks-shield-bow plan, step D): the draw, the full draw until the
+## arrow leaves (the motor's blow), then the loose, in each facing.
+func test_a_shot_of_the_bow_draws_holds_and_looses() -> void:
+	_anim.pose = PlayerAnimator.Pose.ATTACK
+	_anim.attack_kind = BowShot.KIND
+	_anim.attack_blow = 1.0 / 3.0
+	var shot: Dictionary = {0.0: PlayerAnimator.BOW_DRAW, 0.1: PlayerAnimator.BOW_DRAW, 0.2: PlayerAnimator.BOW_FULL,
+		0.34: PlayerAnimator.BOW_LOOSE, 1.0: PlayerAnimator.BOW_LOOSE}
+	for progress: float in shot:
+		_anim.attack_progress = progress
+		assert_int(_anim.frame()).override_failure_message("the bow at %.2f" % progress).is_equal(int(shot[progress]))
+	_anim.update(Vector2.UP, 0.0)
+	assert_int(_anim.row()).override_failure_message("in his facing").is_equal(int(PlayerAnimator.Facing.UP))

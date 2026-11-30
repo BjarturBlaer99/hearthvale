@@ -111,6 +111,7 @@ position = Vector2(400, 336)
 script = ExtResource("v12_villager")
 figure = &"edda"
 dialogue_id = &"shepherd_edda"
+reach = 3
 
 [node name="Shuttle" type="Node2D" parent="Interactables" unique_id=1642170952]
 position = Vector2(544, 128)

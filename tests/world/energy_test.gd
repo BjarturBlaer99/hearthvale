@@ -114,7 +114,8 @@ func test_a_swing_and_a_shot_cost_energy_and_a_bomb_does_not() -> void:
 	GameState.equip(&"bow")
 	var before: float = GameState.energy
 	assert_bool(village.use_item()).is_true()
-	assert_float(before - GameState.energy).override_failure_message("a shot").is_equal(_rules.cost(EnergyRules.SHOT))
+	Steps.to_the_loose(village)
+	assert_float(before - GameState.energy).override_failure_message("a shot, paid at the loose").is_equal(_rules.cost(EnergyRules.SHOT))
 	assert_int(GameState.item_count(&"arrow")).is_equal(4)
 	_finish_swing(village)
 	GameState.equip(&"bomb")

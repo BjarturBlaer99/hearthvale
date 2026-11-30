@@ -153,6 +153,86 @@ func test_a_fallen_hero_lies_still_until_placed() -> void:
 	assert_that(motor.state_name).is_equal(PlayerMotor.GROUND)
 
 
+## The lunge (attacks-shield-bow plan, step A) carries him the way he faces in the first part
+## of the stroke, through the terrain rules, and he is rooted for the rest of it.
+func test_a_lunge_carries_him_forward_and_stops_at_a_wall() -> void:
+	var motor: PlayerMotor = _motor([_row("0", 10)], Vector2i(2, 0))
+	var start: Vector2 = motor.position
+	assert_bool(motor.attack(Vector2i.RIGHT, 0.38, -1.0, AttackRules.LUNGE, 14.0, 0.4)).is_true()
+	assert_str(motor.attack_kind()).is_equal(String(AttackRules.LUNGE))
+	_hold(motor, Vector2.LEFT, 0.2)
+	assert_float(motor.position.x - start.x).override_failure_message("carried 14 px, input ignored").is_equal_approx(14.0, 0.01)
+	_hold(motor, Vector2.ZERO, 0.2)
+	assert_that(motor.state_name).is_equal(PlayerMotor.GROUND)
+	assert_float(motor.position.x - start.x).is_equal_approx(14.0, 0.01)
+	var walled: PlayerMotor = _motor(["0 0s"], Vector2i(0, 0))
+	walled.attack(Vector2i.RIGHT, 0.38, -1.0, AttackRules.LUNGE, 14.0, 0.4)
+	_hold(walled, Vector2.ZERO, 0.4)
+	assert_that(walled.cell).override_failure_message("a wall stops the lunge").is_equal(Vector2i(0, 0))
+
+
+func test_charging_stands_him_still_and_only_turns_him() -> void:
+	var motor: PlayerMotor = _motor([_row("0", 8)], Vector2i(3, 0))
+	var start: Vector2 = motor.position
+	assert_bool(motor.charge()).is_true()
+	assert_bool(motor.is_charging()).is_true()
+	assert_bool(motor.charge()).override_failure_message("already charging").is_false()
+	_hold(motor, Vector2.RIGHT, 0.3)
+	assert_that(motor.position).override_failure_message("no walking while charging").is_equal(start)
+	assert_that(motor.facing).override_failure_message("but he turns").is_equal(Vector2.RIGHT)
+	assert_bool(motor.attack(Vector2i.RIGHT, 0.5, -1.0, AttackRules.SPIN)).override_failure_message("the spin ends the charge").is_true()
+	assert_str(motor.attack_kind()).is_equal(String(AttackRules.SPIN))
+	_hold(motor, Vector2.ZERO, 0.55)
+	motor.charge()
+	motor.end_charge()
+	assert_that(motor.state_name).is_equal(PlayerMotor.GROUND)
+	motor.charge()
+	assert_bool(motor.take_hit(Vector2(16, 0))).override_failure_message("a hit lands on a charging hero").is_true()
+	assert_bool(motor.is_charging()).is_false()
+
+
+## The shield (attacks-shield-bow plan, step C): blocking stands him still and turns him four
+## ways; a blocked blow shoves him a little, the shield stays up, and for a moment no blow lands.
+func test_blocking_stands_him_turns_him_and_takes_blows_on_the_shield() -> void:
+	var motor: PlayerMotor = _motor([_row("0", 10)], Vector2i(4, 0))
+	var start: Vector2 = motor.position
+	assert_bool(motor.block()).is_true()
+	assert_bool(motor.attack(Vector2i.DOWN, 0.3)).override_failure_message("no swing behind the shield").is_false()
+	_hold(motor, Vector2.RIGHT, 0.2)
+	assert_that(motor.position).override_failure_message("no walking with the shield up").is_equal(start)
+	assert_that(motor.facing).is_equal(Vector2.RIGHT)
+	_hold(motor, Vector2(0.7, 0.7).normalized(), 0.05)
+	assert_that(motor.facing).override_failure_message("a diagonal that matches keeps his way").is_equal(Vector2.RIGHT)
+	assert_bool(motor.take_blocked(Vector2(-10, 0), 0.3)).is_true()
+	assert_bool(motor.take_blocked(Vector2(-10, 0), 0.3)).override_failure_message("guarded a moment").is_false()
+	assert_bool(motor.take_hit(Vector2(-10, 0))).override_failure_message("no blow lands while guarded").is_false()
+	_hold(motor, Vector2.ZERO, 0.2)
+	assert_float(motor.position.x - start.x).override_failure_message("shoved 10 px").is_equal_approx(-10.0, 0.01)
+	assert_bool(motor.is_blocking()).override_failure_message("the shield stays up").is_true()
+	assert_bool(motor.is_invincible()).override_failure_message("no blinking for a block").is_false()
+	_hold(motor, Vector2.ZERO, 0.15)
+	assert_bool(motor.take_hit(Vector2(16, 0))).override_failure_message("a blow from behind lands").is_true()
+	assert_bool(motor.is_blocking()).is_false()
+
+
+func test_the_shield_is_raised_only_on_foot_and_lowered_again() -> void:
+	var motor: PlayerMotor = _motor([_row("0", 8)], Vector2i(3, 0))
+	motor.attack(Vector2i.DOWN, 0.3)
+	assert_bool(motor.block()).override_failure_message("not mid-swing").is_false()
+	_hold(motor, Vector2.ZERO, 0.35)
+	assert_bool(motor.block()).is_true()
+	assert_bool(motor.take_blocked(Vector2.ZERO, 0.0)).is_true()
+	motor.end_block()
+	assert_that(motor.state_name).is_equal(PlayerMotor.GROUND)
+	assert_bool(motor.take_blocked(Vector2.ZERO, 0.3)).override_failure_message("only with the shield up").is_false()
+
+
+func test_a_tools_stroke_is_no_attack_of_the_swords() -> void:
+	var motor: PlayerMotor = _motor([_row("0", 8)], Vector2i(3, 0))
+	motor.attack(Vector2i.DOWN, 0.3, 0.35)
+	assert_str(motor.attack_kind()).is_equal("")
+
+
 func _motor(rows: Array, start: Vector2i) -> PlayerMotor:
 	var motor: PlayerMotor = PlayerMotor.new(TerrainQuery.new(HeightGrid.from_rows(PackedStringArray(rows))))
 	motor.place(start)
