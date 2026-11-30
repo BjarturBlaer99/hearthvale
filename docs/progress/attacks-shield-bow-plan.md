@@ -28,8 +28,8 @@ approves it.
 before and after, the user said **"Approve, start B"**. Step B is built (section 9); shown the
 summary, the new poses and the films, the user said **"Approve, start C"**. Step C is built
 (section 10); shown the summary, the block's poses, the icon and the films, the user said
-**"Approve, start D"**. Step D is built (section 11): the plan is built; waiting for the user's
-review.
+**"Approve, start D"**. Step D is built (section 11); shown the summary, the bow's poses and the films, the user said
+**"Approve the plan"** (2026-11-30). The plan is finished. Nothing of it has been played by hand.
 
 ## 1. How it is today
 

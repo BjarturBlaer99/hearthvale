@@ -141,8 +141,8 @@ yard, held on F, a block from the front), D the bow drawn and loosed (the arrow 
 built and approved (2026-11-29, "Approve, start B"), seen in films, not played by hand. B is built
 and approved (2026-11-29, "Approve, start C"). C is built and approved (2026-11-29, "Approve, start
 D"): the Wooden Shield by the sword in the training yard, held on F. D is built (2026-11-29): the bow
-drawn and loosed. The plan is built and waits for the user's review.** Build nothing beyond the
-plan's list.
+drawn and loosed. The user approved the plan on 2026-11-30 ("Approve the plan"); it is finished,
+seen in films and not played by hand.** Nothing further is planned: ask before building more.
 
 It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
 
@@ -900,8 +900,8 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     pack has no room for, or change a price, a pace or a pasture's grass without the user's word: each
     was decided with the plan.
 
-- **The sword's four attacks (2026-11-29; `docs/progress/attacks-shield-bow-plan.md`, step A, approved
-  as recommended; steps B to D, their poses, the shield and the bow, are not built yet):** the slash,
+- **The sword's four attacks (2026-11-29; `docs/progress/attacks-shield-bow-plan.md`, step A; the plan's
+  four steps are built and approved, 2026-11-30):** the slash,
   a heavy blow (pressed again as a slash follows through, or within 0.15 s after), a spin (the button
   held through a slash, 0.6 s more, let go) and a lunge (pressed while sprinting). The numbers are in
   `data/rules/attacks.json`, read by `AttackRules` (pure); `AttackInput` (pure) follows the button.
