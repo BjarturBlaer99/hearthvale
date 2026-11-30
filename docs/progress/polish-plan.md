@@ -1,8 +1,14 @@
 # Polishing the graphics and performance (plan)
 
 The user's request, 2026-11-30: "now polish the graphics and performance of the game". Nothing
-more specific was said, so this plan first measures and looks, then proposes. **Nothing is built
-yet:** this is the plan, waiting for the user's review and the decisions in section 5.
+more specific was said, so this plan first measures and looks, then proposes.
+
+## What the user has decided
+
+Shown the plan on 2026-11-30, the user said **"Approve as recommended"**: every decision of
+section 5 as recommended (D1 to D11; also in `docs/DECISIONS.md`). The order is **A, B, D, E, then
+C**; A and B (no pixel changes) are built and shown together; step E may spend up to 60
+generations. Nothing is built yet.
 
 ## 0. In short
 

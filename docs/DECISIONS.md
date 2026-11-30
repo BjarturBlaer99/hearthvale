@@ -2128,3 +2128,17 @@ building it decided these, none of which the plan named:
     spear), and four of the fifteen walks were made twice (Oda's away, Edda's down and to the
     side, Rolf's to the side): the second tries, worded to keep the body's size and the crook or
     spear in hand, are used.
+- 2026-11-30 — **Polish of the graphics and performance** (`docs/progress/polish-plan.md`). The
+  user: "now polish the graphics and performance of the game"; shown the plan (measured with
+  `tools/perf.gd`, five steps, eleven decisions), they said **"Approve as recommended"**: **D1**
+  the order A (loads and hitches), B (draw calls), D (the look with the art we have), E (new art
+  from PixelLab), C (smooth motion) last; **D2** one step at a time, each stopped for review, A
+  and B shown together; **D3** 2D physics interpolation, judged by the user on the 120 Hz and
+  75 Hz screens; **D4** the corner box loses its "Carrying:" and "Item:" lines; **D5** the item
+  bar grows faint while the hero stands under it; **D6** the HUD's colours brought onto the
+  brightened palette; **D7** PixelLab's own D2 bank, four colours, rounder corners; **D8** one
+  fence for the whole game, the placed fence's look, its north-south pieces built by script;
+  **D9** the coop's and barn's rooms furnished for animals and every room's back wall drawn;
+  **D10** the smaller things (the slime's colour, the bat at night, the seed bags, the keep's wall
+  tops, the roads' ends, the repeated beams) left for a later round; **D11** up to 60 generations
+  for step E. Steps A and B change no pixel; their "before" is in `docs/progress/polish-plan/`.
