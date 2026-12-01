@@ -8,8 +8,9 @@ more specific was said, so this plan first measures and looks, then proposes.
 Shown the plan on 2026-11-30, the user said **"Approve as recommended"**: every decision of
 section 5 as recommended (D1 to D11; also in `docs/DECISIONS.md`). The order is **A, B, D, E, then
 C**; A and B (no pixel changes) are built and shown together; step E may spend up to 60
-generations. **Steps A and B are built (2026-12-01)** and wait for the user's review: see "A and B as
-built" at the end.
+generations. **Steps A and B are built (2026-12-01)** and approved the same day ("Approve, start
+D", shown the summary and the before-and-after numbers): see "A and B as built" at the end. Step D
+is next.
 
 ## 0. In short
 
