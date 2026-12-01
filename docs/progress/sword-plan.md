@@ -19,6 +19,10 @@ after; D9 a smear in whole art pixels, the old trail and ring gone; D10 the body
 only on the user's word after step 3; D11 both swords the same length. Step 1 is next, in a
 session of its own.
 
+**2026-12-01, step 1 approved:** shown the summary, the stills and the films ("Step 1 as built"),
+the user said **"Approve, start step 2"**. Step 2, the reach as the drawn blade, is next, in a
+session of its own.
+
 **When the plan was written it built nothing.** It was for the user's review: the findings (section 1), what is
 proposed (sections 2 to 4), the steps (section 5), the tests (section 6), the files (section 7),
 the decisions to make (section 8, each with a recommendation) and the PixelLab estimate
