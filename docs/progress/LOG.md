@@ -4342,3 +4342,5 @@ strip (its trail, its ring and the charge's glint stay). The reach, the arcs, th
 are unchanged. Tests: `tests/art/sword_sheet_test.gd`, `tests/world/sword_sprite_test.gd`; the art
 list is 32. Pictures in `docs/progress/sword-plan/step-1/`. No new generation. Seen in stills and
 films, not played by hand.
+
+**Built (polish step C: smooth motion on fast screens).** `docs/progress/polish-plan.md`, "C as built", 2026-12-01: physics interpolation on (jitter fix 0), every jump told to the engine (`JumpWatch`: the hero's and monsters' `GridBody.place()`, the lights and the reflection when they move more than a cell, the camera when its bounds change), and what moves every frame left out (critters, animals, villagers, push blocks, the mist). At 120 Hz the world's place repeated every other picture and now never does (120 places a second, was 60); at 75 Hz one in five repeated, now none. New tool `tools/motion_film.gd`; films and the chart in `polish-plan/c_*`. 1,489 tests pass (10 new). No generations. Seen in films, not played by hand.

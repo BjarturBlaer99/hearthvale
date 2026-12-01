@@ -44,6 +44,8 @@ var shown: Array = []
 var _tint: CanvasModulate
 var _nodes: Array[PointLight2D] = []
 var _clock: float = 0.0
+## Each engine light's JumpWatch (the polish plan's step C).
+var _jumps: Dictionary[PointLight2D, JumpWatch] = {}
 
 static var _pictures: Dictionary = {}
 
@@ -132,7 +134,10 @@ func show_lights(lights: Array, view: Rect2) -> void:
 			var breath: float = sin(_clock * FLICKER_SPEED + float(i) * 1.7) * 0.6 + sin(_clock * FLICKER_SPEED * 2.3 + float(i)) * 0.4
 			radius *= 1.0 + FLICKER * breath
 			strength *= 1.0 + FLICKER * breath
-		node.position = (one["at"] as Vector2).round()
+		# A light of the pool given to another place (or just lit) is drawn there at once.
+		if not _jumps.has(node):
+			_jumps[node] = JumpWatch.new()
+		(_jumps[node] as JumpWatch).move(node, (one["at"] as Vector2).round())
 		node.texture = picture(LightRules.CORE, RULE_STEPS) if one["exact"] else picture(SOFT_CORE, SOFT_STEPS)
 		node.texture_scale = radius * 2.0 / float(SIZE)
 		node.color = one["color"]

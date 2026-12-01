@@ -29,6 +29,7 @@ region_enabled = true
 region_rect = Rect2(0, 0, 32, 32)
 
 [node name="Camera2D" type="Camera2D" parent="."]
+process_callback = 0
 
 [node name="HurtBox" type="Node2D" parent="."]
 script = ExtResource("3_hurt")

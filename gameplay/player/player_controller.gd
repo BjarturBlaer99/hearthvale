@@ -63,6 +63,9 @@ var _held: HeldTool
 var _sword_sprite: SwordSprite
 ## Seconds left of the shield shown jolted.
 var _block_hit_left: float = 0.0
+## Tells the engine's physics interpolation when the motor was put somewhere (arriving, a
+## respawn, a pit), so he and the camera are drawn there at once (the polish plan's step C).
+var _jumps: JumpWatch = JumpWatch.new()
 
 @onready var hurt_box: HurtBox = $HurtBox
 @onready var sword: Sword = $Sword
@@ -247,11 +250,17 @@ func sword_sprite() -> SwordSprite:
 
 
 ## Moves the node to the motor's position and redraws (after anything outside the
-## physics step moves the hero).
+## physics step moves the hero). If the motor was placed since (place()), he and the camera
+## are drawn there at once, not slid there across a physics step.
 func sync_from_motor() -> void:
-	position = motor.position
+	_jumps.follow(self, motor)
 	_update_sword()
 	_update_visuals()
+
+
+## How many times he has been drawn at once where he was put (for tests).
+func interpolation_resets() -> int:
+	return _jumps.resets
 
 
 func _physics_process(delta: float) -> void:
@@ -589,10 +598,15 @@ func set_camera_bounds(bounds: Rect2i) -> void:
 			@warning_ignore("integer_division")
 			limits.position[axis] = bounds.position[axis] - (view[axis] - bounds.size[axis]) / 2
 			limits.size[axis] = view[axis]
+	if limits == camera_limits():
+		return
 	_camera.limit_left = limits.position.x
 	_camera.limit_top = limits.position.y
 	_camera.limit_right = limits.end.x
 	_camera.limit_bottom = limits.end.y
+	# A new room is a cut, not a slide across a physics step.
+	if _camera.is_inside_tree():
+		_camera.reset_physics_interpolation()
 
 
 ## Where the camera may look (for tests): its limits as a rectangle.

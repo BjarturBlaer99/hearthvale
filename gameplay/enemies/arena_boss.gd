@@ -38,7 +38,7 @@ func step(delta: float) -> void:
 		return
 	if brain.state != EnemyBrain.IDLE or brain.health < brain.max_health or body.position != brain.home:
 		_start_over()
-		position = body.position
+		jumps.follow(self, body)
 		queue_redraw()
 	if _awake:
 		_awake = false

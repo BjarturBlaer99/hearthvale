@@ -64,6 +64,9 @@ var _poof_left: float = 0.0
 var _clock: float = 0.0
 var _rise_left: float = 0.0
 var _fading: bool = false
+## Tells the engine's physics interpolation when its body was put somewhere (sent home), so it
+## is drawn there at once (the polish plan's step C).
+var jumps: JumpWatch = JumpWatch.new()
 
 @onready var hurt_box: HurtBox = $HurtBox
 @onready var hit_box: HitBox = $HitBox
@@ -106,7 +109,7 @@ func setup(terrain_query: TerrainQuery, hero: Node2D, rng: RandomNumberGenerator
 	hit_box.knockback = float(data.get("knockback", 24.0))
 	hit_box.energy = float(data.get("energy_drain", 0.0))
 	hurt_box.hit_taken.connect(_on_hit_taken)
-	position = body.position
+	jumps.follow(self, body)
 	return true
 
 
@@ -199,7 +202,7 @@ func step(delta: float) -> void:
 		# A light with no body until light reaches it: the area's lights decide (LightRules).
 		(brain as WispBrain).lit = is_lit_at.is_valid() and bool(is_lit_at.call(body.position + WISP_AT))
 	brain.step(target.position if target != null else position, delta)
-	position = body.position
+	jumps.follow(self, body)
 	queue_redraw()
 
 

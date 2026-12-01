@@ -13,7 +13,8 @@ D", shown the summary and the before-and-after numbers): see "A and B as built" 
 (2026-12-01)** and approved the same day ("Approve, start E", shown the summary and the pictures
 before and after): see "D as built" at the end. **Step E is built (2026-12-01)** and approved the
 same day ("Approve E", shown the summary and the pictures before and after): see "E as built" at
-the end. Step C is next.
+the end. **Step C is built (2026-12-01)** and waits for the user's review, by eye on a fast
+screen: see "C as built" at the end. With it the plan's five steps are built.
 
 ## 0. In short
 
@@ -702,3 +703,88 @@ or collisions; nothing moves. The atlas is 38 rows (`art/sheets.json`), `relief.
   larger or drawn again.
 - **Seen in capture shots only;** the rooms' new furniture at night and the canopy at dusk were not
   looked at.
+
+## C as built (2026-12-01)
+
+Built in a session of its own, as approved (D3, "Approve as recommended"). **No generations.**
+All tests pass, **1,489 cases** (`--continue`, exit 0, on top of the lava cavern's step 1; 10 new in
+`tests/world/smooth_motion_test.gd`; the motor's tests and every other test as they stood). An
+earlier run had a failure in
+`tests/ui/quit_save_test.gd` while another session ran the whole suite at the same moment on the
+same `user://` save slots; alone it passed three runs of three. Seen in films and numbers at
+120 Hz and 75 Hz (below), **not played by hand: the user's own eyes on the laptop's screen are the
+real test.**
+
+**What changed.**
+
+- **Physics interpolation is on** (`project.godot`: `physics/common/physics_interpolation`), and
+  the jitter fix is 0 (`physics_jitter_fix`, Godot's advice with interpolation: it would move steps
+  between pictures). What moves in the physics step (the hero, monsters, arrows, bombs) is drawn
+  between its last two places; the physics, its 60 steps a second, timing, hits and collisions
+  are as they were. The hero's camera runs in the physics step (`process_callback` in
+  `player.tscn`; Godot forces it with interpolation, and warned).
+- **Every jump says so** (`JumpWatch`, `gameplay/effects/jump_watch.gd`). `GridBody` counts its
+  `place()` calls (`places`); the hero (`PlayerController.sync_from_motor()`) and every monster
+  (`Enemy`, `ArenaBoss`) move by a JumpWatch that tells the engine
+  (`reset_physics_interpolation()`) whenever their body was placed since the last look: arriving
+  in an area, a respawn at the entrance, the drop into a pit's middle and the climb out at the last
+  safe cell, a boss sent home. The hero's reset carries his camera, sprite, shadow, sword and the
+  tool in his hands with him. A knock-back, a lunge and walking are steps, not jumps. A fall that
+  ends in another area and waking by the bed are a scene change: Godot resets a node by itself as
+  it enters the scene, even moved the same frame (probed: drawn there on its first picture). The
+  engine's lights (`AreaLighting`, a pool of nodes handed from one light to another) and the hero's
+  reflection (`Reflections`) move by a JumpWatch too: further than a cell at once is a jump. The
+  camera resets itself when its bounds change (a dungeon's new room is a cut, with its flash).
+- **What moves every frame is left out** (`physics_interpolation_mode = OFF`): critters, the
+  farm's animals, villagers (who walk in `_process()`), push blocks (slid every frame) and the mist
+  (kept over the camera). They move as smoothly as the screen shows, as before. The HUD and every
+  menu are Controls, which Godot leaves out by default. Nothing in the scenery moves.
+- **A new tool, `tools/motion_film.gd`** (needs a window; saves nothing, slot 958): the hero walks
+  north up the village's longest clear column where the camera scrolls, two seconds, and every
+  picture records where the camera drew the world; then sixteen pictures in a row are filmed. With
+  Godot's `--fixed-fps <rate>` (and `fixed` after the `--`) game time steps exactly 1/rate a
+  picture, so the film is what a screen of that rate shows although reading a picture back takes
+  about 25 ms. `interp=on|off` overrides the project for the run.
+
+### The numbers (`tools/motion_film.gd`; raw in `polish-plan/c_numbers.json` and `.txt`)
+
+Walking (72 game px a second; a game pixel is three of the screen's), the world's place picture by
+picture. **Only one screen was plugged in** (the laptop's own, 120 Hz); **75 Hz was stood in for**
+by `--fixed-fps 75` for the film and `Engine.max_fps` 75 with vsync off for real time.
+
+| | Pictures that repeat the one before | Different places a second | Off a steady scroll (game px, RMS / most) |
+|---|---|---|---|
+| 120 Hz, before (interpolation off) | **50%** (every other) | 60 | 0.30 / 0.30 |
+| 120 Hz, after | **0%** | **120** | **0.000** / 0.000 |
+| 75 Hz, before | **19%** (one in five) | 61 | 0.34 / 0.50 |
+| 75 Hz, after | **0%** | **75** | **0.000** / 0.000 |
+
+Game time fixed (`--fixed-fps`): what a screen of that rate shows. In real time on this laptop
+(the new build, interpolation off then on, so the same conditions): 120 Hz with vsync 50% repeats
+and 0.30 px off steady, then **0%** and **0.023** (the frames' own timing, 7 to 10 ms); 75 Hz 20%
+and 0.35, then **0%** and **0.074**. The old build, measured first in real time (the laptop
+warmer), held only 84 pictures a second at 120 Hz with vsync and repeated 28%.
+
+Pictures: `c_scroll_chart.png` (where the world is drawn, picture by picture, before and after,
+against a steady scroll), `c_film_120hz_before_after.png` and `c_film_75hz_before_after.png` (eight
+pictures in a row, before on the left: the world passes the pink line in steps of 1.2 game px with
+repeats before, 0.6 or 0.96 every picture after), and the four whole films
+(`c_before_120hz_film.png` and so on, sixteen pictures each).
+
+### Known issues
+
+- **Judged in films and numbers, not by eye on a real screen.** The user's eyes on the laptop at
+  120 Hz are the test; a real 75 Hz screen was not plugged in.
+- **The hero is drawn a step's fraction behind where the physics has him** (up to 1/60 s, at most
+  2 game px running): what interpolation costs. Hits, pushes and what he faces are the physics'
+  and didn't change; only the picture lags.
+- **Things moved in `_process()` that follow the hero** (his reflection, a carried light) take his
+  place after each physics step, so they keep with him while the game draws at least 60 pictures
+  a second; below that they may trail him by a step.
+- **A camera shake is sampled at the physics steps** (its offset is part of the camera's place),
+  so it is drawn smoothed between them; it shakes as before, a little softer at 120 Hz.
+- **The monsters' and lights' resets are tested by their count only** (the engine doesn't tell a
+  script where it draws a canvas item); the hero's and the camera's by where the camera draws the
+  world on the next picture. With the resets taken out, five of the ten tests fail.
+- **New code must keep the rule:** a node moved in `_process()` sets its interpolation off, and a
+  node put somewhere in one go moves by a JumpWatch (or calls `reset_physics_interpolation()`).

@@ -37,6 +37,9 @@ void fragment() {
 
 func _init() -> void:
 	name = "Mist"
+	# Kept over the camera every frame: left out of the physics interpolation (the
+	# polish plan's step C), so it moves as smoothly as the screen shows.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	z_index = 34
 	var noise: FastNoiseLite = FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
