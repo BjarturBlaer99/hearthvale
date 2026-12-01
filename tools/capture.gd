@@ -811,7 +811,6 @@ func _capture() -> void:
 		if str(shot[5]).begins_with("energy:"):
 			game_state.call(&"set_energy", float(str(shot[5]).trim_prefix("energy:")))
 		await _frames(30)
-		if shot[5] == "collapse":
 		if shot[5] == "ladder_nine":
 			# The rock over today's ladder down on floor 9, broken (the lava cavern plan, step 1).
 			var ladder_at: Vector2i = scene.call(&"ladder_cell")
@@ -820,6 +819,7 @@ func _capture() -> void:
 					scene.call(&"_on_rock_broken", rock)
 					rock.queue_free()
 			await _frames(4)
+		if shot[5] == "collapse":
 			# Caught as he lies: the way home is stopped before he can take it.
 			scene.set(&"travel", func(_path: String) -> void: pass)
 			game_state.call(&"set_energy", 0.0)
