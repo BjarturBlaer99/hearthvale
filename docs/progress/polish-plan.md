@@ -10,7 +10,8 @@ section 5 as recommended (D1 to D11; also in `docs/DECISIONS.md`). The order is 
 C**; A and B (no pixel changes) are built and shown together; step E may spend up to 60
 generations. **Steps A and B are built (2026-12-01)** and approved the same day ("Approve, start
 D", shown the summary and the before-and-after numbers): see "A and B as built" at the end. **Step D is built
-(2026-12-01)** and waits for the user's review: see "D as built" at the end.
+(2026-12-01)** and approved the same day ("Approve, start E", shown the summary and the pictures
+before and after): see "D as built" at the end. Step E is next.
 
 ## 0. In short
 
