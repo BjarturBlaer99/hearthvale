@@ -54,7 +54,7 @@ func _init() -> void:
 func _ready() -> void:
 	get_tree().paused = false
 	MenuInput.let_clicks_through(self)
-	EventBus.music_requested.emit(&"village")
+	EventBus.music_requested.emit(&"title")
 	refresh()
 	read_ahead()
 

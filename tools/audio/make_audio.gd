@@ -4,7 +4,10 @@ extends SceneTree
 ##   godot --headless --path . -s res://tools/audio/make_audio.gd [-- <id> ...]
 ##   godot --headless --path . --import
 ## Effects go to audio/sfx/<id>.wav, songs to audio/music/<id>.wav (22050 Hz, mono, 16-bit).
-## The songs are original: short loops, one per kind of place plus the boss.
+## The songs are original: short loops, one per kind of place plus the boss. Since the music
+## plan (2026-12-01) the game plays xDeviruchi's pack where its files are here (Audio,
+## data/rules/music.json), and these songs where they aren't. This tool writes only the files
+## named here, never in the pack's folder.
 
 const SFX_DIR: String = "res://audio/sfx"
 const MUSIC_DIR: String = "res://audio/music"

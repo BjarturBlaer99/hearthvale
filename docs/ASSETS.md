@@ -203,12 +203,47 @@ made by an AI may not be protected by copyright at all.
   reds, the rim's near blacks and the basalt's warm greys): 187. `greybox_tiles.gpl` and
   `ground_edges.gpl` gain the colours their new rows use.
 
+## Music
+
+The music is **"16-Bit Fantasy & Adventure" by Marllon Silva (xDeviruchi)**, 2025
+(https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack), downloaded by the user on 2026-12-01
+at a price of their choosing ("Name your own price"; the author: free, $10 a suggestion), as
+`xDeviruchi - 16 bit Fantasy & Adventure (2025).zip` (565 MB). The music plan:
+`docs/progress/music-pack-plan.md`. **The files are not in git** (`.gitignore`: `audio/music/xdeviruchi/`):
+they are on the user's computer only, and a copy of the project without them plays the baked tunes.
+
+**Terms** (the pack's "DOCUMENTATION & LICENSE.pdf", section 2, read 2026-12-01): a non-exclusive,
+individual, non-transferable licence; use in commercial and non-commercial games allowed, the music
+embedded and distributed as part of the finished game, "provided that the music is not sold, distributed,
+or accessed separately from the project itself"; minor edits only (looping, fading, trimming, volume); **no
+redistribution** ("may not be redistributed, shared, uploaded, or resold"), no soundtrack release, no AI
+training or data use, no claiming authorship. **Credit** where credits are present or reasonably possible:
+"Music by Marllon Silva (xDeviruchi)", with a link to https://www.youtube.com/xdeviruchi where possible.
+The game shows the line on the title screen and the ending screen.
+
+| File (in `audio/music/xdeviruchi/`, from the zip's `Loopable + one shots/ogg/`) | Tunes | Edits |
+|---|---|---|
+| `02 - Title Theme.ogg` | `title` | played whole and again (the pack's table: not loopable); gain +1.3 dB |
+| `03 - Definitely Our Town.ogg` | `village` | looped from 23.106 s; +1.0 dB |
+| `04 - Silent Forest.ogg` | `night`, `homestead_night` | looped whole; -1.5 dB, -4.0 dB |
+| `10 - Lost Shrine.ogg` | `dungeon` | looped whole; +1.0 dB |
+| `12 - Frozen Abyss.ogg` | `mine` | looped whole; -1.9 dB |
+| `13 - Decisive Battle 1 - Don't Be Afraid.ogg` | `boss` | looped from 0.167 s; -1.3 dB |
+| `14 - Tales of Firelight Town.ogg` | `homestead` | looped from 2.675 s; -1.0 dB |
+| `16 - The Calm Before The Storm.ogg` | `marsh` | looped from 2.438 s; -1.3 dB |
+| `19 - Where The Winds Roam.ogg` | `countryside` | looped from 0.639 s; +2.8 dB |
+| `21 - Final Battle - For Love.ogg` | `final_boss` (the Crypt Shade) | looped from 36.416 s; -1.5 dB |
+| `22 - The Final of The Fantasy.ogg` | `ending` | looped from 5.337 s; +1.1 dB |
+
+The files are as they came; the loop and the gain are set as the game plays them
+(`data/rules/music.json`), never written into the files.
+
 ## Made in code, and still made in code
 
 | Asset | Made by | Terms |
 |---|---|---|
 | `ui/font/hearth_font.tres`, `ui/font/hearth_heading.tres`, `ui/theme.tres` | `tools/art/make_font.gd` | Hearthvale's own |
-| `audio/sfx/*.wav`, `audio/music/*.wav` | `tools/audio/make_audio.gd` | Hearthvale's own |
+| `audio/sfx/*.wav`, `audio/music/*.wav` (the tunes played where the pack's files are missing) | `tools/audio/make_audio.gd` | Hearthvale's own |
 | shadows, bursts, lights, water, mist, the hearts, the energy bar, the item bar's slots, the dial's hand and the rest drawn at runtime (since step 4 of the new art, in the colours of PixelLab's UI sheet; since the farm-look plan's phase A the water's glints, foam and swell were in Ninja Adventure's water colours, and since the PixelLab art plan's phase D in PixelLab's water's, and the grass's fringe, the bank and the cliff faces are no longer drawn in code: they are `world/tiles/ground_edges.png`) | the game's code | Hearthvale's own |
 
 ## Outside code

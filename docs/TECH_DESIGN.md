@@ -717,7 +717,18 @@ run headless; see CLAUDE.md for the command and gotchas.
   nothing to choose.
 
 ## 13. Audio & feel
-- **Made in code, baked to files** (no external assets):
+- **The music is xDeviruchi's "16-Bit Fantasy & Adventure"** (since 2026-12-01,
+  `docs/progress/music-pack-plan.md`): `data/rules/music.json`, read by `MusicTracks` (`core/audio/`, pure),
+  names for each tune (`Audio.MUSIC`) the pack's OGG, where its loop starts and how long it is (in samples
+  at 44.1 kHz, the pack's own table), its gain (levelled by RMS to the baked tune it replaces) and the baked
+  tune to play without it (`baked`, the tune's own id if none: `title` and `ending` fall back to `village`,
+  `final_boss` to `boss`). The OGGs are in `audio/music/xdeviruchi/`, **left out of git** (the licence
+  forbids uploading them; the repository is public): `Audio.play_music()` plays the pack's file when it is
+  there (`AudioStreamOggVorbis`, `loop_offset` at the loop's start, so an intro plays once; each loopable
+  file ends at its loop's end), else the baked WAV, looped whole. `Audio.playing_pack` says which; tests
+  point `Audio.pack_folder` elsewhere for a copy without the pack. The credit "Music by Marllon Silva
+  (xDeviruchi)" (`MusicTracks.CREDIT`) is on the title and the ending.
+- **Sound effects and the fallback tunes are made in code, baked to files:**
   - `Synth` (`core/audio/`, pure) makes samples: square (with duty), triangle, sine, saw and noise; pitch sweeps;
     attack and release; mixing; a note sequencer; and PCM16.
   - Notes are written `C4:2` (a note and its length in eighth notes); `R` is a rest, and drum tracks use `K`, `S`
@@ -729,7 +740,7 @@ run headless; see CLAUDE.md for the command and gotchas.
   - Effects: `EventBus.sound(id)` plays on one of eight voices on the `SFX` bus.
   - Music: `EventBus.music_requested(id)` loops on the `Music` bus (the same tune again carries on; empty stops).
     Each area names its `music`: village tunes for the village and its houses, countryside outdoors, dungeon
-    underground. The title plays the village tune. Out of doors at night the area asks for the night's tune
+    underground. The title plays `title` and the ending `ending`. Out of doors at night the area asks for the night's tune
     in place of its own (§19).
   - A `Boss` asks for its `fight_music` when it wakes, and gives the area's tune back when it resets or falls.
   - Headless it keeps track but plays nothing (no one hears it, and a sound playing at quit races the dummy mixer).
@@ -767,6 +778,7 @@ run headless; see CLAUDE.md for the command and gotchas.
 - **The art is PNG (since 2026-11-19, `docs/progress/png-art-plan.md`).** Every picture the game shows
   is a PNG where the game loads it, and is its own source: edited in Aseprite or replaced (`art/README.md`).
   `art/sheets.json` lists each PNG's size, frames in order, rows, flash row and pivot, and
+    The Crypt Shade's is `final_boss`.
   `tests/art/art_sheets_test.gd` checks every PNG and every script's frame names against it; the
   palettes are in `art/palettes/`; `docs/ASSETS.md` says where each picture came from. **The tools named
   below and in later sections painted the art until then;** they are retired to `tools/retired/`

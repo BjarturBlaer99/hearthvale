@@ -2237,6 +2237,21 @@ building it decided these, none of which the plan named:
   the place of that floor's slime; Q10 drops iron ore x1, stone x3, a heart or nothing; Q11 the tell is the
   pawing picture, a one-pixel shake, the goblin's "!" and a scrape. It counts as any monster for Combat,
   has no night rules, and comes back on every visit.
+- 2026-12-01 — **The music is xDeviruchi's "16-Bit Fantasy & Adventure"** (`docs/progress/music-pack-plan.md`),
+  approved as recommended (the user: "Approve as recommended"). This replaces the rule "no external
+  audio" for music only: sound effects and fonts are still made in code. M1 the pack's files stay on the
+  user's computer, in `audio/music/xdeviruchi/`, left out of git: the licence forbids uploading them and
+  the repository is public; the baked tunes play wherever a pack file is missing. M2 the user downloads
+  the zip. M3 the nine tunes: village Definitely Our Town, countryside Where The Winds Roam, night and
+  homestead_night Silent Forest, marsh The Calm Before The Storm, mine Frozen Abyss, homestead Tales of
+  Firelight Town, dungeon Lost Shrine, boss Decisive Battle 1 (chosen by name, not by ear). M4 three new
+  tunes: `title` (Title Theme), `ending` (The Final of The Fantasy) and `final_boss` (Final Battle - For
+  Love, the Crypt Shade's), falling back to `village`, `village` and `boss`. M5 the pack's OGGs from
+  "Loopable + oneshot", looped at the pack's own points so an intro plays once. M6 each track levelled
+  by measurement to the baked tunes' loudness, one gain each in the data. M7 the credit "Music by Marllon
+  Silva (xDeviruchi)" at the foot of the title screen and on the ending screen, and in `docs/ASSETS.md`
+  with the composer's YouTube link. M8 `make_audio.gd` keeps baking the nine tunes as the fallback and
+  never writes in the pack's folder. Which track plays where is data (`data/rules/music.json`).
 - 2026-12-01 — **The sword: its look, its reach, a smoother swing** (`docs/progress/sword-plan.md`),
   approved as recommended (the user: "Approve as recommended"). D1 the blade is a PixelLab picture held
   at his paw, not lines drawn in code: the farm look's F9 is overturned for the blade only (the smear and

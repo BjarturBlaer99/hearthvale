@@ -78,7 +78,8 @@ const RULES_DUNGEON: StringName = &"dungeon"
 const RULES_GROUND_DETAIL: StringName = &"ground_detail"
 const RULES_ATTACKS: StringName = &"attacks"
 const RULES_SHIELD: StringName = &"shield"
-const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL, RULES_ATTACKS, RULES_SHIELD]
+const RULES_MUSIC: StringName = &"music"
+const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL, RULES_ATTACKS, RULES_SHIELD, RULES_MUSIC]
 
 ## Enemy behaviour ids (EnemyBrains makes one brain per id) and drop-table entry types.
 const ENEMY_BEHAVIOURS: Array[String] = ["hopper", "archer", "flier", "warden", "shade", "wisp"]
@@ -636,6 +637,8 @@ func _check_breakable(breakable: Dictionary) -> void:
 	var label: String = "breakable '%s'" % breakable["id"]
 	var breaks_on: Array = _array_field(path, label, breakable, "breaks_on")
 	if breaks_on.is_empty():
+		RULES_MUSIC:
+			problems = MusicTracks.problems(rules)
 		errors.append("%s: %s needs something in 'breaks_on' that can break it." % [path, label])
 	for kind: Variant in breaks_on:
 		if not BREAKS_ON.has(str(kind)):

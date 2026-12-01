@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "rules.schema.json",
   "title": "Rules file (data/rules/<id>.json, one set of rules per file)",
-  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) 'attacks' (the sword's four attacks, read by AttackRules) and 'shield' (the shield's block, read by BlockRules).",
+  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) 'attacks' (the sword's four attacks, read by AttackRules) and 'shield' (the shield's block, read by BlockRules) and 'music' (which track of xDeviruchi's pack each tune plays, read by MusicTracks).",
   "type": "object",
   "required": ["id"],
   "properties": {
-    "id": { "enum": ["time", "energy", "hours", "night", "farm", "skills", "friendship", "mine", "crafting", "homestead", "dungeon", "ground_detail", "attacks", "shield"], "description": "Which rules these are." }
+    "id": { "enum": ["time", "energy", "hours", "night", "farm", "skills", "friendship", "mine", "crafting", "homestead", "dungeon", "ground_detail", "attacks", "shield", "music"], "description": "Which rules these are." }
   },
   "allOf": [
     {
@@ -379,7 +379,7 @@
           }
         }
       }
-    }
+    },
     {
       "if": { "properties": { "id": { "const": "shield" } } },
       "then": {
@@ -390,9 +390,35 @@
           "guard": { "type": "number", "minimum": 0, "description": "Seconds after a blocked blow in which no blow lands." }
         }
       }
+    },
+    {
+      "if": { "properties": { "id": { "const": "music" } } },
+      "then": {
+        "required": ["folder", "tunes"],
+        "properties": {
+          "folder": { "type": "string", "pattern": "^res://", "description": "Where the pack's files are kept: on the player's computer only, never in git (the licence forbids uploading them)." },
+          "rate": { "type": "integer", "exclusiveMinimum": 0, "description": "The samples a second the loop points are counted in (the pack's 44100)." },
+          "tunes": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "Each tune the game asks for (Audio.MUSIC), by id.",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["track"],
+              "properties": {
+                "track": { "type": "string", "pattern": "\\.ogg$", "description": "The pack's file in the folder." },
+                "loop_start": { "type": "integer", "minimum": 0, "description": "Where the loop begins, in samples; an intro before it plays once." },
+                "loop_length": { "type": "integer", "minimum": 0, "description": "How long the loop is, in samples; 0 loops the whole file." },
+                "gain_db": { "type": "number", "minimum": -24, "maximum": 24, "description": "Decibels up or down, levelled to the baked tunes." },
+                "baked": { "type": "string", "description": "The baked tune (tools/audio/make_audio.gd) played when the pack's file is missing; the tune's own id if none." }
+              }
+            }
+          }
+        }
+      }
     }
   ],
-  "$comment": "One entry of allOf for each id: time, energy, hours, night, farm, skills, mine, friendship, crafting, homestead, ground_detail, attacks, shield.",
+  "$comment": "One entry of allOf for each id: time, energy, hours, night, farm, skills, mine, friendship, crafting, homestead, ground_detail, attacks, shield, music.",
   "$defs": {
     "time_of_day": { "type": "string", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$", "description": "A time on a 24-hour clock, like \"06:00\"." },
     "span": {
