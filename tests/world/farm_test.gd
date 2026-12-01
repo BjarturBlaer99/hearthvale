@@ -148,7 +148,7 @@ func test_the_hoe_tills_the_cell_he_faces_for_two_energy() -> void:
 	assert_that(GameState.farm().state_of(Vector2i(2, 1))).is_equal(Farm.TILLED)
 	assert_that(farm.plot.soil_at(PLOT + Vector2i(2, 1))).is_equal(Farm.TILLED)
 	assert_int(GameState.farm().count_of(Farm.TILLED)).override_failure_message("that cell and no other").is_equal(1)
-	assert_float(GameState.energy).is_equal(98.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 2.0)
 	assert_int(GameState.health).override_failure_message("farm work never costs a heart").is_equal(hearts)
 	# The sound comes when the tool lands (tool polish).
 	Steps.to_the_blow(farm)
@@ -162,7 +162,7 @@ func test_the_hoe_tills_the_cell_he_faces_for_two_energy() -> void:
 	farm.player.face(Vector2.UP)
 	assert_bool(farm.use_item()).override_failure_message("not again until the stroke is done").is_false()
 	assert_that(GameState.farm().state_of(Vector2i(1, 0))).is_equal(Farm.BARE)
-	assert_float(GameState.energy).is_equal(98.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 2.0)
 	farm.player.face(Vector2.RIGHT)
 	# The same cell again: it is tilled already, and that costs nothing.
 	_rest(farm)
@@ -170,19 +170,19 @@ func test_the_hoe_tills_the_cell_he_faces_for_two_energy() -> void:
 	assert_bool(farm.use_item()).is_false()
 	assert_str(farm.hud.message_text()).is_equal(ToolUse.HOE_DONE)
 	assert_array(_heard).contains_exactly([&"nope"])
-	assert_float(GameState.energy).is_equal(98.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 2.0)
 	assert_bool(farm.player.motor.is_attacking()).is_false()
 	# Off the plot the hoe has nothing to do.
 	_stand(farm, PLOT + Vector2i(1, 0), Vector2.UP)
 	assert_bool(farm.use_item()).is_false()
 	assert_str(farm.hud.message_text()).is_equal(ToolUse.HOE_NOT_HERE)
-	assert_float(GameState.energy).is_equal(98.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 2.0)
 	assert_int(GameState.farm().count_of(Farm.BARE)).is_equal(71)
 	# From the grass beside the plot he can reach its edge.
 	_stand(farm, PLOT + Vector2i(-1, 2), Vector2.RIGHT)
 	assert_bool(farm.use_item()).is_true()
 	assert_bool(GameState.farm().is_tilled(Vector2i(0, 2))).is_true()
-	assert_float(GameState.energy).is_equal(96.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 4.0)
 
 
 func test_the_can_waters_a_tilled_cell_for_one_energy_and_a_pour() -> void:
@@ -202,7 +202,7 @@ func test_the_can_waters_a_tilled_cell_for_one_energy_and_a_pour() -> void:
 	assert_bool(farm.use_item()).is_true()
 	assert_that(GameState.farm().state_of(Vector2i(2, 1))).is_equal(Farm.WATERED)
 	assert_int(GameState.item_count(&"water")).override_failure_message("one pour").is_equal(2)
-	assert_float(GameState.energy).is_equal(99.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 1.0)
 	assert_int(GameState.health).is_equal(hearts)
 	# The sound comes when the tool lands (tool polish).
 	Steps.to_the_blow(farm)
@@ -221,7 +221,7 @@ func test_the_can_waters_a_tilled_cell_for_one_energy_and_a_pour() -> void:
 	assert_bool(farm.use_item()).is_false()
 	assert_str(farm.hud.message_text()).is_equal(ToolUse.CAN_NOT_HERE)
 	assert_int(GameState.item_count(&"water")).is_equal(2)
-	assert_float(GameState.energy).is_equal(99.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 1.0)
 	# The can says what it holds wherever it is named; the pack doesn't list the water.
 	assert_str(ItemMenu.describe(DataRegistry.get_item(GameState.equipped))).is_equal("Watering Can (Water x2)")
 	var pack: Array = PackList.entries(GameState.inventory, DataRegistry.entries(&"items")).map(func(item: Dictionary) -> String: return str(item.get("id", "")))
@@ -342,7 +342,7 @@ func test_ten_pours_water_ten_cells_and_the_morning_dries_them() -> void:
 	assert_int(GameState.item_count(&"water")).is_equal(0)
 	assert_str(farm.hud.message_text()).is_equal(ToolUse.CAN_EMPTY)
 	# Twelve cells tilled made him level 2 at farming (P4b): a pour costs nine tenths of one energy.
-	assert_float(GameState.energy).override_failure_message("nine energy for ten cells, at level 2").is_equal_approx(91.0, 0.001)
+	assert_float(GameState.energy).override_failure_message("nine energy for ten cells, at level 2").is_equal_approx(GameState.max_energy() - 9.0, 0.001)
 	assert_str(ItemMenu.describe(DataRegistry.get_item(GameState.equipped))).is_equal("Watering Can (Water x0)")
 	GameState.start_next_day()
 	assert_int(GameState.farm().count_of(Farm.WATERED)).override_failure_message("dry by morning").is_equal(0)
@@ -372,7 +372,7 @@ func test_tilling_the_whole_clear_corner_costs_less_as_his_farming_rises_and_a_t
 	assert_int(worked).is_equal(18)
 	assert_int(GameState.farm().count_of(Farm.TILLED)).is_equal(18)
 	# Ten cells at two energy each; the tenth raises his farming (P4b), and the last eight cost 1.8.
-	assert_float(GameState.energy).is_equal_approx(100.0 - 20.0 - 8.0 * 1.8, 0.001)
+	assert_float(GameState.energy).is_equal_approx(GameState.max_energy() - 20.0 - 8.0 * 1.8, 0.001)
 	assert_int(GameState.skill_level(Skills.FARMING)).is_equal(2)
 	assert_int(GameState.health).is_equal(hearts)
 	# A tool that does nothing costs nothing, however tired he is.

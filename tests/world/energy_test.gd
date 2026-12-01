@@ -41,15 +41,20 @@ func test_the_hud_shows_the_bar_and_it_follows_his_energy() -> void:
 	assert_bool(hud.energy.visible).override_failure_message("the bar shows, under the hearts").is_true()
 	assert_float(hud.energy.fraction()).is_equal(1.0)
 	GameState.spend_energy(40.0)
-	assert_float(hud.energy.fraction()).is_equal_approx(0.6, 0.001)
+	assert_float(hud.energy.fraction()).is_equal_approx(1.0 - 40.0 / GameState.max_energy(), 0.001)
 	assert_bool(hud.energy.is_low()).is_false()
 	GameState.set_energy(20.0)
 	assert_bool(hud.energy.is_low()).override_failure_message("the bar turns where he tires").is_true()
-	assert_float(EnergyBar.LOW * GameState.max_energy()).override_failure_message("the bar's low mark is the rules'").is_equal(_rules.low_below)
+	assert_float(hud.energy.low_mark()).override_failure_message("the bar's low mark is the rules'").is_equal(_rules.low_below)
+	GameState.set_energy(_rules.low_below)
+	assert_bool(hud.energy.is_low()).override_failure_message("not tired at the line, nor red").is_false()
+	assert_that(hud.energy.shown_color()).is_equal(EnergyBar.MID_COLOR)
+	GameState.set_energy(_rules.low_below - 0.1)
+	assert_that(hud.energy.shown_color()).override_failure_message("red under it").is_equal(EnergyBar.LOW_COLOR)
 	# A game loaded with less shows less from the start.
 	GameState.set_energy(33.0)
 	var home: AreaController = _load(HOME)
-	assert_float(home.hud.energy.fraction()).is_equal_approx(0.33, 0.001)
+	assert_float(home.hud.energy.fraction()).is_equal_approx(33.0 / GameState.max_energy(), 0.001)
 
 
 func test_sprinting_costs_energy_only_while_he_runs() -> void:

@@ -37,6 +37,9 @@ const BOLT_COLORS: Dictionary = {"o": Color("162929"), "Y": Color("fef0b9")}
 
 var _current: float = 0.0
 var _maximum: float = 1.0
+## The energy under which he is tired, as the rules say it (25, whatever the bar's size), or
+## below 0 for none told: then a quarter of the bar.
+var _low: float = -1.0
 
 
 func _init() -> void:
@@ -44,9 +47,12 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func set_energy(current: float, maximum: float) -> void:
+## `low` is where he tires, in energy (the rules' `low.below`); left out, a quarter of the bar.
+## Since the bar became 150 (2026-12-01) the two are not the same: the rules' line is kept.
+func set_energy(current: float, maximum: float, low: float = -1.0) -> void:
 	_current = clampf(current, 0.0, maxf(maximum, 0.0))
 	_maximum = maxf(maximum, 0.001)
+	_low = low
 	queue_redraw()
 
 
@@ -56,7 +62,19 @@ func fraction() -> float:
 
 
 func is_low() -> bool:
+	if _low >= 0.0:
+		return _current < _low
 	return fraction() <= LOW
+
+
+## Where it turns red, in energy.
+func low_mark() -> float:
+	return _low if _low >= 0.0 else _maximum * LOW
+
+
+## The colour it is drawn in now: red when he is tired, else as `color_for()` says.
+func shown_color() -> Color:
+	return LOW_COLOR if is_low() else color_for(maxf(fraction(), LOW + 0.001))
 
 
 ## How many pixels of a bar `width` wide are filled at `share` (0 to 1): none only when empty,
@@ -86,7 +104,7 @@ func _draw() -> void:
 	draw_rect(Rect2(BAR_X + 1.0, 1.0, WIDTH, HEIGHT), BACK)
 	var filled: int = filled_pixels(fraction(), WIDTH)
 	if filled > 0:
-		draw_rect(Rect2(BAR_X + 1.0, 1.0, filled, HEIGHT), color_for(fraction()))
+		draw_rect(Rect2(BAR_X + 1.0, 1.0, filled, HEIGHT), shown_color())
 		draw_rect(Rect2(BAR_X + 1.0, 1.0, filled, 1.0), SHINE)
 		for at: int in range(SEGMENT, filled, SEGMENT):
 			draw_rect(Rect2(BAR_X + 1.0 + at, 1.0, 1.0, HEIGHT), SEGMENT_LINE)

@@ -136,8 +136,8 @@ func show_energy(shown: bool) -> void:
 	_fit_panel()
 
 
-func set_energy(current: float, maximum: float) -> void:
-	energy.set_energy(current, maximum)
+func set_energy(current: float, maximum: float, low: float = -1.0) -> void:
+	energy.set_energy(current, maximum, low)
 
 
 func message_text() -> String:

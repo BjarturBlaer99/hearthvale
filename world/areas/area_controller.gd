@@ -337,7 +337,7 @@ func _ready() -> void:
 	EventBus.slept.connect(_on_slept)
 	EventBus.energy_changed.connect(_on_energy_changed)
 	hud.show_energy(true)
-	hud.set_energy(GameState.energy, GameState.max_energy())
+	hud.set_energy(GameState.energy, GameState.max_energy(), GameState.energy_rules().low_below)
 	_energy_was = GameState.energy
 	# Arriving with something to be told (he woke here after the day ran out): say it once.
 	if not GameState.arrival_notice.is_empty():
@@ -1719,7 +1719,7 @@ func _wake_at_home(words: String) -> void:
 
 ## The bar follows the hero's energy, and a line says so as he tires.
 func _on_energy_changed(current: float, maximum: float) -> void:
-	hud.set_energy(current, maximum)
+	hud.set_energy(current, maximum, GameState.energy_rules().low_below)
 	var rules: EnergyRules = GameState.energy_rules()
 	if rules.can_sprint(_energy_was) and not rules.can_sprint(current) and not rules.is_spent(current):
 		hud.show_message(WORN_OUT_WORDS)

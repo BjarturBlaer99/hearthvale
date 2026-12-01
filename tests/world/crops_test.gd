@@ -69,7 +69,7 @@ func test_a_seed_is_planted_from_the_item_button_in_tilled_soil() -> void:
 	assert_str(GameState.farm().crop_at(CELL)).is_equal("turnip")
 	assert_that(GameState.crop_phase(CELL)).is_equal(Farm.SEEDED)
 	assert_int(GameState.item_count(&"turnip_seeds")).override_failure_message("one seed").is_equal(1)
-	assert_float(GameState.energy).override_failure_message("planting costs no energy").is_equal(100.0)
+	assert_float(GameState.energy).override_failure_message("planting costs no energy").is_equal(GameState.max_energy())
 	assert_int(GameState.health).is_equal(hearts)
 	# The sound comes when the tool lands (tool polish).
 	Steps.to_the_blow(farm)
@@ -115,12 +115,12 @@ func test_the_tools_on_a_planted_cell() -> void:
 	_face(farm, CELL)
 	assert_bool(farm.use_item()).override_failure_message("the hoe leaves a crop alone").is_false()
 	assert_str(farm.hud.message_text()).is_equal(ToolUse.HOE_GROWING)
-	assert_float(GameState.energy).is_equal(100.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy())
 	assert_str(GameState.farm().crop_at(CELL)).is_equal("carrot")
 	GameState.equip(&"watering_can")
 	assert_bool(farm.use_item()).override_failure_message("the can waters it").is_true()
 	assert_bool(GameState.farm().is_watered(CELL)).is_true()
-	assert_float(GameState.energy).is_equal(99.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 1.0)
 
 
 func test_a_watered_turnip_ripens_in_three_mornings_and_is_picked_with_e() -> void:
@@ -175,7 +175,7 @@ func test_two_dry_mornings_wither_a_crop_and_e_clears_it_away() -> void:
 	assert_bool(GameState.farm().is_tilled(CELL)).is_true()
 	assert_int(GameState.item_count(&"wheat")).override_failure_message("a withered crop gives nothing").is_equal(0)
 	assert_str(farm.hud.message_text()).is_equal("You clear away the withered wheat.")
-	assert_float(GameState.energy).is_equal(100.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy())
 	# And the cell can be planted again.
 	GameState.add_item(&"wheat_seeds", 1)
 	GameState.equip(&"wheat_seeds")

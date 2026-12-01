@@ -80,11 +80,11 @@ func test_a_crop_is_planted_raised_harvested_eaten_cooked_and_sold() -> void:
 		assert_bool(farm.interact()).override_failure_message("picking turnip %d" % x).is_true()
 	assert_int(GameState.item_count(&"turnip")).is_equal(5)
 	assert_int(GameState.farm().crop_count()).is_equal(0)
-	assert_float(GameState.energy).override_failure_message("ten for the hoe and fifteen for the can, and nothing for planting or picking").is_equal(75.0)
+	assert_float(GameState.energy).override_failure_message("ten for the hoe and fifteen for the can, and nothing for planting or picking").is_equal(GameState.max_energy() - 25.0)
 
 	# Eaten: one raw.
 	assert_bool(GameState.eat(&"turnip")).is_true()
-	assert_float(GameState.energy).is_equal(82.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 18.0)
 
 	# Cooked: one roasted at the hearth, and eaten.
 	home = _load(HOME)
@@ -102,7 +102,7 @@ func test_a_crop_is_planted_raised_harvested_eaten_cooked_and_sold() -> void:
 		box.move_cursor(box.shown_options().size() - 1 - box.selected)
 		box.confirm()
 	assert_bool(GameState.eat(&"roast_turnip")).is_true()
-	assert_float(GameState.energy).override_failure_message("roasted, it is worth three raw ones").is_equal(100.0)
+	assert_float(GameState.energy).override_failure_message("roasted, it is worth three raw ones").is_equal(GameState.max_energy())
 
 	# Sold: two to Tilda, through her conversation, and the coins spent on seeds.
 	GameState.set_time(float(GameState.day_clock().in_day("10:00")))

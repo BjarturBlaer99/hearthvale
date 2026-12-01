@@ -122,7 +122,7 @@ func test_the_axe_cuts_a_branch_in_one_blow_and_a_stump_in_three() -> void:
 		fields.collect_pickups()
 	assert_int(GameState.item_count(&"wood")).is_equal(3)
 	assert_bool(GameState.has_found(&"wood")).is_true()
-	assert_float(GameState.energy).override_failure_message("four strokes of the axe, no more").is_equal(98.0)
+	assert_float(GameState.energy).override_failure_message("four strokes of the axe, no more").is_equal(GameState.max_energy() - 2.0)
 	assert_int(int(GameState.skill_points.get(Skills.FARMING, 0)) + int(GameState.skill_points.get(Skills.COMBAT, 0))).override_failure_message("chopping is no practice at anything (Q8)").is_equal(0)
 
 

@@ -2214,3 +2214,14 @@ building it decided these, none of which the plan named:
     farmhouse, the coop, the barn, the shed): a post every third column and where the wall begins
     or ends (beside the hearth too), a window every sixth (columns 2 and 8). Only the tall faces;
     the short and one-cell-thick faces are as they were.
+- 2026-12-01 — **The energy bar is 150** (was 100), on the user's word: they played the game and asked
+  to "increase the energy of the character", and chose "Maximum 150" over 200 and over cheaper work.
+  Only `maximum` in `data/rules/energy.json` changed (and `EnergyRules.DEFAULTS` with it). Every cost
+  is as it was, and the thresholds stay absolute numbers: tired under 25, no running under 10. A
+  collapse wakes him with half a bar, which is now 75. A save keeps energy as a number, not a share,
+  so the save's version is unchanged: an old save holding 100 or less loads as it was, and the next
+  sleep fills the bar to 150. The HUD's bar keeps its 64 pixels and shows the share. **Its red is
+  where he tires, the rules' 25, told it by the area** (`EnergyBar.set_energy(current, maximum,
+  low)`): at 100 a quarter of the bar and 25 were the same, at 150 a quarter is 37.5, and the bar
+  would have gone red while he wasn't yet tired. A bar told no line keeps the quarter; amber under
+  half is still a share.

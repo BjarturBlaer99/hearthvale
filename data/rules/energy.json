@@ -1,6 +1,6 @@
 {
 	"id": "energy",
-	"maximum": 100,
+	"maximum": 150,
 	"costs": {
 		"sprint_per_second": 0.25,
 		"swing": 0.5,

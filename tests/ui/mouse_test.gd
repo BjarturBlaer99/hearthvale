@@ -153,12 +153,12 @@ func test_a_left_click_swings_the_sword_when_nothing_else_is_in_hand() -> void:
 	village._unhandled_input(_click(MOUSE_BUTTON_LEFT))
 	assert_bool(village.player.motor.is_attacking()).override_failure_message("a left click swings").is_true()
 	assert_array(_heard).contains([&"sword"])
-	assert_float(GameState.energy).override_failure_message("a swing's energy").is_equal(99.5)
+	assert_float(GameState.energy).override_failure_message("a swing's energy").is_equal(GameState.max_energy() - 0.5)
 	# A right click swings nothing.
 	_rest(village)
 	village._unhandled_input(_click(MOUSE_BUTTON_RIGHT))
 	assert_bool(village.player.motor.is_attacking()).is_false()
-	assert_float(GameState.energy).is_equal(99.5)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 0.5)
 
 
 func test_a_left_click_uses_the_bow_or_the_bombs_in_hand() -> void:

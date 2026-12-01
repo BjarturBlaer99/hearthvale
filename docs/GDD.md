@@ -64,7 +64,7 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
 - **Life: hearts**, for combat only. Start with **3**. Most hits cost **half a heart**. A **heart container**
   (from a boss) adds a heart and refills you; four **heart pieces** make a container. Hearts drop from enemies,
   grass and pots. At zero hearts you return to the area's entrance with full hearts.
-- **Energy**: a bar of 100, apart from hearts. It never costs hearts. Sleep refills it; so will food *(2d)*.
+- **Energy**: a bar of 150 (100 until 2026-12-01, raised at the user's word; every cost and threshold kept), apart from hearts. It never costs hearts. Sleep refills it; so will food *(2d)*.
 
 | Action | Energy |
 |---|---|

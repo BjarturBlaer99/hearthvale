@@ -983,7 +983,7 @@ run headless; see CLAUDE.md for the command and gotchas.
   `tools/playtest.gd` takes an hour after a scenario's name.
 
 ## 17. Energy
-- **The rules are data** (`data/rules/energy.json`, in `docs/data/rules.schema.json`): a full bar (100), what
+- **The rules are data** (`data/rules/energy.json`, in `docs/data/rules.schema.json`): a full bar (150; 100 until the user's word of 2026-12-01), what
   things cost (`sprint_per_second`, `swing`, `shot`), when the hero is tired (`low`: under 25 he moves at 85%
   and the sword's cooldown is 1.3 times as long), when he can't sprint (`no_sprint_below`: 10), and what
   collapsing costs (`collapse`: he wakes with half a bar, and loses a tenth of his coins, 30 at most).
