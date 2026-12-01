@@ -2251,3 +2251,16 @@ building it decided these, none of which the plan named:
   wind-up, sweeps eased to the arc's end by 0.73 of the stroke and rests there; D9 a smear of whole
   art pixels behind the tip replaces the trail and the ring at the reach; D10 more body pictures only
   on the user's word after step 3; D11 the wooden and iron swords are the same length.
+- 2026-12-01 — **The Ember Hollow, step 1 of the lava cavern plan** (`docs/progress/lava-cavern-plan.md`,
+  L1 to L15 approved as recommended). Decided in the build, the simplest way, for the user's review:
+  floor 10's rocks are 2 gold and 1 coal until Ember Ore (step 2), as the plan says "gold and coal for
+  now"; its monsters take floor 9's `dungeon.json` numbers. The plan's rock at (2, 2) is at (2, 3): the
+  HUD's corner covers the rows above 3 of a dungeon's screen, and the quarry's rule is that nothing he
+  must see lies under it. The basalt floor is made by script from PixelLab's own basalt colours (a
+  plain colour and a grain, as the grass is): each of PixelLab's floor tiles is a lighter square in a
+  darker frame, which laid cell by cell shows a grid. The lava's frames are its first rolled along
+  (4, 4) pixels a frame, wrapping, as the water's were made. The rim's south side is the north's
+  mirrored (PixelLab drew it one row deep) and its corners an arc of the north rim made by script.
+  The lava's glow lights no pool round it (one engine light a block, so the floor stays under the
+  cap); it is steady. A map may name its own `"wall"` and `"face"` for the baker's faces. No new save
+  version: `quarry_10` is one more key in `mine.broken`, the lift's stop a flag.

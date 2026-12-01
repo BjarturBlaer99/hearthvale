@@ -10,6 +10,7 @@
 		"quarry_6": { "health": 1.5, "damage": 1, "speed": 1.1, "sight": 1.2, "hearts": 0.5, "shot_cooldown": 0.8 },
 		"quarry_7": { "health": 1.5, "damage": 2, "speed": 1.1, "sight": 1.2, "hearts": 0.5, "shot_cooldown": 0.8 },
 		"quarry_8": { "health": 1.5, "damage": 2, "speed": 1.1, "sight": 1.2, "hearts": 0.5, "shot_cooldown": 0.8 },
-		"quarry_9": { "health": 1.5, "damage": 2, "speed": 1.1, "sight": 1.2, "hearts": 0.5, "shot_cooldown": 0.8 }
+		"quarry_9": { "health": 1.5, "damage": 2, "speed": 1.1, "sight": 1.2, "hearts": 0.5, "shot_cooldown": 0.8 },
+		"quarry_10": { "health": 1.5, "damage": 2, "speed": 1.1, "sight": 1.2, "hearts": 0.5, "shot_cooldown": 0.8 }
 	}
 }

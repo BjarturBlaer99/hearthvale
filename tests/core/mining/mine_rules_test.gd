@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## The Old Quarry's rules (MineRules, pure): nine floors in three bands, what each rock takes
-## and gives, the lift's two stops, the lift's conversation, and rules that can't be used.
+## The Old Quarry's rules (MineRules, pure): nine floors in three bands and the Ember Hollow
+## below them (the lava cavern plan), what each rock takes and gives, the lift's three stops, the lift's conversation, and rules that can't be used.
 
 const RULES: Dictionary = {
 	"hall": "quarry",
@@ -25,11 +25,11 @@ func before_test() -> void:
 	_game = MineRules.new(DataRegistry.get_rules(DataRegistry.RULES_MINE))
 
 
-func test_the_game_has_nine_floors_in_three_bands() -> void:
+func test_the_game_has_nine_floors_in_three_bands_and_the_ember_hollow() -> void:
 	assert_array(Array(DataRegistry.errors)).override_failure_message("the data loads clean").is_empty()
 	assert_that(_game.hall).is_equal(&"quarry")
-	assert_int(_game.floor_count()).is_equal(9)
-	for floor: int in range(1, 10):
+	assert_int(_game.floor_count()).is_equal(10)
+	for floor: int in range(1, 11):
 		assert_that(_game.area_of(floor)).is_equal(StringName("quarry_%d" % floor))
 		assert_int(_game.floor_of(StringName("quarry_%d" % floor))).is_equal(floor)
 	# Floors 1 to 3: copper. 4 to 6: iron and coal. 7 to 9: gold, and crystal from 8 down.
@@ -40,7 +40,14 @@ func test_the_game_has_nine_floors_in_three_bands() -> void:
 	assert_dict(_game.ores_of(7)).is_equal({&"gold_ore": 2, &"coal": 2})
 	assert_dict(_game.ores_of(8)).is_equal({&"gold_ore": 2, &"crystal": 1, &"coal": 2})
 	assert_dict(_game.ores_of(9)).is_equal({&"gold_ore": 2, &"crystal": 2})
-	assert_array(_game.lift_floors()).is_equal([4, 7])
+	# Floor 10, the Ember Hollow: gold and coal until its own ore (the lava cavern plan, step 2).
+	assert_dict(_game.ores_of(10)).is_equal({&"gold_ore": 2, &"coal": 1})
+	assert_that(_game.below(9)).override_failure_message("floor 9 has a ladder down").is_equal(&"quarry_10")
+	assert_bool(_game.is_last(9)).is_false()
+	assert_bool(_game.is_last(10)).is_true()
+	assert_that(_game.below(10)).is_equal(&"")
+	assert_array(_game.lift_floors()).is_equal([4, 7, 10])
+	assert_bool(_game.is_lift_stop(10)).is_true()
 	assert_float(EnergyRules.new(DataRegistry.get_rules(DataRegistry.RULES_ENERGY)).cost(EnergyRules.MINE)).override_failure_message("a blow costs what the hoe does").is_equal(2.0)
 
 
@@ -98,6 +105,7 @@ func test_the_lift_stops_where_the_flags_say_it_has_been() -> void:
 	assert_array(rules.reached({&"quarry/lift/2": false})).is_empty()
 	assert_array(rules.reached({&"quarry/lift/2": true, &"quarry/lift/3": true})).override_failure_message("only its own stops").is_equal([2])
 	assert_array(_game.reached({&"quarry/lift/7": true, &"quarry/lift/4": true})).override_failure_message("shallowest first").is_equal([4, 7])
+	assert_array(_game.reached({&"quarry/lift/10": true, &"quarry/lift/7": true, &"quarry/lift/4": true})).is_equal([4, 7, 10])
 
 
 func test_the_lift_s_conversation_offers_each_stop_and_staying() -> void:

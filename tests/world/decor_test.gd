@@ -9,7 +9,7 @@ extends GdUnitTestSuite
 ## prop its own too; planks laid on the ground are a way to walk, so they may lie under an exit.
 
 const AREAS: Array[StringName] = [&"village", &"elder_house", &"weaver_house", &"south_field", &"shop", &"ruin_cellar", &"cistern", &"keep", &"north_fields", &"old_wood", &"crypt", &"willowmere",
-	&"quarry", &"quarry_1", &"quarry_2", &"quarry_3", &"quarry_4", &"quarry_5", &"quarry_6", &"quarry_7", &"quarry_8", &"quarry_9"]
+	&"quarry", &"quarry_1", &"quarry_2", &"quarry_3", &"quarry_4", &"quarry_5", &"quarry_6", &"quarry_7", &"quarry_8", &"quarry_9", &"quarry_10"]
 
 
 func test_every_area_has_a_decor_layer_just_above_its_height_layer() -> void:
@@ -72,6 +72,14 @@ func test_decorations_never_hide_the_way() -> void:
 					else:
 						# Rails, rubble, a vein of crystal: looks on open ground or on the quarry's own tiles.
 						assert_bool(under.y == GreyboxTiles.ROW_GROUND or under.y == GreyboxTiles.ROW_QUARRY).override_failure_message(where + ": %s lies on open ground or the quarry's own" % quarry_kind).is_true()
+				GreyboxTiles.ROW_LAVA_DECOR:
+					# The Ember Hollow's ash on its floor, and its ember seams in a wall's face.
+					var ember_kind: String = GreyboxTiles.EMBER_B_KINDS[tile.x]
+					if ember_kind == "ember_seam":
+						assert_that(under).override_failure_message(where + ": a seam is in a wall's face").is_equal(GreyboxTiles.coords("basalt_wall_face"))
+					else:
+						assert_that(ember_kind).is_equal("ash")
+						assert_bool(under == GreyboxTiles.coords("basalt_floor") or under == GreyboxTiles.coords("crust")).override_failure_message(where + ": ash lies on the floor").is_true()
 				GreyboxTiles.ROW_HOUSE_DECOR:
 					# A chimney, the chapel's cross or the shop's sign.
 					assert_bool(grid.is_solid(cell) and grid.height_at(cell) == 3).override_failure_message(where + ": a house's overlay sits on the house").is_true()

@@ -414,6 +414,13 @@ const BUILD_STOCK: Array = [[&"fence", 30], [&"gate", 3], [&"dirt_path", 12], [&
 const YARD: Array = [
 	[&"hedge", [Vector2i(32, 10), Vector2i(33, 10), Vector2i(34, 10), Vector2i(35, 10), Vector2i(36, 10)]],
 	[&"fence", [Vector2i(32, 11), Vector2i(36, 11), Vector2i(36, 12),
+	# The lava cavern plan's step 1: floor 9 with the day's ladder down showing (its rock broken,
+	# and the Lantern in his hand: "ladder_nine"), the Ember Hollow on floor 10 from its ladder and from its middle, and the
+	# lift in the hall offering floor 10 once it has been reached ("lift_ten").
+	["230_floor_9_with_its_ladder_down", &"quarry_9", Vector2i(6, 8), Vector2.RIGHT, 0, "ladder_nine"],
+	["231_the_ember_hollow_from_its_ladder", &"quarry_10", Vector2i(8, 1), Vector2.DOWN, 0, ""],
+	["232_the_ember_hollow_by_its_lava", &"quarry_10", Vector2i(10, 6), Vector2.LEFT, 0, ""],
+	["233_the_lift_offers_floor_10", &"quarry", Vector2i(10, 3), Vector2.UP, 0, "lift_ten"],
 		Vector2i(32, 13), Vector2i(33, 13), Vector2i(35, 13), Vector2i(36, 13)]],
 	[&"gate", [Vector2i(32, 12), Vector2i(34, 13)]],
 	[&"wooden_flooring", [Vector2i(33, 11), Vector2i(34, 11), Vector2i(35, 11), Vector2i(33, 12), Vector2i(34, 12), Vector2i(35, 12)]],
@@ -490,7 +497,7 @@ func _capture() -> void:
 			root.get_node("Quests").call(&"refresh")
 		if shot[5] == "sunk":
 			game_state.call(&"set_flag", &"dungeon/crypt/block/trench", "37,36")
-		if shot[5] in ["lantern", "haunt", "braziers", "lantern_talk"]:
+		if shot[5] in ["lantern", "haunt", "braziers", "lantern_talk", "ladder_nine"]:
 			game_state.call(&"add_item", &"lantern", 1)
 		if shot[5] == "tale":
 			game_state.call(&"set_flag", &"keep_warden_beaten", true)
@@ -521,6 +528,9 @@ func _capture() -> void:
 			continue
 		if shot[1] == &"title":
 			var saves: Node = root.get_node("SaveSystem")
+		if shot[5] == "lift_ten":
+			for stop: int in [4, 7, 10]:
+				game_state.call(&"set_flag", StringName("quarry/lift/%d" % stop), true)
 			var own_slot: int = saves.get(&"current_slot")
 			if shot[5] == "finished":
 				saves.set(&"current_slot", CAPTURE_SLOT)
@@ -732,7 +742,7 @@ func _capture() -> void:
 			# An hour after closing: the hero tries the shop's door.
 			game_state.call(&"set_time", float(clock.call(&"in_day", "19:00")))
 			scene.call(&"interact")
-		if shot[5] in ["talk", "accept", "tale", "lantern_talk", "cook", "lights", "try", "gift_talk", "gift_list", "gift_given", "furnace_talk"] or str(shot[5]).begins_with("friend:") or str(shot[5]).begins_with("favour:"):
+		if shot[5] in ["talk", "accept", "tale", "lantern_talk", "cook", "lights", "try", "gift_talk", "gift_list", "gift_given", "furnace_talk", "lift_ten"] or str(shot[5]).begins_with("friend:") or str(shot[5]).begins_with("favour:"):
 			scene.call(&"interact")
 		if str(shot[5]).begins_with("f:"):
 			scene.call(&"interact")
@@ -765,6 +775,14 @@ func _capture() -> void:
 			game_state.call(&"set_energy", float(str(shot[5]).trim_prefix("energy:")))
 		await _frames(30)
 		if shot[5] == "collapse":
+		if shot[5] == "ladder_nine":
+			# The rock over today's ladder down on floor 9, broken (the lava cavern plan, step 1).
+			var ladder_at: Vector2i = scene.call(&"ladder_cell")
+			for rock: Node2D in scene.call(&"rocks"):
+				if rock.call(&"cell") == ladder_at:
+					scene.call(&"_on_rock_broken", rock)
+					rock.queue_free()
+			await _frames(4)
 			# Caught as he lies: the way home is stopped before he can take it.
 			scene.set(&"travel", func(_path: String) -> void: pass)
 			game_state.call(&"set_energy", 0.0)

@@ -522,6 +522,26 @@ texture = ExtResource("1_owrn6")
 0:11/animation_frame_3/duration = 0.4
 0:11/0 = 0
 0:11/0/custom_data_2 = true
+0:38/animation_columns = 4
+0:38/animation_frame_0/duration = 0.6
+0:38/animation_frame_1/duration = 0.6
+0:38/animation_frame_2/duration = 0.6
+0:38/animation_frame_3/duration = 0.6
+0:38/0 = 0
+0:38/0/custom_data_2 = true
+4:38/0 = 0
+5:38/0 = 0
+5:38/0/custom_data_2 = true
+6:38/0 = 0
+6:38/0/custom_data_0 = 3
+6:38/0/custom_data_2 = true
+7:38/0 = 0
+7:38/0/custom_data_0 = 3
+7:38/0/custom_data_2 = true
+0:39/0 = 0
+1:39/0 = 0
+2:39/0 = 0
+3:39/0 = 0
 
 [resource]
 custom_data_layer_0/name = "height"

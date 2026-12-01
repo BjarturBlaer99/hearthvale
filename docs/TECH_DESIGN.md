@@ -1459,6 +1459,22 @@ pass (phase 3: Tilda buys ore and bars, two favours, eight days played) is §29.
   shows two lists, the pack and the chest; left and right turn from one to the other, and a line chosen
   moves that stack across, as much of it as there is room for (`GameState.store_put()`, `store_take()`).
   A list a move empties hands the cursor to the other.
+- **The Ember Hollow (floor 10; the lava cavern plan, step 1, 2026-12-01).** `quarry_10`, "The Ember
+  Hollow, Floor 10", is the mine's tenth floor in `mine.json` (gold and coal until Ember Ore, step 2),
+  so floor 9 now rolls a ladder down; the lift stops at 4, 7 and 10. Underground, not dark: its ambient
+  is its own (`Ambience.OWN_AMBIENT`, the dungeon's dimness warmed toward red). Its sketch has a legend
+  of its own and names its `"wall"` and `"face"` (basalt), which `_cave_faces()` takes in place of the
+  quarry's. **Lava** (`GreyboxTiles.LAVA`, atlas row 38) is solid at height 0 as water is, and plays
+  `LAVA_FRAMES` frames at `LAVA_FRAME_TIME` (the TileSet's animation, as water's): the still world's
+  second exception, at the user's word (L6). It is not water: `ground_at()` says "" and no can is
+  filled at it, and it has no `WaterSurface` or reflections. `HeightShading` finds its edges as it
+  finds water's, as `RIM` (`EdgeAtlas.rim()`, row 10 of `ground_edges.png`). **Its glow** is
+  `LavaGlow` (pure): one steady GLOW light for each block of three by three cells holding lava, at
+  the middle of its lava, wider the more it holds, at most `LavaGlow.MOST`, with `"pool": false` so
+  `scene_lights()` gives it no pool (eleven blocks on this floor: twelve lights with the hero's pool,
+  under `AreaLighting.MAX_LIGHTS`). For show only. Row 39 holds the crust (ground), the ladder up in
+  basalt, and ash and an ember seam (Decor).
+
 - **Wood.** A fallen branch and an old stump are breakables (`data/breakables/branch.json`,
   `stump.json`) on two new spawn markers. A breakable's data may now say `hits` (the blows it takes: a
   stump three) and `"returns": "daily"`: broken, it stays broken until the next morning. The day is kept

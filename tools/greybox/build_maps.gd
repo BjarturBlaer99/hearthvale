@@ -61,6 +61,8 @@ extends SceneTree
 ## A sketch may have a "legend" of its own (the Homestead's has): each character it names lays
 ## [kind, height] in its cell, and every other character leaves the map's base showing. Its
 ## "marks" then say which characters are spawn markers (character -> marker kind).
+## A map may name its "wall" and "face" (the Ember Hollow's basalt): the wall kind that shows
+## its face where floor lies south of it, and that face (default the quarry's cave wall).
 ## Optional looks, on the Decor layer (never read for movement):
 ## - "decor": blocks [x, y, width, height, kind] of GreyboxTiles.DECOR_KINDS;
 ## - "scatter": { "seed", "kinds": [[kind, percent], ...] } sprinkled over open ground,
@@ -1226,6 +1228,51 @@ const MAPS: Dictionary = {
 			[17, 0, 1, 1, "crystal_vein"],
 		],
 	},
+	# Floor 10, The Ember Hollow (the lava cavern plan, step 1, 2026-12-01): basalt round two
+	# pools of lava and a lake of it in the north-east, with cooled crust beside them. Lava is
+	# solid, as water is. "#" the basalt wall (its face where floor lies south of it), "." the
+	# basalt floor, "," crust, "~" lava, "o" a rock of the mine on the floor (the day's roll
+	# says which hold ore), "<" the floor below the ladder up. The ladder, the monsters and the
+	# way in are the scene's own nodes. (The plan's rock at (2, 2) is at (2, 3): the HUD's corner
+	# covers the cells above row 3 of a dungeon's screen, and nothing he must see lies under it.)
+	"quarry_10": {
+		"scene": "res://world/areas/quarry_10/quarry_10.tscn",
+		"size": Vector2i(20, 11),
+		"base": "basalt_wall",
+		"wall": "basalt_wall",
+		"face": "basalt_wall_face",
+		"prop_ground": "basalt_solid",
+		"sketch": [
+			"####################",
+			"#.....o.<.....#~~~~#",
+			"#............,,~~~~#",
+			"#.o~~~~..o....,,~~o#",
+			"#.~~~~~~,....o..,..#",
+			"#.~~~~~~,,.......o.#",
+			"#..~~~~..,..~~~~...#",
+			"#o..,,......~~~~~..#",
+			"#.o.....o...~~~~,o.#",
+			"#~~..o....,,,..o..##",
+			"####################",
+		],
+		"legend": {
+			".": ["basalt_floor", 0], "<": ["basalt_floor", 0], "o": ["basalt_floor", 0],
+			",": ["crust", 0], "~": ["lava", 0],
+		},
+		"marks": {"o": "rock"},
+		"blocks": [
+			[8, 0, 1, 1, 0, "ladder_up_basalt"],
+		],
+		"decor": [
+			[3, 0, 1, 1, "ember_seam"],
+			[11, 0, 1, 1, "ember_seam"],
+			[4, 1, 1, 1, "ash"],
+			[11, 3, 1, 1, "ash"],
+			[5, 8, 1, 1, "ash"],
+			[13, 9, 1, 1, "ash"],
+			[17, 6, 1, 1, "ash"],
+		],
+	},
 }
 
 
@@ -1278,7 +1325,7 @@ func _bake(map: Dictionary) -> Error:
 					continue
 				var detail: String = _detail(kind, x - int(block[0]), y - int(block[1]), block[2], block[3])
 				layer.set_cell(cell, GreyboxTiles.SOURCE_ID, GreyboxTiles.coords(detail, block[4]))
-	_cave_faces(layer, size)
+	_cave_faces(layer, size, str(map.get("wall", GreyboxTiles.CAVE_WALL)), str(map.get("face", GreyboxTiles.CAVE_WALL_FACE)))
 	var decor_error: Error = _decorate(root, layer, map, props)
 	if decor_error == OK:
 		decor_error = _spawns(root, map)
@@ -1349,10 +1396,11 @@ func _sketch_spawns(map: Dictionary) -> Array:
 	return out
 
 
-## A cave wall with anything but wall to its south shows its face.
-func _cave_faces(layer: TileMapLayer, size: Vector2i) -> void:
-	var wall: Vector2i = GreyboxTiles.coords(GreyboxTiles.CAVE_WALL)
-	var face: Vector2i = GreyboxTiles.coords(GreyboxTiles.CAVE_WALL_FACE)
+## A cave wall with anything but wall to its south shows its face. A map may name its own
+## "wall" and "face" kinds (the Ember Hollow's basalt); else the quarry's.
+func _cave_faces(layer: TileMapLayer, size: Vector2i, wall_kind: String = GreyboxTiles.CAVE_WALL, face_kind: String = GreyboxTiles.CAVE_WALL_FACE) -> void:
+	var wall: Vector2i = GreyboxTiles.coords(wall_kind)
+	var face: Vector2i = GreyboxTiles.coords(face_kind)
 	for y: int in size.y - 1:
 		for x: int in size.x:
 			var cell: Vector2i = Vector2i(x, y)

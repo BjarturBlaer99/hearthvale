@@ -4315,3 +4315,17 @@ The sixth and last step of `docs/progress/icons-axe-bar-plan.md` (the user's Q12
 **Planned (the music from xDeviruchi's pack).** `docs/progress/music-pack-plan.md`, for the user's review, 2026-12-01: the pack's 22 tracks and their loop points, its licence (use in a game allowed; no uploading or redistribution, and the repository is public, so the files stay out of git with the baked tunes as the fallback; credit "Music by Marllon Silva (xDeviruchi)"), a track for each of the nine tunes (chosen by name, not by ear), and three tracks of the pack's own for the title, the ending and the Shade. Eight decisions (M1 to M8), each with a recommendation. Nothing in the game changed.
 
 **Approved (the sword plan).** The user chose "Approve as recommended" on 2026-12-01: D1 to D11 as the plan recommends (`docs/DECISIONS.md`): the probe's swords 3 and 10 turned to 32 angles, the hit as the drawn blade, 20 px from the grip. Step 1, the sword's picture with the reach unchanged, is next, in a session of its own.
+
+**The lava cavern, step 1 built (2026-12-01): the Ember Hollow.** `docs/progress/lava-cavern-plan.md`,
+"Step 1 as built". Floor 10 of the Old Quarry, `quarry_10`, "The Ember Hollow, Floor 10": basalt round
+two pools of lava and a lake of it, cooled crust beside them, twelve rocks (gold and coal until step 2),
+two bats and two goblin archers, the ladder up to the hall, a fall to the hall, the tune `mine`.
+Underground and dim, not dark: a warm ambient of its own and the lava's glow (`LavaGlow`, eleven steady
+lights, one a block of three by three). Lava is solid as water is, animated (four frames, 0.6 s), with a
+rim of its own (`HeightShading.RIM`, `ground_edges.png` row 10). Floor 9 rolls a ladder down; the lift
+stops at 4, 7 and 10. Atlas rows 38 and 39; 12 palette colours after a `# lava:` line (187). PixelLab:
+25 generations (LC1 tiles, LC2 the rim's tileset), balance 1,449 to 1,414 (10 of those another
+session's). A playtest scenario `-- ember`; capture shots 230 to 233. Tests: `ember_hollow_test.gd`,
+`ember_tiles_test.gd`, `lava_glow_test.gd`, the rim in `ground_edges_sheet_test.gd`, and the tests that
+carried nine floors and two lift stops. The whole suite passes (1,522 test cases, 0 failures). Seen
+in capture shots, not played by hand.

@@ -229,7 +229,7 @@ func test_both_are_quests_of_the_same_shape_as_the_other_favours() -> void:
 	var mine: MineRules = GameState.mine_rules()
 	for level: int in range(1, mine.floor_count() + 1):
 		floors_with_coal += 1 if int(mine.ores_of(level).get(&"coal", 0)) > 0 else 0
-	assert_int(floors_with_coal).override_failure_message("floors 4 to 8").is_equal(5)
+	assert_int(floors_with_coal).override_failure_message("floors 4 to 8, and 10 (the Ember Hollow)").is_equal(6)
 	var smelted: Array = DataRegistry.entries(&"crafting").filter(func(recipe: Dictionary) -> bool: return str(recipe["station"]) == "furnace" and str(recipe["makes"]["item"]) == "iron_bar")
 	assert_int(smelted.size()).is_equal(1)
 	assert_array(Array(DataRegistry.errors)).override_failure_message("the game's own data loads clean").is_empty()

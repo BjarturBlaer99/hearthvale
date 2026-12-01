@@ -265,6 +265,16 @@ const SCENARIOS: Dictionary = {
 			[&"copper_bar", 6], [&"iron_bar", 3], [&"gold_bar", 1], [&"crystal", 1],
 			[&"wheat", 8], [&"cherry_blossom", 3], [&"turnip_seeds", 4], [&"bread", 3], [&"coin", 20]],
 		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
+	# On floor 10 of the quarry, the Ember Hollow, by its ladder (the lava cavern plan, step 1),
+	# with the Iron Pickaxe, the Lantern, food, and the lift open to floors 4, 7 and 10: for
+	# walking the cavern round its lava and breaking its rocks.
+	"ember": {
+		"area": &"quarry_10",
+		"cell": Vector2i(8, 1),
+		"items": [[&"wooden_sword", 1], [&"iron_pickaxe", 1], [&"lantern", 1], [&"bread", 5], [&"vegetable_stew", 2]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop",
+			&"quarry/lift/4", &"quarry/lift/7", &"quarry/lift/10"],
+	},
 		"skills": {&"farming": 2, &"mining": 3},
 	},
 	# At the keep's entrance, with Elder Bram's word given: the wooden sword and nothing else, as a

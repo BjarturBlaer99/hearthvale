@@ -1790,8 +1790,16 @@ func _light_the_lanterns() -> void:
 	if Ambience.light_lanterns(decor) == 0:
 		return
 	_lantern_points = Ambience.lantern_points(decor)
-	tile_glows = Ambience.tile_glows([height_layer, decor])
+	tile_glows = _glowing_tiles(decor)
 	_update_light()
+
+
+## The glows of every light-giving tile (Ambience.tile_glows), and the lava's (the Ember Hollow:
+## one light for each block of three by three cells that holds lava, LavaGlow).
+func _glowing_tiles(decor: TileMapLayer) -> Array:
+	var out: Array = Ambience.tile_glows([height_layer, decor])
+	out.append_array(LavaGlow.glows(LavaGlow.lava_cells(height_layer)))
+	return out
 
 
 ## Whether one of those lights reaches `point` (area px): there a Bogwisp can be struck.
@@ -2010,6 +2018,9 @@ func _add_ground_detail() -> void:
 func _add_ambience() -> void:
 	lighting = AreaLighting.new()
 	lighting.setup(ambience, dark)
+	# The Ember Hollow's warm dimness (the lava cavern plan, L5).
+	if not dark and Ambience.has_own_ambient(area_id):
+		lighting.set_ambient(Ambience.own_ambient(area_id, lighting.ambient))
 	add_child(lighting)
 	var decor: TileMapLayer = get_node_or_null(^"Decor") as TileMapLayer
 	# The plot (P3) is a bed of soil: the flowers that grew on its cells are taken off.
@@ -2021,7 +2032,7 @@ func _add_ambience() -> void:
 	if lanterns_are_lit():
 		Ambience.light_lanterns(decor)
 	_lantern_points = Ambience.lantern_points(decor)
-	tile_glows = Ambience.tile_glows([height_layer, decor])
+	tile_glows = _glowing_tiles(decor)
 	# Nature (P1c): tall trees the hero walks behind, water, petals and mist.
 	scenery = Scenery.new()
 	add_child(scenery)
@@ -2122,7 +2133,8 @@ func scene_lights() -> Array:
 		# A lamp under the night sky lights the grass softly, in amber, and its glow keeps to
 		# the lamp (Ambience.NIGHT_GLOW_REACH: the polish plan's G6).
 		var lamp_at_night: bool = has_daylight() and lighting.is_dim() and Ambience.is_lamp(glow["color"])
-		if lighting.is_dim():
+		# A glow that lights no pool (the lava's: one engine light a block) is its glow alone.
+		if lighting.is_dim() and glow.get("pool", true):
 			var pool_color: Color = Ambience.NIGHT_POOL_COLOR if lamp_at_night else Color.WHITE.lerp(glow["color"], tint)
 			var pool_strength: float = Ambience.NIGHT_POOL_STRENGTH if lamp_at_night else strength
 			out.append(AreaLighting.light(glow["at"], float(glow["radius"]) * Ambience.REACH, pool_color, AreaLighting.POOL, pool_strength, glow["flickers"]))

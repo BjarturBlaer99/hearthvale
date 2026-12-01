@@ -717,3 +717,63 @@ chimneys (by script, the user's "B drawn" over the probe's slots 12 and 13), the
 script on the inner wall's face) and the canopy (by script from `scenery.png`'s oak crowns, the
 user's "A oak crowns"). **Spent in step E: 10 generations** (of the 60 allowed); the balance after,
 1,470.
+
+## The lava cavern, its probe and step 1 (2026-12-01; `docs/progress/lava-cavern-plan.md`)
+
+**The probe** (made for the plan, moved here from it when the build began): raw output in
+`lava-probe/` (`L1/`, `L2/`), the style tiles cut from the game in `lava-probe/style/`, the
+mock-up's script `lava-probe/mock.py`. Balance 1,460 before, 1,449 after.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| LP1 | `create_tiles_pro`, style mode | 16 numbered tiles (the plan's "LP1's words") | `style_images` six of the game's 16 px tiles: the quarry's earth, rock wall, wall face and outcrop (atlas row 25), and `rocks.png`'s gold ore and crystal rocks laid on the earth; `outline_mode` segmentation; no palette | 10 | tiles `69ab422b-3cae-47ef-820c-387af6b3cd5a`, `lava-probe/L1/tile_0..15.png` |
+| LP2 | `create_topdown_tileset`, standard | lower "molten lava pool, glowing bright orange and yellow with dark crust swirls"; upper "dark cave floor of cooled basalt, black-brown volcanic rock, cracked and dusty"; transition "a low rim of dark rock with a thin glowing red edge where it meets the lava" | 16 px, transition 0.25, raggedness 0.35, lava not walkable, floor walkable | 1 | tileset `3105f94e-ad68-436a-bc26-9784f2166fe2`, `lava-probe/L2/` |
+
+**Step 1, the cavern.** Raw output in `lava/LC1/` and `lava/LC2/`, the style pictures in
+`lava/style/`, the fitting script `lava/fit/fit_lava.py` (with `oklab.py` and `lift.py`; run from
+the project root with `PYTHONPATH=art/pixellab/lava/fit`). Balance 1,449 before, 1,414 after: this
+step's two calls are 25; the other 10 were another session's, made in the same hour.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| LC1 | `create_tiles_pro`, style mode | 16 numbered tiles (below) | `style_images` six 16 px tiles (`lava/style/`): the quarry's earth, rock wall, wall face and ladder (atlas row 25), and LP1's lava (1) and crust (3); `outline_mode` segmentation; no palette | 10 | tiles `431c4c88-cc79-494f-86ad-c07b29f7f35c`, `lava/LC1/tile_0..15.png`, `sheet_x8.png` |
+| LC2 | `create_topdown_tileset`, pro | lower "molten lava pool, glowing bright orange and yellow with slow dark crust swirls, tiny cosy medieval farming RPG"; upper "dark grey-brown basalt cave floor, worn flat and quiet, tiny cosy medieval farming RPG"; transition "a low rim of dark rock with a thin glowing red edge where it meets the lava" | 16 px, transition 0.25, raggedness 0.35, `style_image_url` `lava/style/cavern_style.png` (320x176, made by script: the floor's sketch laid with LC1's lava, crust, wall and face, the floor lifted, the game's plain rock and the cat hero), lava not walkable, floor walkable, medium detail, medium shading, view high top-down | 15 | tileset `00a9b14b-0b36-468d-af80-18b0b7a1bfe4` (base tiles: lava `81a14c36-6ad4-4eae-b291-57a30300a2a3`, floor `abc1da8e-eaf2-48fc-8d75-ebc4784fbd62`), `lava/LC2/sheet.png` with `metadata.json` |
+
+**LC1's words:** 1). glowing molten lava, bright orange and yellow, slow dark crust swirls, filling
+the whole tile edge to edge 2). molten lava, deep orange with yellow hot spots and a few thin dark
+cooling swirls, filling the whole tile 3). dark basalt cave floor, warm dark grey-brown volcanic
+rock, worn flat and quiet, a little lighter than black 4). dark grey-brown basalt cave floor with a
+few small cracks and grit, quiet 5). top of a rough dark volcanic rock wall seen from above, cracked
+black-brown stone 6). the face of a dark volcanic rock wall seen from the front, a faint orange glow
+at its foot 7). cooled lava crust, dark basalt plates with thin glowing orange cracks between them
+8). a wooden ladder leaning up a dark volcanic rock wall, seen from the front 9). a thin scatter of
+pale grey ash lying on dark basalt floor 10). the face of a dark volcanic rock wall with a thin
+glowing orange ember seam running down it 11). molten lava, orange and gold, gentle swirls of darker
+orange, filling the whole tile 12). plain dark warm grey basalt ground, worn smooth, quiet 13). top
+of a dark volcanic rock wall seen from above, black-brown boulders packed together 14). the face of
+a dark basalt rock wall seen from the front, rough vertical stone 15). cooled black lava crust with
+faint red glowing cracks 16). a dark volcanic rock wall face with a small glowing orange vein of
+embers. (The files count from 0: `tile_0` is 1).)
+
+## What step 1 used (the fitting script: hand edits in **bold**)
+
+| Sheet, place | From |
+|---|---|
+| atlas (0, 38), lava | LC1's 1, whole |
+| atlas (1..3, 38), lava's other frames | **LC1's 1 rolled along (4, 4) pixels a frame, wrapping** (as the water's frames were made; the plan's L6) |
+| atlas (4, 38) and (5, 38), basalt floor and its solid twin | **made by script from PixelLab's basalt colours** (LC1's 3 and 4: each of PixelLab's floor tiles is a lighter square in a darker frame, which laid cell by cell shows a grid): the plain colour with a fixed grain of 11% its darker colour, 2% the darkest and 4% LC1's 4's grit, **lifted 0.13 in OKLab lightness** (L7) |
+| atlas (6, 38), basalt wall | LC1's 5, **lifted 0.08** (its dull pixels; anything glowing kept) |
+| atlas (7, 38), its face | LC1's 6, **lifted 0.08** |
+| atlas (0, 39), crust | LC1's 7, **its dull plates lifted 0.09**, its glowing cracks kept |
+| atlas (1, 39), ladder up | LC1's 8, **lifted 0.08** |
+| atlas (2, 39), ash | **LC1's 9's pale drift alone (lightness over 0.62, grey), the floor under it taken away** |
+| atlas (3, 39), ember seam | **LC1's 16's glowing vein and the dark pixels at its edges, the rest taken away** |
+| `ground_edges.png` row 10, the rim's sides | **LC2's four edge tiles (floor on one side, lava on the other): the rows (or columns) of rim between them, moved so the rim begins at the lava cell's edge, three pixels deep; a cell's piece is the union of its sides' strips. The south rim, which LC2 draws one row deep, is the north rim mirrored** |
+| `ground_edges.png` row 10, the rim's corners | **made by script from the north rim: an arc of it round the corner pixel, each pixel the rim's row at its distance from the corner** (LC2's corner tiles keep their rim about the tile's middle, too far in to move out whole) |
+
+**The palette.** The lava's oranges and reds, the rim's near blacks and the basalt's warm greys lie
+far from the 175: the fitting script adds 12 colours (k-means over the 92 colours drawn more than
+0.035 from the 175, or 0.012 for the basalt's quiet greys, which a near miss split into blotches;
+centres closer than 0.045 merged) after a `# lava:` line. The master palette is 187; the first 175
+are as they were. Every picture of the step is brought onto it by the nearest colour in OKLab
+(worst 0.044).

@@ -74,13 +74,20 @@ extends RefCounted
 ##     (on clay); and the closed canopy in four tiles, laid by CANOPY_KINDS' fixed rule
 ##  36-37 the maps' fences (polish step E): the placed fence's look, one tile for each way a cell
 ##     joins its neighbours (FENCE_KINDS, by bits north 1, east 2, south 4, west 8)
+##  38 the Ember Hollow (the lava cavern plan, step 1, 2026-12-01), on the Height layer: lava,
+##     animated (LAVA_FRAMES frames side by side, the first the tile maps use; solid, as water
+##     is), then the basalt floor, the same floor solid (what props stand on), a basalt wall
+##     seen from above and the same wall showing its face (EMBER_KINDS)
+##  39 more of the Ember Hollow (EMBER_B_KINDS): cooled crust (walkable ground) and a ladder up
+##     a basalt wall (a way out) on the Height layer; ash and an ember seam in a wall, for the
+##     Decor layer (walkable looks)
 
 const TEXTURE_PATH: String = "res://world/tiles/greybox_tiles.png"
 const TILESET_PATH: String = "res://world/tiles/greybox_tiles.tres"
 const SOURCE_ID: int = 0
 const TILE_SIZE: int = 16
 const COLUMNS: int = 8
-const ROWS: int = 38
+const ROWS: int = 40
 
 const ROW_GROUND: int = 0
 const ROW_STAIRS: int = 1
@@ -114,6 +121,8 @@ const ROW_FURNITURE_C: int = 33
 const ROW_FURNITURE_D: int = 34
 const ROW_HOUSE_DECOR_B: int = 35
 const ROW_FENCES: int = 36
+const ROW_LAVA: int = 38
+const ROW_LAVA_DECOR: int = 39
 ## The buildings' own tiles (rows 28 and 29), in atlas order. Never on a Height layer.
 const BUILDING_KINDS: Array[String] = ["site", "site_timber", "barn_wall", "barn_loft", "barn_door"]
 const SILO_KINDS: Array[String] = ["silo_nw", "silo_ne", "silo_sw", "silo_se"]
@@ -228,6 +237,26 @@ const BREAKABLE_MARKERS: Array[String] = ["grass", "pot", "branch", "stump", "we
 ## Water's animation: frames, and how long each shows (seconds).
 const WATER_FRAMES: int = 4
 const WATER_FRAME_TIME: float = 0.4
+## Lava (the Ember Hollow): solid at height 0, as water is, and animated as water is, more
+## slowly (the plan's L6: four frames of a slow churn, its glow steady). Its frames lie to its
+## right on ROW_LAVA.
+const LAVA: String = "lava"
+const LAVA_FRAMES: int = 4
+const LAVA_FRAME_TIME: float = 0.6
+## The Ember Hollow's basalt for the Height layer, after lava's frames on ROW_LAVA, with whether
+## each is solid and the height it counts as for shading (as QUARRY_KINDS' earth and walls).
+const EMBER_KINDS: Array[String] = ["basalt_floor", "basalt_solid", "basalt_wall", "basalt_wall_face"]
+const EMBER_SOLID: Array[bool] = [false, true, true, true]
+const EMBER_HEIGHTS: Array[int] = [0, 0, 3, 3]
+const EMBER_COLUMN: int = 4
+## A basalt wall, and the same wall where it shows its face (a map names them as its "wall" and
+## "face": the baker shows the face wherever floor lies south of a wall).
+const BASALT_WALL: String = "basalt_wall"
+const BASALT_WALL_FACE: String = "basalt_wall_face"
+## ROW_LAVA_DECOR in atlas order: cooled crust and the ladder up (the Height layer, walked on),
+## then ash and an ember seam (the Decor layer).
+const EMBER_B_KINDS: Array[String] = ["crust", "ladder_up_basalt", "ash", "ember_seam"]
+const EMBER_DECOR_KINDS: Array[String] = ["ash", "ember_seam"]
 
 ## Kinds painted at any height 0-7 (their column is the height).
 const LAYERED_KINDS: Dictionary = {"ground": ROW_GROUND, "stairs": ROW_STAIRS, "path": ROW_PATH, "solid_ground": ROW_SOLID_GROUND, "ledge": ROW_LEDGE}
@@ -362,6 +391,12 @@ static func coords(kind: String, height: int = 0) -> Vector2i:
 		return Vector2i(bits % COLUMNS, ROW_FENCES + bits / COLUMNS)
 	if QUARRY_DECOR_KINDS.has(kind):
 		return Vector2i(QUARRY_DECOR_KINDS.find(kind), ROW_QUARRY_DECOR)
+	if kind == LAVA:
+		return Vector2i(0, ROW_LAVA)
+	if EMBER_KINDS.has(kind):
+		return Vector2i(EMBER_COLUMN + EMBER_KINDS.find(kind), ROW_LAVA)
+	if EMBER_B_KINDS.has(kind):
+		return Vector2i(EMBER_B_KINDS.find(kind), ROW_LAVA_DECOR)
 	return Vector2i(0, ROW_GROUND)
 
 
@@ -394,12 +429,13 @@ static func is_known_kind(kind: String) -> bool:
 		or MARSH_KINDS.has(kind) or MARSH_DECOR_KINDS.has(kind) or MARSH_BLOCKS.has(kind) \
 		or QUARRY_KINDS.has(kind) or QUARRY_DECOR_KINDS.has(kind) or BUILDING_KINDS.has(kind) or SILO_KINDS.has(kind) \
 		or ROOF_B_KINDS.has(kind) or FURNITURE_C_KINDS.has(kind) or FURNITURE_D_KINDS.has(kind) or kind == STRAW \
-		or HOUSE_DECOR_B_KINDS.has(kind) or CANOPY_KINDS.has(kind) or FENCE_KINDS.has(kind)
+		or HOUSE_DECOR_B_KINDS.has(kind) or CANOPY_KINDS.has(kind) or FENCE_KINDS.has(kind) \
+		or kind == LAVA or EMBER_KINDS.has(kind) or EMBER_B_KINDS.has(kind)
 
 
 static func is_decor(kind: String) -> bool:
 	return DECOR_KINDS.has(kind) or PROP_DECOR_KINDS.has(kind) or HOUSE_DECOR_KINDS.has(kind) or kind == "smoke" \
-		or HOUSE_DECOR_B_KINDS.has(kind) \
+		or HOUSE_DECOR_B_KINDS.has(kind) or EMBER_DECOR_KINDS.has(kind) \
 		or (MARSH_DECOR_KINDS.has(kind) and not MARSH_PROP_KINDS.has(kind)) \
 		or (QUARRY_DECOR_KINDS.has(kind) and not QUARRY_PROP_KINDS.has(kind))
 

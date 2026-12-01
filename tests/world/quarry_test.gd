@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## The Old Quarry (mining, phase 1): its mouth in the North Fields, its entrance hall, nine
-## floors in three bands, the Pickaxe, rocks that stay broken until morning, the day's roll of
+## floors in three bands (and since the lava cavern plan a tenth, the Ember Hollow: its own
+## tests are tests/world/ember_hollow_test.gd), the Pickaxe, rocks that stay broken until morning, the day's roll of
 ## ore and ladder, the lift, a fall that ends in the hall, the clock underground, the dark
 ## floors and their Bogwisps, and the heart piece on the last.
 
@@ -19,7 +20,12 @@ const FLOORS: Dictionary = {
 	1: [16, {&"slime": 2}], 2: [16, {&"slime": 3, &"goblin_archer": 1}], 3: [16, {&"slime": 4, &"goblin_archer": 1}],
 	4: [16, {&"bat": 3, &"slime": 1}], 5: [16, {&"bat": 2, &"goblin_archer": 1, &"slime": 1}], 6: [16, {&"bat": 2, &"goblin_archer": 2, &"slime": 1}],
 	7: [14, {&"bogwisp": 3}], 8: [14, {&"bogwisp": 4}], 9: [17, {&"bogwisp": 5}],
+	# The Ember Hollow (the lava cavern plan, step 1): dim, not dark, its ladder in basalt.
+	10: [12, {&"bat": 2, &"goblin_archer": 2}],
 }
+## The floors that are dark (7 to 9), and the last floor.
+const DARK_FLOORS: Array[int] = [7, 8, 9]
+const LAST_FLOOR: int = 10
 ## The cells the HUD's corner covers at a dungeon's size: nothing he must see is under it.
 const UNDER_THE_HUD: Rect2i = Rect2i(0, 0, 5, 3)
 ## A number for the mine's rolls, so a test knows today's and tomorrow's.
@@ -133,7 +139,7 @@ func test_every_floor_has_its_rocks_its_monsters_and_a_way_out() -> void:
 		assert_str(area.area_name).override_failure_message(where + " says which floor it is").ends_with("Floor %d" % floor)
 		assert_bool(area.underground).override_failure_message(where + " is underground").is_true()
 		assert_that(area.music).is_equal(&"mine")
-		assert_bool(area.dark).override_failure_message(where + ": the dark begins at floor 7").is_equal(floor >= 7)
+		assert_bool(area.dark).override_failure_message(where + ": the dark is floors 7 to 9").is_equal(DARK_FLOORS.has(floor))
 		assert_that(area.fall_area).override_failure_message(where + ": a fall ends in the hall").is_equal(rules.hall)
 		assert_that(area.fall_entry).is_equal(MineRules.ARRIVAL)
 		assert_that(area.grid.size).override_failure_message(where + " is one screen").is_equal(Vector2i(20, 11))
@@ -148,7 +154,7 @@ func test_every_floor_has_its_rocks_its_monsters_and_a_way_out() -> void:
 		var up: AreaExit = area.interactables.get_node(^"LadderUp")
 		assert_that(up.cell()).is_equal(arrival + Vector2i.UP)
 		assert_that(up.target_area).is_equal(rules.hall)
-		assert_that((area.get_node(^"Height") as TileMapLayer).get_cell_atlas_coords(up.cell())).is_equal(GreyboxTiles.coords("ladder_up"))
+		assert_that((area.get_node(^"Height") as TileMapLayer).get_cell_atlas_coords(up.cell())).is_equal(GreyboxTiles.coords("ladder_up_basalt" if floor == LAST_FLOOR else "ladder_up"))
 		# Every rock and every monster can be got to, breaking rocks on the way.
 		var reach: Dictionary = _reach(area, arrival, true)
 		for rock: Rock in area.rocks():
@@ -163,7 +169,7 @@ func test_every_floor_has_its_rocks_its_monsters_and_a_way_out() -> void:
 			if rock.kind != MineRules.STONE:
 				held[rock.kind] = int(held.get(rock.kind, 0)) + 1
 		assert_dict(held).override_failure_message(where + ": today's ore").is_equal(rules.ores_of(floor))
-		assert_bool(area.ladder_cell() == MineRolls.NO_CELL).override_failure_message(where + ": a ladder down, but for the last").is_equal(floor == 9)
+		assert_bool(area.ladder_cell() == MineRolls.NO_CELL).override_failure_message(where + ": a ladder down, but for the last").is_equal(floor == LAST_FLOOR)
 		assert_object(area.ladder()).override_failure_message(where + ": the ladder is hidden").is_null()
 
 
@@ -282,7 +288,7 @@ func test_the_ladder_is_under_a_plain_rock_and_leads_to_the_floor_below() -> voi
 
 
 func test_the_last_floor_has_no_ladder_down() -> void:
-	var floor: AreaController = _floor(9)
+	var floor: AreaController = _floor(LAST_FLOOR)
 	assert_that(floor.ladder_cell()).is_equal(MineRolls.NO_CELL)
 	for rock: Rock in floor.rocks():
 		rock.strike()

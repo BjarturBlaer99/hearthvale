@@ -397,7 +397,7 @@ beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user
 **Mining**
 - **The Pickaxe** is sold at Tilda's for 25 coins. It goes on the item bar like the hoe, and strikes the
   rock the hero faces. A blow costs 2 energy.
-- **The Old Quarry** has an entrance hall and nine floors, each one screen:
+- **The Old Quarry** has an entrance hall and ten floors, each one screen:
   - floors 1 to 3: stone and copper ore, with slimes;
   - floors 4 to 6: iron ore and coal, with bats and goblin archers;
   - floors 7 to 9: gold ore and crystals, in the dark, with Bogwisps. The Lantern lights a pool round the
@@ -405,7 +405,7 @@ beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user
 - **Rocks:** a plain rock, copper and coal take two blows; iron, gold and crystal three. Ore shows in the
   rock. A broken rock leaves one of what it held lying in its cell. Only the pickaxe breaks a rock.
 - **The ladder down** is hidden under one of each floor's plain rocks. Every ladder up climbs out to the
-  entrance hall. Coming to floor 4 or floor 7 opens the lift in the hall to that floor, for good.
+  entrance hall. Coming to floor 4, floor 7 or floor 10 opens the lift in the hall to that floor, for good.
 - **Each morning** every rock is back in its own place, and which of them hold ore and which hides the
   ladder is rolled anew.
 - **The clock runs** in the quarry, unlike in the keep and the crypt: a day spent mining is a day gone.
@@ -415,6 +415,9 @@ beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user
   off the energy of a blow, and adds a twentieth to the chance that a rock of ore leaves one more.
 - **What he can't carry stays lying:** stone stacks to 50, ores and coal to 30, crystals to 10.
 
+  - floor 10, the Ember Hollow (the lava cavern plan, 2026-12-01): basalt round pools of glowing lava,
+    which is a wall he can't cross, as water is; dim and warm, not dark; gold ore and coal for now, with
+    bats and goblin archers. Its own ore, Ember Ore, comes with the plan's step 2.
 **Crafting** *(built 2026-11-17)*
 - **The workbench** stands in the hero's home (the farmhouse, since the Homestead) from the first day. Its list (three tabs since the Homestead: "Make"; "Place" for what is set down on the farm; "Build" for the buildings' plans, §15) shows what he knows how to make,
   what the thing under the cursor needs beside what he has ("Stone 12 of 20"), and greys out what he

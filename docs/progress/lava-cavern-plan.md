@@ -11,7 +11,8 @@ plan was: the questions first, each with a recommendation, then the place, its t
 (each stopped for review), the tests, the files and the save.
 
 **Status: approved as recommended on 2026-12-01 (the user: "Approve as recommended"): all fifteen
-decisions, L1 to L15, as the "Recommended" column says. Nothing is built yet; step 1 is next.**
+decisions, L1 to L15, as the "Recommended" column says. Step 1 is built (2026-12-01) and waits for
+the user's review ("Step 1 as built" below); step 2 is next after it.**
 
 A first look was drawn with PixelLab (11 generations, below): sixteen tiles in the quarry's own style, and
 one cheap edge set. The pictures are in `docs/progress/lava-cavern-plan/`.
@@ -206,6 +207,62 @@ user's review. Push only when asked.
 - One deep day played by `tools/play_days.gd` (floors 7 to 10; the script is taught the ladder on
   floor 9 and the cavern), and a short report beside the earlier ones. Numbers change only on the
   user's word.
+
+## Step 1 as built (2026-12-01)
+
+![Before: the plan's mock-up. After: the Ember Hollow in the game](lava-cavern-plan/step1_before_after.png)
+
+**What was built**
+- **The area** `quarry_10` (`world/areas/quarry_10/quarry_10.tscn`), "The Ember Hollow, Floor 10":
+  `underground`, not `dark`, `fall_area` quarry, the tune `mine`, the ladder up at (8, 0) to the hall,
+  arrival at (8, 1), two bats and two goblin archers (with floor 9's numbers in `dungeon.json`). Baked
+  from the plan's sketch with a legend of its own (`build_maps.gd`); **one change: the rock at (2, 2)
+  is at (2, 3)**, out from under the HUD's corner, as on every floor. 45 cells of lava, 15 of crust, 12
+  rocks, ash and two ember seams as looks.
+- **`mine.json`:** floor 10 with 2 gold and 1 coal (Ember Ore is step 2) and `"lift": [4, 7, 10]`.
+  Floor 9 now rolls its ladder under a plain rock; nothing else on floors 1 to 9 changed.
+- **Lava** is solid at height 0 as water is (bats and arrows treat it as water), never a place to
+  fill the can, no glints or reflections. Its tile plays four frames at 0.6 s (L6). Its rim is
+  `HeightShading.RIM`, drawn from `EdgeAtlas.rim()` / `rim_corner()`.
+- **Light:** `Ambience.OWN_AMBIENT` gives the floor the warm dimness `(0.78, 0.60, 0.56)`; `LavaGlow`
+  (pure) gives one steady GLOW light for each 3 by 3 block holding lava (eleven here) and no pool, so
+  the floor shows twelve lights with the hero's pool, under `AreaLighting.MAX_LIGHTS` (14).
+- **The baker** takes a map's own `"wall"` and `"face"` for the faces.
+- **Tiles:** atlas rows 38 (lava's four frames, basalt floor and its solid twin, wall, face) and 39
+  (crust, the ladder up in basalt, ash, an ember seam). The rim is row 10 of `ground_edges.png`.
+- **PixelLab:** 25 generations, LC1 (`create_tiles_pro`, style mode, 10) and LC2 (a pro
+  `create_topdown_tileset` of lava and basalt, 15), as estimated. The probe's LP1 and LP2 moved to
+  `art/pixellab/prompts.md`, with LC1 and LC2 and "What step 1 used". 12 colours after a `# lava:`
+  line: the master palette is 187.
+- **`-- ember`** in `tools/playtest.gd` (floor 10 by its ladder, the Iron Pickaxe, the Lantern, food,
+  the lift open to 4, 7 and 10); **capture shots 230 to 233** (`lava-cavern-plan/shots/`): floor 9's
+  ladder down, the cavern from its ladder and by its lava, the lift offering floor 10.
+- **Tests:** `tests/world/ember_hollow_test.gd` (floor 9's ladder down to 10, an older v6 save finds
+  it, the place and its light, the ladder up, lava a wall and the floor ground, every rock and monster
+  reached and no way over lava, walking and sprinting into lava from five sides, the rim and no water
+  surface, the glows under the cap, the fall, the clock, the lift), `ember_tiles_test.gd`,
+  `lava_glow_test.gd`, the rim in `ground_edges_sheet_test.gd`; nine floors and two lift stops
+  updated in `mine_rules_test`, `mine_save_test`, `quarry_test`, `quarry_favours_test` (coal on six
+  floors), `doors_test` (42 exits), `decor_test`, `detail_test`.
+
+**Done when, checked:** the ladder down from floor 9, the walk round the cavern, lava never entered,
+the fall to the hall and the lift to 10 are each a test; the whole suite passes (1,522 test cases, 0
+failures, 2026-12-01).
+
+**Gaps and known issues**
+- **Not played by hand:** seen in capture shots only.
+- **The lava repeats cell by cell:** one tile everywhere, its swirls in a grid (the probe said so). The
+  rim breaks its edges; the inside of a pool still shows the pattern. A second lava picture mixed by
+  cell (as reeds are) would quiet it, for a few generations, at the user's word.
+- **The basalt floor is made by script** from PixelLab's colours (its own floor tiles each show a
+  framed square that grids), and its colours are a plain warm grey: quieter than the quarry's earth.
+- **The rim's corners** are made by script from its north side (PixelLab's corner tiles keep their rim
+  about the tile's middle), and its south side is the north's mirrored.
+- **The lava's glow** is soft over the lava itself; beyond the rim the floor is lit by the ambient.
+  The plan's "breathing" glow was not chosen (L6) and is not built.
+- **The basalt floor has no ground details** (`GroundDetails` knows the quarry's earth, not basalt).
+- **Shared files:** `tools/capture.gd`, `tools/playtest.gd`, `art/sheets.json` and the docs also
+  carry other sessions' work in progress; this step's commit holds only its own hunks of them.
 
 ## Tests
 

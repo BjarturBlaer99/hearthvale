@@ -110,6 +110,19 @@ func _initialize() -> void:
 	source.set_tile_animation_frames_count(water, GreyboxTiles.WATER_FRAMES)
 	for frame: int in GreyboxTiles.WATER_FRAMES:
 		source.set_tile_animation_frame_duration(water, frame, GreyboxTiles.WATER_FRAME_TIME)
+	# The Ember Hollow (the lava cavern plan, step 1): lava is solid as water is, and plays its
+	# frames as water does, more slowly; its basalt floor, crust and ladder are walked on, its
+	# walls aren't; ash and the ember seam are for the Decor layer.
+	var lava: Vector2i = GreyboxTiles.coords(GreyboxTiles.LAVA)
+	_fixed(source, lava, 0, true)
+	source.set_tile_animation_columns(lava, GreyboxTiles.LAVA_FRAMES)
+	source.set_tile_animation_frames_count(lava, GreyboxTiles.LAVA_FRAMES)
+	for frame: int in GreyboxTiles.LAVA_FRAMES:
+		source.set_tile_animation_frame_duration(lava, frame, GreyboxTiles.LAVA_FRAME_TIME)
+	for index: int in GreyboxTiles.EMBER_KINDS.size():
+		_fixed(source, GreyboxTiles.coords(GreyboxTiles.EMBER_KINDS[index]), GreyboxTiles.EMBER_HEIGHTS[index], GreyboxTiles.EMBER_SOLID[index])
+	for kind: String in GreyboxTiles.EMBER_B_KINDS:
+		_fixed(source, GreyboxTiles.coords(kind), 0, false)
 
 	var error: Error = ResourceSaver.save(tile_set, GreyboxTiles.TILESET_PATH)
 	print("tools/greybox: wrote %s (%s)" % [GreyboxTiles.TILESET_PATH, error_string(error)])

@@ -9,7 +9,8 @@ extends Node2D
 ##   to the west, east or north; out of doors a rise's ground is lit just inside its north and
 ##   west edges and shaded inside its east one (rise_edges).
 ## - Soft edges (ground_edges()): grass laps over the edge of a path where the two meet on the
-##   same level, and water gets a bank of earth and foam against everything else.
+##   same level, and water gets a bank of earth and foam against everything else; lava (the
+##   Ember Hollow) a rim of dark rock with a glowing edge, found as water's bank is (RIM).
 ## The fringe, the bank and the cliff faces are pictures since the farm-look plan's phase A
 ## (world/tiles/ground_edges.png, cut from the art pack's own edge tiles; EdgeAtlas says which
 ## piece goes where); the shadows, the lip and the thin dark edges are still drawn in code.
@@ -39,6 +40,8 @@ const ALL_SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, 
 ## Kinds of soft edge: grass lapping over a path, and water against its bank.
 const FRINGE: StringName = &"fringe"
 const BANK: StringName = &"bank"
+## Lava against its rim (the lava cavern plan, step 1): found as water's bank is.
+const RIM: StringName = &"rim"
 
 var _grid: HeightGrid
 ## Soft edges to draw: [cell, side, kind].
@@ -59,39 +62,49 @@ func show_grid(grid: HeightGrid, layer: TileMapLayer = null) -> void:
 	queue_redraw()
 
 
-## The soft edges drawn: [cell, the side of it the edge is on, FRINGE or BANK].
+## The soft edges drawn: [cell, the side of it the edge is on, FRINGE, BANK or RIM].
 func ground_edges() -> Array:
 	return _edges
 
 
-## The corners drawn: [cell, the corner of it (an index into EdgeAtlas.CORNERS), FRINGE or BANK].
+## The corners drawn: [cell, the corner of it (an index into EdgeAtlas.CORNERS), FRINGE, BANK or RIM].
 func ground_corners() -> Array:
 	return _corners
 
 
 ## Every side of a path cell that meets grass on the same level (FRINGE: the grass frays over
-## it), and every side of a water cell that meets anything else (BANK).
+## it), every side of a water cell that meets anything else (BANK), and every side of a lava
+## cell that meets anything else (RIM).
 static func find_ground_edges(grid: HeightGrid, layer: TileMapLayer) -> Array:
 	var out: Array = []
-	var water: Vector2i = GreyboxTiles.coords("water")
 	for y: int in grid.size.y:
 		for x: int in grid.size.x:
 			var cell: Vector2i = Vector2i(x, y)
 			var tile: Vector2i = layer.get_cell_atlas_coords(cell)
-			var is_water: bool = tile == water
-			if not is_water and tile.y != GreyboxTiles.ROW_PATH:
+			var pool: StringName = _pool_of(tile)
+			if pool == &"" and tile.y != GreyboxTiles.ROW_PATH:
 				continue
 			for side: Vector2i in ALL_SIDES:
 				var neighbour: Vector2i = cell + side
 				if not grid.in_bounds(neighbour):
 					continue
 				var other: Vector2i = layer.get_cell_atlas_coords(neighbour)
-				if is_water:
-					if other != water:
-						out.append([cell, side, BANK])
+				if pool != &"":
+					if other != tile:
+						out.append([cell, side, pool])
 				elif _is_grass(other) and grid.height_at(neighbour) == grid.height_at(cell):
 					out.append([cell, side, FRINGE])
 	return out
+
+
+## The edge a pool of the atlas tile `tile` has against other ground: BANK for water, RIM for
+## lava, &"" for anything else.
+static func _pool_of(tile: Vector2i) -> StringName:
+	if tile == GreyboxTiles.coords("water"):
+		return BANK
+	if tile == GreyboxTiles.coords(GreyboxTiles.LAVA):
+		return RIM
+	return &""
 
 
 ## Whether the atlas tile `tile` is grass, or the same grass under a prop.
@@ -102,7 +115,7 @@ static func _is_grass(tile: Vector2i) -> bool:
 ## `edges` gathered by cell: { FRINGE: { cell: sides }, BANK: { cell: sides } }, the sides as
 ## EdgeAtlas.SIDES adds them up. One picture then shows all of a cell's edges of a kind.
 static func sides_of(edges: Array) -> Dictionary:
-	var out: Dictionary = {FRINGE: {}, BANK: {}}
+	var out: Dictionary = {FRINGE: {}, BANK: {}, RIM: {}}
 	for edge: Array in edges:
 		var by_cell: Dictionary = out[edge[2]]
 		by_cell[edge[0]] = int(by_cell.get(edge[0], 0)) | int(EdgeAtlas.SIDES[edge[1]])
@@ -110,20 +123,19 @@ static func sides_of(edges: Array) -> Dictionary:
 
 
 ## Every corner of a path cell that grass on the same level touches only diagonally, and every
-## corner of a water cell that land touches only diagonally: [cell, corner, kind], the corner
+## corner of a water or lava cell that land touches only diagonally: [cell, corner, kind], the corner
 ## an index into EdgeAtlas.CORNERS. A corner between two sides, one of which has an edge
 ## already (`sides`, from sides_of), is that side's picture's to show.
 static func find_corners(grid: HeightGrid, layer: TileMapLayer, sides: Dictionary) -> Array:
 	var out: Array = []
-	var water: Vector2i = GreyboxTiles.coords("water")
 	for y: int in grid.size.y:
 		for x: int in grid.size.x:
 			var cell: Vector2i = Vector2i(x, y)
 			var tile: Vector2i = layer.get_cell_atlas_coords(cell)
-			var is_water: bool = tile == water
-			if not is_water and tile.y != GreyboxTiles.ROW_PATH:
+			var pool: StringName = _pool_of(tile)
+			if pool == &"" and tile.y != GreyboxTiles.ROW_PATH:
 				continue
-			var kind: StringName = BANK if is_water else FRINGE
+			var kind: StringName = pool if pool != &"" else FRINGE
 			var edged: int = int((sides.get(kind, {}) as Dictionary).get(cell, 0))
 			for corner: int in EdgeAtlas.CORNERS.size():
 				var way: Vector2i = EdgeAtlas.CORNERS[corner]
@@ -132,9 +144,9 @@ static func find_corners(grid: HeightGrid, layer: TileMapLayer, sides: Dictionar
 				if edged & between or not grid.in_bounds(neighbour):
 					continue
 				var other: Vector2i = layer.get_cell_atlas_coords(neighbour)
-				if is_water:
-					if other != water:
-						out.append([cell, corner, BANK])
+				if pool != &"":
+					if other != tile:
+						out.append([cell, corner, pool])
 				elif _is_grass(other) and grid.height_at(neighbour) == grid.height_at(cell):
 					out.append([cell, corner, FRINGE])
 	return out
@@ -414,9 +426,9 @@ func _draw_edges() -> void:
 		var by_cell: Dictionary = _sides[kind]
 		for cell: Vector2i in by_cell:
 			var sides: int = by_cell[cell]
-			var piece: Rect2 = EdgeAtlas.fringe(sides, _grid.height_at(cell)) if kind == FRINGE else EdgeAtlas.bank(sides)
+			var piece: Rect2 = EdgeAtlas.fringe(sides, _grid.height_at(cell)) if kind == FRINGE else (EdgeAtlas.rim(sides) if kind == RIM else EdgeAtlas.bank(sides))
 			_picture(Rect2(Vector2(cell) * T, Vector2(T, T)), piece)
 	for corner: Array in _corners:
 		var cell: Vector2i = corner[0]
-		var piece: Rect2 = EdgeAtlas.fringe_corner(corner[1], _grid.height_at(cell)) if corner[2] == FRINGE else EdgeAtlas.bank_corner(corner[1])
+		var piece: Rect2 = EdgeAtlas.fringe_corner(corner[1], _grid.height_at(cell)) if corner[2] == FRINGE else (EdgeAtlas.rim_corner(corner[1]) if corner[2] == RIM else EdgeAtlas.bank_corner(corner[1]))
 		_picture(Rect2(Vector2(cell) * T, Vector2(T, T)), piece)

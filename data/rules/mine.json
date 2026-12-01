@@ -10,9 +10,10 @@
 		{ "area": "quarry_6", "ores": { "iron_ore": 3, "coal": 2 } },
 		{ "area": "quarry_7", "ores": { "gold_ore": 2, "coal": 2 } },
 		{ "area": "quarry_8", "ores": { "gold_ore": 2, "crystal": 1, "coal": 2 } },
-		{ "area": "quarry_9", "ores": { "gold_ore": 2, "crystal": 2 } }
+		{ "area": "quarry_9", "ores": { "gold_ore": 2, "crystal": 2 } },
+		{ "area": "quarry_10", "ores": { "gold_ore": 2, "coal": 1 } }
 	],
-	"lift": [4, 7],
+	"lift": [4, 7, 10],
 	"rocks": {
 		"stone": { "blows": 2, "gives": "stone" },
 		"copper_ore": { "blows": 2, "gives": "copper_ore" },
