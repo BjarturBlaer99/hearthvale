@@ -306,3 +306,6 @@ floor. Not played by hand: seen in tests, four films and four stills.
 - Two Cragboars and the slime, bats or goblins pass through each other (no monster blocks another), as
   the plan says; with one a floor that matters little.
 - Not played by hand.
+
+**Approved (2026-12-01).** The user said "Approve, start step 2", shown the summary, the four films
+and the four stills. Not played by hand. Step 2, its art, is next.
