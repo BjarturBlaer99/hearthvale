@@ -2237,3 +2237,17 @@ building it decided these, none of which the plan named:
   the place of that floor's slime; Q10 drops iron ore x1, stone x3, a heart or nothing; Q11 the tell is the
   pawing picture, a one-pixel shake, the goblin's "!" and a scrape. It counts as any monster for Combat,
   has no night rules, and comes back on every visit.
+- 2026-12-01 — **The sword: its look, its reach, a smoother swing** (`docs/progress/sword-plan.md`),
+  approved as recommended (the user: "Approve as recommended"). D1 the blade is a PixelLab picture held
+  at his paw, not lines drawn in code: the farm look's F9 is overturned for the blade only (the smear and
+  the charge's glint stay in code, on the art's pixel grid); D2 the probe's candidates 3 (wood) and 10
+  (iron); D3 each turned by script to 32 angles and cleaned by hand, `gameplay/art/sword.png`, never
+  turned by the engine; D4 the hit is the drawn blade: a sector centred on the grip (the paw), as long
+  as the sword from grip to point, the target's own circle counting as before, the wall check still
+  from his feet; D5 that length is 20 px for every attack, so one cell ahead is hit in every facing and
+  two cells up, but no longer two cells to the side or down; D6 `attacks.json`'s `reach` becomes the
+  sword's length and each attack gains a `grip` per facing, one source for the drawing and the hit;
+  D7 the hit stays live for the whole stroke at its full arc; D8 the blade is drawn back in the
+  wind-up, sweeps eased to the arc's end by 0.73 of the stroke and rests there; D9 a smear of whole
+  art pixels behind the tip replaces the trail and the ring at the reach; D10 more body pictures only
+  on the user's word after step 3; D11 the wooden and iron swords are the same length.

@@ -8,7 +8,18 @@ attack animation smoother". Asked two questions, they answered:
 - **The range: "Match the blade."** A blow reaches exactly where the drawn blade reaches: what
   you see is what hits.
 
-**This plan builds nothing yet.** It is for the user's review: the findings (section 1), what is
+## What the user has decided
+
+**2026-12-01, "Approve as recommended":** all eleven decisions of section 8 as recommended. D1
+the blade is a picture (F9 overturned for the blade only); D2 the probe's candidates 3 (wood)
+and 10 (iron); D3 32 angles; D4 the hit is a sector centred on the grip, as long as the drawn
+sword; D5 20 px from grip to point; D6 one length, a grip per attack and facing; D7 the hit live
+for the whole stroke, as today; D8 drawn back in the wind-up, an eased sweep to 0.73, resting
+after; D9 a smear in whole art pixels, the old trail and ring gone; D10 the body's in-betweens
+only on the user's word after step 3; D11 both swords the same length. Step 1 is next, in a
+session of its own.
+
+**When the plan was written it built nothing.** It was for the user's review: the findings (section 1), what is
 proposed (sections 2 to 4), the steps (section 5), the tests (section 6), the files (section 7),
 the decisions to make (section 8, each with a recommendation) and the PixelLab estimate
 (section 9). Pictures are in `docs/progress/sword-plan/`; the probe's raw output is in
