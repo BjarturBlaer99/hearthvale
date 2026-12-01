@@ -3,17 +3,17 @@ extends HitBox
 ## The hero's sword: an arc-shaped HitBox in front of the hero, switched on for one swing.
 ## Its damage and knockback come from the weapon's data, and its arc and reach from the attack
 ## (AttackRules: the slash, the heavy blow, the spin, the lunge; attacks-shield-bow plan, step
-## A). Draws each in code: the slash a blade sweeping across the arc with a faint trail, the
-## heavy blow brought down from over his head, the spin a full circle, the lunge straight out;
-## and, while he charges a spin, the blade held back, with a glint once he is charged. The
-## blade takes the colour of the weapon's picture (ItemIcons): wood for the Wooden Sword, steel
-## for the Iron Sword.
+## A). Says where the blade is (blade_pose()): the slash sweeping across the arc, the heavy
+## blow brought down from over his head, the spin a full circle, the lunge straight out; and,
+## while he charges a spin, the blade held back. The blade itself is a picture since the sword
+## plan's step 1 (2026-12-01): SwordSprite shows it there (SwordArt, the weapon's own picture).
+## This node draws in code only what goes with it: the faint trail, the sweep at the reach, and
+## the glint at the point once he is charged.
 
-## Blade colours by the weapon's picture; anything else swings WOOD.
+## Blade colours by the weapon's picture; anything else swings WOOD. (The blade is SwordArt's
+## picture since the sword plan's step 1: the colour is kept for whoever asks which sword.)
 const BLADES: Dictionary = {&"sword": Color(0.84, 0.66, 0.42), &"iron_sword": Color(0.86, 0.88, 0.92)}
 const WOOD: Color = Color(0.84, 0.66, 0.42)
-const EDGE: Color = Color(0.10, 0.08, 0.12)
-const HILT: Color = Color(0.55, 0.36, 0.18)
 const TRAIL: Color = Color(1.0, 1.0, 1.0, 0.35)
 ## Where the hand is, relative to the hero's feet: at his belt and hands (PixelLab art plan,
 ## phase A: the wanderer's hands are four rows above his soles; it was -6 on the pack's hero,
@@ -42,6 +42,8 @@ var charging: bool = false
 var charged: bool = false
 ## The colour of the blade being swung.
 var blade: Color = WOOD
+## The weapon's picture (ItemIcons): which of SwordArt's swords is drawn.
+var picture: StringName = &"sword"
 ## The area's ground (the hero's controller sets it): a blow stops at a wall or a closed door,
 ## as an arrow does. Without it (a bare test) nothing stands in the way.
 var terrain: TerrainQuery
@@ -61,6 +63,7 @@ func _init() -> void:
 ## blade's colour, and `kind` is which attack it is.
 func swing(direction: Vector2, stats: Dictionary, picture: StringName = &"sword", kind: StringName = AttackRules.SLASH) -> void:
 	blade = BLADES.get(picture, WOOD)
+	self.picture = picture
 	damage = int(stats.get("damage", 1))
 	knockback = float(stats.get("knockback", 0.0))
 	radius = float(stats.get("reach", CombatRules.SWORD_REACH))
@@ -77,6 +80,7 @@ func swing(direction: Vector2, stats: Dictionary, picture: StringName = &"sword"
 ## `is_charged`. It hits nothing.
 func show_charge(direction: Vector2, picture: StringName, is_charged: bool) -> void:
 	blade = BLADES.get(picture, WOOD)
+	self.picture = picture
 	facing = direction
 	charging = true
 	charged = is_charged
@@ -144,6 +148,34 @@ func blade_length() -> float:
 	return radius * BLADE_SHARE
 
 
+## Where the blade is drawn now: `root` (its grip, from his feet), `along` (the way it points)
+## and `length` (as the code drew it until the sword plan's step 1: the trail's measure), or
+## empty when no blade is out. SwordSprite lays the picture's grip on `root`.
+func blade_pose() -> Dictionary:
+	if charging and not active:
+		return {"root": HAND, "along": (-facing + facing.orthogonal() * 0.6).normalized(), "length": BLADE_LENGTH * 0.85}
+	if not active:
+		return {}
+	var length: float = blade_length()
+	match attack:
+		AttackRules.HEAVY:
+			var over: Vector2 = HAND + Vector2(0.0, -6.0)
+			var raised: Vector2 = (Vector2.UP * 2.0 - facing).normalized()
+			if progress < HEAVY_RAISED_UNTIL:
+				# Raised: pointing up and a little back.
+				return {"root": over, "along": raised, "length": length * 0.7}
+			var t: float = clampf((progress - HEAVY_RAISED_UNTIL) / 0.25, 0.0, 1.0)
+			return {"root": over.lerp(HAND, t), "along": raised.lerp(facing, t).normalized(), "length": length * lerpf(0.7, 1.0, t)}
+		AttackRules.SPIN:
+			return {"root": HAND, "along": Vector2.RIGHT.rotated(facing.angle() + TAU * progress), "length": length}
+		AttackRules.LUNGE:
+			var back: bool = progress < LUNGE_BACK_UNTIL
+			return {"root": HAND - facing * (4.0 if back else 0.0), "along": facing, "length": length * (0.55 if back else 1.0)}
+		_:
+			var half: float = deg_to_rad(arc_degrees) / 2.0
+			return {"root": HAND, "along": Vector2.RIGHT.rotated(facing.angle() - half + 2.0 * half * progress), "length": length}
+
+
 func _draw_slash() -> void:
 	var length: float = blade_length()
 	var half: float = deg_to_rad(arc_degrees) / 2.0
@@ -153,28 +185,22 @@ func _draw_slash() -> void:
 		draw_arc(HAND, length - 2.0, start, angle, 12, TRAIL, 3.0)
 		# The ground the blow covers: a faint sweep at the reach, round his feet.
 		draw_arc(Vector2.ZERO, radius - 1.0, start, angle, 16, SWEEP, 2.0)
-	_draw_blade(HAND, Vector2.RIGHT.rotated(angle), length)
 
 
-## Up over his head, then brought down before him across its narrow arc.
+## Up over his head, then brought down before him across its narrow arc: its trail once it comes
+## down.
 func _draw_heavy() -> void:
-	var length: float = blade_length()
-	var over: Vector2 = HAND + Vector2(0.0, -6.0)
-	var raised: Vector2 = (Vector2.UP * 2.0 - facing).normalized()
 	if progress < HEAVY_RAISED_UNTIL:
-		# Raised: pointing up and a little back, foreshortened.
-		_draw_blade(over, raised, length * 0.7)
 		return
+	var pose: Dictionary = blade_pose()
 	var t: float = clampf((progress - HEAVY_RAISED_UNTIL) / 0.25, 0.0, 1.0)
-	var along: Vector2 = raised.lerp(facing, t).normalized()
 	var half: float = deg_to_rad(arc_degrees) / 2.0
-	var root: Vector2 = over.lerp(HAND, t)
-	draw_line(root, root + along * length, TRAIL, 4.0)
+	var root: Vector2 = pose["root"]
+	draw_line(root, root + (pose["along"] as Vector2) * blade_length(), TRAIL, 4.0)
 	draw_arc(Vector2.ZERO, radius - 1.0, facing.angle() - half, facing.angle() + half, 10, SWEEP, 2.0 + 2.0 * t)
-	_draw_blade(root, along, length * lerpf(0.7, 1.0, t))
 
 
-## Round him once, from the way he faces, with its trail.
+## Round him once, from the way he faces: its trail.
 func _draw_spin() -> void:
 	var length: float = blade_length()
 	var start: float = facing.angle()
@@ -183,37 +209,24 @@ func _draw_spin() -> void:
 		var trail_from: float = maxf(start, angle - PI)
 		draw_arc(HAND, length - 2.0, trail_from, angle, 16, TRAIL, 3.0)
 		draw_arc(Vector2.ZERO, radius - 1.0, start, angle, 24, SWEEP, 2.0)
-	_draw_blade(HAND, Vector2.RIGHT.rotated(angle), length)
 
 
-## Drawn back, then thrust straight out along the way he faces.
+## Drawn back, then thrust straight out along the way he faces: the lines of its thrust.
 func _draw_lunge() -> void:
-	var length: float = blade_length()
-	var back: bool = progress < LUNGE_BACK_UNTIL
-	var root: Vector2 = HAND - facing * (4.0 if back else 0.0)
-	if not back:
-		var across: Vector2 = facing.orthogonal() * 2.0
-		for side: float in [-1.0, 1.0]:
-			draw_line(root + across * side, root + across * side + facing * length * 0.8, TRAIL, 1.0)
-	_draw_blade(root, facing, length * (0.55 if back else 1.0))
+	if progress < LUNGE_BACK_UNTIL:
+		return
+	var across: Vector2 = facing.orthogonal() * 2.0
+	for side: float in [-1.0, 1.0]:
+		draw_line(HAND + across * side, HAND + across * side + facing * blade_length() * 0.8, TRAIL, 1.0)
 
 
-## Held low and back at his side, ready; a glint at its tip once he is charged.
+## Held low and back at his side (the picture): a glint at the picture's point once he is
+## charged.
 func _draw_charge() -> void:
-	var length: float = BLADE_LENGTH * 0.85
-	var along: Vector2 = (-facing + facing.orthogonal() * 0.6).normalized()
-	_draw_blade(HAND, along, length)
-	if charged:
-		var tip: Vector2 = HAND + along * length
-		draw_line(tip + Vector2(-2.5, 0.0), tip + Vector2(2.5, 0.0), GLINT, 1.0)
-		draw_line(tip + Vector2(0.0, -2.5), tip + Vector2(0.0, 2.5), GLINT, 1.0)
-		draw_circle(tip, 1.0, GLINT)
-
-
-func _draw_blade(root: Vector2, along: Vector2, length: float) -> void:
-	var tip: Vector2 = root + along * length
-	var guard: Vector2 = root + along * 3.0
-	draw_line(guard, tip, EDGE, 3.0)
-	draw_line(guard, tip, blade, 1.0)
-	var across: Vector2 = along.orthogonal() * 2.5
-	draw_line(guard - across, guard + across, HILT, 2.0)
+	if not charged:
+		return
+	var along: Vector2 = blade_pose()["along"]
+	var tip: Vector2 = HAND + Vector2.RIGHT.rotated(SwordArt.angle_of(SwordArt.angle_index(along.angle()))) * SwordArt.LENGTH
+	draw_line(tip + Vector2(-2.5, 0.0), tip + Vector2(2.5, 0.0), GLINT, 1.0)
+	draw_line(tip + Vector2(0.0, -2.5), tip + Vector2(0.0, 2.5), GLINT, 1.0)
+	draw_circle(tip, 1.0, GLINT)

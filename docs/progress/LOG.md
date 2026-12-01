@@ -4329,3 +4329,14 @@ session's). A playtest scenario `-- ember`; capture shots 230 to 233. Tests: `em
 `ember_tiles_test.gd`, `lava_glow_test.gd`, the rim in `ground_edges_sheet_test.gd`, and the tests that
 carried nine floors and two lift stops. The whole suite passes (1,522 test cases, 0 failures). Seen
 in capture shots, not played by hand.
+
+**The sword plan, step 1 built (2026-12-01): the sword's picture.** `docs/progress/sword-plan.md`,
+"Step 1 as built". `gameplay/art/sword.png`: the probe's Wooden Sword and Iron Sword (PixelLab, SW1, candidates 3 and 10),
+on the master palette, turned by script to 32 angles and cleaned by script, 64 frames of 48x48 with
+the grip at (24, 24), the point 20 px from it. `SwordArt` (the sheet, the frame for a sword and an
+angle) and `SwordSprite` beside the Sword HitBox, showing the nearest angle where the blade was
+drawn from (`Sword.blade_pose()`), behind him when `points_up()`; `Sword` no longer draws the blade
+strip (its trail, its ring and the charge's glint stay). The reach, the arcs, the hit and the timing
+are unchanged. Tests: `tests/art/sword_sheet_test.gd`, `tests/world/sword_sprite_test.gd`; the art
+list is 32. Pictures in `docs/progress/sword-plan/step-1/`. No new generation. Seen in stills and
+films, not played by hand.

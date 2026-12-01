@@ -330,3 +330,74 @@ After each: all tests pass, new logic has tests, the work is committed, nothing 
 - **The ending of the stroke** still drops the sword in one tick when the stroke ends, as today.
   With D8 the blade rests at the arc's end first, so it reads as lowered and put away, not
   snapped off. If it still jars, a sheathing picture is a later question, not this plan.
+
+## Step 1 as built (2026-12-01): the sword's picture
+
+**What was built.** The blade is a picture now, PixelLab's, and nothing of play changed.
+
+- **The sheet,** `gameplay/art/sword.png`: the probe's candidate 3 (the Wooden Sword) and 10 (the
+  Iron Sword), brought onto the master palette (its first 175 colours: the lava cavern's 12 are not
+  needed), each turned by script to 32 angles (every 11.25°, angle 0 pointing right, clockwise) at
+  the art's own pixels, and cleaned by script. 64 frames of 48x48, wood then iron, the grip at (24,
+  24), and the white flash row. Both swords are 23 px from pommel to point and **20 px from the grip
+  to the point** at every angle (19.7 to 20.4 measured; D5, D11), with no redrawing: in both
+  pictures the grip is the pixel 20 below the point, two rows above the sword's foot.
+- **The turn** (`art/pixellab/sword-probe/fit/sword_sheet.py`, an improvement on the probe's mock):
+  Scale2x three times (so the outline's diagonals stay one pixel wide), turned about the grip
+  pixel's centre, each pixel a vote of the 6x6 samples in it; the four square angles are turned
+  exactly. **The cleaning, by script (P14), no hand edits:** pinholes filled with their darkest
+  side, lone specks taken off, and every pixel on the shape's edge made the outline where the turn
+  had left a blade's colour there (1 to 4 pixels an angle). A lost point would be put back 20 px
+  out; none was lost.
+- **In play:** `SwordArt` (`gameplay/art/sword_art.gd`: the sheet, `frame_of(picture, angle)`,
+  `angle_index()`, `LENGTH` 20) and `SwordSprite` (`gameplay/player/sword_sprite.gd`), a `Sprite2D`
+  made by the hero's controller beside the `Sword` HitBox, always just after it in his children.
+  Each tick it shows the frame nearest the blade's angle, its grip where the blade was drawn from
+  (`Sword.blade_pose()`: `HAND`, over his head in the heavy blow's raise, a little back in the
+  lunge's wind-up), the weapon's own sword (`Sword.picture`, from `ItemIcons.name_for()`), and goes
+  behind him with the Sword when `points_up()` says so. `Sword` no longer draws the blade strip:
+  it keeps the trail, the faint ring at the reach and the charge's glint (now at the picture's
+  point). `BLADES` and `blade` stay (a test reads the colour).
+- **Unchanged:** the reach, the arcs, the hit, the timing, collisions (step 2 does the reach).
+
+**Tests.** `tests/art/sword_sheet_test.gd`: the sheet's frames in order, the angle chosen, every
+frame in the master palette with its grip painted, and each frame's point 20 px from the grip
+along its angle, within 1 px (the plan's section 6). `tests/world/sword_sprite_test.gd`: in the
+training yard, every tick of the slash, the heavy blow, the spin and the lunge in all four
+facings, and the charge: the frame nearest the blade's angle, the grip where the blade is drawn
+from, behind him exactly when the blade points up, put away when the stroke ends; the iron
+sword's frames for the iron sword; the reach and arc the Sword's. `art_sheets_test.gd` counts 32
+sheets. The sword and attack tests pass unchanged.
+
+**Pictures** (`docs/progress/sword-plan/step-1/`):
+
+- Both swords at all 32 angles, enlarged (wood above, iron below):
+  ![32 angles of each](sword-plan/step-1/sword_angles.png)
+- The hero holding each in every facing and attack, a row a facing (down, up, left, right), caught
+  in the game's window as the stroke goes (`sword_stills.gd`; the spin's first two pictures are the
+  charge, held back and charged):
+  ![Wooden Sword, slash](sword-plan/step-1/hold_wood_slash.png)
+  ![Iron Sword, slash](sword-plan/step-1/hold_iron_slash.png)
+  The heavy blow, the spin and the lunge: `hold_wood_heavy.png`, `hold_wood_spin.png`,
+  `hold_wood_lunge.png`, `hold_iron_heavy.png`, `hold_iron_spin.png`, `hold_iron_lunge.png`.
+- The six sword films, before (the last commit's code) above and after below, 0.04 s apart:
+  ![The slash facing right](sword-plan/step-1/compare_sword_reach_side.png)
+  The others: `compare_sword_reach_down.png`, `compare_sword_reach_up.png`,
+  `compare_sword_heavy_side.png`, `compare_sword_spin.png`, `compare_sword_lunge_side.png`.
+
+**What fits badly** (most for steps 2 and 3, as planned):
+
+1. **The hilt is at his belt, not his paw** (`HAND`, as the strip was drawn), so the guard sits on
+   his chest and slides across the pose as the frames change. Step 2 lays it at each pose's paw.
+2. **It is big beside him:** 23 px, as tall as he is (D5). Facing aside, the slash's first angles
+   cover his front.
+3. **The heavy blow's raised sword is drawn full length** where the strip was foreshortened to 0.7,
+   and facing aside it is over his face for the raise; the lunge's wind-up sword was drawn at 0.55
+   and is now whole for its 0.06 s. Facing up, the lunge's sword is behind him and mostly hidden.
+4. **The trail and the ring are still drawn at the screen's resolution** (step 3 replaces them).
+5. **The Wooden Sword on tilled soil:** its tan blade is near the earth's colours and reads less
+   well there than on grass.
+6. **The Wooden Sword's guard** has PixelLab's dark reds in it, which read as a speck or two at some
+   angles.
+
+Seen in stills and films, not played by hand. No generations spent.

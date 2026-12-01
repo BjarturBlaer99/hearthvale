@@ -267,6 +267,17 @@
 			"names": "HeldTools.frame_names()"
 		},
 		{
+			"path": "res://gameplay/art/sword.png",
+			"what": "the sword in the hero's paw (the sword plan, step 1, 2026-12-01): PixelLab's Wooden Sword and Iron Sword (the probe's candidates 3 and 10, call SW1), each turned by script to 32 angles (wood_0 points right, then clockwise every 11.25 degrees) and cleaned by script; the point 20 px from the grip in every frame",
+			"kind": "strip",
+			"frame": [48, 48],
+			"frames": ["wood_0", "wood_1", "wood_2", "wood_3", "wood_4", "wood_5", "wood_6", "wood_7", "wood_8", "wood_9", "wood_10", "wood_11", "wood_12", "wood_13", "wood_14", "wood_15", "wood_16", "wood_17", "wood_18", "wood_19", "wood_20", "wood_21", "wood_22", "wood_23", "wood_24", "wood_25", "wood_26", "wood_27", "wood_28", "wood_29", "wood_30", "wood_31", "iron_0", "iron_1", "iron_2", "iron_3", "iron_4", "iron_5", "iron_6", "iron_7", "iron_8", "iron_9", "iron_10", "iron_11", "iron_12", "iron_13", "iron_14", "iron_15", "iron_16", "iron_17", "iron_18", "iron_19", "iron_20", "iron_21", "iron_22", "iron_23", "iron_24", "iron_25", "iron_26", "iron_27", "iron_28", "iron_29", "iron_30", "iron_31"],
+			"flash_row": true,
+			"pivot": [24, 24],
+			"pivot_is": "the grip, held in his paw; never turned by the engine",
+			"names": "SwordArt.frame_of()"
+		},
+		{
 			"path": "res://world/tiles/greybox_tiles.png",
 			"what": "the tile atlas",
 			"kind": "atlas",

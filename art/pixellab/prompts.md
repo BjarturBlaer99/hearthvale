@@ -777,3 +777,25 @@ far from the 175: the fitting script adds 12 colours (k-means over the 92 colour
 centres closer than 0.045 merged) after a `# lava:` line. The master palette is 187; the first 175
 are as they were. Every picture of the step is brought onto it by the nearest colour in OKLab
 (worst 0.044).
+
+## The sword (2026-12-01; `docs/progress/sword-plan.md`)
+
+The probe was one call, made while the plan was written; step 1 made no new call: it fits two of
+the probe's 64 candidates, the ones the user chose (D2: 3, the Wooden Sword, and 10, the Iron
+Sword). The balance was 1,449 before the probe and 1,414 after: the other 25 were spent by other
+sessions in the same minutes.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| SW1 | `create_1_direction_object` | description "a short one-handed sword standing straight up, point at the top, pommel at the bottom, centred, the whole sword filling the canvas height, seen flat from the side," + the style sentence; 16 `item_descriptions`: four wooden swords upright, four iron swords upright, a long thin and a short stubby of each, a wooden and an iron at a diagonal, a wooden and an iron from a high angle; the other 48 from the description | top-down, 24 px (the style pictures: the Wooden and Iron Sword icons padded to 24x24, the cat standing and slashing, cropped to 24x24, all in `sword-probe/style/`), no palette | 10 | object `a5dac5e3-70d4-4ae2-b407-c94886001f43` (left in review), all 64 in `sword-probe/upright-24/` |
+
+## What the sword's step 1 used (the fitting script `sword-probe/fit/sword_sheet.py`: hand edits in **bold**)
+
+| Sheet, place | From |
+|---|---|
+| `sword.png` `wood_0` to `wood_31` | SW1's candidate 3 (`upright-24/frame_3.png`), onto the master palette's first 175 colours (nearest in OKLab: the lava cavern's 12 are not used), its grip the pixel (12, 21), 20 px below its point; turned by script to 32 angles (Scale2x three times, turned, each pixel a vote of the 6x6 samples inside it; right, down, left and up turned exactly), then cleaned by script: pinholes filled with their darkest side, lone specks taken off, the shape's edge made the outline (its darkest outline colour) where the turn had left a blade's colour, 3 or 4 pixels an angle |
+| `sword.png` `iron_0` to `iron_31` | SW1's candidate 10 (`upright-24/frame_10.png`), the same steps, its grip (12, 21) too; 1 to 4 pixels an angle cleaned |
+| the flash row | the shape of each frame, white |
+
+No hand edits. Every point lies 19.7 to 20.4 px from its grip along its angle (a test holds it to
+20 +- 1). The stills of play are made by `sword-probe/fit/sword_stills.gd`, a one-off run by its path.
