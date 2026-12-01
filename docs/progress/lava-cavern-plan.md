@@ -10,7 +10,8 @@ This is a plan only: nothing in the game is built or changed. It is laid out as 
 plan was: the questions first, each with a recommendation, then the place, its tiles, the ore, the steps
 (each stopped for review), the tests, the files and the save.
 
-**Status: waiting for the user's review.**
+**Status: approved as recommended on 2026-12-01 (the user: "Approve as recommended"): all fifteen
+decisions, L1 to L15, as the "Recommended" column says. Nothing is built yet; step 1 is next.**
 
 A first look was drawn with PixelLab (11 generations, below): sixteen tiles in the quarry's own style, and
 one cheap edge set. The pictures are in `docs/progress/lava-cavern-plan/`.
