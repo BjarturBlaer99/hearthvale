@@ -421,6 +421,13 @@ const SHOTS: Array = [
 	["227_a_cragboar_rushing", &"quarry_5", Vector2i(12, 6), Vector2.RIGHT, 0, "charger:windup:0.86"],
 	["228_a_cragboar_dazed_against_a_rock", &"quarry_5", Vector2i(7, 6), Vector2.RIGHT, 0, "charger:wall:1.4"],
 	["229_a_cragboar_dazed_on_the_shield", &"quarry_5", Vector2i(12, 6), Vector2.RIGHT, 0, "charger:shield:1.3"],
+	# The lava cavern plan's step 1: floor 9 with the day's ladder down showing (its rock broken,
+	# and the Lantern in his hand: "ladder_nine"), the Ember Hollow on floor 10 from its ladder and from its middle, and the
+	# lift in the hall offering floor 10 once it has been reached ("lift_ten").
+	["230_floor_9_with_its_ladder_down", &"quarry_9", Vector2i(6, 8), Vector2.RIGHT, 0, "ladder_nine"],
+	["231_the_ember_hollow_from_its_ladder", &"quarry_10", Vector2i(8, 1), Vector2.DOWN, 0, ""],
+	["232_the_ember_hollow_by_its_lava", &"quarry_10", Vector2i(10, 6), Vector2.LEFT, 0, ""],
+	["233_the_lift_offers_floor_10", &"quarry", Vector2i(10, 3), Vector2.UP, 0, "lift_ten"],
 ]
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -443,13 +450,6 @@ const BUILD_STOCK: Array = [[&"fence", 30], [&"gate", 3], [&"dirt_path", 12], [&
 const YARD: Array = [
 	[&"hedge", [Vector2i(32, 10), Vector2i(33, 10), Vector2i(34, 10), Vector2i(35, 10), Vector2i(36, 10)]],
 	[&"fence", [Vector2i(32, 11), Vector2i(36, 11), Vector2i(36, 12),
-	# The lava cavern plan's step 1: floor 9 with the day's ladder down showing (its rock broken,
-	# and the Lantern in his hand: "ladder_nine"), the Ember Hollow on floor 10 from its ladder and from its middle, and the
-	# lift in the hall offering floor 10 once it has been reached ("lift_ten").
-	["230_floor_9_with_its_ladder_down", &"quarry_9", Vector2i(6, 8), Vector2.RIGHT, 0, "ladder_nine"],
-	["231_the_ember_hollow_from_its_ladder", &"quarry_10", Vector2i(8, 1), Vector2.DOWN, 0, ""],
-	["232_the_ember_hollow_by_its_lava", &"quarry_10", Vector2i(10, 6), Vector2.LEFT, 0, ""],
-	["233_the_lift_offers_floor_10", &"quarry", Vector2i(10, 3), Vector2.UP, 0, "lift_ten"],
 		Vector2i(32, 13), Vector2i(33, 13), Vector2i(35, 13), Vector2i(36, 13)]],
 	[&"gate", [Vector2i(32, 12), Vector2i(34, 13)]],
 	[&"wooden_flooring", [Vector2i(33, 11), Vector2i(34, 11), Vector2i(35, 11), Vector2i(33, 12), Vector2i(34, 12), Vector2i(35, 12)]],
@@ -563,11 +563,11 @@ func _capture() -> void:
 			(set_up[0] as Node).queue_free()
 			await _frames(3)
 			continue
-		if shot[1] == &"title":
-			var saves: Node = root.get_node("SaveSystem")
 		if shot[5] == "lift_ten":
 			for stop: int in [4, 7, 10]:
 				game_state.call(&"set_flag", StringName("quarry/lift/%d" % stop), true)
+		if shot[1] == &"title":
+			var saves: Node = root.get_node("SaveSystem")
 			var own_slot: int = saves.get(&"current_slot")
 			if shot[5] == "finished":
 				saves.set(&"current_slot", CAPTURE_SLOT)
