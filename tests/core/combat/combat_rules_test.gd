@@ -1,9 +1,10 @@
 extends GdUnitTestSuite
-## CombatRules: the sword's arc reaches only in front of the hero, two cells straight ahead since
-## the reach was lengthened (2026-11-25), and never through a wall; circles touch, knockback
-## points away from the blow, and the strongest held sword is chosen from its data.
+## CombatRules: the sword's arc reaches only in front of where it is centred, as far as the sword
+## is long from its grip (the sword plan, step 2: where the grip is, is SwordReach's), and never
+## through a wall; circles touch, knockback points away from the blow, and the strongest held
+## sword is chosen from its data.
 
-const REACH: float = CombatRules.SWORD_REACH
+const REACH: float = CombatRules.SWORD_LENGTH
 const ARC: float = deg_to_rad(CombatRules.SWORD_ARC_DEGREES)
 
 const ITEMS: Array = [
@@ -21,13 +22,13 @@ func test_the_sword_arc_reaches_only_in_front() -> void:
 	assert_bool(_arc(Vector2(0, -35))).override_failure_message("out of reach").is_false()
 
 
-func test_the_reach_is_28_and_takes_in_the_cell_two_ahead() -> void:
-	assert_float(CombatRules.SWORD_REACH).override_failure_message("the user's longer reach (2026-11-25; it was 20)").is_equal(28.0)
+func test_the_sword_is_20_long_from_its_grip() -> void:
+	assert_float(CombatRules.SWORD_LENGTH).override_failure_message("the picture's grip to point (the sword plan's D5)").is_equal(20.0)
 	assert_float(CombatRules.SWORD_ARC_DEGREES).override_failure_message("the arc's width is as it was").is_equal(120.0)
-	# A target of radius 6 (a monster, a weed, a crystal) at the middle of a cell, from the middle of his.
+	# A target of radius 6 (a monster, a weed, a crystal) a cell or two from the grip.
 	assert_bool(_arc(Vector2(0, -16))).override_failure_message("the next cell").is_true()
 	assert_bool(_arc(Vector2(16, -16))).override_failure_message("the next cell aslant").is_true()
-	assert_bool(_arc(Vector2(0, -32))).override_failure_message("two cells straight ahead: new").is_true()
+	assert_bool(_arc(Vector2(0, -32))).override_failure_message("two cells from the grip: out (how high his paw is decides the rest)").is_false()
 	assert_bool(_arc(Vector2(16, -32))).override_failure_message("two ahead and one aside: still out").is_false()
 	assert_bool(_arc(Vector2(0, -48))).override_failure_message("three cells ahead").is_false()
 	assert_bool(_arc(Vector2(32, -16))).override_failure_message("two aside").is_false()
@@ -77,6 +78,24 @@ func test_weapon_stats_fill_in_what_the_data_leaves_out() -> void:
 	assert_float(stats["knockback"]).is_equal(0.0)
 	assert_float(stats["cooldown"]).is_equal(0.3)
 	assert_float(CombatRules.weapon_stats(ITEMS[1])["cooldown"]).is_equal(0.25)
+
+
+func test_a_circle_over_the_slices_edge_is_touched() -> void:
+	# The sword plan, step 2: a narrow slice (the heavy blow's 60 degrees) pointing right; a
+	# target whose middle is outside it but whose own circle reaches over its lower edge counts.
+	var narrow: float = deg_to_rad(60.0)
+	var edge: Vector2 = Vector2.RIGHT.rotated(narrow / 2.0)
+	var across: Vector2 = edge.orthogonal()
+	var touching: Vector2 = edge * 10.0 - across * 5.5
+	var apart: Vector2 = edge * 10.0 - across * 6.5
+	assert_float(rad_to_deg(absf(Vector2.RIGHT.angle_to(touching)))).override_failure_message("its middle outside the slice").is_greater(30.0)
+	assert_bool(CombatRules.in_arc(Vector2.ZERO, Vector2.RIGHT, narrow, REACH, touching, 6.0)).override_failure_message("5.5 px off the edge, radius 6").is_true()
+	assert_bool(CombatRules.in_arc(Vector2.ZERO, Vector2.RIGHT, narrow, REACH, apart, 6.0)).override_failure_message("6.5 px off the edge").is_false()
+	# Past the edge's end it is the reach that counts, as at the point.
+	assert_bool(CombatRules.in_arc(Vector2.ZERO, Vector2.RIGHT, narrow, REACH, edge * (REACH + 5.5), 6.0)).is_true()
+	assert_bool(CombatRules.in_arc(Vector2.ZERO, Vector2.RIGHT, narrow, REACH, edge * (REACH + 6.5), 6.0)).is_false()
+	# Over the middle of the slice: always.
+	assert_bool(CombatRules.in_arc(Vector2.ZERO, Vector2.RIGHT, narrow, REACH, Vector2(-3, 2), 6.0)).is_true()
 
 
 func _arc(target: Vector2) -> bool:

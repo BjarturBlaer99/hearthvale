@@ -95,7 +95,7 @@ func test_the_reach_and_arc_are_the_swords_not_the_pictures() -> void:
 	_stand(village, Vector2.RIGHT)
 	village.player.swing()
 	_tick(village, FRAME)
-	assert_float(village.player.sword.radius).override_failure_message("the slash's reach, as before").is_equal(CombatRules.SWORD_REACH)
+	assert_float(village.player.sword.radius).override_failure_message("the slash's reach: the sword's length").is_equal(CombatRules.SWORD_LENGTH)
 	assert_float(village.player.sword.arc_degrees).is_equal(CombatRules.SWORD_ARC_DEGREES)
 
 

@@ -356,17 +356,39 @@
           },
           "charge": {
             "type": "object", "required": ["after_slash"],
-            "description": "The button kept held after a slash: 'after_slash' seconds more and he is charged; letting go then spins him.",
-            "properties": { "after_slash": { "type": "number", "minimum": 0 } }
+            "description": "The button kept held after a slash: 'after_slash' seconds more and he is charged; letting go then spins him. 'grip' is where his paw holds the sword while he charges (the sword plan, step 2).",
+            "properties": {
+              "after_slash": { "type": "number", "minimum": 0 },
+              "grip": {
+                "type": "object", "required": ["down", "up", "side"],
+                "description": "Px from his feet, facing down, up, and the side facing left (mirrored facing right).",
+                "additionalProperties": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+              }
+            }
           },
           "attacks": {
             "type": "object", "required": ["slash", "heavy", "spin", "lunge"],
             "description": "Each attack (AttackRules.ATTACKS). Its damage is the sword's plus 'damage_added'.",
             "additionalProperties": {
-              "type": "object", "required": ["arc", "reach", "damage_added", "cost"],
+              "type": "object", "required": ["arc", "reach", "damage_added", "cost", "grip"],
               "properties": {
                 "arc": { "type": "number", "exclusiveMinimum": 0, "maximum": 360, "description": "Degrees, centred on the way he faces; 360 is all round him." },
-                "reach": { "type": "number", "exclusiveMinimum": 0, "description": "Px from his feet (a target's own radius counts too)." },
+                "reach": { "type": "number", "exclusiveMinimum": 0, "description": "The sword's length from the grip to the point, px (20, the picture's): the hit is a slice of this radius centred on the grip (the sword plan, step 2). A target's own radius counts too." },
+                "grip": {
+                  "type": "object",
+                  "description": "Where his paw holds the sword, px from his feet, measured from the hero's frames: 'down', 'up' and 'side' (facing left, mirrored facing right), each a point [x, y] or a list of points, one for each of the attack's pictures (the wind-up, the strike, the follow-through); the hit is centred on the strike's. The spin's is instead 'from', the middle of him it turns round, and 'out', how far along the blade his paw is.",
+                  "properties": {
+                    "from": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                    "out": { "type": "number", "minimum": 0 }
+                  },
+                  "additionalProperties": {
+                    "type": "array",
+                    "oneOf": [
+                      { "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                      { "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "minItems": 1 }
+                    ]
+                  }
+                },
                 "damage_added": { "type": "integer", "description": "Added to the sword's damage." },
                 "knockback": { "type": "number", "minimum": 0, "description": "Px a hit pushes, whatever the sword. Left out: the sword's times 'knockback_scale'." },
                 "knockback_scale": { "type": "number", "minimum": 0, "description": "The sword's knockback times this (when 'knockback' is left out)." },

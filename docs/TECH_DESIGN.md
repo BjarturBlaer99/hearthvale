@@ -144,7 +144,8 @@ res://
   - sprinting (`sprinting`): the leaning run frames, and a longer stride (`RUN_STRIDE`) so the feet keep pace
   - a swing by `attack_progress` (the motor's): wind-up until `WINDUP_UNTIL`, the slash, the follow-through
     from `FOLLOW_FROM`, each drawn for every facing. Pictures only: the sword's HitBox is live for the whole
-    swing, as before, and is measured from his feet. `Sword.HAND` (his belt) is only where the blade is drawn from
+    swing, as before. Which of an attack's three pictures shows is `attack_step(kind, progress)`, which also picks
+    the paw `SwordReach` lays the sword at (the sword plan, step 2)
   - the sword's other attacks by `attack_kind` (attacks-shield-bow plan, steps A and B), in columns of their own
     after the work poses: the heavy blow raised until `HEAVY_RAISED_UNTIL`, struck, then followed through from
     `HEAVY_FOLLOW_FROM`; the lunge drawn back, thrust and recovered; the `CHARGE` pose; and the spin's
@@ -156,7 +157,8 @@ res://
   - **He is short, the art pack's own** (farm-look plan, phase E, 2026-11-26; he was two cells tall from P1e):
     frames are the pack's 32x32 (`FRAME_SIZE`) with his feet at `FEET` (16, 24), his soles on row 23 and room
     below for a lunge or a fall, drawn up from his feet, so he stands on the same spot and collides as he did.
-    `Sword.HAND` is his belt at (0, -6); what he holds up is drawn at `HOLD_OFFSET` (-8, -31), resting on his
+    The sword is held at the paw of each picture (`SwordReach`; `Sword.HAND` is gone since the sword plan's
+    step 2); what he holds up is drawn at `HOLD_OFFSET` (-8, -31), resting on his
     hold pose; his reflection in water is laid from his soles (`Reflections`)
 
   `hold_up(icon)` shows that last pose, with the item's picture above the hands, for `HOLD_TIME`. The area calls
@@ -212,18 +214,30 @@ res://
   - Every physics frame, `AreaController.resolve_combat()` lets each active HitBox hit the other team's HurtBoxes
     it touches. A `Hit` carries damage, a push and the source. Contacts are checked in code with `CombatRules`
     (pure), not with physics Area2Ds, so they match the grid-checked movement and stay deterministic in tests.
-  - The sword (`Sword`, a HitBox child of the hero) is a 120° arc with 28 px reach from his feet
-    (`CombatRules.SWORD_REACH`; it was 20 until the user asked for a longer one on 2026-11-25), and hits each
-    target once per swing. With a target's own radius (6 for a monster, a weed, a pot or a crystal) a swing takes
-    in the next cell all round the front and the cell two straight ahead. **A blow never passes through a wall:**
+  - The sword (`Sword`, a HitBox child of the hero) hits each target once per swing. **Its reach is the drawn
+    blade** (the sword plan, step 2, 2026-12-01; the user's "Match the blade"): a slice of a circle centred on
+    the paw that holds the sword, as long as the sword from grip to point (`CombatRules.SWORD_LENGTH`, 20, the
+    picture's `SwordArt.LENGTH`), across the attack's arc. `SwordReach` (`core/combat/`, pure) reads where the
+    paw is from `attacks.json`'s `grip` (per attack, per facing, one point for each of its three pictures,
+    measured from the hero's frames; the side's mirrored facing right) and says the slice's centre (the strike
+    picture's paw; the spin's middle of him, `grip.from`), its radius (the spin's adds `grip.out`, the paw's way
+    along the blade), the point at an angle, and whether a target is hit. The `Sword` takes the slice through
+    `HitBox.centre` (an arc's centre may sit off its node; knockback is still pushed from his feet), and
+    `blade_pose()` lays the picture at the paw of the picture of him shown (`PlayerAnimator.attack_step()`), so
+    in the strike's picture the drawn point is the slice's edge. The slice is live for the whole stroke at its
+    full arc, as before. A target counts when its own circle touches the slice: its centre inside, or its circle
+    over one of the slice's straight edges (`CombatRules.in_arc`, since step 2). The paw is high (7 to 14 px
+    above his feet), so a slash reaches a cell in every facing and two only up the screen. (Until step 2 it
+    was a 120° arc of 28 px from his feet, `SWORD_REACH`; 20 before 2026-11-25.) **A blow never passes through a wall:**
     `Sword.touches()` also asks `CombatRules.clear_between()` (pure) whether any cell on the line from his feet
     to the target, leaving out the two ends, stops a blow (`TerrainQuery.stops_blow(cell, level)`: a solid cell,
     a closed door, off the map, or ground higher than his own; stairs, pits, lower ground and whatever merely
     stands in a cell don't). A line that only grazes a blocking cell's corner (within `GRAZE`, 3 px, of an edge
     with open ground across it) is let by, so a blow at something diagonally beside him is as it was; the seam
     between two walls lets nothing by. Higher ground stops it so the crystals on raised platforms in the keep and
-    the cistern, placed for the bow, stay the bow's. The drawn blade is `SWORD_REACH * 0.65` long (13 px at 20,
-    18 at 28) and a faint sweep at the reach round his feet shows the ground the swing covers. Its damage, knockback and cooldown come from the strongest `weapon_melee` item held
+    the cistern, placed for the bow, stay the bow's. The wall check is still from his feet, not the paw. The
+    blade is a picture (`SwordSprite`, step 1); a faint sweep at the slice's edge, round the paw, shows the ground
+    the swing covers. Its damage, knockback and cooldown come from the strongest `weapon_melee` item held
     (`CombatRules.best_melee_weapon`). Hazards (brambles) are HitBoxes on the enemy team.
   - The hero's HurtBox takes hits through the motor (knockback and invincibility), then `GameState.damage()`.
   - At zero hearts the area waits `RESPAWN_DELAY`, then puts the hero back at its **entrance** (where they
@@ -269,8 +283,9 @@ res://
   `use_hand()` and Space both call it); `_follow_attacks()` steps it after the motor each physics frame, with
   "held" being Space or the left click down. A press made in code (a test's `swing()`) is not held and never
   charges; a test that drives the hero only through `motor.step()` never runs the combo. The `Sword` HitBox
-  takes each attack's arc and reach, draws each its way in code, and is drawn behind him when the blade
-  points up (`points_up()`).
+  takes each attack's arc, and its reach from `SwordReach` (each attack's `reach` is the sword's length,
+  20 for all four: the heavy blow and the lunge reach further only because his paw does), and is drawn
+  behind him when the blade points up (`points_up()`).
 - **The shield** (attacks-shield-bow plan, step C): an item of type `shield`, carried (`GameState.has_shield()`),
   never on the item bar. `PlayerController._follow_block()` raises it while the action `block` (F, a pad's left
   trigger) is held and he is free and on his feet. `_on_hit_taken()` asks `BlockRules` (pure,

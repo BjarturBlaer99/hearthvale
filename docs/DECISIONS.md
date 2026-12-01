@@ -2279,3 +2279,16 @@ building it decided these, none of which the plan named:
   The lava's glow lights no pool round it (one engine light a block, so the floor stays under the
   cap); it is steady. A map may name its own `"wall"` and `"face"` for the baker's faces. No new save
   version: `quarry_10` is one more key in `mine.broken`, the lift's stop a flag.
+- 2026-12-01 — **The sword plan's step 2: the reach is the drawn blade** (`docs/progress/sword-plan.md`,
+  "Step 2 as built"). Decided in the build, for the user's review: `grip` holds a point for each of an
+  attack's three pictures (wind-up, strike, follow-through), not one, so the sword sits at the paw in
+  every picture; the hit's slice is centred on the **strike** picture's paw for the whole stroke, so
+  when a target is hit is as it was (D7) and in the strike's picture the drawn point is the slice's edge.
+  Where a frame shows no paw holding the sword (most of the up row, the side's follow-through), the
+  nearest believable point is chosen, at his shoulders' line or the strike's paw (the plan lists each).
+  Facing down the sword is in his left paw (the screen's right), the one both the down and up rows show
+  holding it. `CombatRules.in_arc` now counts a target whose own circle reaches over one of the
+  slice's straight edges, not only one whose centre is inside: D4's "the target's own circle counting"
+  made literal. From the paw, the heavy blow's and the lunge's narrow arcs held forward would otherwise
+  pass over a monster right before him; from his feet the difference had never shown. The raised sword
+  of the heavy blow is drawn whole, not foreshortened: a shorter picture would be a new picture.

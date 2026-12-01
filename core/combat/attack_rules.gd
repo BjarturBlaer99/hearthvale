@@ -13,6 +13,8 @@ extends RefCounted
 ## Each attack's damage is the sword's plus `damage_added`; its knockback is `knockback` if the
 ## data names one, else the sword's times `knockback_scale`; its time is `time`, or the sword's
 ## own cooldown if the data leaves it out. Its energy is the energy rules' cost named `cost`.
+## Its `reach` is the sword's length from the grip, and `grip` where the paw holds it in each of
+## its pictures (the sword plan, step 2): SwordReach reads them.
 
 const SLASH: StringName = &"slash"
 const HEAVY: StringName = &"heavy"
@@ -23,12 +25,16 @@ const ATTACKS: Array[StringName] = [SLASH, HEAVY, SPIN, LUNGE]
 ## The game's own numbers, for anything the data leaves out (a test checks they match the file).
 const DEFAULTS: Dictionary = {
 	"combo": {"from": 0.6, "after": 0.15},
-	"charge": {"after_slash": 0.6},
+	"charge": {"after_slash": 0.6, "grip": {"down": [6, -9], "up": [-6, -7], "side": [-1, -6]}},
 	"attacks": {
-		"slash": {"arc": 120.0, "reach": 28.0, "damage_added": 0, "knockback_scale": 1.0, "cost": "swing"},
-		"heavy": {"arc": 60.0, "reach": 30.0, "damage_added": 1, "knockback_scale": 1.5, "time": 0.42, "cost": "heavy"},
-		"spin": {"arc": 360.0, "reach": 26.0, "damage_added": 0, "knockback": 48.0, "time": 0.5, "cost": "spin"},
-		"lunge": {"arc": 40.0, "reach": 36.0, "damage_added": 1, "knockback": 56.0, "time": 0.38, "cost": "lunge", "lunge": 14.0, "lunge_share": 0.4},
+		"slash": {"arc": 120.0, "reach": 20.0, "damage_added": 0, "knockback_scale": 1.0, "cost": "swing",
+			"grip": {"down": [[5, -8], [5, -8], [5, -9]], "up": [[-9, -15], [0, -12], [0, -12]], "side": [[-1, -7], [-1, -7], [-1, -7]]}},
+		"heavy": {"arc": 60.0, "reach": 20.0, "damage_added": 1, "knockback_scale": 1.5, "time": 0.42, "cost": "heavy",
+			"grip": {"down": [[5, -9], [5, -9], [5, -8]], "up": [[0, -18], [0, -14], [0, -11]], "side": [[-10, -19], [-12, -11], [-11, -8]]}},
+		"spin": {"arc": 360.0, "reach": 20.0, "damage_added": 0, "knockback": 48.0, "time": 0.5, "cost": "spin",
+			"grip": {"from": [0, -8], "out": 8}},
+		"lunge": {"arc": 40.0, "reach": 20.0, "damage_added": 1, "knockback": 56.0, "time": 0.38, "cost": "lunge", "lunge": 14.0, "lunge_share": 0.4,
+			"grip": {"down": [[5, -9], [4, -7], [5, -9]], "up": [[0, -10], [0, -14], [0, -11]], "side": [[-10, -8], [-11, -11], [-7, -7]]}},
 	},
 }
 
@@ -38,6 +44,8 @@ var combo_from: float
 var combo_after: float
 ## How long the button must stay held after a slash ends before he is charged (s).
 var charge_after: float
+## Where the paw holds the sword while he charges: { "down", "up", "side" } (SwordReach reads it).
+var charge_grip: Dictionary
 
 var _attacks: Dictionary = {}
 
@@ -46,7 +54,9 @@ func _init(rules: Dictionary = {}) -> void:
 	var combo: Dictionary = _part(rules, "combo")
 	combo_from = clampf(float(combo["from"]), 0.0, 1.0)
 	combo_after = maxf(float(combo["after"]), 0.0)
-	charge_after = maxf(float(_part(rules, "charge")["after_slash"]), 0.0)
+	var charge: Dictionary = _part(rules, "charge")
+	charge_after = maxf(float(charge["after_slash"]), 0.0)
+	charge_grip = charge.get("grip", {}) if typeof(charge.get("grip")) == TYPE_DICTIONARY else {}
 	var given: Variant = rules.get("attacks", {})
 	for attack: StringName in ATTACKS:
 		var entry: Dictionary = (DEFAULTS["attacks"][String(attack)] as Dictionary).duplicate()
@@ -56,14 +66,15 @@ func _init(rules: Dictionary = {}) -> void:
 
 
 ## What `attack` is with a sword of `weapon` stats (CombatRules.weapon_stats()): { "arc"
-## (degrees), "reach" (px from his feet), "damage", "knockback" (px), "time" (s), "cost" (an
+## (degrees), "reach" (the sword's length from the grip, px: the sword plan's step 2; where the
+## grip is, and so where the hit is centred, is SwordReach's), "damage", "knockback" (px), "time" (s), "cost" (an
 ## EnergyRules cost), "lunge" (px carried), "lunge_share" (of the time spent carried) }.
 func stats(attack: StringName, weapon: Dictionary) -> Dictionary:
 	var entry: Dictionary = _attacks.get(attack, _attacks[SLASH])
 	var sword_knockback: float = float(weapon.get("knockback", 0.0))
 	return {
 		"arc": float(entry.get("arc", CombatRules.SWORD_ARC_DEGREES)),
-		"reach": float(entry.get("reach", CombatRules.SWORD_REACH)),
+		"reach": float(entry.get("reach", CombatRules.SWORD_LENGTH)),
 		"damage": int(weapon.get("damage", 1)) + int(entry.get("damage_added", 0)),
 		"knockback": float(entry["knockback"]) if entry.has("knockback") else sword_knockback * float(entry.get("knockback_scale", 1.0)),
 		"time": float(entry["time"]) if entry.has("time") else float(weapon.get("cooldown", 0.3)),
@@ -71,6 +82,17 @@ func stats(attack: StringName, weapon: Dictionary) -> Dictionary:
 		"lunge": float(entry.get("lunge", 0.0)),
 		"lunge_share": clampf(float(entry.get("lunge_share", 0.0)), 0.0, 1.0),
 	}
+
+
+## The attack's entry as read (the data over DEFAULTS): its numbers and its "grip".
+func entry(attack: StringName) -> Dictionary:
+	return _attacks.get(attack, _attacks[SLASH])
+
+
+## Where the sword is held and what it reaches, from these rules (the sword plan, step 2). A new
+## one each call (it holds these rules: kept here, the two would hold each other).
+func sword_reach() -> SwordReach:
+	return SwordReach.new(self)
 
 
 ## What is wrong with `rules` as attack rules, in words: nothing, if they can be used. `costs`
@@ -88,6 +110,8 @@ static func problems(rules: Dictionary, costs: Array[String] = EnergyRules.COSTS
 	var charge: Variant = rules.get("charge")
 	if typeof(charge) != TYPE_DICTIONARY or not _is_number((charge as Dictionary).get("after_slash")) or float(charge["after_slash"]) < 0.0:
 		out.append("'charge' needs 'after_slash', seconds of 0 or more.")
+	if typeof(charge) != TYPE_DICTIONARY or not _grips_fit((charge as Dictionary).get("grip"), false):
+		out.append("'charge' needs 'grip': 'down', 'up' and 'side', each a point [x, y] from his feet.")
 	var attacks: Variant = rules.get("attacks")
 	if typeof(attacks) != TYPE_DICTIONARY:
 		out.append("'attacks' must be an object with %s." % ", ".join(ATTACKS))
@@ -113,6 +137,12 @@ static func problems(rules: Dictionary, costs: Array[String] = EnergyRules.COSTS
 			out.append("'%s' 'time' must be seconds above 0 (or left out for the sword's own)." % attack)
 		if e.has("lunge_share") and (not _is_number(e["lunge_share"]) or float(e["lunge_share"]) < 0.0 or float(e["lunge_share"]) > 1.0):
 			out.append("'%s' 'lunge_share' must be a share from 0 to 1." % attack)
+		if attack == SPIN:
+			var spin: Variant = e.get("grip")
+			if typeof(spin) != TYPE_DICTIONARY or not _is_point((spin as Dictionary).get("from")) 					or not _is_number((spin as Dictionary).get("out")) or float(spin["out"]) < 0.0:
+				out.append("'spin' needs 'grip': 'from', a point [x, y] from his feet, and 'out', px of 0 or more.")
+		elif not _grips_fit(e.get("grip"), true):
+			out.append("'%s' needs 'grip': 'down', 'up' and 'side', each a point [x, y] from his feet or a list of them, one a frame." % attack)
 		if not costs.has(str(e.get("cost", ""))):
 			out.append("'%s' needs 'cost', one of the energy rules' costs (%s)." % [attack, ", ".join(costs)])
 	return out
@@ -124,6 +154,26 @@ static func _part(rules: Dictionary, key: String) -> Dictionary:
 	if typeof(given) == TYPE_DICTIONARY:
 		out.merge(given, true)
 	return out
+
+
+## Whether `grips` has a point for down, up and the side (or, `frames` allowing, a list of points).
+static func _grips_fit(grips: Variant, frames: bool) -> bool:
+	if typeof(grips) != TYPE_DICTIONARY:
+		return false
+	for facing: String in ["down", "up", "side"]:
+		var given: Variant = (grips as Dictionary).get(facing)
+		if _is_point(given):
+			continue
+		if not frames or typeof(given) != TYPE_ARRAY or (given as Array).is_empty():
+			return false
+		for point: Variant in given:
+			if not _is_point(point):
+				return false
+	return true
+
+
+static func _is_point(value: Variant) -> bool:
+	return typeof(value) == TYPE_ARRAY and (value as Array).size() == 2 and _is_number(value[0]) and _is_number(value[1])
 
 
 static func _is_number(value: Variant) -> bool:

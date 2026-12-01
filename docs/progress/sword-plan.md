@@ -143,17 +143,27 @@ hit, because the blade doesn't reach them. Two cells up is now hit, because it d
 
 ![The reach after, the blade and the hit together](sword-plan/after_reach.png)
 
-**Each attack, in numbers.** The furthest a slime's centre may stand straight ahead and still be
-hit, in px from his feet (cells in brackets). "Today" is the data's reach from his feet; "after"
-is 20 px from the grip, with each pose's grip as estimated from the frames (step 2 measures
-them):
+**Each attack, in numbers (step 2, measured).** The furthest a slime's feet may stand straight ahead
+and still be hit, in px from his feet (cells in brackets). "Before" is the reach from his feet
+until step 2; "after" is the slice of 20 px round the strike picture's paw, as measured from the
+frames into `attacks.json` (the side is facing left; the lunge's numbers count its 14 px carry):
 
-| Attack | Arc | Grip (forward, up) from his feet: down / up / side | Facing down: today → after | Up | Side |
+| Attack | Arc | Grip at the strike (x, y) from his feet: down / up / side | Facing down: before → after | Up | Side |
 |---|---|---|---|---|---|
-| **Slash** | 120° | (0, -6) / (0, -10) / (2, -8) | 37 (2.3) → 23 (1.4) | 31 (1.9) → 33 (2.1) | 34 (2.1) → 28 (1.7) |
-| **Heavy** | 60° | (0, -3) / (0, -12) / (6, -7): the arm brought down before him | 39 (2.4) → 26 (1.6) | 33 (2.1) → 35 (2.2) | 36 (2.2) → 32 (2.0) |
-| **Spin** | 360° | the paw 4 px out along the blade, from (0, -8) | 35 (2.2) → 23 (1.4) | 29 (1.8) → 33 (2.1) | 32 (2.0) → 30 (1.8) |
-| **Lunge** | 40° | (0, -2) / (0, -14) / (11, -8): the arm stretched out | 45 (2.8) → 27 (1.7) | 39 (2.4) → 37 (2.3) | 42 (2.6) → 37 (2.3) |
+| **Slash** | 120° | (5, -8) / (0, -12) / (-1, -7) | 37 (2.3) → 20 (1.3) | 31 (1.9) → 35 (2.2) | 34 (2.1) → 26 (1.7) |
+| **Heavy** | 60° | (5, -9) / (0, -14) / (-12, -11): his arm thrust forward | 39 (2.4) → 20 (1.2) | 33 (2.1) → 37 (2.3) | 36 (2.2) → 36 (2.3) |
+| **Spin** | 360° | the paw 8 px out along the blade from (0, -8) | 35 (2.2) → 29 (1.8) | 29 (1.8) → 39 (2.4) | 32 (2.0) → 34 (2.1) |
+| **Lunge** | 40° | (4, -7) / (0, -14) / (-11, -11): his arm stretched out | 59 (3.7) → 36 (2.2) | 53 (3.3) → 51 (3.2) | 56 (3.5) → 50 (3.1) |
+
+Every attack hits a slime one cell ahead in every facing, but the lunge facing aside (step 2's "What
+fits badly" 1). Before and after, every attack and facing, the slice over the drawn sword, slimes one
+and two cells off (three for the lunge), from the data as built:
+
+![Before: the slice from his feet, the sword at his belt](sword-plan/step-2/before_reach.png)
+![After: the slice round the paw, as long as the sword](sword-plan/step-2/after_reach.png)
+
+*(The table and pictures above replaced the plan's estimates in step 2. The plan had guessed grips
+of (0, -6) / (0, -10) / (2, -8) for the slash and a spin paw 4 px out.)*
 
 The lunge still carries him 14 px, so it still reaches the furthest. The heavy blow's extra
 reach comes from his arm now, not from a number of its own.
@@ -405,3 +415,139 @@ sheets. The sword and attack tests pass unchanged.
    angles.
 
 Seen in stills and films, not played by hand. No generations spent.
+
+## Step 2 as built (2026-12-01): the reach is the drawn blade
+
+**What was built.** The hit and the drawn sword now come from one source, and the sword sits at his paw
+in every picture.
+
+- **The grips, measured** from `gameplay/player/player_sheet.png` (the paw's cream pixels in each attack
+  picture, enlarged on a grid), into `data/rules/attacks.json` and `AttackRules.DEFAULTS` (a test holds
+  them equal). Each attack's `grip` has `down`, `up` and `side` (facing left, mirrored facing right),
+  each a point for each of its three pictures: wind-up (raise, drawn back), strike, follow-through. The
+  spin's is `{ "from": [0, -8], "out": 8 }`, and the charge's is in `charge.grip`. In px from his feet:
+
+  | Attack | Down | Up | Side (facing left) |
+  |---|---|---|---|
+  | Slash | (5,-8) (5,-8) (5,-9) | (-9,-15) **(0,-12)\* (0,-12)\*** | (-1,-7) (-1,-7) **(-1,-7)\*** |
+  | Heavy | (5,-9) (5,-9) (5,-8) | **(0,-18)\* (0,-14)\* (0,-11)\*** | (-10,-19) (-12,-11) (-11,-8) |
+  | Lunge | (5,-9) (4,-7) (5,-9) | **(0,-10)\* (0,-14)\* (0,-11)\*** | (-10,-8) (-11,-11) (-7,-7) |
+  | Charge | (6,-9) | **(-6,-7)\*** | (-1,-6) |
+  | Spin | the paw 8 px along the blade from (0,-8): its four pictures hold the paws out 7.5 to 8.6 px from there | | |
+
+  \* **No clear paw, the point chosen.** Facing up the paws are hidden in front of him but for the
+  slash's wind-up (raised at his left, (-9,-15)) and its strike, where the only paw shown is low at his
+  left, (-10,-5), out of the slash's arc. That was taken as his free paw, and the sword's is put at his
+  shoulders' middle, (0,-12). The heavy blow and the lunge facing up are at that middle, higher for the
+  raise and the thrust, lower for the follow-through. The side's follow-through shows no paw and keeps
+  the strike's. The charge facing up is at his left side, where the blade, held low and back, comes out.
+  Facing down both paws are at his sides: the sword is in the screen's right one (his left paw), the one
+  the up row shows raised. The side's charge uses the paw at his middle, since the blade points back.
+- **`SwordReach`** (`core/combat/sword_reach.gd`, pure; `AttackRules.sword_reach()` makes one): `grip()`
+  for an attack, facing and picture, `blade_grip()` (the spin's paw at an angle), `charge_grip()`,
+  `centre()` (the strike picture's paw; the spin's middle), `radius()` (the sword's 20; the spin's 28),
+  `tip()` and `hits()`. `PlayerAnimator.attack_step(kind, progress)` says which picture shows, and the
+  animator's own columns use it too.
+- **The `Sword` HitBox** takes its slice from `SwordReach` (`HitBox.centre`: an arc's centre may sit off
+  its node; knockback is still pushed from his feet). The wall check is still from his feet.
+  `blade_pose()` lays the picture at the paw of the picture of him shown, so `SwordSprite` and the hit
+  read the same numbers; in the strike's picture the sprite's grip is the slice's centre and its point
+  the slice's edge (a test holds it every tick). `Sword.HAND`, `BLADE_LENGTH` and `BLADE_SHARE` are gone;
+  `CombatRules.SWORD_REACH` is `SWORD_LENGTH` (20). Every attack's `reach` in the data is 20 (D6, D11).
+- **D7 as approved:** the slice is live for the whole stroke at its full arc, and centred on the strike's
+  paw throughout, so *when* a target is hit is as it was. Timing, the motor, the combo, the charge,
+  damage, knockback, energy, the lunge's carry and the shield are unchanged.
+- **A target's circle over the slice's edge counts** (`CombatRules.in_arc`): before, a target counted
+  only when its centre was inside the arc. From his feet that never showed; from a paw held far forward,
+  the heavy blow's 60° and the lunge's 40° passed over a monster right before him whose body the drawn
+  blade plainly crossed. This is D4's "the target's own circle counts" made literal (in
+  `docs/DECISIONS.md`). It touches only the sword: `BlockRules` asks with radius 0, as it did.
+- **The heavy blow's raised sword is drawn whole**, at his raised paw, not foreshortened (a shorter
+  sword would be another picture; the engine never scales it).
+- **`tools/play_days.gd`** swings when `SwordReach` says a slash reaches the monster (`_in_reach()`), not
+  at 29 px from his feet.
+- **`tools/capture.gd` would not parse** (another session's commit, 678273b, had put three of its hunks in
+  the wrong places). Two commits of this step put them back (5f1496f, 609dfa6) so the films could be made.
+
+**What a shorter reach touches** (checked by a scratch script over each area's crystals and the dummy,
+by the tests, and by the numbers):
+
+- **The crystal switches** (ten, not three: the cistern's two, the crypt's three, the keep's five).
+  Every one is struck by a slash from a cell beside it that he can stand on, as before. **None became
+  unsolvable, and nothing the bow was meant for came within the sword's reach** (no cell hits that
+  didn't before). Struck from two cells aside or from two above (facing down), they now want a step
+  closer: the crypt's TombCrystal and both Reliquary crystals (timed, 4 s), and the keep's Armoury
+  crystals (timed, 4 s), TwinLow and TwinHigh (timed, 5 s). From two below, facing up, they still
+  reach. The keep's and the crypt's walkthrough tests strike from beside and pass unchanged. The timed
+  ones have not been walked against the clock by hand: a step closer is about 0.2 s.
+- **The Warden's and the Shade's openings** (stunned, bound): a boss's body is a circle of 13, 16 px above
+  its feet. A slash reaches it from 40 px below (was 57), 29 above (was 25), 32 aside (was 38). The heavy
+  blow reaches 40 / 31 / 44, the spin 49 / 33 / 40, and the lunge 56 / 45 / 58. Still two cells aside
+  and below: no change to how the openings are used.
+- **The training dummy:** `combat_test.gd`'s cases change: from two cells aside and two above it is no
+  longer hit, from two below it is; the wall and ledge test strikes from two below now.
+- **The Cragboar:** `charger_test.gd` passes unchanged (its clink and its dazed blows are struck from a
+  cell off).
+- **The homestead's debris:** the debris, axe and tool tests pass unchanged. A swing cuts fewer weeds at
+  once: the films show the weed two cells to his side left standing.
+- **`tools/play_days.gd`:** changed as above; **not run** (a 40-minute window).
+- **Tests that strike two cells off:** the two in `combat_test.gd` above. `attacks_test.gd`'s heavy blow at
+  the dummy beside him passes once the circle over the edge counts.
+
+**Tests.** `tests/core/combat/sword_reach_test.gd` (new): for each attack and facing, every 5° across the
+arc, the point lies the radius from the centre, a target 0.5 px inside it is hit and 0.5 px past it
+missed; the slice is centred on the strike's paw (the spin on his middle); the side mirrors; the data's
+grips are the defaults, inside his frame, and the sword as long as the picture; a slash reaches a cell
+every way and two only up; missing grips are named. `tests/world/blade_reach_test.gd` (new), on open
+ground in the village: a slime a cell ahead is hit by a slash in every facing, two cells off only facing
+up; the lunge reaches three cells aside and up and two down, and not one more; through every stroke of
+all four attacks in every facing, the sprite's grip is `SwordReach`'s for the picture shown, its frame
+the blade's angle, and in the strike's picture it is the hit's centre with the point on its edge.
+`combat_rules_test.gd` gains the circle over the edge. Changed only where they name a reach:
+`attack_rules_test.gd`, `combat_rules_test.gd`, `sword_test.gd`, `attacks_test.gd` (the radius),
+`sword_sprite_test.gd`, `hero_test.gd` (the spin's middle at his belt, for `Sword.HAND`),
+`combat_test.gd` (above).
+
+**Pictures** (`docs/progress/sword-plan/step-2/`):
+
+- The reach, before and after, every attack and facing (section 3): `before_reach.png`, `after_reach.png`.
+- The six sword films, before (step 1) above and after below, 0.04 s apart:
+  ![The slash facing right](sword-plan/step-2/compare_sword_reach_side.png)
+  ![The heavy blow facing right](sword-plan/step-2/compare_sword_heavy_side.png)
+  The others: `compare_sword_reach_down.png`, `compare_sword_reach_up.png`, `compare_sword_spin.png`,
+  `compare_sword_lunge_side.png`. No films with slimes were added. The films' weeds, one and two cells
+  off, show the same thing, and `capture.gd` is shared with other sessions.
+
+**What fits badly:**
+
+1. **The lunge facing aside misses a monster a cell ahead** (checked in play). His paw is thrust out 11 px
+   ahead and 11 px up, so the blade passes over the slime's head, and the 14 px carry takes him past
+   it. It reaches three cells instead. Before, it hit. If the user wants it back, the side's lunge grip
+   could be put lower, at (-11, -8), the recovery's height.
+2. **Facing up the paws are mostly guessed** (the asterisks above). The slash's sword jumps 9 px from his
+   raised left paw in the wind-up to his middle at the strike.
+3. **Facing down the sword is at his side** ((5, -8), the paw drawn there), so the slash reaches less
+   straight down (20 px, 1.3 cells) than anywhere else, and a little more to his left than his right.
+4. **The heavy blow's raised sword is tall**: whole, from a paw 19 px up, its point about 39 px above
+   his feet facing aside.
+5. **The spin's paw is drawn 8 px along the blade**, so as the blade points down the sword's grip is at
+   his feet, where the spin's pictures show no paw.
+6. **The trail and the ring are still drawn at the screen's resolution** (step 3 replaces them); they now
+   follow the paw.
+7. The heavy blow and the lunge now hit two cells aside (36 and 50 px), where a slash doesn't.
+
+**What `CLAUDE.md` should now say** (for the coordinator), in place of "the sword's reach measured from
+his feet (`Sword.HAND`, his belt at (0, -8), only says where the blade is drawn from; the reach is
+`CombatRules.SWORD_REACH`, 28 px since the user's word of 2026-11-25, was 20, ...)":
+
+> **The sword's reach is the drawn blade** (the sword plan's step 2, 2026-12-01): a slice centred on the
+> paw that holds it, as long as the sword (`CombatRules.SWORD_LENGTH`, 20, `SwordArt.LENGTH`), across
+> the attack's arc. Where the paw is, for each attack, facing and picture, is `attacks.json`'s `grip`,
+> read by `SwordReach` (`core/combat/`, pure), which both the `Sword` HitBox (`HitBox.centre`) and
+> `SwordSprite` read. A slash reaches a cell in every facing and two only up. A target counts when its
+> circle touches the slice, over an edge too (`CombatRules.in_arc`). A blow still never passes a wall,
+> a closed door or higher ground, checked from his feet (`TerrainQuery.stops_blow`). `Sword.HAND` is
+> gone. **A test that strikes something two cells off** faces up, or uses the heavy blow, the spin or
+> the lunge.
+
+Seen in films and pictures, not played by hand. No generations spent.
