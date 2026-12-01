@@ -42,6 +42,9 @@ var kind: StringName = MineRules.STONE
 var blows_left: int = 1
 var broken: bool = false
 
+## The node that draws its shadow with others' (ShadowBatch), or null: it draws its own.
+var shadow_batch: ShadowBatch
+
 var _terrain: TerrainQuery
 var _shake: float = 0.0
 var _flash: float = 0.0
@@ -49,6 +52,11 @@ var _flash: float = 0.0
 var _blow_due: bool = false
 ## Broken, but still drawn whole until the blow shows.
 var _shown_whole: bool = false
+
+
+func _ready() -> void:
+	# Nothing to do each frame until a blow shakes it (the polish plan's B2).
+	set_process(false)
 
 
 ## The area hands over its terrain, to free the cell once it is broken.
@@ -81,6 +89,8 @@ func hold(what: StringName, blows: int) -> void:
 func be_gone() -> void:
 	broken = true
 	visible = false
+	if shadow_batch != null:
+		shadow_batch.queue_redraw()
 
 
 ## One blow of the pickaxe. Returns whether that broke it. A better pickaxe needs `fewer`
@@ -112,11 +122,14 @@ func show_blow() -> void:
 	if broken:
 		_shown_whole = false
 		visible = false
+		if shadow_batch != null:
+			shadow_batch.queue_redraw()
 		if get_parent() != null:
 			Burst.spawn(get_parent(), position + Vector2(8, 10), &"rubble", 1.0, colours)
 		return
 	_shake = SHAKE_TIME
 	_flash = FLASH_TIME
+	set_process(true)
 	if get_parent() != null:
 		Burst.spawn(get_parent(), position + Vector2(8, 10), &"chips", 1.0, colours)
 		Burst.spawn(get_parent(), position + Vector2(8, 6), &"spark", 0.5)
@@ -165,12 +178,22 @@ func _process(delta: float) -> void:
 		_shake = maxf(_shake - delta, 0.0)
 		_flash = maxf(_flash - delta, 0.0)
 		queue_redraw()
+	if _shake <= 0.0 and _flash <= 0.0:
+		set_process(false)
+
+
+## Its shadow now, in its own coordinates: [centre, radii, strength], or [] once it is gone.
+func shadow() -> Array:
+	if broken and not _shown_whole:
+		return []
+	return [Vector2(8, 14), Vector2(6, 1.8), 0.8]
 
 
 func _draw() -> void:
 	if broken and not _shown_whole:
 		return
-	SoftShadow.draw(self, Vector2(8, 14), Vector2(6, 1.8), 0.8)
+	if shadow_batch == null:
+		SoftShadow.draw(self, Vector2(8, 14), Vector2(6, 1.8), 0.8)
 	# A blow that doesn't break it knocks it a pixel sideways and back.
 	var nudge: Vector2 = Vector2(1, 0) if _shake > SHAKE_TIME * 0.5 else (Vector2(-1, 0) if _shake > 0.0 else Vector2.ZERO)
 	SpriteSheet.draw(self, SHEET, int(FRAMES.get(kind, FRAMES[MineRules.STONE])), SIZE, nudge)

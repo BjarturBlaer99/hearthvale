@@ -165,6 +165,8 @@ var plate_orders: PlateOrders = PlateOrders.new()
 ## and what it mirrors; mist. The water is the one thing in the scenery that moves (the user's
 ## request, 2026-11-13): grass, trees, petals, mist and smoke are still.
 var petals: Petals
+## The shadows of the still things that stand in Interactables, drawn together (B2).
+var shadow_batch: ShadowBatch
 var water: WaterSurface
 var reflections: Reflections
 var mist: Mist
@@ -213,6 +215,10 @@ var _blow_waits: bool = false
 var _told_wants_axe: bool = false
 ## The tune this area last asked for.
 var _tune: StringName = &""
+## What the HUD showed at the last look (_follow_hud): the minute (with the day), and a hash
+## of the pack, the hand, the bar and whether he talks or is in a menu.
+var _hud_minute: int = -1
+var _hud_pack: int = 0
 ## Where the hero arrived in this area, facing which way: where they come back after falling.
 var _entrance_cell: Vector2i = Vector2i.ZERO
 var _entrance_facing: Vector2 = Vector2.DOWN
@@ -297,6 +303,7 @@ func _ready() -> void:
 	_add_building()
 	_add_ground_detail()
 	_add_animals()
+	_add_shadow_batch()
 	_update_light()
 	hud.dialogue.closed.connect(_on_dialogue_closed)
 	hud.item_menu.chosen.connect(_on_item_chosen)
@@ -400,7 +407,7 @@ func _process(delta: float) -> void:
 	if reflections != null:
 		reflections.follow(player)
 	GameState.update_player(area_id, player.motor.cell)
-	_update_hud()
+	_follow_hud()
 
 
 func _physics_process(delta: float) -> void:
@@ -771,7 +778,9 @@ func _took_in_hand(changed: bool) -> bool:
 ## talks and behind the lists.
 func _show_bar() -> void:
 	hud.item_bar.visible = not (is_talking() or is_in_menu())
-	hud.item_bar.show_hand(GameState.hand_entries(), GameState.hand_index())
+	# The entries once (GameState.hand_index() would put them together again).
+	var entries: Array[Dictionary] = GameState.hand_entries()
+	hud.item_bar.show_hand(entries, HandBar.index_of(entries, GameState.equipped))
 
 
 ## Picks up what's underfoot, else talks to whoever the hero faces. Returns true if
@@ -1207,6 +1216,19 @@ func _add_building() -> void:
 	move_child(build, hud.get_index())
 	build.setup(self)
 	build.closed.connect(_on_item_menu_closed)
+
+
+## The shadows of the grass, the pots, the overgrowth and the rocks, drawn together by one node
+## (ShadowBatch, the polish plan's B2). It is the last of the area's children, at y 0: after all
+## that lies on the ground, before all that stands below the first row.
+func _add_shadow_batch() -> void:
+	shadow_batch = ShadowBatch.new()
+	add_child(shadow_batch)
+	var things: Array[Node2D] = []
+	for child: Node in interactables.get_children():
+		if child is Breakable or child is Rock:
+			things.append(child as Node2D)
+	shadow_batch.carry(things)
 
 
 ## The animals of his land (the Homestead, phase 4): on the land, those out in their pastures; in
@@ -2576,14 +2598,31 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	GameState.set_flag(enemy.clear_flag, true)
 
 
+## Everything the HUD shows, worked out again now.
 func _update_hud() -> void:
-	hud.set_clock(GameState.time_text())
-	hud.set_time(GameState.minute)
+	_hud_minute = -1
+	_hud_pack = 0
+	_follow_hud()
+
+
+## What the HUD shows, followed each frame (the polish plan's A4): the clock only when the
+## minute or the day changes, the corner's lines and the item bar only when the pack, the hand,
+## the bar or a conversation or menu changes; the prompt (what he faces, which may walk in front
+## of him) each frame, which is cheap.
+func _follow_hud() -> void:
+	var minute: int = floori(GameState.minute) + GameState.day * 100000
+	if minute != _hud_minute:
+		_hud_minute = minute
+		hud.set_clock(GameState.time_text())
+		hud.set_time(GameState.minute)
 	hud.set_area(area_text())
-	# The corner says only what there is to say: nothing carried, no line.
-	hud.set_items(carrying_text() if not GameState.inventory.is_empty() else "")
-	hud.set_equipped(equipped_text() if not DataRegistry.get_item(GameState.equipped).is_empty() else "")
-	_show_bar()
+	var pack: int = hash([GameState.inventory, GameState.equipped, GameState.bar, is_talking(), is_in_menu()])
+	if pack != _hud_pack:
+		_hud_pack = pack
+		# The corner says only what there is to say: nothing carried, no line.
+		hud.set_items(carrying_text() if not GameState.inventory.is_empty() else "")
+		hud.set_equipped(equipped_text() if not DataRegistry.get_item(GameState.equipped).is_empty() else "")
+		_show_bar()
 	if is_talking() or is_in_menu():
 		hud.set_prompt("")
 		return

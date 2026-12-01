@@ -178,6 +178,41 @@ func test_the_plot_never_has_details_and_tilling_it_changes_nothing_else() -> vo
 	assert_dict(farm.ground_detail.picks).is_equal(before)
 
 
+func test_changes_worked_out_cell_by_cell_show_what_a_full_rebuild_shows() -> void:
+	var farm: AreaController = _farm()
+	var details: GroundDetail = farm.ground_detail
+	var tiles: Dictionary = _tiles(farm)
+	# Things set down, debris cleared, the plot worked, things taken up: after each, what is
+	# shown is what the rules give for every cell from scratch.
+	var cells: Array[Vector2i] = []
+	for cell: Vector2i in details.picks:
+		if Rect2i(32, 10, 6, 4).has_point(cell):
+			cells.append(cell)
+	assert_int(cells.size()).is_greater(1)
+	GameState.add_item(&"fence", 2)
+	GameState.add_item(&"dirt_path", 1)
+	var steps: Array[Callable] = [
+		func() -> void: GameState.set_down(&"homestead", cells[0], &"fence"),
+		func() -> void: GameState.set_down(&"homestead", cells[1], &"dirt_path"),
+		func() -> void: GameState.till_soil(Vector2i(1, 1)),
+		func() -> void:
+			for thing: Node2D in farm.debris().slice(0, 6):
+				GameState.clear_debris(&"homestead", thing.call(&"cell")),
+		func() -> void: GameState.take_up(&"homestead", cells[0], Placement.STANDING),
+		func() -> void: GameState.take_up(&"homestead", cells[1], Placement.LYING),
+	]
+	for step: Callable in steps:
+		step.call()
+		await await_idle_frame()
+		var whole: Dictionary = details.rules.place(tiles, GroundDetail.held_cells(farm))
+		assert_dict(details.picks).is_equal(whole)
+	# And the work is done cell by cell: one fence changes a cell, not the map.
+	GameState.add_item(&"fence", 1)
+	GameState.set_down(&"homestead", cells[0], &"fence")
+	assert_int(details.update_changed()).is_equal(1)
+	assert_int(details.update_changed()).is_equal(0)
+
+
 ## The homestead with the hero in the yard.
 func _farm() -> AreaController:
 	GameState.update_player(&"homestead", START)

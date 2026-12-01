@@ -12,6 +12,8 @@ extends Node2D
 ## - While something lies to be picked up, or the build ghost is over a cell, the detail there
 ##   isn't drawn.
 ## Drawn once into the node's canvas item and redrawn only on a change: nothing per frame.
+## A change is worked out cell by cell (the polish plan's A3): only the cells whose holding
+## changed, and the cell above each, are asked again; the map's own tiles are read once.
 
 const SHEET: Texture2D = preload("res://world/tiles/ground_details.png")
 const T: int = GreyboxTiles.TILE_SIZE
@@ -26,6 +28,10 @@ var _tiles: Dictionary = {}
 var _hidden: Dictionary = {}
 var _ghost_cells: Array[Vector2i] = []
 var _dirty: bool = false
+## The cells held by the map's tiles and the plot, read once (no map changes in play), and every
+## cell held at the last look.
+var _layer_held: Dictionary = {}
+var _held: Dictionary = {}
 
 
 ## A ground detail for `area`, or null where its kind of place has none.
@@ -58,9 +64,39 @@ func setup() -> void:
 ## Puts the details together again from what holds each cell now.
 func rebuild() -> void:
 	_dirty = false
-	picks = rules.place(_tiles, held_cells(_area))
+	_layer_held = layer_held(_area)
+	_held = _layer_held.merged(things_held(_area))
+	picks = rules.place(_tiles, _held)
 	_refresh_hidden()
 	queue_redraw()
+
+
+## Puts the details together again where what holds a cell has changed since the last look:
+## a cell's detail hangs on it and the cell below it (GroundDetails.is_clear), so each changed
+## cell and the one above it are asked again. What it shows is what rebuild() would show.
+## Returns how many cells changed.
+func update_changed() -> int:
+	_dirty = false
+	var held: Dictionary = _layer_held.merged(things_held(_area))
+	var changed: Array[Vector2i] = []
+	for cell: Vector2i in held:
+		if not _held.has(cell):
+			changed.append(cell)
+	for cell: Vector2i in _held:
+		if not held.has(cell):
+			changed.append(cell)
+	_held = held
+	for cell: Vector2i in changed:
+		for at: Vector2i in [cell, cell + Vector2i.UP]:
+			var detail: StringName = rules.detail_at(at, _tiles, _held)
+			if detail == &"":
+				picks.erase(at)
+			else:
+				picks[at] = detail
+	if not changed.is_empty():
+		_refresh_hidden()
+		queue_redraw()
+	return changed.size()
 
 
 ## The detail drawn in `cell` now, or &"".
@@ -84,11 +120,26 @@ func shown_count() -> int:
 ## (but creatures, which walk about), the plot, and on the hero's land what lies or stands
 ## there and every building and site.
 static func held_cells(area: AreaController) -> Dictionary:
+	return layer_held(area).merged(things_held(area))
+
+
+## The cells of held_cells() that the map holds: its tile layers' (but the Height layer's) and
+## the plot's. They don't change in play.
+static func layer_held(area: AreaController) -> Dictionary:
 	var held: Dictionary = {}
 	for child: Node in area.get_children():
 		if child is TileMapLayer and child != area.height_layer:
 			for cell: Vector2i in (child as TileMapLayer).get_used_cells():
 				held[cell] = true
+	if area.plot != null:
+		for cell: Vector2i in area.plot.cells():
+			held[cell] = true
+	return held
+
+
+## The cells of held_cells() that what stands, lies or is built holds: they change in play.
+static func things_held(area: AreaController) -> Dictionary:
+	var held: Dictionary = {}
 	for child: Node in area.interactables.get_children():
 		if not child is Node2D or child.is_queued_for_deletion() or _walks(child):
 			continue
@@ -96,9 +147,6 @@ static func held_cells(area: AreaController) -> Dictionary:
 		if GameState.is_debris_cleared(area.area_id, cell) and (child is Rock or child is Breakable):
 			continue
 		held[cell] = true
-	if area.plot != null:
-		for cell: Vector2i in area.plot.cells():
-			held[cell] = true
 	if GameState.homestead_rules().is_land(area.area_id):
 		var land: Homestead = GameState.homestead()
 		for layer: StringName in Placement.LAYERS:
@@ -132,7 +180,7 @@ func _changed() -> void:
 	if _dirty:
 		return
 	_dirty = true
-	rebuild.call_deferred()
+	update_changed.call_deferred()
 
 
 func _on_thing_came(thing: Node) -> void:

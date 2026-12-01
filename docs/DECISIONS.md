@@ -2142,3 +2142,21 @@ building it decided these, none of which the plan named:
   **D10** the smaller things (the slime's colour, the bat at night, the seed bags, the keep's wall
   tops, the roads' ends, the repeated beams) left for a later round; **D11** up to 60 generations
   for step E. Steps A and B change no pixel; their "before" is in `docs/progress/polish-plan/`.
+- 2026-12-01 — **Polish steps A and B as built** (`docs/progress/polish-plan.md`, "A and B as built").
+  Decided while building, within the plan's words:
+  - **B1: the ground's shading is drawn in a new order, not put together as one picture.** The plan
+    offered both ("or at least draw all of one kind first"). One picture can't give the same pixels:
+    its edge lines are one screen pixel thin (a picture at the game's scale would make them three)
+    and its shades are blended one over another (a picture blends them once). The new order moves a
+    command only past commands of another kind that touch none of its pixels, so nothing changes.
+  - **B2: the shadows are drawn by one node, as triangles, not as a small picture.** A picture would
+    break the batch with the sprites' sheets just the same, and would not round its edges as the
+    polygons do at every scale. Things in a map's first row keep drawing their own shadow (the node
+    sorts after everything at y 0, so it can't come before them).
+  - **A2: the area "Continue" names is still read as the title opens** (to name it on the line, as
+    before), and kept, so "Continue" doesn't read it a second time; only a new game's village is
+    read on a thread. Reading it on a thread too would show "Continue" without its place for a
+    second. With a save, the title still takes about a second to appear.
+  - **A4: the prompt is still worked out every frame** (what he faces may walk in front of him; it
+    costs about 0.03 ms); the clock follows the minute, and the corner's lines and the item bar a
+    hash of the pack, the hand, the bar and whether he talks or is in a menu.

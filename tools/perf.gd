@@ -1,13 +1,17 @@
 extends SceneTree
 ## Measures how the game runs in its heaviest places (the polish plan, 2026-11-30). Needs a window:
-##   godot --path . -s res://tools/perf.gd -- <output_dir> [spot ...] [quick]
+##   godot --path . -s res://tools/perf.gd -- <output_dir> [spot ...] [quick] [deps]
 ## Each spot is a scenario of tools/playtest.gd at an hour. For each:
 ## - the time to load the area (the scene read, made, readied, and its first picture drawn),
 ##   the first time and again once its pictures are cached;
 ## - frames drawn as fast as the machine can (vsync off): frame time, the engine's process and
 ##   physics time, draw calls, things drawn, nodes, lights, and which nodes redraw (_draw) every frame;
 ## - the same with one part at a time hidden or stopped, to see what each part costs.
-## Also the start-up: the engine to this script, and the title screen to its first picture.
+## Also the start-up: the engine to this script, and the title screen to its first picture; the
+## wait from the title's "New game" to the village's first picture after a second and a half at
+## the menu (the title reads the village ahead, step A2); and "farm_strokes" (step A3): the farm
+## worked, a change every 20 frames (tilling, watering, a weed cut, a fence set down and taken
+## up), each frame's time and the worst.
 ## Writes perf.json, perf.txt and a picture of each spot (<spot>.png) to the folder. It saves
 ## nothing: the scenarios' state is never written to any slot. A -s script compiles before the
 ## autoloads exist, so GameState is looked up at runtime.
@@ -107,12 +111,16 @@ func _run() -> void:
 	var title_sample: Dictionary = await _sample(STAND, false)
 	_report["title"] = title_sample
 	_line("  title: %s" % _summary(title_sample))
+	if not args.has("deps"):
+		await _title_to_area()
 	var scenarios: Dictionary = (load(PLAYTEST) as GDScript).get_script_constant_map()["SCENARIOS"]
 	_report["spots"] = {}
 	for spot: Array in SPOTS:
 		if not wanted.is_empty() and not wanted.has(spot[0]):
 			continue
 		await _measure_spot(spot[0], scenarios[spot[1]], spot[2])
+	if wanted.is_empty() or wanted.has("farm_strokes"):
+		await _farm_strokes(scenarios["farm"])
 	# Loading each area again, its pictures cached (as when he walks back the way he came).
 	_report["warm_loads"] = {}
 	_line("")
@@ -136,6 +144,101 @@ func _run() -> void:
 	saves.call(&"erase_slot", 957)
 	_line("tools/perf: written to %s" % _out_dir)
 	quit(0)
+
+
+## "New game" chosen on the title after a second and a half at the menu (the title reads the
+## village ahead meanwhile): the time from the choice to the village's first picture.
+func _title_to_area() -> void:
+	var title: Node = current_scene
+	var waited: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - waited < 1500:
+		await process_frame
+	var village: String = "res://world/areas/village/village.tscn"
+	root.get_node("GameState").call(&"new_game")
+	root.get_node("Quests").call(&"refresh")
+	var t0: int = Time.get_ticks_usec()
+	var packed: PackedScene = title.call(&"scene_at", village)
+	var t1: int = Time.get_ticks_usec()
+	var node: Node = packed.instantiate()
+	root.remove_child(title)
+	title.queue_free()
+	root.add_child(node)
+	current_scene = node
+	var t2: int = Time.get_ticks_usec()
+	await process_frame
+	await process_frame
+	var t3: int = Time.get_ticks_usec()
+	_kept.append(packed)
+	_report["title_to_area"] = {"read_ms": (t1 - t0) / 1000.0, "made_and_ready_ms": (t2 - t1) / 1000.0,
+		"first_frame_ms": (t3 - t2) / 1000.0, "total_ms": (t3 - t0) / 1000.0}
+	_line("title to the village (New game after 1.5 s at the menu): %.0f ms (read %.0f, made and ready %.0f, first picture %.0f)" % [
+		(t3 - t0) / 1000.0, (t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0])
+
+
+## The farm worked: the hero on the homestead, and a change of the farm every 20 frames (a cell
+## of the plot tilled, then watered; a weed cut; a fence set down and taken up again), each
+## frame timed. A change used to put the ground's details together again whole (14 ms).
+func _farm_strokes(scenario: Dictionary) -> void:
+	_set_up(scenario, "12:00")
+	var game_state: Node = root.get_node("GameState")
+	game_state.call(&"add_item", &"fence", 5)
+	await _load_scene("res://world/areas/homestead/homestead.tscn")
+	var area: Node = current_scene
+	area.set(&"travel", func(_to: String) -> void: pass)
+	for i: int in SETTLE:
+		await process_frame
+	var weeds: Array = []
+	for child: Node in (area.get(&"interactables") as Node).get_children():
+		# By name, not class: a -s script compiles before the autoloads Breakable uses exist.
+		if child.get(&"breakable_id") == &"weeds" and child.get(&"broken") == false:
+			weeds.append(child)
+	var plot_cells: Array[Vector2i] = []
+	for y: int in 3:
+		for x: int in 6:
+			plot_cells.append(Vector2i(x, y))
+	var changes: Array[Callable] = []
+	for i: int in 6:
+		var cell: Vector2i = plot_cells[i]
+		changes.append(func() -> void: game_state.call(&"till_soil", cell))
+		changes.append(func() -> void: game_state.call(&"water_soil", cell))
+		if i < weeds.size():
+			var weed: Node = weeds[i]
+			changes.append(func() -> void: weed.call(&"smash"))
+		var at: Vector2i = Vector2i(32 + i, 11)
+		changes.append(func() -> void: game_state.call(&"set_down", &"homestead", at, &"fence"))
+		changes.append(func() -> void: game_state.call(&"take_up", &"homestead", at, &"standing"))
+	var deltas: Array[float] = []
+	var at_change: Array[float] = []
+	var last: int = Time.get_ticks_usec()
+	for frame: int in changes.size() * 20:
+		if frame % 20 == 0:
+			(changes[frame / 20] as Callable).call()
+		await process_frame
+		var now: int = Time.get_ticks_usec()
+		deltas.append((now - last) / 1000.0)
+		if frame % 20 <= 1:
+			at_change.append((now - last) / 1000.0)
+		last = now
+	var hitches: Dictionary = {}
+	for i: int in deltas.size():
+		if deltas[i] > 25.0:
+			hitches[str(i)] = snappedf(deltas[i], 0.1)
+	var update_ms: float = -1.0
+	var details: Object = area.get(&"ground_detail")
+	if details != null:
+		var t: int = Time.get_ticks_usec()
+		for i: int in 20:
+			game_state.call(&"set_down", &"homestead", Vector2i(37, 12), &"fence")
+			details.call(&"update_changed")
+			game_state.call(&"take_up", &"homestead", Vector2i(37, 12), &"standing")
+			details.call(&"update_changed")
+		update_ms = (Time.get_ticks_usec() - t) / 40000.0
+	_report["farm_strokes"] = {"changes": changes.size(), "frame_ms_median": _quantile(deltas, 0.5),
+		"frame_ms_p95": _quantile(deltas, 0.95), "frame_ms_max": deltas.max(), "after_a_change_ms_max": at_change.max(),
+		"hitches_over_25ms": hitches, "ground_detail_update_ms": update_ms}
+	_line("")
+	_line("farm_strokes: %d changes, frame %.2f ms median (p95 %.2f, worst %.2f; worst just after a change %.2f), frames over 25 ms: %s; the ground's details after one change: %.3f ms" % [
+		changes.size(), _quantile(deltas, 0.5), _quantile(deltas, 0.95), deltas.max(), at_change.max(), JSON.stringify(hitches), update_ms])
 
 
 ## The state a playtest scenario starts with (as tools/playtest.gd sets it up), at `hour`.
@@ -493,6 +596,8 @@ func _frame_parts(area: Node) -> Dictionary:
 	var out: Dictionary = {}
 	var calls: Dictionary = {
 		"_update_hud": func() -> void: area.call(&"_update_hud"),
+		# What the frame does since step A4: the HUD followed, worked out only on a change.
+		"_follow_hud": func() -> void: area.call(&"_follow_hud"),
 		"_update_light": func() -> void: area.call(&"_update_light"),
 		"scene_lights": func() -> void: area.call(&"scene_lights"),
 		"glows_now": func() -> void: area.call(&"glows_now"),

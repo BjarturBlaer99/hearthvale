@@ -57,6 +57,8 @@ var dropped: Node2D
 ## Gives the drop roll (0 to 1). Tests replace it to choose a drop.
 var roll_drop: Callable
 var hurt_box: HurtBox
+## The node that draws its shadow with others' (ShadowBatch), or null: it draws its own.
+var shadow_batch: ShadowBatch
 
 var _terrain: TerrainQuery
 var _shake: float = 0.0
@@ -68,6 +70,8 @@ var _shown_whole: bool = false
 
 
 func _ready() -> void:
+	# Nothing to do each frame until a blow shakes it (the polish plan's B2).
+	set_process(false)
 	data = DataRegistry.get_breakable(breakable_id)
 	if data.is_empty():
 		push_warning("%s: no breakable '%s' in data/breakables." % [name, breakable_id])
@@ -184,6 +188,7 @@ func knock() -> void:
 func chip() -> void:
 	_shake = SHAKE_TIME
 	_flash = FLASH_TIME
+	set_process(true)
 	queue_redraw()
 	EventBus.sound.emit(StringName(str(data.get("sound", "cut"))))
 	if get_parent() != null:
@@ -218,6 +223,8 @@ func _show_break() -> void:
 	if get_parent() != null:
 		Burst.spawn(get_parent(), position + Vector2(8, 8), StringName(str(data.get("burst", "leaves"))))
 	queue_redraw()
+	if shadow_batch != null:
+		shadow_batch.queue_redraw()
 
 
 func _drop() -> Node2D:
@@ -252,6 +259,18 @@ func _process(delta: float) -> void:
 		_shake = maxf(_shake - delta, 0.0)
 		_flash = maxf(_flash - delta, 0.0)
 		queue_redraw()
+	if _shake <= 0.0 and _flash <= 0.0:
+		set_process(false)
+
+
+## Its shadow now, in its own coordinates: [centre, radii, strength], or [] while it is drawn
+## cut down (or not at all).
+func shadow() -> Array:
+	var frames: Dictionary = data.get("frames", {})
+	var frame: StringName = StringName(str(frames.get("whole" if looks_whole() else "broken", "")))
+	if not FRAMES.has(frame) or not looks_whole():
+		return []
+	return [Vector2(8, 14), Vector2(5, 1.5), 0.8]
 
 
 func _draw() -> void:
@@ -260,7 +279,7 @@ func _draw() -> void:
 	var frame: StringName = StringName(str(frames.get("whole" if whole else "broken", "")))
 	if not FRAMES.has(frame):
 		return
-	if whole:
+	if whole and shadow_batch == null:
 		SoftShadow.draw(self, Vector2(8, 14), Vector2(5, 1.5), 0.8)
 	# A blow that doesn't break it knocks it a pixel sideways and back.
 	var nudge: Vector2 = Vector2(1, 0) if _shake > SHAKE_TIME * 0.5 else (Vector2(-1, 0) if _shake > 0.0 else Vector2.ZERO)

@@ -8,7 +8,8 @@ more specific was said, so this plan first measures and looks, then proposes.
 Shown the plan on 2026-11-30, the user said **"Approve as recommended"**: every decision of
 section 5 as recommended (D1 to D11; also in `docs/DECISIONS.md`). The order is **A, B, D, E, then
 C**; A and B (no pixel changes) are built and shown together; step E may spend up to 60
-generations. Nothing is built yet.
+generations. **Steps A and B are built (2026-12-01)** and wait for the user's review: see "A and B as
+built" at the end.
 
 ## 0. In short
 
@@ -405,3 +406,110 @@ steps (A loads and hitches, B draw calls, C smooth motion, D the look with the a
 art), eleven decisions; written and waiting for the user's review." And under "Commands", the new
 tool: `godot --path . -s res://tools/perf.gd -- <output_dir> [spot ...] [quick] [deps]` (needs a
 window; saves nothing; about 6 minutes for the twelve places).
+
+## A and B as built (2026-12-01)
+
+Built together, as decided (D2), in a session of their own. **No pixel changed:** all 224 capture
+shots (`tools/capture.gd`, every shot) are identical, pixel for pixel, to the shots taken from the
+commit before. Two "before" runs were identical to each other too, so the shots can be repeated
+exactly. All tests pass, **1,437 cases** (`--continue`, exit 0; 19 of them new).
+
+**A1, the roofs' ridges by lookup.** `Scenery` keeps two tables made once a run (atlas place to
+roof kind, atlas place to tree kind); `kind_at()` and `kind_of_tile()` are a lookup, the first kind
+listed for a place winning as the old walk did. `build_stone()`: 100 to 180 ms became 0.6 to 2 ms.
+Test: `tests/world/scenery_lookup_test.gd` (every tile of every map gets the kind the walk gave;
+ridges and pillars on the same cells, with the same pieces).
+
+**A2, the first area read during the title.** `TitleScreen.read_ahead()` asks
+`ResourceLoader.load_threaded_request()` for the village as the title opens; `scene_at(path)` takes
+it (waiting if it isn't read yet), and the default `travel` goes in with
+`change_scene_to_packed(scene_at(path))`. The area "Continue" names was always read as the title
+opened (to name it on the line, `WorldPaths.area_name()`); it is now kept, so "Continue" doesn't
+read it again. A title left without going in takes its read with it (`_exit_tree()`). Test:
+`tests/ui/title_read_ahead_test.gd` (4).
+
+**A3, the ground's details by cell.** `GroundDetail.update_changed()`: the map's own cells
+(`layer_held()`: its tile layers and the plot) are read once; on a change only what stands, lies or
+is built is gathered (`things_held()`), and each cell whose holding changed, and the cell above it,
+is asked again. 14 ms a change became 0.9 to 1.0 ms. Test: a run of changes (fences, a path, the
+plot tilled, debris cleared, things taken up) shows after each one what a full rebuild shows, and
+one fence changes one cell (`ground_detail_test.gd`).
+
+**A4, the HUD set on change.** `AreaController._follow_hud()` runs each frame in place of
+`_update_hud()`: the clock when the minute (or the day) changes; the corner's lines and the item bar
+when a hash of the pack, the hand, the bar and whether he talks or is in a menu changes; the prompt
+each frame (what he faces may walk in front of him; about 0.03 ms). `_update_hud()` still works
+everything out at once, and `_show_bar()` puts the bar's entries together once, not twice. 0.6 to
+1.5 ms a frame, and `_show_bar()`'s 0.5, became 0.02 to 0.09 ms. Test: `tests/ui/hud_follow_test.gd`
+(4: the clock; the bar and the corner; the prompt; the bar hidden in a conversation; each within a
+frame). The HUD's tests pass as they stood.
+
+**B1, the ground's shading in a few batches.** Not one picture: its lines are a screen pixel thin
+and its shades blend one over another, which a picture at the game's scale can't give exactly
+(`docs/DECISIONS.md`). `HeightShading` puts its drawing together once as commands (`commands()`:
+pictures, fills, lines) and draws them in another order (`batched()`): each kind in long runs, a
+command moved past one of another kind only where they touch no pixel in common (`reach_of()`: a
+line's pixels are its row or column from its start to its end, by OpenGL's rule for lines). Every
+map is drawn in 12 runs at most (the keep's commands changed kind 348 times as put together). Tests:
+`tests/world/shading_batches_test.gd` (every map: each kind in its own order, no two touching
+commands of different kinds swapped, a few runs). `HeightShading`'s tests pass as they stood.
+
+**B2, the overgrowth's shadows batched, its scripts idle.** `ShadowBatch`
+(`gameplay/effects/shadow_batch.gd`) is the area's last child, at y 0. It draws the shadows of every
+`Breakable` and `Rock` below the first row as one list of triangles: each ring a fan of
+`SoftShadow.outline()`, the same corners where each one stands, in the order they are drawn. They
+draw only their pictures; those in the first row draw their own shadows, as before. A breakable or
+rock runs `_process()` only while a blow shakes it. Test: `tests/world/shadow_batch_test.gd` (4:
+what it carries and in what order; each shadow's rings and colours; still until struck, and still
+again after the shudder; a thing cleared takes its shadow away).
+
+### The numbers, before and after (`tools/perf.gd`; raw in `polish-plan/after_ab_perf.json` and `.txt`)
+
+The same laptop, plugged in, the window 1920x1080, two places to a run (left long, the window
+shrank to 640x360, so the long run was split). The keep, the crypt and the farm with animals are
+from a second run, after the shading's order was made quicker.
+
+| Place | Load ms | Loaded again, cached | Draw calls | Scripts ms (median) |
+|---|---|---|---|---|
+| Village, noon | 234 -> **84** | 264 -> 98 | 303 -> **71** | 1.77 -> 1.10 |
+| Village, night | 314 -> **93** | 284 -> 94 | 304 -> **77** | 2.02 -> 1.00 |
+| Homestead, every building | 190 -> **80** | 216 -> 81 | 364 -> **68** | 2.09 -> 0.58 |
+| Homestead, every building, night | 225 -> **80** | 226 -> 84 | 366 -> **70** | 1.66 -> 0.62 |
+| Homestead with animals | 251 -> **98** | 220 -> 105 | 558 -> **223** | 4.47 -> 1.48 |
+| Willowmere, night | 246 -> **93** | 187 -> 85 | 267 -> **70** | 1.95 -> 1.09 |
+| North Fields | 230 -> **84** | 180 -> 87 | 130 -> **76** | 1.79 -> 0.84 |
+| Old Wood | 219 -> **81** | 191 -> 74 | 163 -> **84** | 1.52 -> 0.68 |
+| Quarry floor 7, dark | 110 -> **54** | 45 -> 34 | 105 -> **34** | 1.04 -> 0.39 |
+| The keep | 366 -> **158** | 287 -> 108 | 400 -> **51** | 1.26 -> 0.47 |
+| The crypt | 388 -> **188** | 288 -> 117 | 355 -> **62** | 2.43 -> 1.50 |
+| The farmhouse, night | 69 -> **51** | 33 -> 26 | 53 -> **25** | 1.04 -> 0.48 |
+
+- **The title to the first area** ("New game" after a second and a half at the menu, a new sample
+  of the tool): 1,033 to 1,288 ms before (the village read cold), **108 to 129 ms** after, in nine
+  runs.
+- **Working the farm** (a new sample, "farm_strokes": 30 changes, one every 20 frames): the ground's
+  details take 0.89 to 1.0 ms a change (were 14). Run alone, twice, with the laptop cool: **worst
+  frame 8.75 and 8.79 ms, none over 25 ms.** Two other runs, with the laptop hot from the runs
+  before, had slow frames that came with no change: 31.0 and 25.7 ms in one (the worst just after a
+  change 22.9 ms); in the other a burst at frames 519 to 537 (53 to 178 ms) that began the frame
+  *before* a change. The same hot laptop drew the title at 5.5 ms a frame (1.2 ms cool).
+- **A's and B's "done when":** every area's load under 120 ms, the keep (158) and the crypt (188)
+  under 200: met. The title to the first area under 0.3 s: met. No frame over 25 ms working the
+  farm: met with the laptop cool (above). The farm with animals under 320 draw calls (223) and the
+  keep under 100 (51): met. Capture shots identical: met (224 of 224).
+- **Frame times** swing about twofold as the laptop warms (§1), and these medians are no fair
+  comparison either way (the keep's 7.1 ms became 1.8, the farmhouse's 6.4 became 8.4). Draw calls,
+  load times and the scripts' times are what to compare.
+
+### Known issues
+
+- **Putting the shading's order together costs 10 to 19 ms of each outdoor and dungeon load** (the
+  shading's part of a load was 1.6 to 2 ms), well inside every load's target. It could be kept per
+  map for the run (a map never changes) if a load ever needs it.
+- **With a save, the title still takes about a second to appear:** it reads the saved area to name
+  it on "Continue", as before. "Continue" itself is quick now. Showing the place without reading
+  the area would need its name kept with the save, or the line filled in a moment later.
+- **The farm with animals is still 223 draw calls,** most of them the animals and the buildings: the
+  next things to batch, if it is ever needed.
+- **Left alone for a few minutes, the window shrank to 640x360** (likely the screen going to sleep),
+  so the shots and measurements were taken again in short batches.

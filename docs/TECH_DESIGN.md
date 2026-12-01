@@ -66,7 +66,13 @@ res://
   - Sealed cells (closed doors) block everything: walkers, fliers and arrows.
   - **Pits** (`TerrainQuery.set_pit`) are a drop for walkers, whatever the heights: the hero can step in, enemies
     (who never drop) keep out, and fliers and arrows cross. The area takes it from there (§6).
-- `HeightShading` draws what square tiles can't show, once, at load:
+- `HeightShading` draws what square tiles can't show, once, at load. **Since the polish plan's B1 (2026-12-01)**
+  what it draws is put together once as a list of commands (pictures, fills, one-pixel lines: `commands()`) and
+  drawn in another order (`batched()`): each kind in long runs, a command moved past one of another kind only
+  where they touch no pixel in common (`reach_of()`; a test holds every map to it), so the engine draws it in
+  a few batches (the keep's 400 draw calls became 51) and the picture is the same pixel for pixel. It is not
+  one picture as `WallRelief` is: its lines are a screen pixel thin and its shades are blended one over
+  another, which a picture at the game's scale can't give exactly.
   - from the grid: cliff faces with a dark lip below drops (earthy outdoors, cut stone in dungeons), soft shadows
     below solid things, and thin edges beside lower neighbours
   - from the Height layer (`find_ground_edges`, tested), **soft edges**: grass frays over the edge of a path
@@ -833,7 +839,12 @@ run headless; see CLAUDE.md for the command and gotchas.
     - `brightness_at()` and `lights()`, the rules play depends on, are untouched.
   - **Soft shadows** (P1b): `SoftShadow.draw(canvas, center, radii, strength)` (`gameplay/effects/`) draws the
     shadow under every actor, pickup and prop: a dark heart and a fainter rim, in violet. `SoftShadowNode` is the
-    same as a node, for the hero's scene. `HeightShading` casts its shadows `CAST` pixels (six) in two steps:
+    same as a node, for the hero's scene. **Since the polish plan's B2 (2026-12-01)** the shadows of the
+    breakables and rocks below a map's first row are drawn by one node, `ShadowBatch`, as one list of triangles
+    (each ring a fan of `SoftShadow.outline()`, in the order the things are drawn); it is the area's last child at
+    y 0, so it sorts after everything lying on the ground and before everything standing from the second row
+    down, and nothing is drawn between a thing's shadow and its picture. Each says its shadow with `shadow()` and
+    draws only its picture; a breakable or rock runs `_process()` only while a blow shakes it. `HeightShading` casts its shadows `CAST` pixels (six) in two steps:
     the whole shadow in `SHADE_FAR`, the nearer half again in `SHADE_NEAR`.
   - **Cast shadows:** `HeightShading.cast_on(grid, cell)` says whether a taller solid cell to the west (or
     north-west) shades an open cell; the sun stands in the north-west.
