@@ -4305,3 +4305,5 @@ The sixth and last step of `docs/progress/icons-axe-bar-plan.md` (the user's Q12
 **Approved (lava cavern plan).** The user said "Approve as recommended" on 2026-12-01: all fifteen decisions (L1 to L15) as recommended. Nothing built yet; step 1, the cavern, is next.
 
 **Approved (the energy bar of 150).** Shown the summary and the picture of the bar, the user said "Approve, update CLAUDE.md" on 2026-12-01. `CLAUDE.md` now gives the bar's size and its red line (in "Energy (P2c)") and the testing gotcha of reading `GameState.max_energy()`. Not played by hand.
+
+**Approved (the Cragboar plan).** The user chose "Approve as recommended" on 2026-12-01: Q1 to Q11 as the plan recommends (`docs/DECISIONS.md`). Step 1, the behaviour with a placeholder picture, is next, in a session of its own.

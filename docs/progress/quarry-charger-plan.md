@@ -5,6 +5,10 @@ Quarry** (`quarry_1` to `quarry_9`, today slimes, bats, goblin archers and, on 7
 and it **charges in a line**: it stands, winds up with a clear tell, rushes straight at the hero,
 and is open to blows while it recovers. He dodges sideways and strikes it then.
 
+**Approved as recommended (2026-12-01):** the user chose "Approve as recommended", so every
+question Q1 to Q11 is answered as the "Recommended" column says, and the numbers are the table's.
+Step 1 is next, in a session of its own.
+
 This is a plan only: nothing in the game is built or changed. It is laid out as the Willowmere
 plan was (the Bogwisp): the questions first, each with a recommendation, then the creature, its
 numbers, its art, the steps (each stopped for review), the tests and the files.

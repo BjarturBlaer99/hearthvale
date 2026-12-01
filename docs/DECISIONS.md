@@ -2225,3 +2225,15 @@ building it decided these, none of which the plan named:
   low)`): at 100 a quarter of the bar and 25 were the same, at 150 a quarter is 37.5, and the bar
   would have gone red while he wasn't yet tired. A bar told no line keeps the quarter; amber under
   half is still a share.
+- 2026-12-01 — **A charging monster for the Old Quarry, the Cragboar** (`docs/progress/quarry-charger-plan.md`),
+  approved as recommended (the user: "Approve as recommended"). Q1 the stone boar (PixelLab probe
+  candidates 7 and 15 the look to aim for); Q2 its name, Cragboar; Q3 it rushes along a row or a column
+  only, lining up first; Q4 blows clink off its stone hide except while it skids or is dazed; Q5 anything
+  that stops a rush short (a wall, a rock, a ledge, a pit's edge, the map's edge) dazes it 1.6 s, reaching
+  the hero ends in a 0.6 s skid, a full run in a 0.8 s skid, and a rock it hits is not broken; Q6 a rush
+  taken on the raised shield from the front dazes it as a wall does; Q7 its touch is one heart while it
+  stands, winds up or rushes, nothing while it skids or is dazed; Q8 the plan's numbers (health 6, speed
+  26, sight 96, wind-up 0.7 s, rush 150 px/s for up to six cells); Q9 one on each of floors 4, 5 and 6 in
+  the place of that floor's slime; Q10 drops iron ore x1, stone x3, a heart or nothing; Q11 the tell is the
+  pawing picture, a one-pixel shake, the goblin's "!" and a scrape. It counts as any monster for Combat,
+  has no night rules, and comes back on every visit.
