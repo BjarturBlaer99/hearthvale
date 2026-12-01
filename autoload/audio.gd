@@ -40,18 +40,18 @@ const VOICES: int = 8
 var current_music: StringName = &""
 ## The last sound effect played (for tests).
 var last_sound: StringName = &""
-
 ## Whether the tune playing is the pack's file (false: the baked tune, or none).
 var playing_pack: bool = false
 ## Where the pack's files are looked for ("": the rules' folder). Tests point it elsewhere.
 var pack_folder: String = ""
+
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice: int = 0
 var _music: AudioStreamPlayer
 var _streams: Dictionary = {}
 var _silent: bool = false
-
 var _tracks: MusicTracks
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -96,8 +96,8 @@ func play_music(id: StringName) -> bool:
 		return true
 	if id == &"":
 		current_music = id
-		_music.stop()
 		playing_pack = false
+		_music.stop()
 		return true
 	var stream: AudioStream = music_stream(id)
 	if stream == null:
@@ -108,12 +108,11 @@ func play_music(id: StringName) -> bool:
 	if _silent:
 		return true
 	_music.stream = stream
-	_music.play()
 	_music.volume_db = tracks().gain_db(id) if playing_pack else 0.0
+	_music.play()
 	return true
 
 
-## Everything stops when the game quits, so no sound is left playing on the audio thread.
 ## The stream tune `id` plays, set to loop: the pack's file if it is here, else the baked tune
 ## (null if neither is).
 func music_stream(id: StringName) -> AudioStream:
@@ -163,6 +162,7 @@ func tracks() -> MusicTracks:
 	return _tracks
 
 
+## Everything stops when the game quits, so no sound is left playing on the audio thread.
 func _exit_tree() -> void:
 	_music.stop()
 	_music.stream = null

@@ -743,6 +743,7 @@ run headless; see CLAUDE.md for the command and gotchas.
     underground. The title plays `title` and the ending `ending`. Out of doors at night the area asks for the night's tune
     in place of its own (§19).
   - A `Boss` asks for its `fight_music` when it wakes, and gives the area's tune back when it resets or falls.
+    The Crypt Shade's is `final_boss`.
   - Headless it keeps track but plays nothing (no one hears it, and a sound playing at quit races the dummy mixer).
 - **Who sounds:** the node where the action happens emits the sound.
   - The hero: sword, hurt.
@@ -778,7 +779,6 @@ run headless; see CLAUDE.md for the command and gotchas.
 - **The art is PNG (since 2026-11-19, `docs/progress/png-art-plan.md`).** Every picture the game shows
   is a PNG where the game loads it, and is its own source: edited in Aseprite or replaced (`art/README.md`).
   `art/sheets.json` lists each PNG's size, frames in order, rows, flash row and pivot, and
-    The Crypt Shade's is `final_boss`.
   `tests/art/art_sheets_test.gd` checks every PNG and every script's frame names against it; the
   palettes are in `art/palettes/`; `docs/ASSETS.md` says where each picture came from. **The tools named
   below and in later sections painted the art until then;** they are retired to `tools/retired/`

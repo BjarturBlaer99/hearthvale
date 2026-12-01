@@ -628,6 +628,8 @@ func _check_rules(rules: Dictionary) -> void:
 			problems = AttackRules.problems(rules, EnergyRules.COSTS)
 		RULES_SHIELD:
 			problems = BlockRules.problems(rules)
+		RULES_MUSIC:
+			problems = MusicTracks.problems(rules)
 	for problem: String in problems:
 		errors.append("%s: rules '%s': %s" % [path, id, problem])
 
@@ -637,8 +639,6 @@ func _check_breakable(breakable: Dictionary) -> void:
 	var label: String = "breakable '%s'" % breakable["id"]
 	var breaks_on: Array = _array_field(path, label, breakable, "breaks_on")
 	if breaks_on.is_empty():
-		RULES_MUSIC:
-			problems = MusicTracks.problems(rules)
 		errors.append("%s: %s needs something in 'breaks_on' that can break it." % [path, label])
 	for kind: Variant in breaks_on:
 		if not BREAKS_ON.has(str(kind)):
