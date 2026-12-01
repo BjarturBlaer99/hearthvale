@@ -799,3 +799,106 @@ sessions in the same minutes.
 
 No hand edits. Every point lies 19.7 to 20.4 px from its grip along its angle (a test holds it to
 20 +- 1). The stills of play are made by `sword-probe/fit/sword_stills.gd`, a one-off run by its path.
+
+## The Cragboar (2026-12-01; `docs/progress/quarry-charger-plan.md`)
+
+**The probe** (made for the plan; its words and what it showed are kept here as the plan asked):
+raw output in `quarry-charger-probe/P1/`, the style pads in `quarry-charger-probe/style-pads/`.
+Balance 1,470 before, 1,460 after.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| P1 | `create_1_direction_object` | description: "small stone beast monster of a cosy medieval farming RPG mine, low and heavy, built to charge," + the style sentence; 64 `item_descriptions` (below) | top-down, 24 px (64 candidates), six of the game's own sprites as style pictures, each laid at the foot of a clear 24 x 24 pad (`quarry-charger-probe/style-pads/`): the cat hero's `idle` facing down, the goblin's `front`, the slime's `rest`, the sheep's and the cow's first frames, the bat's `down`; no palette | 10 | object `3d781a55-1cd3-4f96-9b6c-6f85f3048814`, all 64 in `art/pixellab/quarry-charger-probe/P1/` (`frame_<i>.png`, a contact sheet `sheet.png`); left in review on PixelLab (nothing kept or fitted) |
+
+**P1's words** (the numbers are the candidates): 0-3 "a stocky wild boar made of grey quarry
+stone, its hunched back a ridge of cracked rock plates with rust-brown iron ore veins, two short
+pale stone tusks, small glowing amber eyes, four stubby legs, standing facing the viewer, head
+low"; 4-7 "a rock boar monster, a round body of rough grey stone boulders, a flat snout, two
+curved tusks, a crest of jagged rock spikes along its back with copper ore glints, glowing amber
+eyes, short legs, front view"; 8-11 the first boar's words "seen from the side facing left ...
+body filling the width"; 12-15 "a rock boar charging, side view facing left, head down with stone
+tusks forward, a ridge of rock spikes on its back, grey stone body with ore veins, legs stretched
+mid run"; 16-19 "a big rhinoceros beetle with a domed shell of grey slate stone flecked with
+copper ore, one thick blunt stone horn on its head, six short dark legs, small amber eyes, facing
+the viewer"; 20-23 "a stone horn beetle, a heavy round carapace of rough brown and grey rock
+plates, a big forward horn like a pick of stone, stubby legs, glowing amber eyes, front view";
+24-27 the first beetle's words from the side facing left; 28-31 "a stone horn beetle charging,
+side view facing left, horn lowered forward, rock carapace, legs scrambling"; 32-35 "a squat
+mountain ram made of rough grey stone, two heavy curled horns of dark rock, a craggy stone
+fleece, glowing amber eyes, four short sturdy legs, standing facing the viewer, head lowered";
+36-39 "a stone ram golem, a blocky body of brown and grey quarry rock, big curling horns ridged
+like ore seams, a lumpy boulder back, amber eyes, short legs, front view"; 40-43 the first ram's
+words from the side facing left; 44-47 "a stone ram charging, side view facing left, head down
+with curled rock horns forward, legs mid gallop, grey stone body"; 48-51 "a round rock armadillo
+monster, curved armour bands of grey stone banded with copper ore, a small pointed snout, tiny
+amber eyes, little claws, standing facing the viewer"; 52-55 "a mole-like quarry digger beast, a
+heavy shell of cracked grey stone on its back, big digging claws, a pink snout, small amber eyes,
+front view"; 56-59 the armadillo's words from the side facing left; 60-63 "a rock armadillo
+curled into a rolling ball of grey stone armour bands with copper ore seams, side view".
+
+**What it showed:** the boars came out best and most alike (0 to 15); the "front" candidates
+are three-quarter views facing left, not straight on, so step 2 asks for the front again before
+the four directions. A few side candidates (24, 27, 29 to 31, 61 to 63) have a stray pixel or two
+above them, to be cleaned by the fitting script. No candidate was kept on PixelLab.
+
+**Step 2, its art.** Raw output under `quarry-charger/` (`Q1/`, the 64 candidates and their
+`sheet.png`; `<character id>/`, each character's rotations and animations), the fitting script
+`quarry-charger/fit/fit_cragboar.py` (with `oklab.py`, and `vivid.py` and `oklab_v.py`, the
+vibrant plan's remap). Balance 1,414 before, 1,391 after: 23 generations (the plan's estimate
+about 25).
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| Q1 | `create_1_direction_object` | description "small stone boar monster of a cosy medieval farming RPG mine, seen straight from the front facing the viewer, symmetrical, low and heavy, built to charge," + the style sentence; 20 `item_descriptions` (below), the rest of the 64 the description's | top-down, 24 px; style pictures P1's candidates 7 and 15, the cat hero's and the goblin's pads (`quarry-charger-probe/`); no palette | 10 | object `e7aebe91-f3e5-41e4-9d16-5b75115cfd1b`, all 64 in `quarry-charger/Q1/` (left in review on PixelLab); **candidate 1 the front** (straight on, symmetrical, amber eyes, tusks), candidate 9 the back |
+| Q2 | `create_character` v3, reference, quadruped (template `bear`) | "a small stocky boar made of grey quarry stone, a crest of jagged rock spikes along its back with rust-orange copper ore glints, two short pale stone tusks, small glowing amber eyes, four stubby legs, low and heavy," + the style sentence | reference Q1's 1 laid in a 32x32 canvas (`Q1/reference_32.png`, its feet on row 29), 4 directions, low top-down | 1 | `8e9955b1-8058-4b54-8cd4-52aeb469501f`: not used (from behind tall and thin, 28 rows) |
+| Q3 | `create_character` v3, reference, quadruped (`bear`) | Q2's, with "short and low" and "a compact body no longer than it is tall" | as Q2, and `direction_images` north: Q1's 9 laid the same way (`Q1/north_32.png`) | 1 | **`641555f8-7074-4232-864c-3b19e76c8e61`, used**: the front and back as given, the sides 30 px long with the crest along the back |
+| Q4 | `animate_character` template | `walk-4-frames` | all four directions | 4 | group `10e83916-2553-4df1-89e6-6290e1595bf0`: west used; south and north not (a rounder, bear-like head; red and yellow flecks from behind) |
+| Q5 | `animate_character` v3 | "winding up to charge: head lowered with the tusks forward, one front hoof pawing and scraping the ground, back hunched, the body staying in place" | south, north, west, 4 frames, no first frame | 3 | group `9fd5c72a-6ad1-4de2-a25d-35d683ab2c63` |
+| Q6 | `animate_character` v3 | "charging at full speed, head down with the tusks forward, legs stretched out in a fast gallop, a looping run cycle" | south, north, west, 4 frames, no first frame | 3 | group `f99147f3-e6a9-43b3-a0ed-a019766c915d` (cyan and white specks round some frames, taken off by script) |
+| Q7 | `animate_character` v3 | "dazed and stunned after crashing: slumping down flat onto its belly, legs splayed out, head drooping low, eyes shut, staying slumped" | south, 4 frames, no first frame | 1 | group `0cb0a308-aba9-4d59-a199-acfb39f77354` |
+
+**Q1's words:** 0-3 "a stocky boar made of grey quarry stone, seen straight from the front facing
+the viewer, symmetrical, a crest of jagged rock spikes along its back with rust-orange copper ore
+glints, two short pale stone tusks either side of a flat snout, small glowing amber eyes, four
+stubby legs, head low"; 4-7 "a rock boar monster facing the viewer head on, front view,
+symmetrical, round body of rough grey stone, rock spikes on its back tipped with copper ore, two
+pale curved tusks, glowing amber eyes, short legs planted"; 8-11 "a grey stone boar seen from
+straight behind, back view facing away from the viewer, symmetrical, a ridge of jagged rock spikes
+with copper ore glints down its back, a short stubby stone tail, four stubby legs, its tusks just
+showing either side of its head"; 12-15 "a stocky boar of grey quarry stone seen from the side
+facing left, a crest of jagged rock spikes with copper ore glints along its back, short pale stone
+tusks, a small glowing amber eye, four stubby legs, body filling the width"; 16-17 "a stone boar
+facing the viewer straight on, front view, symmetrical, pawing the ground with its head down and
+tusks forward, angry, ready to charge, rock spikes on its back with copper ore, amber eyes"; 18-19
+"a stone boar facing the viewer straight on, front view, symmetrical, dazed and slumped flat on its
+belly, eyes shut, legs splayed, rock spikes on its back with copper ore". (The tool laid the
+candidates in its own order: the fronts are 0 to 3 and 16, 17, the backs 8 to 11, the sides facing
+right 40 to 43.)
+
+## What the Cragboar's step 2 used (the fitting script `quarry-charger/fit/fit_cragboar.py`: hand edits in **bold**)
+
+All from Q3's character `641555f8-...` (`Idle/`). An animation's canvas is 40 or 44 px, the
+rotations' 32: a frame keeps its column on the rotation (the margin taken off), and its lowest row
+is stood on row 23 of a 32x24 frame.
+
+| Frame | From |
+|---|---|
+| `front` | the south rotation (Q1's 1, as given) |
+| `front_step` | Q6 south frame 3, its specks taken off |
+| `front_windup` | Q5 south frame 1 (a front hoof out, pawing) |
+| `front_rush` | Q6 south frame 2 |
+| `back` | the north rotation (Q1's 9, as given) |
+| `back_step` | Q5 north frame 0 |
+| `back_windup` | Q5 north frame 3 (hunched) |
+| `back_rush` | Q6 north frame 0 |
+| `side` | the west rotation |
+| `side_step` | Q4 west frame 1 |
+| `side_windup` | Q5 west frame 1 |
+| `side_rush` | Q6 west frame 1, its specks taken off, **and two white pixels of its dust left on its outline at (24, 6) and (24, 7)** |
+| `dazed` | Q7 south frame 1 (slumped, its eyes shut) |
+| the flash row | each frame's shape, white |
+
+**By script (P14), every frame:** only the largest group of touching pixels kept (the beast, not
+the specks round it); each colour through **the vibrant plan's change** (`vivid.py`, as the cat
+hero's were: PixelLab drew in the colours of before it), then onto the master palette as it stands
+(187) by the nearest colour in OKLab (worst 0.050): 50 of its colours, none added.

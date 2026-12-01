@@ -58,6 +58,17 @@
 			"names": "Enemy.GOBLIN_FRAMES"
 		},
 		{
+			"path": "res://gameplay/art/cragboar.png",
+			"what": "cragboar",
+			"kind": "strip",
+			"frame": [32, 24],
+			"frames": ["front", "front_step", "front_windup", "front_rush", "back", "back_step", "back_windup", "back_rush", "side", "side_step", "side_windup", "side_rush", "dazed"],
+			"flash_row": true,
+			"pivot": [16, 23],
+			"pivot_is": "its feet, its lowest row on row 23, centred; the side frames face left; PixelLab's stone boar (quarry charger plan, step 2): 32 wide, as its side is 30 px long",
+			"names": "Enemy.CRAGBOAR_FRAMES"
+		},
+		{
 			"path": "res://gameplay/art/warden.png",
 			"what": "warden",
 			"kind": "strip",

@@ -309,3 +309,52 @@ floor. Not played by hand: seen in tests, four films and four stills.
 
 **Approved (2026-12-01).** The user said "Approve, start step 2", shown the summary, the four films
 and the four stills. Not played by hand. Step 2, its art, is next.
+
+## Step 2 as built (2026-12-01)
+
+Built as the plan's step 2 says: PixelLab, five kinds of call, 23 generations (estimate about 25;
+the month has 1,391 left). Every call, its words and which candidate became which frame are in
+`art/pixellab/prompts.md`, "The Cragboar" (with the probe's call, P1, moved there from this plan).
+Seen in four stills and four films, not played by hand.
+
+- **The front view** (`create_1_direction_object`, 64 candidates at 24 px, the probe's candidates 7
+  and 15, the cat and the goblin as style pictures): candidate 1, straight on and symmetrical; its
+  candidate 9, from behind, became the back.
+- **The character** (`create_character` v3, a reference, quadruped on the `bear` template, four
+  directions): a first try drew it from behind tall and thin (28 rows) and was not used; the
+  second was given candidate 9 as its north, and drew the sides with the crest along its back.
+- **The animations** (`animate_character`): the template walk (only its side used: from the front
+  and behind it drew a rounder, bear-like head), and v3 wind-up (pawing, head down), rush and daze.
+- **`gameplay/art/cragboar.png`:** 13 frames, the plan's names, with the white flash row, fitted by
+  `art/pixellab/quarry-charger/fit/fit_cragboar.py`: the specks round the rush frames taken off, each
+  frame stood on its feet, the vibrant plan's change (as the cat hero's), onto the master palette
+  (no colour added: 50 of its 187, worst 0.050). One hand edit in the script: two white pixels of
+  dust left on the side rush's outline. Listed in `art/sheets.json` (33 PNGs) and `docs/ASSETS.md`.
+- **`Enemy`:** the stand-in is gone; `cragboar_frame()` picks the picture (front, back or side by
+  its facing; the walk swaps the stand and step pictures every 0.18 s, the rush its rush and step
+  pictures every 0.08 s; the wind-up its pawing picture; a skid or daze `dazed`). The shake, the
+  "!", the circling sparks and the clink's star are drawn in code over it, as before.
+- **Tests:** `tests/art/cragboar_art_test.gd` (4: in the master palette, each frame on row 23 about
+  the middle, the side frames long and low, the flash row its shape); `charger_test.gd` gains the
+  pictures of what it does (8 in all); `art_sheets_test.gd` counts 33 and names its frames.
+- **Pictures:** `quarry-charger-plan/step2_before_after.png` (the four stills, the stand-in above,
+  PixelLab's below), `step2_226` to `step2_229`, the four films `step2_film_charger_*.png`
+  (retaken with the art), and `step2_cragboar_strip_x6.png` (the strip, six times).
+
+![Before and after](quarry-charger-plan/step2_before_after.png)
+
+![The strip](quarry-charger-plan/step2_cragboar_strip_x6.png)
+
+**Small things decided while building** (none changes timing, hits or collisions):
+- **The frame is 32 x 24, not the plan's 24 x 24:** the character drew its side 30 px long (a boar
+  is long), and squeezing it would have spoilt it. Its front and back are 18 px wide, 20 tall, the
+  hero's height; the pivot is (16, 23).
+- The front's and back's step pictures are frames of the rush and the wind-up (the template walk's
+  front and back were a different beast), so its walk from the front is a shuffle of its legs.
+- The "!" stands at -31 to -25 over its feet, over the frame's top; the sparks at -21.
+
+**Known issues:**
+- Side on, its picture reaches about 15 px ahead of its feet, so a boar dazed against a rock (or
+  rushing past him) shows its snout over the rock's or his picture. What it touches is as before.
+- The step pictures of the films were taken before the two dust pixels were taken off the side rush.
+- Not played by hand.

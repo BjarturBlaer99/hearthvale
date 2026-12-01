@@ -239,8 +239,8 @@ Enemies sometimes drop hearts or coins.
   - The night's rules don't make it tougher, and it floats over water and reeds.
   - **Once Old Henrik's lanterns burn** (his favour, §10), a wisp that drifts into a lantern's light is
     solid too, Lantern or no Lantern.
-- **Cragboar** *(the Old Quarry; `docs/progress/quarry-charger-plan.md`, step 1 built 2026-12-01, with a
-  stand-in picture and on no floor yet: its art is step 2, one on each of floors 4 to 6 step 3)*: a low,
+- **Cragboar** *(the Old Quarry; `docs/progress/quarry-charger-plan.md`, step 1 built 2026-12-01, its
+  art step 2 the same day; on no floor yet: one on each of floors 4 to 6 is step 3)*: a low,
   heavy boar of grey quarry stone.
   - It walks slowly to share the hero's row or column, then stops, paws the ground with its head down
     (a "!" over it, a shake, a scrape) for 0.7 s, and rushes straight along the line at 150 px a second,

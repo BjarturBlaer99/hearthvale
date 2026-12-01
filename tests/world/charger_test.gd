@@ -195,6 +195,42 @@ func test_beaten_it_leaves_its_drop_in_its_cell_and_combat_gains_a_point() -> vo
 	assert_int(int(GameState.skill_points.get(Skills.COMBAT, 0))).is_equal(points + 1)
 
 
+## Step 2: its pictures. Standing it shows the way it faces; winding up, rushing and dazed show
+## theirs; a rush swaps its rush and step pictures; it walks with its step picture; a skid slumps
+## as a daze does.
+func test_it_shows_the_picture_of_what_it_does() -> void:
+	var quarry: AreaController = _floor(Vector2i(3, 2), Vector2i(16, 6))
+	var boar: Enemy = _boar(quarry)
+	var charger: ChargerBrain = boar.brain
+	for case: Array in [[Vector2.DOWN, "front"], [Vector2.UP, "back"], [Vector2.LEFT, "side"], [Vector2.RIGHT, "side"]]:
+		charger.facing = case[0]
+		charger.change_state(EnemyBrain.IDLE)
+		assert_str(String(boar.cragboar_frame())).is_equal(case[1])
+		charger.change_state(ChargerBrain.WINDUP)
+		assert_str(String(boar.cragboar_frame())).is_equal(case[1] + "_windup")
+		charger.change_state(ChargerBrain.RUSH)
+		var seen: Dictionary = {}
+		for i: int in 8:
+			boar._clock = i * Enemy.CRAGBOAR_GALLOP / 2.0
+			seen[String(boar.cragboar_frame())] = true
+		assert_array(seen.keys()).contains_exactly_in_any_order([case[1] + "_rush", case[1] + "_step"])
+		charger.change_state(ChargerBrain.DAZED)
+		assert_str(String(boar.cragboar_frame())).is_equal("dazed")
+		charger.change_state(ChargerBrain.SKID)
+		assert_str(String(boar.cragboar_frame())).is_equal("dazed")
+	# Walking (it wanders off, the hero far away), its step picture comes and goes.
+	charger.change_state(EnemyBrain.WANDER)
+	var walked: Dictionary = {}
+	for i: int in 240:
+		boar._clock += FRAME
+		boar.step(FRAME)
+		walked[String(boar.cragboar_frame())] = true
+	assert_bool(walked.keys().any(func(name: String) -> bool: return name.ends_with("_step"))).override_failure_message(str(walked.keys())).is_true()
+	# Every picture it can show is a frame of its strip.
+	for name: StringName in Enemy.CRAGBOAR_FRAMES:
+		assert_int(int(Enemy.CRAGBOAR_FRAMES[name])).is_less(13)
+
+
 ## Floor 5 with the floor's monsters taken out and a Cragboar at `boar_cell`; the hero at
 ## `hero_cell`. Nothing moves until the test steps it.
 func _floor(hero_cell: Vector2i, boar_cell: Vector2i) -> AreaController:

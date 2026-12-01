@@ -67,6 +67,8 @@ var _clock: float = 0.0
 var _rise_left: float = 0.0
 var _fading: bool = false
 var _clink_left: float = 0.0
+## Whether the body moved in the last step (a Cragboar's walk shows its step pictures).
+var _walking: bool = false
 ## Tells the engine's physics interpolation when its body was put somewhere (sent home), so it
 ## is drawn there at once (the polish plan's step C).
 var jumps: JumpWatch = JumpWatch.new()
@@ -209,7 +211,9 @@ func step(delta: float) -> void:
 	if brain is WispBrain:
 		# A light with no body until light reaches it: the area's lights decide (LightRules).
 		(brain as WispBrain).lit = is_lit_at.is_valid() and bool(is_lit_at.call(body.position + WISP_AT))
+	var was: Vector2 = body.position
 	brain.step(target.position if target != null else position, delta)
+	_walking = body.position.distance_squared_to(was) > 0.0001
 	jumps.follow(self, body)
 	if brain is ChargerBrain and not brain.is_dead():
 		# A Cragboar's touch rests while it skids or is dazed: striking it then is safe.
@@ -355,11 +359,22 @@ const SLIME_SHEET: Texture2D = preload("res://gameplay/art/slime.png")
 const BAT_SHEET: Texture2D = preload("res://gameplay/art/bat.png")
 const GOBLIN_SHEET: Texture2D = preload("res://gameplay/art/goblin.png")
 const WISP_SHEET: Texture2D = preload("res://gameplay/art/wisp.png")
+const CRAGBOAR_SHEET: Texture2D = preload("res://gameplay/art/cragboar.png")
 ## Frames in each sheet, in the order the tool paints them (a test checks).
 const SLIME_FRAMES: Dictionary = {&"rest": 0, &"wide": 1, &"hop": 2}
 const BAT_FRAMES: Dictionary = {&"rest": 0, &"up": 1, &"down": 2}
 const GOBLIN_FRAMES: Dictionary = {&"front": 0, &"front_draw": 1, &"back": 2, &"side": 3, &"side_draw": 4}
 const WISP_FRAMES: Dictionary = {&"a": 0, &"b": 1, &"flare": 2}
+const CRAGBOAR_FRAMES: Dictionary = {
+	&"front": 0, &"front_step": 1, &"front_windup": 2, &"front_rush": 3,
+	&"back": 4, &"back_step": 5, &"back_windup": 6, &"back_rush": 7,
+	&"side": 8, &"side_step": 9, &"side_windup": 10, &"side_rush": 11, &"dazed": 12,
+}
+## A Cragboar's frame (its side is 30 px long), its feet at (16, 23).
+const CRAGBOAR_FRAME: Vector2i = Vector2i(32, 24)
+## Seconds each picture of a Cragboar's walk shows, and of its rush.
+const CRAGBOAR_STEP: float = 0.18
+const CRAGBOAR_GALLOP: float = 0.08
 const SMALL: Vector2i = Vector2i(16, 16)
 const TALL: Vector2i = Vector2i(16, 24)
 const TELL: Color = Color(1.0, 0.85, 0.2)
@@ -454,65 +469,53 @@ func _draw_bat() -> void:
 	SpriteSheet.draw(self, BAT_SHEET, BAT_FRAMES[frame], SMALL, Vector2(-8, -8 - height), false, _flashing())
 
 
-## The Cragboar's stand-in until its pictures come (the plan's step 2): a grey block of stone
-## with a darker ridge and two pale tusks toward its facing. Winding up it shakes a pixel and
-## shows the goblin's "!"; rushing it leans in; skidding or dazed it slumps, and dazed three
-## small sparks circle over it.
-const CRAG: Color = Color("8a8c94")
-const CRAG_DARK: Color = Color("55565e")
-const TUSK: Color = Color("f1ead2")
-const CRAG_EYE: Color = Color("f2a93b")
-
-
+## The Cragboar (PixelLab's stone boar, the quarry charger plan's step 2): its strip's stand and
+## step frames swap as it walks; winding up it holds its pawing picture, shakes a pixel and shows
+## the goblin's "!"; rushing it swaps its rush and step pictures; skidding or dazed it slumps (one
+## picture, from the front for every facing), and dazed three small sparks circle over it.
 func _draw_cragboar() -> void:
 	var boar: ChargerBrain = brain
 	var side: bool = absf(boar.facing.x) > absf(boar.facing.y)
-	var ahead: Vector2 = EnemyBrain.cardinal(boar.facing)
 	var shake: float = 0.0
 	if boar.is_winding_up():
 		shake = 1.0 if int(_clock * 30.0) % 2 == 0 else -1.0
-	var slump: float = 2.0 if boar.is_open() else 0.0
-	var lean: Vector2 = ahead * 2.0 if boar.is_rushing() else Vector2.ZERO
-	SoftShadow.draw(self, Vector2.ZERO, Vector2(8, 2.5))
-	var size: Vector2 = Vector2(18, 12 - slump) if side else Vector2(14, 13 - slump)
-	var origin: Vector2 = Vector2(-size.x / 2.0 + shake, -size.y - 1.0) + lean
-	var flash: bool = _flashing()
-	var stone: Color = Color.WHITE if flash else CRAG
-	var dark: Color = Color.WHITE if flash else CRAG_DARK
-	draw_rect(Rect2(origin, size), stone)
-	# The ridge of rock along its back: a darker band on top.
-	draw_rect(Rect2(origin, Vector2(size.x, 3)), dark)
-	if not flash:
-		draw_rect(Rect2(origin, size), CRAG_DARK, false, 1.0)
-	# Its eyes and tusks, toward the way it faces.
-	var middle: Vector2 = origin + size / 2.0
-	if side:
-		var front_x: float = origin.x + (size.x if ahead.x > 0.0 else 0.0)
-		var inward: float = -signf(ahead.x)
-		draw_rect(Rect2(Vector2(front_x + inward * 4.0 - 0.5, origin.y + 4), Vector2(1, 1)), CRAG_EYE)
-		draw_rect(Rect2(Vector2(front_x + (0.0 if ahead.x > 0.0 else -3.0), middle.y + 1), Vector2(3, 1)), TUSK)
-		draw_rect(Rect2(Vector2(front_x + (0.0 if ahead.x > 0.0 else -2.0), middle.y + 3), Vector2(2, 1)), TUSK)
-	elif ahead.y > 0.0:
-		draw_rect(Rect2(Vector2(middle.x - 4, origin.y + 5), Vector2(2, 1)), CRAG_EYE)
-		draw_rect(Rect2(Vector2(middle.x + 2, origin.y + 5), Vector2(2, 1)), CRAG_EYE)
-		draw_rect(Rect2(Vector2(middle.x - 5, origin.y + size.y - 1), Vector2(1, 3)), TUSK)
-		draw_rect(Rect2(Vector2(middle.x + 4, origin.y + size.y - 1), Vector2(1, 3)), TUSK)
-	else:
-		# From behind: the tusks just show either side of its head.
-		draw_rect(Rect2(Vector2(origin.x - 1, origin.y + 2), Vector2(1, 3)), TUSK)
-		draw_rect(Rect2(Vector2(origin.x + size.x, origin.y + 2), Vector2(1, 3)), TUSK)
+	SoftShadow.draw(self, Vector2.ZERO, Vector2(9, 2.5) if side else Vector2(7, 2.5))
+	var frame: StringName = cragboar_frame()
+	# The side frames face left; facing right is the mirror image. The dazed frame is a front's.
+	var mirror: bool = side and boar.facing.x > 0.0 and frame != &"dazed"
+	SpriteSheet.draw(self, CRAGBOAR_SHEET, CRAGBOAR_FRAMES[frame], CRAGBOAR_FRAME, Vector2(-16 + shake, -23), mirror, _flashing())
 	if boar.is_winding_up():
 		# The tell: the goblin's "!" over its head, for the whole wind-up.
-		var top: float = origin.y - 9.0
-		draw_rect(Rect2(-1, top, 2, 4), TELL)
-		draw_rect(Rect2(-1, top + 5, 2, 2), TELL)
+		draw_rect(Rect2(-1, -31, 2, 4), TELL)
+		draw_rect(Rect2(-1, -26, 2, 2), TELL)
 	if boar.is_dazed():
 		for i: int in 3:
 			var angle: float = _clock * 5.0 + TAU * i / 3.0
-			var star: Vector2 = Vector2(cos(angle) * 7.0, origin.y - 4.0 + sin(angle) * 2.0).round()
+			var star: Vector2 = Vector2(cos(angle) * 8.0, -21.0 + sin(angle) * 2.0).round()
 			draw_rect(Rect2(star - Vector2(1, 1), Vector2(2, 2)), Color(1.0, 0.95, 0.5))
 	if _clink_left > 0.0:
-		var spark: Vector2 = Vector2(0, origin.y + 2.0)
+		var spark: Vector2 = Vector2(0, -14)
 		var arm: float = 2.0 + (1.0 - _clink_left / CLINK_TIME) * 3.0
 		draw_line(spark - Vector2(arm, 0), spark + Vector2(arm, 0), Color.WHITE, 1.0)
 		draw_line(spark - Vector2(0, arm), spark + Vector2(0, arm), Color.WHITE, 1.0)
+
+
+## Which of the Cragboar's frames shows now (CRAGBOAR_FRAMES): by its facing (front, back or side)
+## and what it is doing. Walking swaps the stand and step pictures every CRAGBOAR_STEP seconds,
+## rushing the rush and step pictures every CRAGBOAR_GALLOP; a skid or a daze is `dazed`.
+func cragboar_frame() -> StringName:
+	var boar: ChargerBrain = brain
+	if boar.is_open():
+		return &"dazed"
+	var way: String = "front"
+	if absf(boar.facing.x) > absf(boar.facing.y):
+		way = "side"
+	elif boar.facing.y < 0.0:
+		way = "back"
+	if boar.is_winding_up():
+		return StringName(way + "_windup")
+	if boar.is_rushing():
+		return StringName(way + ("_rush" if int(_clock / CRAGBOAR_GALLOP) % 2 == 0 else "_step"))
+	if _walking and int(_clock / CRAGBOAR_STEP) % 2 == 1:
+		return StringName(way + "_step")
+	return StringName(way)

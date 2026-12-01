@@ -356,9 +356,13 @@ res://
     - **The shield:** the hero's controller emits `EventBus.blow_blocked(at)`, the blocked hit's source,
       whenever the raised shield takes a blow. The Cragboar whose HitBox is at that point is told
       `daze()`. Systems talk through the bus, never to each other.
-    - **Drawn in code until its pictures come (step 2):** a grey block with a darker ridge, amber eyes and
-      two pale tusks toward its facing; winding up it shakes a pixel and shows the goblin's "!"; rushing it
-      leans in; skidding or dazed it slumps, and dazed three small sparks circle it.
+    - **Its pictures** (step 2) are `gameplay/art/cragboar.png`, PixelLab's stone boar: 13 frames of 32x24
+      (`Enemy.CRAGBOAR_FRAMES`; its side is 30 px long), its feet at (16, 23), the side frames facing left
+      and mirrored for right. `Enemy.cragboar_frame()` picks one: front, back or side by its facing; the
+      stand and step pictures swap as it walks (`CRAGBOAR_STEP`, 0.18 s), the wind-up holds its pawing
+      picture, the rush swaps its rush and step pictures (`CRAGBOAR_GALLOP`, 0.08 s), and a skid or a daze
+      shows `dazed` (from the front, every facing). Drawn in code over it: the one-pixel shake and the
+      goblin's "!" through the wind-up, three sparks circling it while dazed, the clink's star.
     - The quarry's floors strengthen it as any monster (health 9, its walk 28.6), never its rush. It is on
       no floor yet (step 3); `tools/playtest.gd -- charger` puts one on floor 5 for trying it.
   - Beaten, it rolls `DropTable` and leaves a `HeartPickup` or an `ItemDrop` (coins, collected by touch).
