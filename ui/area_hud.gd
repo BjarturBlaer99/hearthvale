@@ -1,7 +1,8 @@
 class_name AreaHud
 extends CanvasLayer
-## The HUD: hearts, where you are, what you're carrying, the bar of what can be in hand, the
-## prompt for whatever the hero can use, short messages, the dialogue box, the food and pause
+## The HUD: hearts, energy, the day and the hour, where you are, the bar of what can be in hand
+## (since the polish plan's D4 the corner no longer says what he carries or holds: the bar and
+## the Tab menu's Pack show both), the prompt for whatever the hero can use, short messages, the dialogue box, the food and pause
 ## menus, and a screen flash for scene changes. The controls hint shows or hides with the player's setting.
 
 const MESSAGE_TIME: float = 3.0
@@ -56,10 +57,8 @@ var _play_hint: String = ""
 @onready var _build_words: Label = $BuildWords
 @onready var _hint: Label = $Hint
 @onready var _hint_panel: ColorRect = $HintPanel
-@onready var _equipped: Label = $Panel/Box/Equipped
 @onready var _clock: Label = $Panel/Box/Clock
 @onready var _area: Label = $Panel/Box/Area
-@onready var _items: Label = $Panel/Box/Items
 @onready var _prompt: Label = $Prompt
 @onready var _message: Label = $Message
 @onready var _notice: Label = $Notice
@@ -177,16 +176,6 @@ func set_area(text: String) -> void:
 	_set_line(_area, text)
 
 
-## What the hero carries; an empty text hides the line.
-func set_items(text: String) -> void:
-	_set_line(_items, text)
-
-
-## The item in hand; an empty text hides the line.
-func set_equipped(text: String) -> void:
-	_set_line(_equipped, text)
-
-
 ## Shows `text` on `line` (hidden when there is nothing to say), and fits the box again if it
 ## changed.
 func _set_line(line: Label, text: String) -> void:
@@ -208,7 +197,7 @@ func shown_lines() -> PackedStringArray:
 
 ## The corner's lines of words, top to bottom.
 func _lines() -> Array[Label]:
-	return [_clock, _area, _items, _equipped]
+	return [_clock, _area]
 
 
 func set_prompt(text: String) -> void:

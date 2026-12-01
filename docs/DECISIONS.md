@@ -2160,3 +2160,34 @@ building it decided these, none of which the plan named:
   - **A4: the prompt is still worked out every frame** (what he faces may walk in front of him; it
     costs about 0.03 ms); the clock follows the minute, and the corner's lines and the item bar a
     hash of the pack, the hand, the bar and whether he talks or is in a menu.
+- 2026-12-01 — **Polish step D as built** (`docs/progress/polish-plan.md`, "D as built"): what
+  building it decided, beyond the decisions approved with the plan (D4 to D7).
+  - **The bank lies as deep as PixelLab's D2 draws it on each side,** not the same all round:
+    four pixels of earth on a north bank, three on the west and east, one dark row on a south bank.
+    The water's own foam (`WaterSurface`) starts where each side's bank ends (`BANK`, `BANK_SIDE`,
+    `BANK_SOUTH`), so a thin south bank no longer stands behind five pixels of solid foam. `BANK`
+    is still how deep the north bank lies.
+  - **The lamp's light is softened outdoors at night only, and only for a lamp's own colour**
+    (`Ambience.LAMP`: street lamps, marsh lanterns, lamp posts, the hero's lantern): the light
+    can't tell grass from a path, so "where the ground is grass" is read as "out of doors". Fires,
+    candles, crystals and wisps keep their light; indoors and in the dark nothing changed.
+  - **A building's shadow is worked out from its picture's pixels** (each clear pixel shaded by
+    how far it lies from the nearest drawn one north-west of it), once a run for each look; for a
+    building that fills its cells this is the old shadow, pixel for pixel (a test holds it). The
+    well casts none (its data says so) and the village's well and stall are shaded by
+    `HeightShading` by cell, and looked right: neither changed.
+  - **A rise's lip and shade are drawn only out of doors** (`HeightShading.stone_faces` false): in
+    a dungeon a pit's rim would catch them. The thin dark edge stays as the outline; the lip lies a
+    pixel inside it.
+  - **The item bar fades by where the hero is drawn on the screen,** his figure from his feet to
+    his ears, not by his cell: it fades wherever he stands under it (a dungeon's doorway, a map's
+    bottom edge), at a tree crown's pace (`ItemBar.FADED` 0.5).
+  - **The "Carrying:" and "Item:" texts are gone with their lines** (`carrying_text()`,
+    `equipped_text()`): nothing else showed them. Tests that read them read the item's own
+    description (`ItemMenu.describe()`) or the Pack's list (`PackList.entries()`).
+  - **The HUD's colours were none of them in the palette** (the frame's 55, the golds and the
+    dial's hand), so each went through V1's change itself, as V1 did the colours outside the
+    palette; the hearts' and bars' colours were the palette's before V1 and went to their twins in
+    V1's own table, so they are the master palette's again. The change was written again from the
+    vibrant plan's words and checked against V1's table (104 of 168 exact, the rest within 6 a
+    channel).

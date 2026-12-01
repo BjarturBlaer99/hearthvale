@@ -6,7 +6,8 @@ extends Node2D
 ## - Heights: below every drop to the south there's a cliff face (earth, or cut stone in a
 ##   dungeon; taller drops, taller faces) with a dark lip and a soft shadow at its foot; below
 ##   solid things (walls, houses) just a soft shadow. A thin dark edge marks a lower neighbour
-##   to the west, east or north.
+##   to the west, east or north; out of doors a rise's ground is lit just inside its north and
+##   west edges and shaded inside its east one (rise_edges).
 ## - Soft edges (ground_edges()): grass laps over the edge of a path where the two meet on the
 ##   same level, and water gets a bank of earth and foam against everything else.
 ## The fringe, the bank and the cliff faces are pictures since the farm-look plan's phase A
@@ -29,6 +30,11 @@ const SHADE_NEAR: Color = Color(0.22, 0.09, 0.18, 0.18)
 ## How far a shadow reaches (px); its darker half is nearest the thing.
 const CAST: float = 6.0
 const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]
+## A rise's edges (the polish plan's G10), as the walls' tops are edged (WallRelief): out of doors,
+## where open ground stands above its neighbour to the north or west, a lip of light runs just
+## inside the thin dark edge; where it stands above its neighbour to the east, a shade.
+const RISE_LIGHT: Color = Color(1.0, 0.98, 0.85, 0.30)
+const RISE_SHADE: Color = Color(0.16, 0.07, 0.10, 0.26)
 const ALL_SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 ## Kinds of soft edge: grass lapping over a path, and water against its bank.
 const FRINGE: StringName = &"fringe"
@@ -284,10 +290,12 @@ func _put_together() -> void:
 				var below: Vector2i = cell + Vector2i.DOWN
 				if _grid.in_bounds(below) and _grid.height_at(below) < height:
 					_draw_drop(cell, origin + Vector2(0.0, T), height - _grid.height_at(below))
+				var rise: int = 0
 				for side: Vector2i in SIDES:
 					var neighbour: Vector2i = cell + side
 					if not _grid.in_bounds(neighbour) or _grid.height_at(neighbour) >= height:
 						continue
+					rise |= int(EdgeAtlas.SIDES[side])
 					match side:
 						Vector2i.LEFT:
 							_line(origin + Vector2(0.5, 0.0), origin + Vector2(0.5, T))
@@ -295,7 +303,43 @@ func _put_together() -> void:
 							_line(origin + Vector2(T - 0.5, 0.0), origin + Vector2(T - 0.5, T))
 						Vector2i.UP:
 							_line(origin + Vector2(0.0, 0.5), origin + Vector2(T, 0.5))
+				# The same sides as rise_sides(), found here on the way.
+				if rise != 0 and not stone_faces and not _grid.is_solid(cell):
+					for lip: Array in rise_edges(rise):
+						_fill(Rect2(origin + (lip[0] as Rect2).position, (lip[0] as Rect2).size), lip[1])
 	_batched = batched(_commands)
+
+
+## The sides of `cell` (EdgeAtlas.SIDES' bits: north 1, east 2, west 8) whose neighbour lies
+## lower: where it is the top of a rise.
+static func rise_sides(grid: HeightGrid, cell: Vector2i) -> int:
+	var out: int = 0
+	for side: Vector2i in SIDES:
+		var neighbour: Vector2i = cell + side
+		if grid.in_bounds(neighbour) and grid.height_at(neighbour) < grid.height_at(cell):
+			out |= int(EdgeAtlas.SIDES[side])
+	return out
+
+
+## What a rise's edges add inside a cell whose `sides` stand above their neighbours (as
+## rise_sides gives): [rect in the cell (px), colour]. A pixel row of light inside the north
+## edge's dark line, a column inside the west one, a column of shade inside the east one; none
+## crosses another, nor any dark line.
+static func rise_edges(sides: int) -> Array[Array]:
+	var out: Array[Array] = []
+	var north: bool = sides & 1 != 0
+	var east: bool = sides & 2 != 0
+	var west: bool = sides & 8 != 0
+	var below_north: float = 2.0 if north else 0.0
+	if north:
+		var from: float = 1.0 if west else 0.0
+		var to: float = T - 1.0 if east else T
+		out.append([Rect2(from, 1.0, to - from, 1.0), RISE_LIGHT])
+	if west:
+		out.append([Rect2(1.0, below_north, 1.0, T - below_north), RISE_LIGHT])
+	if east:
+		out.append([Rect2(T - 2.0, below_north, 1.0, T - below_north), RISE_SHADE])
+	return out
 
 
 func _picture(target: Rect2, region: Rect2) -> void:

@@ -85,6 +85,8 @@ const PIT_DAMAGE: int = 1
 const PIT_TIME: float = 0.5
 ## How far the hero's own glow reaches in the dark without a lantern (px).
 const DIM_RADIUS: float = 20.0
+## The hero's figure from his feet (px): 16 wide, 22 tall with his ears (PlayerAnimator.FEET).
+const HERO_FIGURE: Rect2 = Rect2(-8.0, -22.0, 16.0, 23.0)
 ## The colour of a rule's light in the dark: all but white, so things show in their own colours.
 const RULE_TINT: Color = Color(1.0, 0.97, 0.90)
 ## How much of a glow's colour its pool takes (the rest is white).
@@ -404,6 +406,7 @@ func _process(delta: float) -> void:
 		mist.thicken_toward(Ambience.mist_thickness(area_id, _night_was), delta)
 	_update_light()
 	scenery.fade_for(standing_points(), delta)
+	hud.item_bar.fade_for(hero_on_screen(), delta)
 	if reflections != null:
 		reflections.follow(player)
 	GameState.update_player(area_id, player.motor.cell)
@@ -1344,12 +1347,6 @@ func _on_friend_mark_gained(villager_id: StringName, marks: int) -> void:
 	hud.show_notice(GameState.friendship().mark_words(str(DataRegistry.get_villager(villager_id).get("name", villager_id)), marks))
 
 
-## "Item: Bow (Arrows x10)" for the HUD.
-static func equipped_text() -> String:
-	var item: Dictionary = DataRegistry.get_item(GameState.equipped)
-	return "Item: %s" % (ItemMenu.describe(item) if not item.is_empty() else "none")
-
-
 ## Draws the bow the way the hero faces (attacks-shield-bow plan, step D): he stands still for
 ## the bow's cooldown, and the arrow leaves at the loose, its draw into the shot (BowShot). The
 ## arrow and the energy are spent at the loose; a hit before it spoils the shot.
@@ -2073,6 +2070,15 @@ func ground_at(cell: Vector2i) -> String:
 	return "" if grid.is_solid(cell) else "open"
 
 
+## Where the hero is drawn on the screen (the HUD's pixels): his figure, from his feet up to his
+## ears. The item bar grows faint while it touches it.
+func hero_on_screen() -> Rect2:
+	var body: Rect2 = Rect2(player.position + HERO_FIGURE.position, HERO_FIGURE.size)
+	var to_screen: Transform2D = player.get_viewport().get_canvas_transform() if player.is_inside_tree() else Transform2D.IDENTITY
+	var corner: Vector2 = to_screen * body.position
+	return Rect2(corner, to_screen * body.end - corner)
+
+
 ## Where the hero, every enemy and everything that can be picked up stands (area px): a tree's
 ## crown fades while any of them is behind it, so nothing that matters is hidden. Grass, pots
 ## and signs don't count: they stay where they are, and the trees would never come back.
@@ -2113,9 +2119,16 @@ func scene_lights() -> Array:
 	var tint: float = NIGHT_POOL_TINT if has_daylight() else POOL_TINT
 	var strength: float = NIGHT_POOL if has_daylight() else 1.0
 	for glow: Dictionary in glows:
+		# A lamp under the night sky lights the grass softly, in amber, and its glow keeps to
+		# the lamp (Ambience.NIGHT_GLOW_REACH: the polish plan's G6).
+		var lamp_at_night: bool = has_daylight() and lighting.is_dim() and Ambience.is_lamp(glow["color"])
 		if lighting.is_dim():
-			out.append(AreaLighting.light(glow["at"], float(glow["radius"]) * Ambience.REACH, Color.WHITE.lerp(glow["color"], tint), AreaLighting.POOL, strength, glow["flickers"]))
-		out.append(AreaLighting.light(glow["at"], float(glow["radius"]), glow["color"], AreaLighting.GLOW, float(glow["strength"]), glow["flickers"]))
+			var pool_color: Color = Ambience.NIGHT_POOL_COLOR if lamp_at_night else Color.WHITE.lerp(glow["color"], tint)
+			var pool_strength: float = Ambience.NIGHT_POOL_STRENGTH if lamp_at_night else strength
+			out.append(AreaLighting.light(glow["at"], float(glow["radius"]) * Ambience.REACH, pool_color, AreaLighting.POOL, pool_strength, glow["flickers"]))
+		var reach: float = float(glow["radius"]) * (Ambience.NIGHT_GLOW_REACH if lamp_at_night else 1.0)
+		var shine: float = float(glow["strength"]) * (Ambience.NIGHT_GLOW_STRENGTH if lamp_at_night else 1.0)
+		out.append(AreaLighting.light(glow["at"], reach, glow["color"], AreaLighting.GLOW, shine, glow["flickers"]))
 	return out
 
 
@@ -2326,19 +2339,6 @@ static func entry_facing(marker: Node2D) -> Vector2:
 	if absf(pointing.x) > absf(pointing.y):
 		return Vector2(signf(pointing.x), 0.0)
 	return Vector2(0.0, signf(pointing.y))
-
-
-## "Carrying: ..." for the HUD, from the inventory in GameState.
-static func carrying_text() -> String:
-	var names: PackedStringArray = []
-	# What a tool holds (the can's water) is in the tool, not in the pack.
-	var in_tools: Array[String] = Inventory.held_in_tools(DataRegistry.entries(&"items"))
-	for stack: Dictionary in GameState.inventory:
-		if in_tools.has(String(stack["id"])):
-			continue
-		var item_name: String = str(DataRegistry.get_item(stack["id"]).get("name", stack["id"]))
-		names.append(item_name if int(stack["count"]) == 1 else "%s x%d" % [item_name, int(stack["count"])])
-	return "Carrying: %s" % (", ".join(names) if not names.is_empty() else "nothing")
 
 
 ## Where the hero starts: the entry point they came through, else where they were (a loaded
@@ -2606,7 +2606,7 @@ func _update_hud() -> void:
 
 
 ## What the HUD shows, followed each frame (the polish plan's A4): the clock only when the
-## minute or the day changes, the corner's lines and the item bar only when the pack, the hand,
+## minute or the day changes, the item bar only when the pack, the hand,
 ## the bar or a conversation or menu changes; the prompt (what he faces, which may walk in front
 ## of him) each frame, which is cheap.
 func _follow_hud() -> void:
@@ -2619,9 +2619,6 @@ func _follow_hud() -> void:
 	var pack: int = hash([GameState.inventory, GameState.equipped, GameState.bar, is_talking(), is_in_menu()])
 	if pack != _hud_pack:
 		_hud_pack = pack
-		# The corner says only what there is to say: nothing carried, no line.
-		hud.set_items(carrying_text() if not GameState.inventory.is_empty() else "")
-		hud.set_equipped(equipped_text() if not DataRegistry.get_item(GameState.equipped).is_empty() else "")
 		_show_bar()
 	if is_talking() or is_in_menu():
 		hud.set_prompt("")

@@ -189,31 +189,28 @@ func test_the_title_shows_a_painted_evening_with_the_keeps_window_lit() -> void:
 	assert_int(seen.size()).override_failure_message("the stars don't twinkle as one").is_greater(3)
 
 
-func test_the_huds_corner_is_as_wide_as_its_words_and_says_nothing_about_nothing() -> void:
+## The polish plan's D4: the corner says when and where, and no more. What he carries and holds
+## are the item bar's and the Tab menu's Pack to show.
+func test_the_huds_corner_is_as_wide_as_its_words_and_says_only_when_and_where() -> void:
 	var village: AreaController = _load(VILLAGE)
 	var hud: AreaHud = village.hud
 	village._update_hud()
-	assert_array(Array(hud.shown_lines())).override_failure_message("nothing carried, nothing in hand: only when and where you are").is_equal([GameState.time_text(), "Hearthvale"])
+	assert_array(Array(hud.shown_lines())).override_failure_message("only when and where you are").is_equal([GameState.time_text(), "Hearthvale"])
 	var bare: Vector2 = hud.panel_size()
 	assert_float(bare.x).override_failure_message("no wider than ten hearts need").is_less(120.0)
 	GameState.add_item(&"wooden_sword")
-	village._update_hud()
-	assert_array(Array(hud.shown_lines())).is_equal([GameState.time_text(), "Hearthvale", "Carrying: Wooden Sword"])
-	var carrying: Vector2 = hud.panel_size()
-	assert_float(carrying.y).override_failure_message("a line taller").is_greater(bare.y)
-	assert_float(carrying.x).override_failure_message("and as wide as the new line").is_greater(bare.x)
-	var words: Label = hud.get_node(^"Panel/Box/Items")
-	assert_float(carrying.x).override_failure_message("the words and the box's padding, no more").is_equal(AreaHud.line_width(words) + hud.get_node(^"Panel/Box").position.x * 2.0)
 	GameState.add_item(&"bow")
 	GameState.add_item(&"arrow", 10)
 	GameState.equipped = &"bow"
 	village._update_hud()
-	assert_int(hud.shown_lines().size()).override_failure_message("and the item in hand").is_equal(4)
-	assert_str(hud.shown_lines()[3]).is_equal(AreaController.equipped_text())
-	hud.set_items("Carrying: " + "a very long list of things, ".repeat(8))
-	assert_float(hud.panel_size().x).override_failure_message("never wider than its limit: the line ends in an ellipsis").is_equal(AreaHud.BOX_MAX + hud.get_node(^"Panel/Box").position.x * 2.0)
-	hud.set_items("")
-	hud.set_equipped("")
+	assert_array(Array(hud.shown_lines())).override_failure_message("nothing of the pack or the hand").is_equal([GameState.time_text(), "Hearthvale"])
+	assert_that(hud.panel_size()).override_failure_message("the box doesn't grow for them").is_equal(bare)
+	assert_object(hud.get_node_or_null(^"Panel/Box/Items")).is_null()
+	assert_object(hud.get_node_or_null(^"Panel/Box/Equipped")).is_null()
+	# A long place's name widens it, as far as its limit: the line ends in an ellipsis.
+	hud.set_area("The " + "very long name of a place, ".repeat(8))
+	assert_float(hud.panel_size().x).override_failure_message("never wider than its limit").is_equal(AreaHud.BOX_MAX + hud.get_node(^"Panel/Box").position.x * 2.0)
+	hud.set_area("Hearthvale")
 	assert_that(hud.panel_size()).override_failure_message("and back to where it began").is_equal(bare)
 
 

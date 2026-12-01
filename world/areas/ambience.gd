@@ -45,6 +45,21 @@ const NIGHT_MIST: Dictionary = {&"willowmere": 0.36}
 const HERO_POOL: float = 88.0
 ## Where it is dim, a glow's pool reaches this much further than the glow itself.
 const REACH: float = 2.1
+## Under the night sky a lamp's light falls on grass (the polish plan's G6): its "add" glow put
+## yellow on green and made a lime blotch round every lamp, brighter than the lamp. Outdoors at
+## night a lamp's glow keeps to the lamp itself (NIGHT_GLOW_REACH of its reach and
+## NIGHT_GLOW_STRENGTH of its strength), and the ground round it is lit by its pool alone, a
+## dimmer light that leans to amber (NIGHT_POOL_COLOR, NIGHT_POOL_STRENGTH): warm on the path,
+## a soft olive on the grass. For show only: nothing in play reads these lights.
+const NIGHT_GLOW_REACH: float = 0.5
+const NIGHT_GLOW_STRENGTH: float = 0.5
+const NIGHT_POOL_COLOR: Color = Color(1.0, 0.76, 0.54)
+const NIGHT_POOL_STRENGTH: float = 0.7
+
+
+## Whether `color` is a lamp's light (a street lamp, a lantern, a lamp post, the hero's lantern).
+static func is_lamp(color: Color) -> bool:
+	return color.is_equal_approx(LAMP)
 
 
 ## A dungeon if it has an id, or lies underground (the mine: shown and lit as one); else a

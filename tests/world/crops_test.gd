@@ -54,7 +54,7 @@ func test_the_first_pouch_of_turnip_seeds_lies_at_home() -> void:
 	assert_bool(home.interact()).is_true()
 	assert_int(GameState.item_count(&"turnip_seeds")).is_equal(5)
 	assert_that(GameState.equipped).override_failure_message("with nothing else on the button, the seeds go there").is_equal(&"turnip_seeds")
-	assert_str(AreaController.equipped_text()).is_equal("Item: Turnip Seeds x5")
+	assert_str(ItemMenu.describe(DataRegistry.get_item(GameState.equipped))).is_equal("Turnip Seeds x5")
 	assert_object(home.pickup_under_player()).is_null()
 
 

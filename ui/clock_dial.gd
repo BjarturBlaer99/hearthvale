@@ -6,9 +6,9 @@ extends Control
 ## into the night at midnight; it moves in the clock's own steps of ten minutes. For show only:
 ## the time is GameState's, and the HUD's line still says it in words.
 
-## The hand's colour, and its pivot's.
-const HAND: Color = Color("4e2e1f")
-const PIVOT: Color = Color("e7c072")
+## The hand's colour, and its pivot's: the dial's own (ui_parts.png), brightened with it (D6).
+const HAND: Color = Color("6f3c24")
+const PIVOT: Color = Color("ffd789")
 ## Minutes in a day, and the time the hand points straight up.
 const DAY: float = 1440.0
 const UP_AT: float = 18.0 * 60.0

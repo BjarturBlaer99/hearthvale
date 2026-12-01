@@ -58,20 +58,6 @@ text_overrun_behavior = 3
 theme_override_font_sizes/font_size = 8
 text = "Area"
 
-[node name="Items" type="Label" parent="Panel/Box"]
-layout_mode = 2
-text_overrun_behavior = 3
-theme_override_colors/font_color = Color(0.85, 0.8, 0.62, 1)
-theme_override_font_sizes/font_size = 8
-text = "Carrying: nothing"
-
-[node name="Equipped" type="Label" parent="Panel/Box"]
-layout_mode = 2
-text_overrun_behavior = 3
-theme_override_colors/font_color = Color(0.72, 0.86, 1, 1)
-theme_override_font_sizes/font_size = 8
-text = "Item: none"
-
 [node name="HintPanel" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = -1

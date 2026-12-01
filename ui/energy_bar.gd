@@ -13,13 +13,14 @@ const BAR_X: float = 9.0
 ## At or under this share of the whole, energy counts as low.
 const LOW: float = 0.25
 ## The Ninja Adventure pack's colours (the farm look's phase C): its grass green, its gold and
-## its heart red, in a slot of its dark slate framed in its wood's orange.
-const FULL_COLOR: Color = Color("63a148")
-const MID_COLOR: Color = Color("f7d179")
-const LOW_COLOR: Color = Color("b9301a")
+## its heart red, in a slot of its dark slate framed in its wood's orange. Brightened with the
+## world since the polish plan's D6 (the vibrant plan's change).
+const FULL_COLOR: Color = Color("54c93c")
+const MID_COLOR: Color = Color("fee6b2")
+const LOW_COLOR: Color = Color("ef300e")
 const SHINE: Color = Color(1.0, 1.0, 1.0, 0.28)
-const BACK: Color = Color("31313b")
-const FRAME: Color = Color("dda121")
+const BACK: Color = Color("444453")
+const FRAME: Color = Color("ffbb2c")
 ## The line between two segments of the bar, darker than what fills it.
 const SEGMENT: int = 8
 const SEGMENT_LINE: Color = Color(0.0, 0.0, 0.0, 0.22)
@@ -32,7 +33,7 @@ const BOLT: Array[String] = [
 	".oYo...",
 	".oo....",
 ]
-const BOLT_COLORS: Dictionary = {"o": Color("0f1b1b"), "Y": Color("f5df8e")}
+const BOLT_COLORS: Dictionary = {"o": Color("162929"), "Y": Color("fef0b9")}
 
 var _current: float = 0.0
 var _maximum: float = 1.0

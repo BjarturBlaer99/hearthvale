@@ -606,7 +606,6 @@ func _frame_parts(area: Node) -> Dictionary:
 		"walk_villagers": func() -> void: area.call(&"walk_villagers", 0.0),
 		"_show_bar": func() -> void: area.call(&"_show_bar"),
 		"hand_entries": func() -> void: root.get_node("GameState").call(&"hand_entries"),
-		"carrying_text": func() -> void: area.call(&"carrying_text"),
 		"talkable_in_front": func() -> void: area.call(&"talkable_in_front"),
 		"usable_in_front": func() -> void: area.call(&"usable_in_front"),
 		"_physics_process": func() -> void: area.call(&"_physics_process", 0.0),

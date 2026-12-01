@@ -137,6 +137,36 @@ func test_lamps_are_lit_from_dusk_to_dawn() -> void:
 	assert_array(Ambience.shining([Ambience.glow(Vector2.ZERO, 1.0, Color.WHITE, 1.0, false, true), Ambience.glow(Vector2.ONE, 1.0, Color.WHITE, 1.0, false)], false)).override_failure_message("by day, only what doesn't wait for dusk").has_size(1)
 
 
+## The polish plan's G6: a lamp under the night sky lit the grass round it lime. Outdoors at night
+## a lamp's pool is a dimmer amber and its glow keeps to the lamp; a hearth indoors is as it was.
+func test_a_lamp_at_night_lights_the_grass_softly() -> void:
+	var village: AreaController = _load(VILLAGE)
+	GameState.set_time(float(GameState.day_clock().in_day("23:00")))
+	village._update_light()
+	var lamps: Array = village.glows_now().filter(func(glow: Dictionary) -> bool: return glow.get("at_dusk", false))
+	assert_int(lamps.size()).is_greater(2)
+	for lamp: Dictionary in lamps:
+		var here: Array = village.scene_lights().filter(func(one: Dictionary) -> bool: return (one["at"] as Vector2).is_equal_approx(lamp["at"]))
+		assert_int(here.size()).override_failure_message("a pool and a glow at each lamp").is_equal(2)
+		for one: Dictionary in here:
+			if one["kind"] == AreaLighting.POOL:
+				assert_that(one["color"]).override_failure_message("an amber pool").is_equal(Ambience.NIGHT_POOL_COLOR)
+				assert_float(float(one["strength"])).is_equal(Ambience.NIGHT_POOL_STRENGTH)
+				assert_float(float(one["radius"])).override_failure_message("the pool reaches as far as ever").is_equal_approx(float(lamp["radius"]) * Ambience.REACH, 0.001)
+			else:
+				assert_float(float(one["radius"])).override_failure_message("the glow keeps to the lamp").is_equal_approx(float(lamp["radius"]) * Ambience.NIGHT_GLOW_REACH, 0.001)
+				assert_float(float(one["strength"])).is_equal_approx(float(lamp["strength"]) * Ambience.NIGHT_GLOW_STRENGTH, 0.001)
+	assert_float(Ambience.NIGHT_POOL_COLOR.g).override_failure_message("leans to amber, not yellow").is_less(Ambience.LAMP.g)
+	# Indoors a hearth's light is as it was: its own glow, at its own reach and strength.
+	var house: AreaController = _load(ELDER_HOUSE)
+	house._update_light()
+	var hearth: Dictionary = house.glows_now()[0]
+	var glows: Array = house.scene_lights().filter(func(one: Dictionary) -> bool: return one["kind"] == AreaLighting.GLOW and (one["at"] as Vector2).is_equal_approx(hearth["at"]))
+	assert_int(glows.size()).is_equal(1)
+	assert_float(float(glows[0]["radius"])).is_equal(float(hearth["radius"]))
+	assert_float(float(glows[0]["strength"])).is_equal(float(hearth["strength"]))
+
+
 func test_the_hud_shows_the_day_and_the_hour() -> void:
 	var village: AreaController = _load(VILLAGE)
 	village._update_hud()

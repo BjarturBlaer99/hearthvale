@@ -131,7 +131,7 @@ func test_the_hoe_and_the_can_lie_at_home() -> void:
 		assert_bool(pickup.taken()).is_true()
 	assert_that(GameState.equipped).override_failure_message("the first of them goes on the item button").is_equal(&"hoe")
 	assert_int(GameState.item_count(&"water")).override_failure_message("the can is empty").is_equal(0)
-	assert_str(AreaController.equipped_text()).is_equal("Item: Hoe")
+	assert_str(ItemMenu.describe(DataRegistry.get_item(GameState.equipped))).is_equal("Hoe")
 	# They are gone the next time he comes home.
 	home = _load(HOME)
 	home.player.motor.place((home.interactables.get_node(^"Hoe") as ItemPickup).cell())
@@ -223,8 +223,9 @@ func test_the_can_waters_a_tilled_cell_for_one_energy_and_a_pour() -> void:
 	assert_int(GameState.item_count(&"water")).is_equal(2)
 	assert_float(GameState.energy).is_equal(99.0)
 	# The can says what it holds wherever it is named; the pack doesn't list the water.
-	assert_str(AreaController.equipped_text()).is_equal("Item: Watering Can (Water x2)")
-	assert_str(AreaController.carrying_text()).is_equal("Carrying: Hoe, Watering Can")
+	assert_str(ItemMenu.describe(DataRegistry.get_item(GameState.equipped))).is_equal("Watering Can (Water x2)")
+	var pack: Array = PackList.entries(GameState.inventory, DataRegistry.entries(&"items")).map(func(item: Dictionary) -> String: return str(item.get("id", "")))
+	assert_array(pack).is_equal(["hoe", "watering_can"])
 	farm._update_hud()
 	assert_array(farm.hud.item_bar.shown_ids()).is_equal([&"hoe", &"watering_can"])
 	assert_array(Array(farm.hud.item_bar.shown_counts())).override_failure_message("the can's slot says its pours").is_equal(["", "2"])
@@ -342,7 +343,7 @@ func test_ten_pours_water_ten_cells_and_the_morning_dries_them() -> void:
 	assert_str(farm.hud.message_text()).is_equal(ToolUse.CAN_EMPTY)
 	# Twelve cells tilled made him level 2 at farming (P4b): a pour costs nine tenths of one energy.
 	assert_float(GameState.energy).override_failure_message("nine energy for ten cells, at level 2").is_equal_approx(91.0, 0.001)
-	assert_str(AreaController.equipped_text()).is_equal("Item: Watering Can (Water x0)")
+	assert_str(ItemMenu.describe(DataRegistry.get_item(GameState.equipped))).is_equal("Watering Can (Water x0)")
 	GameState.start_next_day()
 	assert_int(GameState.farm().count_of(Farm.WATERED)).override_failure_message("dry by morning").is_equal(0)
 	assert_int(GameState.farm().count_of(Farm.TILLED)).override_failure_message("and still tilled").is_equal(12)

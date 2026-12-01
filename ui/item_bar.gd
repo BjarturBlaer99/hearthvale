@@ -17,15 +17,21 @@ const GAP: int = 2
 ## How far the bar sits from the bottom of the screen (px).
 const MARGIN: int = 4
 ## The Ninja Adventure pack's inventory cell (the farm look's phase C): grey-green in a dark rim,
-## the one in hand lighter and rimmed in the orange of its focus mark.
-const BACK: Color = Color(Color("87897f"), 0.9)
-const EDGE: Color = Color("403b27")
-const LIT_BACK: Color = Color(Color("b1b4a6"), 0.95)
-const LIT_EDGE: Color = Color("fedb60")
+## the one in hand lighter and rimmed in the orange of its focus mark. Brightened with the world
+## since the polish plan's D6 (the vibrant plan's change).
+const BACK: Color = Color(Color("a4a797"), 0.9)
+const EDGE: Color = Color("575030")
+const LIT_BACK: Color = Color(Color("cbcfba"), 0.95)
+const LIT_EDGE: Color = Color("feeeb6")
 const COUNT: Color = Color(1.0, 1.0, 1.0)
 const COUNT_SHADE: Color = Color(0.05, 0.03, 0.09, 0.95)
-const MORE: Color = Color("fedb60")
+const MORE: Color = Color("feeeb6")
 const FONT_SIZE: int = 8
+## While the hero stands under the bar (the bottom row of a dungeon room, the bottom edge of a
+## map), it grows faint, as a tree's crown does over him (the polish plan's D5): how faint, and
+## how fast it fades (Scenery's pace).
+const FADED: float = 0.5
+const FADE_SPEED: float = 5.0
 
 ## What can be in hand (item data entries, HandBar's columns: {} for an empty one), which of
 ## them is (HandBar.NONE: none), and the first one showing.
@@ -55,6 +61,13 @@ func show_hand(held: Array[Dictionary], in_hand: int) -> void:
 	if state != _drawn:
 		_drawn = state
 		queue_redraw()
+
+
+## Fades the bar toward FADED while `over` (a rectangle of the screen: the hero) touches it, and
+## back to whole when not.
+func fade_for(over: Rect2, delta: float) -> void:
+	var under: bool = size.x > 0.0 and get_rect().intersects(over)
+	modulate.a = move_toward(modulate.a, FADED if under else 1.0, FADE_SPEED * delta)
 
 
 ## How many slots show now.

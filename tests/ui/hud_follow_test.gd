@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## The HUD followed, not worked out again every frame (the polish plan, step A4): the area's
-## frame looks at the minute, the pack, the hand and what the hero faces, and the clock, the
-## corner's lines, the item bar and the prompt follow a change within that frame.
+## frame looks at the minute, the pack, the hand and what the hero faces, and the clock, the item
+## bar and the prompt follow a change within that frame.
 
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 
@@ -54,7 +54,6 @@ func test_the_corner_and_the_bar_follow_the_pack_and_the_hand_within_a_frame() -
 	GameState.add_item(&"arrow", 5)
 	village._process(FRAME)
 	assert_bool(bar.shown_ids().has(&"bow")).override_failure_message("a thing picked up is on the bar").is_true()
-	assert_str("\n".join(village.hud.shown_lines())).contains("Bow")
 	# Put in hand: lit at once.
 	GameState.equip(&"bow")
 	village._process(FRAME)

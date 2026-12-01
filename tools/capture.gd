@@ -389,6 +389,9 @@ const SHOTS: Array = [
 	["222_the_pause_menu_with_item_bar", &"homestead", Vector2i(30, 13), Vector2.DOWN, 0, "bar_pause"],
 	["223_the_item_bar_screen_with_the_axe_lifted", &"homestead", Vector2i(30, 13), Vector2.DOWN, 0, "bar_lifted"],
 	["224_the_bar_after_the_axe_and_hoe_swapped", &"homestead", Vector2i(30, 13), Vector2.DOWN, 0, "bar_swapped"],
+	# The polish plan's step D: the hero in the keep's doorway, the bottom row of its first room,
+	# under the item bar, which has grown faint over him.
+	["225_the_item_bar_faint_over_the_hero", &"keep", Vector2i(22, 43), Vector2.UP, 0, "bar"],
 ]
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {

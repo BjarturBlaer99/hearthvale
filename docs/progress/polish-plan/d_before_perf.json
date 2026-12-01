@@ -1,0 +1,485 @@
+{
+  "machine": {
+    "adapter": "Intel(R) Graphics",
+    "cpu": "Intel(R) Core(TM) Ultra 5 135U",
+    "godot": "4.7.2-stable (official)",
+    "renderer": "gl_compatibility",
+    "vendor": "Intel",
+    "window": "(1920, 1080)"
+  },
+  "spots": {
+    "homestead_built_night": {
+      "counts": {
+        "area2d": 0,
+        "lights_made": 0,
+        "lights_on": 0,
+        "nodes": 498,
+        "objects": 2819,
+        "physics_processing": {
+          "area_controller": 1,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "dialogue_box": 1,
+          "placed_animals": 1,
+          "player_controller": 1
+        },
+        "shader_materials": {
+          "Sprite2D": 2,
+          "water_surface": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 357
+      },
+      "frame_parts": {
+        "_follow_hud": 0.065,
+        "_physics_process": 0.081,
+        "_show_bar": 0.261,
+        "_update_hud": 0.429,
+        "_update_light": 0.07,
+        "carrying_text": 0.064,
+        "fade_trees": 0.064,
+        "glows_now": 0.062,
+        "ground_detail_rebuild": 12.067,
+        "hand_entries": 0.25,
+        "scene_lights": 0.063,
+        "standing_points": 0.064,
+        "talkable_in_front": 0.014,
+        "usable_in_front": 0.026,
+        "walk_villagers": 0.014
+      },
+      "hour": "21:00",
+      "load": {
+        "first_frame_ms": 29.246,
+        "make_ms": 2.191,
+        "read_ms": 2.921,
+        "ready_ms": 41.606,
+        "total_ms": 75.964
+      },
+      "ready_parts": {
+        "_add_ambience": 2.488,
+        "_add_animals": 0.04,
+        "_add_building": 1.183,
+        "_add_ground_detail": 12.068,
+        "_play_tune": 0.004,
+        "_refresh_doors": 0.012,
+        "_set_up_villagers": 0.02,
+        "_update_light": 0.138,
+        "ambience/scenery_stone": 0.586,
+        "ambience/scenery_trees": 0.085,
+        "ambience/tile_glows": 0.075,
+        "ambience/wall_relief": 0.024,
+        "ambience/water_surface": 1.127,
+        "ambience/window_glow": 0.072,
+        "height_grid": 3.146,
+        "height_shading": 9.465,
+        "spawn_markers": 0.009,
+        "update_room": 0.017
+      },
+      "redraws_per_frame": {},
+      "scenario": "homestead",
+      "standing": {
+        "draw_calls": 70.0,
+        "draw_calls_max": 70.0,
+        "drawing_ms_median": 1.111,
+        "fps_median": 598.802395209581,
+        "frame_ms_max": 2.968,
+        "frame_ms_mean": 1.73383682008368,
+        "frame_ms_median": 1.67,
+        "frame_ms_p95": 2.247,
+        "frames": 240,
+        "gpu_ms_median": 0.870999991893768,
+        "hitches": {},
+        "objects": 2367.0,
+        "physics_ms_median": 0.462,
+        "primitives": 7424.0,
+        "process_ms_median": 612.612,
+        "render_cpu_ms_median": 0.512000024318695,
+        "scripts_ms_median": 0.471,
+        "scripts_ms_p95": 0.758,
+        "static_mem_mb": 83.3422794342041,
+        "texture_mem_mb": 23.1103086471558,
+        "video_mem_mb": 33.5028028488159
+      }
+    },
+    "keep": {
+      "counts": {
+        "area2d": 0,
+        "lights_made": 1,
+        "lights_on": 1,
+        "nodes": 318,
+        "objects": 2699,
+        "physics_processing": {
+          "area_controller": 1,
+          "boss": 1,
+          "enemy": 29,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "dialogue_box": 1,
+          "heart_container": 1,
+          "player_controller": 1
+        },
+        "shader_materials": {},
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 196
+      },
+      "frame_parts": {
+        "_follow_hud": 0.042,
+        "_physics_process": 0.447,
+        "_show_bar": 0.229,
+        "_update_hud": 0.34,
+        "_update_light": 0.07,
+        "carrying_text": 0.049,
+        "fade_trees": 0.083,
+        "glows_now": 0.04,
+        "ground_detail_rebuild": 22.277,
+        "hand_entries": 0.212,
+        "scene_lights": 0.059,
+        "standing_points": 0.03,
+        "talkable_in_front": 0.008,
+        "usable_in_front": 0.016,
+        "walk_villagers": 0.008
+      },
+      "hour": "",
+      "load": {
+        "first_frame_ms": 53.842,
+        "make_ms": 2.42,
+        "read_ms": 39.971,
+        "ready_ms": 60.915,
+        "total_ms": 157.148
+      },
+      "ready_parts": {
+        "_add_ambience": 7.703,
+        "_add_animals": 0.039,
+        "_add_building": 0.009,
+        "_add_ground_detail": 21.814,
+        "_play_tune": 0.003,
+        "_refresh_doors": 0.114,
+        "_set_up_villagers": 0.025,
+        "_update_light": 0.247,
+        "ambience/scenery_stone": 1.099,
+        "ambience/scenery_trees": 1.349,
+        "ambience/tile_glows": 0.139,
+        "ambience/wall_relief": 4.177,
+        "ambience/water_surface": 0.052,
+        "ambience/window_glow": 0.067,
+        "height_grid": 4.842,
+        "height_shading": 16.445,
+        "spawn_markers": 0.024,
+        "update_room": 0.018
+      },
+      "redraws_per_frame": {
+        "enemy": 3.26
+      },
+      "scenario": "keep",
+      "standing": {
+        "draw_calls": 51.0,
+        "draw_calls_max": 51.0,
+        "drawing_ms_median": 0.919,
+        "fps_median": 709.219858156028,
+        "frame_ms_max": 5.108,
+        "frame_ms_mean": 1.83217154811716,
+        "frame_ms_median": 1.41,
+        "frame_ms_p95": 4.112,
+        "frames": 240,
+        "gpu_ms_median": 1.1360000371933,
+        "hitches": {},
+        "objects": 2235.0,
+        "physics_ms_median": 2.547,
+        "primitives": 4533.0,
+        "process_ms_median": 572.105,
+        "render_cpu_ms_median": 0.433999985456467,
+        "scripts_ms_median": 0.418,
+        "scripts_ms_p95": 0.547,
+        "static_mem_mb": 83.7595071792603,
+        "texture_mem_mb": 25.6273221969604,
+        "video_mem_mb": 41.9480237960815
+      }
+    },
+    "village_night": {
+      "counts": {
+        "area2d": 0,
+        "lights_made": 6,
+        "lights_on": 6,
+        "nodes": 300,
+        "objects": 2640,
+        "physics_processing": {
+          "area_controller": 1,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "critter": 7,
+          "dialogue_box": 1,
+          "heart_piece": 1,
+          "player_controller": 1,
+          "villager": 3
+        },
+        "shader_materials": {
+          "Sprite2D": 2,
+          "water_surface": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 174
+      },
+      "frame_parts": {
+        "_follow_hud": 0.029,
+        "_physics_process": 0.038,
+        "_show_bar": 0.214,
+        "_update_hud": 0.255,
+        "_update_light": 0.053,
+        "carrying_text": 0.045,
+        "fade_trees": 0.035,
+        "glows_now": 0.013,
+        "ground_detail_rebuild": 19.354,
+        "hand_entries": 0.206,
+        "scene_lights": 0.022,
+        "standing_points": 0.02,
+        "talkable_in_front": 0.007,
+        "usable_in_front": 0.007,
+        "walk_villagers": 0.01
+      },
+      "hour": "22:00",
+      "load": {
+        "first_frame_ms": 22.857,
+        "make_ms": 2.434,
+        "read_ms": 0.006,
+        "ready_ms": 56.743,
+        "total_ms": 82.04
+      },
+      "ready_parts": {
+        "_add_ambience": 3.515,
+        "_add_animals": 0.023,
+        "_add_building": 0.006,
+        "_add_ground_detail": 20.434,
+        "_play_tune": 0.006,
+        "_refresh_doors": 0.031,
+        "_set_up_villagers": 5.024,
+        "_update_light": 0.215,
+        "ambience/scenery_stone": 1.341,
+        "ambience/scenery_trees": 0.124,
+        "ambience/tile_glows": 0.14,
+        "ambience/wall_relief": 0.031,
+        "ambience/water_surface": 1.326,
+        "ambience/window_glow": 0.114,
+        "height_grid": 3.979,
+        "height_shading": 15.777,
+        "spawn_markers": 0.01,
+        "update_room": 0.013
+      },
+      "redraws_per_frame": {
+        "critter": 7.0,
+        "heart_piece": 1.0
+      },
+      "scenario": "village",
+      "standing": {
+        "draw_calls": 76.0,
+        "draw_calls_max": 78.0,
+        "drawing_ms_median": 1.087,
+        "fps_median": 464.037122969838,
+        "frame_ms_max": 3.531,
+        "frame_ms_mean": 2.22497907949791,
+        "frame_ms_median": 2.155,
+        "frame_ms_p95": 2.79,
+        "frames": 240,
+        "gpu_ms_median": 1.15100002288818,
+        "hitches": {},
+        "objects": 3173.0,
+        "physics_ms_median": 0.138,
+        "primitives": 6842.0,
+        "process_ms_median": 3.763,
+        "render_cpu_ms_median": 0.657999992370605,
+        "scripts_ms_median": 0.992,
+        "scripts_ms_p95": 1.311,
+        "static_mem_mb": 81.7318935394287,
+        "texture_mem_mb": 22.7776546478271,
+        "video_mem_mb": 32.9893779754639
+      }
+    },
+    "willowmere_night": {
+      "counts": {
+        "area2d": 0,
+        "lights_made": 12,
+        "lights_on": 12,
+        "nodes": 242,
+        "objects": 2592,
+        "physics_processing": {
+          "area_controller": 1,
+          "enemy": 5,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "critter": 8,
+          "dialogue_box": 1,
+          "heart_piece": 1,
+          "mist": 1,
+          "player_controller": 1,
+          "villager": 1
+        },
+        "shader_materials": {
+          "Sprite2D": 5,
+          "mist": 1,
+          "water_surface": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 119
+      },
+      "frame_parts": {
+        "_follow_hud": 0.023,
+        "_physics_process": 0.027,
+        "_show_bar": 0.233,
+        "_update_hud": 0.324,
+        "_update_light": 0.116,
+        "carrying_text": 0.05,
+        "fade_trees": 0.036,
+        "glows_now": 0.032,
+        "ground_detail_rebuild": 8.042,
+        "hand_entries": 0.229,
+        "scene_lights": 0.05,
+        "standing_points": 0.011,
+        "talkable_in_front": 0.003,
+        "usable_in_front": 0.003,
+        "walk_villagers": 0.007
+      },
+      "hour": "22:30",
+      "load": {
+        "first_frame_ms": 33.52,
+        "make_ms": 2.216,
+        "read_ms": 3.327,
+        "ready_ms": 34.898,
+        "total_ms": 73.961
+      },
+      "ready_parts": {
+        "_add_ambience": 2.909,
+        "_add_animals": 0.029,
+        "_add_building": 0.005,
+        "_add_ground_detail": 8.219,
+        "_play_tune": 0.007,
+        "_refresh_doors": 0.005,
+        "_set_up_villagers": 0.348,
+        "_update_light": 0.322,
+        "ambience/scenery_stone": 0.511,
+        "ambience/scenery_trees": 0.061,
+        "ambience/tile_glows": 0.127,
+        "ambience/wall_relief": 0.025,
+        "ambience/water_surface": 1.0,
+        "ambience/window_glow": 0.176,
+        "height_grid": 2.77,
+        "height_shading": 11.042,
+        "spawn_markers": 0.011,
+        "update_room": 0.015
+      },
+      "redraws_per_frame": {
+        "critter": 8.0,
+        "enemy": 1.23,
+        "heart_piece": 1.0
+      },
+      "scenario": "willowmere",
+      "standing": {
+        "draw_calls": 70.0,
+        "draw_calls_max": 70.0,
+        "drawing_ms_median": 3.172,
+        "fps_median": 246.305418719212,
+        "frame_ms_max": 5.502,
+        "frame_ms_mean": 4.0816820083682,
+        "frame_ms_median": 4.06,
+        "frame_ms_p95": 4.81,
+        "frames": 240,
+        "gpu_ms_median": 3.41400003433228,
+        "hitches": {},
+        "objects": 2545.0,
+        "physics_ms_median": 0.627,
+        "primitives": 5359.0,
+        "process_ms_median": 6.126,
+        "render_cpu_ms_median": 0.809000015258789,
+        "scripts_ms_median": 0.78,
+        "scripts_ms_p95": 0.984,
+        "static_mem_mb": 82.6327219009399,
+        "texture_mem_mb": 23.1936416625977,
+        "video_mem_mb": 39.4769439697266
+      }
+    }
+  },
+  "startup": {
+    "data_registry_reload_ms": 34.979,
+    "engine_to_script_msec": 1082,
+    "title": {
+      "first_frame_ms": 13.992,
+      "make_ms": 0.733,
+      "read_ms": 65.483,
+      "ready_ms": 19.733,
+      "total_ms": 99.941
+    }
+  },
+  "title": {
+    "draw_calls": 9.0,
+    "draw_calls_max": 9.0,
+    "drawing_ms_median": 1.028,
+    "fps_median": 858.369098712446,
+    "frame_ms_max": 2.923,
+    "frame_ms_mean": 1.24359832635983,
+    "frame_ms_median": 1.165,
+    "frame_ms_p95": 1.841,
+    "frames": 240,
+    "gpu_ms_median": 0.495000004768372,
+    "hitches": {},
+    "objects": 400.0,
+    "physics_ms_median": 97.713,
+    "primitives": 834.0,
+    "process_ms_median": 11.011,
+    "render_cpu_ms_median": 0.206000000238419,
+    "scripts_ms_median": 0.069,
+    "scripts_ms_p95": 0.131,
+    "static_mem_mb": 92.1615543365479,
+    "texture_mem_mb": 17.130259513855,
+    "video_mem_mb": 23.2448263168335
+  },
+  "title_to_area": {
+    "first_frame_ms": 22.335,
+    "made_and_ready_ms": 83.306,
+    "read_ms": 0.036,
+    "total_ms": 105.677
+  },
+  "warm_loads": {
+    "homestead_built_night": {
+      "first_frame_ms": 26.132,
+      "make_ms": 2.124,
+      "read_ms": 0.015,
+      "ready_ms": 43.378,
+      "total_ms": 71.649
+    },
+    "keep": {
+      "first_frame_ms": 28.658,
+      "make_ms": 2.412,
+      "read_ms": 0.014,
+      "ready_ms": 61.223,
+      "total_ms": 92.307
+    },
+    "village_night": {
+      "first_frame_ms": 27.454,
+      "make_ms": 2.588,
+      "read_ms": 0.015,
+      "ready_ms": 60.353,
+      "total_ms": 90.41
+    },
+    "willowmere_night": {
+      "first_frame_ms": 30.479,
+      "make_ms": 2.174,
+      "read_ms": 0.014,
+      "ready_ms": 36.544,
+      "total_ms": 69.211
+    }
+  }
+}

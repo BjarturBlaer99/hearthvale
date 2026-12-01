@@ -9,8 +9,8 @@ Shown the plan on 2026-11-30, the user said **"Approve as recommended"**: every 
 section 5 as recommended (D1 to D11; also in `docs/DECISIONS.md`). The order is **A, B, D, E, then
 C**; A and B (no pixel changes) are built and shown together; step E may spend up to 60
 generations. **Steps A and B are built (2026-12-01)** and approved the same day ("Approve, start
-D", shown the summary and the before-and-after numbers): see "A and B as built" at the end. Step D
-is next.
+D", shown the summary and the before-and-after numbers): see "A and B as built" at the end. **Step D is built
+(2026-12-01)** and waits for the user's review: see "D as built" at the end.
 
 ## 0. In short
 
@@ -514,3 +514,113 @@ from a second run, after the shading's order was made quicker.
   next things to batch, if it is ever needed.
 - **Left alone for a few minutes, the window shrank to 640x360** (likely the screen going to sleep),
   so the shots and measurements were taken again in short batches.
+
+## D as built (2026-12-01)
+
+Built in a session of its own, as approved ("Approve, start D"), with decisions D4 to D7 as
+recommended. No generation. All tests pass, **1,447 cases** (`--continue`, exit 0; 10 of them new).
+Seen in capture shots before and after (the `d_*.png` pictures in `polish-plan/`, before on the
+left), not played by hand. What building it decided is in `docs/DECISIONS.md` ("Polish step D as
+built").
+
+**D1, the banks (G1, decision D7).** `world/tiles/ground_edges.png`, row 8, cut again by script
+from PixelLab's own bank (D2, `art/pixellab/phase-d/D2/sheet.png`): its four colours brought onto
+the master palette as it stands (the dark rim `702d1f` against the land, the earths `a1572c` and
+`7b5033`, the foam `efeada`), each pixel of earth taken from D2's own straight bank at that depth,
+so its grain is D2's. As deep as D2 draws it on each side: four pixels of earth on a north bank,
+three on the west and east, one dark row on a south bank, then a broken line of foam. The water's
+inner corners are filled a pixel or two, and the corner pieces (land touching only diagonally) are
+a round ring about the land's corner, as deep as the banks they join. **The water's own foam
+follows each side's depth** (`WaterSurface.BANK` 4 on a north bank, as before; `BANK_SIDE` 3,
+`BANK_SOUTH` 1): it used to lie five pixels solid along every side, which made the cream band of
+the frame. Pictures: `d_bank_village_pond.png`, `d_bank_close.png`, `d_bank_stream.png`,
+`d_bank_farm_pond.png`, `d_willowmere_day.png`, `d_willowmere_night.png` (the islands read as land
+in water, no longer as boxes). Test: `ground_edges_sheet_test.gd` (every bank piece only the four
+colours, the dark rim on the land's edge, each side's earth as deep as `WaterSurface` says, the
+colours the master palette's). `docs/ASSETS.md` says so.
+
+**D2, lamp light on grass (G6).** Out of doors at night a lamp's glow (the "add" light that put
+yellow on green) keeps to the lamp, half its reach and half its strength
+(`Ambience.NIGHT_GLOW_REACH`, `NIGHT_GLOW_STRENGTH`), and the ground round it is lit by its pool
+alone, a dimmer amber light (`NIGHT_POOL_COLOR` `(1.0, 0.76, 0.54)`, `NIGHT_POOL_STRENGTH` 0.7): the
+path glows warm and the grass is a soft olive, no lime. Only lamps (`Ambience.LAMP`: street lamps,
+marsh lanterns, lamp posts, a carried lantern); fires, candles, crystals and wisps, indoors and the
+dark are as they were; `lights()` and `brightness_at()` untouched. Pictures:
+`d_lamps_village_night.png`, `d_lamps_yard_close.png`, `d_farm_at_night.png`. Test: a case in
+`day_test.gd` (the pool amber and as wide as ever, the glow kept to the lamp, a hearth as it was);
+the light tests pass as they stood.
+
+**D3, the silo's shadow (G7).** A building casts the shadow of its picture, not of its cells
+(`BuildingArt.shadow_of()`: each clear pixel within six of the picture to its north-west shaded,
+the nearer three darker, worked out once a run for each look). For the coop, the barn, the shed
+and their upgrades it is the old shadow, pixel for pixel; the silo's now hugs the round hut. The
+well casts none (its data) and the village's well and stall, shaded by cell by `HeightShading`,
+looked right: unchanged (`d_market_and_well.png`). Picture: `d_silo_shadow.png`. Test:
+`building_shadow_test.gd` (2).
+
+**D4, a rise's edges (G10).** Out of doors, open ground standing above its neighbour gets a pixel
+of light just inside its north and west dark edges and a shade inside its east one
+(`HeightShading.rise_edges()`, `RISE_LIGHT`, `RISE_SHADE`), as the walls' tops are edged; the dark
+outline stays. Not in dungeons (a pit's rim would catch it) nor on solid cells. Pictures:
+`d_rise_plateau.png`, `d_rise_close.png`, `d_rise_shepherd.png`. Test: `rise_edges_test.gd` (3);
+`shading_batches_test.gd` passes as it stood.
+
+**D5, the corner box and the bar (G4, decisions D4 and D5).** The corner says the day and the hour
+and the place, under the hearts and the energy: the "Carrying:" and "Item:" lines are gone (their
+labels, `set_items()`, `set_equipped()`, `carrying_text()`, `equipped_text()`); the box is about a
+third narrower and two lines shorter (`d_corner_box.png`, `d_corner_box_close.png`, before them the
+plan's own 07). **The item bar grows faint** (`ItemBar.FADED` 0.5, at a tree crown's pace) while
+the hero's figure on the screen touches it (`AreaController.hero_on_screen()`): the doorway of a
+dungeon room, a map's bottom edge (`d_item_bar_over_the_hero.png`, before it the plan's 08;
+`d_keep_doorway_after.png`; capture shot 225, new). Tests: `item_bar_fade_test.gd` (2); the
+corner's test in `polish_test.gd` changed to "only when and where"; the tests that read the two
+texts read the item's description (`ItemMenu.describe()`) or the Pack (`PackList.entries()`).
+
+**D6, the HUD's colours (G5, decision D6).** `ui/art/ui_parts.png` (the frame and the dial)
+brightened by the vibrant plan's own change, each of its 55 colours (none was the palette's) by the
+change itself, as V1 did the colours outside the palette, all still distinct; the colours in code
+with it: `PanelFrame` (the gold `ffbb2c`, its light `feeeb6`, the wood `432517`), `HeartsBar`,
+`EnergyBar`, `ItemBar`, and the dial's hand and pivot (`ClockDial`). The hearts' and bars' colours
+were the palette's before V1 and went to their twins in V1's own table, so they are the master
+palette's again; the golds are the frame picture's own. The change was written again from the
+vibrant plan's words (OKLab lightness `1-(1-L)^1.3`, chroma x1.5 made less rich where it would
+leave the screen's range, olive 8 degrees greener) and checked against V1's table: 104 of its 168
+colours exact, the rest within 6 a channel. Picture: `d_hud_colours.png`. Test:
+`hud_colours_test.gd` (2).
+
+### The numbers (`tools/perf.gd`, four places; raw in `polish-plan/d_before_perf.*` and `d_after_perf.*`)
+
+| Place | Draw calls before -> after | Scripts ms a frame (median) | Load ms |
+|---|---|---|---|
+| Village, night | 76 -> 77 | 0.99 -> 1.28 | 82 -> 124 |
+| Homestead, every building, night | 70 -> 64 | 0.47 -> 0.57 | 76 -> 177 |
+| Willowmere, night | 70 -> 65 | 0.78 -> 1.22 | 74 -> 93 |
+| The keep | 51 -> 51 | 0.42 -> 0.50 | 157 -> 219 |
+
+- **Draw calls held or fell.** The rise's lips cost the village one batch; the farm's and
+  Willowmere's fell.
+- **The loads and frame times can't be compared fairly from these runs.** Between the "before" run
+  and the "after" runs the laptop ran the whole suite and three capture runs: **the title screen,
+  which step D doesn't touch, went from 1.2 to 2.0 ms a frame, the title to the village from 106 to
+  180 ms, and the keep's load from 157 to 219 ms** (nothing of the keep's load changed: its rise
+  edges are off). Three "after" runs gave 742, 231 and 219 ms for the keep and 107, 121 and 177 ms
+  for the farm; the first had two one-off stalls of 360 and 420 ms outside every part the tool
+  times. As section 1 says, these swing about twofold as the laptop warms.
+- **What step D adds, measured where it is:** the shading put together with and without the rise's
+  lips, in one process, several times each map: the same within the noise (village 19 to 23 ms
+  either way, the farm 13 to 19, the North Fields 16 to 25). A first try asked every open cell for
+  its lips and cost the farm 6 to 10 ms a load; it was mended before the commit (the sides are found
+  in the loop that already finds them). The silo's shadow is worked out once a run (the farm's
+  `_add_building` 1.2 to 1.5 ms); the bar's fade is one rectangle a frame.
+
+### Known issues
+
+- **The load times above are a noisy laptop's**, not a fair comparison (said above). A run on a cool
+  machine, the commit before and this one in turn, would settle it.
+- **The bank was looked at in capture shots only.** Where a south bank (one row) meets a side bank
+  (three), the ring round the corner is small.
+- **The lamps' light may now be a little dim** for the user's taste: the pool's strength (0.7) is one
+  number in `Ambience`.
+- **The HUD's light gold** (`fedb60` before) is now nearly cream (`feeeb6`), as the world's golds
+  went in V1: the change makes the brightest yellows paler, not richer.
+- `tools/capture.gd` gains shot 225 (the hero in the keep's doorway under the faint bar).

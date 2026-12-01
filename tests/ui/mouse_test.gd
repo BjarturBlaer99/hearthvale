@@ -325,7 +325,7 @@ func test_the_sword_can_be_taken_in_hand_again_on_the_bar() -> void:
 	assert_that(GameState.equipped).override_failure_message("the sword in hand: nothing on the item button").is_equal(&"")
 	assert_int(GameState.item_count(&"wooden_sword")).is_equal(1)
 	village._update_hud()
-	assert_bool(village.hud.shown_lines().has(AreaController.equipped_text())).override_failure_message("no item line on the HUD").is_false()
+	assert_array(Array(village.hud.shown_lines())).override_failure_message("no item line on the HUD").is_equal([GameState.time_text(), village.area_name])
 	assert_bool(village.use_hand()).is_true()
 	assert_array(_heard).contains([&"sword"])
 	assert_int(GameState.item_count(&"arrow")).override_failure_message("the bow stays in the pack").is_equal(4)
