@@ -11,7 +11,9 @@ C**; A and B (no pixel changes) are built and shown together; step E may spend u
 generations. **Steps A and B are built (2026-12-01)** and approved the same day ("Approve, start
 D", shown the summary and the before-and-after numbers): see "A and B as built" at the end. **Step D is built
 (2026-12-01)** and approved the same day ("Approve, start E", shown the summary and the pictures
-before and after): see "D as built" at the end. Step E is next.
+before and after): see "D as built" at the end. **Step E is built (2026-12-01)** and approved the
+same day ("Approve E", shown the summary and the pictures before and after): see "E as built" at
+the end. Step C is next.
 
 ## 0. In short
 
