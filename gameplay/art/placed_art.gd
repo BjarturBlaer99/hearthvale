@@ -7,7 +7,12 @@ extends RefCounted
 ## draws these too). A thing that joins its neighbours (Placement.joins) is put together from
 ## its own frame and, toward each neighbour that joins, a rail: "<frame>_n", "<frame>_e" (the
 ## west one is the east one mirrored) and "<frame>_s". One with a "<frame>_v" stands in a run
-## going north and south as that picture (a gate). A thing that gives light shows "<frame>_lit"
+## going north and south as that picture (a gate). Since the polish plan's step E (2026-12-01) a
+## north or south neighbour is joined by "<frame>_vn" / "<frame>_vs" where they exist (two thin
+## rails, narrower than the post, so a run down the screen reads as posts and rails, not one
+## pole), the post itself is "<frame>_corner" (its cap lit) wherever a run goes north or south,
+## and an upright "<frame>_ns" stands in for "<frame>_v". The older frames stay where they are.
+## A thing that gives light shows "<frame>_lit"
 ## while it burns (a lamp post), and a sapling its stage's picture (Placement.frame_of). "hand"
 ## is the build bar's first slot.
 
@@ -21,6 +26,7 @@ const FRAMES: Dictionary = {
 	&"flower_bed_red": 14, &"oak_sapling": 15, &"oak_sapling_1": 16, &"oak_sapling_2": 17, &"hand": 18,
 	&"lamp_post": 19, &"flower_bed_yellow": 20, &"flower_bed_blue": 21,
 	&"cherry_sapling": 22, &"cherry_sapling_1": 23, &"cherry_sapling_2": 24,
+	&"fence_vn": 25, &"fence_vs": 26, &"fence_corner": 27, &"gate_ns": 28,
 }
 ## The neighbours a thing joins, as bits: north, east, south, west.
 const NORTH: int = 1
@@ -60,20 +66,34 @@ static func pieces(item: Dictionary, age: int = 0, joined: int = 0, lit: bool = 
 		frame = StringName("%s_lit" % frame)
 	if not Placement.joins(item):
 		return [[frame, false]]
-	var upright: StringName = StringName("%s_v" % frame)
-	if FRAMES.has(upright) and (joined & (NORTH | SOUTH)) != 0 and (joined & (EAST | WEST)) == 0:
+	var upright: StringName = _first_of(frame, ["_ns", "_v"])
+	if upright != &"" and (joined & (NORTH | SOUTH)) != 0 and (joined & (EAST | WEST)) == 0:
 		return [[upright, false]]
 	var out: Array = []
-	if joined & NORTH and FRAMES.has(StringName("%s_n" % frame)):
-		out.append([StringName("%s_n" % frame), false])
+	var north: StringName = _first_of(frame, ["_vn", "_n"])
+	var south: StringName = _first_of(frame, ["_vs", "_s"])
+	var post: StringName = frame
+	if (joined & (NORTH | SOUTH)) != 0 and FRAMES.has(StringName("%s_corner" % frame)):
+		post = StringName("%s_corner" % frame)
+	if joined & NORTH and north != &"":
+		out.append([north, false])
 	if joined & WEST and FRAMES.has(StringName("%s_e" % frame)):
 		out.append([StringName("%s_e" % frame), true])
 	if joined & EAST and FRAMES.has(StringName("%s_e" % frame)):
 		out.append([StringName("%s_e" % frame), false])
-	out.append([frame, false])
-	if joined & SOUTH and FRAMES.has(StringName("%s_s" % frame)):
-		out.append([StringName("%s_s" % frame), false])
+	out.append([post, false])
+	if joined & SOUTH and south != &"":
+		out.append([south, false])
 	return out
+
+
+## The first of `frame` + each of `endings` that the sheet has, or empty.
+static func _first_of(frame: StringName, endings: Array) -> StringName:
+	for ending: String in endings:
+		var name: StringName = StringName("%s%s" % [frame, ending])
+		if FRAMES.has(name):
+			return name
+	return &""
 
 
 ## Draws `item` on `canvas` as it lies or stands in a cell whose top-left is `origin`.

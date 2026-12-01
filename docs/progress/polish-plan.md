@@ -625,3 +625,78 @@ colours exact, the rest within 6 a channel. Picture: `d_hud_colours.png`. Test:
 - **The HUD's light gold** (`fedb60` before) is now nearly cream (`feeeb6`), as the world's golds
   went in V1: the change makes the brightest yellows paler, not richer.
 - `tools/capture.gd` gains shot 225 (the hero in the keep's doorway under the faint bar).
+
+## E as built (2026-12-01)
+
+Built in a session of its own, as approved ("Approve, start E"), with decisions D8, D9 and D11 as
+recommended. **10 generations of the 60** (one call; the balance 1,470). Every piece was shown to
+the user as candidates first and fitted after their pick (the `e_pick_*.png` pictures here); all
+four picks were the recommended ones. All tests pass, **1,453 cases** (`--continue`, exit 0; 6 new cases in
+`tests/world/polish_e_test.gd`, and the decor, placement, build-mode and building tests changed
+where they named the old pieces). Seen in capture shots before and after (the `e_*.png` pictures,
+before on the left), not played by hand. What building it decided is in `docs/DECISIONS.md`
+("Polish step E as built").
+
+**E1, fences that join down the screen (G2, D8): the user's "B two rails".** By script from the
+fence's own drawn wood, no generation: four frames at the end of `gameplay/art/placed.png`
+(`fence_vn`, `fence_vs`: two thin rails, narrower than the post; `fence_corner`: the post with its
+cap lit, used wherever a run goes north or south; `gate_ns`: the gate in such a run), chosen by
+`PlacedArt.pieces()` over the old frames, which stay where they were. **The maps' fences are now
+the same fence:** sixteen tiles at the end of the atlas (rows 36 and 37, `GreyboxTiles.FENCE_KINDS`),
+each the placed fence's pieces put together for one way of joining, and `build_maps.gd` lays each
+map's fence cell by the fences beside it (the village's field and the North Fields' plot,
+re-baked). Pictures: `e_fence_village_field.png`, `e_fence_training_yard.png`,
+`e_fence_north_fields.png`, `e_fence_placed_yard.png`, `e_fence_hens_pasture.png`,
+`e_fence_sheep_pasture.png`. Tests: the maps' fences join exactly their neighbours, and every one of
+the sixteen tiles equals the placed fence put together by `PlacedArt` (pixel for pixel).
+
+**E2, the coop's and the barn's rooms (G3, D9): the user's "As shown".** One PixelLab call (PE1 in
+`art/pixellab/prompts.md`: 64 candidates at 16 px, the game's own props as style; all in
+`art/pixellab/polish-e/E2/`), thirteen of them fitted onto the master palette (worst 13 in Lab)
+and stood on the floor: the coop's three nest boxes, its roost, feeder and sack of grain (row 33,
+after the shed's two), the barn's hay racks, stall doors, milk churn, grain bin, bales and pail, and
+straw (row 34). Each stands in the cell of the shelf, barrel, table or stool it replaced, as solid
+and as tall for shading; straw lies where the coop's rug lay and on the barn's floor (walked on).
+Pictures: `e_coop_room.png`, `e_barn_room.png`. Test: every cell of both rooms is as solid and as
+tall as before.
+
+**E3, the rooms' back walls (G3, D9).** By script on the inner wall's own face, in its colours: a
+row at the end of `world/tiles/relief.png` (plaster under a timber wall plate, the same with a
+four-paned window, a timber post). `WallRelief` lays a room's back wall (a timber face risen over
+the wall behind it) by its column: a post every third column and wherever the wall begins or ends
+(so the hearth is framed), a window at columns 2 and 8. Every room with timber walls has it: the
+farmhouse, Bram's, Wenna's, Tilda's, the coop, the barn, the shed. Pictures:
+`e_farmhouse_wall.png`, `e_elder_house_wall.png`, `e_weaver_house_wall.png`, `e_shop_wall.png`,
+`e_shed_wall.png`. Test: the rule, and the farmhouse's window and posts drawn where it says.
+
+**E4, chimneys by roof (G8): the user's "B drawn".** Square stacks drawn by script in the old
+chimney's shape (stone courses in the palette's greys, dark-mortared brick), preferred to the
+probe's slots 12 and 13, which read as sacks at this size. Row 35 of the atlas; a map's or a
+building's "chimney" is stone or brick by the roof under it (`GreyboxTiles.chimney_on`): the
+village's two thatched cottages and Tilda's slate stone, the clay house brick, the farmhouse
+(thatch) and the shed (slate) stone. Pictures: `e_chimneys_village.png`, `e_chimneys_square.png`,
+`e_chimneys_farm.png`.
+
+**E5, the canopy (G9): the user's "A oak crowns".** Four tiles (row 35) cut by script from one
+picture of `scenery.png`'s oak crown laid overlapping (and mirrored) on a lattice of (64, 0) and
+(32, 16) pixels, on the canopy's own darkest green; a cell shows the tile (x + 2y) mod 4
+(`GreyboxTiles.canopy_kind`), so the tiles join at every edge. It reads as crowns, not a
+wallpaper; the pattern repeats every four cells across, half a round on each row down. The Old Wood
+re-baked. Pictures: `e_canopy_old_wood.png`, `e_canopy_wood_road.png`. Test: the rule, the four
+tiles different and closed, the Old Wood showing all four where trees stand on every side.
+
+**Nothing in play changed:** no cell's solidity or height (the rooms are tested), no timing, hits
+or collisions; nothing moves. The atlas is 38 rows (`art/sheets.json`), `relief.png` 96 by 136,
+`placed.png` 29 frames; every new pixel is the master palette's (the art tests).
+
+### Known issues
+
+- **Two fences side by side still join across** (the plan's 03 picture: a double run shows rungs).
+  The joins were left as they stand (`Placement.joins`); mending it would be a rule for which
+  neighbours a fence joins.
+- **The canopy's repeat can be seen** on a wide stretch of the Old Wood as a diagonal rhythm of
+  crowns, far less than the old 16-pixel wallpaper. More tiles (a lattice of 9) would hide it.
+- **The window is small** (8 by 10 px) and drawn by script, not PixelLab; the user may want it
+  larger or drawn again.
+- **Seen in capture shots only;** the rooms' new furniture at night and the canopy at dusk were not
+  looked at.

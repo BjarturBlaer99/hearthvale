@@ -238,14 +238,22 @@ static func tiles_of(blocks: Array) -> Dictionary:
 	return out
 
 
-## The decorations laid over its tiles (a chimney): cell -> kind.
+## The decorations laid over its tiles (a chimney): cell -> kind. A "chimney" is stone or brick
+## by the roof under it (GreyboxTiles.chimney_on, the polish plan's step E).
 static func decor_of(blocks: Array) -> Dictionary:
 	var out: Dictionary = {}
+	var tiles: Dictionary = {}
 	for block: Variant in blocks:
 		if _is_block(block) and GreyboxTiles.HOUSE_DECOR_KINDS.has(str(block[4])):
+			if tiles.is_empty():
+				tiles = tiles_of(blocks)
 			for y: int in int(block[3]):
 				for x: int in int(block[2]):
-					out[Vector2i(int(block[0]) + x, int(block[1]) + y)] = str(block[4])
+					var cell: Vector2i = Vector2i(int(block[0]) + x, int(block[1]) + y)
+					var kind: String = str(block[4])
+					if kind == "chimney" and str(tiles.get(cell, "")).begins_with("roof"):
+						kind = GreyboxTiles.chimney_on(str(tiles[cell]))
+					out[cell] = kind
 	return out
 
 

@@ -279,11 +279,16 @@ const MAPS: Dictionary = {
 			[10, 0, 1, 9, 0, "inner_wall"],
 			[0, 8, 11, 1, 0, "inner_wall"],
 			[5, 8, 1, 1, 0, "doormat"],
-			[1, 2, 3, 1, 0, "shelf"],
-			[7, 2, 3, 1, 0, "shelf"],
-			[1, 7, 1, 1, 0, "barrel"],
-			[9, 7, 1, 1, 0, "barrel"],
-			[4, 4, 3, 2, 0, "rug"],
+			# Furnished for hens since the polish plan's step E (it had the house's shelves,
+			# barrels and rug), each in the cell of what it replaced: nest boxes, a roost, a
+			# feeder, a sack of grain, and straw where the rug lay.
+			[1, 2, 1, 1, 0, "nest_egg"],
+			[2, 2, 1, 1, 0, "nest_straw"],
+			[3, 2, 1, 1, 0, "nest_eggs"],
+			[7, 2, 3, 1, 0, "roost"],
+			[1, 7, 1, 1, 0, "feeder"],
+			[9, 7, 1, 1, 0, "grain_sack"],
+			[4, 4, 3, 2, 0, "straw"],
 		],
 	},
 	"barn": {
@@ -296,12 +301,16 @@ const MAPS: Dictionary = {
 			[10, 0, 1, 9, 0, "inner_wall"],
 			[0, 8, 11, 1, 0, "inner_wall"],
 			[5, 8, 1, 1, 0, "doormat"],
-			[2, 2, 3, 1, 0, "table"],
-			[6, 2, 3, 1, 0, "table"],
-			[1, 2, 1, 1, 0, "barrel"],
-			[9, 2, 1, 1, 0, "barrel"],
-			[1, 6, 1, 2, 0, "barrel"],
-			[9, 7, 1, 1, 0, "stool"],
+			# Furnished for sheep and cows since the polish plan's step E (it had tables,
+			# barrels and a stool), each in the cell of what it replaced: hay racks, stall
+			# doors, a milk churn, a grain bin, two bales, a pail, and straw on the floor.
+			[2, 2, 3, 1, 0, "hay_rack"],
+			[6, 2, 3, 1, 0, "stall_door"],
+			[1, 2, 1, 1, 0, "milk_churn"],
+			[9, 2, 1, 1, 0, "grain_bin"],
+			[1, 6, 1, 2, 0, "hay_bale"],
+			[9, 7, 1, 1, 0, "milk_pail"],
+			[4, 5, 3, 2, 0, "straw"],
 		],
 	},
 	"shed": {
@@ -1423,6 +1432,8 @@ func _decorate(root: Node, height_layer: TileMapLayer, map: Dictionary, props: D
 		var prop: String = str(props[cell])
 		if prop == "prop_tree":
 			prop = _tree_kind(cell, props, map["size"])
+		elif prop == "prop_fence":
+			prop = _fence_kind(cell, props)
 		decor.set_cell(cell, GreyboxTiles.SOURCE_ID, GreyboxTiles.coords(prop))
 	# The Old Quarry's sketches draw their rails; a sketch with a legend of its own has none.
 	var rails: Array = [] if map.has("legend") else _sketch_marks(map, SKETCH_RAILS, "rails")
@@ -1433,7 +1444,8 @@ func _decorate(root: Node, height_layer: TileMapLayer, map: Dictionary, props: D
 			return ERR_INVALID_DATA
 		for y: int in range(block[1], block[1] + block[3]):
 			for x: int in range(block[0], block[0] + block[2]):
-				decor.set_cell(Vector2i(x, y), GreyboxTiles.SOURCE_ID, GreyboxTiles.coords(kind))
+				var laid: String = _chimney_kind(Vector2i(x, y), map) if kind == "chimney" else kind
+				decor.set_cell(Vector2i(x, y), GreyboxTiles.SOURCE_ID, GreyboxTiles.coords(laid))
 	var scatter: Dictionary = map.get("scatter", {})
 	if scatter.is_empty():
 		return OK
@@ -1496,10 +1508,30 @@ func _tree_kind(cell: Vector2i, props: Dictionary, size: Vector2i) -> String:
 		if Rect2i(Vector2i.ZERO, size).has_point(neighbour) and str(props.get(neighbour, "")) != "prop_tree":
 			hemmed_in = false
 	if hemmed_in:
-		return "prop_canopy"
+		return GreyboxTiles.canopy_kind(cell)
 	var grove: Vector2i = Vector2i(floori(float(cell.x) / GROVE), floori(float(cell.y) / GROVE))
 	var roll: int = _cell_hash(grove, 29) % 6
 	return "prop_tree" if roll < 3 else ("prop_tree_b" if roll < 5 else "prop_tree_c")
+
+
+## The fence at `cell`, joined to the fences beside it (polish step E): the tile for its bits,
+## north 1, east 2, south 4, west 8, as the placed fence is put together.
+func _fence_kind(cell: Vector2i, props: Dictionary) -> String:
+	var bits: int = 0
+	for way: Array in [[Vector2i.UP, 1], [Vector2i.RIGHT, 2], [Vector2i.DOWN, 4], [Vector2i.LEFT, 8]]:
+		if str(props.get(cell + (way[0] as Vector2i), "")) == "prop_fence":
+			bits |= int(way[1])
+	return GreyboxTiles.fence_kind(bits)
+
+
+## The chimney at `cell` (polish step E): stone or brick by the roof block it stands on.
+func _chimney_kind(cell: Vector2i, map: Dictionary) -> String:
+	var roof: String = ""
+	for block: Array in map.get("blocks", []):
+		var kind: String = str(block[5])
+		if kind.begins_with("roof") and Rect2i(block[0], block[1], block[2], block[3]).has_point(cell):
+			roof = kind
+	return GreyboxTiles.chimney_on(roof) if roof != "" else "chimney"
 
 
 ## Cells the hero uses or arrives at: every Interactables child (with its size, if it has

@@ -50,7 +50,7 @@ func test_decorations_never_hide_the_way() -> void:
 			match tile.y:
 				GreyboxTiles.ROW_PROPS_B, GreyboxTiles.ROW_PROPS_C:
 					pass
-				GreyboxTiles.ROW_PROPS, GreyboxTiles.ROW_TREES:
+				GreyboxTiles.ROW_PROPS, GreyboxTiles.ROW_TREES, GreyboxTiles.ROW_FENCES, GreyboxTiles.ROW_FENCES + 1:
 					assert_bool(under.y == GreyboxTiles.ROW_SOLID_GROUND or under == marsh_solid).override_failure_message(where + ": props stand on solid ground").is_true()
 				GreyboxTiles.ROW_MARSH_DECOR:
 					var marsh_kind: String = GreyboxTiles.MARSH_DECOR_KINDS[tile.x]
@@ -75,8 +75,16 @@ func test_decorations_never_hide_the_way() -> void:
 				GreyboxTiles.ROW_HOUSE_DECOR:
 					# A chimney, the chapel's cross or the shop's sign.
 					assert_bool(grid.is_solid(cell) and grid.height_at(cell) == 3).override_failure_message(where + ": a house's overlay sits on the house").is_true()
+				GreyboxTiles.ROW_HOUSE_DECOR_B:
+					if tile.x < GreyboxTiles.CANOPY_COLUMN:
+						# A stone or brick chimney (polish step E) sits on the house.
+						assert_bool(grid.is_solid(cell) and grid.height_at(cell) == 3).override_failure_message(where + ": a chimney sits on the house").is_true()
+					else:
+						# The canopy's four tiles are props, as the one tile was.
+						assert_int(under.y).override_failure_message(where + ": the canopy stands on solid ground").is_equal(GreyboxTiles.ROW_SOLID_GROUND)
 				GreyboxTiles.ROW_SMOKE:
-					assert_that(decor.get_cell_atlas_coords(cell + Vector2i.DOWN)).override_failure_message(where + ": smoke rises from a chimney").is_equal(GreyboxTiles.coords("chimney"))
+					var below: Vector2i = decor.get_cell_atlas_coords(cell + Vector2i.DOWN)
+					assert_bool([GreyboxTiles.coords("chimney"), GreyboxTiles.coords("chimney_stone"), GreyboxTiles.coords("chimney_brick")].has(below)).override_failure_message(where + ": smoke rises from a chimney").is_true()
 					assert_bool(busy.has(cell)).override_failure_message(where + ": nothing on what the hero uses or arrives at").is_false()
 				GreyboxTiles.ROW_DECOR:
 					decorations[area_id] = int(decorations.get(area_id, 0)) + 1
@@ -128,19 +136,31 @@ func test_houses_have_two_storeys_under_a_gabled_roof_and_stay_solid() -> void:
 func test_houses_carry_chimneys_that_smoke_a_cross_and_a_sign() -> void:
 	var decor: TileMapLayer = _scene(&"village").get_node(^"Decor")
 	var smoke: Vector2i = GreyboxTiles.coords("smoke")
+	var height: TileMapLayer = _scene(&"village").get_node(^"Height")
+	var kinds: Dictionary = {}
 	for chimney: Vector2i in [Vector2i(10, 11), Vector2i(18, 11), Vector2i(32, 11), Vector2i(10, 21)]:
-		assert_that(decor.get_cell_atlas_coords(chimney)).override_failure_message("a chimney at %s" % chimney).is_equal(GreyboxTiles.coords("chimney"))
+		# Stone on thatch and slate, brick on clay (the polish plan's step E).
+		var roof: Vector2i = height.get_cell_atlas_coords(chimney)
+		var on_clay: bool = roof == GreyboxTiles.coords("roof") or roof == GreyboxTiles.coords("roof_top") 			or roof == GreyboxTiles.coords("roof_eave") or roof.y == GreyboxTiles.ROW_HOUSE and roof.x < 6
+		var kind: String = "chimney_brick" if on_clay else "chimney_stone"
+		kinds[kind] = true
+		assert_that(decor.get_cell_atlas_coords(chimney)).override_failure_message("a %s at %s" % [kind, chimney]).is_equal(GreyboxTiles.coords(kind))
 		assert_that(decor.get_cell_atlas_coords(chimney + Vector2i.UP)).override_failure_message("smoke above %s" % chimney).is_equal(smoke)
 	assert_that(decor.get_cell_atlas_coords(Vector2i(23, 2))).is_equal(GreyboxTiles.coords("cross_l"))
 	assert_that(decor.get_cell_atlas_coords(Vector2i(24, 2))).is_equal(GreyboxTiles.coords("cross_r"))
 	assert_that(decor.get_cell_atlas_coords(Vector2i(9, 23))).override_failure_message("the shop's sign").is_equal(GreyboxTiles.coords("shop_sign"))
+	assert_int(kinds.size()).override_failure_message("the village has both chimneys").is_equal(2)
+	assert_that(_scene(&"homestead").get_node(^"Decor").get_cell_atlas_coords(Vector2i(30, 8))).override_failure_message("stone on the farmhouse's thatch").is_equal(GreyboxTiles.coords("chimney_stone"))
 	var source: TileSetAtlasSource = decor.tile_set.get_source(GreyboxTiles.SOURCE_ID)
 	assert_int(source.get_tile_animation_frames_count(smoke)).override_failure_message("the smoke stands still (2026-11-13)").is_equal(1)
 
 
 func test_woods_mix_three_kinds_of_tree_and_close_into_a_canopy() -> void:
 	var trees: Array[Vector2i] = [GreyboxTiles.coords("prop_tree"), GreyboxTiles.coords("prop_tree_b"), GreyboxTiles.coords("prop_tree_c")]
-	var canopy: Vector2i = GreyboxTiles.coords("prop_canopy")
+	# The closed canopy is four tiles since the polish plan's step E, laid by a fixed rule.
+	var canopies: Array[Vector2i] = []
+	for kind: String in GreyboxTiles.CANOPY_KINDS:
+		canopies.append(GreyboxTiles.coords(kind))
 	for area_id: StringName in [&"old_wood", &"village", &"south_field", &"north_fields"]:
 		var scene: Node = _scene(area_id)
 		var decor: TileMapLayer = scene.get_node(^"Decor")
@@ -148,21 +168,27 @@ func test_woods_mix_three_kinds_of_tree_and_close_into_a_canopy() -> void:
 		var counts: Dictionary = {}
 		for cell: Vector2i in decor.get_used_cells():
 			var tile: Vector2i = decor.get_cell_atlas_coords(cell)
-			if tile != canopy and not trees.has(tile):
+			if not canopies.has(tile) and not trees.has(tile):
 				continue
 			counts[tile] = int(counts.get(tile, 0)) + 1
 			var hemmed_in: bool = true
 			for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 				var beside: Vector2i = decor.get_cell_atlas_coords(cell + side)
-				if bounds.has_point(cell + side) and beside != canopy and not trees.has(beside):
+				if bounds.has_point(cell + side) and not canopies.has(beside) and not trees.has(beside):
 					hemmed_in = false
-			assert_bool(tile == canopy).override_failure_message("%s %s: a canopy exactly where trees stand on every side" % [area_id, cell]).is_equal(hemmed_in)
+			assert_bool(canopies.has(tile)).override_failure_message("%s %s: a canopy exactly where trees stand on every side" % [area_id, cell]).is_equal(hemmed_in)
+			if hemmed_in:
+				assert_that(tile).override_failure_message("%s %s: the canopy's tile by its rule" % [area_id, cell]).is_equal(GreyboxTiles.coords(GreyboxTiles.canopy_kind(cell)))
 		# Only the Old Wood is a wood since the vibrant plan's V2 (2026-11-29): the woods round
 		# the other maps' edges were taken away, and their few trees stand alone or in groves.
 		if area_id == &"old_wood":
 			for tree: Vector2i in trees:
 				assert_int(int(counts.get(tree, 0))).override_failure_message("%s has every kind of tree" % area_id).is_greater(2)
-			assert_int(int(counts.get(canopy, 0))).override_failure_message("the Old Wood is thick").is_greater(40)
+			var canopy_cells: int = 0
+			for canopy: Vector2i in canopies:
+				assert_int(int(counts.get(canopy, 0))).override_failure_message("the Old Wood shows all four canopy tiles").is_greater(5)
+				canopy_cells += int(counts.get(canopy, 0))
+			assert_int(canopy_cells).override_failure_message("the Old Wood is thick").is_greater(40)
 
 
 func test_the_well_is_four_quarters_on_solid_ground() -> void:

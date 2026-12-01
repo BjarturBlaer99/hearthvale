@@ -677,3 +677,43 @@ slant"; 13 "a short red brick chimney stack with a dark opening on top, seen fro
 slant"; 14 "a cream plastered interior wall with dark timber beams, front view, filling the whole
 square edge to edge"; 15 "a wooden plank interior wall with a small shelf of clay jars, front
 view, filling the whole square edge to edge".
+
+## The polish plan's step E (2026-12-01; `docs/progress/polish-plan.md`, "E as built")
+
+| # | Tool | Words | Settings | Gens | Result |
+|---|---|---|---|---|---|
+| PE1 | `create_1_direction_object` | description: "small furnishing inside a cosy medieval farm's hen coop or cow barn," + the style sentence; 32 `item_descriptions` (below), the other 32 slots from the description | top-down, 16 px (64 candidates, the size set by the style pictures), seven of the game's own 16 px pictures as style: `placed.png`'s bench and gate, `crafted.png`'s chest, the atlas's crate, keg, hay and logs (row 13); no palette | 10 | object `cb012e15-196b-4ec7-98f3-727166e78b88`, all 64 in `polish-e/E2/` (`frame_<i>.png`, a contact sheet `sheet.png`); left in review on PixelLab |
+
+**PE1's words, slot by slot** (each as written): 0 "a wooden hen nesting box full of golden straw
+with one brown egg, front view, filling the width"; 1 "... no egg ..."; 2 "... with two eggs ..."; 3
+"a square wooden nest box open at the front, straw spilling over its lip, front view"; 4 "a hen
+roost: a wooden frame with two thin horizontal perch bars, front view, filling the width"; 5 "a
+wooden hen roost ladder of three thin rungs leaning on the wall, front view, filling the width"; 6
+"a long thin wooden perch pole on two short posts, front view, filling the width"; 7 "a small wooden
+hen feeder box full of yellow grain, front view"; 8 "a round tin hen feeder with grain around its
+foot, front view"; 9 "a shallow wooden water trough for hens, front view"; 10 "a burlap sack of
+grain tied at the top, front view"; 11 "an open burlap sack of grain, front view"; 12 "loose golden
+straw scattered thinly on wooden floorboards, seen from above, filling the whole square edge to
+edge"; 13 "a thick bed of golden straw seen from above, filling the whole square edge to edge"; 14
+"a few wisps of straw on wooden floorboards, seen from above, filling the whole square edge to
+edge"; 15 "a wooden hay rack on the wall full of hay over a feed trough, front view, filling the
+width"; 16 "a long wooden feed trough full of hay, front view, filling the width"; 17 "a wooden hay
+rack of slats full of hay, front view, filling the width"; 18 "a wooden barn stall half-door with an
+iron latch, front view, filling the width"; 19 "a wooden stall partition of planks with a post,
+front view, filling the square"; 20 "a grey metal milk churn with a lid, front view"; 21 "a wooden
+milk pail with an iron band, front view"; 22 "a tin milk pail with a handle, front view"; 23 "a
+square bale of golden hay tied with twine, front view"; 24 "a round heap of hay, front view"; 25 "a
+pitchfork standing in a small heap of hay, front view"; 26 "a wooden water trough for cows, front
+view, filling the width"; 27 "a wooden salt lick block on a post, front view"; 28 "a wooden
+three-legged milking stool, front view"; 29 "a wooden bucket of oats, front view"; 30 "a wooden
+grain bin with a lid, front view"; 31 "a cow's bell on a leather strap hanging on a peg, front view".
+
+**What became what** (the user's "As shown"): the coop's nest boxes 0 (`nest_egg`), 1 (`nest_straw`),
+2 (`nest_eggs`), its roost 4 (three cells), feeder 7, sack 11; the barn's hay racks 15, stall doors
+18, milk churn 20, grain bin 30, bales 23, pail 21; straw 12 on both floors. Each brought onto the
+master palette by the nearest colour in Lab (worst 13), stood on the floor tile. **Not generated:**
+the fence's north-south pieces (by script from the fence's own wood, the user's "B two rails"), the
+chimneys (by script, the user's "B drawn" over the probe's slots 12 and 13), the back wall (by
+script on the inner wall's face) and the canopy (by script from `scenery.png`'s oak crowns, the
+user's "A oak crowns"). **Spent in step E: 10 generations** (of the 60 allowed); the balance after,
+1,470.

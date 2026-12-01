@@ -96,6 +96,13 @@ func _initialize() -> void:
 		_fixed(source, GreyboxTiles.coords(kind), 3, true)
 	for index: int in GreyboxTiles.FURNITURE_C_KINDS.size():
 		_fixed(source, Vector2i(index, GreyboxTiles.ROW_FURNITURE_C), GreyboxTiles.FURNITURE_C_HEIGHTS[index], true)
+	# The polish plan's step E: the barn's furniture, straw on a floor (walked on, as a rug),
+	# chimneys by roof and the canopy's four tiles (Decor), and the maps' joined fences (props).
+	for index: int in GreyboxTiles.FURNITURE_D_KINDS.size():
+		_fixed(source, Vector2i(index, GreyboxTiles.ROW_FURNITURE_D), GreyboxTiles.FURNITURE_D_HEIGHTS[index], true)
+	_fixed(source, GreyboxTiles.coords(GreyboxTiles.STRAW), 0, false)
+	for kind: String in GreyboxTiles.HOUSE_DECOR_B_KINDS + GreyboxTiles.CANOPY_KINDS + GreyboxTiles.FENCE_KINDS:
+		_fixed(source, GreyboxTiles.coords(kind), 0, false)
 	# Water: one tile that plays its frames (which lie to its right) in a loop.
 	var water: Vector2i = Vector2i(0, GreyboxTiles.ROW_WATER)
 	_fixed(source, water, 0, true)

@@ -296,11 +296,16 @@ func test_the_pictures_of_a_thing_are_put_together_from_its_frames() -> void:
 	assert_array(PlacedArt.pieces(FENCE)).is_equal([[&"fence", false]])
 	assert_array(PlacedArt.pieces(FENCE, 0, PlacedArt.WEST)).is_equal([[&"fence_e", true], [&"fence", false]])
 	assert_array(PlacedArt.pieces(FENCE, 0, PlacedArt.EAST)).is_equal([[&"fence_e", false], [&"fence", false]])
-	assert_array(PlacedArt.pieces(FENCE, 0, PlacedArt.NORTH)).is_equal([[&"fence_n", false], [&"fence", false]])
-	assert_array(PlacedArt.pieces(FENCE, 0, PlacedArt.SOUTH)).override_failure_message("the south rail over the post").is_equal([[&"fence", false], [&"fence_s", false]])
+	# North and south (the polish plan's step E): two thin rails, and the post with its cap lit.
+	assert_array(PlacedArt.pieces(FENCE, 0, PlacedArt.NORTH)).is_equal([[&"fence_vn", false], [&"fence_corner", false]])
+	assert_array(PlacedArt.pieces(FENCE, 0, PlacedArt.SOUTH)).override_failure_message("the south rail over the post").is_equal([[&"fence_corner", false], [&"fence_vs", false]])
+	assert_array(PlacedArt.pieces(FENCE, 0, PlacedArt.EAST | PlacedArt.SOUTH)).override_failure_message("a corner: the rail east, the capped post, the rails south").is_equal(
+		[[&"fence_e", false], [&"fence_corner", false], [&"fence_vs", false]])
+	assert_array(PlacedArt.pieces(FENCE, 0, PlacedArt.EAST | PlacedArt.WEST)).override_failure_message("a run across keeps the plain post").is_equal(
+		[[&"fence_e", true], [&"fence_e", false], [&"fence", false]])
 	# A gate stands across a fence that runs east and west, and along one that runs north and south.
 	assert_array(PlacedArt.pieces(GATE, 0, PlacedArt.EAST | PlacedArt.WEST)).is_equal([[&"gate", false]])
-	assert_array(PlacedArt.pieces(GATE, 0, PlacedArt.NORTH | PlacedArt.SOUTH)).is_equal([[&"gate_v", false]])
+	assert_array(PlacedArt.pieces(GATE, 0, PlacedArt.NORTH | PlacedArt.SOUTH)).is_equal([[&"gate_ns", false]])
 	assert_array(PlacedArt.pieces(GATE, 0, PlacedArt.NORTH | PlacedArt.EAST)).override_failure_message("in a corner it stands across").is_equal([[&"gate", false]])
 	# A sapling's picture is its stage's.
 	assert_array(PlacedArt.pieces(OAK, 3)).is_equal([[&"oak_sapling_2", false]])

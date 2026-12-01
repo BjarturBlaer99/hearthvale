@@ -2191,3 +2191,26 @@ building it decided these, none of which the plan named:
     V1's own table, so they are the master palette's again. The change was written again from the
     vibrant plan's words and checked against V1's table (104 of 168 exact, the rest within 6 a
     channel).
+- 2026-12-01 — **Polish step E as built** (`docs/progress/polish-plan.md`, "E as built"): what
+  building it decided, beyond the user's picks (fence "B two rails", rooms "As shown", chimneys
+  "B drawn", canopy "A oak crowns").
+  - **The placed fence keeps its old frames;** four new ones at the end of `placed.png` are chosen
+    over them by name (`<frame>_vn`, `_vs`, `_corner`, `_ns` before `_n`, `_s`, the plain post and
+    `_v`), so a thing without them is put together as before. The joins (`Placement.joins`) are
+    unchanged: two fences side by side still join across, so a double run still shows rungs.
+  - **The maps' fences are the placed fence's pieces, baked:** sixteen atlas tiles, one for each
+    way a cell joins (`GreyboxTiles.FENCE_KINDS`), chosen by `build_maps.gd` from the fences beside
+    it. A map's gap in a fence is just a gap (the maps have no gate), as before.
+  - **A chimney is chosen by the roof block it stands on** (`GreyboxTiles.chimney_on`): brick on
+    clay, stone on everything else, the farm's own roofs too. The old red chimney stays in the
+    atlas for a chimney on no roof.
+  - **The canopy's rule is (x + 2y) mod 4,** the lattice its picture was laid on, so the four tiles
+    join at every edge; it repeats every four cells across and two down, half a round on.
+  - **The coop's and barn's furniture keeps each cell's solidity and shading height** (a nest box
+    and the roost as tall as the shelves, the rest as the barrels, tables and stool); straw is
+    walked on as the rug was, and the barn gains straw where its floor was bare (no cell changes
+    to solid).
+  - **The back wall is the same in every room with timber walls** (the houses, the shop, the
+    farmhouse, the coop, the barn, the shed): a post every third column and where the wall begins
+    or ends (beside the hearth too), a window every sixth (columns 2 and 8). Only the tall faces;
+    the short and one-cell-thick faces are as they were.

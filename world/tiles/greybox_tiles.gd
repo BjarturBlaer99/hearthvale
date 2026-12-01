@@ -65,14 +65,22 @@ extends RefCounted
 ##     are, eight to a row: the coop's wooden shingles, then the big barn's green boards), drawn by
 ##     BuildingArt as the coop's and the barn's looks name them
 ##  33 more furniture, on a wooden floor: a rack of tools on the wall, and sacks stacked on a
-##     crate (the shed's room)
+##     crate (the shed's room); since the polish plan's step E (2026-12-01) the coop's: three
+##     nest boxes, a roost, a feeder and a sack of grain
+##  34 the barn's furniture (polish step E): a hay rack over a trough, a stall's half-door, a
+##     milk churn, a grain bin, a bale of hay and a milk pail; and straw strewn on the floor
+##     (walkable, as a rug is)
+##  35 chimneys by roof (polish step E): stone (on thatch, slate and the farm's roofs) and brick
+##     (on clay); and the closed canopy in four tiles, laid by CANOPY_KINDS' fixed rule
+##  36-37 the maps' fences (polish step E): the placed fence's look, one tile for each way a cell
+##     joins its neighbours (FENCE_KINDS, by bits north 1, east 2, south 4, west 8)
 
 const TEXTURE_PATH: String = "res://world/tiles/greybox_tiles.png"
 const TILESET_PATH: String = "res://world/tiles/greybox_tiles.tres"
 const SOURCE_ID: int = 0
 const TILE_SIZE: int = 16
 const COLUMNS: int = 8
-const ROWS: int = 34
+const ROWS: int = 38
 
 const ROW_GROUND: int = 0
 const ROW_STAIRS: int = 1
@@ -103,6 +111,9 @@ const ROW_BUILDINGS: int = 28
 const ROW_SILO: int = 29
 const ROW_ROOFS_B: int = 30
 const ROW_FURNITURE_C: int = 33
+const ROW_FURNITURE_D: int = 34
+const ROW_HOUSE_DECOR_B: int = 35
+const ROW_FENCES: int = 36
 ## The buildings' own tiles (rows 28 and 29), in atlas order. Never on a Height layer.
 const BUILDING_KINDS: Array[String] = ["site", "site_timber", "barn_wall", "barn_loft", "barn_door"]
 const SILO_KINDS: Array[String] = ["silo_nw", "silo_ne", "silo_sw", "silo_se"]
@@ -117,9 +128,31 @@ const ROOF_B_KINDS: Array[String] = [
 	"roof_green_eave", "roof_green_eave_l", "roof_green_eave_r",
 ]
 ## More solid indoor furniture (the shed's), with shading heights like FURNITURE_HEIGHTS: a
-## rack of tools on the wall and sacks on a crate, as tall as the shelves they replaced.
-const FURNITURE_C_KINDS: Array[String] = ["tool_rack", "sacks"]
-const FURNITURE_C_HEIGHTS: Array[int] = [2, 2]
+## rack of tools on the wall and sacks on a crate, as tall as the shelves they replaced. Then
+## the coop's (polish step E), each as tall as the shelf or barrel whose cell it took.
+const FURNITURE_C_KINDS: Array[String] = ["tool_rack", "sacks", "nest_egg", "nest_straw", "nest_eggs", "roost", "feeder", "grain_sack"]
+const FURNITURE_C_HEIGHTS: Array[int] = [2, 2, 2, 2, 2, 2, 1, 1]
+## The barn's furniture (polish step E), as tall as the table, barrel or stool whose cell it took.
+const FURNITURE_D_KINDS: Array[String] = ["hay_rack", "stall_door", "milk_churn", "grain_bin", "hay_bale", "milk_pail"]
+const FURNITURE_D_HEIGHTS: Array[int] = [1, 1, 1, 1, 1, 1]
+## Straw strewn on a floor (polish step E): walked on, as a rug is. It lies after the barn's
+## furniture on ROW_FURNITURE_D.
+const STRAW: String = "straw"
+const STRAW_COLUMN: int = 6
+## Chimneys by the roof they stand on (polish step E, G8): a map or a building says "chimney",
+## and chimney_on() picks one of these.
+const HOUSE_DECOR_B_KINDS: Array[String] = ["chimney_stone", "chimney_brick"]
+## The closed canopy in four tiles (polish step E, G9), on ROW_HOUSE_DECOR_B after the chimneys:
+## cut from one picture of overlapping oak crowns that repeats along (64, 0) and (32, 16) pixels,
+## so a cell (x, y) shows the tile (x + 2y) mod 4 and every edge meets its neighbour's.
+const CANOPY_KINDS: Array[String] = ["prop_canopy_a", "prop_canopy_b", "prop_canopy_c", "prop_canopy_d"]
+const CANOPY_COLUMN: int = 2
+## The maps' fences (polish step E, G2): "prop_fence_<bits>" for the neighbours a cell joins
+## (north 1, east 2, south 4, west 8), as PlacedArt puts the placed fence together.
+const FENCE_KINDS: Array[String] = [
+	"prop_fence_0", "prop_fence_1", "prop_fence_2", "prop_fence_3", "prop_fence_4", "prop_fence_5", "prop_fence_6", "prop_fence_7",
+	"prop_fence_8", "prop_fence_9", "prop_fence_10", "prop_fence_11", "prop_fence_12", "prop_fence_13", "prop_fence_14", "prop_fence_15",
+]
 ## More trees, all props like "prop_tree". The baker mixes the first three kinds by cell and
 ## uses the canopy where trees stand on all four sides; a "cherry" block is always a cherry.
 const TREE_KINDS: Array[String] = ["prop_tree_b", "prop_tree_c", "prop_canopy", "prop_cherry", "prop_willow"]
@@ -315,6 +348,18 @@ static func coords(kind: String, height: int = 0) -> Vector2i:
 		return Vector2i(at % COLUMNS, ROW_ROOFS_B + at / COLUMNS)
 	if FURNITURE_C_KINDS.has(kind):
 		return Vector2i(FURNITURE_C_KINDS.find(kind), ROW_FURNITURE_C)
+	if FURNITURE_D_KINDS.has(kind):
+		return Vector2i(FURNITURE_D_KINDS.find(kind), ROW_FURNITURE_D)
+	if kind == STRAW:
+		return Vector2i(STRAW_COLUMN, ROW_FURNITURE_D)
+	if HOUSE_DECOR_B_KINDS.has(kind):
+		return Vector2i(HOUSE_DECOR_B_KINDS.find(kind), ROW_HOUSE_DECOR_B)
+	if CANOPY_KINDS.has(kind):
+		return Vector2i(CANOPY_COLUMN + CANOPY_KINDS.find(kind), ROW_HOUSE_DECOR_B)
+	if FENCE_KINDS.has(kind):
+		var bits: int = FENCE_KINDS.find(kind)
+		@warning_ignore("integer_division")
+		return Vector2i(bits % COLUMNS, ROW_FENCES + bits / COLUMNS)
 	if QUARRY_DECOR_KINDS.has(kind):
 		return Vector2i(QUARRY_DECOR_KINDS.find(kind), ROW_QUARRY_DECOR)
 	return Vector2i(0, ROW_GROUND)
@@ -348,15 +393,37 @@ static func is_known_kind(kind: String) -> bool:
 		or HOUSE_KINDS.has(kind) or HOUSE_DECOR_KINDS.has(kind) or kind == "smoke" or TREE_KINDS.has(kind) \
 		or MARSH_KINDS.has(kind) or MARSH_DECOR_KINDS.has(kind) or MARSH_BLOCKS.has(kind) \
 		or QUARRY_KINDS.has(kind) or QUARRY_DECOR_KINDS.has(kind) or BUILDING_KINDS.has(kind) or SILO_KINDS.has(kind) \
-		or ROOF_B_KINDS.has(kind) or FURNITURE_C_KINDS.has(kind)
+		or ROOF_B_KINDS.has(kind) or FURNITURE_C_KINDS.has(kind) or FURNITURE_D_KINDS.has(kind) or kind == STRAW \
+		or HOUSE_DECOR_B_KINDS.has(kind) or CANOPY_KINDS.has(kind) or FENCE_KINDS.has(kind)
 
 
 static func is_decor(kind: String) -> bool:
 	return DECOR_KINDS.has(kind) or PROP_DECOR_KINDS.has(kind) or HOUSE_DECOR_KINDS.has(kind) or kind == "smoke" \
+		or HOUSE_DECOR_B_KINDS.has(kind) \
 		or (MARSH_DECOR_KINDS.has(kind) and not MARSH_PROP_KINDS.has(kind)) \
 		or (QUARRY_DECOR_KINDS.has(kind) and not QUARRY_PROP_KINDS.has(kind))
 
 
 static func is_prop(kind: String) -> bool:
 	return PROP_KINDS.has(kind) or TREE_KINDS.has(kind) or MARSH_PROP_KINDS.has(kind) or QUARRY_PROP_KINDS.has(kind) \
+		or CANOPY_KINDS.has(kind) or FENCE_KINDS.has(kind) \
 		or (PROPS_B_KINDS.has(kind) or PROPS_C_KINDS.has(kind)) and not PROP_DECOR_KINDS.has(kind)
+
+
+## The chimney that stands on a roof of `roof_kind` (any tile of it: "roof_thatch_top_l", ...):
+## brick on clay tiles ("roof"), stone on thatch, slate and the farm's roofs (polish step E, G8).
+static func chimney_on(roof_kind: String) -> String:
+	var style: String = roof_kind.trim_suffix("_l").trim_suffix("_r").trim_suffix("_top").trim_suffix("_eave")
+	return "chimney_brick" if style == "roof" else "chimney_stone"
+
+
+## The tile of the closed canopy at `cell` (polish step E, G9): (x + 2y) mod 4 of CANOPY_KINDS,
+## the rule its picture was cut for, so the four tiles join wherever they lie.
+static func canopy_kind(cell: Vector2i) -> String:
+	return CANOPY_KINDS[posmod(cell.x + 2 * cell.y, CANOPY_KINDS.size())]
+
+
+## The tile of a map's fence that joins the neighbours in `bits` (north 1, east 2, south 4,
+## west 8: PlacedArt's bits).
+static func fence_kind(bits: int) -> String:
+	return FENCE_KINDS[clampi(bits, 0, FENCE_KINDS.size() - 1)]
