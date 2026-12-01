@@ -4309,3 +4309,5 @@ The sixth and last step of `docs/progress/icons-axe-bar-plan.md` (the user's Q12
 **Approved (the Cragboar plan).** The user chose "Approve as recommended" on 2026-12-01: Q1 to Q11 as the plan recommends (`docs/DECISIONS.md`). Step 1, the behaviour with a placeholder picture, is next, in a session of its own.
 
 **Approved (polish step E).** The user said "Approve E" on 2026-12-01, shown the summary and the pictures before and after (fences, the coop and barn rooms, back walls, chimneys, the canopy). Not played by hand. Step C, the last of the plan, is next.
+
+**Planned (the sword: its look, its reach, a smoother swing).** `docs/progress/sword-plan.md`, for the user's review, 2026-12-01: the blade drawn at the screen's resolution from his belt, shorter than the hit; a PixelLab sword turned to 32 angles, the hit as the drawn blade (20 px from the grip), an eased sweep and a smear in art pixels, eleven decisions. Probe: 10 generations. Nothing built.
