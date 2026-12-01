@@ -1,0 +1,249 @@
+# Plan: a charging monster for the Old Quarry
+
+The user's request, 2026-12-01: "add a new mob". They chose two things: it lives in **the Old
+Quarry** (`quarry_1` to `quarry_9`, today slimes, bats, goblin archers and, on 7 to 9, Bogwisps),
+and it **charges in a line**: it stands, winds up with a clear tell, rushes straight at the hero,
+and is open to blows while it recovers. He dodges sideways and strikes it then.
+
+This is a plan only: nothing in the game is built or changed. It is laid out as the Willowmere
+plan was (the Bogwisp): the questions first, each with a recommendation, then the creature, its
+numbers, its art, the steps (each stopped for review), the tests and the files.
+
+A first look was drawn with PixelLab (10 generations, below): four creatures, sixteen candidates
+each. The pictures are in `docs/progress/quarry-charger-plan/`: `candidates.png` (four picks of
+each on the quarry's floor, beside the cat hero and a goblin archer) and `all-64.png` (every
+candidate, numbered).
+
+![The four creatures, four candidates each, on the quarry floor](quarry-charger-plan/candidates.png)
+
+## Eleven things to decide
+
+| # | Question | Recommended | Other ways |
+|---|---|---|---|
+| Q1 | Which creature? | **A, the stone boar**: a low, heavy boar of grey quarry stone, a ridge of rock spikes along its back with rust and copper ore in it, short pale tusks, amber eyes. Of the four it reads most as "this will run at you", from the front and from the side. Candidates 7 (front three-quarter) and 15 (side) are the look to aim for; 12 is already a charge. | B the stone horn beetle (16, 24: a clear horn, but a beetle reads as slow); C the stone ram (36, 40: a good butt, but close to Edda's sheep in shape); D the rock armadillo (49, 62: it could roll, a different fight). |
+| Q2 | Its name | **Cragboar** (one word, as Bogwisp) | Quarry Boar, Rubble Boar; or the other creatures' names: Stonehorn (ram), Shellhorn (beetle). |
+| Q3 | Which way does it rush? | **Along a row or a column only** (four ways): it shuffles to line up with the hero, then winds up. A line on the grid is easy to read and to step out of. | Straight at the hero at any angle, as the Bogwisp darts. |
+| Q4 | Can it be hurt at any time? | **No: blows clink off its stone hide** (sword, arrows, bombs; the sound `clink`, a spark, no damage) **except while it skids or is dazed.** The fight is the dodge the user asked for, and never a dead end: every rush ends in a skid or a daze. | Blows land at any time like any monster, but don't stop a wind-up or a rush (it shrugs them off). |
+| Q5 | What stops a rush, and what then? | **Anything that stops it short dazes it** (1.6 s): a wall, a rock, higher or lower ground, a pit's edge, the map's edge. **Reaching the hero** ends the rush in a short skid (0.6 s). **Running its full length** ends in a skid (0.8 s). A rock it runs into is not broken (only the pickaxe breaks rocks, as decided with the mine). | Only walls daze it; rocks and pits stop it with a skid. |
+| Q6 | The Wooden Shield | **A rush taken on the raised shield, from the front, dazes it as a wall does** (and costs him the shield's usual `block` energy, no hearts). The shield gets a reason to be in the quarry. | A rush blocked like any blow, nothing more. |
+| Q7 | Its touch | **One heart (2 half hearts) while it stands, winds up or rushes; nothing while it skids or is dazed** (its hit box rests), so striking it then is safe. The quarry's floors 4 to 6 keep their own numbers (damage x1). | The same touch at all times (as every monster now). |
+| Q8 | Its numbers | **As in the table below** (wind-up 0.7 s, rush 150 px/s for up to six cells, health 6, which the deep floors make 9). | Say any number to change. |
+| Q9 | Where, and how many | **One on each of floors 4, 5 and 6, in the place of that floor's slime** (three in all). These are the iron floors with long open rows; the dark floors 7 to 9 stay the Bogwisps', and a charge in the dark would be unfair. | Added beside the slime (floors grow to 5 or 6 monsters); or floors 2 and 3 too (copper); or two on floor 6. |
+| Q10 | What it drops | **Iron ore x1 (weight 2), stone x3 (weight 2), a heart (weight 1), nothing (weight 1)**: data only, items that exist. Three a visit at most, so the ore Tilda buys barely moves. | Nothing but hearts and coins, as a slime; or coal in place of stone. |
+| Q11 | The tell | **The head-down pawing picture, a one-pixel shake drawn in code, the goblin's "!" over it, and a scraping sound**, for the whole 0.7 s; the aim is fixed as it begins, so a step aside is always in time. | Without the "!" (the picture and the sound alone). |
+
+Settled by the rules already in the game, unless the user says otherwise:
+- **Combat skill:** a Cragboar beaten counts as any monster (the deed `monster`, 1 point). No skill
+  number changes (CLAUDE.md: never without the user's word).
+- **Night:** none. The quarry is underground: no night tint, never strengthened by `NightRules`,
+  there at every hour. The floors' own `DungeonRules` (health x1.5, sight x1.2, speed x1.1 on its
+  walk) apply, as to every monster there.
+- **Back on every visit**, as every monster but the bosses: nothing is saved, no save version.
+- **Sounds** are baked in code (`tools/audio/make_audio.gd`): three new ones (`charger_paw`,
+  `charger_rush`, `charger_crash`); a blow off its hide is the existing `clink`, a daze the
+  Warden's `stun`. PixelLab's sound tools need a higher tier and aren't used.
+- **The crash** throws the existing `chips` burst at the wall (half a second, falls to the ground:
+  the still-world rule allows a stroke's burst). A dazed Cragboar has three small sparks circling
+  over its head, drawn in code as the goblin's "!" is.
+
+## How it behaves (`behaviour: "charger"`)
+
+A new `ChargerBrain` (`core/enemies/`, pure, an `EnemyBrain` like the others), listed in
+`EnemyBrains` and `DataRegistry.ENEMY_BEHAVIOURS`. Its states:
+
+1. **Idle**, then **wander** near home (as a slime) until the hero is within `sight`.
+2. **Line up:** it walks (its `speed`, slow) to share his row or column, along the shorter way.
+3. **Wind up** once he is in line (within `lane` px of its row or column) and within `reach`:
+   it stops, faces him, and the aim is fixed (one of four ways). The tell lasts `windup`.
+4. **Rush** along the aim at `rush_speed`, up to `rush_cells` cells. Its `GridBody` walks it; a
+   step that covers less than asked has been stopped (a wall, a rock's cell, a ledge, a pit,
+   the edge): **dazed**. Within `touch` px of the hero: **skid** (`recover_hit`). Its full length
+   run: **skid** (`recover`).
+5. **Skid** and **dazed:** still, its hit box resting. Blows land (`take_hit` accepts them only
+   here); each costs a `HURT_TIME` flinch but **keeps it in the skid or daze** (it isn't knocked out
+   of it, unlike the base brain's `HURT`). When the time is up: back to line up, after `rest`.
+6. A rush taken on the shield (Q6): the hero's controller emits a new `EventBus.blow_blocked(at)`
+   with the hit's source; the `Enemy` whose body is there and whose brain rushes is dazed
+   (`ChargerBrain.daze()`). Systems talk through `EventBus`, as CLAUDE.md asks.
+
+It loses him as every monster does (`sight` x 1.6) and walks home. Other monsters don't stop it
+(no monster blocks another today); it never hurts another monster.
+
+### Its data, `data/enemies/cragboar.json` (recommended numbers)
+
+```json
+{
+  "id": "cragboar",
+  "name": "Cragboar",
+  "behaviour": "charger",
+  "health": 6,
+  "speed": 26,
+  "sight": 96,
+  "contact_damage": 2,
+  "knockback": 40,
+  "charge": { "reach": 80, "lane": 8, "windup": 0.7, "rush_speed": 150, "rush_cells": 6,
+              "touch": 10, "daze": 1.6, "recover": 0.8, "recover_hit": 0.6, "rest": 0.8 },
+  "drops": [
+    { "type": "item", "item": "iron_ore", "count": 1, "weight": 2 },
+    { "type": "item", "item": "stone", "count": 3, "weight": 2 },
+    { "type": "heart", "weight": 1 },
+    { "type": "nothing", "weight": 1 }
+  ]
+}
+```
+
+| Number | Value | Why |
+|---|---|---|
+| `health` | 6 (9 on floors 4 to 6) | The Wooden Sword does 2, the Iron 3: two dazes with the wooden, one with the iron (a 1.6 s daze holds three or four blows). |
+| `speed` | 26 px/s (28.6 there) | Its walk while lining up: slower than the slime (44), far slower than his 72. |
+| `sight` | 96 px (six cells; 115 there) | As the Bogwisp and the Warden. |
+| `reach` | 80 px (five cells) | It winds up only when the rush can reach him. |
+| `lane` | 8 px | Half a cell: he is "in line" when his feet are within it. |
+| `windup` | 0.7 s | The Bogwisp's flare is 0.5; this is the lesson of the fight, so a little longer. He walks a cell in 0.22 s. |
+| `rush_speed` | 150 px/s | Faster than his sprint (120): it can't be outrun along the line, only stepped out of. |
+| `rush_cells` | 6 (96 px, 0.64 s) | Longer than its reach, so it overshoots a hero who stepped aside and crosses the room. |
+| `touch` | 10 px | Its body and his meet: the rush ends there. |
+| `daze` / `recover` / `recover_hit` | 1.6 / 0.8 / 0.6 s | The Warden's stun is 2.4; a monster met three times a floor stays shorter. |
+| `rest` | 0.8 s | Between a skid or daze and the next lining up. |
+| `contact_damage` | 2 (one heart) | A slime is 1; a rush should hurt. |
+| `knockback` | 40 px | A slime's 24 is too gentle for a rush. |
+
+The schema (`docs/data/enemy.schema.json`) gains `"charger"` in `behaviour` and the `"charge"`
+object, each number with a default in `ChargerBrain.DEFAULTS` (as `wisp`).
+
+## Its frames
+
+One strip, `gameplay/art/cragboar.png`, listed in `art/sheets.json` (31 PNGs from 30):
+
+| | |
+|---|---|
+| frame | 24 x 24 (the candidates are 20 to 24 px wide: about the hero's size, bigger than the goblin) |
+| frames | `front`, `front_step`, `front_windup`, `front_rush`, `back`, `back_step`, `back_windup`, `back_rush`, `side`, `side_step`, `side_windup`, `side_rush`, `dazed` (13) |
+| flash row | yes (the white silhouettes under the strip), so the PNG is 312 x 48 |
+| pivot | (12, 23): its feet on the last row; the side frames face left, facing right is the mirror |
+| names | `Enemy.CRAGBOAR_FRAMES` |
+| palette | the master palette as it stands (175 colours). Its greys, rusts and ambers lie near the stone, ore and quarry colours already there; any it needs that aren't (eight at most) are added after a comment line "Cragboar", the colours there never changing |
+
+Walking swaps the stand and step frames; the wind-up holds `*_windup` (with the shake and "!");
+the rush alternates `*_rush` and `*_step`; skid and daze show `dazed` (one frame, from the front
+for every facing: a stunned beast slumps the same way).
+
+## Steps (each stopped for review, with pictures and films)
+
+**Step 1, the behaviour with a placeholder picture.** `ChargerBrain` and its tests; the schema;
+`cragboar.json`; `EnemyBrains`, `DataRegistry`; in `Enemy` a placeholder drawn in code (a grey
+block with two pale tusks toward its facing, the "!", the circling sparks: no PNG, so nothing to
+undo when the art comes); the clink off its hide; the shield's `blow_blocked`; the three sounds
+in `make_audio.gd`. A playtest scenario `charger` (floor 5, one Cragboar on the long middle row)
+to try it by hand, and capture films of a wind-up, a rush into a wall, a dodge and a daze. It
+is placed on no floor yet. **Stop: the user tries it by hand.**
+
+**Step 2, its art.** PixelLab, as `art/pixellab/prompts.md` and the PixelLab art plan say (the
+style sentence, style pictures, no palette in the call, brought onto the palette by script):
+1. The chosen candidate (Q1) as a style picture, with the hero and the goblin: 64 front views
+   straight on, at 24 px (`create_1_direction_object`, 10).
+2. The pick, laid in a 32 x 32 canvas, as the reference of `create_character` v3, quadruped,
+   four directions (1 or 2 with a retry).
+3. `animate_character` v3, south, north and west: walking, pawing with its head down, rushing
+   with its head down and its legs stretched, dazed and slumped (about 1 per direction and
+   motion: 12, with retries up to 20).
+4. The fitting script cuts the 13 frames, stands each on its pivot, brings them onto the
+   palette and makes the flash row; hand edits named in `prompts.md`. `docs/ASSETS.md`,
+   `art/sheets.json`, the palette if it grows, and the probe's call (P1, below) written into
+   `prompts.md` with the step's. **Stop: pictures in the quarry, before and after.**
+
+**Step 3, placing it and balance.** One Cragboar on each of floors 4, 5 and 6 in the slime's
+place (Q9), on a long open row: floor 4's rows 2 to 4 east of the rock line, floor 5's middle
+band (rows 4 to 6, eighteen cells), floor 6's open rows 4 to 9. Its drops (Q10). A film of
+each floor, and a count of what a visit to floors 4 to 6 costs in hearts and pays in ore against
+today's (the tests' numbers, not a played day). **Stop: the user plays floors 4 to 6 by hand.**
+
+## PixelLab: the cost
+
+| | Generations |
+|---|---|
+| The probe (done, P1) | 10 |
+| Step 2: front views, the character, the animations | about 25 |
+| Retries, cap | up to 25 more |
+| **The whole** | **about 35, at most 60** |
+
+Before the probe the month had 1,470 left; after it, 1,460 (resets 2026-12-28). The polish
+plan's step E draws on the same month at the same time.
+
+### The probe's call (to be written into `art/pixellab/prompts.md` with step 2)
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| P1 | `create_1_direction_object` | description: "small stone beast monster of a cosy medieval farming RPG mine, low and heavy, built to charge," + the style sentence; 64 `item_descriptions` (below) | top-down, 24 px (64 candidates), six of the game's own sprites as style pictures, each laid at the foot of a clear 24 x 24 pad (`quarry-charger-probe/style-pads/`): the cat hero's `idle` facing down, the goblin's `front`, the slime's `rest`, the sheep's and the cow's first frames, the bat's `down`; no palette | 10 | object `3d781a55-1cd3-4f96-9b6c-6f85f3048814`, all 64 in `art/pixellab/quarry-charger-probe/P1/` (`frame_<i>.png`, a contact sheet `sheet.png`); left in review on PixelLab (nothing kept or fitted) |
+
+**P1's words** (the numbers are the candidates): 0-3 "a stocky wild boar made of grey quarry
+stone, its hunched back a ridge of cracked rock plates with rust-brown iron ore veins, two short
+pale stone tusks, small glowing amber eyes, four stubby legs, standing facing the viewer, head
+low"; 4-7 "a rock boar monster, a round body of rough grey stone boulders, a flat snout, two
+curved tusks, a crest of jagged rock spikes along its back with copper ore glints, glowing amber
+eyes, short legs, front view"; 8-11 the first boar's words "seen from the side facing left ...
+body filling the width"; 12-15 "a rock boar charging, side view facing left, head down with stone
+tusks forward, a ridge of rock spikes on its back, grey stone body with ore veins, legs stretched
+mid run"; 16-19 "a big rhinoceros beetle with a domed shell of grey slate stone flecked with
+copper ore, one thick blunt stone horn on its head, six short dark legs, small amber eyes, facing
+the viewer"; 20-23 "a stone horn beetle, a heavy round carapace of rough brown and grey rock
+plates, a big forward horn like a pick of stone, stubby legs, glowing amber eyes, front view";
+24-27 the first beetle's words from the side facing left; 28-31 "a stone horn beetle charging,
+side view facing left, horn lowered forward, rock carapace, legs scrambling"; 32-35 "a squat
+mountain ram made of rough grey stone, two heavy curled horns of dark rock, a craggy stone
+fleece, glowing amber eyes, four short sturdy legs, standing facing the viewer, head lowered";
+36-39 "a stone ram golem, a blocky body of brown and grey quarry rock, big curling horns ridged
+like ore seams, a lumpy boulder back, amber eyes, short legs, front view"; 40-43 the first ram's
+words from the side facing left; 44-47 "a stone ram charging, side view facing left, head down
+with curled rock horns forward, legs mid gallop, grey stone body"; 48-51 "a round rock armadillo
+monster, curved armour bands of grey stone banded with copper ore, a small pointed snout, tiny
+amber eyes, little claws, standing facing the viewer"; 52-55 "a mole-like quarry digger beast, a
+heavy shell of cracked grey stone on its back, big digging claws, a pink snout, small amber eyes,
+front view"; 56-59 the armadillo's words from the side facing left; 60-63 "a rock armadillo
+curled into a rolling ball of grey stone armour bands with copper ore seams, side view".
+
+**What it showed:** the boars came out best and most alike (0 to 15); the "front" candidates
+are three-quarter views facing left, not straight on, so step 2 asks for the front again before
+the four directions. A few side candidates (24, 27, 29 to 31, 61 to 63) have a stray pixel or two
+above them, to be cleaned by the fitting script. No candidate was kept on PixelLab.
+
+## Tests
+
+New:
+- `tests/core/enemies/charger_brain_test.gd` (pure, seeded): idles and wanders; notices within
+  sight; lines up along the shorter way; winds up only in line and within reach; the aim is fixed
+  as the wind-up begins (a hero who steps aside is missed); the rush is cardinal, at
+  `rush_speed`, no longer than `rush_cells`; a wall, a rock's cell, a ledge, a pit and the map's
+  edge each daze it for `daze`; reaching the hero ends in `recover_hit`; a full run in
+  `recover`; `take_hit` refused but in a skid or daze, and a blow there keeps it there; dying in
+  a daze; `daze()` from a block only while rushing; every number read from data, with defaults.
+- `tests/world/charger_test.gd` (an area, `tests/support/area_steps.gd`): on floor 5 a rush into a
+  rock dazes it and the rock stands whole; a sword blow outside the daze clinks (no damage, the
+  sound `clink`), inside it lands; its touch takes a heart while it rushes and nothing while it is
+  dazed; a rush taken on the raised shield dazes it and costs no hearts; beaten, it leaves a drop
+  in its cell and Combat gains its point; the sounds `charger_paw`, `charger_rush`,
+  `charger_crash`.
+- Step 2: `tests/art/` hold `cragboar.png` to `art/sheets.json` and the palette (as every sheet).
+
+That will change (they carry a count or a list): the data checks of every enemy file and every
+behaviour; `Audio.SFX` and the audio tool's lists (three sounds); `art/sheets.json`'s count of
+PNGs (31, step 2); a test that counts the monsters on floors 4 to 6, if one does (step 3);
+`tools/capture.gd`'s shots (after 224).
+
+## Files
+
+| Step | Files |
+|---|---|
+| 1 | new `core/enemies/charger_brain.gd`, `data/enemies/cragboar.json`, the two tests; `core/enemies/enemy_brains.gd`, `autoload/data_registry.gd` (`ENEMY_BEHAVIOURS`), `docs/data/enemy.schema.json`, `gameplay/enemies/enemy.gd` (placeholder, sounds, clink, hit box at rest, `blow_blocked`), `autoload/event_bus.gd` (the signal), `gameplay/player/player_controller.gd` (emit it on a block), `tools/audio/make_audio.gd` and `audio/` (three WAVs), `autoload/audio.gd`, `tools/playtest.gd` (`charger`), `tools/capture.gd` (films) |
+| 2 | new `gameplay/art/cragboar.png`, `art/pixellab/quarry-charger/` (raw output, the fitting script's notes); `art/sheets.json`, `art/palettes/hearthvale.gpl` (only if it grows), `art/pixellab/prompts.md`, `docs/ASSETS.md`, `gameplay/enemies/enemy.gd` (the frames in place of the placeholder) |
+| 3 | `world/areas/quarry_4/5/6/*.tscn` (the slime's node becomes a Cragboar), the floors' tests |
+| each | `docs/progress/LOG.md`; `docs/GDD.md` and `docs/TECH_DESIGN.md` §5 (enemies) as built; `docs/DECISIONS.md` (the answers to Q1 to Q11); what CLAUDE.md should say goes in the step's report (the coordinator edits it) |
+
+No map is re-baked (the floors' monsters are nodes in their scenes, not in the sketches), no save
+changes, no new item, no new area.
+
+## Not in this
+
+A second new monster; a monster that breaks rocks; ore rolled from a monster's own rock; any
+change to the slime, bat, goblin or Bogwisp; a quarry boss; night rules underground; a new
+burst, item or sound beyond the three named; anything on the homestead or above ground.
