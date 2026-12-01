@@ -303,6 +303,27 @@ res://
         it stands still, and only now do blows hurt, with a flinch between them.
       - When the binding ends it emits `snuffed` (its node puts the braziers out) and haunts again.
       - At `rage_at` health it drifts faster and throws a bolt every `bolt_every` seconds.
+    - `wisp` (the Bogwisp, Willowmere at night, §26)
+    - `charger` (the Cragboar, the Old Quarry; `docs/progress/quarry-charger-plan.md`, step 1, 2026-12-01):
+      `ChargerBrain`, its numbers the data's `"charge"` object (`reach`, `lane`, `windup`, `rush_speed`,
+      `rush_cells`, `touch`, `daze`, `recover`, `recover_hit`, `rest`; each has a default in
+      `ChargerBrain.DEFAULTS`, and DataRegistry checks each is a number above 0).
+      - Idle and wandering as a slime does, until he is within `sight`. Then `chase` is lining up: it walks
+        (its `speed`) to share his row or column along the shorter way (the other way if that one is
+        blocked), then along it toward him.
+      - `windup` once he is within `lane` px of its row or column and within `reach` along it: still, facing
+        him, the aim fixed as it begins (one of the four ways). A step aside in the tell is always in time.
+      - `rush` along the aim at `rush_speed`, at most `rush_cells` cells. A step that covers less than asked
+        was stopped (a wall, a rock's occupied cell, higher or lower ground, a pit, the map's edge: its
+        `GridBody` walks and keeps to its level): `dazed` for `daze`, and the signal `crashed(at)`. Nearer
+        to him than `touch` (strictly, as touches are measured): `skid` for `recover_hit`, `reached` set. Its
+        full length: `skid` for `recover`. Then `rest`, then lining up again.
+      - `take_hit()` lands only while it skids or is dazed (`is_open()`), each blow followed by a
+        `HURT_TIME` flinch that keeps it where it is (no knockback, no `hurt` state). Anything else is
+        refused (`is_armoured()`), and wakes it if it was idle or wandering.
+      - `touch_hurts()`: its touch is live but while dazed or skidding, except the first `REACH_CONTACT`
+        (0.1 s) of a skid that came of reaching him: that is the rush's blow.
+      - `daze()` (the shield): only while it rushes, or in that same first moment of a skid.
   - Wandering stays within `LEASH` of home; it notices the hero within `sight` and gives up beyond
     `sight × LOSE_FACTOR`.
   - A hit costs health, knocks it back and stuns it briefly (no further hits). At zero it dies. A brain is told
@@ -311,6 +332,20 @@ res://
 - **Nodes:**
   - `Enemy` (`gameplay/enemies/`) follows its brain and draws a placeholder. It has a HurtBox (the sword hits it)
     and a contact HitBox (touching it hurts the hero).
+  - **A Cragboar** (`behaviour: "charger"`) is an `Enemy` too:
+    - Its HitBox is set from `ChargerBrain.touch_hurts()` after each step: at rest while it skids or is dazed.
+    - A blow its brain refuses while armoured (not a `contact` one) clinks: the sound `clink`, a `spark`
+      burst and a star drawn on it, no damage. A blow that lands is any monster's (flash, spark, `hit`).
+    - `crashed` throws the `chips` burst at its face, the sound `charger_crash` and a small shake; the
+      states are heard as `charger_paw` (the wind-up), `charger_rush` and `stun` (dazed).
+    - **The shield:** the hero's controller emits `EventBus.blow_blocked(at)`, the blocked hit's source,
+      whenever the raised shield takes a blow. The Cragboar whose HitBox is at that point is told
+      `daze()`. Systems talk through the bus, never to each other.
+    - **Drawn in code until its pictures come (step 2):** a grey block with a darker ridge, amber eyes and
+      two pale tusks toward its facing; winding up it shakes a pixel and shows the goblin's "!"; rushing it
+      leans in; skidding or dazed it slumps, and dazed three small sparks circle it.
+    - The quarry's floors strengthen it as any monster (health 9, its walk 28.6), never its rush. It is on
+      no floor yet (step 3); `tools/playtest.gd -- charger` puts one on floor 5 for trying it.
   - Beaten, it rolls `DropTable` and leaves a `HeartPickup` or an `ItemDrop` (coins, collected by touch).
   - `Arrow` is a flying HitBox that stops at solid tiles. A boss's `bolt` is one drawn as a glowing orb.
   - A drop from an enemy on raised ground falls to the foot of the ledge, where the hero can reach it.

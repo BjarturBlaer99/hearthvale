@@ -26,6 +26,8 @@ const WISP_COLOR: Color = Color("e5fdff")
 const WISP_UNLIT: float = 0.62
 ## Where a Bogwisp hangs, above the spot on the ground it is over.
 const WISP_AT: Vector2 = Vector2(0, -10)
+## How long the star of a blow that clinks off a Cragboar shows.
+const CLINK_TIME: float = 0.15
 
 @export var enemy_id: StringName
 ## Set once every enemy in the area with this same flag is beaten (a room cleared: a shutter
@@ -64,6 +66,7 @@ var _poof_left: float = 0.0
 var _clock: float = 0.0
 var _rise_left: float = 0.0
 var _fading: bool = false
+var _clink_left: float = 0.0
 ## Tells the engine's physics interpolation when its body was put somewhere (sent home), so it
 ## is drawn there at once (the polish plan's step C).
 var jumps: JumpWatch = JumpWatch.new()
@@ -105,6 +108,10 @@ func setup(terrain_query: TerrainQuery, hero: Node2D, rng: RandomNumberGenerator
 		return false
 	brain.shot.connect(_on_shot)
 	brain.state_changed.connect(_on_state_changed)
+	if brain is ChargerBrain:
+		(brain as ChargerBrain).crashed.connect(_on_crashed)
+		if not EventBus.blow_blocked.is_connected(_on_blow_blocked):
+			EventBus.blow_blocked.connect(_on_blow_blocked)
 	hit_box.damage = int(data.get("contact_damage", 1))
 	hit_box.knockback = float(data.get("knockback", 24.0))
 	hit_box.energy = float(data.get("energy_drain", 0.0))
@@ -189,6 +196,7 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 		return
 	_flash_left = maxf(0.0, _flash_left - delta)
+	_clink_left = maxf(0.0, _clink_left - delta)
 	_rise_left = maxf(0.0, _rise_left - delta)
 	step(delta)
 
@@ -203,11 +211,18 @@ func step(delta: float) -> void:
 		(brain as WispBrain).lit = is_lit_at.is_valid() and bool(is_lit_at.call(body.position + WISP_AT))
 	brain.step(target.position if target != null else position, delta)
 	jumps.follow(self, body)
+	if brain is ChargerBrain and not brain.is_dead():
+		# A Cragboar's touch rests while it skids or is dazed: striking it then is safe.
+		hit_box.active = (brain as ChargerBrain).touch_hurts()
 	queue_redraw()
 
 
 func _on_hit_taken(hit: Hit) -> void:
 	if not brain.take_hit(hit.damage, hit.push, hit.kind):
+		# A blow off a Cragboar's stone hide: a clink and a spark, and nothing more.
+		if brain is ChargerBrain and (brain as ChargerBrain).is_armoured() and hit.kind != &"contact":
+			_clink(hit)
+			return
 		# A blow through a Bogwisp with no body: thin air, as with the Shade.
 		if brain is WispBrain and not brain.is_dead() and not (brain as WispBrain).is_solid() and hit.kind != &"contact":
 			EventBus.sound.emit(&"whiff")
@@ -220,6 +235,32 @@ func _on_hit_taken(hit: Hit) -> void:
 	else:
 		EventBus.sound.emit(&"hit")
 	queue_redraw()
+
+
+## A blow that clinks off a Cragboar's hide: the sound, and a spark where it struck.
+func _clink(hit: Hit) -> void:
+	_clink_left = CLINK_TIME
+	EventBus.sound.emit(&"clink")
+	var toward_blow: Vector2 = (hit.source - global_position).limit_length(6.0)
+	Burst.spawn(get_parent(), position + Vector2(toward_blow.x, -6.0 + toward_blow.y * 0.5), &"spark")
+	queue_redraw()
+
+
+## A Cragboar ran into something, or onto the raised shield: stone chips at the place, a
+## crash, a little shake.
+func _on_crashed(at: Vector2) -> void:
+	EventBus.sound.emit(&"charger_crash")
+	EventBus.shake.emit(1.5, 0.15)
+	if get_parent() != null:
+		Burst.spawn(get_parent(), at + Vector2(0, -4), &"chips")
+
+
+## The hero's shield took a blow from `at`: a Cragboar rushing there is dazed by it.
+func _on_blow_blocked(at: Vector2) -> void:
+	if not brain is ChargerBrain or brain.is_dead() or not is_inside_tree():
+		return
+	if at.distance_to(hit_box.global_position) <= 0.5:
+		(brain as ChargerBrain).daze()
 
 
 ## The sound it makes when beaten.
@@ -280,8 +321,18 @@ func drop_cell() -> Vector2i:
 	return at
 
 
-## A Bogwisp's flare and dart are heard: the half second of warning, then the rush.
+## A Bogwisp's flare and dart are heard: the half second of warning, then the rush. So are a
+## Cragboar's pawing, its rush and its daze.
 func _on_state_changed(state: StringName) -> void:
+	if brain is ChargerBrain:
+		match state:
+			ChargerBrain.WINDUP:
+				EventBus.sound.emit(&"charger_paw")
+			ChargerBrain.RUSH:
+				EventBus.sound.emit(&"charger_rush")
+			ChargerBrain.DAZED:
+				EventBus.sound.emit(&"stun")
+		return
 	if state == WispBrain.FLARE:
 		EventBus.sound.emit(&"wisp_flare")
 	elif state == WispBrain.DART:
@@ -334,6 +385,8 @@ func _draw() -> void:
 			_draw_bat()
 		"wisp":
 			_draw_wisp(1.0 - _rise_left / RISE_TIME)
+		"charger":
+			_draw_cragboar()
 
 
 ## White while a blow's flash lasts.
@@ -399,3 +452,67 @@ func _draw_bat() -> void:
 	SoftShadow.draw(self, Vector2.ZERO, Vector2(3.5, 1.5), 0.8)
 	var frame: StringName = &"rest" if resting else (&"up" if sin(_clock * 22.0) > 0.0 else &"down")
 	SpriteSheet.draw(self, BAT_SHEET, BAT_FRAMES[frame], SMALL, Vector2(-8, -8 - height), false, _flashing())
+
+
+## The Cragboar's stand-in until its pictures come (the plan's step 2): a grey block of stone
+## with a darker ridge and two pale tusks toward its facing. Winding up it shakes a pixel and
+## shows the goblin's "!"; rushing it leans in; skidding or dazed it slumps, and dazed three
+## small sparks circle over it.
+const CRAG: Color = Color("8a8c94")
+const CRAG_DARK: Color = Color("55565e")
+const TUSK: Color = Color("f1ead2")
+const CRAG_EYE: Color = Color("f2a93b")
+
+
+func _draw_cragboar() -> void:
+	var boar: ChargerBrain = brain
+	var side: bool = absf(boar.facing.x) > absf(boar.facing.y)
+	var ahead: Vector2 = EnemyBrain.cardinal(boar.facing)
+	var shake: float = 0.0
+	if boar.is_winding_up():
+		shake = 1.0 if int(_clock * 30.0) % 2 == 0 else -1.0
+	var slump: float = 2.0 if boar.is_open() else 0.0
+	var lean: Vector2 = ahead * 2.0 if boar.is_rushing() else Vector2.ZERO
+	SoftShadow.draw(self, Vector2.ZERO, Vector2(8, 2.5))
+	var size: Vector2 = Vector2(18, 12 - slump) if side else Vector2(14, 13 - slump)
+	var origin: Vector2 = Vector2(-size.x / 2.0 + shake, -size.y - 1.0) + lean
+	var flash: bool = _flashing()
+	var stone: Color = Color.WHITE if flash else CRAG
+	var dark: Color = Color.WHITE if flash else CRAG_DARK
+	draw_rect(Rect2(origin, size), stone)
+	# The ridge of rock along its back: a darker band on top.
+	draw_rect(Rect2(origin, Vector2(size.x, 3)), dark)
+	if not flash:
+		draw_rect(Rect2(origin, size), CRAG_DARK, false, 1.0)
+	# Its eyes and tusks, toward the way it faces.
+	var middle: Vector2 = origin + size / 2.0
+	if side:
+		var front_x: float = origin.x + (size.x if ahead.x > 0.0 else 0.0)
+		var inward: float = -signf(ahead.x)
+		draw_rect(Rect2(Vector2(front_x + inward * 4.0 - 0.5, origin.y + 4), Vector2(1, 1)), CRAG_EYE)
+		draw_rect(Rect2(Vector2(front_x + (0.0 if ahead.x > 0.0 else -3.0), middle.y + 1), Vector2(3, 1)), TUSK)
+		draw_rect(Rect2(Vector2(front_x + (0.0 if ahead.x > 0.0 else -2.0), middle.y + 3), Vector2(2, 1)), TUSK)
+	elif ahead.y > 0.0:
+		draw_rect(Rect2(Vector2(middle.x - 4, origin.y + 5), Vector2(2, 1)), CRAG_EYE)
+		draw_rect(Rect2(Vector2(middle.x + 2, origin.y + 5), Vector2(2, 1)), CRAG_EYE)
+		draw_rect(Rect2(Vector2(middle.x - 5, origin.y + size.y - 1), Vector2(1, 3)), TUSK)
+		draw_rect(Rect2(Vector2(middle.x + 4, origin.y + size.y - 1), Vector2(1, 3)), TUSK)
+	else:
+		# From behind: the tusks just show either side of its head.
+		draw_rect(Rect2(Vector2(origin.x - 1, origin.y + 2), Vector2(1, 3)), TUSK)
+		draw_rect(Rect2(Vector2(origin.x + size.x, origin.y + 2), Vector2(1, 3)), TUSK)
+	if boar.is_winding_up():
+		# The tell: the goblin's "!" over its head, for the whole wind-up.
+		var top: float = origin.y - 9.0
+		draw_rect(Rect2(-1, top, 2, 4), TELL)
+		draw_rect(Rect2(-1, top + 5, 2, 2), TELL)
+	if boar.is_dazed():
+		for i: int in 3:
+			var angle: float = _clock * 5.0 + TAU * i / 3.0
+			var star: Vector2 = Vector2(cos(angle) * 7.0, origin.y - 4.0 + sin(angle) * 2.0).round()
+			draw_rect(Rect2(star - Vector2(1, 1), Vector2(2, 2)), Color(1.0, 0.95, 0.5))
+	if _clink_left > 0.0:
+		var spark: Vector2 = Vector2(0, origin.y + 2.0)
+		var arm: float = 2.0 + (1.0 - _clink_left / CLINK_TIME) * 3.0
+		draw_line(spark - Vector2(arm, 0), spark + Vector2(arm, 0), Color.WHITE, 1.0)
+		draw_line(spark - Vector2(0, arm), spark + Vector2(0, arm), Color.WHITE, 1.0)

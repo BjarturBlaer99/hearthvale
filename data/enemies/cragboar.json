@@ -1,0 +1,18 @@
+{
+  "id": "cragboar",
+  "name": "Cragboar",
+  "behaviour": "charger",
+  "health": 6,
+  "speed": 26,
+  "sight": 96,
+  "contact_damage": 2,
+  "knockback": 40,
+  "charge": { "reach": 80, "lane": 8, "windup": 0.7, "rush_speed": 150, "rush_cells": 6,
+              "touch": 10, "daze": 1.6, "recover": 0.8, "recover_hit": 0.6, "rest": 0.8 },
+  "drops": [
+    { "type": "item", "item": "iron_ore", "count": 1, "weight": 2 },
+    { "type": "item", "item": "stone", "count": 3, "weight": 2 },
+    { "type": "heart", "weight": 1 },
+    { "type": "nothing", "weight": 1 }
+  ]
+}

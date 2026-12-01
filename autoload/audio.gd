@@ -26,6 +26,7 @@ const SFX: Array[StringName] = [
 	&"pick", &"rock_break", &"lift", &"craft", &"furnace",
 	&"set_down", &"take_up", &"built",
 	&"cluck", &"bleat", &"low",
+	&"charger_paw", &"charger_rush", &"charger_crash",
 ]
 ## Every tune the game asks for (data/rules/music.json names a track for each; a test checks).
 const MUSIC: Array[StringName] = [&"village", &"countryside", &"dungeon", &"boss", &"night", &"marsh", &"mine", &"homestead", &"homestead_night", &"title", &"ending", &"final_boss"]

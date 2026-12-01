@@ -23,6 +23,7 @@ const SFX: Array[String] = [
 	"pick", "rock_break", "lift", "craft", "furnace",
 	"set_down", "take_up", "built",
 	"cluck", "bleat", "low",
+	"charger_paw", "charger_rush", "charger_crash",
 ]
 
 ## Each song: tempo, bars (4/4; every track must last bars x 8 eighths), and its tracks.
@@ -237,6 +238,23 @@ static func effect(id: String) -> PackedFloat32Array:
 		"wisp_dart":
 			# And letting go: a quick falling rush.
 			return Synth.mix(Synth.tone(&"sine", 1900, 500, 0.22, 0.24, 0.002, 0.14), Synth.tone(&"noise", 7000, 1800, 0.2, 0.10, 0.002, 0.12, 0.5, 41))
+		"charger_paw":
+			# A Cragboar winding up: three scrapes of a stone hoof on the floor, low and gritty,
+			# over a growl that rises through the 0.7 s of its tell.
+			return Synth.mix(Synth.join([
+				Synth.tone(&"noise", 900, 500, 0.12, 0.26, 0.01, 0.08, 0.5, 101), Synth.silence(0.1),
+				Synth.tone(&"noise", 950, 520, 0.12, 0.28, 0.01, 0.08, 0.5, 102), Synth.silence(0.1),
+				Synth.tone(&"noise", 1000, 560, 0.14, 0.30, 0.01, 0.10, 0.5, 103),
+			]), Synth.tone(&"square", 70, 120, 0.68, 0.14, 0.15, 0.12, 0.35))
+		"charger_rush":
+			# And off it goes: a heavy rumbling rush, falling a little as it runs.
+			return Synth.mix(Synth.tone(&"noise", 700, 300, 0.6, 0.30, 0.02, 0.3, 0.5, 104), Synth.tone(&"square", 95, 60, 0.5, 0.16, 0.01, 0.25, 0.5))
+		"charger_crash":
+			# Stone into stone: a hard crack and a deep thud, and a little rubble settling.
+			return Synth.join([
+				Synth.mix(Synth.tone(&"noise", 2400, 300, 0.2, 0.42, 0.001, 0.14, 0.5, 105), Synth.tone(&"sine", 90, 40, 0.22, 0.55, 0.001, 0.16)),
+				Synth.tone(&"noise", 1100, 300, 0.14, 0.14, 0.005, 0.11, 0.5, 106),
+			])
 		"pick":
 			# Iron on stone: a bright clink over a short thud.
 			return Synth.mix(Synth.tone(&"square", 1500, 900, 0.05, 0.20, 0.001, 0.04, 0.25), Synth.tone(&"noise", 3000, 800, 0.08, 0.24, 0.001, 0.06, 0.5, 61))

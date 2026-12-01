@@ -430,6 +430,8 @@ func _on_hit_taken(hit: Hit) -> void:
 		if motor.take_blocked(GameState.block_rules().kept_push(hit.push), GameState.block_rules().guard):
 			GameState.spend_energy(GameState.energy_cost(EnergyRules.BLOCK))
 			EventBus.sound.emit(&"clink")
+			# Whatever struck it is told (a Cragboar's rush meets it as a wall).
+			EventBus.blow_blocked.emit(hit.source)
 			_block_hit_left = BLOCK_HIT_TIME
 			if get_parent() != null:
 				Burst.spawn(get_parent(), position + Vector2(facing_direction()) * 7.0 + Vector2(0.0, -8.0), &"spark")

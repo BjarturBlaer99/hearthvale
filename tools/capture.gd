@@ -67,6 +67,9 @@ extends SceneTree
 ## Farmer Oda at three marks, what each teaches or asks at two already done: "ask" talks to them
 ## as they ask their favour; "done" hands over the six eggs (Tilda), or tells of the coop that
 ## stands since this morning (Oda), and is caught as they give the reward.
+## The Cragboar's films (the quarry charger plan's step 1) follow the homestead's: "charger_windup",
+## "charger_wall", "charger_dodge" and "charger_shield" (CHARGER_FILMS), each a grid of pictures
+## CHARGER_EVERY seconds apart of the row the rush runs along, saved as film_charger_<name>.png.
 ## Film shots (tool polish, 2026-11-19): `-- <output_dir> film [names]` films strokes of work on
 ## the homestead instead, each a grid of FILM_PICTURES pictures FILM_EVERY seconds apart, cropped
 ## round the hero and enlarged (a stroke of several blows takes a row of pictures a blow). A film
@@ -129,6 +132,25 @@ const FILMS: Array = [
 ## moment and presses. The same presses on the game before the attacks show what they did then.
 const ATTACK_FILMS: Dictionary = {"heavy": 24, "spin": 36, "lunge": 12, "block": 18, "block_behind": 18}
 const FILM_PICTURES: int = 12
+## The Cragboar's films (the quarry charger plan's step 1), on floor 5 with its other monsters
+## taken out: [hero cell, facing, the Cragboar's cell, seconds, the cell the picture is round].
+## "windup": he stands in its row; it winds up, rushes, reaches him and skids. "wall": a rock
+## between them; it rushes into the rock and is dazed. "dodge": he steps up out of the row as
+## it winds up; it rushes past its full length and skids, and he strikes it. "shield": he holds
+## the Wooden Shield up; the rush meets it, and he strikes the dazed boar twice.
+const CHARGER_FILMS: Dictionary = {
+	"windup": [Vector2i(12, 6), Vector2.RIGHT, Vector2i(16, 6), 1.8, Vector2i(14, 6)],
+	"wall": [Vector2i(7, 6), Vector2.RIGHT, Vector2i(12, 6), 2.8, Vector2i(10, 6)],
+	"dodge": [Vector2i(11, 6), Vector2.RIGHT, Vector2i(16, 6), 2.2, Vector2i(13, 6)],
+	"shield": [Vector2i(12, 6), Vector2.RIGHT, Vector2i(16, 6), 2.8, Vector2i(14, 6)],
+}
+const CHARGER_EVERY: float = 0.08
+const CHARGER_ZOOM: int = 3
+const CHARGER_COLUMNS: int = 4
+## The area round a Cragboar film's cell that its pictures show (px).
+const CHARGER_VIEW: Vector2i = Vector2i(176, 96)
+## Floor 5's own monsters, taken out of the Cragboar's films.
+const FLOOR_5_MONSTERS: Array[String] = ["BatA", "BatB", "ArcherA", "SlimeDeep"]
 const FILM_EVERY: float = 0.04
 ## How much of the area round the hero a film's picture shows (px), and how much bigger.
 const FILM_CROP: int = 72
@@ -392,6 +414,13 @@ const SHOTS: Array = [
 	# The polish plan's step D: the hero in the keep's doorway, the bottom row of its first room,
 	# under the item bar, which has grown faint over him.
 	["225_the_item_bar_faint_over_the_hero", &"keep", Vector2i(22, 43), Vector2.UP, 0, "bar"],
+	# The quarry charger plan's step 1: a Cragboar (its stand-in, drawn in code) on floor 5's
+	# long middle row, as CHARGER_FILMS sets it up: "charger:<film>:<seconds>" is that film's
+	# moment. Winding up (the "!"), rushing, dazed against a rock, dazed on the raised shield.
+	["226_a_cragboar_winding_up", &"quarry_5", Vector2i(12, 6), Vector2.RIGHT, 0, "charger:windup:0.35"],
+	["227_a_cragboar_rushing", &"quarry_5", Vector2i(12, 6), Vector2.RIGHT, 0, "charger:windup:0.86"],
+	["228_a_cragboar_dazed_against_a_rock", &"quarry_5", Vector2i(7, 6), Vector2.RIGHT, 0, "charger:wall:1.4"],
+	["229_a_cragboar_dazed_on_the_shield", &"quarry_5", Vector2i(12, 6), Vector2.RIGHT, 0, "charger:shield:1.3"],
 ]
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -525,6 +554,14 @@ func _capture() -> void:
 			_save(out_dir, shot[0])
 			ending.queue_free()
 			await _frames(2)
+			continue
+		if str(shot[5]).begins_with("charger:"):
+			var parts: PackedStringArray = str(shot[5]).split(":")
+			var set_up: Array = await _charger_scene(game_state, parts[1])
+			await _charger_play(parts[1], set_up, float(parts[2]), func() -> void: pass)
+			_save(out_dir, shot[0])
+			(set_up[0] as Node).queue_free()
+			await _frames(3)
 			continue
 		if shot[1] == &"title":
 			var saves: Node = root.get_node("SaveSystem")
@@ -1302,6 +1339,117 @@ func _film(out_dir: String, names: PackedStringArray) -> void:
 		_save_film(pictures, out_dir.path_join("film_%s.png" % film[0]))
 		scene.queue_free()
 		await _frames(3)
+	for what: String in CHARGER_FILMS:
+		if not names.is_empty() and not names.has("charger_" + what):
+			continue
+		var set_up: Array = await _charger_scene(game_state, what)
+		var pictures: Array[Image] = []
+		var view: Rect2 = Rect2(GridBody.cell_center(CHARGER_FILMS[what][4]) - Vector2(CHARGER_VIEW) / 2.0, Vector2(CHARGER_VIEW))
+		await _charger_play(what, set_up, float(CHARGER_FILMS[what][3]), func() -> void: pictures.append(_area_picture(set_up[0], view)))
+		_save_grid(pictures, out_dir.path_join("film_charger_%s.png" % what), Vector2i(CHARGER_VIEW) * CHARGER_ZOOM, CHARGER_COLUMNS)
+		(set_up[0] as Node).queue_free()
+		await _frames(3)
+
+
+## Floor 5 with a Cragboar (CHARGER_FILMS[what]), the hero carrying the sword and the Wooden
+## Shield, the floor's own monsters taken out. The Cragboar waits (its thinking stopped) until
+## _charger_play(). Returns [area, hero, Cragboar].
+func _charger_scene(game_state: Node, what: String) -> Array:
+	var film: Array = CHARGER_FILMS[what]
+	game_state.call(&"clear")
+	game_state.call(&"new_game")
+	(game_state.call(&"mine") as RefCounted).set(&"number", 1)
+	game_state.call(&"set_time", NOON)
+	root.get_node("Quests").call(&"refresh")
+	for item: StringName in [&"wooden_sword", &"wooden_shield"]:
+		game_state.call(&"add_item", item, 1)
+	game_state.call(&"set_flag", &"took_wooden_sword", true)
+	game_state.call(&"update_player", &"quarry_5", film[0])
+	var scene: Node = (load(WorldPaths.scene_for(&"quarry_5")) as PackedScene).instantiate()
+	var interactables: Node = scene.get_node(^"Interactables")
+	for monster: String in FLOOR_5_MONSTERS:
+		var node: Node = interactables.get_node_or_null(NodePath(monster))
+		if node != null:
+			interactables.remove_child(node)
+			node.free()
+	var boar: Node2D = (load("res://gameplay/enemies/enemy.tscn") as PackedScene).instantiate()
+	boar.set(&"enemy_id", &"cragboar")
+	boar.name = "Cragboar"
+	boar.position = GridBody.cell_center(film[2])
+	interactables.add_child(boar)
+	root.add_child(scene)
+	var player: Node2D = scene.get(&"player")
+	(player.get(&"motor") as PlayerMotor).place(film[0])
+	player.call(&"face", film[1])
+	player.get_node("Camera2D").call(&"make_current")
+	boar.set_physics_process(false)
+	await _frames(30)
+	return [scene, player, boar]
+
+
+## Lets the Cragboar go and plays `seconds`, the hero doing what the film `what` asks; `picture`
+## is called every CHARGER_EVERY seconds (and once at the end).
+func _charger_play(what: String, set_up: Array, seconds: float, picture: Callable) -> void:
+	var player: Node2D = set_up[1]
+	var boar: Node2D = set_up[2]
+	var brain: RefCounted = boar.get(&"brain")
+	var done: Dictionary = {}
+	if what == "shield":
+		Input.action_press(&"block")
+		await _frames(6)
+	boar.set_physics_process(true)
+	var elapsed: float = 0.0
+	while elapsed < seconds:
+		match what:
+			"dodge":
+				if elapsed >= 0.2 and not done.has("up"):
+					done["up"] = true
+					Input.action_press(&"move_up")
+				if elapsed >= 0.4 and not done.has("still"):
+					done["still"] = true
+					Input.action_release(&"move_up")
+					player.call(&"face", Vector2.LEFT)
+				if bool(brain.call(&"is_open")) and not done.has("struck"):
+					done["struck"] = elapsed
+					player.call(&"swing")
+			"shield":
+				if bool(brain.call(&"is_dazed")) and not done.has("dazed"):
+					done["dazed"] = elapsed
+					Input.action_release(&"block")
+				if done.has("dazed") and elapsed >= float(done["dazed"]) + 0.15 and not done.has("first"):
+					done["first"] = true
+					player.call(&"swing")
+				if done.has("dazed") and elapsed >= float(done["dazed"]) + 0.75 and not done.has("second"):
+					done["second"] = true
+					player.call(&"swing")
+		picture.call()
+		await create_timer(CHARGER_EVERY).timeout
+		elapsed += CHARGER_EVERY
+	Input.action_release(&"block")
+	Input.action_release(&"move_up")
+
+
+## The picture on screen of `view` (area px), enlarged CHARGER_ZOOM times.
+func _area_picture(scene: Node, view: Rect2) -> Image:
+	var image: Image = root.get_texture().get_image()
+	var scale: float = image.get_width() / 640.0
+	var canvas: Transform2D = (scene as Node2D).get_viewport().get_canvas_transform()
+	var corner: Vector2i = Vector2i((canvas * view.position * scale).round())
+	var size: Vector2i = Vector2i((view.size * canvas.get_scale() * scale).round())
+	corner.x = clampi(corner.x, 0, image.get_width() - size.x)
+	corner.y = clampi(corner.y, 0, image.get_height() - size.y)
+	var part: Image = image.get_region(Rect2i(corner, size))
+	part.resize(int(view.size.x) * CHARGER_ZOOM, int(view.size.y) * CHARGER_ZOOM, Image.INTERPOLATE_NEAREST)
+	part.convert(Image.FORMAT_RGBA8)
+	return part
+
+
+func _save_grid(pictures: Array[Image], path: String, side: Vector2i, columns: int) -> void:
+	var grid: Image = Image.create(columns * (side.x + 4), ceili(pictures.size() / float(columns)) * (side.y + 4), false, Image.FORMAT_RGBA8)
+	grid.fill(Color(0.1, 0.1, 0.1))
+	for i: int in pictures.size():
+		grid.blit_rect(pictures[i], Rect2i(Vector2i.ZERO, side), Vector2i((i % columns) * (side.x + 4), (i / columns) * (side.y + 4)))
+	print("tools/capture: %s (%s)" % [path, error_string(grid.save_png(path))])
 
 
 ## Presses the sword's button as `what` (a key of ATTACK_FILMS) wants, facing `facing`, and takes

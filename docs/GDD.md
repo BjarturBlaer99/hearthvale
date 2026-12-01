@@ -215,6 +215,7 @@ meals in 3c.)*
 | **Slime** | Countryside, dungeons | Hops toward you; weak |
 | **Goblin archer** | Countryside, dungeons | Keeps its distance and shoots arrows |
 | **Bat** | The ruin, dungeons | Erratic flight |
+| **Cragboar** | The Old Quarry (floors 4 to 6, once placed) | A boar of quarry stone. Lines up with you on a row or column, winds up, and rushes in a straight line. Blows clink off it but while it skids or is dazed |
 | **Iron Warden** (keep boss) | The keep | Stomps after you; blows clink off its iron. It opens its eye (the tell): an arrow there stuns it, then the sword hurts it. Rages at half health. *(Harder dungeons, 2026-11-23:)* 18 health, its eye open 1.6 s, stunned 2.4 s, and its touch costs a whole heart |
 | **Crypt Shade** (crypt boss) | The crypt | Drifts after you; blows pass through it. Light all four braziers in its hall and the light binds it for a few seconds: now the sword hurts it. Then it snuffs them. Rages at half health: faster, with bolts. *(Harder dungeons, 2026-11-23:)* 22 health, bound 2.4 s, a bolt every 2 s, its touch a whole heart; a brazier burns only 10 s, so all four are lit in one run, and one that goes out ends the binding |
 
@@ -238,6 +239,18 @@ Enemies sometimes drop hearts or coins.
   - The night's rules don't make it tougher, and it floats over water and reeds.
   - **Once Old Henrik's lanterns burn** (his favour, §10), a wisp that drifts into a lantern's light is
     solid too, Lantern or no Lantern.
+- **Cragboar** *(the Old Quarry; `docs/progress/quarry-charger-plan.md`, step 1 built 2026-12-01, with a
+  stand-in picture and on no floor yet: its art is step 2, one on each of floors 4 to 6 step 3)*: a low,
+  heavy boar of grey quarry stone.
+  - It walks slowly to share the hero's row or column, then stops, paws the ground with its head down
+    (a "!" over it, a shake, a scrape) for 0.7 s, and rushes straight along the line at 150 px a second,
+    faster than he runs, up to six cells. The aim is fixed as it begins: one step aside is enough.
+  - Anything that stops it short dazes it for 1.6 s: a wall, a rock (which stays whole), a ledge up or
+    down, a pit's edge, the map's edge, **or the Wooden Shield held up before it**. Reaching him (one
+    heart) ends in a 0.6 s skid, and running its full length in a 0.8 s skid.
+  - **Blows clink off its stone hide** (sword, arrows, bombs) but while it skids or is dazed, and then its
+    touch does no harm. Health 6 (9 on the deep floors: two dazes with the wooden sword, one with the iron).
+  - It drops iron ore, three stone, a heart, or nothing.
 
 ## 9. Dungeons & puzzles
 - Rooms on a grid; the camera shows one room at a time; doors between rooms.

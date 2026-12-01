@@ -251,3 +251,58 @@ changes, no new item, no new area.
 A second new monster; a monster that breaks rocks; ore rolled from a monster's own rock; any
 change to the slime, bat, goblin or Bogwisp; a quarry boss; night rules underground; a new
 burst, item or sound beyond the three named; anything on the homestead or above ground.
+
+## Step 1 as built (2026-12-01)
+
+Built as the plan's step 1 and "How it behaves" say, with the table's numbers; no PNG, placed on no
+floor. Not played by hand: seen in tests, four films and four stills.
+
+- **`ChargerBrain`** (`core/enemies/charger_brain.gd`, pure; listed in `EnemyBrains` and
+  `DataRegistry.ENEMY_BEHAVIOURS`): states `idle`, `wander`, `chase` (lining up), `windup`, `rush`,
+  `skid`, `dazed`, `rest`, `dead`. `DEFAULTS` for every number of `"charge"`; DataRegistry checks each.
+  The signal `crashed(at)`; `is_open()`, `is_armoured()`, `touch_hurts()`, `windup_phase()`, `daze()`.
+- **`data/enemies/cragboar.json`** exactly as the plan gives it; the schema gains `"charger"` and
+  `"charge"`.
+- **`Enemy`:** the stand-in drawn in code (a grey block, a darker ridge, amber eyes, two pale tusks
+  toward its facing; the "!" and a one-pixel shake through the wind-up; a lean in the rush; slumped in
+  a skid or a daze; three sparks circling while dazed); blows refused while armoured clink (`clink`, a
+  `spark` burst, a white star); the HitBox follows `touch_hurts()`; `crashed` throws `chips`, plays
+  `charger_crash` and shakes a little; `charger_paw`, `charger_rush` and `stun` with the states.
+- **The shield:** `EventBus.blow_blocked(at)`, emitted by `PlayerController._on_hit_taken()` on every
+  block with the hit's source; the Cragboar whose HitBox is there is dazed.
+- **Sounds:** `charger_paw` (three gritty scrapes over a rising growl, 0.68 s), `charger_rush` (a
+  heavy falling rumble, 0.6 s), `charger_crash` (a crack and a deep thud, 0.36 s), baked by
+  `tools/audio/make_audio.gd -- charger_paw charger_rush charger_crash`, in `Audio.SFX`.
+- **Tools:** `tools/playtest.gd -- charger` (floor 5, the hero at the west end of the middle row with
+  the sword, the shield, the bow and arrows, a pickaxe and bread; one Cragboar at (16, 6) in the
+  slime's place, the slime taken out; a scenario may now name `"enemies"` to put in and `"without"`
+  to take out). `tools/capture.gd`: films `charger_windup`, `charger_wall`, `charger_dodge`,
+  `charger_shield` (`-- <dir> film charger_wall ...`; the floor's own monsters taken out, wider
+  pictures 0.08 s apart) and stills 226 to 229 (225 is the polish plan's).
+- **Tests:** `tests/core/enemies/charger_brain_test.gd` (16) and `tests/world/charger_test.gd` (7);
+  `data_registry_test.gd` lists the seventh enemy.
+- **Pictures:** `quarry-charger-plan/step1_film_charger_*.png` (the four films, 0.08 s apart: the
+  wind-up and a rush that reaches him; a rush into the rock at (9, 6) and the daze; a step out of
+  the row, the rush past, a blow landing in the skid; the rush on the raised shield, the daze, two
+  blows landing) and `step1_226` to `step1_229` (the stills).
+
+![The wall film](quarry-charger-plan/step1_film_charger_wall.png)
+
+**Small things decided while building** (none changes a number of the table):
+- The rush ends on reaching him when nearer than `touch` (strictly), as touches are measured (his body
+  and its touch are 5 px each), so the rush and its blow always come in the same frame.
+- Its touch stays live for 0.1 s into a skid that came of reaching him (`REACH_CONTACT`): the area
+  checks touches before monsters move, and the blow must land. A shield that meets that blow dazes it.
+- A blow that clinks off it while it idles or wanders wakes it (as the Warden's).
+- It is never knocked back: a blow in a skid or a daze is a flinch and nothing more.
+- A Cragboar that loses him walks home; if something is in the way home, it settles where it stands.
+- On the deep floors a daze holds three or four of the hero's slashes (one each half second), as the
+  plan's table reckons; its own flinch (0.3 s) would allow five.
+
+**Known issues:**
+- The stand-in is a block: it shows the facing, the tell and the daze, not a boar. Step 2 replaces it.
+- Lining up goes round nothing: with a wall between, it may stand pressing against it until he moves
+  (it tries the other way when the shorter is blocked, no further).
+- Two Cragboars and the slime, bats or goblins pass through each other (no monster blocks another), as
+  the plan says; with one a floor that matters little.
+- Not played by hand.
