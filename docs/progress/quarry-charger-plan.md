@@ -361,3 +361,54 @@ Seen in four stills and four films, not played by hand.
 
 **Approved (2026-12-02).** The user said "Approve, start step 3", shown the summary, the four stills
 before and after, the strip and the films. Not played by hand. Step 3, placing it and balance, is next.
+
+## Step 3 as built (2026-12-02)
+
+Built as the plan's step 3 says. Seen in three films, not played by hand.
+
+- **Placed:** the slime of floors 4, 5 and 6 (`SlimeDeep`) is gone, and a `Cragboar` stands in its
+  place in each floor's `Interactables`: floor 4 at (16, 4), east of the rock line; floor 5 at
+  (16, 6), in the middle band; floor 6 at (17, 8), the slime's own cell, on a row open from 3 to 18.
+  No map was re-baked; the floors' rocks, ladders and other monsters are as they were. Floor 4 has
+  three bats and the boar; floor 5 two bats, an archer and the boar; floor 6 two bats, two archers
+  and the boar.
+- **Its drops** are the data's (Q10), as step 1 wrote them: iron ore 2, three stone 2, a heart 1,
+  nothing 1.
+- **Tests:** `charger_test.gd` (9): the boar stands on floors 4 to 6 at those cells and on no other
+  floor, with no slime left on the three; each floor's boar has at least 8 open cells along its row
+  (a body walked west and east from it). `quarry_test.gd` counts each floor's monsters with it. `dungeon_monsters_test.gd` finds
+  the boar, not the slime, as floors 4 to 6's monster more than floor 1.
+- **Tools:** `tools/playtest.gd -- charger` starts on floor 5 with its own boar (it took the slime
+  away and put a boar in until now); `tools/capture.gd` films `charger_floor4`, `charger_floor5` and
+  `charger_floor6`: on each floor the hero lines up with its boar, steps out of the rush, and strikes
+  it while it is dazed.
+
+![Floor 4](quarry-charger-plan/step3_film_charger_floor4.png)
+
+![Floor 5](quarry-charger-plan/step3_film_charger_floor5.png)
+
+![Floor 6](quarry-charger-plan/step3_film_charger_floor6.png)
+
+**What a visit to floors 4 to 6 costs and pays**, against today's (the slime): worked from the data
+and the deep floors' rules (health x1.5, a heart's weight x0.5), not from a played day.
+
+| | The slime (today's) | The Cragboar |
+|---|---|---|
+| Health on the floor | 3 (three blows) | 9 (nine blows, and only while it skids or is dazed) |
+| A touch costs | half a heart | a heart |
+| Drops, of their weights | a heart 0.5, a coin 2, nothing 2 (of 4.5) | iron ore 2, three stone 2, a heart 0.5, nothing 1 (of 5.5) |
+| One beaten pays, on average | 0.44 coin, 0.11 heart | 0.36 iron ore, 1.09 stone, 0.09 heart |
+| The three floors, one each | 1.33 coins, 0.33 hearts | 1.09 iron ore, 3.27 stone, 0.27 hearts |
+
+- **In ore:** the three floors' rocks give 9 iron ore a day (3 each, before Mining's extra ore);
+  the boars add about one more, worth about 3 coins at Tilda's (what the slimes' 1.33 coins were),
+  and about 3 stone.
+- **In hearts:** each touch costs twice the slime's, and the boar's rush reaches 6 cells; it is
+  dodged by stepping off its line. The hearts it leaves are about a fifth fewer than the slimes'
+  (0.27 against 0.33 over the three floors). Whether that is too dear is for the user's hand.
+
+**Known issues:**
+- Not played by hand: whether three boars, with the bats and archers about them, are too many for
+  floors 4 to 6 is the user's to feel.
+- The films show one approach each; a boar meeting the hero with an archer or two bats at once
+  is not filmed.

@@ -244,17 +244,16 @@ const SCENARIOS: Dictionary = {
 		"items": [[&"wooden_sword", 1], [&"pickaxe", 1], [&"bread", 5], [&"coin", 20]],
 		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
 	},
-	# On floor 5 of the quarry, at the west end of its long middle row, with one Cragboar at the
-	# row's east end in the slime's place (the quarry charger plan's step 1: it is on no floor
-	# yet). The sword, the Wooden Shield (F holds it up), the bow and arrows, and bread.
+	# On floor 5 of the quarry, at the west end of its long middle row, with the floor's own
+	# Cragboar at the row's east end (the quarry charger plan; since its step 3 one stands on each
+	# of floors 4 to 6, and the lift goes to 4). The sword, the Wooden Shield (F holds it up), the
+	# bow and arrows, a pickaxe and bread.
 	"charger": {
 		"area": &"quarry_5",
 		"cell": Vector2i(2, 6),
 		"items": [[&"wooden_sword", 1], [&"wooden_shield", 1], [&"bow", 1], [&"arrow", 20], [&"pickaxe", 1], [&"bread", 5]],
 		"flags": [&"took_wooden_sword", &"took_wooden_shield", &"took_hoe", &"took_watering_can", &"took_first_seeds",
 			&"planted_first_crop", &"quarry/lift/4"],
-		"enemies": [[&"cragboar", Vector2i(16, 6)]],
-		"without": [&"SlimeDeep"],
 	},
 	# On floor 7 of the quarry by its ladder, where the dark begins, with the Lantern, food, and
 	# the lift open to floors 4 and 7: for trying the deep floors and their Bogwisps.

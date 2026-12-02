@@ -67,8 +67,8 @@ extends SceneTree
 ## Farmer Oda at three marks, what each teaches or asks at two already done: "ask" talks to them
 ## as they ask their favour; "done" hands over the six eggs (Tilda), or tells of the coop that
 ## stands since this morning (Oda), and is caught as they give the reward.
-## The Cragboar's films (the quarry charger plan's step 1) follow the homestead's: "charger_windup",
-## "charger_wall", "charger_dodge" and "charger_shield" (CHARGER_FILMS), each a grid of pictures
+## The Cragboar's films (the quarry charger plan's steps 1 and 3) follow the homestead's: "charger_windup",
+## "charger_wall", "charger_dodge", "charger_shield", and each floor's "charger_floor4" to "charger_floor6" (CHARGER_FILMS), each a grid of pictures
 ## CHARGER_EVERY seconds apart of the row the rush runs along, saved as film_charger_<name>.png.
 ## Film shots (tool polish, 2026-11-19): `-- <output_dir> film [names]` films strokes of work on
 ## the homestead instead, each a grid of FILM_PICTURES pictures FILM_EVERY seconds apart, cropped
@@ -143,14 +143,20 @@ const CHARGER_FILMS: Dictionary = {
 	"wall": [Vector2i(7, 6), Vector2.RIGHT, Vector2i(12, 6), 2.8, Vector2i(10, 6)],
 	"dodge": [Vector2i(11, 6), Vector2.RIGHT, Vector2i(16, 6), 2.2, Vector2i(13, 6)],
 	"shield": [Vector2i(12, 6), Vector2.RIGHT, Vector2i(16, 6), 2.8, Vector2i(14, 6)],
+	# Step 3: each floor's own Cragboar where it stands, the floor's other monsters left as they
+	# are; he stands five cells west of it in its row and steps up out of it as it winds up, as
+	# in "dodge". The sixth item is the floor.
+	"floor4": [Vector2i(11, 4), Vector2.RIGHT, Vector2i(16, 4), 2.6, Vector2i(13, 4), &"quarry_4"],
+	"floor5": [Vector2i(11, 6), Vector2.RIGHT, Vector2i(16, 6), 2.6, Vector2i(13, 6), &"quarry_5"],
+	"floor6": [Vector2i(12, 8), Vector2.RIGHT, Vector2i(17, 8), 2.6, Vector2i(14, 8), &"quarry_6"],
 }
 const CHARGER_EVERY: float = 0.08
 const CHARGER_ZOOM: int = 3
 const CHARGER_COLUMNS: int = 4
 ## The area round a Cragboar film's cell that its pictures show (px).
 const CHARGER_VIEW: Vector2i = Vector2i(176, 96)
-## Floor 5's own monsters, taken out of the Cragboar's films.
-const FLOOR_5_MONSTERS: Array[String] = ["BatA", "BatB", "ArcherA", "SlimeDeep"]
+## Floor 5's own monsters (its own Cragboar too, since step 3), taken out of the Cragboar's films.
+const FLOOR_5_MONSTERS: Array[String] = ["BatA", "BatB", "ArcherA", "Cragboar"]
 const FILM_EVERY: float = 0.04
 ## How much of the area round the hero a film's picture shows (px), and how much bigger.
 const FILM_CROP: int = 72
@@ -1352,7 +1358,8 @@ func _film(out_dir: String, names: PackedStringArray) -> void:
 
 
 ## Floor 5 with a Cragboar (CHARGER_FILMS[what]), the hero carrying the sword and the Wooden
-## Shield, the floor's own monsters taken out. The Cragboar waits (its thinking stopped) until
+## Shield, the floor's own monsters taken out; or (a film naming its floor) that floor as it
+## stands, with its own Cragboar. The Cragboar waits (its thinking stopped) until
 ## _charger_play(). Returns [area, hero, Cragboar].
 func _charger_scene(game_state: Node, what: String) -> Array:
 	var film: Array = CHARGER_FILMS[what]
@@ -1364,19 +1371,22 @@ func _charger_scene(game_state: Node, what: String) -> Array:
 	for item: StringName in [&"wooden_sword", &"wooden_shield"]:
 		game_state.call(&"add_item", item, 1)
 	game_state.call(&"set_flag", &"took_wooden_sword", true)
-	game_state.call(&"update_player", &"quarry_5", film[0])
-	var scene: Node = (load(WorldPaths.scene_for(&"quarry_5")) as PackedScene).instantiate()
+	var place: StringName = film[5] if film.size() > 5 else &"quarry_5"
+	game_state.call(&"update_player", place, film[0])
+	var scene: Node = (load(WorldPaths.scene_for(place)) as PackedScene).instantiate()
 	var interactables: Node = scene.get_node(^"Interactables")
-	for monster: String in FLOOR_5_MONSTERS:
-		var node: Node = interactables.get_node_or_null(NodePath(monster))
-		if node != null:
-			interactables.remove_child(node)
-			node.free()
-	var boar: Node2D = (load("res://gameplay/enemies/enemy.tscn") as PackedScene).instantiate()
-	boar.set(&"enemy_id", &"cragboar")
-	boar.name = "Cragboar"
-	boar.position = GridBody.cell_center(film[2])
-	interactables.add_child(boar)
+	var boar: Node2D = interactables.get_node_or_null(^"Cragboar")
+	if film.size() <= 5:
+		for monster: String in FLOOR_5_MONSTERS:
+			var node: Node = interactables.get_node_or_null(NodePath(monster))
+			if node != null:
+				interactables.remove_child(node)
+				node.free()
+		boar = (load("res://gameplay/enemies/enemy.tscn") as PackedScene).instantiate()
+		boar.set(&"enemy_id", &"cragboar")
+		boar.name = "Cragboar"
+		boar.position = GridBody.cell_center(film[2])
+		interactables.add_child(boar)
 	root.add_child(scene)
 	var player: Node2D = scene.get(&"player")
 	(player.get(&"motor") as PlayerMotor).place(film[0])
@@ -1400,7 +1410,8 @@ func _charger_play(what: String, set_up: Array, seconds: float, picture: Callabl
 	boar.set_physics_process(true)
 	var elapsed: float = 0.0
 	while elapsed < seconds:
-		match what:
+		# The floors' films are played as the dodge is.
+		match "dodge" if what.begins_with("floor") else what:
 			"dodge":
 				if elapsed >= 0.2 and not done.has("up"):
 					done["up"] = true

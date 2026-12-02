@@ -363,8 +363,10 @@ res://
       picture, the rush swaps its rush and step pictures (`CRAGBOAR_GALLOP`, 0.08 s), and a skid or a daze
       shows `dazed` (from the front, every facing). Drawn in code over it: the one-pixel shake and the
       goblin's "!" through the wind-up, three sparks circling it while dazed, the clink's star.
-    - The quarry's floors strengthen it as any monster (health 9, its walk 28.6), never its rush. It is on
-      no floor yet (step 3); `tools/playtest.gd -- charger` puts one on floor 5 for trying it.
+    - The quarry's floors strengthen it as any monster (health 9, its walk 28.6), never its rush. One stands
+      on each of floors 4, 5 and 6 in the slime's place (step 3), on a long open row: the node `Cragboar`
+      in each floor's `Interactables`, at (16, 4), (16, 6) and (17, 8). `tools/playtest.gd -- charger`
+      starts on floor 5 by its own.
   - Beaten, it rolls `DropTable` and leaves a `HeartPickup` or an `ItemDrop` (coins, collected by touch).
   - `Arrow` is a flying HitBox that stops at solid tiles. A boss's `bolt` is one drawn as a glowing orb.
   - A drop from an enemy on raised ground falls to the foot of the ledge, where the hero can reach it.

@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
-## The Cragboar on floor 5 of the Old Quarry (the quarry charger plan's step 1: it is on no
-## floor yet, so the test puts one on the long middle row, the floor's own monsters taken out).
+## The Cragboar on floor 5 of the Old Quarry (the quarry charger plan). Since step 3 one stands on
+## each of floors 4 to 6 in the slime's place; the test takes the floor's monsters out (its own
+## Cragboar too) and puts one where it wants it.
 ## A rush into a rock dazes it and the rock stands whole; a sword blow clinks off its hide
 ## outside a daze and lands inside one; its touch takes a heart while it rushes and nothing
 ## while it is dazed; a rush taken on the raised Wooden Shield dazes it and costs no hearts;
@@ -9,7 +10,7 @@ extends GdUnitTestSuite
 const FLOOR: String = "res://world/areas/quarry_5/quarry_5.tscn"
 const FRAME: float = 1.0 / 60.0
 ## Floor 5's own monsters, taken out so only the Cragboar acts.
-const FLOOR_MONSTERS: Array[String] = ["BatA", "BatB", "ArcherA", "SlimeDeep"]
+const FLOOR_MONSTERS: Array[String] = ["BatA", "BatB", "ArcherA", "Cragboar"]
 ## A rock on the middle row, and the open row either side of it.
 const ROCK_CELL: Vector2i = Vector2i(9, 6)
 const KEYS: Array[StringName] = [&"block", &"attack", &"move_left", &"move_right", &"move_up", &"move_down"]
@@ -39,7 +40,7 @@ func after_test() -> void:
 	GameState.clear()
 
 
-func test_the_cragboar_is_data_and_is_on_no_floor_yet() -> void:
+func test_the_cragboar_is_data_and_stands_on_floors_4_to_6() -> void:
 	var data: Dictionary = DataRegistry.get_enemy(&"cragboar")
 	assert_str(str(data["name"])).is_equal("Cragboar")
 	assert_str(str(data["behaviour"])).is_equal("charger")
@@ -55,10 +56,48 @@ func test_the_cragboar_is_data_and_is_on_no_floor_yet() -> void:
 	assert_str(str(DropTable.roll(data["drops"], 0.75).get("type", ""))).is_equal("heart")
 	assert_str(str(DropTable.roll(data["drops"], 0.95).get("type", ""))).is_equal("nothing")
 	assert_array(Array(DataRegistry.errors)).override_failure_message("the data loads clean").is_empty()
-	# Placing it is step 3: no area names it yet.
+	# Step 3: one on each of floors 4 to 6, in the slime's place, on a long open row; no other
+	# floor has one, and no slime is left on those three.
+	var cells: Dictionary = {4: Vector2i(16, 4), 5: Vector2i(16, 6), 6: Vector2i(17, 8)}
 	for floor_number: int in range(1, 10):
 		var path: String = "res://world/areas/quarry_%d/quarry_%d.tscn" % [floor_number, floor_number]
-		assert_bool(FileAccess.get_file_as_string(path).contains("cragboar")).override_failure_message(path).is_false()
+		var scene: Node = (load(path) as PackedScene).instantiate()
+		var boars: Array[Vector2i] = []
+		var slimes: int = 0
+		for node: Node in scene.get_node(^"Interactables").get_children():
+			if node is Enemy and (node as Enemy).enemy_id == &"cragboar":
+				boars.append(GridBody.cell_of((node as Enemy).position))
+			elif node is Enemy and (node as Enemy).enemy_id == &"slime":
+				slimes += 1
+		scene.free()
+		if cells.has(floor_number):
+			assert_array(boars).override_failure_message(path).is_equal([cells[floor_number]])
+			assert_int(slimes).override_failure_message(path + ": no slime").is_equal(0)
+		else:
+			assert_array(boars).override_failure_message(path).is_empty()
+
+
+## Step 3: each floor's Cragboar stands on a long open row (Q9): from its cell it can run eight
+## cells or more along it, west and east together, before a wall or a rock (today's rocks).
+func test_each_floors_cragboar_stands_on_a_long_open_row() -> void:
+	for floor_number: int in [4, 5, 6]:
+		var place: StringName = StringName("quarry_%d" % floor_number)
+		GameState.go_to(place, MineRules.ARRIVAL)
+		var area: AreaController = (load(WorldPaths.scene_for(place)) as PackedScene).instantiate()
+		get_tree().root.add_child(area)
+		area.travel = func(_path: String) -> void: pass
+		var boar: Enemy = area.interactables.get_node(^"Cragboar") as Enemy
+		assert_object(boar).override_failure_message("floor %d has its Cragboar" % floor_number).is_not_null()
+		var run: int = 0
+		for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
+			var walker: GridBody = GridBody.new(area.terrain)
+			walker.allow_drops = false
+			walker.place(boar.body.cell)
+			while walker.can_enter(walker.cell + way):
+				walker.place(walker.cell + way)
+				run += 1
+		assert_int(run).override_failure_message("floor %d: its row runs %d cells" % [floor_number, run]).is_greater_equal(8)
+		area.free()
 
 
 func test_on_floor_5_it_is_tougher_by_the_floors_numbers() -> void:

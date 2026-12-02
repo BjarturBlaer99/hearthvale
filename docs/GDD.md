@@ -215,7 +215,7 @@ meals in 3c.)*
 | **Slime** | Countryside, dungeons | Hops toward you; weak |
 | **Goblin archer** | Countryside, dungeons | Keeps its distance and shoots arrows |
 | **Bat** | The ruin, dungeons | Erratic flight |
-| **Cragboar** | The Old Quarry (floors 4 to 6, once placed) | A boar of quarry stone. Lines up with you on a row or column, winds up, and rushes in a straight line. Blows clink off it but while it skids or is dazed |
+| **Cragboar** | The Old Quarry (one on each of floors 4 to 6) | A boar of quarry stone. Lines up with you on a row or column, winds up, and rushes in a straight line. Blows clink off it but while it skids or is dazed |
 | **Iron Warden** (keep boss) | The keep | Stomps after you; blows clink off its iron. It opens its eye (the tell): an arrow there stuns it, then the sword hurts it. Rages at half health. *(Harder dungeons, 2026-11-23:)* 18 health, its eye open 1.6 s, stunned 2.4 s, and its touch costs a whole heart |
 | **Crypt Shade** (crypt boss) | The crypt | Drifts after you; blows pass through it. Light all four braziers in its hall and the light binds it for a few seconds: now the sword hurts it. Then it snuffs them. Rages at half health: faster, with bolts. *(Harder dungeons, 2026-11-23:)* 22 health, bound 2.4 s, a bolt every 2 s, its touch a whole heart; a brazier burns only 10 s, so all four are lit in one run, and one that goes out ends the binding |
 
@@ -240,7 +240,7 @@ Enemies sometimes drop hearts or coins.
   - **Once Old Henrik's lanterns burn** (his favour, §10), a wisp that drifts into a lantern's light is
     solid too, Lantern or no Lantern.
 - **Cragboar** *(the Old Quarry; `docs/progress/quarry-charger-plan.md`, step 1 built 2026-12-01, its
-  art step 2 the same day; on no floor yet: one on each of floors 4 to 6 is step 3)*: a low,
+  art step 2 the same day, one on each of floors 4 to 6 in the slime's place step 3, 2026-12-02)*: a low,
   heavy boar of grey quarry stone.
   - It walks slowly to share the hero's row or column, then stops, paws the ground with its head down
     (a "!" over it, a shake, a scrape) for 0.7 s, and rushes straight along the line at 150 px a second,

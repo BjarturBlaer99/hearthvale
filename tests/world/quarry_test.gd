@@ -18,7 +18,8 @@ const MOUTH_ROW: int = 6
 const FLOORS: Dictionary = {
 	# One more monster on each floor below the first (harder dungeons, 2026-11-23).
 	1: [16, {&"slime": 2}], 2: [16, {&"slime": 3, &"goblin_archer": 1}], 3: [16, {&"slime": 4, &"goblin_archer": 1}],
-	4: [16, {&"bat": 3, &"slime": 1}], 5: [16, {&"bat": 2, &"goblin_archer": 1, &"slime": 1}], 6: [16, {&"bat": 2, &"goblin_archer": 2, &"slime": 1}],
+	# On 4 to 6 a Cragboar in the slime's place (the quarry charger plan's step 3, 2026-12-02).
+	4: [16, {&"bat": 3, &"cragboar": 1}], 5: [16, {&"bat": 2, &"goblin_archer": 1, &"cragboar": 1}], 6: [16, {&"bat": 2, &"goblin_archer": 2, &"cragboar": 1}],
 	7: [14, {&"bogwisp": 3}], 8: [14, {&"bogwisp": 4}], 9: [17, {&"bogwisp": 5}],
 	# The Ember Hollow (the lava cavern plan, step 1): dim, not dark, its ladder in basalt.
 	10: [12, {&"bat": 2, &"goblin_archer": 2}],
