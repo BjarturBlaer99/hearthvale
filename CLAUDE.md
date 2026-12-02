@@ -143,6 +143,14 @@ and approved (2026-11-29, "Approve, start C"). C is built and approved (2026-11-
 D"): the Wooden Shield by the sword in the training yard, held on F. D is built (2026-11-29): the bow
 drawn and loosed. The user approved the plan on 2026-11-30 ("Approve the plan"); it is finished,
 seen in films and not played by hand.** Nothing further is planned: ask before building more.
+**A charging monster for the Old Quarry (the user's request, 2026-12-01: "add a new mob";
+`docs/progress/quarry-charger-plan.md`, Q1 to Q11 as recommended):** the Cragboar, a boar of quarry
+stone that lines up with the hero, winds up and rushes in a straight line, in three steps, each
+stopped for review: 1 how it behaves (with a stand-in picture), 2 its art from PixelLab, 3 one on each
+of floors 4 to 6 in the slime's place. **All three are built and approved (2026-12-01 and
+2026-12-02); the user played floors 4 to 6 by hand: "feels right, approve step 3".** Merged into
+`main` (pull request 8). The plan is finished. Build nothing beyond its list (its "Not in this":
+no second monster, no quarry boss, no change to the other monsters).
 
 It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
 
@@ -194,7 +202,8 @@ in `docs/DECISIONS.md` are superseded.
   each resting, breathing, blinking), named by `figure` in their scene (`Villager.FIGURES`). The
   Ninja Adventure pack the farm look used is out of the working tree (P7), in git history;
   `art/incoming/` (the user's own PixelLab sheets of 2026-11-20 and 2026-11-23) is kept as it came.
-  `art/sheets.json` lists 30 PNGs. PixelLab's terms as read on 2026-11-28 are in `docs/ASSETS.md`.
+  `art/sheets.json` lists 33 PNGs (the 30, then `villager_walk.png`, `sword.png` and
+  `cragboar.png`). PixelLab's terms as read on 2026-11-28 are in `docs/ASSETS.md`.
 - **Drawn in code, and kept in code:** shadows, cast shadows and soft edges (`HeightShading`), bursts
   and sparks, the sword's blade, lights and darkness (`AreaLighting`, `Ambience`), the water's movement
   and reflections, mist, the boxes' frames (`PanelFrame`, from the frame's pieces in `ui_parts`), the
@@ -277,7 +286,8 @@ godot --path . -s res://tools/capture.gd -- <output_dir> film
 # ...or only some shots, by number
 godot --path . -s res://tools/capture.gd -- <output_dir> 1 30 71
 # Start partway through to try one part by hand (scenarios in the script: late, gifts, bram, gate, rest, kitchen, farm, homestead, build, buildings, built, animals, market,
-# home, village, marsh, quarry, deep, craft, warden, crypt, shade, ending; `build` is the farm with a stock of every placeable,
+# home, village, marsh, quarry, deep, charger, craft, warden, crypt, shade, ending; `charger` is floor 5 at the west end of its
+# Cragboar's row, with the sword, the shield, the bow, a pickaxe and the lift open to floor 4; `build` is the farm with a stock of every placeable,
 # `buildings` the coins, materials and skill for every plan, `built` every building standing, `animals` the farm with a coop
 # and a barn west of the farmhouse, their pastures fenced, the silo with hay, four hens, two sheep and two cows). An hour after the name starts at that time of day, energy=<n> with that
 # much energy, and skills=<level> with every skill at that level. `farm` starts on the homestead's road above the field; `homestead` arrives
@@ -940,3 +950,26 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   and the shot's energy are spent. **A test that shoots and wants the arrow (`last_projectile`, the
   count of arrows, the energy, the sound `arrow`) steps to the loose with `Steps.to_the_loose(area)`**
   first. A hit during the draw spoils the shot and spends nothing.
+- **The Cragboar (2026-12-01 to 2026-12-02; `docs/progress/quarry-charger-plan.md`, TECH_DESIGN §5):**
+  an enemy of `behaviour: "charger"` (`data/enemies/cragboar.json`; its numbers are the data's
+  `"charge"`, read by `ChargerBrain`, pure). It lines up on his row or column, winds up 0.7 s (a "!",
+  a shake) and rushes at most 6 cells at 150 px a second. A rush stopped by a wall, a rock or other
+  ground dazes it 1.6 s; one that reaches him or runs its length skids.
+  - **A blow lands only while it skids or is dazed** (`brain.is_open()`); any other clinks off, with
+    no damage. **A test that hits it calls `boar.brain.change_state(ChargerBrain.DAZED)` first** (as
+    `tests/world/charger_test.gd`). Its touch takes a heart, but none while it is dazed or skidding.
+    A rush taken on the raised shield dazes it (`EventBus.blow_blocked`).
+  - **One stands on each of floors 4, 5 and 6:** the node `Cragboar` in `Interactables`, where the
+    slime `SlimeDeep` was, at (16, 4), (16, 6) and (17, 8). Those floors have no slime now. **A test
+    that wants a floor without it removes `Cragboar`; one that counts a floor's monsters counts it.**
+    The floors strengthen its health (9) and its walk, never its rush.
+  - It drops iron ore, three stone, a heart or nothing (weights 2, 2, 1, 1).
+  - **Its frames are 32x24** (its side is 30 px long), its feet at (16, 23):
+    `gameplay/art/cragboar.png`, 13 frames (`Enemy.CRAGBOAR_FRAMES`), picked by
+    `Enemy.cragboar_frame()`. The "!", the shake, the sparks while dazed and the clink's star are
+    drawn in code over it.
+  - Capture: shots 226 to 229, and the films `charger_windup`, `charger_wall`, `charger_dodge`,
+    `charger_shield` and `charger_floor4` to `charger_floor6`.
+  - **Do not** change its numbers, its drops or where it stands without the user's word, let a blow
+    land through its hide, or let the floors' rules strengthen its rush: each was decided with the
+    plan.
