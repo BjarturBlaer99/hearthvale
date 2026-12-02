@@ -151,6 +151,32 @@ of floors 4 to 6 in the slime's place. **All three are built and approved (2026-
 2026-12-02); the user played floors 4 to 6 by hand: "feels right, approve step 3".** Merged into
 `main` (pull request 8). The plan is finished. Build nothing beyond its list (its "Not in this":
 no second monster, no quarry boss, no change to the other monsters).
+**Polish of the graphics and performance (the user's request, 2026-11-30: "now polish the graphics
+and performance of the game"; `docs/progress/polish-plan.md`, D1 to D11 as recommended):** measured
+with `tools/perf.gd`, five steps, each stopped for review: A loads and hitches and B draw calls (no
+pixel changed), C smooth motion on fast screens, D the look with the art we have, E new art from
+PixelLab (fences, the coop and barn rooms, back walls, chimneys, the canopy). **A, B, D and E are
+built and approved (2026-12-01); C is built (2026-12-01) and its approval is not recorded.** None
+was played by hand; C wants the user's eyes on a 120 Hz screen. Merged into `main` (pull request 8).
+**The energy bar is 150 (the user's word, 2026-12-01: "Maximum 150"):** built and approved ("Approve,
+update CLAUDE.md"); its rules are in "Energy (P2c)" below. Not played by hand.
+**The music from xDeviruchi's pack (the user's request, 2026-12-01; `docs/progress/music-pack-plan.md`,
+M1 to M8 as recommended):** built (2026-12-01), the pack's OGGs out of git (see "Sound effects and
+fonts" below). **Not heard by anyone yet:** the tracks were chosen by name, and the loops' seams and
+the levels want the user's ears. Its approval is not recorded.
+**The sword: its look, its reach, a smoother swing (the user's request, 2026-12-01;
+`docs/progress/sword-plan.md`, D1 to D11 as recommended):** four steps, each stopped for review: 1 its
+picture (PixelLab's Wooden and Iron Swords at 32 angles), 2 the reach is the drawn blade, 3 an eased
+sweep and a smear, 4 the body's in-betweens only on the user's word after step 3. **Step 1 is built
+and approved (2026-12-01, "Approve, start step 2"); step 2 is built (2026-12-01) and its approval is
+not recorded.** Steps 3 and 4 are not built. Seen in films, not played by hand.
+**A lava cavern below the quarry (the user's request, 2026-12-01; `docs/progress/lava-cavern-plan.md`,
+L1 to L15 as recommended):** three steps, each stopped for review: 1 the cavern, 2 Ember Ore, the
+Ember Bar and the Ember tools (Tilda buying both), 3 a deep day played by `tools/play_days.gd`.
+**Step 1, the Ember Hollow (floor 10), is built (2026-12-01) and its approval is not recorded.**
+Steps 2 and 3 are not built. Seen in capture shots, not played by hand.
+Build nothing beyond these plans' lists, and nothing of a later step early. Ask before building
+more.
 
 It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
 
@@ -189,12 +215,13 @@ in `docs/DECISIONS.md` are superseded.
   palette in the call (with one the art came out noisier), then brought onto the master palette by
   script, its call logged in `prompts.md` and its source in `docs/ASSETS.md`. **Since the vibrant
   plan (2026-11-29) the palette is brighter and richer:** every colour of it was remapped one-to-one
-  and every PNG with it (`ui_parts.png`, the HUD's frame and dial, kept its colours, and so did the
-  hearts, the energy bar, the item bar and `PanelFrame` in code); a new picture is brought onto
+  and every PNG with it (`ui_parts.png`, the HUD's frame and dial, and the hearts, the energy bar,
+  the item bar and `PanelFrame` in code kept their colours until the polish plan's step D6,
+  2026-12-01, brightened them by the same change); a new picture is brought onto
   the palette as it stands now. Near misses are put
   right by script or by hand (P14) and `docs/ASSETS.md` says so. **The master palette**
-  (`hearthvale.gpl`) is 175 colours: phase A's 48, then B's 24, C's 32, D's 32, E's 32 and the cat hero's 7, each
-  after a comment line; **the colours already there never change** (but for the vibrant plan,
+  (`hearthvale.gpl`) is 187 colours: phase A's 48, then B's 24, C's 32, D's 32, E's 32, the cat
+  hero's 7 and the Ember Hollow's lava 12 (after a `# lava:` line), each after a comment line; **the colours already there never change** (but for the vibrant plan,
   which brightened them all at the user's word), a phase adds after them. The
   tests hold the sheets of `gameplay/art/`, the whole atlas (but the marker rows and the grass at
   heights 1 to 7, the meadow's tile in another tone), `relief.png`, the trees and the ground details
@@ -205,7 +232,8 @@ in `docs/DECISIONS.md` are superseded.
   `art/sheets.json` lists 33 PNGs (the 30, then `villager_walk.png`, `sword.png` and
   `cragboar.png`). PixelLab's terms as read on 2026-11-28 are in `docs/ASSETS.md`.
 - **Drawn in code, and kept in code:** shadows, cast shadows and soft edges (`HeightShading`), bursts
-  and sparks, the sword's blade, lights and darkness (`AreaLighting`, `Ambience`), the water's movement
+  and sparks, the sword's trail, ring and charge glint (its blade is a picture since the sword
+  plan: `gameplay/art/sword.png`), lights and darkness (`AreaLighting`, `Ambience`), the water's movement
   and reflections, mist, the boxes' frames (`PanelFrame`, from the frame's pieces in `ui_parts`), the
   hearts, the energy bar and the item bar's slots, the title's stars, window and petals, a building
   site's string and pegs (`BuildingArt.twine()`), lit windows, and the things outlined in
@@ -218,9 +246,21 @@ in `docs/DECISIONS.md` are superseded.
   (`HeartsBar`), the energy bar (`EnergyBar`), the item bar's slots (`ItemBar`), the boxes' rule
   (`PanelFrame.GOLD`), the plot's rim (`FarmPlot.RIM`), a Bogwisp's light (`Enemy.WISP_COLOR`) and the
   title's sky (`TitlePicture.SKY_TOP`).
-- **Sound and fonts are made in code:** `tools/audio/make_audio.gd` bakes `audio/` (edit the tool,
-  never the WAVs); `tools/art/make_font.gd` bakes the two pixel faces and the theme. No external audio
-  or fonts.
+- **Sound effects and fonts are made in code; the music is xDeviruchi's "16-Bit Fantasy &
+  Adventure"** (the music pack plan, 2026-12-01; `docs/progress/music-pack-plan.md`).
+  `tools/audio/make_audio.gd` bakes `audio/` (edit the tool, never the WAVs);
+  `tools/art/make_font.gd` bakes the two pixel faces and the theme. No other external audio or fonts.
+  - `data/rules/music.json` (read by `MusicTracks`) says which of the pack's tracks plays for each
+    tune, with its loop and gain. `Audio.play_music()` plays the pack's OGG from
+    `audio/music/xdeviruchi/` where the file is there, else the baked tune (`audio/music/*.wav`), which
+    `make_audio.gd` still bakes and never writes into the pack's folder.
+  - **The pack's OGGs are never committed** (`.gitignore`): its licence forbids uploading them, and
+    the repository is public. A fresh clone plays the baked tunes.
+  - Three tunes of the pack's own: `title`, `ending` and `final_boss` (the Crypt Shade's), falling
+    back to `village`, `village` and `boss`.
+  - **A test that wants a tune loads it through `Audio` (or `MusicTracks`),** not as
+    `audio/music/<id>.wav`; tests pass with the pack and without it (`Audio.pack_folder`).
+  - The credit "Music by Marllon Silva (xDeviruchi)" stays on the title and the ending.
 - **What the art passes left, still true:** the hero is **the user's grey tabby cat since 2026-11-29** (PixelLab's
   character from their picture: green eyes, red scarf, leather jerkin, blue cape with a gold edge;
   `cat-hero-plan.md`), **22 px tall with his ears** from the front (the size the wanderer had since the
@@ -231,10 +271,17 @@ in `docs/DECISIONS.md` are superseded.
   attacks since the attacks plan's step B: the heavy blow's three, the charge, the spin's four, the
   same in every row, and the lunge's three; then the shield held up and jolted, step C; then the
   bow drawn, at full draw and loosed, step D), his feet and collisions
-  where they always were, and the sword's reach measured from his feet (`Sword.HAND`, his belt at
-  (0, -8), only says where the blade is drawn from; the reach is `CombatRules.SWORD_REACH`, 28 px
-  since the user's word of 2026-11-25, was 20, and a blow never passes a wall, a closed door or
-  higher ground: `TerrainQuery.stops_blow`). What he holds up is drawn at
+  where they always were. **The sword's reach is the drawn blade** (the sword plan's step 2,
+  2026-12-01): a slice centred on the paw that holds it, as long as the sword
+  (`CombatRules.SWORD_LENGTH`, 20, `SwordArt.LENGTH`), across the attack's arc. Where the paw is, for
+  each attack, facing and picture, is `attacks.json`'s `grip`, read by `SwordReach` (`core/combat/`,
+  pure), which both the `Sword` HitBox (`HitBox.centre`) and `SwordSprite` read. A slash reaches a
+  cell in every facing and two only up. A target counts when its circle touches the slice, over an
+  edge too (`CombatRules.in_arc`). A blow still never passes a wall, a closed door or higher ground,
+  checked from his feet (`TerrainQuery.stops_blow`). `Sword.HAND` is gone. **A test that strikes
+  something two cells off** faces up, or uses the heavy blow, the spin or the lunge. The sword's
+  picture is `gameplay/art/sword.png` (the Wooden and Iron Swords, 64 frames of 48x48, 32 angles
+  each, the grip at (24, 24)), shown by `SwordSprite` (`SwordArt` picks the frame). What he holds up is drawn at
   `PlayerController.HOLD_OFFSET` (-8, -38), on his raised paws (the cat's, a row higher than the wanderer's -37), and his reflection is laid from his soles. The animator
   only picks pictures, and swing timing and hits belong to the motor. The tools in his hands are
   40x56 with his feet at (20, 40) (`HeldTools`), phase C's icons and PixelLab's upright tools laid at
@@ -267,7 +314,9 @@ in `docs/DECISIONS.md` are superseded.
   (`SwayLayer` and `Motes` are gone). Creatures, people, pickups and the flicker of fires were left as
   they were. **Since the tool polish (2026-11-19, the user's word):** a stroke or a touch may throw a
   short burst (clods, drops, seeds, chips, splinters, chaff), half a second at the most, that falls to
-  the ground; a petted animal's heart is the one thing that rises.
+  the ground; a petted animal's heart is the one thing that rises. **Since the lava cavern plan
+  (2026-12-01, the user's L6):** the Ember Hollow's lava moves as the water does, its tile four frames
+  at 0.6 s; its glow is steady, and nothing rises from it (no bubbles, sparks, smoke or embers).
 
 ## Commands
 ```bash
@@ -286,8 +335,9 @@ godot --path . -s res://tools/capture.gd -- <output_dir> film
 # ...or only some shots, by number
 godot --path . -s res://tools/capture.gd -- <output_dir> 1 30 71
 # Start partway through to try one part by hand (scenarios in the script: late, gifts, bram, gate, rest, kitchen, farm, homestead, build, buildings, built, animals, market,
-# home, village, marsh, quarry, deep, charger, craft, warden, crypt, shade, ending; `charger` is floor 5 at the west end of its
-# Cragboar's row, with the sword, the shield, the bow, a pickaxe and the lift open to floor 4; `build` is the farm with a stock of every placeable,
+# home, village, marsh, quarry, deep, charger, ember, craft, warden, crypt, shade, ending; `charger` is floor 5 at the west end of its
+# Cragboar's row, with the sword, the shield, the bow, a pickaxe and the lift open to floor 4; `ember` is the Ember Hollow by its
+# ladder, with the Iron Pickaxe, the Lantern, food and the lift open to 4, 7 and 10; `build` is the farm with a stock of every placeable,
 # `buildings` the coins, materials and skill for every plan, `built` every building standing, `animals` the farm with a coop
 # and a barn west of the farmhouse, their pastures fenced, the silo with hay, four hens, two sheep and two cows). An hour after the name starts at that time of day, energy=<n> with that
 # much energy, and skills=<level> with every skill at that level. `farm` starts on the homestead's road above the field; `homestead` arrives
@@ -305,6 +355,12 @@ godot --path . -s res://tools/playtest.gd -- full
 # quickest); "deep" tries the dark floors alone, "farm" the farm alone (five days, its makings handed over).
 godot --path . -s res://tools/play_days.gd -- <output_dir>
 godot --path . -s res://tools/play_days.gd -- <output_dir> speed=4
+# How the game runs in its heaviest places (the polish plan): loads, frame times, draw calls, nodes and
+# lights, each part hidden in turn (needs a window; saves nothing; about 6 minutes for the twelve places)
+godot --path . -s res://tools/perf.gd -- <output_dir> [spot ...] [quick] [deps]
+# How smoothly the world scrolls as he walks (the polish plan's step C; needs a window; saves nothing)
+godot --path . -s res://tools/motion_film.gd -- <output_dir> rate=120
+godot --path . --fixed-fps 75 -s res://tools/motion_film.gd -- <output_dir> rate=75 fixed
 # After adding or editing an art PNG (an Aseprite export), let Godot import it, then check the art
 godot --headless --path . --import
 godot --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/art --ignoreHeadlessMode --continue
@@ -399,7 +455,8 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   cell because `GameState.homestead()` says it stands there (`PlacedThings` tells the terrain), and nothing
   else in the game changes for it. A gate, and everything that lies, never blocks.
 - Do not add motion to the scenery (wind, drifting petals or mist, smoke, specks): only the water moves, at
-  the user's request of 2026-11-13. **On the homestead the same holds:** a sapling changes its picture at
+  the user's request of 2026-11-13, and the Ember Hollow's lava (its tile only), at their word of
+  2026-12-01. **On the homestead the same holds:** a sapling changes its picture at
   dawn and never sways, a lamp post's light is steady, and no petals lie or drift round a planted cherry.
   The animals are creatures, like the village's chickens, and move.
 - Do not make the mouse a pointer **in play**, and keep its two buttons as the user set them on 2026-11-13,
@@ -458,8 +515,8 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   `SaveSystem.current_slot`,** so it points that at a slot of its own, and sets `SaveSystem.leave_delay` to
   0 or the area leaves half a second later. A closing window saves only `get_tree().current_scene`: call
   `SaveSystem.close_requested()` with the area made the current scene to test it.
-- Do not add areas beyond the homestead (`homestead`) and the insides of its buildings (`coop`, `barn`,
-  `shed`) unless the user asks.
+- Do not add areas beyond the homestead (`homestead`), the insides of its buildings (`coop`, `barn`,
+  `shed`) and the Ember Hollow (`quarry_10`, the lava cavern plan) unless the user asks.
 - Do not add a dependency/addon without noting why in `docs/DECISIONS.md`. Allowed now: gdUnit4.
 - Do not write story, dialogue or quest content beyond what the current milestone needs.
 
@@ -594,8 +651,8 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     where it lies; its fireflies are creatures, and wait for dusk (`Ambience.DUSK_FIREFLIES`).
 
 - **The Old Quarry (2026-11-17; `docs/progress/mining-crafting-plan.md`, TECH_DESIGN §27):** the areas
-  `quarry` (the entrance hall) and `quarry_1` to `quarry_9`, entered from the north-east corner of the
-  North Fields. The numbers are in `data/rules/mine.json`, read by `MineRules` (`core/mining/`, pure).
+  `quarry` (the entrance hall) and `quarry_1` to `quarry_10` (the tenth is the Ember Hollow, below),
+  entered from the north-east corner of the North Fields. The numbers are in `data/rules/mine.json`, read by `MineRules` (`core/mining/`, pure).
   - **Underground** (`AreaController.underground`): shown and lit like a dungeon, but **the clock runs**,
     and a Bogwisp is out at every hour. The keep and the crypt are as they were.
   - **Rocks** are `Rock` nodes made from the map's `rock` markers. Which hold ore and which hides the
@@ -621,7 +678,18 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     replaces the area's `travel`: the ladder, the lift and a fall all change scene.
   - **A fall on a floor ends in the hall** (`fall_area`), whole. Every ladder up leads to the hall. The
     lift is a conversation whose answers use the `travel` effect; its stops are the flags
-    `quarry/lift/4` and `quarry/lift/7`, set on arriving.
+    `quarry/lift/4`, `quarry/lift/7` and `quarry/lift/10` (`mine.json`'s `"lift": [4, 7, 10]`), set on
+    arriving.
+  - **The Ember Hollow** (`quarry_10`, "The Ember Hollow, Floor 10"; `docs/progress/lava-cavern-plan.md`,
+    step 1, 2026-12-01): reached by **floor 9's ladder down, which the day's roll hides under a plain
+    rock there**, and by the lift. Underground and dim, not dark (`Ambience.OWN_AMBIENT`), lit by the
+    lava's steady glow (`LavaGlow`, pure: one light for each 3 by 3 block with lava, under
+    `AreaLighting.MAX_LIGHTS`). **Lava is solid at height 0, as water is** (bats and arrows treat it
+    as water), never fills the can, has no glints or reflections, and has a rim of its own
+    (`HeightShading.RIM`, row 10 of `ground_edges.png`). Its tiles are atlas rows 38 and 39. Two bats,
+    two goblin archers, twelve rocks of gold and coal; the ladder up and a fall lead to the hall. **A
+    test or tool that carried nine floors or two lift stops carries ten and three.** No new save
+    version. Ember Ore, the Ember Bar and the Ember tools are the plan's step 2, not built.
   - **Mining** is the fourth skill. A rock of ore may leave one more: the roll is the area's
     `roll_extra_ore`, which **a test replaces** to choose it. The pause menu shows two skills to a line.
   - **A map can be a sketch** (`"sketch"` in `build_maps.gd`): the floors are. Their nodes (the ladder
@@ -768,7 +836,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     (`tests/world/story_days_test.gd`), not counted to 150 letters: a stage must end above the line of
     help and be no longer than 200.
   - **Since the farm look's phase E the hero is one cell tall** and no longer hides the cell north
-    of him in a capture shot. `tools/capture.gd`'s shots end at 224 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar); its title shot reads (only reads) the player's slot 1 for its
+    of him in a capture shot. `tools/capture.gd`'s shots end at 233 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow); its title shot reads (only reads) the player's slot 1 for its
     "Continue" line.
   - **A subagent's scratch folder may hold an earlier subagent's files:** work in a subfolder of your
     own, and never run a script there you did not just write.
@@ -973,3 +1041,33 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   - **Do not** change its numbers, its drops or where it stands without the user's word, let a blow
     land through its hide, or let the floors' rules strengthen its rush: each was decided with the
     plan.
+- **The polish (2026-11-30 to 2026-12-01; `docs/progress/polish-plan.md`, "A and B as built" to "C as
+  built"):**
+  - **Physics interpolation is on** (`project.godot`, the jitter fix 0): what moves in the physics
+    step (the hero, monsters, arrows, bombs) is drawn between its last two places; timing, hits and
+    collisions are as they were. **New code keeps the rule:** a node moved in `_process()` sets its
+    `physics_interpolation_mode` to off (critters, animals, villagers, push blocks and the mist are),
+    and a node put somewhere in one go moves by a `JumpWatch` (`gameplay/effects/jump_watch.gd`) or
+    calls `reset_physics_interpolation()`. `GridBody.place()` counts `places`; the hero, monsters,
+    the lights and the reflection reset when placed. Tests: `tests/world/smooth_motion_test.gd`.
+  - **The HUD follows changes** (`AreaController._follow_hud()`), not worked out again each frame:
+    **a test that changes the minute, the pack, the hand or what he faces runs the area a frame
+    (`area._process(FRAME)`) before reading the HUD,** as `tests/ui/hud_follow_test.gd` does.
+    `_update_hud()` still works everything out at once.
+  - **The title reads the first area on a thread** (`TitleScreen.read_ahead()`, `scene_at()`); the
+    default `travel` goes in with `change_scene_to_packed(scene_at(path))`.
+  - **Breakables and rocks run `_process()` only while a blow shakes them;** their shadows below the
+    first row are drawn by one node, `ShadowBatch` (the area's last child). The ground's shading is
+    drawn in a batched order (`HeightShading.batched()`), and the ground's details are worked out
+    again only where a cell changed (`GroundDetail.update_changed()`).
+  - **The look (step D):** the banks of ponds and streams as PixelLab's bank, cut by script
+    (`WaterSurface.BANK_SIDE`, `BANK_SOUTH`); a lamp's light at night kept to the lamp, the ground
+    round it a dimmer amber (`Ambience.NIGHT_POOL_COLOR`); a building's shadow by its picture's shape
+    (`BuildingArt.shadow_of()`); a rise lit inside its north and west edges
+    (`HeightShading.rise_edges()`); the corner box without its "Carrying:" and "Item:" lines; the item
+    bar half seen while the hero stands under it (`ItemBar.fade_for()`).
+  - **The new art (step E):** the placed fence's north-south pieces (four frames at the end of
+    `placed.png`) and the maps' fences the same fence (atlas rows 36 and 37); the coop and the barn
+    furnished for their animals, each piece in the cell of what it replaced; a back wall of plaster in
+    every timber room (`relief.png`, `WallRelief`); chimneys by roof; the canopy in four tiles laid by
+    (x + 2y) mod 4.
