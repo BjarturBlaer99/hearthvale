@@ -13,8 +13,10 @@ plan was: the questions first, each with a recommendation, then the place, its t
 **Status: approved as recommended on 2026-12-01 (the user: "Approve as recommended"): all fifteen
 decisions, L1 to L15, as the "Recommended" column says. Step 1 is built (2026-12-01; its approval
 is not recorded). On 2026-12-02 the user asked to go on: "Lava cavern step 2". Step 2 is built
-(2026-12-02) and approved the same day ("Approve step 2", shown the summary and the pictures);
-step 3 is not built.**
+(2026-12-02) and approved the same day ("Approve step 2", shown the summary and the pictures).
+On 2026-12-02 the user asked for the last: "Lava cavern step 3". Step 3, the check, is built
+(2026-12-02): one deep day by `tools/play_days.gd`, reported in `docs/progress/ember-hollow-report.md`;
+no number changed. It waits for the user's review.**
 
 A first look was drawn with PixelLab (11 generations, below): sixteen tiles in the quarry's own style, and
 one cheap edge set. The pictures are in `docs/progress/lava-cavern-plan/`.
@@ -331,6 +333,51 @@ both are each a test; the whole suite passes (1,567 test cases, 0 failures, 2026
   frames are saved in `art/pixellab/ember/E1/`.
 - **What the pickaxe is worth** is as the plan said: Ember Ore (two blows to one) and the
   homestead's great boulders. Step 3 (a deep day by `tools/play_days.gd`) is not built.
+
+## Step 3 as built (2026-12-02)
+
+The user's word, 2026-12-02: "Lava cavern step 3".
+
+![The report's run: floor 9's ladder found, the Ember Hollow on arriving, and worked](lava-cavern-plan/step3/deep_day.png)
+
+**What was built** (the plan's list: the script taught, a deep day played, a short report)
+- **`tools/play_days.gd -- <dir> ember`:** one deep day from a new game. Handed the Iron Pickaxe,
+  a sword, the Lantern, four loaves, Mining at its top level and the lift's stops at 4 and 7 (not
+  10), and two heart containers (the Warden's and the Shade's: the Lantern is the crypt's;
+  `hearts=3` leaves them out). The lift to 7, floors 7 and 8, floor 9's plain rocks broken until its
+  ladder down shows, floor 10's rocks of ore, up the ladder, home and to bed. It walks only where
+  the terrain says a step is a walk, so never onto lava, and a watch counts the frames his feet
+  stand on a lava cell (none in any run). The lift's stops are 4, 7 and 10; after a fall he goes
+  back down only where the lift reaches the floor he fell on, so `deep`, `farm` and the ten days
+  behave as before. Ember Ore and the Ember Bar join the script's ores and what Tilda buys.
+- **Played:** the report's run at life's speed, four more at four times speed (five hearts), five
+  with three hearts; `deep speed=4` and `days=2 speed=4` after the change. Slot 956, emptied
+  before and after; the player's save unchanged.
+- **The report:** `docs/progress/ember-hollow-report.md`, with the pictures, the run's log and
+  `days.json` in `lava-cavern-plan/step3/`.
+
+**What it found** (the report has the tables)
+- Floor 10 pays 50 to 74 coins raw (61 on average: 3.6 Ember Ore, 2.6 gold ore, 1 coal) for 12 to
+  17 energy (15 on average), about 30 seconds of play. The plan said about 50 for about 20.
+- Floor 9's ladder costs 2 to 10 plain rocks, the first visit only: then the lift goes straight down.
+- The tier is about six visits (21 Ember Ore at 3.6 a visit), seven at the worst; the furnace and
+  coal are never the narrow place.
+- Energy is not the limit (64 to 83 of 150 left at bed); hearts are: every touch on floor 10 is a
+  full heart, 2 to 7 touches a visit, a fall there in two of five five-heart runs and three of
+  five three-heart runs. A touch knocked him back up the ladder on arriving in two runs.
+- Three findings with options, each recommended "keep" until the user has played it: floor 10's
+  hearts (damage 2 to 1, or one archer), the knock up the ladder (arrive at (8, 2)), and the lift
+  visit's cheap coins (Ember Ore 12 to 10).
+
+**Done when, checked:** the script plays the deep day through to floor 10 and back in every run
+(ten); the report is written with pictures; `deep speed=4` and `days=2 speed=4` play through; the
+whole suite passes headless (1,567 test cases, 0 failures, 2026-12-02; no test was added: the
+step changes a tool and writes a report).
+
+**Gaps and known issues**
+- **The script is not a player:** it never dodges an arrow, and its Combat was not handed (level 1
+  to 2). How the floor feels, and how a person fares against its archers, want the user's hands.
+- **The tier's visits are worked out,** not played through to the Ember tools.
 
 ## Tests
 

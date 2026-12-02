@@ -1,0 +1,524 @@
+{
+	"by_hand": [
+		"SETUP (day 1): one deep day: an Iron Pickaxe, a sword, the Lantern, four loaves, Mining at its top level and the lift's stops at 4 and 7 were handed to him (not the stop at 10).",
+		"SETUP (day 1): 2 heart containers were handed to him (the Warden's and the Shade's): 5 hearts."
+	],
+	"days": [
+		{
+			"beaten": 16,
+			"bed_time": "Day 1  10:20",
+			"blows": 43,
+			"cleared": {},
+			"coins_at_dawn": 0,
+			"coins_at_dusk": 0,
+			"crafted": [],
+			"day": 1,
+			"energy_at_dawn": 150.0,
+			"energy_by": {
+				"fight": 39.3,
+				"mine": 58.2
+			},
+			"energy_eaten": 30.0,
+			"energy_left": 82.5,
+			"energy_spent": 97.5,
+			"falls": 0,
+			"farm_at_dawn": {
+				"animals": {},
+				"buildings": {},
+				"cleared_on_land": 0,
+				"coop_pasture": false,
+				"field_clear": 18,
+				"hay_in_silo": 0,
+				"materials": {
+					"copper_bar": 0,
+					"egg": 0,
+					"fibre": 0,
+					"hay": 0,
+					"iron_bar": 0,
+					"stone": 0,
+					"wood": 0
+				},
+				"pen": {
+					"fences": 0,
+					"gate": 0
+				},
+				"placed": 0
+			},
+			"farm_at_dusk": {
+				"animals": {},
+				"buildings": {},
+				"cleared_on_land": 0,
+				"coop_pasture": false,
+				"field_clear": 18,
+				"hay_in_silo": 0,
+				"materials": {
+					"copper_bar": 0,
+					"egg": 0,
+					"fibre": 0,
+					"hay": 0,
+					"iron_bar": 0,
+					"stone": 18,
+					"wood": 0
+				},
+				"pen": {
+					"fences": 0,
+					"gate": 0
+				},
+				"placed": 0
+			},
+			"floors": [
+				{
+					"area": "quarry_7",
+					"at": "Day 1  06:20",
+					"blows": 14,
+					"energy": 19.8,
+					"floor": 7,
+					"got": {
+						"coal": 2,
+						"gold_ore": 2,
+						"stone": 9,
+						"wisp_ember": 3
+					},
+					"mining": 5,
+					"outcome": "ladder",
+					"pickaxe": "iron_pickaxe",
+					"rocks": {
+						"coal": 2,
+						"gold_ore": 2,
+						"stone": 10
+					},
+					"seconds": 41.8,
+					"touches": 0
+				},
+				{
+					"area": "quarry_8",
+					"at": "Day 1  07:30",
+					"blows": 6,
+					"energy": 41.2,
+					"floor": 8,
+					"got": {
+						"coal": 2,
+						"crystal": 1,
+						"gold_ore": 2,
+						"wisp_ember": 4
+					},
+					"mining": 5,
+					"outcome": "ladder",
+					"pickaxe": "iron_pickaxe",
+					"rocks": {
+						"coal": 2,
+						"crystal": 1,
+						"gold_ore": 2,
+						"stone": 1
+					},
+					"seconds": 27.8,
+					"touches": 2
+				},
+				{
+					"area": "quarry_9",
+					"at": "Day 1  08:10",
+					"blows": 14,
+					"energy": 22.1,
+					"floor": 9,
+					"got": {
+						"crystal": 3,
+						"gold_ore": 2,
+						"stone": 9,
+						"wisp_ember": 3
+					},
+					"mining": 5,
+					"outcome": "ladder",
+					"pickaxe": "iron_pickaxe",
+					"rocks": {
+						"crystal": 2,
+						"gold_ore": 2,
+						"stone": 10
+					},
+					"seconds": 38.9,
+					"touches": 0
+				},
+				{
+					"area": "quarry_10",
+					"at": "Day 1  09:00",
+					"blows": 9,
+					"energy": 14.4,
+					"floor": 10,
+					"got": {
+						"arrow": 6,
+						"coal": 1,
+						"ember_ore": 4,
+						"gold_ore": 2
+					},
+					"mining": 5,
+					"outcome": "done",
+					"pickaxe": "iron_pickaxe",
+					"rocks": {
+						"coal": 1,
+						"ember_ore": 3,
+						"gold_ore": 2
+					},
+					"seconds": 27.8,
+					"touches": 3
+				}
+			],
+			"flows": [
+				{
+					"area": "village",
+					"count": 1,
+					"ctx": "walk",
+					"item": "iron_pickaxe"
+				},
+				{
+					"area": "village",
+					"count": 1,
+					"ctx": "walk",
+					"item": "wooden_sword"
+				},
+				{
+					"area": "village",
+					"count": 1,
+					"ctx": "walk",
+					"item": "lantern"
+				},
+				{
+					"area": "village",
+					"count": 4,
+					"ctx": "walk",
+					"item": "bread"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "wisp_ember"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "wisp_ember"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "gold_ore"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "gold_ore"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "coal"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "coal"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_7",
+					"count": 1,
+					"ctx": "mine",
+					"item": "wisp_ember"
+				},
+				{
+					"area": "quarry_8",
+					"count": 1,
+					"ctx": "fight",
+					"item": "wisp_ember"
+				},
+				{
+					"area": "quarry_8",
+					"count": 1,
+					"ctx": "mine",
+					"item": "wisp_ember"
+				},
+				{
+					"area": "quarry_8",
+					"count": 1,
+					"ctx": "mine",
+					"item": "wisp_ember"
+				},
+				{
+					"area": "quarry_8",
+					"count": 1,
+					"ctx": "mine",
+					"item": "wisp_ember"
+				},
+				{
+					"area": "quarry_8",
+					"count": 1,
+					"ctx": "mine",
+					"item": "gold_ore"
+				},
+				{
+					"area": "quarry_8",
+					"count": 1,
+					"ctx": "mine",
+					"item": "crystal"
+				},
+				{
+					"area": "quarry_8",
+					"count": 1,
+					"ctx": "mine",
+					"item": "gold_ore"
+				},
+				{
+					"area": "quarry_8",
+					"count": 1,
+					"ctx": "mine",
+					"item": "coal"
+				},
+				{
+					"area": "quarry_8",
+					"count": 1,
+					"ctx": "mine",
+					"item": "coal"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "fight",
+					"item": "wisp_ember"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "fight",
+					"item": "wisp_ember"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "wisp_ember"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "gold_ore"
+				},
+				{
+					"area": "quarry_9",
+					"count": 2,
+					"ctx": "mine",
+					"item": "crystal"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "crystal"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "gold_ore"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_9",
+					"count": 1,
+					"ctx": "mine",
+					"item": "stone"
+				},
+				{
+					"area": "quarry_10",
+					"count": -1,
+					"ctx": "eat",
+					"item": "bread"
+				},
+				{
+					"area": "quarry_10",
+					"count": 1,
+					"ctx": "mine",
+					"item": "gold_ore"
+				},
+				{
+					"area": "quarry_10",
+					"count": 3,
+					"ctx": "mine",
+					"item": "arrow"
+				},
+				{
+					"area": "quarry_10",
+					"count": 1,
+					"ctx": "mine",
+					"item": "gold_ore"
+				},
+				{
+					"area": "quarry_10",
+					"count": 1,
+					"ctx": "mine",
+					"item": "coal"
+				},
+				{
+					"area": "quarry_10",
+					"count": 1,
+					"ctx": "mine",
+					"item": "ember_ore"
+				},
+				{
+					"area": "quarry_10",
+					"count": 2,
+					"ctx": "mine",
+					"item": "ember_ore"
+				},
+				{
+					"area": "quarry_10",
+					"count": 1,
+					"ctx": "mine",
+					"item": "ember_ore"
+				},
+				{
+					"area": "quarry_10",
+					"count": 3,
+					"ctx": "mine",
+					"item": "arrow"
+				}
+			],
+			"frames_on_lava": 0,
+			"hearts_lost": 8,
+			"lift_10_open": true,
+			"mine_number": 3921571322,
+			"news": [
+				"combat rose to level 2 at Day 1  08:20"
+			],
+			"pack_at_dusk": "iron_pickaxe x1, wooden_sword x1, lantern x1, bread x3, wisp_ember x10, gold_ore x8, coal x5, stone x18, crystal x4, arrow x6, ember_ore x4",
+			"plan": "one deep day: floors 7 to 10, floor 9's ladder down to the Ember Hollow, and back",
+			"rocks": {
+				"coal": 5,
+				"crystal": 3,
+				"ember_ore": 3,
+				"gold_ore": 8,
+				"stone": 21
+			},
+			"seconds": 194.2,
+			"set_down": [],
+			"skills_at_dawn": {
+				"combat": 1,
+				"cooking": 1,
+				"farming": 1,
+				"mining": 1
+			},
+			"skills_at_dusk": {
+				"combat": 2,
+				"cooking": 1,
+				"farming": 1,
+				"mining": 5
+			},
+			"touches": 5,
+			"woke": "Day 1  06:00"
+		}
+	]
+}
