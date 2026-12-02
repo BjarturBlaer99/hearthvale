@@ -174,8 +174,12 @@ not recorded.** Steps 3 and 4 are not built. Seen in films, not played by hand.
 L1 to L15 as recommended):** three steps, each stopped for review: 1 the cavern, 2 Ember Ore, the
 Ember Bar and the Ember tools (Tilda buying both), 3 a deep day played by `tools/play_days.gd`.
 **Step 1, the Ember Hollow (floor 10), is built (2026-12-01) and its approval is not recorded.**
-**Step 2, Ember Ore and what it makes, is built and approved (2026-12-02, "Approve step 2").** Step 3
-is not built. Seen in capture shots and tests, not played by hand.
+**Step 2, Ember Ore and what it makes, is built and approved (2026-12-02, "Approve step 2").**
+**Step 3, one deep day played by `tools/play_days.gd` (its `ember` mode), is built and approved
+(2026-12-02, "Approve, keep all"):** `docs/progress/ember-hollow-report.md`, its three findings
+kept as they are (floor 10's full-heart touches, the knock back up the ladder, the lift's cheap
+visit). The plan is finished. Seen in capture shots, tests and the script's runs, not played by
+hand.
 Build nothing beyond these plans' lists, and nothing of a later step early. Ask before building
 more.
 
@@ -356,6 +360,9 @@ godot --path . -s res://tools/playtest.gd -- full
 # quickest); "deep" tries the dark floors alone, "farm" the farm alone (five days, its makings handed over).
 godot --path . -s res://tools/play_days.gd -- <output_dir>
 godot --path . -s res://tools/play_days.gd -- <output_dir> speed=4
+# One deep day, floors 7 to 10 by floor 9's ladder and back (the lava cavern's step 3; five hearts,
+# or hearts=3)
+godot --path . -s res://tools/play_days.gd -- <output_dir> ember [hearts=3] [speed=4]
 # How the game runs in its heaviest places (the polish plan): loads, frame times, draw calls, nodes and
 # lights, each part hidden in turn (needs a window; saves nothing; about 6 minutes for the twelve places)
 godot --path . -s res://tools/perf.gd -- <output_dir> [spot ...] [quick] [deps]

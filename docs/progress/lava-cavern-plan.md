@@ -16,7 +16,8 @@ is not recorded). On 2026-12-02 the user asked to go on: "Lava cavern step 2". S
 (2026-12-02) and approved the same day ("Approve step 2", shown the summary and the pictures).
 On 2026-12-02 the user asked for the last: "Lava cavern step 3". Step 3, the check, is built
 (2026-12-02): one deep day by `tools/play_days.gd`, reported in `docs/progress/ember-hollow-report.md`;
-no number changed. It waits for the user's review.**
+no number changed. It is approved the same day ("Approve, keep all", shown the report and its
+pictures): the report's three findings are kept as they are. The plan is finished.**
 
 A first look was drawn with PixelLab (11 generations, below): sixteen tiles in the quarry's own style, and
 one cheap edge set. The pictures are in `docs/progress/lava-cavern-plan/`.
