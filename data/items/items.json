@@ -93,6 +93,11 @@
     { "id": "axe", "name": "Axe", "type": "tool", "icon": "axe", "stats": { "tool": "chop", "cooldown": 0.4 } },
     { "id": "copper_axe", "name": "Copper Axe", "type": "tool", "icon": "copper_axe", "stats": { "tool": "chop", "cooldown": 0.4, "fewer_blows": 1 } },
     { "id": "iron_axe", "name": "Iron Axe", "type": "tool", "icon": "iron_axe", "stats": { "tool": "chop", "cooldown": 0.4, "fewer_blows": 2 } },
-    { "id": "wooden_shield", "name": "Wooden Shield", "type": "shield", "icon": "wooden_shield", "taken_words": "You pick up the Wooden Shield. Hold F to raise it." }
+    { "id": "wooden_shield", "name": "Wooden Shield", "type": "shield", "icon": "wooden_shield", "taken_words": "You pick up the Wooden Shield. Hold F to raise it." },
+    { "id": "ember_ore", "name": "Ember Ore", "type": "material", "icon": "ember_ore", "stackable": true, "max_stack": 30 },
+    { "id": "ember_bar", "name": "Ember Bar", "type": "material", "icon": "ember_bar", "stackable": true, "max_stack": 20 },
+    { "id": "ember_pickaxe", "name": "Ember Pickaxe", "type": "tool", "icon": "ember_pickaxe", "stats": { "tool": "pick", "cooldown": 0.4, "fewer_blows": 3 } },
+    { "id": "ember_hoe", "name": "Ember Hoe", "type": "tool", "icon": "ember_hoe", "stats": { "tool": "hoe", "cooldown": 0.4, "reach": 4 } },
+    { "id": "ember_watering_can", "name": "Ember Watering Can", "type": "tool", "icon": "ember_watering_can", "stats": { "tool": "water", "ammo": "water", "cooldown": 0.4, "reach": 4 } }
   ]
 }

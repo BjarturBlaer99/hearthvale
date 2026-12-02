@@ -434,6 +434,17 @@ const SHOTS: Array = [
 	["231_the_ember_hollow_from_its_ladder", &"quarry_10", Vector2i(8, 1), Vector2.DOWN, 0, ""],
 	["232_the_ember_hollow_by_its_lava", &"quarry_10", Vector2i(10, 6), Vector2.LEFT, 0, ""],
 	["233_the_lift_offers_floor_10", &"quarry", Vector2i(10, 3), Vector2.UP, 0, "lift_ten"],
+	# The lava cavern plan's step 2: the Iron Pickaxe at a rock of Ember Ore (the hero moved
+	# beside today's first one: "ember_pick"), the Copper Pickaxe told it wants a better one
+	# ("ember_weak"), the furnace offering the Ember Bar, the "Make" tab ending with the three
+	# Ember tools, Tilda buying the ore and the bar, and the Ember Hoe and Can at work.
+	["234_the_iron_pickaxe_at_ember_ore", &"quarry_10", Vector2i(8, 1), Vector2.DOWN, 0, "ember_pick"],
+	["235_a_lesser_pickaxe_at_ember_ore", &"quarry_10", Vector2i(8, 1), Vector2.DOWN, 0, "ember_weak"],
+	["236_the_furnace_offers_the_ember_bar", &"home", Vector2i(6, 3), Vector2.UP, 0, "ember_furnace"],
+	["237_the_make_tab_with_the_ember_tools", &"home", Vector2i(8, 3), Vector2.RIGHT, 0, "ember_make"],
+	["238_tilda_buys_ember_ore_and_bars", &"shop", Vector2i(5, 4), Vector2.UP, 0, "ember_sell"],
+	["239_the_ember_hoe_at_work", &"homestead", Vector2i(24, 18), Vector2.RIGHT, 0, "ember_till"],
+	["240_the_ember_can_at_work", &"homestead", Vector2i(24, 18), Vector2.RIGHT, 0, "ember_pour"],
 ]
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -670,6 +681,29 @@ func _capture() -> void:
 			for item: Array in [[&"coin", 34], [&"turnip", 2], [&"stone", 30], [&"copper_ore", 12], [&"coal", 6], [&"iron_ore", 5],
 					[&"gold_ore", 2], [&"crystal", 1], [&"copper_bar", 4], [&"iron_bar", 2], [&"gold_bar", 1], [&"wood", 4]]:
 				game_state.call(&"add_item", item[0], item[1])
+		if shot[5] in ["ember_pick", "ember_weak"]:
+			game_state.call(&"add_item", &"wooden_sword", 1)
+			game_state.call(&"add_item", &"iron_pickaxe" if shot[5] == "ember_pick" else &"copper_pickaxe", 1)
+			game_state.call(&"equip", &"iron_pickaxe" if shot[5] == "ember_pick" else &"copper_pickaxe")
+		if shot[5] == "ember_furnace":
+			game_state.call(&"set_flag", &"home/furnace", true)
+			for item: Array in [[&"ember_ore", 7], [&"coal", 3], [&"gold_ore", 3]]:
+				game_state.call(&"add_item", item[0], item[1])
+		if shot[5] == "ember_make":
+			# The iron tools and five Ember Bars: all three Ember tools known and within reach.
+			for item: Array in [[&"iron_hoe", 1], [&"iron_watering_can", 1], [&"iron_pickaxe", 1], [&"ember_bar", 5]]:
+				game_state.call(&"add_item", item[0], item[1])
+		if shot[5] == "ember_sell":
+			for item: Array in [[&"coin", 34], [&"gold_ore", 2], [&"ember_ore", 5], [&"gold_bar", 1], [&"ember_bar", 2], [&"coal", 3]]:
+				game_state.call(&"add_item", item[0], item[1])
+		if shot[5] in ["ember_till", "ember_pour"]:
+			for item: Array in [[&"ember_hoe", 1], [&"ember_watering_can", 1], [&"water", 5]]:
+				game_state.call(&"add_item", item[0], item[1])
+			game_state.call(&"equip", &"ember_hoe" if shot[5] == "ember_till" else &"ember_watering_can")
+			if shot[5] == "ember_pour":
+				# The row before him tilled, so the can's four cells are wet at one pour.
+				for x: int in range(3, 8):
+					game_state.call(&"till_soil", Vector2i(x, 1))
 		if shot[5] == "new_dishes":
 			for item: Array in [[&"berry_jam", 2], [&"carrot_cake", 1], [&"shepherds_pie", 1], [&"bread", 1]]:
 				game_state.call(&"add_item", item[0], item[1])
@@ -785,7 +819,7 @@ func _capture() -> void:
 			# An hour after closing: the hero tries the shop's door.
 			game_state.call(&"set_time", float(clock.call(&"in_day", "19:00")))
 			scene.call(&"interact")
-		if shot[5] in ["talk", "accept", "tale", "lantern_talk", "cook", "lights", "try", "gift_talk", "gift_list", "gift_given", "furnace_talk", "lift_ten"] or str(shot[5]).begins_with("friend:") or str(shot[5]).begins_with("favour:"):
+		if shot[5] in ["talk", "accept", "tale", "lantern_talk", "cook", "lights", "try", "gift_talk", "gift_list", "gift_given", "furnace_talk", "lift_ten", "ember_furnace"] or str(shot[5]).begins_with("friend:") or str(shot[5]).begins_with("favour:"):
 			scene.call(&"interact")
 		if str(shot[5]).begins_with("f:"):
 			scene.call(&"interact")
@@ -935,9 +969,35 @@ func _capture() -> void:
 			scene.get(&"hud").get(&"store_menu").call(&"move_cursor", 3)
 			scene.get(&"hud").get(&"store_menu").call(&"confirm")
 			await _frames(2)
-		elif shot[5] in ["hoe", "fill", "plant", "boulder"]:
+		elif shot[5] in ["hoe", "fill", "plant", "boulder", "ember_till", "ember_pour"]:
 			scene.call(&"use_item")
 			await _frames(7)
+		elif shot[5] in ["ember_pick", "ember_weak"]:
+			# Beside today's first rock of Ember Ore with open ground to its side, facing it.
+			await _face_ember_ore(scene)
+			scene.call(&"use_item")
+			await _frames(7 if shot[5] == "ember_pick" else 3)
+		elif shot[5] == "ember_furnace":
+			# The cursor on the Ember Bar, the fourth answer.
+			scene.get(&"hud").get(&"dialogue").call(&"move_cursor", 3)
+			await _frames(2)
+		elif shot[5] == "ember_make":
+			# The "Make" tab scrolled to its end, the three Ember tools in view, the cursor on the hoe.
+			scene.call(&"open_craft")
+			var ember_list: Node = scene.get(&"hud").get(&"craft_menu")
+			var ember_ids: Array = (ember_list.call(&"entries") as Array).map(func(recipe: Dictionary) -> String: return str(recipe["id"]))
+			ember_list.call(&"move_cursor", ember_ids.find("ember_pickaxe"))
+			ember_list.call(&"move_cursor", -2)
+			await _frames(2)
+		elif shot[5] == "ember_sell":
+			scene.call(&"open_shop", &"tilda", &"sell")
+			var ember_counter: Node = scene.get(&"hud").get(&"shop_menu")
+			# An Ember Ore sold, so the line that says so shows; the cursor on the Ember Bar.
+			var ember_lines: Array = (ember_counter.call(&"entries") as Array).map(func(offer: Dictionary) -> String: return str(offer["item"]))
+			ember_counter.call(&"move_cursor", ember_lines.find("ember_ore"))
+			ember_counter.call(&"confirm")
+			ember_counter.call(&"move_cursor", ember_lines.find("ember_bar") - ember_lines.find("ember_ore"))
+			await _frames(2)
 		elif shot[5] == "chop":
 			# Caught just after the blow: the axe struck, the splinters flying.
 			scene.call(&"use_item")
@@ -1576,6 +1636,26 @@ func _save(out_dir: String, shot_name: String) -> void:
 	var path: String = out_dir.path_join("%s.png" % shot_name)
 	var error: Error = root.get_texture().get_image().save_png(path)
 	print("tools/capture: %s (%s)" % [path, error_string(error)])
+
+
+## Stands the hero beside the first rock of Ember Ore that has open ground beside it, facing it
+## (the lava cavern plan's step 2: which rocks hold it is the day's roll).
+func _face_ember_ore(scene: Node) -> void:
+	var grid: RefCounted = scene.get(&"grid")
+	var terrain: RefCounted = scene.get(&"terrain")
+	for rock: Node2D in scene.call(&"rocks"):
+		if rock.get(&"kind") != &"ember_ore":
+			continue
+		var cell: Vector2i = rock.call(&"cell")
+		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.UP]:
+			var at: Vector2i = cell + side
+			if grid.call(&"in_bounds", at) and not grid.call(&"is_solid", at) and not terrain.call(&"is_occupied", at):
+				var player: Node = scene.get(&"player")
+				player.get(&"motor").call(&"place", at)
+				player.call(&"face", Vector2(-side))
+				player.call(&"sync_from_motor")
+				await _frames(4)
+				return
 
 
 func _frames(count: int) -> void:

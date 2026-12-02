@@ -1528,7 +1528,7 @@ pass (phase 3: Tilda buys ore and bars, two favours, eight days played) is §29.
   moves that stack across, as much of it as there is room for (`GameState.store_put()`, `store_take()`).
   A list a move empties hands the cursor to the other.
 - **The Ember Hollow (floor 10; the lava cavern plan, step 1, 2026-12-01).** `quarry_10`, "The Ember
-  Hollow, Floor 10", is the mine's tenth floor in `mine.json` (gold and coal until Ember Ore, step 2),
+  Hollow, Floor 10", is the mine's tenth floor in `mine.json` (3 Ember Ore, 2 gold, 1 coal since step 2),
   so floor 9 now rolls a ladder down; the lift stops at 4, 7 and 10. Underground, not dark: its ambient
   is its own (`Ambience.OWN_AMBIENT`, the dungeon's dimness warmed toward red). Its sketch has a legend
   of its own and names its `"wall"` and `"face"` (basalt), which `_cave_faces()` takes in place of the
@@ -1542,6 +1542,16 @@ pass (phase 3: Tilda buys ore and bars, two favours, eight days played) is §29.
   `scene_lights()` gives it no pool (eleven blocks on this floor: twelve lights with the hero's pool,
   under `AreaLighting.MAX_LIGHTS`). For show only. Row 39 holds the crust (ground), the ladder up in
   basalt, and ash and an ember seam (Decor).
+- **Ember Ore and its tier (the lava cavern plan, step 2, 2026-12-02).** A rock of `mine.json` may say
+  `"wants"`, the pickaxe it needs at the least (`ember_ore` wants `iron_pickaxe`): `MineRules.wants()`
+  and `is_too_hard(kind, pick, wanted)` compare `ToolUse.fewer_blows()`, and
+  `AreaController._is_too_hard()` asks them off the land as it asks `HomesteadRules` on it (a refusal
+  is `ToolUse.PICK_WEAK`, spending nothing). `problems()` holds a `wants` to a pickaxe whose
+  `fewer_blows` leaves the rock a blow. The Ember Bar is a furnace recipe with no unlock (as gold);
+  the Ember Pickaxe, Hoe and Watering Can are "Make" recipes unlocked by `found` `ember_bar`, made
+  from the Iron tool (so `GameState.craft()` puts the new one in its hand and bar slot). Their
+  pictures in his hands follow the axes in `held_tools.png`: `HeldTools.LATER_METALS` (`ember`)
+  appends each tool of `METALLED` after `ADDED`, so no earlier frame moves.
 
 - **Wood.** A fallen branch and an old stump are breakables (`data/breakables/branch.json`,
   `stump.json`) on two new spawn markers. A breakable's data may now say `hits` (the blows it takes: a

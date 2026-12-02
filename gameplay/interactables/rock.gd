@@ -19,6 +19,8 @@ const FRAMES: Dictionary = {
 	&"ladder": 6, &"lift": 7,
 	# The hero's land (the Homestead): a field stone, a boulder and a great boulder.
 	&"rock": 8, &"boulder": 9, &"great_boulder": 10,
+	# The Ember Hollow's rare ore (the lava cavern plan, step 2).
+	&"ember_ore": 11,
 }
 const SIZE: Vector2i = Vector2i(16, 16)
 ## How long it shudders under a blow that doesn't break it (s).

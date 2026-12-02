@@ -186,11 +186,13 @@ func test_the_furnace_turns_ore_into_bars_overnight() -> void:
 	assert_bool(furnace.is_burning()).is_false()
 	assert_that(furnace.frames()).is_equal([&"furnace"] as Array[StringName])
 	assert_bool(furnace.glow_now().is_empty()).is_true()
-	# Cold, it lists what he can smelt: copper for three bars, and iron and gold he has no ore for.
+	# Cold, it lists what he can smelt: copper for three bars, and iron, gold and ember (the lava
+	# cavern plan, step 2) he has no ore for.
 	assert_bool(home.interact()).is_true()
 	assert_str(home.hud.dialogue.shown_text()).is_equal(Furnace.COLD_WORDS)
 	assert_array(Array(home.hud.dialogue.shown_options())).is_equal([
-		"Copper Bar x3 (9 Copper Ore, 3 Coal)", "Iron Bar (3 Iron Ore, 1 Coal)", "Gold Bar (3 Gold Ore, 1 Coal)", Furnace.NOT_NOW_WORDS,
+		"Copper Bar x3 (9 Copper Ore, 3 Coal)", "Iron Bar (3 Iron Ore, 1 Coal)", "Gold Bar (3 Gold Ore, 1 Coal)",
+		"Ember Bar (3 Ember Ore, 1 Coal)", Furnace.NOT_NOW_WORDS,
 	])
 	_heard.clear()
 	home.hud.dialogue.confirm()

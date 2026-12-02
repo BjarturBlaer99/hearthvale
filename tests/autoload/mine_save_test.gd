@@ -55,7 +55,7 @@ func test_the_days_roll_is_the_floors_own_and_the_halls_is_plain() -> void:
 	assert_dict(roll).is_equal(MineRolls.roll(7, 1, 1, cells, {&"copper_ore": 5}, true))
 	# Floor 9 rolls a ladder down to the Ember Hollow since the lava cavern plan; floor 10 is last.
 	assert_dict(GameState.mine_roll(&"quarry_9", cells)).override_failure_message("floor 9 has a ladder").is_equal(MineRolls.roll(7, 1, 9, cells, {&"gold_ore": 2, &"crystal": 2}, true))
-	assert_dict(GameState.mine_roll(&"quarry_10", cells)).override_failure_message("the last floor has no ladder").is_equal(MineRolls.roll(7, 1, 10, cells, {&"gold_ore": 2, &"coal": 1}, false))
+	assert_dict(GameState.mine_roll(&"quarry_10", cells)).override_failure_message("the last floor has no ladder").is_equal(MineRolls.roll(7, 1, 10, cells, {&"ember_ore": 3, &"gold_ore": 2, &"coal": 1}, false))
 	assert_that(GameState.mine_roll(&"quarry_10", cells)["ladder"]).is_equal(MineRolls.NO_CELL)
 	var hall: Dictionary = GameState.mine_roll(&"quarry", cells)
 	assert_that(hall["ladder"]).is_equal(MineRolls.NO_CELL)

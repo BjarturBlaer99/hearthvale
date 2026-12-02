@@ -37,15 +37,16 @@ func test_every_tool_and_the_sprinkler_is_held() -> void:
 		held += 1
 		var id: StringName = StringName(str(item["id"]))
 		assert_bool(HeldTools.has_item(id)).override_failure_message("%s is held" % id).is_true()
-	assert_int(held).override_failure_message("three hoes, three cans, three pickaxes, three axes, the sprinkler").is_equal(13)
+	assert_int(held).override_failure_message("four hoes, four cans, four pickaxes, three axes, the sprinkler").is_equal(16)
 
 
 func test_each_stroke_has_its_pictures_and_shows_something_but_from_behind() -> void:
 	var image: Image = HeldTools.SHEET.get_image()
 	var strokes: Dictionary = {
-		ToolStroke.HOE: [&"hoe", &"copper_hoe", &"iron_hoe"], ToolStroke.PICK: [&"pickaxe", &"copper_pickaxe", &"iron_pickaxe"],
-		ToolStroke.POUR: [&"watering_can", &"copper_watering_can", &"iron_watering_can"],
-		ToolStroke.FILL: [&"watering_can", &"iron_watering_can"], ToolStroke.PLACE: [&"sprinkler"],
+		ToolStroke.HOE: [&"hoe", &"copper_hoe", &"iron_hoe", &"ember_hoe"],
+		ToolStroke.PICK: [&"pickaxe", &"copper_pickaxe", &"iron_pickaxe", &"ember_pickaxe"],
+		ToolStroke.POUR: [&"watering_can", &"copper_watering_can", &"iron_watering_can", &"ember_watering_can"],
+		ToolStroke.FILL: [&"watering_can", &"iron_watering_can", &"ember_watering_can"], ToolStroke.PLACE: [&"sprinkler"],
 	}
 	for kind: StringName in strokes:
 		for item_id: StringName in strokes[kind]:

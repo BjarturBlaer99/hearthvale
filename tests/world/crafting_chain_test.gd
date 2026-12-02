@@ -53,8 +53,10 @@ func test_everything_on_the_list_is_made_from_what_the_mine_and_the_fields_give(
 	var home: AreaController = _load(HOME)
 	var all: Array = _ids(Crafting.of_tab(Crafting.of_station(DataRegistry.entries(&"crafting"), Crafting.WORKBENCH), Crafting.TAB_MAKE))
 	# Cloth and the wool blanket are woven from what the animals give (the Homestead, phase 4:
-	# tests/world/animal_products_test.gd): known once wool is found, so not here.
-	all = all.filter(func(id: String) -> bool: return not id in ["cloth", "wool_blanket"])
+	# tests/world/animal_products_test.gd): known once wool is found, so not here. Nor are the
+	# Ember tools, known once an Ember Bar is found (the lava cavern plan's step 2: the Ember
+	# Hollow's ore; tests/world/ember_ore_test.gd).
+	all = all.filter(func(id: String) -> bool: return not id in ["cloth", "wool_blanket", "ember_hoe", "ember_watering_can", "ember_pickaxe"])
 	assert_int(all.size()).override_failure_message("thirteen, and the two axes").is_equal(15)
 
 	# Day 1. Stone and ore make the furnace; nothing of metal can be made before it has burned.

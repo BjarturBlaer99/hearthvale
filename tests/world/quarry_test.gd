@@ -292,9 +292,10 @@ func test_the_last_floor_has_no_ladder_down() -> void:
 	var floor: AreaController = _floor(LAST_FLOOR)
 	assert_that(floor.ladder_cell()).is_equal(MineRolls.NO_CELL)
 	for rock: Rock in floor.rocks():
-		rock.strike()
-		rock.strike()
-		rock.strike()
+		# Ember Ore takes four blows of the plain pickaxe (the lava cavern plan, step 2).
+		for blow: int in 4:
+			if not rock.broken:
+				rock.strike()
 		assert_bool(rock.broken).is_true()
 	assert_object(floor.ladder()).is_null()
 

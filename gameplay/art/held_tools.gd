@@ -4,9 +4,10 @@ extends RefCounted
 ## (art/sheets.json lists its frames). Each frame is SIZE, with the hero's feet at FEET,
 ## and is "<item>_<facing>_<pose>": the plain hoe, pickaxe and can, then the sprinkler, then
 ## the copper and iron ones, then the axes added after them (icons-axe-bar plan, step A1), plain,
-## copper and iron. A test checks the order against art/sheets.json. The pictures are PixelLab's
-## since the PixelLab art plan's phase F (2026-11-28): phase C's icons and the tools it drew
-## upright, laid at the hero's hands for each pose by script.
+## copper and iron, then the metals added later (the lava cavern plan's Ember tools, step 2):
+## the hoe, the pickaxe and the can in each. A test checks the order against art/sheets.json.
+## The pictures are PixelLab's since the PixelLab art plan's phase F (2026-11-28): phase C's
+## icons and the tools it drew upright, laid at the hero's hands for each pose by script.
 
 const SHEET: Texture2D = preload("res://gameplay/art/held_tools.png")
 const SIZE: Vector2i = Vector2i(40, 56)
@@ -28,6 +29,8 @@ const METALS: Array[String] = ["copper", "iron"]
 const ADDED: Array = [
 	["axe", [ToolStroke.RAISE, ToolStroke.STRIKE]],
 ]
+## The metals added after the axes, each its hoe, pickaxe and can at the sheet's end.
+const LATER_METALS: Array[String] = ["ember"]
 ## Each item that is held: [the drawn tool, its metal ("" for plain)].
 const ITEMS: Dictionary = {
 	&"hoe": ["hoe", ""], &"copper_hoe": ["hoe", "copper"], &"iron_hoe": ["hoe", "iron"],
@@ -36,6 +39,8 @@ const ITEMS: Dictionary = {
 	&"iron_watering_can": ["watering_can", "iron"],
 	&"sprinkler": ["sprinkler", ""],
 	&"axe": ["axe", ""], &"copper_axe": ["axe", "copper"], &"iron_axe": ["axe", "iron"],
+	&"ember_hoe": ["hoe", "ember"], &"ember_pickaxe": ["pickaxe", "ember"],
+	&"ember_watering_can": ["watering_can", "ember"],
 }
 
 static var _frames: Dictionary = {}
@@ -56,6 +61,11 @@ static func frame_names() -> Array[String]:
 		for metal: String in METALS:
 			for frame_name: String in _names_of(str(base[0]), base[1]):
 				out.append("%s_%s" % [metal, frame_name])
+	for metal: String in LATER_METALS:
+		for base: Array in BASES:
+			if METALLED.has(str(base[0])):
+				for frame_name: String in _names_of(str(base[0]), base[1]):
+					out.append("%s_%s" % [metal, frame_name])
 	return out
 
 

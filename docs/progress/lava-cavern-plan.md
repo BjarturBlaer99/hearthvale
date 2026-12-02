@@ -11,8 +11,9 @@ plan was: the questions first, each with a recommendation, then the place, its t
 (each stopped for review), the tests, the files and the save.
 
 **Status: approved as recommended on 2026-12-01 (the user: "Approve as recommended"): all fifteen
-decisions, L1 to L15, as the "Recommended" column says. Step 1 is built (2026-12-01) and waits for
-the user's review ("Step 1 as built" below); step 2 is next after it.**
+decisions, L1 to L15, as the "Recommended" column says. Step 1 is built (2026-12-01; its approval
+is not recorded). On 2026-12-02 the user asked to go on: "Lava cavern step 2". Step 2 is built
+(2026-12-02) and waits for the user's review ("Step 2 as built" below); step 3 is not built.**
 
 A first look was drawn with PixelLab (11 generations, below): sixteen tiles in the quarry's own style, and
 one cheap edge set. The pictures are in `docs/progress/lava-cavern-plan/`.
@@ -263,6 +264,72 @@ failures, 2026-12-01).
 - **The basalt floor has no ground details** (`GroundDetails` knows the quarry's earth, not basalt).
 - **Shared files:** `tools/capture.gd`, `tools/playtest.gd`, `art/sheets.json` and the docs also
   carry other sessions' work in progress; this step's commit holds only its own hunks of them.
+
+## Step 2 as built (2026-12-02)
+
+The user's word, 2026-12-02: "Lava cavern step 2".
+
+![The new pictures: Ember Ore, the Ember Bar, the three tools, the rock and the tools in his hands](lava-cavern-plan/step2_art.png)
+
+![Before and after: floor 10's rocks, the furnace, the "Make" tab and Tilda's list](lava-cavern-plan/step2_before_after.png)
+
+![In play: the Iron Pickaxe at Ember Ore, the Ember Hoe and the Ember Can at work](lava-cavern-plan/step2_in_play.png)
+
+**What was built** (the plan's table and list, as written)
+- **The rock:** `mine.json`'s rocks gain `"ember_ore": { "blows": 4, "gives": "ember_ore", "wants":
+  "iron_pickaxe" }`; floor 10 is `{ "ember_ore": 3, "gold_ore": 2, "coal": 1 }`. `MineRules.wants(kind)`
+  and `is_too_hard(kind, pick, wanted)` (pure: a pickaxe is too weak when its `fewer_blows` is under
+  the wanted one's); `problems()` checks a `wants` that is no pickaxe, and blows the wanted pickaxe
+  would take off entirely. `AreaController._is_too_hard()` asks the homestead's rules on the land and
+  the mine's elsewhere, so a lesser pickaxe is told `ToolUse.PICK_WEAK` ("It wants a better
+  pickaxe.") and spends nothing. The Iron Pickaxe breaks it in two blows, the Ember in one. One point
+  of Mining, as any rock of ore. The rock is frame 11 of `rocks.png` (`Rock.FRAMES`).
+- **The bar:** `data/crafting/ember_bar.json`, the furnace, 3 Ember Ore and 1 coal, overnight, with
+  no `unlock` (as the gold bar: the furnace lists it from the start, its fourth line).
+- **Tilda** buys Ember Ore for 12 (after the crystal) and the Ember Bar for 40 (after the gold bar).
+- **The tools:** `ember_pickaxe` (`fewer_blows` 3), `ember_hoe` (`reach` 4), `ember_watering_can`
+  (`reach` 4), made at the workbench from the Iron tool and 3, 2 and 2 Ember Bars, known once an
+  Ember Bar is found, the last three lines of "Make" (orders 18 to 20: the hoe, the can, the
+  pickaxe, as the iron ones). Made from the one in hand, it takes its place and its bar slot (the
+  crafting that was already there).
+- **Five items** at the end of `items.json`: `ember_ore` (stack 30), `ember_bar` (20) and the tools.
+- **Pictures:** five icons after the shield in `items.png` (`ItemIcons.FRAMES` 81 to 85), the rock at
+  the end of `rocks.png`, 18 frames at the end of `held_tools.png` (`HeldTools.LATER_METALS`, after
+  the axes: hoe, pickaxe, can, each facing and pose). `art/sheets.json` names them all.
+- **PixelLab:** one call, E1 (`create_1_direction_object`, 10 generations; balance 1,391 before,
+  1,381 after). The ore, the bar and the rock are its candidates 3, 4 and 8, onto the master palette
+  by nearest colour (worst 0.049, no colour added). **The three tools are the plain ones with their
+  grey iron in the ember metal's colours,** as the copper and iron tiers are made (one shape for each
+  tool's tiers): the colours are E1's own ember tools' (its 14 to 19), seven of the palette's lava
+  reds and oranges by the grey's lightness. `art/pixellab/ember/fit/fit_ember.py`; every call in
+  `art/pixellab/prompts.md`, "The lava cavern's step 2".
+- **Capture shots 234 to 240** (`lava-cavern-plan/shots/`): the Iron Pickaxe at Ember Ore, a lesser
+  pickaxe told, the furnace offering the Ember Bar, the "Make" tab with the three tools, Tilda buying
+  ore and bars, the Ember Hoe and the Ember Can at work.
+- **Tests:** `tests/world/ember_ore_test.gd` (the items, floor 10's three Ember Ore, a lesser pickaxe
+  refused with no energy spent, the Iron Pickaxe's two blows, the drop and a point of Mining, the
+  Ember Pickaxe's one blow, the furnace overnight, the tools known once a bar is found and at the end
+  of "Make", made from the one in hand into its slot, the hoe tilling four, the can watering four,
+  Tilda's lines), `tests/art/ember_art_test.gd` (the icons, the rock and the frames in their places,
+  on the palette, the tools the plain ones recoloured), and `wants()` in `mine_rules_test.gd`; the
+  counts carried in `shop_test`, `crafting_test`, `upgrades_test`, `data_registry_test`,
+  `mine_save_test`, `ember_hollow_test`, `quarry_test`, `workbench_test`, `crafting_chain_test`,
+  `held_tools_test`, `axe_art_test` and `shield_art_test`.
+
+**Done when, checked:** the Iron Pickaxe breaking Ember Ore on floor 10, a lesser pickaxe told, the
+furnace's Ember Bars overnight, the three tools made and working (reach 4, one blow) and Tilda buying
+both are each a test; the whole suite passes (1,567 test cases, 0 failures, 2026-12-02: one count in
+`held_tools_test.gd` was carried after the run, and that suite run again green).
+
+**Gaps and known issues**
+- **Not played by hand:** seen in capture shots and tests only.
+- **The tools glow only by colour:** they are the plain shapes in reds and oranges; no light is
+  drawn round them, and PixelLab's own ember tools (E1's 14 to 19) were not used whole, so that
+  the tier keeps the tools' one shape.
+- **E1 stays on PixelLab in its review state** (object `6ab0cda9-47bf-4adf-8468-1120c4054ff3`): the
+  frames are saved in `art/pixellab/ember/E1/`.
+- **What the pickaxe is worth** is as the plan said: Ember Ore (two blows to one) and the
+  homestead's great boulders. Step 3 (a deep day by `tools/play_days.gd`) is not built.
 
 ## Tests
 
