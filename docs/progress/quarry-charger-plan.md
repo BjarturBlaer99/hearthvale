@@ -412,3 +412,5 @@ and the deep floors' rules (health x1.5, a heart's weight x0.5), not from a play
   floors 4 to 6 is the user's to feel.
 - The films show one approach each; a boar meeting the hero with an archer or two bats at once
   is not filmed.
+
+**Approved (2026-12-02).** The user played floors 4 to 6 by hand (`tools/playtest.gd -- charger`) and said "feels right, approve step 3". The plan is finished: its three steps are built and approved.
