@@ -358,3 +358,6 @@ Seen in four stills and four films, not played by hand.
   rushing past him) shows its snout over the rock's or his picture. What it touches is as before.
 - The step pictures of the films were taken before the two dust pixels were taken off the side rush.
 - Not played by hand.
+
+**Approved (2026-12-02).** The user said "Approve, start step 3", shown the summary, the four stills
+before and after, the strip and the films. Not played by hand. Step 3, placing it and balance, is next.
