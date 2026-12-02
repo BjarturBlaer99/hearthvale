@@ -655,3 +655,250 @@ rotations' north and west for standing (Rolf's standing west V8's frame 3); onto
 by the nearest colour in Lab (the worst 16.5), every frame on row 31, a walk's frames on one shared
 column so the body sways as drawn; Pip's frames his front's 19 rows (W2's rule, back views from his
 hair). `gameplay/art/villager_walk.png`, 100 frames with the white flash row.
+
+## The polish plan's probe (2026-11-30; `docs/progress/polish-plan.md`, section 6)
+
+| # | Tool | Words | Settings | Gens | Result |
+|---|---|---|---|---|---|
+| Q1 | `create_1_direction_object` | description: "small prop of a cosy medieval farming RPG," + the style sentence; 16 `item_descriptions` (below), the other 48 slots from the description | top-down, 16 px (64 candidates), style pictures five of the game's own 16 px frames: `placed.png`'s bench (12), hedge (11), red flower bed (14) and gate (7), `crafted.png`'s chest (0); no palette | 10 | object `437f9a6f-1b48-4e6e-9ee7-e846a580c123`, all 64 in `polish-probe/` (`frame_<i>.png`), a contact sheet `polish-probe/sheet.png`; left in review on PixelLab (nothing kept or fitted) |
+
+**Q1's words, slot by slot:** 0 "a wooden farm fence running up and down the screen seen from above
+at a slant: one post at the bottom and two thin rails going straight up out of the top edge"; 1 "a
+wooden farm fence running up and down the screen, two parallel vertical rails and one short post,
+top-down three-quarter view"; 2 "a wooden fence corner post seen from above, rails leaving to the
+right and downward"; 3 "a section of wooden farm fence, two posts joined by two horizontal rails,
+front view, filling the width"; 4 "a wooden hen nesting box full of straw with a brown egg, front
+view"; 5 "a long low wooden feed trough with grain in it, front view"; 6 "a heap of loose golden
+straw on a barn floor, seen from above"; 7 "a wooden hay rack fixed to a wall, full of hay, front
+view"; 8 "a wooden barn stall half-door, front view"; 9 "a grey metal milk pail, front view"; 10 "a
+wooden perch bar for hens on two legs, front view"; 11 "a burlap sack of grain, front view"; 12 "a
+short square stone chimney stack on a roof, grey stones, dark smoky top, seen from above at a
+slant"; 13 "a short red brick chimney stack with a dark opening on top, seen from above at a
+slant"; 14 "a cream plastered interior wall with dark timber beams, front view, filling the whole
+square edge to edge"; 15 "a wooden plank interior wall with a small shelf of clay jars, front
+view, filling the whole square edge to edge".
+
+## The polish plan's step E (2026-12-01; `docs/progress/polish-plan.md`, "E as built")
+
+| # | Tool | Words | Settings | Gens | Result |
+|---|---|---|---|---|---|
+| PE1 | `create_1_direction_object` | description: "small furnishing inside a cosy medieval farm's hen coop or cow barn," + the style sentence; 32 `item_descriptions` (below), the other 32 slots from the description | top-down, 16 px (64 candidates, the size set by the style pictures), seven of the game's own 16 px pictures as style: `placed.png`'s bench and gate, `crafted.png`'s chest, the atlas's crate, keg, hay and logs (row 13); no palette | 10 | object `cb012e15-196b-4ec7-98f3-727166e78b88`, all 64 in `polish-e/E2/` (`frame_<i>.png`, a contact sheet `sheet.png`); left in review on PixelLab |
+
+**PE1's words, slot by slot** (each as written): 0 "a wooden hen nesting box full of golden straw
+with one brown egg, front view, filling the width"; 1 "... no egg ..."; 2 "... with two eggs ..."; 3
+"a square wooden nest box open at the front, straw spilling over its lip, front view"; 4 "a hen
+roost: a wooden frame with two thin horizontal perch bars, front view, filling the width"; 5 "a
+wooden hen roost ladder of three thin rungs leaning on the wall, front view, filling the width"; 6
+"a long thin wooden perch pole on two short posts, front view, filling the width"; 7 "a small wooden
+hen feeder box full of yellow grain, front view"; 8 "a round tin hen feeder with grain around its
+foot, front view"; 9 "a shallow wooden water trough for hens, front view"; 10 "a burlap sack of
+grain tied at the top, front view"; 11 "an open burlap sack of grain, front view"; 12 "loose golden
+straw scattered thinly on wooden floorboards, seen from above, filling the whole square edge to
+edge"; 13 "a thick bed of golden straw seen from above, filling the whole square edge to edge"; 14
+"a few wisps of straw on wooden floorboards, seen from above, filling the whole square edge to
+edge"; 15 "a wooden hay rack on the wall full of hay over a feed trough, front view, filling the
+width"; 16 "a long wooden feed trough full of hay, front view, filling the width"; 17 "a wooden hay
+rack of slats full of hay, front view, filling the width"; 18 "a wooden barn stall half-door with an
+iron latch, front view, filling the width"; 19 "a wooden stall partition of planks with a post,
+front view, filling the square"; 20 "a grey metal milk churn with a lid, front view"; 21 "a wooden
+milk pail with an iron band, front view"; 22 "a tin milk pail with a handle, front view"; 23 "a
+square bale of golden hay tied with twine, front view"; 24 "a round heap of hay, front view"; 25 "a
+pitchfork standing in a small heap of hay, front view"; 26 "a wooden water trough for cows, front
+view, filling the width"; 27 "a wooden salt lick block on a post, front view"; 28 "a wooden
+three-legged milking stool, front view"; 29 "a wooden bucket of oats, front view"; 30 "a wooden
+grain bin with a lid, front view"; 31 "a cow's bell on a leather strap hanging on a peg, front view".
+
+**What became what** (the user's "As shown"): the coop's nest boxes 0 (`nest_egg`), 1 (`nest_straw`),
+2 (`nest_eggs`), its roost 4 (three cells), feeder 7, sack 11; the barn's hay racks 15, stall doors
+18, milk churn 20, grain bin 30, bales 23, pail 21; straw 12 on both floors. Each brought onto the
+master palette by the nearest colour in Lab (worst 13), stood on the floor tile. **Not generated:**
+the fence's north-south pieces (by script from the fence's own wood, the user's "B two rails"), the
+chimneys (by script, the user's "B drawn" over the probe's slots 12 and 13), the back wall (by
+script on the inner wall's face) and the canopy (by script from `scenery.png`'s oak crowns, the
+user's "A oak crowns"). **Spent in step E: 10 generations** (of the 60 allowed); the balance after,
+1,470.
+
+## The lava cavern, its probe and step 1 (2026-12-01; `docs/progress/lava-cavern-plan.md`)
+
+**The probe** (made for the plan, moved here from it when the build began): raw output in
+`lava-probe/` (`L1/`, `L2/`), the style tiles cut from the game in `lava-probe/style/`, the
+mock-up's script `lava-probe/mock.py`. Balance 1,460 before, 1,449 after.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| LP1 | `create_tiles_pro`, style mode | 16 numbered tiles (the plan's "LP1's words") | `style_images` six of the game's 16 px tiles: the quarry's earth, rock wall, wall face and outcrop (atlas row 25), and `rocks.png`'s gold ore and crystal rocks laid on the earth; `outline_mode` segmentation; no palette | 10 | tiles `69ab422b-3cae-47ef-820c-387af6b3cd5a`, `lava-probe/L1/tile_0..15.png` |
+| LP2 | `create_topdown_tileset`, standard | lower "molten lava pool, glowing bright orange and yellow with dark crust swirls"; upper "dark cave floor of cooled basalt, black-brown volcanic rock, cracked and dusty"; transition "a low rim of dark rock with a thin glowing red edge where it meets the lava" | 16 px, transition 0.25, raggedness 0.35, lava not walkable, floor walkable | 1 | tileset `3105f94e-ad68-436a-bc26-9784f2166fe2`, `lava-probe/L2/` |
+
+**Step 1, the cavern.** Raw output in `lava/LC1/` and `lava/LC2/`, the style pictures in
+`lava/style/`, the fitting script `lava/fit/fit_lava.py` (with `oklab.py` and `lift.py`; run from
+the project root with `PYTHONPATH=art/pixellab/lava/fit`). Balance 1,449 before, 1,414 after: this
+step's two calls are 25; the other 10 were another session's, made in the same hour.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| LC1 | `create_tiles_pro`, style mode | 16 numbered tiles (below) | `style_images` six 16 px tiles (`lava/style/`): the quarry's earth, rock wall, wall face and ladder (atlas row 25), and LP1's lava (1) and crust (3); `outline_mode` segmentation; no palette | 10 | tiles `431c4c88-cc79-494f-86ad-c07b29f7f35c`, `lava/LC1/tile_0..15.png`, `sheet_x8.png` |
+| LC2 | `create_topdown_tileset`, pro | lower "molten lava pool, glowing bright orange and yellow with slow dark crust swirls, tiny cosy medieval farming RPG"; upper "dark grey-brown basalt cave floor, worn flat and quiet, tiny cosy medieval farming RPG"; transition "a low rim of dark rock with a thin glowing red edge where it meets the lava" | 16 px, transition 0.25, raggedness 0.35, `style_image_url` `lava/style/cavern_style.png` (320x176, made by script: the floor's sketch laid with LC1's lava, crust, wall and face, the floor lifted, the game's plain rock and the cat hero), lava not walkable, floor walkable, medium detail, medium shading, view high top-down | 15 | tileset `00a9b14b-0b36-468d-af80-18b0b7a1bfe4` (base tiles: lava `81a14c36-6ad4-4eae-b291-57a30300a2a3`, floor `abc1da8e-eaf2-48fc-8d75-ebc4784fbd62`), `lava/LC2/sheet.png` with `metadata.json` |
+
+**LC1's words:** 1). glowing molten lava, bright orange and yellow, slow dark crust swirls, filling
+the whole tile edge to edge 2). molten lava, deep orange with yellow hot spots and a few thin dark
+cooling swirls, filling the whole tile 3). dark basalt cave floor, warm dark grey-brown volcanic
+rock, worn flat and quiet, a little lighter than black 4). dark grey-brown basalt cave floor with a
+few small cracks and grit, quiet 5). top of a rough dark volcanic rock wall seen from above, cracked
+black-brown stone 6). the face of a dark volcanic rock wall seen from the front, a faint orange glow
+at its foot 7). cooled lava crust, dark basalt plates with thin glowing orange cracks between them
+8). a wooden ladder leaning up a dark volcanic rock wall, seen from the front 9). a thin scatter of
+pale grey ash lying on dark basalt floor 10). the face of a dark volcanic rock wall with a thin
+glowing orange ember seam running down it 11). molten lava, orange and gold, gentle swirls of darker
+orange, filling the whole tile 12). plain dark warm grey basalt ground, worn smooth, quiet 13). top
+of a dark volcanic rock wall seen from above, black-brown boulders packed together 14). the face of
+a dark basalt rock wall seen from the front, rough vertical stone 15). cooled black lava crust with
+faint red glowing cracks 16). a dark volcanic rock wall face with a small glowing orange vein of
+embers. (The files count from 0: `tile_0` is 1).)
+
+## What step 1 used (the fitting script: hand edits in **bold**)
+
+| Sheet, place | From |
+|---|---|
+| atlas (0, 38), lava | LC1's 1, whole |
+| atlas (1..3, 38), lava's other frames | **LC1's 1 rolled along (4, 4) pixels a frame, wrapping** (as the water's frames were made; the plan's L6) |
+| atlas (4, 38) and (5, 38), basalt floor and its solid twin | **made by script from PixelLab's basalt colours** (LC1's 3 and 4: each of PixelLab's floor tiles is a lighter square in a darker frame, which laid cell by cell shows a grid): the plain colour with a fixed grain of 11% its darker colour, 2% the darkest and 4% LC1's 4's grit, **lifted 0.13 in OKLab lightness** (L7) |
+| atlas (6, 38), basalt wall | LC1's 5, **lifted 0.08** (its dull pixels; anything glowing kept) |
+| atlas (7, 38), its face | LC1's 6, **lifted 0.08** |
+| atlas (0, 39), crust | LC1's 7, **its dull plates lifted 0.09**, its glowing cracks kept |
+| atlas (1, 39), ladder up | LC1's 8, **lifted 0.08** |
+| atlas (2, 39), ash | **LC1's 9's pale drift alone (lightness over 0.62, grey), the floor under it taken away** |
+| atlas (3, 39), ember seam | **LC1's 16's glowing vein and the dark pixels at its edges, the rest taken away** |
+| `ground_edges.png` row 10, the rim's sides | **LC2's four edge tiles (floor on one side, lava on the other): the rows (or columns) of rim between them, moved so the rim begins at the lava cell's edge, three pixels deep; a cell's piece is the union of its sides' strips. The south rim, which LC2 draws one row deep, is the north rim mirrored** |
+| `ground_edges.png` row 10, the rim's corners | **made by script from the north rim: an arc of it round the corner pixel, each pixel the rim's row at its distance from the corner** (LC2's corner tiles keep their rim about the tile's middle, too far in to move out whole) |
+
+**The palette.** The lava's oranges and reds, the rim's near blacks and the basalt's warm greys lie
+far from the 175: the fitting script adds 12 colours (k-means over the 92 colours drawn more than
+0.035 from the 175, or 0.012 for the basalt's quiet greys, which a near miss split into blotches;
+centres closer than 0.045 merged) after a `# lava:` line. The master palette is 187; the first 175
+are as they were. Every picture of the step is brought onto it by the nearest colour in OKLab
+(worst 0.044).
+
+## The sword (2026-12-01; `docs/progress/sword-plan.md`)
+
+The probe was one call, made while the plan was written; step 1 made no new call: it fits two of
+the probe's 64 candidates, the ones the user chose (D2: 3, the Wooden Sword, and 10, the Iron
+Sword). The balance was 1,449 before the probe and 1,414 after: the other 25 were spent by other
+sessions in the same minutes.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| SW1 | `create_1_direction_object` | description "a short one-handed sword standing straight up, point at the top, pommel at the bottom, centred, the whole sword filling the canvas height, seen flat from the side," + the style sentence; 16 `item_descriptions`: four wooden swords upright, four iron swords upright, a long thin and a short stubby of each, a wooden and an iron at a diagonal, a wooden and an iron from a high angle; the other 48 from the description | top-down, 24 px (the style pictures: the Wooden and Iron Sword icons padded to 24x24, the cat standing and slashing, cropped to 24x24, all in `sword-probe/style/`), no palette | 10 | object `a5dac5e3-70d4-4ae2-b407-c94886001f43` (left in review), all 64 in `sword-probe/upright-24/` |
+
+## What the sword's step 1 used (the fitting script `sword-probe/fit/sword_sheet.py`: hand edits in **bold**)
+
+| Sheet, place | From |
+|---|---|
+| `sword.png` `wood_0` to `wood_31` | SW1's candidate 3 (`upright-24/frame_3.png`), onto the master palette's first 175 colours (nearest in OKLab: the lava cavern's 12 are not used), its grip the pixel (12, 21), 20 px below its point; turned by script to 32 angles (Scale2x three times, turned, each pixel a vote of the 6x6 samples inside it; right, down, left and up turned exactly), then cleaned by script: pinholes filled with their darkest side, lone specks taken off, the shape's edge made the outline (its darkest outline colour) where the turn had left a blade's colour, 3 or 4 pixels an angle |
+| `sword.png` `iron_0` to `iron_31` | SW1's candidate 10 (`upright-24/frame_10.png`), the same steps, its grip (12, 21) too; 1 to 4 pixels an angle cleaned |
+| the flash row | the shape of each frame, white |
+
+No hand edits. Every point lies 19.7 to 20.4 px from its grip along its angle (a test holds it to
+20 +- 1). The stills of play are made by `sword-probe/fit/sword_stills.gd`, a one-off run by its path.
+
+## The Cragboar (2026-12-01; `docs/progress/quarry-charger-plan.md`)
+
+**The probe** (made for the plan; its words and what it showed are kept here as the plan asked):
+raw output in `quarry-charger-probe/P1/`, the style pads in `quarry-charger-probe/style-pads/`.
+Balance 1,470 before, 1,460 after.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| P1 | `create_1_direction_object` | description: "small stone beast monster of a cosy medieval farming RPG mine, low and heavy, built to charge," + the style sentence; 64 `item_descriptions` (below) | top-down, 24 px (64 candidates), six of the game's own sprites as style pictures, each laid at the foot of a clear 24 x 24 pad (`quarry-charger-probe/style-pads/`): the cat hero's `idle` facing down, the goblin's `front`, the slime's `rest`, the sheep's and the cow's first frames, the bat's `down`; no palette | 10 | object `3d781a55-1cd3-4f96-9b6c-6f85f3048814`, all 64 in `art/pixellab/quarry-charger-probe/P1/` (`frame_<i>.png`, a contact sheet `sheet.png`); left in review on PixelLab (nothing kept or fitted) |
+
+**P1's words** (the numbers are the candidates): 0-3 "a stocky wild boar made of grey quarry
+stone, its hunched back a ridge of cracked rock plates with rust-brown iron ore veins, two short
+pale stone tusks, small glowing amber eyes, four stubby legs, standing facing the viewer, head
+low"; 4-7 "a rock boar monster, a round body of rough grey stone boulders, a flat snout, two
+curved tusks, a crest of jagged rock spikes along its back with copper ore glints, glowing amber
+eyes, short legs, front view"; 8-11 the first boar's words "seen from the side facing left ...
+body filling the width"; 12-15 "a rock boar charging, side view facing left, head down with stone
+tusks forward, a ridge of rock spikes on its back, grey stone body with ore veins, legs stretched
+mid run"; 16-19 "a big rhinoceros beetle with a domed shell of grey slate stone flecked with
+copper ore, one thick blunt stone horn on its head, six short dark legs, small amber eyes, facing
+the viewer"; 20-23 "a stone horn beetle, a heavy round carapace of rough brown and grey rock
+plates, a big forward horn like a pick of stone, stubby legs, glowing amber eyes, front view";
+24-27 the first beetle's words from the side facing left; 28-31 "a stone horn beetle charging,
+side view facing left, horn lowered forward, rock carapace, legs scrambling"; 32-35 "a squat
+mountain ram made of rough grey stone, two heavy curled horns of dark rock, a craggy stone
+fleece, glowing amber eyes, four short sturdy legs, standing facing the viewer, head lowered";
+36-39 "a stone ram golem, a blocky body of brown and grey quarry rock, big curling horns ridged
+like ore seams, a lumpy boulder back, amber eyes, short legs, front view"; 40-43 the first ram's
+words from the side facing left; 44-47 "a stone ram charging, side view facing left, head down
+with curled rock horns forward, legs mid gallop, grey stone body"; 48-51 "a round rock armadillo
+monster, curved armour bands of grey stone banded with copper ore, a small pointed snout, tiny
+amber eyes, little claws, standing facing the viewer"; 52-55 "a mole-like quarry digger beast, a
+heavy shell of cracked grey stone on its back, big digging claws, a pink snout, small amber eyes,
+front view"; 56-59 the armadillo's words from the side facing left; 60-63 "a rock armadillo
+curled into a rolling ball of grey stone armour bands with copper ore seams, side view".
+
+**What it showed:** the boars came out best and most alike (0 to 15); the "front" candidates
+are three-quarter views facing left, not straight on, so step 2 asks for the front again before
+the four directions. A few side candidates (24, 27, 29 to 31, 61 to 63) have a stray pixel or two
+above them, to be cleaned by the fitting script. No candidate was kept on PixelLab.
+
+**Step 2, its art.** Raw output under `quarry-charger/` (`Q1/`, the 64 candidates and their
+`sheet.png`; `<character id>/`, each character's rotations and animations), the fitting script
+`quarry-charger/fit/fit_cragboar.py` (with `oklab.py`, and `vivid.py` and `oklab_v.py`, the
+vibrant plan's remap). Balance 1,414 before, 1,391 after: 23 generations (the plan's estimate
+about 25).
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| Q1 | `create_1_direction_object` | description "small stone boar monster of a cosy medieval farming RPG mine, seen straight from the front facing the viewer, symmetrical, low and heavy, built to charge," + the style sentence; 20 `item_descriptions` (below), the rest of the 64 the description's | top-down, 24 px; style pictures P1's candidates 7 and 15, the cat hero's and the goblin's pads (`quarry-charger-probe/`); no palette | 10 | object `e7aebe91-f3e5-41e4-9d16-5b75115cfd1b`, all 64 in `quarry-charger/Q1/` (left in review on PixelLab); **candidate 1 the front** (straight on, symmetrical, amber eyes, tusks), candidate 9 the back |
+| Q2 | `create_character` v3, reference, quadruped (template `bear`) | "a small stocky boar made of grey quarry stone, a crest of jagged rock spikes along its back with rust-orange copper ore glints, two short pale stone tusks, small glowing amber eyes, four stubby legs, low and heavy," + the style sentence | reference Q1's 1 laid in a 32x32 canvas (`Q1/reference_32.png`, its feet on row 29), 4 directions, low top-down | 1 | `8e9955b1-8058-4b54-8cd4-52aeb469501f`: not used (from behind tall and thin, 28 rows) |
+| Q3 | `create_character` v3, reference, quadruped (`bear`) | Q2's, with "short and low" and "a compact body no longer than it is tall" | as Q2, and `direction_images` north: Q1's 9 laid the same way (`Q1/north_32.png`) | 1 | **`641555f8-7074-4232-864c-3b19e76c8e61`, used**: the front and back as given, the sides 30 px long with the crest along the back |
+| Q4 | `animate_character` template | `walk-4-frames` | all four directions | 4 | group `10e83916-2553-4df1-89e6-6290e1595bf0`: west used; south and north not (a rounder, bear-like head; red and yellow flecks from behind) |
+| Q5 | `animate_character` v3 | "winding up to charge: head lowered with the tusks forward, one front hoof pawing and scraping the ground, back hunched, the body staying in place" | south, north, west, 4 frames, no first frame | 3 | group `9fd5c72a-6ad1-4de2-a25d-35d683ab2c63` |
+| Q6 | `animate_character` v3 | "charging at full speed, head down with the tusks forward, legs stretched out in a fast gallop, a looping run cycle" | south, north, west, 4 frames, no first frame | 3 | group `f99147f3-e6a9-43b3-a0ed-a019766c915d` (cyan and white specks round some frames, taken off by script) |
+| Q7 | `animate_character` v3 | "dazed and stunned after crashing: slumping down flat onto its belly, legs splayed out, head drooping low, eyes shut, staying slumped" | south, 4 frames, no first frame | 1 | group `0cb0a308-aba9-4d59-a199-acfb39f77354` |
+
+**Q1's words:** 0-3 "a stocky boar made of grey quarry stone, seen straight from the front facing
+the viewer, symmetrical, a crest of jagged rock spikes along its back with rust-orange copper ore
+glints, two short pale stone tusks either side of a flat snout, small glowing amber eyes, four
+stubby legs, head low"; 4-7 "a rock boar monster facing the viewer head on, front view,
+symmetrical, round body of rough grey stone, rock spikes on its back tipped with copper ore, two
+pale curved tusks, glowing amber eyes, short legs planted"; 8-11 "a grey stone boar seen from
+straight behind, back view facing away from the viewer, symmetrical, a ridge of jagged rock spikes
+with copper ore glints down its back, a short stubby stone tail, four stubby legs, its tusks just
+showing either side of its head"; 12-15 "a stocky boar of grey quarry stone seen from the side
+facing left, a crest of jagged rock spikes with copper ore glints along its back, short pale stone
+tusks, a small glowing amber eye, four stubby legs, body filling the width"; 16-17 "a stone boar
+facing the viewer straight on, front view, symmetrical, pawing the ground with its head down and
+tusks forward, angry, ready to charge, rock spikes on its back with copper ore, amber eyes"; 18-19
+"a stone boar facing the viewer straight on, front view, symmetrical, dazed and slumped flat on its
+belly, eyes shut, legs splayed, rock spikes on its back with copper ore". (The tool laid the
+candidates in its own order: the fronts are 0 to 3 and 16, 17, the backs 8 to 11, the sides facing
+right 40 to 43.)
+
+## What the Cragboar's step 2 used (the fitting script `quarry-charger/fit/fit_cragboar.py`: hand edits in **bold**)
+
+All from Q3's character `641555f8-...` (`Idle/`). An animation's canvas is 40 or 44 px, the
+rotations' 32: a frame keeps its column on the rotation (the margin taken off), and its lowest row
+is stood on row 23 of a 32x24 frame.
+
+| Frame | From |
+|---|---|
+| `front` | the south rotation (Q1's 1, as given) |
+| `front_step` | Q6 south frame 3, its specks taken off |
+| `front_windup` | Q5 south frame 1 (a front hoof out, pawing) |
+| `front_rush` | Q6 south frame 2 |
+| `back` | the north rotation (Q1's 9, as given) |
+| `back_step` | Q5 north frame 0 |
+| `back_windup` | Q5 north frame 3 (hunched) |
+| `back_rush` | Q6 north frame 0 |
+| `side` | the west rotation |
+| `side_step` | Q4 west frame 1 |
+| `side_windup` | Q5 west frame 1 |
+| `side_rush` | Q6 west frame 1, its specks taken off, **and two white pixels of its dust left on its outline at (24, 6) and (24, 7)** |
+| `dazed` | Q7 south frame 1 (slumped, its eyes shut) |
+| the flash row | each frame's shape, white |
+
+**By script (P14), every frame:** only the largest group of touching pixels kept (the beast, not
+the specks round it); each colour through **the vibrant plan's change** (`vivid.py`, as the cat
+hero's were: PixelLab drew in the colours of before it), then onto the master palette as it stands
+(187) by the nearest colour in OKLab (worst 0.050): 50 of its colours, none added.

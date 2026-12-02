@@ -28,6 +28,12 @@ const NO_BACKUP_WORDS: String = "Your save can't be read, and no earlier save wa
 const BOTH_WORDS: String = "Your save can't be read, and neither can the earlier save that was kept."
 
 var cursor: MenuCursor = MenuCursor.new()
+## The area scenes read already, by path, kept so that going into one is not a second read (the
+## polish plan's A2): the one "Continue" names is read to name it, and the first area of a new
+## game is read on a thread of its own while the menu waits (read_ahead()).
+var _kept: Dictionary[String, PackedScene] = {}
+## The path asked of ResourceLoader.load_threaded_request(), or "" (scene_at() takes it).
+var _reading: String = ""
 ## Changes the scene (gets its path). Tests replace it.
 var travel: Callable
 ## Quits the game. Tests replace it.
@@ -41,15 +47,64 @@ var quit: Callable
 
 
 func _init() -> void:
-	travel = func(path: String) -> void: get_tree().change_scene_to_file(path)
+	travel = func(path: String) -> void: get_tree().change_scene_to_packed(scene_at(path))
 	quit = func() -> void: get_tree().quit()
 
 
 func _ready() -> void:
 	get_tree().paused = false
 	MenuInput.let_clicks_through(self)
-	EventBus.music_requested.emit(&"village")
+	EventBus.music_requested.emit(&"title")
 	refresh()
+	read_ahead()
+
+
+## Starts reading the first area of a new game on a thread while the menu waits (the scene of
+## the area "Continue" names was read already, to name it): reading an area's scene the first
+## time compiles the whole game's scripts, about a second. Does nothing if it is read already.
+func read_ahead() -> void:
+	var path: String = WorldPaths.scene_for(WorldPaths.START_AREA)
+	if _kept.has(path) or not _reading.is_empty():
+		return
+	if ResourceLoader.load_threaded_request(path) == OK:
+		_reading = path
+
+
+## Leaving the title without going in (Quit, or a test freeing it): what is being read on a
+## thread is taken, so the read doesn't outlive the title.
+func _exit_tree() -> void:
+	if not _reading.is_empty():
+		ResourceLoader.load_threaded_get(_reading)
+		_reading = ""
+
+
+## The path being read on a thread, or "" (for tests).
+func reading() -> String:
+	return _reading
+
+
+## The scene at `path`, to go into: kept, or the one read on a thread (waiting for it if it is
+## not read yet), or read now.
+func scene_at(path: String) -> PackedScene:
+	if _kept.has(path):
+		return _kept[path]
+	if path == _reading:
+		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS or status == ResourceLoader.THREAD_LOAD_LOADED:
+			var read: PackedScene = ResourceLoader.load_threaded_get(path) as PackedScene
+			_reading = ""
+			if read != null:
+				_kept[path] = read
+				return read
+	return load(path) as PackedScene
+
+
+## Keeps the scene of the area a save (its `summary`) was made in, read now: naming it on the
+## "Continue" line reads it, and kept, going into it needs no second read.
+func _keep_area_of(summary: Dictionary) -> void:
+	var path: String = WorldPaths.scene_for(StringName(str(summary.get("area", ""))))
+	if summary.has("area") and not _kept.has(path) and ResourceLoader.exists(path):
+		_kept[path] = load(path) as PackedScene
 
 
 ## Rebuilds the menu: Continue can be chosen when there's a save, or the backup of one (a save
@@ -57,6 +112,7 @@ func _ready() -> void:
 ## says the game was finished.
 func refresh() -> void:
 	var summary: Dictionary = SaveSystem.summary()
+	_keep_area_of(summary)
 	backdrop.keep_lit = not bool(summary.get("finished", false))
 	cursor.set_options([
 		MenuCursor.option(CONTINUE, continue_text(summary), SaveSystem.has_save() or SaveSystem.has_backup()),

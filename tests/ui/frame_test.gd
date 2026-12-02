@@ -124,6 +124,16 @@ func test_the_energy_bar_shows_what_it_is_told() -> void:
 	assert_that(EnergyBar.color_for(0.4)).is_equal(EnergyBar.MID_COLOR)
 	assert_that(EnergyBar.color_for(0.2)).is_equal(EnergyBar.LOW_COLOR)
 	assert_float(bar.custom_minimum_size.x).override_failure_message("it asks for its own room").is_greater(float(EnergyBar.WIDTH))
+	# Told where he tires (the rules' 25 of a bar of 150), it is red under that and no sooner.
+	bar.set_energy(30.0, 150.0, 25.0)
+	assert_bool(bar.is_low()).override_failure_message("30 of 150 is under a quarter, but he isn't tired").is_false()
+	assert_that(bar.shown_color()).is_equal(EnergyBar.MID_COLOR)
+	assert_float(bar.low_mark()).is_equal(25.0)
+	bar.set_energy(24.0, 150.0, 25.0)
+	assert_bool(bar.is_low()).is_true()
+	assert_that(bar.shown_color()).is_equal(EnergyBar.LOW_COLOR)
+	bar.set_energy(140.0, 150.0, 25.0)
+	assert_that(bar.shown_color()).is_equal(EnergyBar.FULL_COLOR)
 
 
 func test_the_huds_corner_fits_what_it_holds() -> void:

@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "rules.schema.json",
   "title": "Rules file (data/rules/<id>.json, one set of rules per file)",
-  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) 'attacks' (the sword's four attacks, read by AttackRules) and 'shield' (the shield's block, read by BlockRules).",
+  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) 'attacks' (the sword's four attacks, read by AttackRules) and 'shield' (the shield's block, read by BlockRules) and 'music' (which track of xDeviruchi's pack each tune plays, read by MusicTracks).",
   "type": "object",
   "required": ["id"],
   "properties": {
-    "id": { "enum": ["time", "energy", "hours", "night", "farm", "skills", "friendship", "mine", "crafting", "homestead", "dungeon", "ground_detail", "attacks", "shield"], "description": "Which rules these are." }
+    "id": { "enum": ["time", "energy", "hours", "night", "farm", "skills", "friendship", "mine", "crafting", "homestead", "dungeon", "ground_detail", "attacks", "shield", "music"], "description": "Which rules these are." }
   },
   "allOf": [
     {
@@ -356,17 +356,39 @@
           },
           "charge": {
             "type": "object", "required": ["after_slash"],
-            "description": "The button kept held after a slash: 'after_slash' seconds more and he is charged; letting go then spins him.",
-            "properties": { "after_slash": { "type": "number", "minimum": 0 } }
+            "description": "The button kept held after a slash: 'after_slash' seconds more and he is charged; letting go then spins him. 'grip' is where his paw holds the sword while he charges (the sword plan, step 2).",
+            "properties": {
+              "after_slash": { "type": "number", "minimum": 0 },
+              "grip": {
+                "type": "object", "required": ["down", "up", "side"],
+                "description": "Px from his feet, facing down, up, and the side facing left (mirrored facing right).",
+                "additionalProperties": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+              }
+            }
           },
           "attacks": {
             "type": "object", "required": ["slash", "heavy", "spin", "lunge"],
             "description": "Each attack (AttackRules.ATTACKS). Its damage is the sword's plus 'damage_added'.",
             "additionalProperties": {
-              "type": "object", "required": ["arc", "reach", "damage_added", "cost"],
+              "type": "object", "required": ["arc", "reach", "damage_added", "cost", "grip"],
               "properties": {
                 "arc": { "type": "number", "exclusiveMinimum": 0, "maximum": 360, "description": "Degrees, centred on the way he faces; 360 is all round him." },
-                "reach": { "type": "number", "exclusiveMinimum": 0, "description": "Px from his feet (a target's own radius counts too)." },
+                "reach": { "type": "number", "exclusiveMinimum": 0, "description": "The sword's length from the grip to the point, px (20, the picture's): the hit is a slice of this radius centred on the grip (the sword plan, step 2). A target's own radius counts too." },
+                "grip": {
+                  "type": "object",
+                  "description": "Where his paw holds the sword, px from his feet, measured from the hero's frames: 'down', 'up' and 'side' (facing left, mirrored facing right), each a point [x, y] or a list of points, one for each of the attack's pictures (the wind-up, the strike, the follow-through); the hit is centred on the strike's. The spin's is instead 'from', the middle of him it turns round, and 'out', how far along the blade his paw is.",
+                  "properties": {
+                    "from": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                    "out": { "type": "number", "minimum": 0 }
+                  },
+                  "additionalProperties": {
+                    "type": "array",
+                    "oneOf": [
+                      { "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                      { "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "minItems": 1 }
+                    ]
+                  }
+                },
                 "damage_added": { "type": "integer", "description": "Added to the sword's damage." },
                 "knockback": { "type": "number", "minimum": 0, "description": "Px a hit pushes, whatever the sword. Left out: the sword's times 'knockback_scale'." },
                 "knockback_scale": { "type": "number", "minimum": 0, "description": "The sword's knockback times this (when 'knockback' is left out)." },
@@ -379,7 +401,7 @@
           }
         }
       }
-    }
+    },
     {
       "if": { "properties": { "id": { "const": "shield" } } },
       "then": {
@@ -390,9 +412,35 @@
           "guard": { "type": "number", "minimum": 0, "description": "Seconds after a blocked blow in which no blow lands." }
         }
       }
+    },
+    {
+      "if": { "properties": { "id": { "const": "music" } } },
+      "then": {
+        "required": ["folder", "tunes"],
+        "properties": {
+          "folder": { "type": "string", "pattern": "^res://", "description": "Where the pack's files are kept: on the player's computer only, never in git (the licence forbids uploading them)." },
+          "rate": { "type": "integer", "exclusiveMinimum": 0, "description": "The samples a second the loop points are counted in (the pack's 44100)." },
+          "tunes": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "Each tune the game asks for (Audio.MUSIC), by id.",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["track"],
+              "properties": {
+                "track": { "type": "string", "pattern": "\\.ogg$", "description": "The pack's file in the folder." },
+                "loop_start": { "type": "integer", "minimum": 0, "description": "Where the loop begins, in samples; an intro before it plays once." },
+                "loop_length": { "type": "integer", "minimum": 0, "description": "How long the loop is, in samples; 0 loops the whole file." },
+                "gain_db": { "type": "number", "minimum": -24, "maximum": 24, "description": "Decibels up or down, levelled to the baked tunes." },
+                "baked": { "type": "string", "description": "The baked tune (tools/audio/make_audio.gd) played when the pack's file is missing; the tune's own id if none." }
+              }
+            }
+          }
+        }
+      }
     }
   ],
-  "$comment": "One entry of allOf for each id: time, energy, hours, night, farm, skills, mine, friendship, crafting, homestead, ground_detail, attacks, shield.",
+  "$comment": "One entry of allOf for each id: time, energy, hours, night, farm, skills, mine, friendship, crafting, homestead, ground_detail, attacks, shield, music.",
   "$defs": {
     "time_of_day": { "type": "string", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$", "description": "A time on a 24-hour clock, like \"06:00\"." },
     "span": {

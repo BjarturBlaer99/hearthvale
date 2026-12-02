@@ -155,7 +155,7 @@ func test_a_stroke_costs_half_a_point_and_shows_at_the_blow() -> void:
 	var stump: Breakable = _wood_at(fields, STUMP)
 	_face(fields, stump.cell())
 	assert_bool(fields.use_item()).is_true()
-	assert_float(GameState.energy).is_equal(99.5)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 0.5)
 	assert_int(stump.hits_left).override_failure_message("struck at once").is_equal(2)
 	assert_array(_heard).override_failure_message("heard at the blow, not before").not_contains([&"cut"])
 	assert_bool(fields.use_item()).override_failure_message("one stroke at a time").is_false()
@@ -165,7 +165,7 @@ func test_a_stroke_costs_half_a_point_and_shows_at_the_blow() -> void:
 	assert_bool(fields.player.held_tool().visible).override_failure_message("the axe is in his hands").is_true()
 	assert_int(fields.player.held_tool().frame_index).override_failure_message("come down at the blow").is_equal(HeldTools.frame_of(&"axe", "up", ToolStroke.STRIKE))
 	_finish(fields)
-	assert_float(GameState.energy).override_failure_message("paid once a stroke").is_equal(99.5)
+	assert_float(GameState.energy).override_failure_message("paid once a stroke").is_equal(GameState.max_energy() - 0.5)
 	# The last blow: it is down at once, drawn whole and its wood hidden until the blow.
 	_chop_at(fields, stump, &"axe")
 	_face(fields, stump.cell())
@@ -192,7 +192,7 @@ func test_the_axe_cuts_nothing_but_wood_and_says_so() -> void:
 		assert_bool(farm.use_item()).override_failure_message("nothing to cut at %s" % cell).is_false()
 		assert_str(farm.hud.message_text()).is_equal(ToolUse.CHOP_NOTHING)
 		assert_array(_heard).contains([&"nope"])
-		assert_float(GameState.energy).is_equal(100.0)
+		assert_float(GameState.energy).is_equal(GameState.max_energy())
 		if farm.debris_at(cell) != null:
 			assert_bool(farm.debris_at(cell).get(&"broken")).is_false()
 	# Tall grass and a pot in the countryside: the sword's still.
@@ -211,7 +211,7 @@ func test_the_axe_cuts_nothing_but_wood_and_says_so() -> void:
 	_face(fields, Vector2i(8, 10))
 	assert_bool(fields.faces_work(DataRegistry.get_item(&"axe"))).is_false()
 	assert_bool(fields.use_hand()).override_failure_message("the click is the sword's").is_true()
-	assert_float(GameState.energy).override_failure_message("a stroke and a swing").is_equal(99.0)
+	assert_float(GameState.energy).override_failure_message("a stroke and a swing").is_equal(GameState.max_energy() - 1.0)
 
 
 func test_the_axe_clears_a_log_and_a_stump_of_the_land_for_good() -> void:

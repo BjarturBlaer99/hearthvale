@@ -307,7 +307,7 @@ func test_an_old_save_with_nothing_left_on_the_item_button_loads_with_the_sword_
 	assert_int(GameState.hand_index()).override_failure_message("the sword is in hand").is_equal(0)
 	var village: AreaController = _load(VILLAGE)
 	village._update_hud()
-	assert_bool(village.hud.shown_lines().has(AreaController.equipped_text())).override_failure_message("no \"Item: Bombs x0\" in the corner").is_false()
+	assert_array(Array(village.hud.shown_lines())).override_failure_message("no \"Item: Bombs x0\" in the corner").is_equal([GameState.time_text(), village.area_name])
 	assert_bool(village.use_hand()).override_failure_message("and the left click swings it").is_true()
 	# What is still his stays on the button through a save.
 	GameState.add_item(&"bomb", 2)

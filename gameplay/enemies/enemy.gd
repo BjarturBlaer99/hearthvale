@@ -26,6 +26,8 @@ const WISP_COLOR: Color = Color("e5fdff")
 const WISP_UNLIT: float = 0.62
 ## Where a Bogwisp hangs, above the spot on the ground it is over.
 const WISP_AT: Vector2 = Vector2(0, -10)
+## How long the star of a blow that clinks off a Cragboar shows.
+const CLINK_TIME: float = 0.15
 
 @export var enemy_id: StringName
 ## Set once every enemy in the area with this same flag is beaten (a room cleared: a shutter
@@ -64,6 +66,12 @@ var _poof_left: float = 0.0
 var _clock: float = 0.0
 var _rise_left: float = 0.0
 var _fading: bool = false
+var _clink_left: float = 0.0
+## Whether the body moved in the last step (a Cragboar's walk shows its step pictures).
+var _walking: bool = false
+## Tells the engine's physics interpolation when its body was put somewhere (sent home), so it
+## is drawn there at once (the polish plan's step C).
+var jumps: JumpWatch = JumpWatch.new()
 
 @onready var hurt_box: HurtBox = $HurtBox
 @onready var hit_box: HitBox = $HitBox
@@ -102,11 +110,15 @@ func setup(terrain_query: TerrainQuery, hero: Node2D, rng: RandomNumberGenerator
 		return false
 	brain.shot.connect(_on_shot)
 	brain.state_changed.connect(_on_state_changed)
+	if brain is ChargerBrain:
+		(brain as ChargerBrain).crashed.connect(_on_crashed)
+		if not EventBus.blow_blocked.is_connected(_on_blow_blocked):
+			EventBus.blow_blocked.connect(_on_blow_blocked)
 	hit_box.damage = int(data.get("contact_damage", 1))
 	hit_box.knockback = float(data.get("knockback", 24.0))
 	hit_box.energy = float(data.get("energy_drain", 0.0))
 	hurt_box.hit_taken.connect(_on_hit_taken)
-	position = body.position
+	jumps.follow(self, body)
 	return true
 
 
@@ -186,6 +198,7 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 		return
 	_flash_left = maxf(0.0, _flash_left - delta)
+	_clink_left = maxf(0.0, _clink_left - delta)
 	_rise_left = maxf(0.0, _rise_left - delta)
 	step(delta)
 
@@ -198,13 +211,22 @@ func step(delta: float) -> void:
 	if brain is WispBrain:
 		# A light with no body until light reaches it: the area's lights decide (LightRules).
 		(brain as WispBrain).lit = is_lit_at.is_valid() and bool(is_lit_at.call(body.position + WISP_AT))
+	var was: Vector2 = body.position
 	brain.step(target.position if target != null else position, delta)
-	position = body.position
+	_walking = body.position.distance_squared_to(was) > 0.0001
+	jumps.follow(self, body)
+	if brain is ChargerBrain and not brain.is_dead():
+		# A Cragboar's touch rests while it skids or is dazed: striking it then is safe.
+		hit_box.active = (brain as ChargerBrain).touch_hurts()
 	queue_redraw()
 
 
 func _on_hit_taken(hit: Hit) -> void:
 	if not brain.take_hit(hit.damage, hit.push, hit.kind):
+		# A blow off a Cragboar's stone hide: a clink and a spark, and nothing more.
+		if brain is ChargerBrain and (brain as ChargerBrain).is_armoured() and hit.kind != &"contact":
+			_clink(hit)
+			return
 		# A blow through a Bogwisp with no body: thin air, as with the Shade.
 		if brain is WispBrain and not brain.is_dead() and not (brain as WispBrain).is_solid() and hit.kind != &"contact":
 			EventBus.sound.emit(&"whiff")
@@ -217,6 +239,32 @@ func _on_hit_taken(hit: Hit) -> void:
 	else:
 		EventBus.sound.emit(&"hit")
 	queue_redraw()
+
+
+## A blow that clinks off a Cragboar's hide: the sound, and a spark where it struck.
+func _clink(hit: Hit) -> void:
+	_clink_left = CLINK_TIME
+	EventBus.sound.emit(&"clink")
+	var toward_blow: Vector2 = (hit.source - global_position).limit_length(6.0)
+	Burst.spawn(get_parent(), position + Vector2(toward_blow.x, -6.0 + toward_blow.y * 0.5), &"spark")
+	queue_redraw()
+
+
+## A Cragboar ran into something, or onto the raised shield: stone chips at the place, a
+## crash, a little shake.
+func _on_crashed(at: Vector2) -> void:
+	EventBus.sound.emit(&"charger_crash")
+	EventBus.shake.emit(1.5, 0.15)
+	if get_parent() != null:
+		Burst.spawn(get_parent(), at + Vector2(0, -4), &"chips")
+
+
+## The hero's shield took a blow from `at`: a Cragboar rushing there is dazed by it.
+func _on_blow_blocked(at: Vector2) -> void:
+	if not brain is ChargerBrain or brain.is_dead() or not is_inside_tree():
+		return
+	if at.distance_to(hit_box.global_position) <= 0.5:
+		(brain as ChargerBrain).daze()
 
 
 ## The sound it makes when beaten.
@@ -277,8 +325,18 @@ func drop_cell() -> Vector2i:
 	return at
 
 
-## A Bogwisp's flare and dart are heard: the half second of warning, then the rush.
+## A Bogwisp's flare and dart are heard: the half second of warning, then the rush. So are a
+## Cragboar's pawing, its rush and its daze.
 func _on_state_changed(state: StringName) -> void:
+	if brain is ChargerBrain:
+		match state:
+			ChargerBrain.WINDUP:
+				EventBus.sound.emit(&"charger_paw")
+			ChargerBrain.RUSH:
+				EventBus.sound.emit(&"charger_rush")
+			ChargerBrain.DAZED:
+				EventBus.sound.emit(&"stun")
+		return
 	if state == WispBrain.FLARE:
 		EventBus.sound.emit(&"wisp_flare")
 	elif state == WispBrain.DART:
@@ -301,11 +359,22 @@ const SLIME_SHEET: Texture2D = preload("res://gameplay/art/slime.png")
 const BAT_SHEET: Texture2D = preload("res://gameplay/art/bat.png")
 const GOBLIN_SHEET: Texture2D = preload("res://gameplay/art/goblin.png")
 const WISP_SHEET: Texture2D = preload("res://gameplay/art/wisp.png")
+const CRAGBOAR_SHEET: Texture2D = preload("res://gameplay/art/cragboar.png")
 ## Frames in each sheet, in the order the tool paints them (a test checks).
 const SLIME_FRAMES: Dictionary = {&"rest": 0, &"wide": 1, &"hop": 2}
 const BAT_FRAMES: Dictionary = {&"rest": 0, &"up": 1, &"down": 2}
 const GOBLIN_FRAMES: Dictionary = {&"front": 0, &"front_draw": 1, &"back": 2, &"side": 3, &"side_draw": 4}
 const WISP_FRAMES: Dictionary = {&"a": 0, &"b": 1, &"flare": 2}
+const CRAGBOAR_FRAMES: Dictionary = {
+	&"front": 0, &"front_step": 1, &"front_windup": 2, &"front_rush": 3,
+	&"back": 4, &"back_step": 5, &"back_windup": 6, &"back_rush": 7,
+	&"side": 8, &"side_step": 9, &"side_windup": 10, &"side_rush": 11, &"dazed": 12,
+}
+## A Cragboar's frame (its side is 30 px long), its feet at (16, 23).
+const CRAGBOAR_FRAME: Vector2i = Vector2i(32, 24)
+## Seconds each picture of a Cragboar's walk shows, and of its rush.
+const CRAGBOAR_STEP: float = 0.18
+const CRAGBOAR_GALLOP: float = 0.08
 const SMALL: Vector2i = Vector2i(16, 16)
 const TALL: Vector2i = Vector2i(16, 24)
 const TELL: Color = Color(1.0, 0.85, 0.2)
@@ -331,6 +400,8 @@ func _draw() -> void:
 			_draw_bat()
 		"wisp":
 			_draw_wisp(1.0 - _rise_left / RISE_TIME)
+		"charger":
+			_draw_cragboar()
 
 
 ## White while a blow's flash lasts.
@@ -396,3 +467,55 @@ func _draw_bat() -> void:
 	SoftShadow.draw(self, Vector2.ZERO, Vector2(3.5, 1.5), 0.8)
 	var frame: StringName = &"rest" if resting else (&"up" if sin(_clock * 22.0) > 0.0 else &"down")
 	SpriteSheet.draw(self, BAT_SHEET, BAT_FRAMES[frame], SMALL, Vector2(-8, -8 - height), false, _flashing())
+
+
+## The Cragboar (PixelLab's stone boar, the quarry charger plan's step 2): its strip's stand and
+## step frames swap as it walks; winding up it holds its pawing picture, shakes a pixel and shows
+## the goblin's "!"; rushing it swaps its rush and step pictures; skidding or dazed it slumps (one
+## picture, from the front for every facing), and dazed three small sparks circle over it.
+func _draw_cragboar() -> void:
+	var boar: ChargerBrain = brain
+	var side: bool = absf(boar.facing.x) > absf(boar.facing.y)
+	var shake: float = 0.0
+	if boar.is_winding_up():
+		shake = 1.0 if int(_clock * 30.0) % 2 == 0 else -1.0
+	SoftShadow.draw(self, Vector2.ZERO, Vector2(9, 2.5) if side else Vector2(7, 2.5))
+	var frame: StringName = cragboar_frame()
+	# The side frames face left; facing right is the mirror image. The dazed frame is a front's.
+	var mirror: bool = side and boar.facing.x > 0.0 and frame != &"dazed"
+	SpriteSheet.draw(self, CRAGBOAR_SHEET, CRAGBOAR_FRAMES[frame], CRAGBOAR_FRAME, Vector2(-16 + shake, -23), mirror, _flashing())
+	if boar.is_winding_up():
+		# The tell: the goblin's "!" over its head, for the whole wind-up.
+		draw_rect(Rect2(-1, -31, 2, 4), TELL)
+		draw_rect(Rect2(-1, -26, 2, 2), TELL)
+	if boar.is_dazed():
+		for i: int in 3:
+			var angle: float = _clock * 5.0 + TAU * i / 3.0
+			var star: Vector2 = Vector2(cos(angle) * 8.0, -21.0 + sin(angle) * 2.0).round()
+			draw_rect(Rect2(star - Vector2(1, 1), Vector2(2, 2)), Color(1.0, 0.95, 0.5))
+	if _clink_left > 0.0:
+		var spark: Vector2 = Vector2(0, -14)
+		var arm: float = 2.0 + (1.0 - _clink_left / CLINK_TIME) * 3.0
+		draw_line(spark - Vector2(arm, 0), spark + Vector2(arm, 0), Color.WHITE, 1.0)
+		draw_line(spark - Vector2(0, arm), spark + Vector2(0, arm), Color.WHITE, 1.0)
+
+
+## Which of the Cragboar's frames shows now (CRAGBOAR_FRAMES): by its facing (front, back or side)
+## and what it is doing. Walking swaps the stand and step pictures every CRAGBOAR_STEP seconds,
+## rushing the rush and step pictures every CRAGBOAR_GALLOP; a skid or a daze is `dazed`.
+func cragboar_frame() -> StringName:
+	var boar: ChargerBrain = brain
+	if boar.is_open():
+		return &"dazed"
+	var way: String = "front"
+	if absf(boar.facing.x) > absf(boar.facing.y):
+		way = "side"
+	elif boar.facing.y < 0.0:
+		way = "back"
+	if boar.is_winding_up():
+		return StringName(way + "_windup")
+	if boar.is_rushing():
+		return StringName(way + ("_rush" if int(_clock / CRAGBOAR_GALLOP) % 2 == 0 else "_step"))
+	if _walking and int(_clock / CRAGBOAR_STEP) % 2 == 1:
+		return StringName(way + "_step")
+	return StringName(way)

@@ -184,3 +184,16 @@ Columns: 16
 243 157 137	f39d89
 226 185 180	e2b9b4
 150 211 118	96d376
+# lava: 12 colours added for the Ember Hollow (lava-cavern-plan, step 1, 2026-12-01), from the 92 its tiles draw far from the 175 above
+  1   1   0	010100
+  6   6   2	060602
+ 33   5   2	210502
+ 45  29  23	2d1d17
+ 94  10   2	5e0a02
+ 59  49  44	3b312c
+116  10   2	740a02
+110  63  41	6e3f29
+100  86  78	64564e
+121 105  91	79695b
+206  47   9	ce2f09
+253  97   3	fd6103

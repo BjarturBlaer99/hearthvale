@@ -20,3 +20,7 @@ desktop.ini
 .vscode/
 .idea/
 
+
+# xDeviruchi's music: on this computer only, never in git (the licence forbids uploading it;
+# docs/progress/music-pack-plan.md)
+audio/music/xdeviruchi/

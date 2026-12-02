@@ -85,6 +85,8 @@ const PIT_DAMAGE: int = 1
 const PIT_TIME: float = 0.5
 ## How far the hero's own glow reaches in the dark without a lantern (px).
 const DIM_RADIUS: float = 20.0
+## The hero's figure from his feet (px): 16 wide, 22 tall with his ears (PlayerAnimator.FEET).
+const HERO_FIGURE: Rect2 = Rect2(-8.0, -22.0, 16.0, 23.0)
 ## The colour of a rule's light in the dark: all but white, so things show in their own colours.
 const RULE_TINT: Color = Color(1.0, 0.97, 0.90)
 ## How much of a glow's colour its pool takes (the rest is white).
@@ -165,6 +167,8 @@ var plate_orders: PlateOrders = PlateOrders.new()
 ## and what it mirrors; mist. The water is the one thing in the scenery that moves (the user's
 ## request, 2026-11-13): grass, trees, petals, mist and smoke are still.
 var petals: Petals
+## The shadows of the still things that stand in Interactables, drawn together (B2).
+var shadow_batch: ShadowBatch
 var water: WaterSurface
 var reflections: Reflections
 var mist: Mist
@@ -213,6 +217,10 @@ var _blow_waits: bool = false
 var _told_wants_axe: bool = false
 ## The tune this area last asked for.
 var _tune: StringName = &""
+## What the HUD showed at the last look (_follow_hud): the minute (with the day), and a hash
+## of the pack, the hand, the bar and whether he talks or is in a menu.
+var _hud_minute: int = -1
+var _hud_pack: int = 0
 ## Where the hero arrived in this area, facing which way: where they come back after falling.
 var _entrance_cell: Vector2i = Vector2i.ZERO
 var _entrance_facing: Vector2 = Vector2.DOWN
@@ -297,6 +305,7 @@ func _ready() -> void:
 	_add_building()
 	_add_ground_detail()
 	_add_animals()
+	_add_shadow_batch()
 	_update_light()
 	hud.dialogue.closed.connect(_on_dialogue_closed)
 	hud.item_menu.chosen.connect(_on_item_chosen)
@@ -328,7 +337,7 @@ func _ready() -> void:
 	EventBus.slept.connect(_on_slept)
 	EventBus.energy_changed.connect(_on_energy_changed)
 	hud.show_energy(true)
-	hud.set_energy(GameState.energy, GameState.max_energy())
+	hud.set_energy(GameState.energy, GameState.max_energy(), GameState.energy_rules().low_below)
 	_energy_was = GameState.energy
 	# Arriving with something to be told (he woke here after the day ran out): say it once.
 	if not GameState.arrival_notice.is_empty():
@@ -397,10 +406,11 @@ func _process(delta: float) -> void:
 		mist.thicken_toward(Ambience.mist_thickness(area_id, _night_was), delta)
 	_update_light()
 	scenery.fade_for(standing_points(), delta)
+	hud.item_bar.fade_for(hero_on_screen(), delta)
 	if reflections != null:
 		reflections.follow(player)
 	GameState.update_player(area_id, player.motor.cell)
-	_update_hud()
+	_follow_hud()
 
 
 func _physics_process(delta: float) -> void:
@@ -771,7 +781,9 @@ func _took_in_hand(changed: bool) -> bool:
 ## talks and behind the lists.
 func _show_bar() -> void:
 	hud.item_bar.visible = not (is_talking() or is_in_menu())
-	hud.item_bar.show_hand(GameState.hand_entries(), GameState.hand_index())
+	# The entries once (GameState.hand_index() would put them together again).
+	var entries: Array[Dictionary] = GameState.hand_entries()
+	hud.item_bar.show_hand(entries, HandBar.index_of(entries, GameState.equipped))
 
 
 ## Picks up what's underfoot, else talks to whoever the hero faces. Returns true if
@@ -1209,6 +1221,19 @@ func _add_building() -> void:
 	build.closed.connect(_on_item_menu_closed)
 
 
+## The shadows of the grass, the pots, the overgrowth and the rocks, drawn together by one node
+## (ShadowBatch, the polish plan's B2). It is the last of the area's children, at y 0: after all
+## that lies on the ground, before all that stands below the first row.
+func _add_shadow_batch() -> void:
+	shadow_batch = ShadowBatch.new()
+	add_child(shadow_batch)
+	var things: Array[Node2D] = []
+	for child: Node in interactables.get_children():
+		if child is Breakable or child is Rock:
+			things.append(child as Node2D)
+	shadow_batch.carry(things)
+
+
 ## The animals of his land (the Homestead, phase 4): on the land, those out in their pastures; in
 ## the room of a building that has animals, those at home there. (Anywhere else, none.)
 func _add_animals() -> void:
@@ -1320,12 +1345,6 @@ func _on_gift_given(villager_id: StringName, _item_id: StringName, liked: bool, 
 func _on_friend_mark_gained(villager_id: StringName, marks: int) -> void:
 	EventBus.sound.emit(&"friend")
 	hud.show_notice(GameState.friendship().mark_words(str(DataRegistry.get_villager(villager_id).get("name", villager_id)), marks))
-
-
-## "Item: Bow (Arrows x10)" for the HUD.
-static func equipped_text() -> String:
-	var item: Dictionary = DataRegistry.get_item(GameState.equipped)
-	return "Item: %s" % (ItemMenu.describe(item) if not item.is_empty() else "none")
 
 
 ## Draws the bow the way the hero faces (attacks-shield-bow plan, step D): he stands still for
@@ -1700,7 +1719,7 @@ func _wake_at_home(words: String) -> void:
 
 ## The bar follows the hero's energy, and a line says so as he tires.
 func _on_energy_changed(current: float, maximum: float) -> void:
-	hud.set_energy(current, maximum)
+	hud.set_energy(current, maximum, GameState.energy_rules().low_below)
 	var rules: EnergyRules = GameState.energy_rules()
 	if rules.can_sprint(_energy_was) and not rules.can_sprint(current) and not rules.is_spent(current):
 		hud.show_message(WORN_OUT_WORDS)
@@ -1771,8 +1790,16 @@ func _light_the_lanterns() -> void:
 	if Ambience.light_lanterns(decor) == 0:
 		return
 	_lantern_points = Ambience.lantern_points(decor)
-	tile_glows = Ambience.tile_glows([height_layer, decor])
+	tile_glows = _glowing_tiles(decor)
 	_update_light()
+
+
+## The glows of every light-giving tile (Ambience.tile_glows), and the lava's (the Ember Hollow:
+## one light for each block of three by three cells that holds lava, LavaGlow).
+func _glowing_tiles(decor: TileMapLayer) -> Array:
+	var out: Array = Ambience.tile_glows([height_layer, decor])
+	out.append_array(LavaGlow.glows(LavaGlow.lava_cells(height_layer)))
+	return out
 
 
 ## Whether one of those lights reaches `point` (area px): there a Bogwisp can be struck.
@@ -1991,6 +2018,9 @@ func _add_ground_detail() -> void:
 func _add_ambience() -> void:
 	lighting = AreaLighting.new()
 	lighting.setup(ambience, dark)
+	# The Ember Hollow's warm dimness (the lava cavern plan, L5).
+	if not dark and Ambience.has_own_ambient(area_id):
+		lighting.set_ambient(Ambience.own_ambient(area_id, lighting.ambient))
 	add_child(lighting)
 	var decor: TileMapLayer = get_node_or_null(^"Decor") as TileMapLayer
 	# The plot (P3) is a bed of soil: the flowers that grew on its cells are taken off.
@@ -2002,7 +2032,7 @@ func _add_ambience() -> void:
 	if lanterns_are_lit():
 		Ambience.light_lanterns(decor)
 	_lantern_points = Ambience.lantern_points(decor)
-	tile_glows = Ambience.tile_glows([height_layer, decor])
+	tile_glows = _glowing_tiles(decor)
 	# Nature (P1c): tall trees the hero walks behind, water, petals and mist.
 	scenery = Scenery.new()
 	add_child(scenery)
@@ -2051,6 +2081,15 @@ func ground_at(cell: Vector2i) -> String:
 	return "" if grid.is_solid(cell) else "open"
 
 
+## Where the hero is drawn on the screen (the HUD's pixels): his figure, from his feet up to his
+## ears. The item bar grows faint while it touches it.
+func hero_on_screen() -> Rect2:
+	var body: Rect2 = Rect2(player.position + HERO_FIGURE.position, HERO_FIGURE.size)
+	var to_screen: Transform2D = player.get_viewport().get_canvas_transform() if player.is_inside_tree() else Transform2D.IDENTITY
+	var corner: Vector2 = to_screen * body.position
+	return Rect2(corner, to_screen * body.end - corner)
+
+
 ## Where the hero, every enemy and everything that can be picked up stands (area px): a tree's
 ## crown fades while any of them is behind it, so nothing that matters is hidden. Grass, pots
 ## and signs don't count: they stay where they are, and the trees would never come back.
@@ -2091,9 +2130,17 @@ func scene_lights() -> Array:
 	var tint: float = NIGHT_POOL_TINT if has_daylight() else POOL_TINT
 	var strength: float = NIGHT_POOL if has_daylight() else 1.0
 	for glow: Dictionary in glows:
-		if lighting.is_dim():
-			out.append(AreaLighting.light(glow["at"], float(glow["radius"]) * Ambience.REACH, Color.WHITE.lerp(glow["color"], tint), AreaLighting.POOL, strength, glow["flickers"]))
-		out.append(AreaLighting.light(glow["at"], float(glow["radius"]), glow["color"], AreaLighting.GLOW, float(glow["strength"]), glow["flickers"]))
+		# A lamp under the night sky lights the grass softly, in amber, and its glow keeps to
+		# the lamp (Ambience.NIGHT_GLOW_REACH: the polish plan's G6).
+		var lamp_at_night: bool = has_daylight() and lighting.is_dim() and Ambience.is_lamp(glow["color"])
+		# A glow that lights no pool (the lava's: one engine light a block) is its glow alone.
+		if lighting.is_dim() and glow.get("pool", true):
+			var pool_color: Color = Ambience.NIGHT_POOL_COLOR if lamp_at_night else Color.WHITE.lerp(glow["color"], tint)
+			var pool_strength: float = Ambience.NIGHT_POOL_STRENGTH if lamp_at_night else strength
+			out.append(AreaLighting.light(glow["at"], float(glow["radius"]) * Ambience.REACH, pool_color, AreaLighting.POOL, pool_strength, glow["flickers"]))
+		var reach: float = float(glow["radius"]) * (Ambience.NIGHT_GLOW_REACH if lamp_at_night else 1.0)
+		var shine: float = float(glow["strength"]) * (Ambience.NIGHT_GLOW_STRENGTH if lamp_at_night else 1.0)
+		out.append(AreaLighting.light(glow["at"], reach, glow["color"], AreaLighting.GLOW, shine, glow["flickers"]))
 	return out
 
 
@@ -2304,19 +2351,6 @@ static func entry_facing(marker: Node2D) -> Vector2:
 	if absf(pointing.x) > absf(pointing.y):
 		return Vector2(signf(pointing.x), 0.0)
 	return Vector2(0.0, signf(pointing.y))
-
-
-## "Carrying: ..." for the HUD, from the inventory in GameState.
-static func carrying_text() -> String:
-	var names: PackedStringArray = []
-	# What a tool holds (the can's water) is in the tool, not in the pack.
-	var in_tools: Array[String] = Inventory.held_in_tools(DataRegistry.entries(&"items"))
-	for stack: Dictionary in GameState.inventory:
-		if in_tools.has(String(stack["id"])):
-			continue
-		var item_name: String = str(DataRegistry.get_item(stack["id"]).get("name", stack["id"]))
-		names.append(item_name if int(stack["count"]) == 1 else "%s x%d" % [item_name, int(stack["count"])])
-	return "Carrying: %s" % (", ".join(names) if not names.is_empty() else "nothing")
 
 
 ## Where the hero starts: the entry point they came through, else where they were (a loaded
@@ -2576,14 +2610,28 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	GameState.set_flag(enemy.clear_flag, true)
 
 
+## Everything the HUD shows, worked out again now.
 func _update_hud() -> void:
-	hud.set_clock(GameState.time_text())
-	hud.set_time(GameState.minute)
+	_hud_minute = -1
+	_hud_pack = 0
+	_follow_hud()
+
+
+## What the HUD shows, followed each frame (the polish plan's A4): the clock only when the
+## minute or the day changes, the item bar only when the pack, the hand,
+## the bar or a conversation or menu changes; the prompt (what he faces, which may walk in front
+## of him) each frame, which is cheap.
+func _follow_hud() -> void:
+	var minute: int = floori(GameState.minute) + GameState.day * 100000
+	if minute != _hud_minute:
+		_hud_minute = minute
+		hud.set_clock(GameState.time_text())
+		hud.set_time(GameState.minute)
 	hud.set_area(area_text())
-	# The corner says only what there is to say: nothing carried, no line.
-	hud.set_items(carrying_text() if not GameState.inventory.is_empty() else "")
-	hud.set_equipped(equipped_text() if not DataRegistry.get_item(GameState.equipped).is_empty() else "")
-	_show_bar()
+	var pack: int = hash([GameState.inventory, GameState.equipped, GameState.bar, is_talking(), is_in_menu()])
+	if pack != _hud_pack:
+		_hud_pack = pack
+		_show_bar()
 	if is_talking() or is_in_menu():
 		hud.set_prompt("")
 		return

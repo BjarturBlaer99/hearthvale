@@ -192,20 +192,34 @@ func frame() -> int:
 func _attack_frame() -> int:
 	match attack_kind:
 		&"heavy":
-			if attack_progress < HEAVY_RAISED_UNTIL:
-				return HEAVY_RAISE
-			return HEAVY_FOLLOW if attack_progress >= HEAVY_FOLLOW_FROM else HEAVY_BLOW
+			return [HEAVY_RAISE, HEAVY_BLOW, HEAVY_FOLLOW][attack_step(attack_kind, attack_progress)]
 		&"spin":
 			return SPIN_1 + spin_step()
 		&"lunge":
-			if attack_progress < LUNGE_BACK_UNTIL:
-				return LUNGE_BACK
-			return LUNGE_RECOVER if attack_progress >= LUNGE_RECOVER_FROM else LUNGE
+			return [LUNGE_BACK, LUNGE, LUNGE_RECOVER][attack_step(attack_kind, attack_progress)]
 		&"bow":
 			return int(BOW_COLUMNS[BowShot.pose(attack_progress, attack_blow)])
-	if attack_progress < WINDUP_UNTIL:
-		return WINDUP
-	return FOLLOW if attack_progress >= FOLLOW_FROM else ATTACK
+	return [WINDUP, ATTACK, FOLLOW][attack_step(attack_kind, attack_progress)]
+
+
+## Which of a sword attack's three pictures shows `progress` (0 to 1) through it: 0 the wind-up
+## (the heavy blow's raise, the lunge drawn back), 1 the strike, 2 the follow-through. The spin
+## has its own four (spin_step()); this gives 0 for it. SwordReach's grips are in this order.
+static func attack_step(kind: StringName, progress: float) -> int:
+	match kind:
+		&"heavy":
+			if progress < HEAVY_RAISED_UNTIL:
+				return 0
+			return 2 if progress >= HEAVY_FOLLOW_FROM else 1
+		&"spin":
+			return 0
+		&"lunge":
+			if progress < LUNGE_BACK_UNTIL:
+				return 0
+			return 2 if progress >= LUNGE_RECOVER_FROM else 1
+	if progress < WINDUP_UNTIL:
+		return 0
+	return 2 if progress >= FOLLOW_FROM else 1
 
 
 ## Sheet row of the current frame: the facing, but an item is always held up facing front, and

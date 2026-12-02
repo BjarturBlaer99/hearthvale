@@ -1,0 +1,74 @@
+Polish step C: how smoothly the world scrolls as he walks north in the village at noon (tools/motion_film.gd).
+Fixed game time (--fixed-fps): what a screen of that rate shows. 'before' is interpolation off for the run (as the old code drew); 'after' on.
+c_before_120hz: 120 Hz (vsync, game time fixed at 1/120 s a picture), physics interpolation off, jitter fix 0.00
+  230 pictures in 1.91 s (120.0 a second), 60.3 physics steps a second
+  pictures with the world where it was the picture before: 114 of 229 (50%)
+  different places a second: 60.8; scroll 72.0 game px a second
+  off a steady scroll: 0.300 game px RMS, 0.304 at most (x3 for the screen's pixels)
+  a picture's step: -1.200 to 0.000 game px; frame time 8.33 to 8.33 ms
+  the film's steps (game px): -1.20, 0.00, -1.20, 0.00, -1.20, 0.00, -1.20, 0.00, -1.20, 0.00, -1.20, 0.00, -1.20, 0.00, -1.20
+  the film's frame times (ms): 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3
+c_after_120hz: 120 Hz (vsync, game time fixed at 1/120 s a picture), physics interpolation on, jitter fix 0.00
+  230 pictures in 1.91 s (120.0 a second), 60.3 physics steps a second
+  pictures with the world where it was the picture before: 0 of 229 (0%)
+  different places a second: 120.5; scroll 72.0 game px a second
+  off a steady scroll: 0.000 game px RMS, 0.000 at most (x3 for the screen's pixels)
+  a picture's step: -0.600 to -0.600 game px; frame time 8.33 to 8.33 ms
+  the film's steps (game px): -0.60, -0.60, -0.60, -0.60, -0.60, -0.60, -0.60, -0.60, -0.60, -0.60, -0.60, -0.60, -0.60, -0.60, -0.60
+  the film's frame times (ms): 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3, 8.3
+c_before_75hz: 75 Hz (max_fps 75, game time fixed at 1/75 s a picture), physics interpolation off, jitter fix 0.00
+  140 pictures in 1.85 s (75.0 a second), 60.4 physics steps a second
+  pictures with the world where it was the picture before: 27 of 139 (19%)
+  different places a second: 61.0; scroll 72.0 game px a second
+  off a steady scroll: 0.339 game px RMS, 0.499 at most (x3 for the screen's pixels)
+  a picture's step: -1.200 to 0.000 game px; frame time 13.33 to 13.33 ms
+  the film's steps (game px): -1.20, 0.00, -1.20, -1.20, -1.20, -1.20, 0.00, -1.20, -1.20, -1.20, -1.20, 0.00, -1.20, -1.20, -1.20
+  the film's frame times (ms): 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3
+c_after_75hz: 75 Hz (max_fps 75, game time fixed at 1/75 s a picture), physics interpolation on, jitter fix 0.00
+  140 pictures in 1.85 s (75.0 a second), 60.4 physics steps a second
+  pictures with the world where it was the picture before: 0 of 139 (0%)
+  different places a second: 75.5; scroll 72.0 game px a second
+  off a steady scroll: 0.000 game px RMS, 0.000 at most (x3 for the screen's pixels)
+  a picture's step: -0.960 to -0.960 game px; frame time 13.33 to 13.33 ms
+  the film's steps (game px): -0.96, -0.96, -0.96, -0.96, -0.96, -0.96, -0.96, -0.96, -0.96, -0.96, -0.96, -0.96, -0.96, -0.96, -0.96
+  the film's frame times (ms): 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3
+
+Real time on this laptop (120 Hz screen with vsync; 75 Hz stood in for by max_fps 75, vsync off), the new build with interpolation off and on:
+c_realtime_off_120: 120 Hz (vsync), physics interpolation off, jitter fix 0.00
+  231 pictures in 1.92 s (120.0 a second), 60.0 physics steps a second
+  pictures with the world where it was the picture before: 115 of 230 (50%)
+  different places a second: 60.5; scroll 72.0 game px a second
+  off a steady scroll: 0.302 game px RMS, 0.404 at most (x3 for the screen's pixels)
+  a picture's step: -1.200 to 0.000 game px; frame time 6.98 to 9.97 ms
+c_realtime_on_120: 120 Hz (vsync), physics interpolation on, jitter fix 0.00
+  230 pictures in 1.91 s (120.0 a second), 60.2 physics steps a second
+  pictures with the world where it was the picture before: 0 of 229 (0%)
+  different places a second: 120.5; scroll 72.0 game px a second
+  off a steady scroll: 0.023 game px RMS, 0.082 at most (x3 for the screen's pixels)
+  a picture's step: -0.682 to -0.520 game px; frame time 7.27 to 9.42 ms
+c_realtime_off_75: 75 Hz (max_fps 75), physics interpolation off, jitter fix 0.00
+  141 pictures in 1.87 s (75.0 a second), 60.0 physics steps a second
+  pictures with the world where it was the picture before: 28 of 140 (20%)
+  different places a second: 60.5; scroll 72.0 game px a second
+  off a steady scroll: 0.349 game px RMS, 0.668 at most (x3 for the screen's pixels)
+  a picture's step: -1.200 to 0.000 game px; frame time 8.41 to 17.57 ms
+c_realtime_on_75: 75 Hz (max_fps 75), physics interpolation on, jitter fix 0.00
+  141 pictures in 1.87 s (75.0 a second), 60.0 physics steps a second
+  pictures with the world where it was the picture before: 0 of 140 (0%)
+  different places a second: 75.5; scroll 72.0 game px a second
+  off a steady scroll: 0.074 game px RMS, 0.222 at most (x3 for the screen's pixels)
+  a picture's step: -0.989 to -0.939 game px; frame time 9.23 to 16.34 ms
+
+Real time, the old build (HEAD before step C), interpolation off, jitter fix 0.5:
+c_realtime_old_120: 120 Hz (vsync), physics interpolation off, jitter fix 0.50
+  157 pictures in 1.87 s (83.5 a second), 60.0 physics steps a second
+  pictures with the world where it was the picture before: 44 of 156 (28%)
+  different places a second: 60.5; scroll 71.7 game px a second
+  off a steady scroll: 0.639 game px RMS, 1.496 at most (x3 for the screen's pixels)
+  a picture's step: -1.200 to 0.000 game px; frame time 6.81 to 22.06 ms
+c_realtime_old_75: 75 Hz (max_fps 75), physics interpolation off, jitter fix 0.50
+  141 pictures in 1.87 s (74.9 a second), 59.9 physics steps a second
+  pictures with the world where it was the picture before: 28 of 140 (20%)
+  different places a second: 60.5; scroll 72.0 game px a second
+  off a steady scroll: 0.343 game px RMS, 0.632 at most (x3 for the screen's pixels)
+  a picture's step: -1.200 to 0.000 game px; frame time 9.62 to 16.99 ms

@@ -112,7 +112,7 @@ func test_its_look_is_laid_as_the_map_baker_lays_a_house() -> void:
 	assert_str(tiles[Vector2i(0, 2)]).is_equal("wall")
 	assert_str(tiles[Vector2i(1, 2)]).override_failure_message("a window every third cell").is_equal("wall_window")
 	assert_str(tiles[Vector2i(2, 2)]).override_failure_message("the door over the wall").is_equal("door")
-	assert_dict(Buildings.decor_of(Buildings.look_of(COOP))).is_equal({Vector2i(3, 0): "chimney"})
+	assert_dict(Buildings.decor_of(Buildings.look_of(COOP))).override_failure_message("a stone chimney on thatch (polish step E)").is_equal({Vector2i(3, 0): "chimney_stone"})
 	# The upgrade's own look; a building without one keeps its own.
 	assert_str(Buildings.tiles_of(Buildings.look_of(COOP, true))[Vector2i(0, 0)]).is_equal("roof_top_l")
 	assert_str(Buildings.tiles_of(Buildings.look_of(WELL, true))[Vector2i(0, 0)]).is_equal("well_nw")

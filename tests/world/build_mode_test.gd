@@ -469,14 +469,14 @@ func test_a_path_never_blocks_and_the_hero_walks_through_a_gate() -> void:
 	assert_int(farm.player.motor.cell.y).is_equal(13)
 	# The gate stands in a fence that runs north from it: it shows as the gap's two ends.
 	assert_int(farm.placed.standing_node(Vector2i(32, 13)).joined()).is_equal(PlacedArt.NORTH)
-	assert_array(PlacedArt.pieces(DataRegistry.get_item(&"gate"), 0, PlacedArt.NORTH)).is_equal([[&"gate_v", false]])
+	assert_array(PlacedArt.pieces(DataRegistry.get_item(&"gate"), 0, PlacedArt.NORTH)).is_equal([[&"gate_ns", false]])
 	assert_array(PlacedArt.pieces(DataRegistry.get_item(&"gate"), 0, PlacedArt.EAST | PlacedArt.WEST)).is_equal([[&"gate", false]])
 	assert_array(PlacedArt.pieces(DataRegistry.get_item(&"gate"), 0, 0)).is_equal([[&"gate", false]])
 	# The fence north of it runs down to it: its post, and a rail to the south.
 	assert_int(farm.placed.standing_node(Vector2i(32, 12)).joined()).is_equal(PlacedArt.SOUTH)
-	assert_array(PlacedArt.pieces(DataRegistry.get_item(&"fence"), 0, PlacedArt.SOUTH)).is_equal([[&"fence", false], [&"fence_s", false]])
+	assert_array(PlacedArt.pieces(DataRegistry.get_item(&"fence"), 0, PlacedArt.SOUTH)).is_equal([[&"fence_corner", false], [&"fence_vs", false]])
 	assert_array(PlacedArt.pieces(DataRegistry.get_item(&"fence"), 0, PlacedArt.NORTH | PlacedArt.EAST | PlacedArt.SOUTH | PlacedArt.WEST)).is_equal(
-		[[&"fence_n", false], [&"fence_e", true], [&"fence_e", false], [&"fence", false], [&"fence_s", false]])
+		[[&"fence_vn", false], [&"fence_e", true], [&"fence_e", false], [&"fence_corner", false], [&"fence_vs", false]])
 	assert_array(PlacedArt.pieces(DataRegistry.get_item(&"dirt_path"), 0, PlacedArt.EAST)).override_failure_message("a path is one picture").is_equal([[&"dirt_path", false]])
 
 

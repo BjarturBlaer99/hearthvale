@@ -69,6 +69,9 @@ var _look: Idling.Look = Idling.Look.REST
 
 
 func _ready() -> void:
+	# Walked every frame, not in the physics step: left out of the physics interpolation (the
+	# polish plan's step C), so it moves as smoothly as the screen shows.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_idling = Idling.new(Idling.phase_of(cell()))
 	_look = _idling.look()
 

@@ -52,13 +52,17 @@ const SELLABLE: Array[StringName] = [&"copper_ore", &"iron_ore", &"gold_ore", &"
 const CROPS: Array[StringName] = [&"turnip", &"wheat", &"carrot", &"potato", &"pumpkin"]
 ## The energy a blow of the pickaxe never costs more than.
 const BLOW: float = 2.0
-## How near (px) a monster must be for the sword to reach it, and the frames between swings.
-const SWORD_REACH: float = CombatRules.SWORD_REACH + 1.0
+## The frames between swings. Whether the sword reaches a monster is _in_reach().
 const SWING_EVERY: int = 24
+## A monster's hurt box, from its feet (gameplay/enemies/enemy.tscn).
+const FOE_HURT: Vector2 = Vector2(0.0, -3.0)
+const FOE_RADIUS: float = 6.0
 ## The minute of the day (from the midnight it began on) after which he heads home: 22:00.
 const HOME_BY: float = 22.0 * 60.0
 
 var _out: String = ""
+## Where the sword reaches (the attack rules' defaults, which are the data's: a test holds them).
+var _sword_reach: SwordReach = SwordReach.new()
 var _gs: Node
 var _bus: Node
 var _saves: Node
@@ -1764,7 +1768,7 @@ func _mind_monsters() -> void:
 	if not _armed() or _frame - _last_swing < SWING_EVERY:
 		return
 	var foe: Node2D = _nearest(monsters.filter(func(monster: Node2D) -> bool: return _can_be_hit(monster)))
-	if foe != null and foe.position.distance_to(_hero().position) <= SWORD_REACH:
+	if foe != null and _in_reach(foe.position - _hero().position):
 		await _swing_at(foe.position - _hero().position)
 
 
@@ -1790,7 +1794,7 @@ func _run_at(wisp: Node2D) -> void:
 		var offset: Vector2 = wisp.position - _hero().position
 		if state != &"flare" and state != &"rest" and state != &"hurt" and state != &"dart":
 			break
-		if offset.length() <= SWORD_REACH:
+		if _in_reach(offset):
 			if bool(wisp.get(&"brain").get(&"lit")) and state != &"hurt" and _frame - _last_swing >= 20:
 				await _swing_at(offset)
 				if not _cur.has("wisp_shot"):
@@ -1844,6 +1848,12 @@ func _dodge(wisp: Node2D) -> void:
 
 
 ## Faces the way `offset` points and swings the sword (Space).
+## Whether a slash the way of `offset` (a monster's feet from his) reaches it: the slice the
+## sword covers, centred on his paw (SwordReach, the sword plan's step 2).
+func _in_reach(offset: Vector2) -> bool:
+	return _sword_reach.hits(&"slash", Vector2(_cardinal(offset)), offset + FOE_HURT, FOE_RADIUS)
+
+
 func _swing_at(offset: Vector2) -> void:
 	_release_all()
 	var way: Vector2i = _cardinal(offset)
@@ -1888,7 +1898,7 @@ func _hunt(seconds: float) -> void:
 				idle = 0
 				await _meet(foe)
 				continue
-			if state != &"rest" and state != &"hurt" and offset.length() > SWORD_REACH:
+			if state != &"rest" and state != &"hurt" and not _in_reach(offset):
 				if offset.length() <= 84.0:
 					idle += 1
 					if _verbose and idle % 40 == 0:
@@ -1896,7 +1906,7 @@ func _hunt(seconds: float) -> void:
 					_release_all()
 					await physics_frame
 					continue
-		if offset.length() <= SWORD_REACH:
+		if _in_reach(offset):
 			idle = 0
 			if _can_be_hit(foe) and _frame - _last_swing >= SWING_EVERY:
 				await _swing_at(offset)

@@ -107,7 +107,7 @@ func test_meals_mend_hearts_as_well_as_giving_energy() -> void:
 	assert_float(GameState.energy).is_equal(95.0)
 	assert_bool(GameState.eat(&"pumpkin_pie")).is_true()
 	assert_int(GameState.health).override_failure_message("pie: two hearts, and never more than he has room for").is_equal(6)
-	assert_float(GameState.energy).override_failure_message("nor more than a full bar").is_equal(100.0)
+	assert_float(GameState.energy).override_failure_message("nor more than a full bar").is_equal(GameState.max_energy())
 	assert_bool(GameState.eat(&"roast_turnip")).override_failure_message("full and whole, he isn't hungry").is_false()
 	assert_int(GameState.item_count(&"roast_turnip")).is_equal(1)
 

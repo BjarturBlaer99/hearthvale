@@ -10,7 +10,7 @@ const IRON: Dictionary = {"damage": 3, "knockback": 44.0, "cooldown": 0.3}
 func test_the_slash_is_the_sword_as_it_was() -> void:
 	var stats: Dictionary = AttackRules.new().stats(AttackRules.SLASH, WOODEN)
 	assert_float(stats["arc"]).is_equal(CombatRules.SWORD_ARC_DEGREES)
-	assert_float(stats["reach"]).is_equal(CombatRules.SWORD_REACH)
+	assert_float(stats["reach"]).override_failure_message("the sword's length from the grip").is_equal(CombatRules.SWORD_LENGTH)
 	assert_int(stats["damage"]).is_equal(2)
 	assert_float(stats["knockback"]).is_equal(40.0)
 	assert_float(stats["time"]).override_failure_message("the sword's own cooldown").is_equal(0.3)
@@ -21,7 +21,7 @@ func test_the_slash_is_the_sword_as_it_was() -> void:
 func test_the_heavy_blow_is_narrow_slow_and_harder() -> void:
 	var stats: Dictionary = AttackRules.new().stats(AttackRules.HEAVY, WOODEN)
 	assert_float(stats["arc"]).is_equal(60.0)
-	assert_float(stats["reach"]).is_equal(30.0)
+	assert_float(stats["reach"]).override_failure_message("one sword, one length (D6)").is_equal(20.0)
 	assert_int(stats["damage"]).override_failure_message("the sword's + 1").is_equal(3)
 	assert_float(stats["knockback"]).override_failure_message("x1.5 the sword's").is_equal(60.0)
 	assert_float(stats["time"]).is_equal(0.42)
@@ -32,7 +32,7 @@ func test_the_heavy_blow_is_narrow_slow_and_harder() -> void:
 func test_the_spin_goes_all_round_with_its_own_knockback() -> void:
 	var stats: Dictionary = AttackRules.new().stats(AttackRules.SPIN, IRON)
 	assert_float(stats["arc"]).is_equal(360.0)
-	assert_float(stats["reach"]).is_equal(26.0)
+	assert_float(stats["reach"]).is_equal(20.0)
 	assert_int(stats["damage"]).override_failure_message("the sword's").is_equal(3)
 	assert_float(stats["knockback"]).override_failure_message("48, whatever the sword").is_equal(48.0)
 	assert_float(stats["time"]).is_equal(0.5)
@@ -42,7 +42,7 @@ func test_the_spin_goes_all_round_with_its_own_knockback() -> void:
 func test_the_lunge_reaches_furthest_and_carries_him() -> void:
 	var stats: Dictionary = AttackRules.new().stats(AttackRules.LUNGE, WOODEN)
 	assert_float(stats["arc"]).is_equal(40.0)
-	assert_float(stats["reach"]).is_equal(36.0)
+	assert_float(stats["reach"]).is_equal(20.0)
 	assert_int(stats["damage"]).is_equal(3)
 	assert_float(stats["knockback"]).is_equal(56.0)
 	assert_float(stats["time"]).is_equal(0.38)

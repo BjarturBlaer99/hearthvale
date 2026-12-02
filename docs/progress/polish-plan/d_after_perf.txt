@@ -1,0 +1,38 @@
+tools/perf: 4.7.2-stable (official), gl_compatibility on Intel(R) Graphics (Intel(R) Core(TM) Ultra 5 135U), window (1920, 1080)
+start-up: engine to script 1534 ms (the game's data read again: 42 ms); title read 113, made 2, ready 9, first picture 24 ms
+  title: frame 1.995 ms median (mean 2.085, p95 2.981, max 3.88; 501 fps), scripts 0.090 (p95 0.329), drawing 1.774, gpu 0.938, render cpu 0.218 ms, draw calls 9 (max 9), objects 400, primitives 834, video mem 23.7 MB
+title to the village (New game after 1.5 s at the menu): 180 ms (read 0, made and ready 141, first picture 39)
+
+village_night (village 22:00): load 124 ms (read 0, made 3, ready 95, first picture 26)
+  counts: {"area2d":0,"lights_made":6,"lights_on":6,"nodes":298,"objects":2632,"physics_processing":{"area_controller":1,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"critter":7,"dialogue_box":1,"heart_piece":1,"player_controller":1,"villager":3},"shader_materials":{"Sprite2D":2,"water_surface":1},"tile_layers_shown":2,"visible_canvas_items":174}
+  standing: frame 3.336 ms median (mean 3.423, p95 4.450, max 5.88; 300 fps), scripts 1.280 (p95 1.662), drawing 1.900, gpu 2.058, render cpu 0.787 ms, draw calls 77 (max 78), objects 3205, primitives 6906, video mem 39.1 MB
+  redraws per frame, standing: {"critter":7.0,"heart_piece":1.0}
+  its _ready again, in parts (ms): {"_add_ambience":4.99,"_add_animals":0.038,"_add_building":0.008,"_add_ground_detail":25.408,"_play_tune":0.011,"_refresh_doors":0.046,"_set_up_villagers":6.148,"_update_light":0.302,"ambience/scenery_stone":1.659,"ambience/scenery_trees":0.137,"ambience/tile_glows":0.181,"ambience/wall_relief":0.062,"ambience/water_surface":1.649,"ambience/window_glow":0.19,"height_grid":5.889,"height_shading":21.716,"spawn_markers":0.019,"update_room":0.021}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.04,"_physics_process":0.05,"_show_bar":0.287,"_update_hud":0.339,"_update_light":0.072,"fade_trees":0.044,"glows_now":0.018,"ground_detail_rebuild":26.619,"hand_entries":0.272,"scene_lights":0.032,"standing_points":0.026,"talkable_in_front":0.009,"usable_in_front":0.008,"walk_villagers":0.012}
+
+homestead_built_night (homestead 21:00): load 177 ms (read 4, made 3, ready 87, first picture 83)
+  counts: {"area2d":0,"lights_made":0,"lights_on":0,"nodes":496,"objects":2807,"physics_processing":{"area_controller":1,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"dialogue_box":1,"placed_animals":1,"player_controller":1},"shader_materials":{"Sprite2D":2,"water_surface":1},"tile_layers_shown":2,"visible_canvas_items":355}
+  standing: frame 2.736 ms median (mean 2.780, p95 3.526, max 3.99; 365 fps), scripts 0.574 (p95 0.746), drawing 1.968, gpu 1.579, render cpu 0.587 ms, draw calls 64 (max 64), objects 2225, primitives 7140, video mem 45.4 MB
+  redraws per frame, standing: {}
+  its _ready again, in parts (ms): {"_add_ambience":3.418,"_add_animals":0.052,"_add_building":1.475,"_add_ground_detail":14.054,"_play_tune":0.008,"_refresh_doors":0.018,"_set_up_villagers":0.029,"_update_light":0.205,"ambience/scenery_stone":0.72,"ambience/scenery_trees":0.121,"ambience/tile_glows":0.093,"ambience/wall_relief":0.033,"ambience/water_surface":1.608,"ambience/window_glow":0.071,"height_grid":3.896,"height_shading":15.816,"spawn_markers":0.015,"update_room":0.022}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.082,"_physics_process":0.096,"_show_bar":0.359,"_update_hud":0.566,"_update_light":0.09,"fade_trees":0.124,"glows_now":0.084,"ground_detail_rebuild":14.495,"hand_entries":0.333,"scene_lights":0.083,"standing_points":0.09,"talkable_in_front":0.016,"usable_in_front":0.029,"walk_villagers":0.024}
+
+willowmere_night (willowmere 22:30): load 93 ms (read 4, made 3, ready 47, first picture 40)
+  counts: {"area2d":0,"lights_made":12,"lights_on":12,"nodes":240,"objects":2579,"physics_processing":{"area_controller":1,"enemy":5,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"critter":8,"dialogue_box":1,"heart_piece":1,"mist":1,"player_controller":1,"villager":1},"shader_materials":{"Sprite2D":5,"mist":1,"water_surface":1},"tile_layers_shown":2,"visible_canvas_items":118}
+  standing: frame 4.770 ms median (mean 5.130, p95 9.000, max 12.29; 210 fps), scripts 1.216 (p95 1.836), drawing 3.319, gpu 4.122, render cpu 1.057 ms, draw calls 65 (max 65), objects 2424, primitives 5117, video mem 45.2 MB
+  redraws per frame, standing: {"critter":8.0,"enemy":1.54,"heart_piece":1.0}
+  its _ready again, in parts (ms): {"_add_ambience":4.45,"_add_animals":0.049,"_add_building":0.006,"_add_ground_detail":10.849,"_play_tune":0.01,"_refresh_doors":0.009,"_set_up_villagers":0.449,"_update_light":0.493,"ambience/scenery_stone":0.633,"ambience/scenery_trees":0.102,"ambience/tile_glows":0.199,"ambience/wall_relief":0.038,"ambience/water_surface":1.48,"ambience/window_glow":0.354,"height_grid":3.557,"height_shading":18.662,"spawn_markers":0.022,"update_room":0.037}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.025,"_physics_process":0.031,"_show_bar":0.365,"_update_hud":0.374,"_update_light":0.154,"fade_trees":0.103,"glows_now":0.04,"ground_detail_rebuild":10.333,"hand_entries":0.382,"scene_lights":0.068,"standing_points":0.026,"talkable_in_front":0.004,"usable_in_front":0.004,"walk_villagers":0.018}
+
+keep (keep ): load 219 ms (read 66, made 3, ready 83, first picture 66)
+  counts: {"area2d":0,"lights_made":1,"lights_on":1,"nodes":316,"objects":2685,"physics_processing":{"area_controller":1,"boss":1,"enemy":29,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"dialogue_box":1,"heart_container":1,"player_controller":1},"shader_materials":{},"tile_layers_shown":2,"visible_canvas_items":195}
+  standing: frame 1.944 ms median (mean 2.360, p95 5.099, max 6.64; 514 fps), scripts 0.495 (p95 0.647), drawing 1.392, gpu 1.462, render cpu 0.507 ms, draw calls 51 (max 51), objects 2149, primitives 4361, video mem 47.7 MB
+  redraws per frame, standing: {"enemy":4.11}
+  its _ready again, in parts (ms): {"_add_ambience":9.517,"_add_animals":0.053,"_add_building":0.009,"_add_ground_detail":26.206,"_play_tune":0.006,"_refresh_doors":0.173,"_set_up_villagers":0.041,"_update_light":0.406,"ambience/scenery_stone":1.579,"ambience/scenery_trees":1.769,"ambience/tile_glows":0.314,"ambience/wall_relief":6.382,"ambience/water_surface":0.138,"ambience/window_glow":0.093,"height_grid":7.628,"height_shading":23.253,"spawn_markers":0.024,"update_room":0.031}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.049,"_physics_process":0.573,"_show_bar":0.427,"_update_hud":0.395,"_update_light":0.084,"fade_trees":0.106,"glows_now":0.047,"ground_detail_rebuild":31.081,"hand_entries":0.255,"scene_lights":0.068,"standing_points":0.041,"talkable_in_front":0.01,"usable_in_front":0.018,"walk_villagers":0.023}
+
+Loads again, cached:
+  village_night          read     0  made     3  ready    73  first picture    35 ms
+  homestead_built_night  read     0  made     3  ready    53  first picture    28 ms
+  willowmere_night       read     0  made     2  ready    43  first picture    54 ms
+  keep                   read     0  made     4  ready    78  first picture    44 ms

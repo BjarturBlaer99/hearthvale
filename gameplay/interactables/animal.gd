@@ -42,6 +42,12 @@ var motion: AnimalMotion
 var _clock: float = 0.0
 
 
+func _init() -> void:
+	# Moved every frame, not in the physics step: left out of the physics interpolation (the
+	# polish plan's step C), so it moves as smoothly as the screen shows.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
 ## Shows the animal at `herd_index`, standing in `start` among `cells`.
 func setup(herd_index: int, cells: Array[Vector2i], start: Vector2i, rng: RandomNumberGenerator) -> void:
 	index = herd_index

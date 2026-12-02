@@ -32,6 +32,13 @@ const ROOF_TILES: Array[String] = [
 	"roof_green_eave", "roof_green_eave_l", "roof_green_eave_r",
 ]
 
+## Atlas place -> roof kind (ROOF_TILES), and atlas place -> tree kind (SceneryAtlas.FROM_DECOR):
+## made once a run, so a map's cells are a lookup each (the polish plan's A1: asking
+## GreyboxTiles.coords() of every kind for every cell was most of every outdoor load). The
+## first kind listed for a place wins, as the walk through the list did.
+static var _roof_by_place: Dictionary[Vector2i, String] = {}
+static var _tree_by_place: Dictionary[Vector2i, String] = {}
+
 ## The tree standing in each cell.
 var by_cell: Dictionary[Vector2i, Sprite2D] = {}
 ## Things of stone that stand taller than their cell (P1d): the pillar in each cell, and the
@@ -65,10 +72,12 @@ static func hides(foot: Vector2, point: Vector2) -> bool:
 ## The kind of tall picture (SceneryAtlas.FROM_DECOR) the Decor tile at atlas `coords` becomes,
 ## or empty if it isn't one.
 static func kind_of_tile(coords: Vector2i) -> String:
-	for tile: String in SceneryAtlas.FROM_DECOR:
-		if GreyboxTiles.coords(tile) == coords:
-			return SceneryAtlas.FROM_DECOR[tile]
-	return ""
+	if _tree_by_place.is_empty():
+		for tile: String in SceneryAtlas.FROM_DECOR:
+			var place: Vector2i = GreyboxTiles.coords(tile)
+			if not _tree_by_place.has(place):
+				_tree_by_place[place] = SceneryAtlas.FROM_DECOR[tile]
+	return _tree_by_place.get(coords, "")
 
 
 ## Takes every tree tile off `decor` and stands its tall picture in that cell. Returns how many.
@@ -130,8 +139,14 @@ func build_stone(layer: TileMapLayer) -> int:
 		pillar.position = foot_of(cell)
 		pillars[cell] = pillar
 	for cell: Vector2i in layer.get_used_cells():
-		var ridge: Array = ReliefAtlas.ridge_of(kind_at(layer, cell))
-		if ridge.is_empty() or not ReliefAtlas.ridge_of(kind_at(layer, cell + Vector2i.UP)).is_empty() or is_roof(kind_at(layer, cell + Vector2i.UP)):
+		var kind: String = kind_at(layer, cell)
+		if kind.is_empty():
+			continue
+		var ridge: Array = ReliefAtlas.ridge_of(kind)
+		if ridge.is_empty():
+			continue
+		var above: String = kind_at(layer, cell + Vector2i.UP)
+		if not ReliefAtlas.ridge_of(above).is_empty() or is_roof(above):
 			continue
 		var strip: Sprite2D = _stone(texture, ReliefAtlas.ridge(ridge[0], ridge[1]))
 		strip.name = "Ridge_%d_%d" % [cell.x, cell.y]
@@ -149,10 +164,18 @@ static func kind_at(layer: TileMapLayer, cell: Vector2i) -> String:
 	var coords: Vector2i = layer.get_cell_atlas_coords(cell)
 	if coords.x < 0:
 		return ""
-	for kind: String in ROOF_TILES:
-		if GreyboxTiles.coords(kind) == coords:
-			return kind
-	return ""
+	return roof_at_place(coords)
+
+
+## The roof kind (ROOF_TILES) whose atlas place is `coords`, or empty: a lookup in a table made
+## once (the first kind listed for a place wins).
+static func roof_at_place(coords: Vector2i) -> String:
+	if _roof_by_place.is_empty():
+		for kind: String in ROOF_TILES:
+			var place: Vector2i = GreyboxTiles.coords(kind)
+			if not _roof_by_place.has(place):
+				_roof_by_place[place] = kind
+	return _roof_by_place.get(coords, "")
 
 
 static func is_roof(kind: String) -> bool:

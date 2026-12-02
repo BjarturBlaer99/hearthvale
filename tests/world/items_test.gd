@@ -36,7 +36,7 @@ func test_the_bow_waits_in_the_keep_and_goes_on_the_item_button() -> void:
 		keep.player.face(Vector2.UP)
 		assert_bool(keep.interact()).override_failure_message("open %s" % chest_name).is_true()
 	assert_that(GameState.equipped).override_failure_message("the first item for the button is equipped").is_equal(&"bow")
-	assert_str(AreaController.equipped_text()).is_equal("Item: Bow (Arrows x25)")
+	assert_str(ItemMenu.describe(DataRegistry.get_item(GameState.equipped))).is_equal("Bow (Arrows x25)")
 
 
 func test_arrows_hurt_enemies_and_run_out() -> void:
@@ -137,7 +137,7 @@ func test_what_is_in_hand_is_chosen_on_the_bar_and_survives_a_save() -> void:
 	assert_int(SaveSystem.load_from_slot(TEST_SLOT)).is_equal(OK)
 	assert_that(GameState.equipped).override_failure_message("survives a save").is_equal(&"bomb")
 	_load(VILLAGE)
-	assert_str(AreaController.equipped_text()).is_equal("Item: Bombs x2")
+	assert_str(ItemMenu.describe(DataRegistry.get_item(GameState.equipped))).is_equal("Bombs x2")
 
 
 func test_with_only_a_sword_the_tab_menu_shows_the_pack_and_puts_nothing_in_hand() -> void:

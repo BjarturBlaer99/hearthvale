@@ -41,10 +41,29 @@ const DUSK_FIREFLIES: Array[StringName] = [&"willowmere"]
 ## How thick an area's mist gets at night, where that is thicker than by day (Willowmere: "the
 ## mist thickens"). The mist still lies where it lies: it thickens, it doesn't drift.
 const NIGHT_MIST: Dictionary = {&"willowmere": 0.36}
+## Areas with an ambient colour of their own, in place of their kind's (AreaLighting.AMBIENT):
+## the Ember Hollow is the dungeon's dimness warmed toward red (the lava cavern plan, L5): dim,
+## not dark, and lit by its lava (LavaGlow).
+const OWN_AMBIENT: Dictionary = {&"quarry_10": Color(0.78, 0.60, 0.56)}
 ## The hero is always seen: how far the pool of light around them reaches where it is dim (px).
 const HERO_POOL: float = 88.0
 ## Where it is dim, a glow's pool reaches this much further than the glow itself.
 const REACH: float = 2.1
+## Under the night sky a lamp's light falls on grass (the polish plan's G6): its "add" glow put
+## yellow on green and made a lime blotch round every lamp, brighter than the lamp. Outdoors at
+## night a lamp's glow keeps to the lamp itself (NIGHT_GLOW_REACH of its reach and
+## NIGHT_GLOW_STRENGTH of its strength), and the ground round it is lit by its pool alone, a
+## dimmer light that leans to amber (NIGHT_POOL_COLOR, NIGHT_POOL_STRENGTH): warm on the path,
+## a soft olive on the grass. For show only: nothing in play reads these lights.
+const NIGHT_GLOW_REACH: float = 0.5
+const NIGHT_GLOW_STRENGTH: float = 0.5
+const NIGHT_POOL_COLOR: Color = Color(1.0, 0.76, 0.54)
+const NIGHT_POOL_STRENGTH: float = 0.7
+
+
+## Whether `color` is a lamp's light (a street lamp, a lantern, a lamp post, the hero's lantern).
+static func is_lamp(color: Color) -> bool:
+	return color.is_equal_approx(LAMP)
 
 
 ## A dungeon if it has an id, or lies underground (the mine: shown and lit as one); else a
@@ -55,6 +74,16 @@ static func kind_of(height_layer: TileMapLayer, dungeon_id: StringName, undergro
 	if height_layer != null and not height_layer.get_used_cells_by_id(GreyboxTiles.SOURCE_ID, GreyboxTiles.coords("inner_wall")).is_empty():
 		return INTERIOR
 	return OUTDOOR
+
+
+## Whether `area_id` has an ambient colour of its own (OWN_AMBIENT).
+static func has_own_ambient(area_id: StringName) -> bool:
+	return OWN_AMBIENT.has(area_id)
+
+
+## The ambient colour of `area_id` if it has one of its own, else `otherwise`.
+static func own_ambient(area_id: StringName, otherwise: Color) -> Color:
+	return OWN_AMBIENT.get(area_id, otherwise)
 
 
 static func has_mist(area_id: StringName) -> bool:

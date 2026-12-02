@@ -8,7 +8,7 @@
   "properties": {
     "id": { "type": "string", "minLength": 1 },
     "name": { "type": "string" },
-    "behaviour": { "enum": ["hopper", "archer", "flier", "warden", "shade", "wisp"], "description": "hopper: hops after you (slime); archer: keeps its distance and shoots (goblin archer); flier: erratic flight over heights (bat); warden: the keep's boss (stomps, gazes, a weak point stuns it); shade: the crypt's boss (blows pass through it until its hall is lit); wisp: a floating light that drifts, flares and darts, and can only be hit where light reaches it (bogwisp)." },
+    "behaviour": { "enum": ["hopper", "archer", "flier", "warden", "shade", "wisp", "charger"], "description": "hopper: hops after you (slime); archer: keeps its distance and shoots (goblin archer); flier: erratic flight over heights (bat); warden: the keep's boss (stomps, gazes, a weak point stuns it); shade: the crypt's boss (blows pass through it until its hall is lit); wisp: a floating light that drifts, flares and darts, and can only be hit where light reaches it (bogwisp); charger: lines up with the hero on a row or column, winds up and rushes in a straight line, and can only be hurt while it skids or is dazed after a rush (cragboar)." },
     "health": { "type": "integer", "minimum": 1, "description": "In weapon damage points; the Wooden Sword does 2." },
     "speed": { "type": "number", "minimum": 0, "description": "px/s" },
     "sight": { "type": "number", "minimum": 0, "default": 64, "description": "How near (px) the hero must come to be noticed." },
@@ -25,6 +25,22 @@
         "dart_speed": { "type": "number", "exclusiveMinimum": 0, "description": "px/s while it darts." },
         "dart_time": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds a dart lasts." },
         "rest": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds it hangs still after a dart." }
+      }
+    },
+    "charge": {
+      "type": "object",
+      "description": "Chargers only: their numbers (ChargerBrain has a default for each).",
+      "properties": {
+        "reach": { "type": "number", "exclusiveMinimum": 0, "description": "How near (px) along its row or column the hero must be for it to wind up." },
+        "lane": { "type": "number", "exclusiveMinimum": 0, "description": "How far (px) from its row or column the hero may stand and still be in line." },
+        "windup": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds it winds up before a rush: the tell. The aim is fixed as it begins." },
+        "rush_speed": { "type": "number", "exclusiveMinimum": 0, "description": "px/s while it rushes." },
+        "rush_cells": { "type": "integer", "minimum": 1, "description": "The longest rush, in cells." },
+        "touch": { "type": "number", "exclusiveMinimum": 0, "description": "How near (px) to the hero a rush ends, in a skid." },
+        "daze": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds it is dazed after a rush stopped short (a wall, a rock, a ledge, a pit, the map's edge, the raised shield)." },
+        "recover": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds it skids after running its full length." },
+        "recover_hit": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds it skids after a rush that reached the hero." },
+        "rest": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds it stands after a skid or a daze before lining up again." }
       }
     },
     "shot": {

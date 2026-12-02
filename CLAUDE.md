@@ -347,6 +347,9 @@ removes the shim, so recreate it after upgrading.
   for an empty slot (read an entry with `.get("id", "")`); a test that takes away every sword sees its
   slot stay empty, and one that sets `GameState.bar` itself marks a free slot with `""`. After the last bomb or seed
   `GameState.equipped` is empty.
+- **A full bar of energy is 150, not 100** (since 2026-12-01): a test that wants a full bar, or counts
+  what work cost from one, reads `GameState.max_energy()` (`GameState.max_energy() - 2.0` after a stroke
+  of the hoe), never a number; only `energy_rules_test.gd` and `energy_maximum_test.gd` name 150 and 75.
 - **News at the top of the screen joins, it doesn't replace** (`AreaHud.show_notice()`, `NoticeLines`): a
   quest's, a skill's, a friendship's and a recipe's news each take a line while earlier news is still up.
   In a test no time passes, so earlier news is still up: check `hud.notice_lines()` (the latest is the last
@@ -474,6 +477,12 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   `GameState.energy` is spent by sprinting (while he runs), a swing and a shot; under 25 he is slower, under 10
   he can't sprint, and at zero he collapses and wakes at home with half a bar and a tenth of his coins gone.
   Staying up until 02:00 costs the same. A hero left at zero energy in an area collapses on its next frame.
+  **A full bar is 150** (the user's word of 2026-12-01, "Maximum 150"; it was 100): every cost and both
+  lines (25, 10) are absolute numbers and stayed as they were, and a collapse wakes him with 75. The save
+  keeps energy as a number (still version 6): an old save's 100 loads as 100. **The HUD's bar turns red
+  at the rules' 25** (`EnergyBar.set_energy(current, maximum, low)`, the area passing `low_below`), not at
+  a quarter of the bar; amber under half is a share. Do not change the maximum or a cost without the
+  user's word.
 - **Food and cooking (P2d):** food is an item of type `food` (its `stats` give `energy` and `hearts`); eating is
   `GameState.eat()`, from the item menu. A recipe is a file in `data/recipes/`; the hearth at home lists them
   all (`Cooking.dialogue()` builds its conversation), so **a new dish is data only**. Things to gather are

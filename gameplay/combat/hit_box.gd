@@ -1,10 +1,11 @@
 class_name HitBox
 extends Node2D
 ## Something that hurts what it touches (docs/TECH_DESIGN.md §4): a circle of `radius` around
-## this node or, with `arc_degrees` under 360, a slice of it pointing along `facing` (the
-## sword's swing). While `active` it hits HurtBoxes of the other team; the area checks contacts
-## every physics frame (AreaController.resolve_combat). With `once_per_activation`, each target
-## is hit at most once between activate() calls; otherwise the target's invincibility decides.
+## this node (or `centre` from it) or, with `arc_degrees` under 360, a slice of it pointing along
+## `facing` (the sword's swing, centred on the paw that holds it). While `active` it hits
+## HurtBoxes of the other team; the area checks contacts every physics frame
+## (AreaController.resolve_combat). With `once_per_activation`, each target is hit at most once
+## between activate() calls; otherwise the target's invincibility decides.
 
 ## A hit was just delivered to `hurt_box` (arrows stop on this).
 signal landed(hurt_box: HurtBox)
@@ -28,6 +29,9 @@ const GROUP: StringName = &"hit_boxes"
 
 ## The way an arc points.
 var facing: Vector2 = Vector2.DOWN
+## Where the circle or the slice is centred, from this node (the sword's: the grip, SwordReach).
+## Knockback is still pushed from the node itself.
+var centre: Vector2 = Vector2.ZERO
 
 var _already_hit: Dictionary[int, bool] = {}
 
@@ -48,9 +52,10 @@ func deactivate() -> void:
 
 
 func touches(hurt_box: HurtBox) -> bool:
+	var middle: Vector2 = global_position + centre
 	if arc_degrees >= 360.0:
-		return CombatRules.circles_touch(global_position, radius, hurt_box.global_position, hurt_box.radius)
-	return CombatRules.in_arc(global_position, facing, deg_to_rad(arc_degrees), radius, hurt_box.global_position, hurt_box.radius)
+		return CombatRules.circles_touch(middle, radius, hurt_box.global_position, hurt_box.radius)
+	return CombatRules.in_arc(middle, facing, deg_to_rad(arc_degrees), radius, hurt_box.global_position, hurt_box.radius)
 
 
 ## Hits `hurt_box` if it can: both on, different teams, touching, and not already hit this

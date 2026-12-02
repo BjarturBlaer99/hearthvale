@@ -18,12 +18,16 @@ static func rings(radii: Vector2, strength: float = 1.0) -> Array:
 	return out
 
 
+## The outline of a ring `size` wide and high round `center`: POINTS corners.
+static func outline(center: Vector2, size: Vector2) -> PackedVector2Array:
+	var out: PackedVector2Array = PackedVector2Array()
+	for i: int in POINTS:
+		var angle: float = TAU * float(i) / float(POINTS)
+		out.append(center + Vector2(cos(angle) * size.x, sin(angle) * size.y))
+	return out
+
+
 ## Draws the shadow on `canvas`, centred at `center` (the canvas's own coordinates).
 static func draw(canvas: CanvasItem, center: Vector2, radii: Vector2, strength: float = 1.0) -> void:
 	for ring: Array in rings(radii, strength):
-		var size: Vector2 = ring[0]
-		var outline: PackedVector2Array = PackedVector2Array()
-		for i: int in POINTS:
-			var angle: float = TAU * float(i) / float(POINTS)
-			outline.append(center + Vector2(cos(angle) * size.x, sin(angle) * size.y))
-		canvas.draw_colored_polygon(outline, Color(COLOR, float(ring[1])))
+		canvas.draw_colored_polygon(outline(center, ring[0]), Color(COLOR, float(ring[1])))

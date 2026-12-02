@@ -55,9 +55,9 @@ enemy_id = &"goblin_archer"
 position = Vector2(264, 24)
 enemy_id = &"goblin_archer"
 
-[node name="SlimeDeep" parent="Interactables" instance=ExtResource("7_enemy")]
+[node name="Cragboar" parent="Interactables" instance=ExtResource("7_enemy")]
 position = Vector2(280, 136)
-enemy_id = &"slime"
+enemy_id = &"cragboar"
 
 [node name="Entries" type="Node2D" parent="." unique_id=639538708]
 

@@ -9,7 +9,7 @@ const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 const VILLAGE: String = "res://world/areas/village/village.tscn"
 const AREAS: Array[StringName] = [&"village", &"elder_house", &"weaver_house", &"home", &"south_field", &"shop", &"ruin_cellar", &"cistern", &"keep", &"north_fields", &"old_wood", &"crypt", &"willowmere",
 	&"homestead",
-	&"quarry", &"quarry_1", &"quarry_2", &"quarry_3", &"quarry_4", &"quarry_5", &"quarry_6", &"quarry_7", &"quarry_8", &"quarry_9"]
+	&"quarry", &"quarry_1", &"quarry_2", &"quarry_3", &"quarry_4", &"quarry_5", &"quarry_6", &"quarry_7", &"quarry_8", &"quarry_9", &"quarry_10"]
 ## [house, the area its door is in, the cell just outside its door]
 const HOUSES: Array = [
 	[&"elder_house", &"village", Vector2i(30, 15)],
@@ -125,4 +125,4 @@ func test_every_exit_leads_to_an_entry_point_and_every_talker_has_a_conversation
 			for other: Node in target.get_node(^"Interactables").get_children():
 				if other is AreaExit:
 					assert_bool((other as AreaExit).covers(entry_cell)).override_failure_message(where + ": arrives on another exit").is_false()
-	assert_int(exits).override_failure_message("four doors and four doormats (the hero's own since P2b), the south road, the cellar stairs and the cistern stairs both ways, the north road, the fields' and the wood's roads, the keep's gate both ways, the way out behind the boss, the chapel's two doors and the crypt's stairs, the walk to the marsh both ways, the Old Quarry: its mouth both ways, the ladder down from its hall and a ladder up from each of nine floors, and the Homestead: the lane's west end both ways and the farmhouse's door (the old cottage's door still stands, locked)").is_equal(41)
+	assert_int(exits).override_failure_message("four doors and four doormats (the hero's own since P2b), the south road, the cellar stairs and the cistern stairs both ways, the north road, the fields' and the wood's roads, the keep's gate both ways, the way out behind the boss, the chapel's two doors and the crypt's stairs, the walk to the marsh both ways, the Old Quarry: its mouth both ways, the ladder down from its hall and a ladder up from each of ten floors (the Ember Hollow since the lava cavern plan), and the Homestead: the lane's west end both ways and the farmhouse's door (the old cottage's door still stands, locked)").is_equal(42)

@@ -11,6 +11,9 @@ extends Node2D
 ##   north or west and with shadow to the east.
 ## - A wall one cell thick, open to the north as well, shows a strip of top above a shorter
 ##   face, in its own cell.
+## - A room's back wall (a "timber" face risen over the wall behind it) is plaster between
+##   timber posts, with a window now and then (the polish plan's step E): back_wall_part() and
+##   has_post() say which, by the cell's column alone, so every room is laid by the same rule.
 ## Which tiles are walls, and what they are built of, comes from ReliefAtlas.MATERIALS.
 ## The whole relief is put together once, as one picture the size of the map, and drawn in one
 ## go just above the Height layer: hundreds of wall cells cost no more than one. For show only.
@@ -31,6 +34,19 @@ var picture: ImageTexture
 var _size: Vector2i = Vector2i.ZERO
 ## A dungeon's room size in cells (zero: the area is one room).
 var _room_size: Vector2i = Vector2i.ZERO
+
+
+## The picture of a room's back wall in column `x`: a window every six columns (2, 8, ...),
+## plaster elsewhere.
+static func back_wall_part(x: int) -> String:
+	return "window" if posmod(x, 6) == 2 else "plaster"
+
+
+## Whether the back wall's face in column `x` has a timber post on its west edge: every third
+## column (1, 4, 7, ...), and wherever the back wall begins (`wall_west` false: no back wall
+## face to the west).
+static func has_post(x: int, wall_west: bool) -> bool:
+	return posmod(x, 3) == 1 or not wall_west
 
 
 ## Which part of a wall the cell `cell` shows, given the set of wall cells `walls` in a map of
@@ -121,7 +137,18 @@ func _put_top(out: Image, atlas: Image, cell: Vector2i, rect: Rect2i) -> void:
 func _put_face(out: Image, atlas: Image, cell: Vector2i) -> void:
 	var corner: Vector2i = cell * T
 	var short: Rect2i = Rect2i(ReliefAtlas.short_face(materials[cell]))
-	if rises(materials, _room_size, cell):
+	if rises(materials, _room_size, cell) and materials[cell] == "timber":
+		# A room's back wall: plaster or a window, and its posts.
+		var top_left: Vector2i = corner - Vector2i(0, ReliefAtlas.FACE_RISE)
+		out.blit_rect(atlas, Rect2i(ReliefAtlas.back_wall(back_wall_part(cell.x))), top_left)
+		var post: Rect2i = Rect2i(ReliefAtlas.back_wall("post"))
+		if has_post(cell.x, _is_back_wall(cell + Vector2i.LEFT)):
+			out.blend_rect(atlas, post, top_left)
+		if not _is_back_wall(cell + Vector2i.RIGHT):
+			var mirrored: Image = atlas.get_region(post)
+			mirrored.flip_x()
+			out.blend_rect(mirrored, Rect2i(Vector2i.ZERO, post.size), top_left)
+	elif rises(materials, _room_size, cell):
 		# Wall behind it in the same room: the tall face, risen over that wall's foot.
 		out.blit_rect(atlas, Rect2i(ReliefAtlas.face(materials[cell])), corner - Vector2i(0, ReliefAtlas.FACE_RISE))
 	elif materials.has(cell + Vector2i.UP):
@@ -137,6 +164,11 @@ func _put_face(out: Image, atlas: Image, cell: Vector2i) -> void:
 	# Where the wall ends beside this face, the end is in shadow.
 	if open_to(materials, _size, cell, Vector2i.RIGHT):
 		_shade(out, Rect2i(corner + Vector2i(T - 1, 0), Vector2i(1, T)), EDGE_DARK)
+
+
+## Whether `cell` shows a room's back wall: a timber face risen over the wall behind it.
+func _is_back_wall(cell: Vector2i) -> bool:
+	return materials.get(cell, "") == "timber" and part(cell) == FACE and rises(materials, _room_size, cell)
 
 
 ## Blends `color` over the pixels of `rect` (only where something is already painted).

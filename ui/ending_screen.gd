@@ -31,7 +31,7 @@ func _init() -> void:
 func _ready() -> void:
 	get_tree().paused = false
 	MenuInput.let_clicks_through(self)
-	EventBus.music_requested.emit(&"village")
+	EventBus.music_requested.emit(&"ending")
 	cursor.set_options([
 		MenuCursor.option(KEEP_EXPLORING, "Keep exploring"),
 		MenuCursor.option(SAVE_AND_QUIT, "Save and go to the title"),

@@ -42,6 +42,8 @@ var hero: Sprite2D
 var trees: Dictionary[Vector2i, Sprite2D] = {}
 
 var _look: ShaderMaterial
+## Says when the mirror jumps (he arrives or is put back), so it isn't drawn sliding there.
+var _jumps: JumpWatch = JumpWatch.new()
 
 
 ## Mirrors for the water of `surface`: one for the hero, and one for each tree of `scenery`
@@ -86,7 +88,7 @@ func follow(player: PlayerController) -> void:
 	hero.texture = player.sheet()
 	hero.region_rect = player.shown_region()
 	hero.flip_h = player.shown_flipped()
-	hero.position = player.position.round()
+	_jumps.move(hero, player.position.round())
 	hero.visible = not player.is_falling()
 
 

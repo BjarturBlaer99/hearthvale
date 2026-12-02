@@ -42,7 +42,7 @@ func test_the_soil_is_tilled_at_once_and_shows_it_when_the_hoe_lands() -> void:
 	_stand(farm, PLOT + Vector2i(1, 1), Vector2.RIGHT)
 	assert_bool(farm.use_item()).is_true()
 	assert_that(GameState.farm().state_of(Vector2i(2, 1))).override_failure_message("done at the press").is_equal(Farm.TILLED)
-	assert_float(GameState.energy).is_equal(98.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 2.0)
 	assert_that(farm.plot.shown_at(cell)["soil"]).override_failure_message("still bare while the hoe is up").is_equal(Farm.BARE)
 	assert_array(_heard).not_contains([&"hoe"])
 	assert_int(_bursts(farm, &"clods")).is_equal(0)

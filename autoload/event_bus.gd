@@ -100,3 +100,7 @@ signal building_finished(building_id: StringName, big: bool)
 
 ## An animal of the hero's land was petted (the Homestead, phase 4): its place in the herd.
 signal animal_petted(index: int)
+
+## The hero took a blow on his raised shield (the Wooden Shield): `at` is where it came from
+## (the hit's source, area px). A rushing Cragboar whose body is there is dazed by it.
+signal blow_blocked(at: Vector2)

@@ -567,6 +567,7 @@ light_radius = 100.0
 position = Vector2(360, 248)
 arena = Rect2i(16, 12, 13, 9)
 enemy_id = &"crypt_shade"
+fight_music = &"final_boss"
 clear_flag = &"crypt_shade_beaten"
 stays_beaten = true
 

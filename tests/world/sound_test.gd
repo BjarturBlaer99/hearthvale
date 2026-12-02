@@ -55,12 +55,17 @@ func test_every_sound_and_tune_the_game_uses_is_baked_by_the_tool() -> void:
 		var stream: AudioStreamWAV = load("%s/%s.wav" % [Audio.SFX_DIR, id]) as AudioStreamWAV
 		assert_object(stream).override_failure_message("audio/sfx/%s.wav" % id).is_not_null()
 		assert_float(stream.get_length()).override_failure_message("%s is a short sound" % id).is_between(0.02, 2.0)
+	# The tool bakes the tune each tune falls back to where the pack's file is missing.
 	var songs: Array = (tool["SONGS"] as Dictionary).keys()
 	songs.sort()
-	var tunes: Array = Array(Audio.MUSIC).map(func(id: StringName) -> String: return String(id))
+	var tunes: Array = []
+	for id: StringName in Audio.MUSIC:
+		var baked: String = String(Audio.tracks().baked_of(id))
+		if not tunes.has(baked):
+			tunes.append(baked)
 	tunes.sort()
 	assert_array(songs).is_equal(tunes)
-	for id: StringName in Audio.MUSIC:
+	for id: String in tunes:
 		var tune: AudioStreamWAV = load("%s/%s.wav" % [Audio.MUSIC_DIR, id]) as AudioStreamWAV
 		assert_object(tune).override_failure_message("audio/music/%s.wav" % id).is_not_null()
 		assert_float(tune.get_length()).override_failure_message("%s is a loop of some length" % id).is_greater(10.0)
@@ -74,7 +79,7 @@ func test_each_area_plays_the_tune_for_its_kind_of_place() -> void:
 	var title: Node = (load(TITLE) as PackedScene).instantiate()
 	get_tree().root.add_child(title)
 	_area = title
-	assert_that(Audio.current_music).override_failure_message("the title").is_equal(&"village")
+	assert_that(Audio.current_music).override_failure_message("the title").is_equal(&"title")
 
 
 func test_fighting_sounds_and_feels_weighty() -> void:

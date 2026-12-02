@@ -33,6 +33,9 @@ var allow_drops: bool = true
 var flying: bool = false
 ## Nothing in the map stops it: water, reeds, walls. Only the map's edge does.
 var drifting: bool = false
+## How many times it has been put somewhere by place(): a jump, not a step. The node that draws
+## it says so to the engine's physics interpolation (JumpWatch, the polish plan's step C).
+var places: int = 0
 
 
 func _init(terrain_query: TerrainQuery = null) -> void:
@@ -56,6 +59,7 @@ static func snap_to_8(input: Vector2) -> Vector2:
 
 ## Puts it in the middle of `at_cell`.
 func place(at_cell: Vector2i) -> void:
+	places += 1
 	position = cell_center(at_cell)
 	cell = at_cell
 	level = terrain.standing_level(at_cell)

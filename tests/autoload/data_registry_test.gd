@@ -83,7 +83,7 @@ func test_villagers_and_signs_have_their_conversations() -> void:
 
 func test_enemies_are_registered() -> void:
 	_registry.load_all()
-	assert_array(Array(_registry.ids(&"enemies")).map(func(id: StringName) -> String: return String(id))).is_equal(["bat", "bogwisp", "crypt_shade", "goblin_archer", "iron_warden", "slime"])
+	assert_array(Array(_registry.ids(&"enemies")).map(func(id: StringName) -> String: return String(id))).is_equal(["bat", "bogwisp", "cragboar", "crypt_shade", "goblin_archer", "iron_warden", "slime"])
 	assert_str(str(_registry.get_enemy(&"slime").get("behaviour", ""))).is_equal("hopper")
 	assert_str(str(_registry.get_enemy(&"iron_warden")["boss"]["weak_point"])).override_failure_message("the keep's boss needs the bow").is_equal("arrow")
 

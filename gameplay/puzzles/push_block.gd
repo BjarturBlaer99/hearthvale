@@ -35,6 +35,9 @@ var _start: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
+	# Slid every frame, not in the physics step: left out of the physics interpolation (the
+	# polish plan's step C), so it moves as smoothly as the screen shows.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_home = position
 	_start = position
 	set_process(false)

@@ -1,0 +1,19 @@
+{
+	"id": "music",
+	"folder": "res://audio/music/xdeviruchi",
+	"rate": 44100,
+	"tunes": {
+		"village": { "track": "03 - Definitely Our Town.ogg", "loop_start": 1018967, "loop_length": 3284690, "gain_db": 1.0 },
+		"countryside": { "track": "19 - Where The Winds Roam.ogg", "loop_start": 28168, "loop_length": 2912023, "gain_db": 2.8 },
+		"night": { "track": "04 - Silent Forest.ogg", "loop_start": 0, "loop_length": 3784103, "gain_db": -1.5 },
+		"marsh": { "track": "16 - The Calm Before The Storm.ogg", "loop_start": 107537, "loop_length": 3672090, "gain_db": -1.3 },
+		"mine": { "track": "12 - Frozen Abyss.ogg", "loop_start": 0, "loop_length": 3237394, "gain_db": -1.9 },
+		"homestead": { "track": "14 - Tales of Firelight Town.ogg", "loop_start": 117980, "loop_length": 3143764, "gain_db": -1.0 },
+		"homestead_night": { "track": "04 - Silent Forest.ogg", "loop_start": 0, "loop_length": 3784103, "gain_db": -4.0 },
+		"dungeon": { "track": "10 - Lost Shrine.ogg", "loop_start": 0, "loop_length": 4099410, "gain_db": 1.0 },
+		"boss": { "track": "13 - Decisive Battle 1 - Don't Be Afraid.ogg", "loop_start": 7348, "loop_length": 4740840, "gain_db": -1.3 },
+		"title": { "track": "02 - Title Theme.ogg", "loop_start": 0, "loop_length": 0, "gain_db": 1.3, "baked": "village" },
+		"ending": { "track": "22 - The Final of The Fantasy.ogg", "loop_start": 235358, "loop_length": 5056818, "gain_db": 1.1, "baked": "village" },
+		"final_boss": { "track": "21 - Final Battle - For Love.ogg", "loop_start": 1605932, "loop_length": 4083681, "gain_db": -1.5, "baked": "boss" }
+	}
+}

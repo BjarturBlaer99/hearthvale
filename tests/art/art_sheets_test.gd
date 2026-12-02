@@ -13,7 +13,7 @@ func test_the_list_names_every_art_png_in_the_game() -> void:
 	var listed: Array = []
 	for entry: Dictionary in ArtSheets.all():
 		listed.append(str(entry["path"]))
-	assert_int(listed.size()).override_failure_message("art/sheets.json is read").is_equal(31)
+	assert_int(listed.size()).override_failure_message("art/sheets.json is read").is_equal(33)
 	for dir: String in ["res://gameplay/art", "res://gameplay/player", "res://world/tiles", "res://ui/title", "res://ui/art"]:
 		for file: String in DirAccess.get_files_at(dir):
 			if file.ends_with(".png"):
@@ -39,7 +39,7 @@ func test_every_png_is_the_size_its_frames_make() -> void:
 
 func test_the_game_names_the_frames_in_the_order_they_stand() -> void:
 	var named: Dictionary = {
-		"slime": Enemy.SLIME_FRAMES, "wisp": Enemy.WISP_FRAMES, "bat": Enemy.BAT_FRAMES, "goblin": Enemy.GOBLIN_FRAMES,
+		"slime": Enemy.SLIME_FRAMES, "wisp": Enemy.WISP_FRAMES, "bat": Enemy.BAT_FRAMES, "goblin": Enemy.GOBLIN_FRAMES, "cragboar": Enemy.CRAGBOAR_FRAMES,
 		"warden": Boss.FRAMES, "villager": Villager.FRAMES, "villager_walk": Villager.WALK_FRAMES, "items": ItemIcons.FRAMES, "soil": FarmPlot.FRAMES,
 		"crops": FarmPlot.CROP_FRAMES, "forage": ForageSpot.FRAMES, "crystal": CrystalSwitch.FRAMES, "rocks": Rock.FRAMES,
 		"crafted": Furnishing.FRAMES, "breakables": Breakable.FRAMES, "critters": Critter.FRAMES, "animals": Animal.FRAMES,

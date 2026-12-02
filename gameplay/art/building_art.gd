@@ -45,9 +45,9 @@ static func tiles(building: Dictionary, big: bool, site: bool) -> Dictionary:
 ## strip of the area's scenery.
 static func draw(canvas: CanvasItem, building: Dictionary, origin: Vector2, big: bool = false, site: bool = false,
 		tint: Color = Color.WHITE, shadow: bool = true, ridge: bool = false) -> void:
-	var size: Vector2 = Vector2(Buildings.size_of(building)) * T
 	if shadow and Buildings.casts_shadow(building) and not site:
-		draw_shadow(canvas, origin, size, tint.a)
+		draw_shadow_of(canvas, building, origin, big, tint.a)
+	var size: Vector2 = Vector2(Buildings.size_of(building)) * T
 	var laid: Dictionary = tiles(building, big, site)
 	for cell: Vector2i in laid:
 		draw_tile(canvas, str(laid[cell]), origin + Vector2(cell) * T, tint)
@@ -83,7 +83,8 @@ static func draw_tile(canvas: CanvasItem, kind: String, at: Vector2, tint: Color
 
 
 ## The shadow a tall thing of `size` (px) at `origin` casts: a band along its south side, one
-## down its east side and the corner between, each darker nearest it (HeightShading's look).
+## down its east side and the corner between, each darker nearest it (HeightShading's look). A
+## building casts its picture's own (draw_shadow_of), which is this for one that fills its cells.
 static func draw_shadow(canvas: CanvasItem, origin: Vector2, size: Vector2, strength: float = 1.0) -> void:
 	var far: Color = Color(HeightShading.SHADE_FAR, HeightShading.SHADE_FAR.a * strength)
 	var near: Color = Color(HeightShading.SHADE_NEAR, HeightShading.SHADE_NEAR.a * strength)
@@ -94,6 +95,102 @@ static func draw_shadow(canvas: CanvasItem, origin: Vector2, size: Vector2, stre
 	canvas.draw_rect(Rect2(origin + Vector2(size.x, 0.0), Vector2(half, size.y)), near)
 	canvas.draw_rect(Rect2(origin + size, Vector2(CAST, CAST)), far)
 	canvas.draw_rect(Rect2(origin + size, Vector2(half, half)), near)
+
+
+## Draws the shadow `building` casts east and south, from the shape of its picture (the polish
+## plan's G7): a building whose picture fills its cells casts what draw_shadow() casts, pixel for
+## pixel; a smaller one (the silo, round in its square) casts its own shape's, not its cells'.
+static func draw_shadow_of(canvas: CanvasItem, building: Dictionary, origin: Vector2, big: bool = false, strength: float = 1.0) -> void:
+	var far: Color = Color(HeightShading.SHADE_FAR, HeightShading.SHADE_FAR.a * strength)
+	var near: Color = Color(HeightShading.SHADE_NEAR, HeightShading.SHADE_NEAR.a * strength)
+	var shade: Dictionary = shadow_of(building, big)
+	for rect: Rect2 in shade["far"]:
+		canvas.draw_rect(Rect2(origin + rect.position, rect.size), far)
+	for rect: Rect2 in shade["near"]:
+		canvas.draw_rect(Rect2(origin + rect.position, rect.size), near)
+
+
+static var _shadows: Dictionary = {}
+
+
+## The shadow of `building` (or its upgrade, `big`): { "far": rects, "near": rects }, in px from
+## its top-left. Every clear pixel south and east of its picture is shaded by how far it lies from
+## the nearest drawn pixel north-west of it, counted in steps right, down or both (a corner is as
+## far as its two sides): within CAST the faint shade, within half of it the darker one too, as
+## HeightShading shades. Worked out once a run for each look.
+static func shadow_of(building: Dictionary, big: bool = false) -> Dictionary:
+	var key: String = "%s/%s" % [Buildings.size_of(building), Buildings.look_of(building, big)]
+	if _shadows.has(key):
+		return _shadows[key]
+	var size: Vector2i = Buildings.size_of(building) * GreyboxTiles.TILE_SIZE
+	var cast: int = int(CAST)
+	var drawn: PackedByteArray = picture_mask(building, big)
+	var width: int = size.x + cast
+	var height: int = size.y + cast
+	# How far each pixel lies from the picture, north-west of it (0 on the picture).
+	var far_off: PackedInt32Array = []
+	far_off.resize(width * height)
+	for y: int in height:
+		for x: int in width:
+			if x < size.x and y < size.y and drawn[y * size.x + x] == 1:
+				far_off[y * width + x] = 0
+				continue
+			var best: int = 999
+			if x > 0:
+				best = mini(best, far_off[y * width + x - 1])
+			if y > 0:
+				best = mini(best, far_off[(y - 1) * width + x])
+			if x > 0 and y > 0:
+				best = mini(best, far_off[(y - 1) * width + x - 1])
+			far_off[y * width + x] = mini(best + 1, 999)
+	var out: Dictionary = {"far": _runs(far_off, width, height, cast), "near": _runs(far_off, width, height, cast / 2)}
+	_shadows[key] = out
+	return out
+
+
+## Which pixels of `building`'s picture are drawn: its tiles and decorations, row by row over
+## its size (1 drawn, 0 clear).
+static func picture_mask(building: Dictionary, big: bool = false) -> PackedByteArray:
+	var size: Vector2i = Buildings.size_of(building) * GreyboxTiles.TILE_SIZE
+	var out: PackedByteArray = []
+	out.resize(size.x * size.y)
+	var image: Image = atlas().get_image()
+	var look: Array = Buildings.look_of(building, big)
+	for laid: Dictionary in [Buildings.tiles_of(look), Buildings.decor_of(look)]:
+		for cell: Vector2i in laid:
+			var from: Vector2i = GreyboxTiles.coords(str(laid[cell])) * GreyboxTiles.TILE_SIZE
+			for y: int in GreyboxTiles.TILE_SIZE:
+				for x: int in GreyboxTiles.TILE_SIZE:
+					var at: Vector2i = cell * GreyboxTiles.TILE_SIZE + Vector2i(x, y)
+					if at.x < size.x and at.y < size.y and image.get_pixel(from.x + x, from.y + y).a > 0.0:
+						out[at.y * size.x + at.x] = 1
+	return out
+
+
+## The pixels whose distance (`far_off`) is 1 to `reach`, as rectangles: runs along each row,
+## and rows with the same runs one under another made one.
+static func _runs(far_off: PackedInt32Array, width: int, height: int, reach: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var open: Dictionary = {}
+	for y: int in height + 1:
+		var spans: Array[Vector2i] = []
+		if y < height:
+			var start: int = -1
+			for x: int in width + 1:
+				var shaded: bool = x < width and far_off[y * width + x] >= 1 and far_off[y * width + x] <= reach
+				if shaded and start < 0:
+					start = x
+				elif not shaded and start >= 0:
+					spans.append(Vector2i(start, x))
+					start = -1
+		var still: Dictionary = {}
+		for span: Vector2i in spans:
+			still[span] = open.get(span, y)
+		for span: Vector2i in open:
+			if not still.has(span):
+				out.append(Rect2(span.x, open[span], span.y - span.x, y - int(open[span])))
+		open = still
+	return out
 
 
 ## The strips of ridge over `building`'s roof: for each cell of a roof's top row with no roof

@@ -2128,3 +2128,167 @@ building it decided these, none of which the plan named:
     spear), and four of the fifteen walks were made twice (Oda's away, Edda's down and to the
     side, Rolf's to the side): the second tries, worded to keep the body's size and the crook or
     spear in hand, are used.
+- 2026-11-30 — **Polish of the graphics and performance** (`docs/progress/polish-plan.md`). The
+  user: "now polish the graphics and performance of the game"; shown the plan (measured with
+  `tools/perf.gd`, five steps, eleven decisions), they said **"Approve as recommended"**: **D1**
+  the order A (loads and hitches), B (draw calls), D (the look with the art we have), E (new art
+  from PixelLab), C (smooth motion) last; **D2** one step at a time, each stopped for review, A
+  and B shown together; **D3** 2D physics interpolation, judged by the user on the 120 Hz and
+  75 Hz screens; **D4** the corner box loses its "Carrying:" and "Item:" lines; **D5** the item
+  bar grows faint while the hero stands under it; **D6** the HUD's colours brought onto the
+  brightened palette; **D7** PixelLab's own D2 bank, four colours, rounder corners; **D8** one
+  fence for the whole game, the placed fence's look, its north-south pieces built by script;
+  **D9** the coop's and barn's rooms furnished for animals and every room's back wall drawn;
+  **D10** the smaller things (the slime's colour, the bat at night, the seed bags, the keep's wall
+  tops, the roads' ends, the repeated beams) left for a later round; **D11** up to 60 generations
+  for step E. Steps A and B change no pixel; their "before" is in `docs/progress/polish-plan/`.
+- 2026-12-01 — **Polish steps A and B as built** (`docs/progress/polish-plan.md`, "A and B as built").
+  Decided while building, within the plan's words:
+  - **B1: the ground's shading is drawn in a new order, not put together as one picture.** The plan
+    offered both ("or at least draw all of one kind first"). One picture can't give the same pixels:
+    its edge lines are one screen pixel thin (a picture at the game's scale would make them three)
+    and its shades are blended one over another (a picture blends them once). The new order moves a
+    command only past commands of another kind that touch none of its pixels, so nothing changes.
+  - **B2: the shadows are drawn by one node, as triangles, not as a small picture.** A picture would
+    break the batch with the sprites' sheets just the same, and would not round its edges as the
+    polygons do at every scale. Things in a map's first row keep drawing their own shadow (the node
+    sorts after everything at y 0, so it can't come before them).
+  - **A2: the area "Continue" names is still read as the title opens** (to name it on the line, as
+    before), and kept, so "Continue" doesn't read it a second time; only a new game's village is
+    read on a thread. Reading it on a thread too would show "Continue" without its place for a
+    second. With a save, the title still takes about a second to appear.
+  - **A4: the prompt is still worked out every frame** (what he faces may walk in front of him; it
+    costs about 0.03 ms); the clock follows the minute, and the corner's lines and the item bar a
+    hash of the pack, the hand, the bar and whether he talks or is in a menu.
+- 2026-12-01 — **Polish step D as built** (`docs/progress/polish-plan.md`, "D as built"): what
+  building it decided, beyond the decisions approved with the plan (D4 to D7).
+  - **The bank lies as deep as PixelLab's D2 draws it on each side,** not the same all round:
+    four pixels of earth on a north bank, three on the west and east, one dark row on a south bank.
+    The water's own foam (`WaterSurface`) starts where each side's bank ends (`BANK`, `BANK_SIDE`,
+    `BANK_SOUTH`), so a thin south bank no longer stands behind five pixels of solid foam. `BANK`
+    is still how deep the north bank lies.
+  - **The lamp's light is softened outdoors at night only, and only for a lamp's own colour**
+    (`Ambience.LAMP`: street lamps, marsh lanterns, lamp posts, the hero's lantern): the light
+    can't tell grass from a path, so "where the ground is grass" is read as "out of doors". Fires,
+    candles, crystals and wisps keep their light; indoors and in the dark nothing changed.
+  - **A building's shadow is worked out from its picture's pixels** (each clear pixel shaded by
+    how far it lies from the nearest drawn one north-west of it), once a run for each look; for a
+    building that fills its cells this is the old shadow, pixel for pixel (a test holds it). The
+    well casts none (its data says so) and the village's well and stall are shaded by
+    `HeightShading` by cell, and looked right: neither changed.
+  - **A rise's lip and shade are drawn only out of doors** (`HeightShading.stone_faces` false): in
+    a dungeon a pit's rim would catch them. The thin dark edge stays as the outline; the lip lies a
+    pixel inside it.
+  - **The item bar fades by where the hero is drawn on the screen,** his figure from his feet to
+    his ears, not by his cell: it fades wherever he stands under it (a dungeon's doorway, a map's
+    bottom edge), at a tree crown's pace (`ItemBar.FADED` 0.5).
+  - **The "Carrying:" and "Item:" texts are gone with their lines** (`carrying_text()`,
+    `equipped_text()`): nothing else showed them. Tests that read them read the item's own
+    description (`ItemMenu.describe()`) or the Pack's list (`PackList.entries()`).
+  - **The HUD's colours were none of them in the palette** (the frame's 55, the golds and the
+    dial's hand), so each went through V1's change itself, as V1 did the colours outside the
+    palette; the hearts' and bars' colours were the palette's before V1 and went to their twins in
+    V1's own table, so they are the master palette's again. The change was written again from the
+    vibrant plan's words and checked against V1's table (104 of 168 exact, the rest within 6 a
+    channel).
+- 2026-12-01 — **Polish step E as built** (`docs/progress/polish-plan.md`, "E as built"): what
+  building it decided, beyond the user's picks (fence "B two rails", rooms "As shown", chimneys
+  "B drawn", canopy "A oak crowns").
+  - **The placed fence keeps its old frames;** four new ones at the end of `placed.png` are chosen
+    over them by name (`<frame>_vn`, `_vs`, `_corner`, `_ns` before `_n`, `_s`, the plain post and
+    `_v`), so a thing without them is put together as before. The joins (`Placement.joins`) are
+    unchanged: two fences side by side still join across, so a double run still shows rungs.
+  - **The maps' fences are the placed fence's pieces, baked:** sixteen atlas tiles, one for each
+    way a cell joins (`GreyboxTiles.FENCE_KINDS`), chosen by `build_maps.gd` from the fences beside
+    it. A map's gap in a fence is just a gap (the maps have no gate), as before.
+  - **A chimney is chosen by the roof block it stands on** (`GreyboxTiles.chimney_on`): brick on
+    clay, stone on everything else, the farm's own roofs too. The old red chimney stays in the
+    atlas for a chimney on no roof.
+  - **The canopy's rule is (x + 2y) mod 4,** the lattice its picture was laid on, so the four tiles
+    join at every edge; it repeats every four cells across and two down, half a round on.
+  - **The coop's and barn's furniture keeps each cell's solidity and shading height** (a nest box
+    and the roost as tall as the shelves, the rest as the barrels, tables and stool); straw is
+    walked on as the rug was, and the barn gains straw where its floor was bare (no cell changes
+    to solid).
+  - **The back wall is the same in every room with timber walls** (the houses, the shop, the
+    farmhouse, the coop, the barn, the shed): a post every third column and where the wall begins
+    or ends (beside the hearth too), a window every sixth (columns 2 and 8). Only the tall faces;
+    the short and one-cell-thick faces are as they were.
+- 2026-12-01 — **The energy bar is 150** (was 100), on the user's word: they played the game and asked
+  to "increase the energy of the character", and chose "Maximum 150" over 200 and over cheaper work.
+  Only `maximum` in `data/rules/energy.json` changed (and `EnergyRules.DEFAULTS` with it). Every cost
+  is as it was, and the thresholds stay absolute numbers: tired under 25, no running under 10. A
+  collapse wakes him with half a bar, which is now 75. A save keeps energy as a number, not a share,
+  so the save's version is unchanged: an old save holding 100 or less loads as it was, and the next
+  sleep fills the bar to 150. The HUD's bar keeps its 64 pixels and shows the share. **Its red is
+  where he tires, the rules' 25, told it by the area** (`EnergyBar.set_energy(current, maximum,
+  low)`): at 100 a quarter of the bar and 25 were the same, at 150 a quarter is 37.5, and the bar
+  would have gone red while he wasn't yet tired. A bar told no line keeps the quarter; amber under
+  half is still a share.
+- 2026-12-01 — **A charging monster for the Old Quarry, the Cragboar** (`docs/progress/quarry-charger-plan.md`),
+  approved as recommended (the user: "Approve as recommended"). Q1 the stone boar (PixelLab probe
+  candidates 7 and 15 the look to aim for); Q2 its name, Cragboar; Q3 it rushes along a row or a column
+  only, lining up first; Q4 blows clink off its stone hide except while it skids or is dazed; Q5 anything
+  that stops a rush short (a wall, a rock, a ledge, a pit's edge, the map's edge) dazes it 1.6 s, reaching
+  the hero ends in a 0.6 s skid, a full run in a 0.8 s skid, and a rock it hits is not broken; Q6 a rush
+  taken on the raised shield from the front dazes it as a wall does; Q7 its touch is one heart while it
+  stands, winds up or rushes, nothing while it skids or is dazed; Q8 the plan's numbers (health 6, speed
+  26, sight 96, wind-up 0.7 s, rush 150 px/s for up to six cells); Q9 one on each of floors 4, 5 and 6 in
+  the place of that floor's slime; Q10 drops iron ore x1, stone x3, a heart or nothing; Q11 the tell is the
+  pawing picture, a one-pixel shake, the goblin's "!" and a scrape. It counts as any monster for Combat,
+  has no night rules, and comes back on every visit.
+- 2026-12-01 — **The music is xDeviruchi's "16-Bit Fantasy & Adventure"** (`docs/progress/music-pack-plan.md`),
+  approved as recommended (the user: "Approve as recommended"). This replaces the rule "no external
+  audio" for music only: sound effects and fonts are still made in code. M1 the pack's files stay on the
+  user's computer, in `audio/music/xdeviruchi/`, left out of git: the licence forbids uploading them and
+  the repository is public; the baked tunes play wherever a pack file is missing. M2 the user downloads
+  the zip. M3 the nine tunes: village Definitely Our Town, countryside Where The Winds Roam, night and
+  homestead_night Silent Forest, marsh The Calm Before The Storm, mine Frozen Abyss, homestead Tales of
+  Firelight Town, dungeon Lost Shrine, boss Decisive Battle 1 (chosen by name, not by ear). M4 three new
+  tunes: `title` (Title Theme), `ending` (The Final of The Fantasy) and `final_boss` (Final Battle - For
+  Love, the Crypt Shade's), falling back to `village`, `village` and `boss`. M5 the pack's OGGs from
+  "Loopable + oneshot", looped at the pack's own points so an intro plays once. M6 each track levelled
+  by measurement to the baked tunes' loudness, one gain each in the data. M7 the credit "Music by Marllon
+  Silva (xDeviruchi)" at the foot of the title screen and on the ending screen, and in `docs/ASSETS.md`
+  with the composer's YouTube link. M8 `make_audio.gd` keeps baking the nine tunes as the fallback and
+  never writes in the pack's folder. Which track plays where is data (`data/rules/music.json`).
+- 2026-12-01 — **The sword: its look, its reach, a smoother swing** (`docs/progress/sword-plan.md`),
+  approved as recommended (the user: "Approve as recommended"). D1 the blade is a PixelLab picture held
+  at his paw, not lines drawn in code: the farm look's F9 is overturned for the blade only (the smear and
+  the charge's glint stay in code, on the art's pixel grid); D2 the probe's candidates 3 (wood) and 10
+  (iron); D3 each turned by script to 32 angles and cleaned by hand, `gameplay/art/sword.png`, never
+  turned by the engine; D4 the hit is the drawn blade: a sector centred on the grip (the paw), as long
+  as the sword from grip to point, the target's own circle counting as before, the wall check still
+  from his feet; D5 that length is 20 px for every attack, so one cell ahead is hit in every facing and
+  two cells up, but no longer two cells to the side or down; D6 `attacks.json`'s `reach` becomes the
+  sword's length and each attack gains a `grip` per facing, one source for the drawing and the hit;
+  D7 the hit stays live for the whole stroke at its full arc; D8 the blade is drawn back in the
+  wind-up, sweeps eased to the arc's end by 0.73 of the stroke and rests there; D9 a smear of whole
+  art pixels behind the tip replaces the trail and the ring at the reach; D10 more body pictures only
+  on the user's word after step 3; D11 the wooden and iron swords are the same length.
+- 2026-12-01 — **The Ember Hollow, step 1 of the lava cavern plan** (`docs/progress/lava-cavern-plan.md`,
+  L1 to L15 approved as recommended). Decided in the build, the simplest way, for the user's review:
+  floor 10's rocks are 2 gold and 1 coal until Ember Ore (step 2), as the plan says "gold and coal for
+  now"; its monsters take floor 9's `dungeon.json` numbers. The plan's rock at (2, 2) is at (2, 3): the
+  HUD's corner covers the rows above 3 of a dungeon's screen, and the quarry's rule is that nothing he
+  must see lies under it. The basalt floor is made by script from PixelLab's own basalt colours (a
+  plain colour and a grain, as the grass is): each of PixelLab's floor tiles is a lighter square in a
+  darker frame, which laid cell by cell shows a grid. The lava's frames are its first rolled along
+  (4, 4) pixels a frame, wrapping, as the water's were made. The rim's south side is the north's
+  mirrored (PixelLab drew it one row deep) and its corners an arc of the north rim made by script.
+  The lava's glow lights no pool round it (one engine light a block, so the floor stays under the
+  cap); it is steady. A map may name its own `"wall"` and `"face"` for the baker's faces. No new save
+  version: `quarry_10` is one more key in `mine.broken`, the lift's stop a flag.
+- 2026-12-01 — **The sword plan's step 2: the reach is the drawn blade** (`docs/progress/sword-plan.md`,
+  "Step 2 as built"). Decided in the build, for the user's review: `grip` holds a point for each of an
+  attack's three pictures (wind-up, strike, follow-through), not one, so the sword sits at the paw in
+  every picture; the hit's slice is centred on the **strike** picture's paw for the whole stroke, so
+  when a target is hit is as it was (D7) and in the strike's picture the drawn point is the slice's edge.
+  Where a frame shows no paw holding the sword (most of the up row, the side's follow-through), the
+  nearest believable point is chosen, at his shoulders' line or the strike's paw (the plan lists each).
+  Facing down the sword is in his left paw (the screen's right), the one both the down and up rows show
+  holding it. `CombatRules.in_arc` now counts a target whose own circle reaches over one of the
+  slice's straight edges, not only one whose centre is inside: D4's "the target's own circle counting"
+  made literal. From the paw, the heavy blow's and the lunge's narrow arcs held forward would otherwise
+  pass over a monster right before him; from his feet the difference had never shown. The raised sword
+  of the heavy blow is drawn whole, not foreshortened: a shorter picture would be a new picture.

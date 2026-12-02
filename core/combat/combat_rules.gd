@@ -3,10 +3,11 @@ extends RefCounted
 ## Pure combat geometry and rules (docs/TECH_DESIGN.md §4). Hitboxes and hurtboxes are circles;
 ## the sword's hitbox is a slice of a circle pointing the way the hero faces.
 
-## How far the sword reaches from the hero's feet (px), and the swing's width. The reach was 20
-## until the user asked for a longer one (2026-11-25): at 28 a swing reaches the cell two before
-## him straight ahead (a target's own radius counts too), where it reached only the next.
-const SWORD_REACH: float = 28.0
+## The sword's length from the grip to the point (px), and the swing's width. Since the sword
+## plan's step 2 (2026-12-01, the user's "Match the blade") the hit is the drawn blade: a slice
+## of this radius centred on the paw that holds it (SwordReach), not on his feet. (The reach was
+## 20 from his feet until 2026-11-25, then 28.)
+const SWORD_LENGTH: float = 20.0
 const SWORD_ARC_DEGREES: float = 120.0
 ## How finely clear_between() walks its line (px): well under a cell, so no cell is stepped over.
 const LINE_STEP: float = 2.0
@@ -21,14 +22,24 @@ static func circles_touch(a: Vector2, a_radius: float, b: Vector2, b_radius: flo
 
 
 ## Whether a target circle is touched by the slice of a circle around `origin` (radius `reach`)
-## that points along `facing` and spans `arc` radians. A target at the origin always counts.
+## that points along `facing` and spans `arc` radians: its centre in the slice, or its circle
+## over one of the slice's straight edges (the sword plan, step 2: with the slice centred on the
+## paw, a narrow arc held forward would otherwise pass over a target right before him whose
+## body it plainly touches). A target over the origin always counts.
 static func in_arc(origin: Vector2, facing: Vector2, arc: float, reach: float, target: Vector2, target_radius: float) -> bool:
 	var offset: Vector2 = target - origin
-	if offset.length() - target_radius > reach:
+	var distance: float = offset.length()
+	if distance - target_radius > reach:
 		return false
-	if offset.is_zero_approx() or facing.is_zero_approx():
+	if distance <= target_radius or facing.is_zero_approx() or arc >= TAU:
 		return true
-	return absf(facing.angle_to(offset)) <= arc / 2.0
+	if absf(facing.angle_to(offset)) <= arc / 2.0:
+		return true
+	for side: float in [-1.0, 1.0]:
+		var edge: Vector2 = facing.normalized().rotated(side * arc / 2.0)
+		if offset.distance_to(edge * clampf(offset.dot(edge), 0.0, reach)) <= target_radius:
+			return true
+	return false
 
 
 ## Whether a blow from `from` reaches `to` with nothing in the way: no cell on the straight line

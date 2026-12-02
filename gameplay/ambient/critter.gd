@@ -36,6 +36,12 @@ var _clock: float = 0.0
 var _blue: bool = false
 
 
+func _init() -> void:
+	# Moved every frame, not in the physics step: left out of the physics interpolation (the
+	# polish plan's step C), so it moves as smoothly as the screen shows.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
 ## Starts it moving, from the middle of the cell it was put in.
 func set_terrain(terrain: TerrainQuery, rng: RandomNumberGenerator) -> void:
 	var how: Dictionary = KINDS.get(kind, KINDS[&"chicken"])

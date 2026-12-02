@@ -21,6 +21,7 @@ const PLAYTEST_SLOT: int = 900
 const FULL: String = "full"
 const FULL_SLOT: int = 901
 const TITLE_SCENE: String = "res://ui/title_screen.tscn"
+const ENEMY_SCENE: String = "res://gameplay/enemies/enemy.tscn"
 const LOG_DIR: String = "user://playtests"
 ## Add this word to print every key pressed and what the words on screen were (to chase input bugs).
 const KEYS: String = "keys"
@@ -243,6 +244,17 @@ const SCENARIOS: Dictionary = {
 		"items": [[&"wooden_sword", 1], [&"pickaxe", 1], [&"bread", 5], [&"coin", 20]],
 		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
 	},
+	# On floor 5 of the quarry, at the west end of its long middle row, with the floor's own
+	# Cragboar at the row's east end (the quarry charger plan; since its step 3 one stands on each
+	# of floors 4 to 6, and the lift goes to 4). The sword, the Wooden Shield (F holds it up), the
+	# bow and arrows, a pickaxe and bread.
+	"charger": {
+		"area": &"quarry_5",
+		"cell": Vector2i(2, 6),
+		"items": [[&"wooden_sword", 1], [&"wooden_shield", 1], [&"bow", 1], [&"arrow", 20], [&"pickaxe", 1], [&"bread", 5]],
+		"flags": [&"took_wooden_sword", &"took_wooden_shield", &"took_hoe", &"took_watering_can", &"took_first_seeds",
+			&"planted_first_crop", &"quarry/lift/4"],
+	},
 	# On floor 7 of the quarry by its ladder, where the dark begins, with the Lantern, food, and
 	# the lift open to floors 4 and 7: for trying the deep floors and their Bogwisps.
 	"deep": {
@@ -265,6 +277,16 @@ const SCENARIOS: Dictionary = {
 			[&"copper_bar", 6], [&"iron_bar", 3], [&"gold_bar", 1], [&"crystal", 1],
 			[&"wheat", 8], [&"cherry_blossom", 3], [&"turnip_seeds", 4], [&"bread", 3], [&"coin", 20]],
 		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
+	# On floor 10 of the quarry, the Ember Hollow, by its ladder (the lava cavern plan, step 1),
+	# with the Iron Pickaxe, the Lantern, food, and the lift open to floors 4, 7 and 10: for
+	# walking the cavern round its lava and breaking its rocks.
+	"ember": {
+		"area": &"quarry_10",
+		"cell": Vector2i(8, 1),
+		"items": [[&"wooden_sword", 1], [&"iron_pickaxe", 1], [&"lantern", 1], [&"bread", 5], [&"vegetable_stew", 2]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop",
+			&"quarry/lift/4", &"quarry/lift/7", &"quarry/lift/10"],
+	},
 		"skills": {&"farming": 2, &"mining": 3},
 	},
 	# At the keep's entrance, with Elder Bram's word given: the wooden sword and nothing else, as a
@@ -412,7 +434,26 @@ func _start() -> void:
 				(game_state.get(&"skill_points") as Dictionary)[skill] = skills.thresholds[level - 1]
 			print("tools/playtest: starting with every skill at level %d." % level)
 	game_state.call(&"update_player", scenario["area"], scenario["cell"])
-	change_scene_to_file("res://world/areas/%s/%s.tscn" % [scenario["area"], scenario["area"]])
+	var scene_path: String = "res://world/areas/%s/%s.tscn" % [scenario["area"], scenario["area"]]
+	if not scenario.has("enemies") and not scenario.has("without"):
+		change_scene_to_file(scene_path)
+		return
+	# Monsters put in (or taken out) for the scenario only, before the area sets them up: one
+	# that is on no floor yet (the Cragboar).
+	var area: Node = (load(scene_path) as PackedScene).instantiate()
+	var interactables: Node = area.get_node(^"Interactables")
+	for gone: StringName in scenario.get("without", []):
+		var node: Node = interactables.get_node_or_null(NodePath(String(gone)))
+		if node != null:
+			interactables.remove_child(node)
+			node.free()
+	for extra: Array in scenario.get("enemies", []):
+		var enemy: Node2D = (load(ENEMY_SCENE) as PackedScene).instantiate()
+		enemy.set(&"enemy_id", extra[0])
+		enemy.name = String(extra[0]).capitalize().replace(" ", "")
+		enemy.position = (Vector2(extra[1]) + Vector2(0.5, 0.5)) * 16.0
+		interactables.add_child(enemy)
+	change_scene_to_node(area)
 
 
 ## The whole game, from the title screen, on its own save slot, with a log of what happens.

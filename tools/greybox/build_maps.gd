@@ -61,6 +61,8 @@ extends SceneTree
 ## A sketch may have a "legend" of its own (the Homestead's has): each character it names lays
 ## [kind, height] in its cell, and every other character leaves the map's base showing. Its
 ## "marks" then say which characters are spawn markers (character -> marker kind).
+## A map may name its "wall" and "face" (the Ember Hollow's basalt): the wall kind that shows
+## its face where floor lies south of it, and that face (default the quarry's cave wall).
 ## Optional looks, on the Decor layer (never read for movement):
 ## - "decor": blocks [x, y, width, height, kind] of GreyboxTiles.DECOR_KINDS;
 ## - "scatter": { "seed", "kinds": [[kind, percent], ...] } sprinkled over open ground,
@@ -279,11 +281,16 @@ const MAPS: Dictionary = {
 			[10, 0, 1, 9, 0, "inner_wall"],
 			[0, 8, 11, 1, 0, "inner_wall"],
 			[5, 8, 1, 1, 0, "doormat"],
-			[1, 2, 3, 1, 0, "shelf"],
-			[7, 2, 3, 1, 0, "shelf"],
-			[1, 7, 1, 1, 0, "barrel"],
-			[9, 7, 1, 1, 0, "barrel"],
-			[4, 4, 3, 2, 0, "rug"],
+			# Furnished for hens since the polish plan's step E (it had the house's shelves,
+			# barrels and rug), each in the cell of what it replaced: nest boxes, a roost, a
+			# feeder, a sack of grain, and straw where the rug lay.
+			[1, 2, 1, 1, 0, "nest_egg"],
+			[2, 2, 1, 1, 0, "nest_straw"],
+			[3, 2, 1, 1, 0, "nest_eggs"],
+			[7, 2, 3, 1, 0, "roost"],
+			[1, 7, 1, 1, 0, "feeder"],
+			[9, 7, 1, 1, 0, "grain_sack"],
+			[4, 4, 3, 2, 0, "straw"],
 		],
 	},
 	"barn": {
@@ -296,12 +303,16 @@ const MAPS: Dictionary = {
 			[10, 0, 1, 9, 0, "inner_wall"],
 			[0, 8, 11, 1, 0, "inner_wall"],
 			[5, 8, 1, 1, 0, "doormat"],
-			[2, 2, 3, 1, 0, "table"],
-			[6, 2, 3, 1, 0, "table"],
-			[1, 2, 1, 1, 0, "barrel"],
-			[9, 2, 1, 1, 0, "barrel"],
-			[1, 6, 1, 2, 0, "barrel"],
-			[9, 7, 1, 1, 0, "stool"],
+			# Furnished for sheep and cows since the polish plan's step E (it had tables,
+			# barrels and a stool), each in the cell of what it replaced: hay racks, stall
+			# doors, a milk churn, a grain bin, two bales, a pail, and straw on the floor.
+			[2, 2, 3, 1, 0, "hay_rack"],
+			[6, 2, 3, 1, 0, "stall_door"],
+			[1, 2, 1, 1, 0, "milk_churn"],
+			[9, 2, 1, 1, 0, "grain_bin"],
+			[1, 6, 1, 2, 0, "hay_bale"],
+			[9, 7, 1, 1, 0, "milk_pail"],
+			[4, 5, 3, 2, 0, "straw"],
 		],
 	},
 	"shed": {
@@ -1217,6 +1228,51 @@ const MAPS: Dictionary = {
 			[17, 0, 1, 1, "crystal_vein"],
 		],
 	},
+	# Floor 10, The Ember Hollow (the lava cavern plan, step 1, 2026-12-01): basalt round two
+	# pools of lava and a lake of it in the north-east, with cooled crust beside them. Lava is
+	# solid, as water is. "#" the basalt wall (its face where floor lies south of it), "." the
+	# basalt floor, "," crust, "~" lava, "o" a rock of the mine on the floor (the day's roll
+	# says which hold ore), "<" the floor below the ladder up. The ladder, the monsters and the
+	# way in are the scene's own nodes. (The plan's rock at (2, 2) is at (2, 3): the HUD's corner
+	# covers the cells above row 3 of a dungeon's screen, and nothing he must see lies under it.)
+	"quarry_10": {
+		"scene": "res://world/areas/quarry_10/quarry_10.tscn",
+		"size": Vector2i(20, 11),
+		"base": "basalt_wall",
+		"wall": "basalt_wall",
+		"face": "basalt_wall_face",
+		"prop_ground": "basalt_solid",
+		"sketch": [
+			"####################",
+			"#.....o.<.....#~~~~#",
+			"#............,,~~~~#",
+			"#.o~~~~..o....,,~~o#",
+			"#.~~~~~~,....o..,..#",
+			"#.~~~~~~,,.......o.#",
+			"#..~~~~..,..~~~~...#",
+			"#o..,,......~~~~~..#",
+			"#.o.....o...~~~~,o.#",
+			"#~~..o....,,,..o..##",
+			"####################",
+		],
+		"legend": {
+			".": ["basalt_floor", 0], "<": ["basalt_floor", 0], "o": ["basalt_floor", 0],
+			",": ["crust", 0], "~": ["lava", 0],
+		},
+		"marks": {"o": "rock"},
+		"blocks": [
+			[8, 0, 1, 1, 0, "ladder_up_basalt"],
+		],
+		"decor": [
+			[3, 0, 1, 1, "ember_seam"],
+			[11, 0, 1, 1, "ember_seam"],
+			[4, 1, 1, 1, "ash"],
+			[11, 3, 1, 1, "ash"],
+			[5, 8, 1, 1, "ash"],
+			[13, 9, 1, 1, "ash"],
+			[17, 6, 1, 1, "ash"],
+		],
+	},
 }
 
 
@@ -1269,7 +1325,7 @@ func _bake(map: Dictionary) -> Error:
 					continue
 				var detail: String = _detail(kind, x - int(block[0]), y - int(block[1]), block[2], block[3])
 				layer.set_cell(cell, GreyboxTiles.SOURCE_ID, GreyboxTiles.coords(detail, block[4]))
-	_cave_faces(layer, size)
+	_cave_faces(layer, size, str(map.get("wall", GreyboxTiles.CAVE_WALL)), str(map.get("face", GreyboxTiles.CAVE_WALL_FACE)))
 	var decor_error: Error = _decorate(root, layer, map, props)
 	if decor_error == OK:
 		decor_error = _spawns(root, map)
@@ -1340,10 +1396,11 @@ func _sketch_spawns(map: Dictionary) -> Array:
 	return out
 
 
-## A cave wall with anything but wall to its south shows its face.
-func _cave_faces(layer: TileMapLayer, size: Vector2i) -> void:
-	var wall: Vector2i = GreyboxTiles.coords(GreyboxTiles.CAVE_WALL)
-	var face: Vector2i = GreyboxTiles.coords(GreyboxTiles.CAVE_WALL_FACE)
+## A cave wall with anything but wall to its south shows its face. A map may name its own
+## "wall" and "face" kinds (the Ember Hollow's basalt); else the quarry's.
+func _cave_faces(layer: TileMapLayer, size: Vector2i, wall_kind: String = GreyboxTiles.CAVE_WALL, face_kind: String = GreyboxTiles.CAVE_WALL_FACE) -> void:
+	var wall: Vector2i = GreyboxTiles.coords(wall_kind)
+	var face: Vector2i = GreyboxTiles.coords(face_kind)
 	for y: int in size.y - 1:
 		for x: int in size.x:
 			var cell: Vector2i = Vector2i(x, y)
@@ -1423,6 +1480,8 @@ func _decorate(root: Node, height_layer: TileMapLayer, map: Dictionary, props: D
 		var prop: String = str(props[cell])
 		if prop == "prop_tree":
 			prop = _tree_kind(cell, props, map["size"])
+		elif prop == "prop_fence":
+			prop = _fence_kind(cell, props)
 		decor.set_cell(cell, GreyboxTiles.SOURCE_ID, GreyboxTiles.coords(prop))
 	# The Old Quarry's sketches draw their rails; a sketch with a legend of its own has none.
 	var rails: Array = [] if map.has("legend") else _sketch_marks(map, SKETCH_RAILS, "rails")
@@ -1433,7 +1492,8 @@ func _decorate(root: Node, height_layer: TileMapLayer, map: Dictionary, props: D
 			return ERR_INVALID_DATA
 		for y: int in range(block[1], block[1] + block[3]):
 			for x: int in range(block[0], block[0] + block[2]):
-				decor.set_cell(Vector2i(x, y), GreyboxTiles.SOURCE_ID, GreyboxTiles.coords(kind))
+				var laid: String = _chimney_kind(Vector2i(x, y), map) if kind == "chimney" else kind
+				decor.set_cell(Vector2i(x, y), GreyboxTiles.SOURCE_ID, GreyboxTiles.coords(laid))
 	var scatter: Dictionary = map.get("scatter", {})
 	if scatter.is_empty():
 		return OK
@@ -1496,10 +1556,30 @@ func _tree_kind(cell: Vector2i, props: Dictionary, size: Vector2i) -> String:
 		if Rect2i(Vector2i.ZERO, size).has_point(neighbour) and str(props.get(neighbour, "")) != "prop_tree":
 			hemmed_in = false
 	if hemmed_in:
-		return "prop_canopy"
+		return GreyboxTiles.canopy_kind(cell)
 	var grove: Vector2i = Vector2i(floori(float(cell.x) / GROVE), floori(float(cell.y) / GROVE))
 	var roll: int = _cell_hash(grove, 29) % 6
 	return "prop_tree" if roll < 3 else ("prop_tree_b" if roll < 5 else "prop_tree_c")
+
+
+## The fence at `cell`, joined to the fences beside it (polish step E): the tile for its bits,
+## north 1, east 2, south 4, west 8, as the placed fence is put together.
+func _fence_kind(cell: Vector2i, props: Dictionary) -> String:
+	var bits: int = 0
+	for way: Array in [[Vector2i.UP, 1], [Vector2i.RIGHT, 2], [Vector2i.DOWN, 4], [Vector2i.LEFT, 8]]:
+		if str(props.get(cell + (way[0] as Vector2i), "")) == "prop_fence":
+			bits |= int(way[1])
+	return GreyboxTiles.fence_kind(bits)
+
+
+## The chimney at `cell` (polish step E): stone or brick by the roof block it stands on.
+func _chimney_kind(cell: Vector2i, map: Dictionary) -> String:
+	var roof: String = ""
+	for block: Array in map.get("blocks", []):
+		var kind: String = str(block[5])
+		if kind.begins_with("roof") and Rect2i(block[0], block[1], block[2], block[3]).has_point(cell):
+			roof = kind
+	return GreyboxTiles.chimney_on(roof) if roof != "" else "chimney"
 
 
 ## Cells the hero uses or arrives at: every Interactables child (with its size, if it has

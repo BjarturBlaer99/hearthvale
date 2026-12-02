@@ -59,8 +59,13 @@ var _work_stroke: StringName = &""
 var _work_item: StringName = &""
 ## Made in _ready(), so a hero who is never put in a scene leaves nothing behind.
 var _held: HeldTool
+## The sword's picture in his paw (the sword plan, step 1), beside the Sword HitBox.
+var _sword_sprite: SwordSprite
 ## Seconds left of the shield shown jolted.
 var _block_hit_left: float = 0.0
+## Tells the engine's physics interpolation when the motor was put somewhere (arriving, a
+## respawn, a pit), so he and the camera are drawn there at once (the polish plan's step C).
+var _jumps: JumpWatch = JumpWatch.new()
 
 @onready var hurt_box: HurtBox = $HurtBox
 @onready var sword: Sword = $Sword
@@ -72,6 +77,8 @@ var _block_hit_left: float = 0.0
 func _ready() -> void:
 	_held = HeldTool.new()
 	add_child(_held)
+	_sword_sprite = SwordSprite.new()
+	add_child(_sword_sprite)
 	hurt_box.hit_taken.connect(_on_hit_taken)
 	EventBus.shake.connect(shake)
 
@@ -237,12 +244,23 @@ func held_tool() -> HeldTool:
 	return _held
 
 
+## The sword's picture in his paw (shown while he swings or charges).
+func sword_sprite() -> SwordSprite:
+	return _sword_sprite
+
+
 ## Moves the node to the motor's position and redraws (after anything outside the
-## physics step moves the hero).
+## physics step moves the hero). If the motor was placed since (place()), he and the camera
+## are drawn there at once, not slid there across a physics step.
 func sync_from_motor() -> void:
-	position = motor.position
+	_jumps.follow(self, motor)
 	_update_sword()
 	_update_visuals()
+
+
+## How many times he has been drawn at once where he was put (for tests).
+func interpolation_resets() -> int:
+	return _jumps.resets
 
 
 func _physics_process(delta: float) -> void:
@@ -412,6 +430,8 @@ func _on_hit_taken(hit: Hit) -> void:
 		if motor.take_blocked(GameState.block_rules().kept_push(hit.push), GameState.block_rules().guard):
 			GameState.spend_energy(GameState.energy_cost(EnergyRules.BLOCK))
 			EventBus.sound.emit(&"clink")
+			# Whatever struck it is told (a Cragboar's rush meets it as a wall).
+			EventBus.blow_blocked.emit(hit.source)
 			_block_hit_left = BLOCK_HIT_TIME
 			if get_parent() != null:
 				Burst.spawn(get_parent(), position + Vector2(facing_direction()) * 7.0 + Vector2(0.0, -8.0), &"spark")
@@ -458,22 +478,34 @@ func _update_sword() -> void:
 			sword.end_swing()
 		sword.show_charge(motor.facing, ItemIcons.name_for(StringName(str(best_sword().get("id", "")))), _attacks.is_charged())
 		_put_sword_behind(sword.points_up())
+		_show_sword_sprite()
 		return
 	elif sword.charging:
 		sword.end_charge()
 	if not motor.is_attacking():
 		if sword.active:
 			sword.end_swing()
+		_show_sword_sprite()
 		return
 	sword.progress = (motor.state as PlayerAttackState).progress()
 	_put_sword_behind(sword.points_up())
 	sword.queue_redraw()
+	_show_sword_sprite()
+
+
+## The sword's picture where the Sword says the blade is, or none.
+func _show_sword_sprite() -> void:
+	if _sword_sprite != null:
+		_sword_sprite.follow(sword)
 
 
 ## Draws the blade behind the hero (pointing up, away from the viewer) or over him.
 func _put_sword_behind(behind: bool) -> void:
 	if behind != (sword.get_index() < _sprite.get_index()):
 		move_child(sword, _sprite.get_index() if behind else -1)
+	# The sword's picture just over the Sword's own drawing (its trail), on the same side of him.
+	if _sword_sprite != null and _sword_sprite.get_index() != sword.get_index() + 1:
+		move_child(_sword_sprite, sword.get_index() + (1 if _sword_sprite.get_index() > sword.get_index() else 0))
 
 
 func _update_visuals() -> void:
@@ -568,10 +600,15 @@ func set_camera_bounds(bounds: Rect2i) -> void:
 			@warning_ignore("integer_division")
 			limits.position[axis] = bounds.position[axis] - (view[axis] - bounds.size[axis]) / 2
 			limits.size[axis] = view[axis]
+	if limits == camera_limits():
+		return
 	_camera.limit_left = limits.position.x
 	_camera.limit_top = limits.position.y
 	_camera.limit_right = limits.end.x
 	_camera.limit_bottom = limits.end.y
+	# A new room is a cut, not a slide across a physics step.
+	if _camera.is_inside_tree():
+		_camera.reset_physics_interpolation()
 
 
 ## Where the camera may look (for tests): its limits as a rectangle.

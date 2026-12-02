@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## The Old Quarry (mining, phase 1): its mouth in the North Fields, its entrance hall, nine
-## floors in three bands, the Pickaxe, rocks that stay broken until morning, the day's roll of
+## floors in three bands (and since the lava cavern plan a tenth, the Ember Hollow: its own
+## tests are tests/world/ember_hollow_test.gd), the Pickaxe, rocks that stay broken until morning, the day's roll of
 ## ore and ladder, the lift, a fall that ends in the hall, the clock underground, the dark
 ## floors and their Bogwisps, and the heart piece on the last.
 
@@ -17,9 +18,15 @@ const MOUTH_ROW: int = 6
 const FLOORS: Dictionary = {
 	# One more monster on each floor below the first (harder dungeons, 2026-11-23).
 	1: [16, {&"slime": 2}], 2: [16, {&"slime": 3, &"goblin_archer": 1}], 3: [16, {&"slime": 4, &"goblin_archer": 1}],
-	4: [16, {&"bat": 3, &"slime": 1}], 5: [16, {&"bat": 2, &"goblin_archer": 1, &"slime": 1}], 6: [16, {&"bat": 2, &"goblin_archer": 2, &"slime": 1}],
+	# On 4 to 6 a Cragboar in the slime's place (the quarry charger plan's step 3, 2026-12-02).
+	4: [16, {&"bat": 3, &"cragboar": 1}], 5: [16, {&"bat": 2, &"goblin_archer": 1, &"cragboar": 1}], 6: [16, {&"bat": 2, &"goblin_archer": 2, &"cragboar": 1}],
 	7: [14, {&"bogwisp": 3}], 8: [14, {&"bogwisp": 4}], 9: [17, {&"bogwisp": 5}],
+	# The Ember Hollow (the lava cavern plan, step 1): dim, not dark, its ladder in basalt.
+	10: [12, {&"bat": 2, &"goblin_archer": 2}],
 }
+## The floors that are dark (7 to 9), and the last floor.
+const DARK_FLOORS: Array[int] = [7, 8, 9]
+const LAST_FLOOR: int = 10
 ## The cells the HUD's corner covers at a dungeon's size: nothing he must see is under it.
 const UNDER_THE_HUD: Rect2i = Rect2i(0, 0, 5, 3)
 ## A number for the mine's rolls, so a test knows today's and tomorrow's.
@@ -133,7 +140,7 @@ func test_every_floor_has_its_rocks_its_monsters_and_a_way_out() -> void:
 		assert_str(area.area_name).override_failure_message(where + " says which floor it is").ends_with("Floor %d" % floor)
 		assert_bool(area.underground).override_failure_message(where + " is underground").is_true()
 		assert_that(area.music).is_equal(&"mine")
-		assert_bool(area.dark).override_failure_message(where + ": the dark begins at floor 7").is_equal(floor >= 7)
+		assert_bool(area.dark).override_failure_message(where + ": the dark is floors 7 to 9").is_equal(DARK_FLOORS.has(floor))
 		assert_that(area.fall_area).override_failure_message(where + ": a fall ends in the hall").is_equal(rules.hall)
 		assert_that(area.fall_entry).is_equal(MineRules.ARRIVAL)
 		assert_that(area.grid.size).override_failure_message(where + " is one screen").is_equal(Vector2i(20, 11))
@@ -148,7 +155,7 @@ func test_every_floor_has_its_rocks_its_monsters_and_a_way_out() -> void:
 		var up: AreaExit = area.interactables.get_node(^"LadderUp")
 		assert_that(up.cell()).is_equal(arrival + Vector2i.UP)
 		assert_that(up.target_area).is_equal(rules.hall)
-		assert_that((area.get_node(^"Height") as TileMapLayer).get_cell_atlas_coords(up.cell())).is_equal(GreyboxTiles.coords("ladder_up"))
+		assert_that((area.get_node(^"Height") as TileMapLayer).get_cell_atlas_coords(up.cell())).is_equal(GreyboxTiles.coords("ladder_up_basalt" if floor == LAST_FLOOR else "ladder_up"))
 		# Every rock and every monster can be got to, breaking rocks on the way.
 		var reach: Dictionary = _reach(area, arrival, true)
 		for rock: Rock in area.rocks():
@@ -163,7 +170,7 @@ func test_every_floor_has_its_rocks_its_monsters_and_a_way_out() -> void:
 			if rock.kind != MineRules.STONE:
 				held[rock.kind] = int(held.get(rock.kind, 0)) + 1
 		assert_dict(held).override_failure_message(where + ": today's ore").is_equal(rules.ores_of(floor))
-		assert_bool(area.ladder_cell() == MineRolls.NO_CELL).override_failure_message(where + ": a ladder down, but for the last").is_equal(floor == 9)
+		assert_bool(area.ladder_cell() == MineRolls.NO_CELL).override_failure_message(where + ": a ladder down, but for the last").is_equal(floor == LAST_FLOOR)
 		assert_object(area.ladder()).override_failure_message(where + ": the ladder is hidden").is_null()
 
 
@@ -175,17 +182,17 @@ func test_the_pickaxe_breaks_a_plain_rock_in_two_blows_for_two_energy_each() -> 
 	assert_bool(floor.use_item()).is_true()
 	assert_bool(rock.broken).override_failure_message("one blow doesn't break it").is_false()
 	assert_int(rock.blows_left).is_equal(1)
-	assert_float(GameState.energy).is_equal(98.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 2.0)
 	# The sound comes when the tool lands (tool polish).
 	Steps.to_the_blow(floor)
 	assert_array(_heard).contains([&"pick"])
 	assert_bool(floor.player.motor.is_attacking()).override_failure_message("he stands still for the blow").is_true()
 	assert_bool(floor.use_item()).override_failure_message("not again until the blow is done").is_false()
-	assert_float(GameState.energy).is_equal(98.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 2.0)
 	_finish(floor)
 	assert_bool(floor.use_item()).is_true()
 	assert_bool(rock.broken).is_true()
-	assert_float(GameState.energy).is_equal(96.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 4.0)
 	assert_int(GameState.health).override_failure_message("mining never costs a heart").is_equal(hearts)
 	Steps.to_the_blow(floor)
 	assert_array(_heard).contains([&"rock_break"])
@@ -202,7 +209,7 @@ func test_a_swing_at_nothing_costs_nothing_and_says_so() -> void:
 	assert_bool(floor.use_item()).is_false()
 	assert_str(floor.hud.message_text()).is_equal(MineRules.NOTHING_WORDS)
 	assert_array(_heard).contains([&"nope"])
-	assert_float(GameState.energy).is_equal(100.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy())
 	assert_that(floor.player.motor.cell).is_equal(arrival)
 	# With the pickaxe in hand the left click is the sword's unless he faces a rock.
 	_heard.clear()
@@ -229,7 +236,7 @@ func test_only_the_pickaxe_breaks_a_rock() -> void:
 	assert_bool(rock.broken).is_false()
 	assert_int(rock.blows_left).is_equal(2)
 	assert_object(rock.get(&"hurt_box")).override_failure_message("no blast or blade reaches it").is_null()
-	assert_float(GameState.energy).override_failure_message("three swings of the sword").is_equal(98.5)
+	assert_float(GameState.energy).override_failure_message("three swings of the sword").is_equal(GameState.max_energy() - 1.5)
 
 
 func test_ore_shows_in_the_rock_takes_its_blows_and_lies_where_the_rock_stood() -> void:
@@ -244,7 +251,7 @@ func test_ore_shows_in_the_rock_takes_its_blows_and_lies_where_the_rock_stood() 
 		assert_bool(floor.use_item()).is_true()
 		_finish(floor)
 	assert_bool(iron.broken).is_true()
-	assert_float(GameState.energy).is_equal(94.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 6.0)
 	var drop: ItemDrop = _drop_at(floor, iron.cell())
 	assert_object(drop).override_failure_message("the ore lies where the rock stood").is_not_null()
 	assert_that(drop.item_id).is_equal(&"iron_ore")
@@ -282,7 +289,7 @@ func test_the_ladder_is_under_a_plain_rock_and_leads_to_the_floor_below() -> voi
 
 
 func test_the_last_floor_has_no_ladder_down() -> void:
-	var floor: AreaController = _floor(9)
+	var floor: AreaController = _floor(LAST_FLOOR)
 	assert_that(floor.ladder_cell()).is_equal(MineRolls.NO_CELL)
 	for rock: Rock in floor.rocks():
 		rock.strike()
@@ -302,7 +309,7 @@ func test_broken_rocks_stay_broken_today_and_are_whole_tomorrow_rolled_anew() ->
 		for blow: int in 2:
 			assert_bool(floor.use_item()).is_true()
 			_finish(floor)
-	assert_float(GameState.energy).is_equal(92.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 8.0)
 	# He leaves and comes back the same day: both are gone, and the ladder stands open.
 	floor = _floor(1)
 	assert_dict(_kinds(floor)).override_failure_message("the same roll all day").is_equal(today)
@@ -381,7 +388,7 @@ func test_a_fall_in_the_mine_ends_in_the_hall_whole_with_what_he_carries() -> vo
 	assert_dict(GameState.player).is_equal({"area": "quarry", "entry": "ladder"})
 	assert_int(GameState.health).override_failure_message("whole again").is_equal(GameState.max_health())
 	assert_int(GameState.item_count(&"copper_ore")).override_failure_message("he keeps what he carries").is_equal(7)
-	assert_float(GameState.energy).override_failure_message("a fall gives no energy back").is_equal(60.0)
+	assert_float(GameState.energy).override_failure_message("a fall gives no energy back").is_equal(GameState.max_energy() - 40.0)
 	assert_str(GameState.arrival_notice).is_equal(AreaController.FELL_WORDS)
 	var hall: AreaController = _load(HALL)
 	assert_that(hall.player.motor.cell).override_failure_message("by the ladder").is_equal(Vector2i(11, 6))

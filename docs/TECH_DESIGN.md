@@ -66,7 +66,13 @@ res://
   - Sealed cells (closed doors) block everything: walkers, fliers and arrows.
   - **Pits** (`TerrainQuery.set_pit`) are a drop for walkers, whatever the heights: the hero can step in, enemies
     (who never drop) keep out, and fliers and arrows cross. The area takes it from there (§6).
-- `HeightShading` draws what square tiles can't show, once, at load:
+- `HeightShading` draws what square tiles can't show, once, at load. **Since the polish plan's B1 (2026-12-01)**
+  what it draws is put together once as a list of commands (pictures, fills, one-pixel lines: `commands()`) and
+  drawn in another order (`batched()`): each kind in long runs, a command moved past one of another kind only
+  where they touch no pixel in common (`reach_of()`; a test holds every map to it), so the engine draws it in
+  a few batches (the keep's 400 draw calls became 51) and the picture is the same pixel for pixel. It is not
+  one picture as `WallRelief` is: its lines are a screen pixel thin and its shades are blended one over
+  another, which a picture at the game's scale can't give exactly.
   - from the grid: cliff faces with a dark lip below drops (earthy outdoors, cut stone in dungeons), soft shadows
     below solid things, and thin edges beside lower neighbours
   - from the Height layer (`find_ground_edges`, tested), **soft edges**: grass frays over the edge of a path
@@ -138,7 +144,8 @@ res://
   - sprinting (`sprinting`): the leaning run frames, and a longer stride (`RUN_STRIDE`) so the feet keep pace
   - a swing by `attack_progress` (the motor's): wind-up until `WINDUP_UNTIL`, the slash, the follow-through
     from `FOLLOW_FROM`, each drawn for every facing. Pictures only: the sword's HitBox is live for the whole
-    swing, as before, and is measured from his feet. `Sword.HAND` (his belt) is only where the blade is drawn from
+    swing, as before. Which of an attack's three pictures shows is `attack_step(kind, progress)`, which also picks
+    the paw `SwordReach` lays the sword at (the sword plan, step 2)
   - the sword's other attacks by `attack_kind` (attacks-shield-bow plan, steps A and B), in columns of their own
     after the work poses: the heavy blow raised until `HEAVY_RAISED_UNTIL`, struck, then followed through from
     `HEAVY_FOLLOW_FROM`; the lunge drawn back, thrust and recovered; the `CHARGE` pose; and the spin's
@@ -150,7 +157,8 @@ res://
   - **He is short, the art pack's own** (farm-look plan, phase E, 2026-11-26; he was two cells tall from P1e):
     frames are the pack's 32x32 (`FRAME_SIZE`) with his feet at `FEET` (16, 24), his soles on row 23 and room
     below for a lunge or a fall, drawn up from his feet, so he stands on the same spot and collides as he did.
-    `Sword.HAND` is his belt at (0, -6); what he holds up is drawn at `HOLD_OFFSET` (-8, -31), resting on his
+    The sword is held at the paw of each picture (`SwordReach`; `Sword.HAND` is gone since the sword plan's
+    step 2); what he holds up is drawn at `HOLD_OFFSET` (-8, -31), resting on his
     hold pose; his reflection in water is laid from his soles (`Reflections`)
 
   `hold_up(icon)` shows that last pose, with the item's picture above the hands, for `HOLD_TIME`. The area calls
@@ -206,18 +214,30 @@ res://
   - Every physics frame, `AreaController.resolve_combat()` lets each active HitBox hit the other team's HurtBoxes
     it touches. A `Hit` carries damage, a push and the source. Contacts are checked in code with `CombatRules`
     (pure), not with physics Area2Ds, so they match the grid-checked movement and stay deterministic in tests.
-  - The sword (`Sword`, a HitBox child of the hero) is a 120° arc with 28 px reach from his feet
-    (`CombatRules.SWORD_REACH`; it was 20 until the user asked for a longer one on 2026-11-25), and hits each
-    target once per swing. With a target's own radius (6 for a monster, a weed, a pot or a crystal) a swing takes
-    in the next cell all round the front and the cell two straight ahead. **A blow never passes through a wall:**
+  - The sword (`Sword`, a HitBox child of the hero) hits each target once per swing. **Its reach is the drawn
+    blade** (the sword plan, step 2, 2026-12-01; the user's "Match the blade"): a slice of a circle centred on
+    the paw that holds the sword, as long as the sword from grip to point (`CombatRules.SWORD_LENGTH`, 20, the
+    picture's `SwordArt.LENGTH`), across the attack's arc. `SwordReach` (`core/combat/`, pure) reads where the
+    paw is from `attacks.json`'s `grip` (per attack, per facing, one point for each of its three pictures,
+    measured from the hero's frames; the side's mirrored facing right) and says the slice's centre (the strike
+    picture's paw; the spin's middle of him, `grip.from`), its radius (the spin's adds `grip.out`, the paw's way
+    along the blade), the point at an angle, and whether a target is hit. The `Sword` takes the slice through
+    `HitBox.centre` (an arc's centre may sit off its node; knockback is still pushed from his feet), and
+    `blade_pose()` lays the picture at the paw of the picture of him shown (`PlayerAnimator.attack_step()`), so
+    in the strike's picture the drawn point is the slice's edge. The slice is live for the whole stroke at its
+    full arc, as before. A target counts when its own circle touches the slice: its centre inside, or its circle
+    over one of the slice's straight edges (`CombatRules.in_arc`, since step 2). The paw is high (7 to 14 px
+    above his feet), so a slash reaches a cell in every facing and two only up the screen. (Until step 2 it
+    was a 120° arc of 28 px from his feet, `SWORD_REACH`; 20 before 2026-11-25.) **A blow never passes through a wall:**
     `Sword.touches()` also asks `CombatRules.clear_between()` (pure) whether any cell on the line from his feet
     to the target, leaving out the two ends, stops a blow (`TerrainQuery.stops_blow(cell, level)`: a solid cell,
     a closed door, off the map, or ground higher than his own; stairs, pits, lower ground and whatever merely
     stands in a cell don't). A line that only grazes a blocking cell's corner (within `GRAZE`, 3 px, of an edge
     with open ground across it) is let by, so a blow at something diagonally beside him is as it was; the seam
     between two walls lets nothing by. Higher ground stops it so the crystals on raised platforms in the keep and
-    the cistern, placed for the bow, stay the bow's. The drawn blade is `SWORD_REACH * 0.65` long (13 px at 20,
-    18 at 28) and a faint sweep at the reach round his feet shows the ground the swing covers. Its damage, knockback and cooldown come from the strongest `weapon_melee` item held
+    the cistern, placed for the bow, stay the bow's. The wall check is still from his feet, not the paw. The
+    blade is a picture (`SwordSprite`, step 1); a faint sweep at the slice's edge, round the paw, shows the ground
+    the swing covers. Its damage, knockback and cooldown come from the strongest `weapon_melee` item held
     (`CombatRules.best_melee_weapon`). Hazards (brambles) are HitBoxes on the enemy team.
   - The hero's HurtBox takes hits through the motor (knockback and invincibility), then `GameState.damage()`.
   - At zero hearts the area waits `RESPAWN_DELAY`, then puts the hero back at its **entrance** (where they
@@ -263,8 +283,9 @@ res://
   `use_hand()` and Space both call it); `_follow_attacks()` steps it after the motor each physics frame, with
   "held" being Space or the left click down. A press made in code (a test's `swing()`) is not held and never
   charges; a test that drives the hero only through `motor.step()` never runs the combo. The `Sword` HitBox
-  takes each attack's arc and reach, draws each its way in code, and is drawn behind him when the blade
-  points up (`points_up()`).
+  takes each attack's arc, and its reach from `SwordReach` (each attack's `reach` is the sword's length,
+  20 for all four: the heavy blow and the lunge reach further only because his paw does), and is drawn
+  behind him when the blade points up (`points_up()`).
 - **The shield** (attacks-shield-bow plan, step C): an item of type `shield`, carried (`GameState.has_shield()`),
   never on the item bar. `PlayerController._follow_block()` raises it while the action `block` (F, a pad's left
   trigger) is held and he is free and on his feet. `_on_hit_taken()` asks `BlockRules` (pure,
@@ -297,6 +318,27 @@ res://
         it stands still, and only now do blows hurt, with a flinch between them.
       - When the binding ends it emits `snuffed` (its node puts the braziers out) and haunts again.
       - At `rage_at` health it drifts faster and throws a bolt every `bolt_every` seconds.
+    - `wisp` (the Bogwisp, Willowmere at night, §26)
+    - `charger` (the Cragboar, the Old Quarry; `docs/progress/quarry-charger-plan.md`, step 1, 2026-12-01):
+      `ChargerBrain`, its numbers the data's `"charge"` object (`reach`, `lane`, `windup`, `rush_speed`,
+      `rush_cells`, `touch`, `daze`, `recover`, `recover_hit`, `rest`; each has a default in
+      `ChargerBrain.DEFAULTS`, and DataRegistry checks each is a number above 0).
+      - Idle and wandering as a slime does, until he is within `sight`. Then `chase` is lining up: it walks
+        (its `speed`) to share his row or column along the shorter way (the other way if that one is
+        blocked), then along it toward him.
+      - `windup` once he is within `lane` px of its row or column and within `reach` along it: still, facing
+        him, the aim fixed as it begins (one of the four ways). A step aside in the tell is always in time.
+      - `rush` along the aim at `rush_speed`, at most `rush_cells` cells. A step that covers less than asked
+        was stopped (a wall, a rock's occupied cell, higher or lower ground, a pit, the map's edge: its
+        `GridBody` walks and keeps to its level): `dazed` for `daze`, and the signal `crashed(at)`. Nearer
+        to him than `touch` (strictly, as touches are measured): `skid` for `recover_hit`, `reached` set. Its
+        full length: `skid` for `recover`. Then `rest`, then lining up again.
+      - `take_hit()` lands only while it skids or is dazed (`is_open()`), each blow followed by a
+        `HURT_TIME` flinch that keeps it where it is (no knockback, no `hurt` state). Anything else is
+        refused (`is_armoured()`), and wakes it if it was idle or wandering.
+      - `touch_hurts()`: its touch is live but while dazed or skidding, except the first `REACH_CONTACT`
+        (0.1 s) of a skid that came of reaching him: that is the rush's blow.
+      - `daze()` (the shield): only while it rushes, or in that same first moment of a skid.
   - Wandering stays within `LEASH` of home; it notices the hero within `sight` and gives up beyond
     `sight × LOSE_FACTOR`.
   - A hit costs health, knocks it back and stuns it briefly (no further hits). At zero it dies. A brain is told
@@ -305,6 +347,26 @@ res://
 - **Nodes:**
   - `Enemy` (`gameplay/enemies/`) follows its brain and draws a placeholder. It has a HurtBox (the sword hits it)
     and a contact HitBox (touching it hurts the hero).
+  - **A Cragboar** (`behaviour: "charger"`) is an `Enemy` too:
+    - Its HitBox is set from `ChargerBrain.touch_hurts()` after each step: at rest while it skids or is dazed.
+    - A blow its brain refuses while armoured (not a `contact` one) clinks: the sound `clink`, a `spark`
+      burst and a star drawn on it, no damage. A blow that lands is any monster's (flash, spark, `hit`).
+    - `crashed` throws the `chips` burst at its face, the sound `charger_crash` and a small shake; the
+      states are heard as `charger_paw` (the wind-up), `charger_rush` and `stun` (dazed).
+    - **The shield:** the hero's controller emits `EventBus.blow_blocked(at)`, the blocked hit's source,
+      whenever the raised shield takes a blow. The Cragboar whose HitBox is at that point is told
+      `daze()`. Systems talk through the bus, never to each other.
+    - **Its pictures** (step 2) are `gameplay/art/cragboar.png`, PixelLab's stone boar: 13 frames of 32x24
+      (`Enemy.CRAGBOAR_FRAMES`; its side is 30 px long), its feet at (16, 23), the side frames facing left
+      and mirrored for right. `Enemy.cragboar_frame()` picks one: front, back or side by its facing; the
+      stand and step pictures swap as it walks (`CRAGBOAR_STEP`, 0.18 s), the wind-up holds its pawing
+      picture, the rush swaps its rush and step pictures (`CRAGBOAR_GALLOP`, 0.08 s), and a skid or a daze
+      shows `dazed` (from the front, every facing). Drawn in code over it: the one-pixel shake and the
+      goblin's "!" through the wind-up, three sparks circling it while dazed, the clink's star.
+    - The quarry's floors strengthen it as any monster (health 9, its walk 28.6), never its rush. One stands
+      on each of floors 4, 5 and 6 in the slime's place (step 3), on a long open row: the node `Cragboar`
+      in each floor's `Interactables`, at (16, 4), (16, 6) and (17, 8). `tools/playtest.gd -- charger`
+      starts on floor 5 by its own.
   - Beaten, it rolls `DropTable` and leaves a `HeartPickup` or an `ItemDrop` (coins, collected by touch).
   - `Arrow` is a flying HitBox that stops at solid tiles. A boss's `bolt` is one drawn as a glowing orb.
   - A drop from an enemy on raised ground falls to the foot of the ledge, where the hero can reach it.
@@ -711,7 +773,18 @@ run headless; see CLAUDE.md for the command and gotchas.
   nothing to choose.
 
 ## 13. Audio & feel
-- **Made in code, baked to files** (no external assets):
+- **The music is xDeviruchi's "16-Bit Fantasy & Adventure"** (since 2026-12-01,
+  `docs/progress/music-pack-plan.md`): `data/rules/music.json`, read by `MusicTracks` (`core/audio/`, pure),
+  names for each tune (`Audio.MUSIC`) the pack's OGG, where its loop starts and how long it is (in samples
+  at 44.1 kHz, the pack's own table), its gain (levelled by RMS to the baked tune it replaces) and the baked
+  tune to play without it (`baked`, the tune's own id if none: `title` and `ending` fall back to `village`,
+  `final_boss` to `boss`). The OGGs are in `audio/music/xdeviruchi/`, **left out of git** (the licence
+  forbids uploading them; the repository is public): `Audio.play_music()` plays the pack's file when it is
+  there (`AudioStreamOggVorbis`, `loop_offset` at the loop's start, so an intro plays once; each loopable
+  file ends at its loop's end), else the baked WAV, looped whole. `Audio.playing_pack` says which; tests
+  point `Audio.pack_folder` elsewhere for a copy without the pack. The credit "Music by Marllon Silva
+  (xDeviruchi)" (`MusicTracks.CREDIT`) is on the title and the ending.
+- **Sound effects and the fallback tunes are made in code, baked to files:**
   - `Synth` (`core/audio/`, pure) makes samples: square (with duty), triangle, sine, saw and noise; pitch sweeps;
     attack and release; mixing; a note sequencer; and PCM16.
   - Notes are written `C4:2` (a note and its length in eighth notes); `R` is a rest, and drum tracks use `K`, `S`
@@ -723,9 +796,10 @@ run headless; see CLAUDE.md for the command and gotchas.
   - Effects: `EventBus.sound(id)` plays on one of eight voices on the `SFX` bus.
   - Music: `EventBus.music_requested(id)` loops on the `Music` bus (the same tune again carries on; empty stops).
     Each area names its `music`: village tunes for the village and its houses, countryside outdoors, dungeon
-    underground. The title plays the village tune. Out of doors at night the area asks for the night's tune
+    underground. The title plays `title` and the ending `ending`. Out of doors at night the area asks for the night's tune
     in place of its own (§19).
   - A `Boss` asks for its `fight_music` when it wakes, and gives the area's tune back when it resets or falls.
+    The Crypt Shade's is `final_boss`.
   - Headless it keeps track but plays nothing (no one hears it, and a sound playing at quit races the dummy mixer).
 - **Who sounds:** the node where the action happens emits the sound.
   - The hero: sword, hurt.
@@ -833,7 +907,12 @@ run headless; see CLAUDE.md for the command and gotchas.
     - `brightness_at()` and `lights()`, the rules play depends on, are untouched.
   - **Soft shadows** (P1b): `SoftShadow.draw(canvas, center, radii, strength)` (`gameplay/effects/`) draws the
     shadow under every actor, pickup and prop: a dark heart and a fainter rim, in violet. `SoftShadowNode` is the
-    same as a node, for the hero's scene. `HeightShading` casts its shadows `CAST` pixels (six) in two steps:
+    same as a node, for the hero's scene. **Since the polish plan's B2 (2026-12-01)** the shadows of the
+    breakables and rocks below a map's first row are drawn by one node, `ShadowBatch`, as one list of triangles
+    (each ring a fan of `SoftShadow.outline()`, in the order the things are drawn); it is the area's last child at
+    y 0, so it sorts after everything lying on the ground and before everything standing from the second row
+    down, and nothing is drawn between a thing's shadow and its picture. Each says its shadow with `shadow()` and
+    draws only its picture; a breakable or rock runs `_process()` only while a blow shakes it. `HeightShading` casts its shadows `CAST` pixels (six) in two steps:
     the whole shadow in `SHADE_FAR`, the nearer half again in `SHADE_NEAR`.
   - **Cast shadows:** `HeightShading.cast_on(grid, cell)` says whether a taller solid cell to the west (or
     north-west) shades an open cell; the sun stands in the north-west.
@@ -972,7 +1051,7 @@ run headless; see CLAUDE.md for the command and gotchas.
   `tools/playtest.gd` takes an hour after a scenario's name.
 
 ## 17. Energy
-- **The rules are data** (`data/rules/energy.json`, in `docs/data/rules.schema.json`): a full bar (100), what
+- **The rules are data** (`data/rules/energy.json`, in `docs/data/rules.schema.json`): a full bar (150; 100 until the user's word of 2026-12-01), what
   things cost (`sprint_per_second`, `swing`, `shot`), when the hero is tired (`low`: under 25 he moves at 85%
   and the sword's cooldown is 1.3 times as long), when he can't sprint (`no_sprint_below`: 10), and what
   collapsing costs (`collapse`: he wakes with half a bar, and loses a tenth of his coins, 30 at most).
@@ -1448,6 +1527,22 @@ pass (phase 3: Tilda buys ore and bars, two favours, eight days played) is §29.
   shows two lists, the pack and the chest; left and right turn from one to the other, and a line chosen
   moves that stack across, as much of it as there is room for (`GameState.store_put()`, `store_take()`).
   A list a move empties hands the cursor to the other.
+- **The Ember Hollow (floor 10; the lava cavern plan, step 1, 2026-12-01).** `quarry_10`, "The Ember
+  Hollow, Floor 10", is the mine's tenth floor in `mine.json` (gold and coal until Ember Ore, step 2),
+  so floor 9 now rolls a ladder down; the lift stops at 4, 7 and 10. Underground, not dark: its ambient
+  is its own (`Ambience.OWN_AMBIENT`, the dungeon's dimness warmed toward red). Its sketch has a legend
+  of its own and names its `"wall"` and `"face"` (basalt), which `_cave_faces()` takes in place of the
+  quarry's. **Lava** (`GreyboxTiles.LAVA`, atlas row 38) is solid at height 0 as water is, and plays
+  `LAVA_FRAMES` frames at `LAVA_FRAME_TIME` (the TileSet's animation, as water's): the still world's
+  second exception, at the user's word (L6). It is not water: `ground_at()` says "" and no can is
+  filled at it, and it has no `WaterSurface` or reflections. `HeightShading` finds its edges as it
+  finds water's, as `RIM` (`EdgeAtlas.rim()`, row 10 of `ground_edges.png`). **Its glow** is
+  `LavaGlow` (pure): one steady GLOW light for each block of three by three cells holding lava, at
+  the middle of its lava, wider the more it holds, at most `LavaGlow.MOST`, with `"pool": false` so
+  `scene_lights()` gives it no pool (eleven blocks on this floor: twelve lights with the hero's pool,
+  under `AreaLighting.MAX_LIGHTS`). For show only. Row 39 holds the crust (ground), the ladder up in
+  basalt, and ash and an ember seam (Decor).
+
 - **Wood.** A fallen branch and an old stump are breakables (`data/breakables/branch.json`,
   `stump.json`) on two new spawn markers. A breakable's data may now say `hits` (the blows it takes: a
   stump three) and `"returns": "daily"`: broken, it stays broken until the next morning. The day is kept

@@ -12,11 +12,13 @@ extends RefCounted
 ## - Bank: earth and foam where water meets anything else. One row of the same nineteen.
 ## - Faces: the foot of a cliff, earth and cut stone, each 16 wide and FACE_ROWS tall; a drop
 ##   shows as many of its lowest rows as it is tall.
+## - Rim (the lava cavern plan, step 1): dark rock with a glowing edge where lava meets anything
+##   else, in the Ember Hollow. One row of the same nineteen as the bank, at the sheet's end.
 ## Each piece is a cell's size, clear where the ground under it shows.
 
 const TEXTURE_PATH: String = "res://world/tiles/ground_edges.png"
 const T: int = GreyboxTiles.TILE_SIZE
-const SIZE: Vector2i = Vector2i(19 * T, 10 * T)
+const SIZE: Vector2i = Vector2i(19 * T, 11 * T)
 ## The sides of a cell and the bit each has in a set of sides.
 const SIDES: Dictionary = {Vector2i.UP: 1, Vector2i.RIGHT: 2, Vector2i.DOWN: 4, Vector2i.LEFT: 8}
 ## The corners of a cell, in the order their pieces stand, and the two sides each lies between.
@@ -25,6 +27,7 @@ const HEIGHTS: int = GreyboxTiles.COLUMNS
 const BANK_ROW: int = 8
 const FACE_ROW: int = 9
 const FACE_ROWS: int = 12
+const RIM_ROW: int = 10
 
 
 ## The fringe piece for grass on the sides in `sides` (1 to 15) of a path cell at `height`.
@@ -45,6 +48,16 @@ static func bank(sides: int) -> Rect2:
 ## The bank piece for land touching corner `corner` (an index into CORNERS) of a water cell.
 static func bank_corner(corner: int) -> Rect2:
 	return _piece(15 + clampi(corner, 0, 3), BANK_ROW)
+
+
+## The rim piece for ground on the sides in `sides` (1 to 15) of a lava cell.
+static func rim(sides: int) -> Rect2:
+	return _piece(clampi(sides, 1, 15) - 1, RIM_ROW)
+
+
+## The rim piece for ground touching corner `corner` (an index into CORNERS) of a lava cell.
+static func rim_corner(corner: int) -> Rect2:
+	return _piece(15 + clampi(corner, 0, 3), RIM_ROW)
 
 
 ## The lowest `rows` pixel rows of a cliff's face: earth, or cut stone.

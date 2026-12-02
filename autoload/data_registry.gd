@@ -78,10 +78,11 @@ const RULES_DUNGEON: StringName = &"dungeon"
 const RULES_GROUND_DETAIL: StringName = &"ground_detail"
 const RULES_ATTACKS: StringName = &"attacks"
 const RULES_SHIELD: StringName = &"shield"
-const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL, RULES_ATTACKS, RULES_SHIELD]
+const RULES_MUSIC: StringName = &"music"
+const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL, RULES_ATTACKS, RULES_SHIELD, RULES_MUSIC]
 
 ## Enemy behaviour ids (EnemyBrains makes one brain per id) and drop-table entry types.
-const ENEMY_BEHAVIOURS: Array[String] = ["hopper", "archer", "flier", "warden", "shade", "wisp"]
+const ENEMY_BEHAVIOURS: Array[String] = ["hopper", "archer", "flier", "warden", "shade", "wisp", "charger"]
 ## When an enemy may be there at all, if its data says ("appears"): only by night.
 const ENEMY_APPEARS: Array[String] = ["night"]
 const DROP_TYPES: Array[String] = ["heart", "item", "nothing"]
@@ -583,6 +584,15 @@ func _check_enemy(enemy: Dictionary) -> void:
 				var value: Variant = (wisp as Dictionary).get(number, WispBrain.DEFAULTS[number])
 				if (typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT) or float(value) <= 0.0:
 					errors.append("%s: %s 'wisp' needs '%s' to be a number above 0." % [path, label, number])
+	if enemy.has("charge"):
+		var charge: Variant = enemy["charge"]
+		if typeof(charge) != TYPE_DICTIONARY:
+			errors.append("%s: %s 'charge' must be an object." % [path, label])
+		else:
+			for number: String in ChargerBrain.DEFAULTS:
+				var value: Variant = (charge as Dictionary).get(number, ChargerBrain.DEFAULTS[number])
+				if (typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT) or float(value) <= 0.0:
+					errors.append("%s: %s 'charge' needs '%s' to be a number above 0." % [path, label, number])
 	_check_drops(path, label, enemy)
 
 
@@ -627,6 +637,8 @@ func _check_rules(rules: Dictionary) -> void:
 			problems = AttackRules.problems(rules, EnergyRules.COSTS)
 		RULES_SHIELD:
 			problems = BlockRules.problems(rules)
+		RULES_MUSIC:
+			problems = MusicTracks.problems(rules)
 	for problem: String in problems:
 		errors.append("%s: rules '%s': %s" % [path, id, problem])
 

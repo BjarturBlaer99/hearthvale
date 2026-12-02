@@ -200,7 +200,7 @@ func test_the_sword_clears_weeds_and_bushes_the_axe_logs_and_stumps_and_each_lea
 	assert_int(GameState.item_count(&"wood")).is_equal(5)
 	assert_bool(GameState.has_found(&"fibre")).is_true()
 	assert_int(swings).is_equal(9)
-	assert_float(GameState.energy).override_failure_message("nine blows of the sword and the axe, no more").is_equal(100.0 - 9 * 0.5)
+	assert_float(GameState.energy).override_failure_message("nine blows of the sword and the axe, no more").is_equal(GameState.max_energy() - 9 * 0.5)
 	assert_int(GameState.homestead().cleared_count()).is_equal(4)
 	# A swing at a rock does nothing to it: only the pickaxe breaks a rock.
 	var rock: Rock = farm.debris_at(ALONE[&"rock"]) as Rock
@@ -225,14 +225,14 @@ func test_the_pickaxe_breaks_a_rock_in_two_blows_for_a_stone() -> void:
 	# The sound comes when the tool lands (tool polish).
 	Steps.to_the_blow(farm)
 	assert_array(_heard).contains([&"pick"])
-	assert_float(GameState.energy).is_equal(98.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 2.0)
 	_finish(farm)
 	# The left click is the pickaxe's when he faces a rock.
 	assert_bool(farm.use_hand()).is_true()
 	assert_bool(rock.broken).is_true()
 	Steps.to_the_blow(farm)
 	assert_array(_heard).contains([&"rock_break"])
-	assert_float(GameState.energy).override_failure_message("two energy a blow, as in the quarry").is_equal(96.0)
+	assert_float(GameState.energy).override_failure_message("two energy a blow, as in the quarry").is_equal(GameState.max_energy() - 4.0)
 	assert_bool(farm.terrain.is_occupied(rock.cell())).is_false()
 	assert_bool(GameState.homestead().is_cleared(rock.cell())).is_true()
 	assert_int(_changes).is_equal(1)
@@ -275,27 +275,27 @@ func test_a_boulder_wants_the_copper_pickaxe_and_a_great_boulder_the_iron() -> v
 		assert_str(farm.hud.message_text()).is_equal("It wants a better pickaxe.")
 		assert_str(ToolUse.PICK_WEAK).is_equal("It wants a better pickaxe.")
 		assert_array(_heard).contains_exactly([&"nope"])
-		assert_float(GameState.energy).override_failure_message("no energy is spent").is_equal(100.0)
+		assert_float(GameState.energy).override_failure_message("no energy is spent").is_equal(GameState.max_energy())
 		assert_int(hard.blows_left).override_failure_message("and no blow fell").is_equal(blows)
 		assert_bool(farm.player.motor.state_name == PlayerMotor.GROUND).override_failure_message("he doesn't swing").is_true()
 		# The left click says the same: he faces a rock, so it is the pickaxe's.
 		farm.hud.show_message("-")
 		assert_bool(farm.use_hand()).is_false()
 		assert_str(farm.hud.message_text()).is_equal(ToolUse.PICK_WEAK)
-	assert_float(GameState.energy).is_equal(100.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy())
 	# The Copper Pickaxe: a boulder in three blows, four stone; a great boulder refuses it.
 	GameState.equip(&"copper_pickaxe")
 	_face(farm, great)
 	assert_bool(farm.use_item()).override_failure_message("the Copper Pickaxe at a great boulder").is_false()
 	assert_str(farm.hud.message_text()).is_equal(ToolUse.PICK_WEAK)
-	assert_float(GameState.energy).is_equal(100.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy())
 	_face(farm, boulder)
 	for blow: int in 3:
 		assert_bool(boulder.broken).override_failure_message("blow %d" % blow).is_false()
 		assert_bool(farm.use_item()).is_true()
 		_finish(farm)
 	assert_bool(boulder.broken).override_failure_message("three blows of the Copper Pickaxe").is_true()
-	assert_float(GameState.energy).is_equal(94.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 6.0)
 	assert_int(_drop_at(farm, boulder.cell()).count).is_equal(4)
 	assert_that(_drop_at(farm, boulder.cell()).item_id).is_equal(&"stone")
 	assert_bool(GameState.homestead().is_cleared(boulder.cell())).is_true()
@@ -316,7 +316,7 @@ func test_a_boulder_wants_the_copper_pickaxe_and_a_great_boulder_the_iron() -> v
 	assert_bool(great.broken).override_failure_message("three blows of the Iron Pickaxe").is_true()
 	assert_int(_drop_at(farm, great.cell()).count).is_equal(8)
 	assert_bool(farm.terrain.is_occupied(great.cell())).is_false()
-	assert_float(GameState.energy).override_failure_message("eight blows in all").is_equal(84.0)
+	assert_float(GameState.energy).override_failure_message("eight blows in all").is_equal(GameState.max_energy() - 16.0)
 	assert_int(GameState.homestead().cleared_count()).is_equal(3)
 	assert_int(int(GameState.skill_points.get(Skills.MINING, 0))).override_failure_message("stone is no practice").is_equal(0)
 
@@ -425,7 +425,7 @@ func test_the_hoe_refuses_a_cell_under_debris_until_it_is_cleared() -> void:
 		assert_str(farm.hud.message_text()).is_equal("Clear this first.")
 		assert_str(ToolUse.CLEAR_FIRST).is_equal("Clear this first.")
 		assert_array(_heard).contains_exactly([&"nope"])
-		assert_float(GameState.energy).override_failure_message("nothing is spent").is_equal(100.0)
+		assert_float(GameState.energy).override_failure_message("nothing is spent").is_equal(GameState.max_energy())
 		assert_that(farm.plot.soil_at(case[0])).is_equal(Farm.BARE)
 		# Seeds and the can are told the same, and nothing of them is used.
 		for other: StringName in [&"turnip_seeds", &"watering_can"]:
@@ -457,8 +457,8 @@ func test_the_hoe_refuses_a_cell_under_debris_until_it_is_cleared() -> void:
 		farm.resolve_combat()
 	assert_bool(off_field.broken).is_true()
 	assert_str(farm.hud.message_text()).is_equal("-")
-	assert_float(GameState.energy).override_failure_message("one swing of the sword").is_equal(99.5)
-	GameState.set_energy(100.0)
+	assert_float(GameState.energy).override_failure_message("one swing of the sword").is_equal(GameState.max_energy() - 0.5)
+	GameState.set_energy(GameState.max_energy())
 	# A better hoe's stroke passes over what stands in its way: it tills two clear cells in a
 	# line, and from the corner's last cell but one that cell's neighbour and not the weeds
 	# beyond it.
@@ -476,7 +476,7 @@ func test_the_hoe_refuses_a_cell_under_debris_until_it_is_cleared() -> void:
 	assert_that(farm.plot.soil_at(Vector2i(27, 18))).is_equal(Farm.TILLED)
 	assert_that(farm.plot.soil_at(Vector2i(28, 18))).override_failure_message("the weeds beyond are in the way").is_equal(Farm.BARE)
 	assert_int(GameState.farm().count_of(Farm.TILLED)).is_equal(3)
-	assert_float(GameState.energy).is_equal(96.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 4.0)
 	# Cleared, the soil is his to till: the weeds by the sword, the rock by the pickaxe.
 	_swing_at_from(farm, farm.debris_at(weeds_cell), Vector2i(27, 17), Vector2.RIGHT)
 	assert_object(farm.debris_at(weeds_cell)).is_null()

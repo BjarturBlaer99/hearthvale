@@ -58,6 +58,17 @@
 			"names": "Enemy.GOBLIN_FRAMES"
 		},
 		{
+			"path": "res://gameplay/art/cragboar.png",
+			"what": "cragboar",
+			"kind": "strip",
+			"frame": [32, 24],
+			"frames": ["front", "front_step", "front_windup", "front_rush", "back", "back_step", "back_windup", "back_rush", "side", "side_step", "side_windup", "side_rush", "dazed"],
+			"flash_row": true,
+			"pivot": [16, 23],
+			"pivot_is": "its feet, its lowest row on row 23, centred; the side frames face left; PixelLab's stone boar (quarry charger plan, step 2): 32 wide, as its side is 30 px long",
+			"names": "Enemy.CRAGBOAR_FRAMES"
+		},
+		{
 			"path": "res://gameplay/art/warden.png",
 			"what": "warden",
 			"kind": "strip",
@@ -249,7 +260,7 @@
 			"what": "placed",
 			"kind": "strip",
 			"frame": [16, 16],
-			"frames": ["dirt_path", "stone_path", "wood_path", "fence", "fence_e", "fence_n", "fence_s", "gate", "gate_v", "wooden_flooring", "stone_flooring", "hedge", "bench", "lamp_post_lit", "flower_bed_red", "oak_sapling", "oak_sapling_1", "oak_sapling_2", "hand", "lamp_post", "flower_bed_yellow", "flower_bed_blue", "cherry_sapling", "cherry_sapling_1", "cherry_sapling_2"],
+			"frames": ["dirt_path", "stone_path", "wood_path", "fence", "fence_e", "fence_n", "fence_s", "gate", "gate_v", "wooden_flooring", "stone_flooring", "hedge", "bench", "lamp_post_lit", "flower_bed_red", "oak_sapling", "oak_sapling_1", "oak_sapling_2", "hand", "lamp_post", "flower_bed_yellow", "flower_bed_blue", "cherry_sapling", "cherry_sapling_1", "cherry_sapling_2", "fence_vn", "fence_vs", "fence_corner", "gate_ns"],
 			"flash_row": true,
 			"pivot": [0, 0],
 			"pivot_is": "the cell's top-left",
@@ -267,13 +278,24 @@
 			"names": "HeldTools.frame_names()"
 		},
 		{
+			"path": "res://gameplay/art/sword.png",
+			"what": "the sword in the hero's paw (the sword plan, step 1, 2026-12-01): PixelLab's Wooden Sword and Iron Sword (the probe's candidates 3 and 10, call SW1), each turned by script to 32 angles (wood_0 points right, then clockwise every 11.25 degrees) and cleaned by script; the point 20 px from the grip in every frame",
+			"kind": "strip",
+			"frame": [48, 48],
+			"frames": ["wood_0", "wood_1", "wood_2", "wood_3", "wood_4", "wood_5", "wood_6", "wood_7", "wood_8", "wood_9", "wood_10", "wood_11", "wood_12", "wood_13", "wood_14", "wood_15", "wood_16", "wood_17", "wood_18", "wood_19", "wood_20", "wood_21", "wood_22", "wood_23", "wood_24", "wood_25", "wood_26", "wood_27", "wood_28", "wood_29", "wood_30", "wood_31", "iron_0", "iron_1", "iron_2", "iron_3", "iron_4", "iron_5", "iron_6", "iron_7", "iron_8", "iron_9", "iron_10", "iron_11", "iron_12", "iron_13", "iron_14", "iron_15", "iron_16", "iron_17", "iron_18", "iron_19", "iron_20", "iron_21", "iron_22", "iron_23", "iron_24", "iron_25", "iron_26", "iron_27", "iron_28", "iron_29", "iron_30", "iron_31"],
+			"flash_row": true,
+			"pivot": [24, 24],
+			"pivot_is": "the grip, held in his paw; never turned by the engine",
+			"names": "SwordArt.frame_of()"
+		},
+		{
 			"path": "res://world/tiles/greybox_tiles.png",
 			"what": "the tile atlas",
 			"kind": "atlas",
-			"size": [128, 544],
+			"size": [128, 640],
 			"frame": [16, 16],
 			"columns": 8,
-			"rows": 34,
+			"rows": 40,
 			"pivot": [0, 0],
 			"pivot_is": "the cell's top-left; every tile's place is data (GreyboxTiles): repaint in place, add at the end",
 			"names": "GreyboxTiles"
@@ -295,7 +317,7 @@
 			"path": "res://world/tiles/relief.png",
 			"what": "wall faces and tops, the pillar, roof ridges",
 			"kind": "atlas",
-			"size": [96, 112],
+			"size": [96, 136],
 			"pivot": [0, 0],
 			"pivot_is": "as ReliefAtlas places them",
 			"names": "ReliefAtlas"
@@ -313,9 +335,9 @@
 		},
 		{
 			"path": "res://world/tiles/ground_edges.png",
-			"what": "the ground's edges, cut by script from the corner tiles of PixelLab's two pro tilesets (the PixelLab art plan, phase D; the layout the farm-look plan's, phase A): grass lapping over a path (eight rows, one a height; fifteen pieces for the sides it is on and four for corners), the water's bank (one row of the same nineteen), and the foot of a cliff's face in earth and in cut stone (16x12 each)",
+			"what": "the ground's edges, cut by script from the corner tiles of PixelLab's two pro tilesets (the PixelLab art plan, phase D; the layout the farm-look plan's, phase A): grass lapping over a path (eight rows, one a height; fifteen pieces for the sides it is on and four for corners), the water's bank (one row of the same nineteen), the foot of a cliff's face in earth and in cut stone (16x12 each), and since the lava cavern plan's step 1 the lava's rim (one row of the same nineteen, cut from PixelLab's lava tileset)",
 			"kind": "atlas",
-			"size": [304, 160],
+			"size": [304, 176],
 			"frame": [16, 16],
 			"pivot": [0, 0],
 			"pivot_is": "the cell's top-left: each piece covers its cell, clear where the ground under it shows; a face's lowest rows lie along the top of the cell below a drop",

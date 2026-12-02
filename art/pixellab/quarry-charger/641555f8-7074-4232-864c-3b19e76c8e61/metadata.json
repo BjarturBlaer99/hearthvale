@@ -1,0 +1,107 @@
+{
+  "group_id": "a295c7b6-e290-4373-8a02-41d027023f8f",
+  "states": [
+    {
+      "character": {
+        "id": "641555f8-7074-4232-864c-3b19e76c8e61",
+        "name": "Idle",
+        "prompt": "a small stocky boar made of grey quarry stone, short and low, a crest of jagged rock spikes along its back with rust-orange copper ore glints, two short pale stone tusks, small glowing amber eyes, four stubby legs, a compact body no longer than it is tall, tiny cosy medieval farming RPG sprite, top-down three-quarter view, chunky readable shape, dark outline, warm earthy colours, light from the top left",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "bear",
+        "directions": 4,
+        "view": "low top-down",
+        "created_at": "2026-12-01T22:56:01.488651+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "west": "Idle/rotations/west.png",
+          "east": "Idle/rotations/east.png",
+          "north": "Idle/rotations/north.png"
+        },
+        "animations": {
+          "dazed": {
+            "south": [
+              "Idle/animations/dazed/south/frame_000.png",
+              "Idle/animations/dazed/south/frame_001.png",
+              "Idle/animations/dazed/south/frame_002.png",
+              "Idle/animations/dazed/south/frame_003.png"
+            ]
+          },
+          "walk": {
+            "east": [
+              "Idle/animations/walk/east/frame_000.png",
+              "Idle/animations/walk/east/frame_001.png",
+              "Idle/animations/walk/east/frame_002.png",
+              "Idle/animations/walk/east/frame_003.png"
+            ],
+            "west": [
+              "Idle/animations/walk/west/frame_000.png",
+              "Idle/animations/walk/west/frame_001.png",
+              "Idle/animations/walk/west/frame_002.png",
+              "Idle/animations/walk/west/frame_003.png"
+            ],
+            "north": [
+              "Idle/animations/walk/north/frame_000.png",
+              "Idle/animations/walk/north/frame_001.png",
+              "Idle/animations/walk/north/frame_002.png",
+              "Idle/animations/walk/north/frame_003.png"
+            ],
+            "south": [
+              "Idle/animations/walk/south/frame_000.png",
+              "Idle/animations/walk/south/frame_001.png",
+              "Idle/animations/walk/south/frame_002.png",
+              "Idle/animations/walk/south/frame_003.png"
+            ]
+          },
+          "windup": {
+            "south": [
+              "Idle/animations/windup/south/frame_000.png",
+              "Idle/animations/windup/south/frame_001.png",
+              "Idle/animations/windup/south/frame_002.png",
+              "Idle/animations/windup/south/frame_003.png"
+            ],
+            "north": [
+              "Idle/animations/windup/north/frame_000.png",
+              "Idle/animations/windup/north/frame_001.png",
+              "Idle/animations/windup/north/frame_002.png",
+              "Idle/animations/windup/north/frame_003.png"
+            ],
+            "west": [
+              "Idle/animations/windup/west/frame_000.png",
+              "Idle/animations/windup/west/frame_001.png",
+              "Idle/animations/windup/west/frame_002.png",
+              "Idle/animations/windup/west/frame_003.png"
+            ]
+          },
+          "rush": {
+            "west": [
+              "Idle/animations/rush/west/frame_000.png",
+              "Idle/animations/rush/west/frame_001.png",
+              "Idle/animations/rush/west/frame_002.png",
+              "Idle/animations/rush/west/frame_003.png"
+            ],
+            "south": [
+              "Idle/animations/rush/south/frame_000.png",
+              "Idle/animations/rush/south/frame_001.png",
+              "Idle/animations/rush/south/frame_002.png",
+              "Idle/animations/rush/south/frame_003.png"
+            ],
+            "north": [
+              "Idle/animations/rush/north/frame_000.png",
+              "Idle/animations/rush/north/frame_001.png",
+              "Idle/animations/rush/north/frame_002.png",
+              "Idle/animations/rush/north/frame_003.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-01T22:58:38.813131"
+}

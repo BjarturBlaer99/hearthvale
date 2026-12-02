@@ -87,7 +87,7 @@ func test_breaking_rocks_is_practice_a_point_for_ore_and_none_for_stone() -> voi
 	# The rock over the ladder is a plain rock like any other: no practice.
 	_break(floor, _rock_at(floor, floor.ladder_cell()))
 	assert_int(int(GameState.skill_points.get(Skills.MINING, 0))).is_equal(1)
-	assert_float(GameState.energy).override_failure_message("six blows at the first level's price").is_equal(88.0)
+	assert_float(GameState.energy).override_failure_message("six blows at the first level's price").is_equal(GameState.max_energy() - 12.0)
 	assert_bool(_risen.is_empty()).is_true()
 	# A blow that doesn't break a rock is no practice.
 	var half: Rock = _rock_of(floor, MineRules.STONE)
@@ -101,11 +101,11 @@ func test_the_blow_that_raises_his_mining_pays_the_old_price_and_the_next_the_ne
 	var floor: AreaController = _floor(1)
 	floor.roll_extra_ore = func() -> float: return 0.99
 	_break(floor, _rock_of(floor, &"copper_ore"))
-	assert_float(GameState.energy).override_failure_message("two blows at 2").is_equal(96.0)
+	assert_float(GameState.energy).override_failure_message("two blows at 2").is_equal(GameState.max_energy() - 4.0)
 	assert_array(_risen).is_equal([[Skills.MINING, 2]])
 	assert_array(Array(floor.hud.notice_lines())).contains([GameState.skills().risen_words(Skills.MINING, 2)])
 	_break(floor, _rock_of(floor, &"copper_ore"))
-	assert_float(GameState.energy).override_failure_message("then two at 1.8").is_equal_approx(92.4, 0.0001)
+	assert_float(GameState.energy).override_failure_message("then two at 1.8").is_equal_approx(GameState.max_energy() - 7.6, 0.0001)
 	# His hearts, his sword and his speed are as they were.
 	assert_int(GameState.health).is_equal(GameState.max_health())
 	assert_float(GameState.energy_cost(EnergyRules.SWING)).is_equal(0.5)

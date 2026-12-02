@@ -57,5 +57,5 @@ func test_the_hud_shows_the_dial_beside_its_corner_and_the_hour_on_it() -> void:
 	assert_bool(corner.intersects(dial)).override_failure_message("the dial stands beside the box, not over it").is_false()
 	assert_float(dial.position.y).override_failure_message("level with the box's top").is_equal(corner.position.y)
 	# A longer line widens the box, and the dial moves along with it.
-	hud.set_items("A very long line of things carried, to widen the box")
+	hud.set_area("A very long name of a place, to widen the box")
 	assert_bool(Rect2(hud.dial.position, hud.dial.size).intersects(Rect2(corner.position, hud.panel_size()))).override_failure_message("still beside it").is_false()

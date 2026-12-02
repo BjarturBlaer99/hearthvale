@@ -6,7 +6,7 @@ extends RefCounted
 ## and Scenery.
 
 const TEXTURE_PATH: String = "res://world/tiles/relief.png"
-const SIZE: Vector2i = Vector2i(96, 112)
+const SIZE: Vector2i = Vector2i(96, 136)
 ## The wall tiles (GreyboxTiles kinds) that get relief, and what each is built of.
 const MATERIALS: Dictionary = {"dungeon_wall": "stone", "inner_wall": "timber", "stone": "ruin"}
 const MATERIAL_ORDER: Array[String] = ["stone", "timber", "ruin"]
@@ -27,6 +27,14 @@ const PILLAR_FOOT: Vector2 = Vector2(8, 26)
 const RIDGE_SIZE: Vector2i = Vector2i(16, 8)
 const ROOF_STYLES: Array[String] = ["roof", "roof_blue", "roof_thatch", "roof_shingle", "roof_green"]
 const RIDGE_PARTS: Array[String] = ["mid", "l", "r"]
+
+
+## A room's back wall (the polish plan's step E, G3), in a row of its own below the ridges, each
+## as tall as a face: plaster under a wall plate, the same with a window, and a timber post laid
+## over a face's west edge (mirrored for an east one). Only "timber" walls, and only the tall
+## faces that rise over a wall behind them, show these.
+const BACK_WALL_Y: int = 112
+const BACK_WALL_PARTS: Array[String] = ["plaster", "window", "post"]
 
 
 ## Where the front face of a wall of `material` is in the atlas.
@@ -64,3 +72,8 @@ static func ridge_of(kind: String) -> Array:
 		if kind == style + "_top_r":
 			return [style, "r"]
 	return []
+
+
+## Where a part of a room's back wall is ("plaster", "window" or "post").
+static func back_wall(part: String) -> Rect2:
+	return Rect2(maxi(BACK_WALL_PARTS.find(part), 0) * 16, BACK_WALL_Y, FACE_SIZE.x, FACE_SIZE.y)

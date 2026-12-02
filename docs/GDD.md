@@ -64,7 +64,7 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
 - **Life: hearts**, for combat only. Start with **3**. Most hits cost **half a heart**. A **heart container**
   (from a boss) adds a heart and refills you; four **heart pieces** make a container. Hearts drop from enemies,
   grass and pots. At zero hearts you return to the area's entrance with full hearts.
-- **Energy**: a bar of 100, apart from hearts. It never costs hearts. Sleep refills it; so will food *(2d)*.
+- **Energy**: a bar of 150 (100 until 2026-12-01, raised at the user's word; every cost and threshold kept), apart from hearts. It never costs hearts. Sleep refills it; so will food *(2d)*.
 
 | Action | Energy |
 |---|---|
@@ -215,6 +215,7 @@ meals in 3c.)*
 | **Slime** | Countryside, dungeons | Hops toward you; weak |
 | **Goblin archer** | Countryside, dungeons | Keeps its distance and shoots arrows |
 | **Bat** | The ruin, dungeons | Erratic flight |
+| **Cragboar** | The Old Quarry (one on each of floors 4 to 6) | A boar of quarry stone. Lines up with you on a row or column, winds up, and rushes in a straight line. Blows clink off it but while it skids or is dazed |
 | **Iron Warden** (keep boss) | The keep | Stomps after you; blows clink off its iron. It opens its eye (the tell): an arrow there stuns it, then the sword hurts it. Rages at half health. *(Harder dungeons, 2026-11-23:)* 18 health, its eye open 1.6 s, stunned 2.4 s, and its touch costs a whole heart |
 | **Crypt Shade** (crypt boss) | The crypt | Drifts after you; blows pass through it. Light all four braziers in its hall and the light binds it for a few seconds: now the sword hurts it. Then it snuffs them. Rages at half health: faster, with bolts. *(Harder dungeons, 2026-11-23:)* 22 health, bound 2.4 s, a bolt every 2 s, its touch a whole heart; a brazier burns only 10 s, so all four are lit in one run, and one that goes out ends the binding |
 
@@ -238,6 +239,18 @@ Enemies sometimes drop hearts or coins.
   - The night's rules don't make it tougher, and it floats over water and reeds.
   - **Once Old Henrik's lanterns burn** (his favour, §10), a wisp that drifts into a lantern's light is
     solid too, Lantern or no Lantern.
+- **Cragboar** *(the Old Quarry; `docs/progress/quarry-charger-plan.md`, step 1 built 2026-12-01, its
+  art step 2 the same day, one on each of floors 4 to 6 in the slime's place step 3, 2026-12-02)*: a low,
+  heavy boar of grey quarry stone.
+  - It walks slowly to share the hero's row or column, then stops, paws the ground with its head down
+    (a "!" over it, a shake, a scrape) for 0.7 s, and rushes straight along the line at 150 px a second,
+    faster than he runs, up to six cells. The aim is fixed as it begins: one step aside is enough.
+  - Anything that stops it short dazes it for 1.6 s: a wall, a rock (which stays whole), a ledge up or
+    down, a pit's edge, the map's edge, **or the Wooden Shield held up before it**. Reaching him (one
+    heart) ends in a 0.6 s skid, and running its full length in a 0.8 s skid.
+  - **Blows clink off its stone hide** (sword, arrows, bombs) but while it skids or is dazed, and then its
+    touch does no harm. Health 6 (9 on the deep floors: two dazes with the wooden sword, one with the iron).
+  - It drops iron ore, three stone, a heart, or nothing.
 
 ## 9. Dungeons & puzzles
 - Rooms on a grid; the camera shows one room at a time; doors between rooms.
@@ -397,7 +410,7 @@ beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user
 **Mining**
 - **The Pickaxe** is sold at Tilda's for 25 coins. It goes on the item bar like the hoe, and strikes the
   rock the hero faces. A blow costs 2 energy.
-- **The Old Quarry** has an entrance hall and nine floors, each one screen:
+- **The Old Quarry** has an entrance hall and ten floors, each one screen:
   - floors 1 to 3: stone and copper ore, with slimes;
   - floors 4 to 6: iron ore and coal, with bats and goblin archers;
   - floors 7 to 9: gold ore and crystals, in the dark, with Bogwisps. The Lantern lights a pool round the
@@ -405,7 +418,7 @@ beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user
 - **Rocks:** a plain rock, copper and coal take two blows; iron, gold and crystal three. Ore shows in the
   rock. A broken rock leaves one of what it held lying in its cell. Only the pickaxe breaks a rock.
 - **The ladder down** is hidden under one of each floor's plain rocks. Every ladder up climbs out to the
-  entrance hall. Coming to floor 4 or floor 7 opens the lift in the hall to that floor, for good.
+  entrance hall. Coming to floor 4, floor 7 or floor 10 opens the lift in the hall to that floor, for good.
 - **Each morning** every rock is back in its own place, and which of them hold ore and which hides the
   ladder is rolled anew.
 - **The clock runs** in the quarry, unlike in the keep and the crypt: a day spent mining is a day gone.
@@ -415,6 +428,9 @@ beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user
   off the energy of a blow, and adds a twentieth to the chance that a rock of ore leaves one more.
 - **What he can't carry stays lying:** stone stacks to 50, ores and coal to 30, crystals to 10.
 
+  - floor 10, the Ember Hollow (the lava cavern plan, 2026-12-01): basalt round pools of glowing lava,
+    which is a wall he can't cross, as water is; dim and warm, not dark; gold ore and coal for now, with
+    bats and goblin archers. Its own ore, Ember Ore, comes with the plan's step 2.
 **Crafting** *(built 2026-11-17)*
 - **The workbench** stands in the hero's home (the farmhouse, since the Homestead) from the first day. Its list (three tabs since the Homestead: "Make"; "Place" for what is set down on the farm; "Build" for the buildings' plans, §15) shows what he knows how to make,
   what the thing under the cursor needs beside what he has ("Stone 12 of 20"), and greys out what he

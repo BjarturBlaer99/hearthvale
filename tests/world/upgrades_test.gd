@@ -125,7 +125,7 @@ func test_a_better_hoe_tills_further_in_one_stroke_for_the_same_energy() -> void
 	assert_that(GameState.farm().state_of(Vector2i(2, 1))).override_failure_message("and the cell beyond").is_equal(Farm.TILLED)
 	assert_that(GameState.farm().state_of(Vector2i(3, 1))).is_equal(Farm.BARE)
 	assert_int(GameState.farm().count_of(Farm.TILLED)).is_equal(2)
-	assert_float(GameState.energy).override_failure_message("one stroke's energy for both").is_equal(98.0)
+	assert_float(GameState.energy).override_failure_message("one stroke's energy for both").is_equal(GameState.max_energy() - 2.0)
 	assert_int(int(GameState.skill_points.get(Skills.FARMING, 0))).override_failure_message("each cell tilled is practice").is_equal(2)
 	_finish(farm)
 	# The iron hoe tills three; a cell already tilled in the line is passed over, not paid for.
@@ -135,7 +135,7 @@ func test_a_better_hoe_tills_further_in_one_stroke_for_the_same_energy() -> void
 	assert_bool(farm.use_item()).is_true()
 	for x: int in [3, 4, 5]:
 		assert_that(GameState.farm().state_of(Vector2i(x, 1))).is_equal(Farm.TILLED)
-	assert_float(GameState.energy).is_equal(96.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 4.0)
 	_finish(farm)
 	# At the plot's edge the stroke stops with the plot.
 	_stand(farm, PLOT + Vector2i(1, 0), Vector2.LEFT)
@@ -147,7 +147,7 @@ func test_a_better_hoe_tills_further_in_one_stroke_for_the_same_energy() -> void
 	_stand(farm, PLOT + Vector2i(1, 2), Vector2.UP)
 	assert_bool(farm.use_item()).is_false()
 	assert_str(farm.hud.message_text()).is_equal(ToolUse.HOE_DONE)
-	assert_float(GameState.energy).is_equal(94.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 6.0)
 
 
 func test_a_better_can_waters_further_with_one_pour() -> void:
@@ -164,7 +164,7 @@ func test_a_better_can_waters_further_with_one_pour() -> void:
 	assert_bool(GameState.farm().is_watered(Vector2i(2, 1))).override_failure_message("and the cell beyond").is_true()
 	assert_bool(GameState.farm().is_watered(Vector2i(3, 1))).is_false()
 	assert_int(GameState.item_count(&"water")).override_failure_message("one pour for both").is_equal(9)
-	assert_float(GameState.energy).is_equal(99.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 1.0)
 	_finish(farm)
 	GameState.add_item(&"iron_watering_can")
 	GameState.equip(&"iron_watering_can")
@@ -173,7 +173,7 @@ func test_a_better_can_waters_further_with_one_pour() -> void:
 	for x: int in [3, 4, 5]:
 		assert_bool(GameState.farm().is_watered(Vector2i(x, 1))).is_true()
 	assert_int(GameState.item_count(&"water")).is_equal(8)
-	assert_float(GameState.energy).is_equal(98.0)
+	assert_float(GameState.energy).is_equal(GameState.max_energy() - 2.0)
 	_finish(farm)
 	# Wet already, the cell he faces takes no pour.
 	_stand(farm, PLOT + Vector2i(0, 1), Vector2.RIGHT)
@@ -202,7 +202,7 @@ func test_a_better_pickaxe_breaks_a_rock_in_fewer_blows() -> void:
 	assert_bool(floor.use_item()).is_true()
 	assert_bool(iron.broken).override_failure_message("iron in two").is_true()
 	_finish(floor)
-	assert_float(GameState.energy).override_failure_message("three blows, each the same price").is_equal(94.0)
+	assert_float(GameState.energy).override_failure_message("three blows, each the same price").is_equal(GameState.max_energy() - 6.0)
 	# Iron: every rock in one. It is the pickaxe that strikes that counts, not the one he came in with.
 	GameState.equip(&"iron_pickaxe")
 	var more: Rock = _rock_of(floor, &"iron_ore")
