@@ -13,7 +13,8 @@ plan was: the questions first, each with a recommendation, then the place, its t
 **Status: approved as recommended on 2026-12-01 (the user: "Approve as recommended"): all fifteen
 decisions, L1 to L15, as the "Recommended" column says. Step 1 is built (2026-12-01; its approval
 is not recorded). On 2026-12-02 the user asked to go on: "Lava cavern step 2". Step 2 is built
-(2026-12-02) and waits for the user's review ("Step 2 as built" below); step 3 is not built.**
+(2026-12-02) and approved the same day ("Approve step 2", shown the summary and the pictures);
+step 3 is not built.**
 
 A first look was drawn with PixelLab (11 generations, below): sixteen tiles in the quarry's own style, and
 one cheap edge set. The pictures are in `docs/progress/lava-cavern-plan/`.
