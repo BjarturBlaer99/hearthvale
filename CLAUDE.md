@@ -161,6 +161,11 @@ was played by hand; C wants the user's eyes on a 120 Hz screen. Merged into `mai
 **The energy bar is 300 (the user's word, 2026-12-03: "double the energy"; it was 150 from
 2026-12-01, "Maximum 150", approved):** built; its approval is not recorded. Its rules are in
 "Energy (P2c)" below. Not played by hand.
+**Dropping things, and twice as much in a stack (the user's request, 2026-12-03: "make the player be
+able to drop items and also double the amount of items the player can hold";
+`docs/progress/drop-and-double-plan.md`, the recommended answers taken):** built (2026-12-03), waits
+for the user's review. Every `max_stack` doubled but the coin's (999), the small key's (9) and the
+can's water (10); the Pack list drops a whole stack at his feet. Not played by hand.
 **The music from xDeviruchi's pack (the user's request, 2026-12-01; `docs/progress/music-pack-plan.md`,
 M1 to M8 as recommended):** built (2026-12-01), the pack's OGGs out of git (see "Sound effects and
 fonts" below). **Not heard by anyone yet:** the tracks were chosen by name, and the loops' seams and
@@ -492,8 +497,14 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
 - **What is in hand is chosen on the item bar** (the user's request, 2026-11-15), not in a menu: the wheel
   steps through it, the keys 1 to 9 choose a slot (`HandBar`, pure; `GameState.take_in_hand()`,
   `step_hand()`; `ItemBar` draws it). The Tab menu has two lists (A / D or a click on a name switch
-  them): Food, where a click eats, and Pack (`PackList`), everything he carries, to look at only:
-  nothing on it is eaten, dropped or put in hand. It opens on Food, or on Pack when he has no food,
+  them): Food, where a click eats, and Pack (`PackList`), everything he carries: nothing on it is
+  eaten or put in hand, but **choosing a line asks "Drop Turnip x23?"** (the cursor on No) and yes
+  lays the whole stack at his feet through the `LeftItems` flags (`GameState.drop_item()`,
+  `AreaController.drop_from_pack()`), kept through leaving and a save, taken back with a right
+  click like any pickup. Quest things, keys, coins and kits are never dropped ("You can't drop
+  that."); the can's water is poured out with the last can. A test drops through
+  `drop_from_pack()`, or `menu.confirm()`, `move_cursor(-1)`, `confirm()`; the Tab menu takes Enter
+  as its yes. It opens on Food, or on Pack when he has no food,
   so a test that opens it with no food sees Pack, not a refusal. **Each thing keeps its slot** (step
   B1; `GameState.bar`, `HandBar.settled()`): used up, its slot stays empty and it comes back there; a
   better tool takes its tool's slot; the wheel skips empty slots and a key on one does nothing; empty
@@ -823,7 +834,9 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   - **Floors 4, 5 and 6 have 3 iron and 2 coal rocks each** (they had 4 coal until the tuning).
   - **Do not** change a price, a count or a skill's numbers for balance without the user's word.
     **The Homestead's tuning (2026-11-19, on the user's word):** the Coop costs 150 coins (was 250) and
-    wood stacks to 50 (was 30); the Well keeps its copper bar. A test that fills a stack of wood fills 50.
+    wood stacks to 50 (was 30); the Well keeps its copper bar. **Since 2026-12-03 every stack is
+    doubled** (wood 100; the coin, the small key and the can's water as they were): a test that fills
+    a stack of wood fills 100.
 
 - **The Homestead, phase 1 (2026-11-19; `docs/progress/homestead-plan.md`, TECH_DESIGN §30):** the area
   `homestead` ("Your farm", 40 by 30), west of the village by the lane's west end (`WestRoad` in the
@@ -843,7 +856,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   - **Where each stands is a spawn marker baked from the map's sketch** (`"marks"` in `build_maps.gd`; a
     sketch may have a `"legend"` of its own). The land's markers are a row of their own at the end of
     the atlas (`GreyboxTiles.LAND_MARKER_KINDS`).
-  - **Fibre** is the item `fibre`, a material that stacks to 50; nothing uses it until phase 3. A test
+  - **Fibre** is the item `fibre`, a material that stacks to 100 (50 until 2026-12-03); nothing uses it until phase 3. A test
     that lists every item or every breakable carries it and the four new breakables.
   - **Save version 6** (the section `homestead`: `{"cleared": ["x,y", ...]}`). The fixture
     `tests/fixtures/saves/v5_in_the_old_cottage.json` was written by the game as it stood before the
@@ -854,7 +867,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     (`tests/world/story_days_test.gd`), not counted to 150 letters: a stage must end above the line of
     help and be no longer than 200.
   - **Since the farm look's phase E the hero is one cell tall** and no longer hides the cell north
-    of him in a capture shot. `tools/capture.gd`'s shots end at 240 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools); its title shot reads (only reads) the player's slot 1 for its
+    of him in a capture shot. `tools/capture.gd`'s shots end at 242 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack); its title shot reads (only reads) the player's slot 1 for its
     "Continue" line.
   - **A subagent's scratch folder may hold an earlier subagent's files:** work in a subfolder of your
     own, and never run a script there you did not just write.
