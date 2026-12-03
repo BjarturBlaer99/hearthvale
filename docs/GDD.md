@@ -426,10 +426,12 @@ beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user
     hero and gives a Bogwisp a body; without it he sees a cell or so and can only dodge.
 - **Rocks:** a plain rock, copper and coal take two blows; iron, gold and crystal three. Ore shows in the
   rock. A broken rock leaves one of what it held lying in its cell. Only the pickaxe breaks a rock.
-- **The ladder down** is hidden under one of each floor's plain rocks. Every ladder up climbs out to the
+- **The ladder down** is in sight from the moment he arrives on a floor (since 2026-12-03, the user's
+  word: "its visible at all times"): it stands in the place of one of the floor's plain rocks, where no
+  rock stands that day, and he can walk to it without breaking a rock. Every ladder up climbs out to the
   entrance hall. Coming to floor 4, floor 7 or floor 10 opens the lift in the hall to that floor, for good.
-- **Each morning** every rock is back in its own place, and which of them hold ore and which hides the
-  ladder is rolled anew.
+- **Each morning** every rock is back in its own place, and which of them hold ore and which place is the
+  ladder's is rolled anew.
 - **The clock runs** in the quarry, unlike in the keep and the crypt: a day spent mining is a day gone.
 - **A fall** in the quarry ends in the entrance hall, whole, with what he carries.
 - **A heart piece** is walled in by rocks on the last floor.

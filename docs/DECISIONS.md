@@ -2322,3 +2322,17 @@ building it decided these, none of which the plan named:
   poured out with the last one (gone, refilled at any pond); it is never a pile of its own on the ground.
   What was in hand leaves its slot empty (B1's rule); every sword dropped leaves the left click with
   nothing to swing, as when every sword is taken away.
+- 2026-12-03 — **The ladder down is in sight from the start** (the user: "In the mine make the stairs
+  appear with no effort you dont have to mine the correct place to find it its visible at all times";
+  `docs/progress/ladder-in-sight-plan.md`). Read the simplest way: the day's shuffle is the same, the
+  ore goes where it went, and the ladder still takes the place of one plain rock, but **no rock stands
+  there**: the area frees that rock as the floor loads and puts the `LadderHole` down at once, on every
+  floor with a ladder down (1 to 9; floor 10 has none). So a floor has one plain rock fewer than its
+  markers. **Where he can walk to it:** of the plain places, the ladder takes the first in the day's
+  order that he can walk up to from where he arrives with no rock broken and whose rock walls nothing
+  in (`MineRolls.open_cells()`); floors 3 and 7 have rock places shut in by other rocks, and floor 9's
+  heart piece is walled in by three rocks that the ladder must not open. If no plain place were open,
+  the first plain place would do (no floor has that). **"A ladder leads down." and the `secret`
+  chime are gone:** they told of a find, and there is nothing to find. No new save version: a save
+  holding today's broken rock where the ladder now is loads as before (that cell has no rock to take
+  away). The lift, the ladder up, falls, the hall, ore counts and rock kinds are unchanged.

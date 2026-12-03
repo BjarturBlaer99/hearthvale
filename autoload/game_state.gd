@@ -1153,14 +1153,15 @@ func break_rock(area: StringName, cell: Vector2i) -> void:
 	mine().mark_broken(area, cell, day)
 
 
-## Today's rocks for `area`, whose rocks stand at `cells`: which hold ore, and which hides the
-## ladder down (MineRolls.roll's answer). Anywhere that isn't a floor of the mine (its hall)
-## has plain rocks and no ladder.
-func mine_roll(area: StringName, cells: Array[Vector2i]) -> Dictionary:
+## Today's rocks for `area`, whose rocks could stand at `cells`: which hold ore, and which
+## plain rock's place is the ladder down, where no rock stands (MineRolls.roll's answer), one
+## of `open` if any is (the places he can walk to with no rock broken). Anywhere that isn't a
+## floor of the mine (its hall) has plain rocks and no ladder.
+func mine_roll(area: StringName, cells: Array[Vector2i], open: Array[Vector2i] = []) -> Dictionary:
 	var rules: MineRules = mine_rules()
 	var floor: int = rules.floor_of(area)
 	var has_ladder: bool = floor != MineRules.NO_FLOOR and not rules.is_last(floor)
-	return MineRolls.roll(mine().number, day, floor, cells, rules.ores_of(floor), has_ladder)
+	return MineRolls.roll(mine().number, day, floor, cells, rules.ores_of(floor), has_ladder, MineRules.STONE, open)
 
 
 ## The next day begins, at the hour days start. The plot wakes to its morning: what was

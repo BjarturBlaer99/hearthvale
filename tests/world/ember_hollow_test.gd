@@ -48,21 +48,20 @@ func test_floor_nine_has_a_ladder_down_to_the_ember_hollow() -> void:
 	assert_int(rules.floor_count()).is_equal(10)
 	assert_that(rules.below(9)).is_equal(TEN)
 	var nine: AreaController = _floor(9)
-	var hidden: Vector2i = nine.ladder_cell()
-	assert_bool(hidden == MineRolls.NO_CELL).override_failure_message("floor 9 is no longer the last").is_false()
-	var rock: Rock = _rock_at(nine, hidden)
-	assert_that(rock.kind).override_failure_message("never under ore").is_equal(MineRules.STONE)
-	_face(nine, rock)
-	# The Iron Pickaxe breaks a plain rock at a blow.
-	assert_bool(nine.use_item()).is_true()
-	_finish(nine)
-	assert_bool(rock.broken).is_true()
+	var at: Vector2i = nine.ladder_cell()
+	assert_bool(at == MineRolls.NO_CELL).override_failure_message("floor 9 is no longer the last").is_false()
+	# In sight as he arrives (since 2026-12-03): no rock stands over it.
 	var ladder: LadderHole = nine.ladder()
 	assert_object(ladder).is_not_null()
+	assert_bool(ladder.visible).is_true()
+	assert_that(ladder.cell()).is_equal(at)
+	for rock: Rock in nine.rocks():
+		assert_bool(rock.cell() == at).override_failure_message("no rock over the ladder").is_false()
 	assert_that(ladder.target_area).is_equal(TEN)
 	assert_that(ladder.target_entry).is_equal(MineRules.ARRIVAL)
-	var before: Vector2i = nine.player.motor.cell
-	assert_str(Steps.walk_until_travel(nine, Vector2(hidden - before))).is_equal(WorldPaths.scene_for(TEN))
+	var side: Vector2i = _open_side(nine, at)
+	nine.player.motor.place(at + side)
+	assert_str(Steps.walk_until_travel(nine, Vector2(-side))).is_equal(WorldPaths.scene_for(TEN))
 	assert_dict(GameState.player).is_equal({"area": "quarry_10", "entry": "ladder"})
 
 
@@ -74,7 +73,7 @@ func test_an_older_save_finds_floor_nines_ladder_down() -> void:
 		assert_int(GameState.SAVE_VERSION).override_failure_message("no new version").is_equal(6)
 		var nine: AreaController = _floor(9)
 		assert_bool(nine.ladder_cell() == MineRolls.NO_CELL).override_failure_message(file + ": a ladder down on floor 9").is_false()
-		assert_that(_rock_at(nine, nine.ladder_cell()).kind).is_equal(MineRules.STONE)
+		assert_object(nine.ladder()).override_failure_message(file + ": in sight").is_not_null()
 
 
 # --- The place ----------------------------------------------------------------------------
@@ -294,29 +293,14 @@ func _reach(area: AreaController, from: Vector2i) -> Dictionary:
 	return seen
 
 
-func _rock_at(area: AreaController, cell: Vector2i) -> Rock:
-	for rock: Rock in area.rocks():
-		if rock.cell() == cell:
-			return rock
-	fail("no rock at %s" % cell)
-	return null
-
-
-## Stands the hero beside `rock`, facing it, on open ground with nothing in it.
-func _face(area: AreaController, rock: Rock) -> void:
+## A side of `cell` with open ground he can stand on.
+func _open_side(area: AreaController, cell: Vector2i) -> Vector2i:
 	for side: Vector2i in SIDES:
-		var at: Vector2i = rock.cell() + side
-		if area.grid.in_bounds(at) and not area.grid.is_solid(at) and not area.terrain.is_occupied(at):
-			area.player.motor.place(at)
-			area.player.face(Vector2(-side))
-			return
-	fail("no open ground beside the rock at %s" % rock.cell())
-
-
-## Lets a blow finish.
-func _finish(area: AreaController) -> void:
-	for i: int in 40:
-		area.player.motor.step(Vector2.ZERO, FRAME)
+		var at: Vector2i = cell + side
+		if area.grid.in_bounds(at) and not area.grid.is_solid(at) and not area.terrain.is_occupied(at) 				and area.grid.height_at(at) == area.grid.height_at(cell):
+			return side
+	fail("no open ground beside %s" % cell)
+	return Vector2i.ZERO
 
 
 func _write(slot: int, data: Dictionary) -> void:

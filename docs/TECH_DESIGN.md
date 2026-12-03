@@ -1461,19 +1461,26 @@ Mining (the user's request, 2026-11-17; `docs/progress/mining-crafting-plan.md`,
   - `MineRules` reads `data/rules/mine.json`: the hall, the floors in order (an area and how many of its
     rocks hold each ore), the lift's stops, and for each kind of rock its blows and what it gives.
   - `MineRolls.roll()` shuffles a floor's rock cells from three numbers (the save's own, the day, the
-    floor) and hands out the day's ore, then the ladder to one of the plain rocks left.
+    floor) and hands out the day's ore, then the ladder to the place of one of the plain rocks left: the
+    first of them in the day's order that `MineRolls.open_cells()` finds he can walk up to from where
+    he arrives with no rock broken and whose rock walls nothing in (since 2026-12-03). No rock stands
+    in the ladder's place: it is not in the roll's `kinds`. Where the ladder goes changes no ore.
   - `MineState` keeps that number and the cells of the rocks broken today, by area; it empties the list
     when asked about another day. `GameState.mine()` holds it (always as of today) and saves it.
 - **A rock** is a `Rock` node made from a `rock` marker. `AreaController.roll_rocks()` runs as the area
   loads, before anything is marked occupied: it tells each rock its kind and blows, takes away the ones
-  `GameState.is_rock_broken()`, and shows the ladder if its rock is among them. A rock has no hurt box:
+  `GameState.is_rock_broken()`, frees the rock in the ladder's place, and puts the ladder down there, in
+  sight from the start (the user's word of 2026-12-03). A floor with a ladder has one rock fewer than
+  its markers. A rock has no hurt box:
   the sword and bombs pass it by.
 - **The Pickaxe** is an item of type `tool` whose stats say `"tool": "pick"`. `ToolUse.decide_pick()` says
   whether there is a rock to strike; `AreaController._swing_pick()` spends `EnergyRules.MINE`, strikes,
   and on the last blow calls `_on_rock_broken()`: the rock is marked broken, Mining is practised, and
-  what it held is left as an `ItemDrop` in its cell (or the ladder is shown). With the pickaxe in hand a
+  what it held is left as an `ItemDrop` in its cell. With the pickaxe in hand a
   left click is the sword's unless he faces a rock (`faces_work()`).
-- **The ladder down** is a `LadderHole` (an `AreaExit` that draws itself) added where the day's rock stood.
+- **The ladder down** is a `LadderHole` (an `AreaExit` that draws itself) added in the day's place as the
+  floor loads (until 2026-12-03 it was hidden under a plain rock and shown when that rock broke, with
+  the words "A ladder leads down." and the `secret` chime; both are gone, as there is nothing to find).
   The hall has one of its own. Every ladder up is a plain `AreaExit` on a `ladder_up` tile in a wall, and
   leads to the hall: a way up to the floor above would have nowhere certain to arrive.
 - **The lift** is a `MineLift` (a `Talkable`) in the hall. Its conversation is built by
@@ -1607,7 +1614,7 @@ pass (phase 3: Tilda buys ore and bars, two favours, eight days played) is §29.
 - **Pictures and sound:** `crafted.png` (the workbench, the furnace cold and lit, the chest, the lamp, the
   rug's two halves, the sprinkler), a branch and a stump in `breakables.png` and twelve item icons, all
   from `make_sprites.gd`; the sounds `craft` and `furnace` from `make_audio.gd`. The plan's "ladder" sound
-  was not made: the ladder uses the `secret` chime.
+  was not made: the ladder used the `secret` chime (until 2026-12-03, when it stopped being hidden).
 
 ## 29. The balance pass
 Phase 3 of mining and crafting (`docs/progress/mining-crafting-plan.md`). It added little code: one list
@@ -1623,11 +1630,11 @@ in a shop's data, two favours as data, and a tool that plays the game.
     Enter answers, Tab opens the food menu and leaves a list.
   - **It looks at what a player can see:** which cells can be walked (`TerrainQuery.check_move`, a
     breadth-first search over them), where rocks stand and what shows in them, where monsters are and
-    what a Bogwisp is doing, what a conversation or a list offers. It never reads where the day's ladder
-    is hidden: it breaks plain rocks, the nearest first, until the ladder shows.
+    what a Bogwisp is doing, what a conversation or a list offers. Since 2026-12-03 the ladder is in
+    sight from the start, and it walks to it once the ore is worked; on a floor with no ladder in sight
+    it would break plain rocks, the nearest first, until it shows.
   - **What it does in a day:** the plot (till, sow, water at the well, harvest, set sprinklers), Tilda's
-    counter (sell, buy bread and seed), the quarry (every rock of ore on a floor, then plain rocks until
-    the ladder; the lift; eating when it tires; home when it is spent, late, or has fallen twice), the
+    counter (sell, buy bread and seed), the quarry (every rock of ore on a floor, then the ladder; the lift; eating when it tires; home when it is spent, late, or has fallen twice), the
     furnace (one load a night) and the workbench (the furnace, the better pickaxes, sprinklers, a copper
     can and hoe).
   - **Monsters:** it swings at what comes into the sword's reach, hunts what it can get to on arriving at
