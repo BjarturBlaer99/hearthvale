@@ -2303,3 +2303,9 @@ building it decided these, none of which the plan named:
   least as strong as the wanted one will do), as the homestead's does; `problems()` refuses a `wants`
   that is no pickaxe or that would leave the rock no blow. No new save version: Ember Ore is one more
   kind in the day's roll.
+- 2026-12-03 — **The energy bar is 300** (was 150), on the user's word "double the energy", read
+  as the bar's maximum doubled. As with the move to 150, only `maximum` in `data/rules/energy.json`
+  changed (and `EnergyRules.DEFAULTS` with it): every cost is as it was, tired under 25 and no
+  running under 10 stay absolute numbers, and a collapse wakes him with half a bar, now 150. The
+  save keeps energy as a number (still version 6): a saved 150 loads as 150, and the next sleep
+  fills the bar to 300. The HUD's bar keeps its 64 pixels and shows the share, red at the rules' 25.

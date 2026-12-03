@@ -13,8 +13,8 @@ func before_test() -> void:
 	_rules = EnergyRules.new(_data)
 
 
-func test_a_bar_of_a_hundred_and_fifty_and_what_things_cost() -> void:
-	assert_float(_rules.maximum).override_failure_message("the user's word, 2026-12-01").is_equal(150.0)
+func test_a_bar_of_three_hundred_and_what_things_cost() -> void:
+	assert_float(_rules.maximum).override_failure_message("the user's word, 2026-12-03: \"double the energy\"").is_equal(300.0)
 	assert_float(_rules.cost(EnergyRules.SPRINT)).override_failure_message("a second of running").is_equal(0.25)
 	assert_float(_rules.cost(EnergyRules.SWING)).is_equal(0.5)
 	assert_float(_rules.cost(EnergyRules.SHOT)).is_equal(0.5)
@@ -22,7 +22,7 @@ func test_a_bar_of_a_hundred_and_fifty_and_what_things_cost() -> void:
 	assert_float(_rules.maximum / _rules.cost(EnergyRules.SPRINT)).override_failure_message("a full bar is more than six minutes of running").is_greater(360.0)
 	assert_float(_rules.after(10.0, 0.5)).is_equal(9.5)
 	assert_float(_rules.after(0.3, 0.5)).override_failure_message("never under nothing").is_equal(0.0)
-	assert_float(_rules.after(149.0, -50.0)).override_failure_message("never over a full bar").is_equal(150.0)
+	assert_float(_rules.after(299.0, -50.0)).override_failure_message("never over a full bar").is_equal(300.0)
 
 
 func test_tired_under_a_quarter_and_no_running_under_a_tenth() -> void:
@@ -40,7 +40,7 @@ func test_tired_under_a_quarter_and_no_running_under_a_tenth() -> void:
 
 
 func test_collapsing_costs_half_his_energy_and_a_tenth_of_his_coins() -> void:
-	assert_float(_rules.wake_energy()).override_failure_message("half of 150").is_equal(75.0)
+	assert_float(_rules.wake_energy()).override_failure_message("half of 300").is_equal(150.0)
 	var lost: Dictionary = {0: 0, 9: 0, 10: 1, 55: 5, 299: 29, 300: 30, 301: 30, 999: 30, -4: 0}
 	for coins: int in lost:
 		assert_int(_rules.coins_lost(coins)).override_failure_message("of %d coins" % coins).is_equal(lost[coins])
@@ -65,7 +65,7 @@ func test_the_games_rules_are_sound_and_bad_ones_are_named() -> void:
 		assert_array(Array(EnergyRules.problems(without))).override_failure_message("a missing '%s' is a problem" % key).is_not_empty()
 	var cases: Array = [
 		["maximum", 0, "above 0"],
-		["no_sprint_below", 150, "could never sprint"],
+		["no_sprint_below", 300, "could never sprint"],
 		["no_sprint_below", -1, "0 or more"],
 	]
 	for case: Array in cases:
