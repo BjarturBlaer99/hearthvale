@@ -3,6 +3,9 @@
 The user: "In the mine make the stairs appear with no effort you dont have to mine the correct place to
 find it its visible at all times". One step, stopped for review. The coordinator owns `CLAUDE.md`.
 
+**Status: built (commit 0833b5e) and approved by the user on 2026-12-03 ("Approve", shown the
+summary and shots 243 and 244). Not played by hand.**
+
 ## The rule
 - The day's roll (`MineRolls.roll()`) shuffles a floor's rock places as before and hands out the ore as
   before. The ladder takes one plain place, as before, but **no rock stands there**: the place is left out
