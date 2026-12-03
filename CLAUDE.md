@@ -163,8 +163,8 @@ was played by hand; C wants the user's eyes on a 120 Hz screen. Merged into `mai
 "Energy (P2c)" below. Not played by hand.
 **Dropping things, and twice as much in a stack (the user's request, 2026-12-03: "make the player be
 able to drop items and also double the amount of items the player can hold";
-`docs/progress/drop-and-double-plan.md`, the recommended answers taken):** built (2026-12-03), waits
-for the user's review. Every `max_stack` doubled but the coin's (999), the small key's (9) and the
+`docs/progress/drop-and-double-plan.md`, the recommended answers taken):** built and approved
+(2026-12-03, "Approve"). Every `max_stack` doubled but the coin's (999), the small key's (9) and the
 can's water (10); the Pack list drops a whole stack at his feet. Not played by hand.
 **The music from xDeviruchi's pack (the user's request, 2026-12-01; `docs/progress/music-pack-plan.md`,
 M1 to M8 as recommended):** built (2026-12-01), the pack's OGGs out of git (see "Sound effects and

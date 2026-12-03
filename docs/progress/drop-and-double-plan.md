@@ -5,6 +5,9 @@ items the player can hold". Three questions were offered and not answered; the c
 with the recommended answers: every stack doubles but coins, small keys and the can's water; dropping is
 from the Tab menu's Pack list, the whole stack, after a yes or no.
 
+**Status: built (commit 6e950c0) and approved by the user on 2026-12-03 ("Approve", shown the
+summary and the two pictures). Not played by hand.**
+
 ## 1. Twice as many of each thing
 
 - There is no limit of slots: each stackable item says its own `max_stack` in `data/items/items.json`.
