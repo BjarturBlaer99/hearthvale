@@ -195,7 +195,9 @@ res://
   The motor's state machine has one script per state:
   - `ground`: walks at `WALK_SPEED`, or `SPRINT_SPEED` while sprinting, times `speed_scale` (the controller
     sets both from the energy rules, §17)
-  - `attack`: stands still for the weapon's cooldown (or the attack's time); it knows which of the sword's
+  - `attack`: lasts the weapon's cooldown (or the attack's time), facing the stroke; through the sword's
+    slash, heavy blow and spin the keys walk him at walking pace, never sprinting (since 2026-12-03), and a
+    tool's stroke or a shot stands him still; it knows which of the sword's
     attacks it is (`attack_kind()`, "" for a tool or a shot), and a lunge carries him through the terrain
     rules in the first part of it
   - `charge`: charging a spin, standing, the keys only turning him

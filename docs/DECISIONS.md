@@ -2336,3 +2336,10 @@ building it decided these, none of which the plan named:
   chime are gone:** they told of a find, and there is nothing to find. No new save version: a save
   holding today's broken rock where the ladder now is loads as before (that cell has no rock to take
   away). The lift, the ladder up, falls, the hall, ore counts and rock kinds are unchanged.
+- 2026-12-03 — **He walks while he swings**, on the user's word ("the hero cant attack while
+  moving"): until now every stroke rooted him, so an attack pressed on the move stopped him dead.
+  Through the sword's slash, heavy blow and spin the keys now walk him at walking pace (72 px/s,
+  tired slower; never sprinting, even with the sprint key held), facing the swing all the way
+  (`PlayerAttackState.walks_with_keys()`). The lunge keeps its own dash; a tool's stroke, the bow's
+  draw and loose, charging a spin and the raised shield stand him still as before. The attacks'
+  times, arcs, reach and costs are unchanged.

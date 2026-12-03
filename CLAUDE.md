@@ -1036,6 +1036,11 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     window it makes a heavy blow. **A test that swings twice and wants two slashes waits 0.5 s
     between,** or drives the hero only through `motor.step()`, where no combo runs (the combo and the
     charge are stepped in the controller's `_physics_process()`).
+  - **He walks while he swings** (the user's word, 2026-12-03: "the hero cant attack while moving"):
+    through a slash, a heavy blow or a spin the keys walk him at walking pace, never sprinting,
+    facing the swing (`PlayerAttackState.walks_with_keys()`); a tool's stroke, a shot, a charge and
+    the shield stand him still, and the lunge keeps its own dash. **A test that wants him still
+    through a sword's attack holds no keys** (`motor.step(Vector2.ZERO, FRAME)`).
   - **A press made in code never charges;** a test that charges holds `attack` or `use_hand` with
     `Input.action_press()` and steps `player._physics_process(FRAME)` (as `tests/world/attacks_test.gd`).
   - `motor.attack()` takes the attack's name and its lunge (`attack_kind()` is "" for a tool or a

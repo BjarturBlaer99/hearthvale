@@ -4378,3 +4378,5 @@ films, not played by hand.
 **Dropping and the doubled stacks approved (2026-12-03).** Shown the summary and shots 241 and 242, the user: "Approve". Not played by hand.
 
 **The mine's ladder in sight approved (2026-12-03).** Shown the summary and shots 243 and 244, the user: "Approve". Not played by hand.
+
+**He walks while he swings (2026-12-03).** At the user's word ("the hero cant attack while moving"): every stroke used to root him, so an attack pressed on the move stopped him dead. Through the sword's slash, heavy blow and spin the keys now walk him at walking pace (never sprinting), facing the swing (`PlayerAttackState.walks_with_keys()`); the lunge, a tool's stroke, the bow, a charge and the shield are as they were. Two new cases in `player_motor_test.gd`. The whole suite: 1,583 cases, all passing. Not played by hand.
