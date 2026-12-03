@@ -174,7 +174,12 @@ not recorded.** Steps 3 and 4 are not built. Seen in films, not played by hand.
 L1 to L15 as recommended):** three steps, each stopped for review: 1 the cavern, 2 Ember Ore, the
 Ember Bar and the Ember tools (Tilda buying both), 3 a deep day played by `tools/play_days.gd`.
 **Step 1, the Ember Hollow (floor 10), is built (2026-12-01) and its approval is not recorded.**
-Steps 2 and 3 are not built. Seen in capture shots, not played by hand.
+**Step 2, Ember Ore and what it makes, is built and approved (2026-12-02, "Approve step 2").**
+**Step 3, one deep day played by `tools/play_days.gd` (its `ember` mode), is built and approved
+(2026-12-02, "Approve, keep all"):** `docs/progress/ember-hollow-report.md`, its three findings
+kept as they are (floor 10's full-heart touches, the knock back up the ladder, the lift's cheap
+visit). The plan is finished. Seen in capture shots, tests and the script's runs, not played by
+hand.
 Build nothing beyond these plans' lists, and nothing of a later step early. Ask before building
 more.
 
@@ -355,6 +360,9 @@ godot --path . -s res://tools/playtest.gd -- full
 # quickest); "deep" tries the dark floors alone, "farm" the farm alone (five days, its makings handed over).
 godot --path . -s res://tools/play_days.gd -- <output_dir>
 godot --path . -s res://tools/play_days.gd -- <output_dir> speed=4
+# One deep day, floors 7 to 10 by floor 9's ladder and back (the lava cavern's step 3; five hearts,
+# or hearts=3)
+godot --path . -s res://tools/play_days.gd -- <output_dir> ember [hearts=3] [speed=4]
 # How the game runs in its heaviest places (the polish plan): loads, frame times, draw calls, nodes and
 # lights, each part hidden in turn (needs a window; saves nothing; about 6 minutes for the twelve places)
 godot --path . -s res://tools/perf.gd -- <output_dir> [spot ...] [quick] [deps]
@@ -687,9 +695,17 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     `AreaLighting.MAX_LIGHTS`). **Lava is solid at height 0, as water is** (bats and arrows treat it
     as water), never fills the can, has no glints or reflections, and has a rim of its own
     (`HeightShading.RIM`, row 10 of `ground_edges.png`). Its tiles are atlas rows 38 and 39. Two bats,
-    two goblin archers, twelve rocks of gold and coal; the ladder up and a fall lead to the hall. **A
-    test or tool that carried nine floors or two lift stops carries ten and three.** No new save
-    version. Ember Ore, the Ember Bar and the Ember tools are the plan's step 2, not built.
+    two goblin archers, twelve rocks (3 Ember Ore, 2 gold, 1 coal in `mine.json`'s line); the ladder
+    up and a fall lead to the hall. **A test or tool that carried nine floors or two lift stops
+    carries ten and three.** No new save version.
+  - **Ember Ore and what it makes** (the plan's step 2, 2026-12-02): **a rock in `mine.json` may say
+    `wants`** (a pickaxe), read by `MineRules.wants()` and `is_too_hard()` and asked by
+    `AreaController._is_too_hard()` (the homestead's rules on the land, the mine's elsewhere): Ember
+    Ore wants the Iron Pickaxe (2 blows; the Ember Pickaxe 1), and a lesser one is told
+    `ToolUse.PICK_WEAK` and spends nothing. Its rock is frame 11 of `rocks.png` (12 frames). The
+    furnace makes the Ember Bar (3 Ember Ore, 1 coal; its fourth line, known from the start). The
+    Ember Pickaxe (`fewer_blows` 3), Hoe and Watering Can (`reach` 4) are made from the Iron tool and
+    3, 2 and 2 Ember Bars, known once an Ember Bar is found, the last three lines of "Make".
   - **Mining** is the fourth skill. A rock of ore may leave one more: the roll is the area's
     `roll_extra_ore`, which **a test replaces** to choose it. The pause menu shows two skills to a line.
   - **A map can be a sketch** (`"sketch"` in `build_maps.gd`): the floors are. Their nodes (the ladder
@@ -723,7 +739,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   - **The workbench's list** is `hud.craft_menu` (`AreaController.open_craft()`): `entries()`,
     `shown_lines()`, `greyed_lines()`, `need_lines()`, `confirm()`. Greyed lines are on a second label
     in the same place (`bright_lines()` is what the bright one shows). **It has three tabs:** "Make"
-    (thirteen, cloth and the wool blanket once wool and cloth are found, and the Copper and Iron Axes at its end once a copper or iron bar is found: fifteen with everything found), "Place" (nine, known from the first day) and "Build" (ten: five plans, two
+    (thirteen, cloth and the wool blanket once wool and cloth are found, the Copper and Iron Axes once a copper or iron bar is found, and the three Ember tools at its end once an Ember Bar is found: eighteen with everything found), "Place" (nine, known from the first day) and "Build" (ten: five plans, two
     upgrades, the shed's two chests and furnace). `hud.craft_menu.tab` is the one
     showing (`Crafting.TAB_MAKE` each time it opens); `switch_tab()` and `show_tab(Crafting.TAB_PLACE)`
     turn it, and `entries()`, `shown_lines()` and `confirm()` are the showing tab's.
@@ -776,8 +792,8 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
 - **The balance pass (2026-11-17; `docs/progress/mining-crafting-plan.md` phase 3, TECH_DESIGN §21, §25, §29):**
   - **A shop's data may list what it buys besides crops** (`buys`: an item and what is paid for one).
     `Shop.offers()` lists the harvest first, then `buys` in its own order; `Shop.bought_things()` is the
-    list as read. Tilda pays 2, 3 and 7 for copper, iron and gold ore, 10 for a crystal, and 8, 12 and
-    25 for the bars (a bar is worth more than its three ore: a test holds that), and 8, 30, 40 and 100 for
+    list as read. Tilda pays 2, 3, 7 and 12 for copper, iron, gold and Ember Ore, 10 for a crystal, and 8, 12,
+    25 and 40 for the bars (a bar is worth more than its three ore: a test holds that), and 8, 30, 40 and 100 for
     the egg, the milk, the wool and cloth; stone, wood and coal are not bought. **A new thing to buy is a line of data.**
   - **Tilda's answer reads "I have things to sell."** (not "crops"), and a test that sells ore opens
     her list with `open_shop(&"tilda", Shop.SELL)`: the lines are "Copper Ore x2: 3 coins each".
@@ -836,7 +852,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     (`tests/world/story_days_test.gd`), not counted to 150 letters: a stage must end above the line of
     help and be no longer than 200.
   - **Since the farm look's phase E the hero is one cell tall** and no longer hides the cell north
-    of him in a capture shot. `tools/capture.gd`'s shots end at 233 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow); its title shot reads (only reads) the player's slot 1 for its
+    of him in a capture shot. `tools/capture.gd`'s shots end at 240 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools); its title shot reads (only reads) the player's slot 1 for its
     "Continue" line.
   - **A subagent's scratch folder may hold an earlier subagent's files:** work in a subfolder of your
     own, and never run a script there you did not just write.
@@ -1012,7 +1028,8 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   `Input.action_press()` and steps `player._physics_process(FRAME)` (as `tests/world/shield_test.gd`);
   a hit's source is compared with the hero's node, so a test's touch is placed against his hurt box.
   **A test that lists every item carries the shield; the axe icons are the three after the cow,
-  and the shield's icon is the last.** `energy.json` names eleven costs.
+  then the shield's, then the five Ember icons (ore, bar, pickaxe, hoe, can) are the last.**
+  `held_tools.png` ends with the Ember tools' 18 frames after the axes (`HeldTools.LATER_METALS`). `energy.json` names eleven costs.
 - **The bow is drawn and loosed (2026-11-29; the attacks plan's step D):** `use_item()` with the bow
   starts the shot, and **the arrow leaves 0.15 s on** (the bow's `draw`; `BowShot`), when the arrow
   and the shot's energy are spent. **A test that shoots and wants the arrow (`last_projectile`, the

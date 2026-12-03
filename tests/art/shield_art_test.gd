@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## The shield's pictures (attacks-shield-bow plan, step C): its icon at the end of items.png,
+## The shield's pictures (attacks-shield-bow plan, step C): its icon after the axes in items.png
+## (the Ember icons follow it since the lava cavern plan),
 ## PixelLab's, in the master palette with its white flash under it, and the item named to it;
 ## the block's two columns at the end of each row of the hero's sheet (the sheet tests check
 ## that every frame is painted and stands on his feet).
@@ -9,10 +10,11 @@ const ArtSheets: GDScript = preload("res://tests/support/art_sheets.gd")
 const ICON: int = 16
 
 
-func test_the_icon_is_the_last_and_the_shield_shows_it() -> void:
+func test_the_icon_is_the_one_after_the_axes_and_the_shield_shows_it() -> void:
+	# The Ember icons came after it (the lava cavern plan, step 2: ember_art_test).
 	var frames: Array = ArtSheets.frames("items")
-	assert_str(str(frames.back())).is_equal("wooden_shield")
-	assert_int(int(ItemIcons.FRAMES[&"wooden_shield"])).is_equal(frames.size() - 1)
+	assert_str(str(frames[frames.find("iron_axe") + 1])).is_equal("wooden_shield")
+	assert_int(int(ItemIcons.FRAMES[&"wooden_shield"])).is_equal(frames.find("wooden_shield"))
 	assert_str(String(ItemIcons.name_for(&"wooden_shield"))).is_equal("wooden_shield")
 
 

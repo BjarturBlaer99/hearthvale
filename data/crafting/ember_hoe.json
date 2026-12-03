@@ -1,0 +1,22 @@
+{
+	"id": "ember_hoe",
+	"station": "workbench",
+	"order": 18,
+	"needs": [
+		{
+			"item": "iron_hoe",
+			"count": 1
+		},
+		{
+			"item": "ember_bar",
+			"count": 2
+		}
+	],
+	"makes": {
+		"item": "ember_hoe",
+		"count": 1
+	},
+	"unlock": {
+		"found": "ember_bar"
+	}
+}

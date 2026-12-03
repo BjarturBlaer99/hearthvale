@@ -151,8 +151,8 @@ func test_the_games_recipes_load_clean() -> void:
 	assert_array(Array(DataRegistry.errors)).is_empty()
 	var workbench: Array = _ids(Crafting.of_station(DataRegistry.entries(&"crafting"), Crafting.WORKBENCH))
 	assert_array(workbench.slice(0, 2)).override_failure_message("the furnace first, then bombs among the first").contains(["furnace"])
-	assert_array(_ids(Crafting.of_station(DataRegistry.entries(&"crafting"), Crafting.FURNACE))).is_equal(["copper_bar", "iron_bar", "gold_bar"])
-	for metal: String in ["copper", "iron", "gold"]:
+	assert_array(_ids(Crafting.of_station(DataRegistry.entries(&"crafting"), Crafting.FURNACE))).is_equal(["copper_bar", "iron_bar", "gold_bar", "ember_bar"])
+	for metal: String in ["copper", "iron", "gold", "ember"]:
 		var bar: Dictionary = DataRegistry.get_crafting(StringName(metal + "_bar"))
 		assert_array(Crafting.needs_of(bar)).override_failure_message("a %s bar: three ore and one coal" % metal).is_equal([{"item": metal + "_ore", "count": 3}, {"item": "coal", "count": 1}])
 		assert_str(Crafting.item_made(bar)).is_equal(metal + "_bar")

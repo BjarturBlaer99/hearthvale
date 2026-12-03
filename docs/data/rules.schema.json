@@ -231,7 +231,8 @@
               "required": ["blows", "gives"],
               "properties": {
                 "blows": { "type": "integer", "minimum": 1, "description": "The blows of the plain pickaxe it takes." },
-                "gives": { "type": "string", "minLength": 1, "description": "The item it leaves (one of it) when it breaks." }
+                "gives": { "type": "string", "minLength": 1, "description": "The item it leaves (one of it) when it breaks." },
+                "wants": { "type": "string", "description": "The least pickaxe that breaks it (an item id; the lava cavern plan's Ember Ore wants the Iron Pickaxe). A pickaxe that needs more blows than that one is told \"It wants a better pickaxe.\" and spends nothing. Left out, any pickaxe breaks it." }
               }
             }
           }

@@ -429,8 +429,12 @@ beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user
 - **What he can't carry stays lying:** stone stacks to 50, ores and coal to 30, crystals to 10.
 
   - floor 10, the Ember Hollow (the lava cavern plan, 2026-12-01): basalt round pools of glowing lava,
-    which is a wall he can't cross, as water is; dim and warm, not dark; gold ore and coal for now, with
-    bats and goblin archers. Its own ore, Ember Ore, comes with the plan's step 2.
+    which is a wall he can't cross, as water is; dim and warm, not dark; with bats and goblin archers.
+    Its rocks are three of Ember Ore, two of gold and one of coal (step 2, 2026-12-02). **Ember Ore
+    wants the Iron Pickaxe** (two blows; a lesser one is told it wants a better pickaxe); the furnace
+    makes an Ember Bar of three and a coal overnight; Tilda pays 12 for the ore and 40 for a bar. The
+    Ember Pickaxe (the Iron and 3 bars: one blow at Ember Ore), Hoe and Watering Can (the Iron and 2
+    bars: four cells a stroke) are known once a bar is found, at the end of the workbench's "Make".
 **Crafting** *(built 2026-11-17)*
 - **The workbench** stands in the hero's home (the farmhouse, since the Homestead) from the first day. Its list (three tabs since the Homestead: "Make"; "Place" for what is set down on the farm; "Build" for the buildings' plans, §15) shows what he knows how to make,
   what the thing under the cursor needs beside what he has ("Stone 12 of 20"), and greys out what he

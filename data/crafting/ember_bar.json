@@ -1,0 +1,19 @@
+{
+	"id": "ember_bar",
+	"station": "furnace",
+	"order": 4,
+	"needs": [
+		{
+			"item": "ember_ore",
+			"count": 3
+		},
+		{
+			"item": "coal",
+			"count": 1
+		}
+	],
+	"makes": {
+		"item": "ember_bar",
+		"count": 1
+	}
+}

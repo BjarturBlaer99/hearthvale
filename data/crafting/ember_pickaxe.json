@@ -1,0 +1,22 @@
+{
+	"id": "ember_pickaxe",
+	"station": "workbench",
+	"order": 20,
+	"needs": [
+		{
+			"item": "iron_pickaxe",
+			"count": 1
+		},
+		{
+			"item": "ember_bar",
+			"count": 3
+		}
+	],
+	"makes": {
+		"item": "ember_pickaxe",
+		"count": 1
+	},
+	"unlock": {
+		"found": "ember_bar"
+	}
+}

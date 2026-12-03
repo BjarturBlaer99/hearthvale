@@ -539,10 +539,14 @@ func debris_at(cell: Vector2i) -> Node2D:
 	return null
 
 
-## Whether `rock` wants a better pickaxe than `pick` (a boulder of the hero's land).
+## Whether `rock` wants a better pickaxe than `pick`: a boulder of the hero's land, or a rock
+## of the mine that wants one (Ember Ore, the lava cavern plan's L9).
 func _is_too_hard(rock: Rock, pick: Dictionary) -> bool:
 	var rules: HomesteadRules = GameState.homestead_rules()
-	return rules.is_land(area_id) and rules.is_too_hard(rock.kind, pick, DataRegistry.get_item(rules.wants(rock.kind)))
+	if rules.is_land(area_id):
+		return rules.is_too_hard(rock.kind, pick, DataRegistry.get_item(rules.wants(rock.kind)))
+	var mine: MineRules = GameState.mine_rules()
+	return mine.is_too_hard(rock.kind, pick, DataRegistry.get_item(mine.wants(rock.kind)))
 
 
 ## The whole rock in the cell the hero faces, or null.
@@ -563,7 +567,7 @@ func ladder() -> LadderHole:
 ## Swings the pickaxe on the item button at the rock the hero faces: a blow costs energy and
 ## takes one off what the rock still stands, and a better pickaxe breaks it with fewer. Says
 ## so and costs nothing with no rock there, or at a rock that wants a better pickaxe (a
-## boulder of his land). Returns whether a blow fell.
+## boulder of his land, Ember Ore in the mine). Returns whether a blow fell.
 func _swing_pick(item: Dictionary) -> bool:
 	var rock: Rock = rock_in_front()
 	var use: Dictionary = ToolUse.decide_pick(rock != null, rock != null and _is_too_hard(rock, item))

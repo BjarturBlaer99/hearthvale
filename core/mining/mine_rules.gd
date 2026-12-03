@@ -6,11 +6,13 @@ extends RefCounted
 ##     "floors": [ { "area": "quarry_1", "ores": { "copper_ore": 5 } }, ... ],
 ##     "lift": [4, 7],
 ##     "rocks": { "stone": { "blows": 2, "gives": "stone" },
-##                "iron_ore": { "blows": 3, "gives": "iron_ore" }, ... } }
+##                "iron_ore": { "blows": 3, "gives": "iron_ore" },
+##                "ember_ore": { "blows": 4, "gives": "ember_ore", "wants": "iron_pickaxe" }, ... } }
 ## The floors are numbered from 1 in the order they are listed, each an area; the last has no
 ## ladder down. A floor's `ores` say how many of its rocks hold each kind today (MineRolls
 ## decides which); the rest are plain stone. A rock of a kind takes `blows` of the pickaxe and
-## gives one of its `gives` item. Arriving on a floor in `lift` opens the lift to it for good.
+## gives one of its `gives` item; a kind that `wants` a pickaxe is too hard for any that needs
+## more blows than that one (the lava cavern plan's Ember Ore, L9). Arriving on a floor in `lift` opens the lift to it for good.
 ## It keeps nothing of the day: MineState does.
 
 ## The kind of a plain rock: every set of rules has it.
@@ -124,6 +126,20 @@ func gives(kind: StringName) -> StringName:
 	return StringName(str(rock.get("gives", "")))
 
 
+## The least pickaxe that breaks a rock of `kind` (an item id), or &"" if any pickaxe does
+## (the lava cavern plan, L9: Ember Ore wants the Iron Pickaxe).
+func wants(kind: StringName) -> StringName:
+	return StringName(str((_rocks.get(kind, {}) as Dictionary).get("wants", "")))
+
+
+## Whether the pickaxe `pick` (an item) is too weak for a rock of `kind`: the kind wants a
+## pickaxe (`wanted`, that item's data) that needs fewer blows than this one does.
+func is_too_hard(kind: StringName, pick: Dictionary, wanted: Dictionary) -> bool:
+	if wants(kind) == &"":
+		return false
+	return ToolUse.fewer_blows(pick) < ToolUse.fewer_blows(wanted)
+
+
 ## The floors the lift stops at, shallowest first.
 func lift_floors() -> Array[int]:
 	var out: Array[int] = _lift.duplicate()
@@ -177,6 +193,12 @@ static func problems(rules: Dictionary, item_of: Callable) -> PackedStringArray:
 			continue
 		if (item_of.call(str((rock as Dictionary).get("gives", ""))) as Dictionary).is_empty():
 			out.append("rock '%s' gives an unknown item id '%s'." % [kind, (rock as Dictionary).get("gives", "")])
+		if (rock as Dictionary).has("wants"):
+			var wanted: Dictionary = item_of.call(str(rock["wants"]))
+			if ToolUse.kind_of(wanted) != ToolUse.PICK:
+				out.append("rock '%s' wants '%s', which is no pickaxe." % [kind, rock["wants"]])
+			elif int(rock["blows"]) - ToolUse.fewer_blows(wanted) < 1:
+				out.append("rock '%s' needs more 'blows' than the pickaxe it wants takes off." % kind)
 	var floors: Variant = rules.get("floors")
 	if typeof(floors) != TYPE_ARRAY or (floors as Array).is_empty():
 		out.append("'floors' must list one floor or more.")

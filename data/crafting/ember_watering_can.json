@@ -1,0 +1,22 @@
+{
+	"id": "ember_watering_can",
+	"station": "workbench",
+	"order": 19,
+	"needs": [
+		{
+			"item": "iron_watering_can",
+			"count": 1
+		},
+		{
+			"item": "ember_bar",
+			"count": 2
+		}
+	],
+	"makes": {
+		"item": "ember_watering_can",
+		"count": 1
+	},
+	"unlock": {
+		"found": "ember_bar"
+	}
+}

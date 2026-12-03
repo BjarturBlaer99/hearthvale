@@ -11,10 +11,13 @@ extends SceneTree
 ## What it did each day is written to <output dir>/days.json, its log to play_log.txt, and
 ## pictures beside them. Its save is slot 956, emptied before and after: never the player's
 ## own game.
-##   godot --path . -s res://tools/play_days.gd -- <output dir> [days=10] [speed=1] [deep] [farm] [verbose]
+##   godot --path . -s res://tools/play_days.gd -- <output dir> [days=10] [speed=1] [deep] [ember] [farm] [verbose]
 ## Needs a window. `speed` runs the game faster than life, for trying the script out; the
 ## report's run is at 1. `deep` is a trial of the dark floors alone: a hero handed an Iron
 ## Pickaxe, a sword, the Lantern, bread and the lift's stops goes straight down to floor 7.
+## `ember` (with `hearts=3` for three hearts, not five) is one deep day (the lava cavern plan's step 3): the same hero, handed the same, goes
+## down from floor 7, finds floor 9's ladder under its plain rocks, works the Ember Hollow
+## (floor 10) without a step onto its lava, and comes back up and home.
 ## `farm` is a trial of the farm alone: a hero handed the makings of the Well, the Coop and a
 ## pen clears the field, makes and sets them down, buys hens and tends them for four days.
 ## A -s script compiles before the autoloads exist, so they are looked up at runtime, and the
@@ -46,9 +49,9 @@ const WOOD_DEBRIS: Array[StringName] = [&"log", &"farm_stump"]
 const HOES: Array[StringName] = [&"iron_hoe", &"copper_hoe", &"hoe"]
 const CANS: Array[StringName] = [&"iron_watering_can", &"copper_watering_can", &"watering_can"]
 ## What a rock may hold besides stone.
-const ORES: Array[StringName] = [&"copper_ore", &"coal", &"iron_ore", &"gold_ore", &"crystal"]
+const ORES: Array[StringName] = [&"copper_ore", &"coal", &"iron_ore", &"gold_ore", &"crystal", &"ember_ore"]
 ## What Tilda buys of what the quarry gives, the cheapest first.
-const SELLABLE: Array[StringName] = [&"copper_ore", &"iron_ore", &"gold_ore", &"copper_bar", &"crystal", &"iron_bar", &"gold_bar"]
+const SELLABLE: Array[StringName] = [&"copper_ore", &"iron_ore", &"gold_ore", &"copper_bar", &"crystal", &"iron_bar", &"ember_ore", &"gold_bar", &"ember_bar"]
 const CROPS: Array[StringName] = [&"turnip", &"wheat", &"carrot", &"potato", &"pumpkin"]
 ## The energy a blow of the pickaxe never costs more than.
 const BLOW: float = 2.0
@@ -88,6 +91,11 @@ var _fell: bool = false
 var _verbose: bool = false
 ## How many times faster than life the game runs (1 for the report's run).
 var _speed: float = 1.0
+## The Ember Hollow's lava cells, read once he is there (the `ember` day), and the frames he
+## stood on one (it must stay 0: lava is solid).
+var _lava: Dictionary = {}
+var _lava_of: StringName = &""
+var _frames_on_lava: int = 0
 
 
 func _initialize() -> void:
@@ -104,6 +112,8 @@ func _run() -> void:
 	var days: int = 10
 	var speed: float = 1.0
 	var farm_alone: bool = false
+	var ember: bool = false
+	var hearts: int = 5
 	for arg: String in args.slice(1):
 		if arg.begins_with("days="):
 			days = clampi(int(arg.trim_prefix("days=")), 1, 10)
@@ -113,6 +123,11 @@ func _run() -> void:
 			_verbose = true
 		elif arg == "deep":
 			days = 0
+		elif arg.begins_with("hearts="):
+			hearts = clampi(int(arg.trim_prefix("hearts=")), 3, 10)
+		elif arg == "ember":
+			days = 0
+			ember = true
 		elif arg == "farm":
 			days = 0
 			farm_alone = true
@@ -163,6 +178,8 @@ func _run() -> void:
 		_end_day()
 	if days == 0 and farm_alone:
 		await _the_farm_alone()
+	elif days == 0 and ember:
+		await _the_ember_day(hearts)
 	elif days == 0:
 		await _the_deep_floors_alone()
 	_write_out()
@@ -182,6 +199,33 @@ func _the_deep_floors_alone() -> void:
 	for stop: int in [4, 7]:
 		_gs.call(&"set_flag", StringName("quarry/lift/%d" % stop), true)
 	await _mine(7, 9, false)
+	await _go_to_bed()
+	_end_day()
+
+
+## One deep day (the lava cavern plan's step 3): floors 7 to 10. Handed what the deep trial is
+## handed, as the earlier reports' late days had come by it; the lift's stop at 10 is not
+## handed: he gets there by floor 9's ladder, which the day's roll hides under a plain rock.
+## He is handed the two heart containers of the keep's Warden and the crypt's Shade too: the
+## Lantern is the crypt's, so a hero who carries it has beaten both (`hearts=3` leaves them out).
+func _the_ember_day(hearts: int) -> void:
+	_begin_day(1)
+	_plan("one deep day: floors 7 to 10, floor 9's ladder down to the Ember Hollow, and back")
+	_set_up("one deep day: an Iron Pickaxe, a sword, the Lantern, four loaves, Mining at its top level and the lift's stops at 4 and 7 were handed to him (not the stop at 10)")
+	if hearts > 3:
+		_set_up("%d heart containers were handed to him (the Warden's and the Shade's): %d hearts" % [hearts - 3, hearts])
+		for container: int in hearts - 3:
+			_gs.call(&"add_heart_container")
+	for item: Array in [[&"iron_pickaxe", 1], [&"wooden_sword", 1], [&"lantern", 1], [&"bread", 4]]:
+		_gs.call(&"add_item", item[0], item[1])
+	(_gs.get(&"skill_points") as Dictionary)[&"mining"] = 90
+	for stop: int in [4, 7]:
+		_gs.call(&"set_flag", StringName("quarry/lift/%d" % stop), true)
+	_cur["mine_number"] = int(_gs.call(&"mine").get(&"number"))
+	await _mine(7, 10, false)
+	_cur["frames_on_lava"] = _frames_on_lava
+	_cur["lift_10_open"] = _gs.call(&"get_flag", &"quarry/lift/10") == true
+	_note("the Ember Hollow: %d frames on lava; the lift's stop at 10 %s" % [_frames_on_lava, "open" if _cur["lift_10_open"] else "not open"])
 	await _go_to_bed()
 	_end_day()
 
@@ -1437,7 +1481,8 @@ func _mine(first: int, last: int, hall_rocks: bool) -> void:
 			# Fallen in the dark without a light, he doesn't go back down there today.
 			if not _has_light():
 				last = mini(last, 6)
-			if _deepest_today() >= last:
+			# Where the lift goes straight down to where he fell (the Ember Hollow), he goes back.
+			if _deepest_today() >= last and _lift_stop_for(last) < last:
 				break
 			# Down again by the lift, as far as it goes toward where he fell.
 			first = maxi(first, _lift_stop_for(_deepest_today()))
@@ -1470,6 +1515,9 @@ func _floor_visit(level: int, wants_down: bool) -> String:
 	await _wait(30)
 	if level == 1 or level == 4 or level >= 7:
 		_shot("d%d_floor_%d" % [_today, level])
+	if level == 10:
+		await _wait(60)
+		_shot("d%d_floor_10_arrived" % _today)
 	# In the dark a Bogwisp's touch takes fifteen energy: he keeps more in hand down there.
 	var reserve: float = 8.0 if level < 7 else (24.0 if _has_light() else 34.0)
 	_fell = false
@@ -1498,6 +1546,10 @@ func _floor_visit(level: int, wants_down: bool) -> String:
 	seen.erase("frames")
 	seen["outcome"] = outcome
 	(_cur["floors"] as Array).append(seen)
+	if level == 9 and outcome == "ladder":
+		_shot("d%d_floor_9_ladder_found" % _today)
+	if level == 10 and _area_id() == here:
+		_shot("d%d_floor_10_worked" % _today)
 	_note("floor %d (%s): %s; got %s; rocks broken %s; energy %.1f, %d blows, %d touches, %.0f s" % [
 		level, here, outcome, seen["got"], seen["rocks"], float(seen["energy"]), int(seen["blows"]), int(seen["touches"]), float(seen["seconds"])])
 	if outcome == "ladder":
@@ -1666,7 +1718,7 @@ func _gather(anywhere: bool = false) -> void:
 ## has been to that is no deeper than `first`. 1 if there is none (the ladder from the hall).
 func _lift_stop_for(first: int) -> int:
 	var best: int = 1
-	for stop: int in [4, 7]:
+	for stop: int in [4, 7, 10]:
 		if stop <= first and _gs.call(&"get_flag", StringName("quarry/lift/%d" % stop)) == true:
 			best = stop
 	return best
@@ -1688,7 +1740,7 @@ func _ride_the_lift(stop: int) -> bool:
 	return arrived
 
 
-## The floor he is on (1 to 9), or 0 in the hall and anywhere else.
+## The floor he is on (1 to 10), or 0 in the hall and anywhere else.
 func _floor() -> int:
 	var id: String = String(_area_id())
 	return int(id.trim_prefix("quarry_")) if id.begins_with("quarry_") else 0
@@ -2596,6 +2648,22 @@ func _on_physics_frame() -> void:
 	# weight): a trial run that is to go faster says so again.
 	if _speed != 1.0 and is_equal_approx(Engine.time_scale, 1.0):
 		Engine.time_scale = _speed
+	_watch_lava()
+
+
+## Counts the frames his feet stand on a cell of lava in the Ember Hollow (there should be none).
+func _watch_lava() -> void:
+	if not _in_area() or _area_id() != &"quarry_10":
+		return
+	if _lava_of != _area_id() or _lava.is_empty():
+		_lava.clear()
+		for cell: Vector2i in LavaGlow.lava_cells(_area().get(&"height_layer")):
+			_lava[cell] = true
+		_lava_of = _area_id()
+	if _lava.has(_cell()):
+		_frames_on_lava += 1
+		if _frames_on_lava == 1:
+			_note("!! he stands on lava at %s" % _cell())
 
 
 # --- Writing it down ---------------------------------------------------------------------------

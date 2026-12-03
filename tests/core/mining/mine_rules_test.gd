@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
 ## The Old Quarry's rules (MineRules, pure): nine floors in three bands and the Ember Hollow
-## below them (the lava cavern plan), what each rock takes and gives, the lift's three stops, the lift's conversation, and rules that can't be used.
+## below them (the lava cavern plan), what each rock takes and gives, the pickaxe a rock wants
+## (Ember Ore, the lava cavern plan's step 2), the lift's three stops, the lift's conversation,
+## and rules that can't be used.
 
 const RULES: Dictionary = {
 	"hall": "quarry",
@@ -40,8 +42,10 @@ func test_the_game_has_nine_floors_in_three_bands_and_the_ember_hollow() -> void
 	assert_dict(_game.ores_of(7)).is_equal({&"gold_ore": 2, &"coal": 2})
 	assert_dict(_game.ores_of(8)).is_equal({&"gold_ore": 2, &"crystal": 1, &"coal": 2})
 	assert_dict(_game.ores_of(9)).is_equal({&"gold_ore": 2, &"crystal": 2})
-	# Floor 10, the Ember Hollow: gold and coal until its own ore (the lava cavern plan, step 2).
-	assert_dict(_game.ores_of(10)).is_equal({&"gold_ore": 2, &"coal": 1})
+	# Floor 10, the Ember Hollow: its own ore, Ember Ore, with gold and coal (the plan's step 2).
+	assert_dict(_game.ores_of(10)).is_equal({&"ember_ore": 3, &"gold_ore": 2, &"coal": 1})
+	for floor: int in range(1, 10):
+		assert_bool(_game.ores_of(floor).has(&"ember_ore")).override_failure_message("Ember Ore only on floor 10").is_false()
 	assert_that(_game.below(9)).override_failure_message("floor 9 has a ladder down").is_equal(&"quarry_10")
 	assert_bool(_game.is_last(9)).is_false()
 	assert_bool(_game.is_last(10)).is_true()
@@ -51,8 +55,8 @@ func test_the_game_has_nine_floors_in_three_bands_and_the_ember_hollow() -> void
 	assert_float(EnergyRules.new(DataRegistry.get_rules(DataRegistry.RULES_ENERGY)).cost(EnergyRules.MINE)).override_failure_message("a blow costs what the hoe does").is_equal(2.0)
 
 
-func test_the_game_s_rocks_take_two_or_three_blows_and_give_one_of_what_they_hold() -> void:
-	var blows: Dictionary = {&"stone": 2, &"copper_ore": 2, &"coal": 2, &"iron_ore": 3, &"gold_ore": 3, &"crystal": 3}
+func test_the_game_s_rocks_take_two_to_four_blows_and_give_one_of_what_they_hold() -> void:
+	var blows: Dictionary = {&"stone": 2, &"copper_ore": 2, &"coal": 2, &"iron_ore": 3, &"gold_ore": 3, &"crystal": 3, &"ember_ore": 4}
 	assert_int(_game.kinds().size()).is_equal(blows.size())
 	for kind: StringName in blows:
 		assert_int(_game.blows(kind)).override_failure_message(String(kind)).is_equal(blows[kind])
@@ -60,6 +64,22 @@ func test_the_game_s_rocks_take_two_or_three_blows_and_give_one_of_what_they_hol
 		assert_bool(DataRegistry.get_item(_game.gives(kind)).is_empty()).override_failure_message("%s is an item" % kind).is_false()
 		assert_str(str(DataRegistry.get_item(kind)["type"])).override_failure_message("%s can't be eaten or given" % kind).is_equal("material")
 		assert_bool(_game.is_ore(kind)).is_equal(kind != &"stone")
+
+
+func test_ember_ore_wants_the_iron_pickaxe_and_every_other_rock_any() -> void:
+	for kind: StringName in _game.kinds():
+		assert_that(_game.wants(kind)).override_failure_message(String(kind)).is_equal(&"iron_pickaxe" if kind == &"ember_ore" else &"")
+	assert_that(_game.wants(&"marble")).override_failure_message("a kind the rules don't name wants nothing").is_equal(&"")
+	var iron: Dictionary = DataRegistry.get_item(&"iron_pickaxe")
+	for pick: StringName in [&"pickaxe", &"copper_pickaxe"]:
+		assert_bool(_game.is_too_hard(&"ember_ore", DataRegistry.get_item(pick), iron)).override_failure_message("%s is too weak" % pick).is_true()
+	for pick: StringName in [&"iron_pickaxe", &"ember_pickaxe"]:
+		assert_bool(_game.is_too_hard(&"ember_ore", DataRegistry.get_item(pick), iron)).override_failure_message("%s breaks it" % pick).is_false()
+	assert_bool(_game.is_too_hard(&"gold_ore", DataRegistry.get_item(&"pickaxe"), {})).override_failure_message("gold wants no better pickaxe").is_false()
+	# The Iron Pickaxe breaks it in two blows, the Ember Pickaxe in one.
+	assert_int(_game.blows(&"ember_ore", ToolUse.fewer_blows(iron))).is_equal(2)
+	assert_int(_game.blows(&"ember_ore", ToolUse.fewer_blows(DataRegistry.get_item(&"ember_pickaxe")))).is_equal(1)
+	assert_int(ToolUse.fewer_blows(DataRegistry.get_item(&"ember_pickaxe"))).is_equal(3)
 
 
 func test_a_floor_is_known_by_its_area_and_the_last_has_no_ladder_down() -> void:
@@ -139,7 +159,10 @@ func test_the_travel_effect_asks_to_be_taken_there() -> void:
 
 
 func test_rules_that_cant_be_used_say_why() -> void:
-	var item_of: Callable = func(id: String) -> Dictionary: return {"id": id} if ["stone", "copper_ore", "coal", "iron_ore"].has(id) else {}
+	var item_of: Callable = func(id: String) -> Dictionary:
+		if id == "big_pick":
+			return {"id": id, "type": "tool", "stats": {"tool": "pick", "fewer_blows": 2}}
+		return {"id": id} if ["stone", "copper_ore", "coal", "iron_ore"].has(id) else {}
 	assert_array(Array(MineRules.problems(RULES, item_of))).is_empty()
 	var cases: Array = [
 		[{"hall": ""}, "'hall' must name the area the mine is entered through."],
@@ -155,6 +178,8 @@ func test_rules_that_cant_be_used_say_why() -> void:
 		[{"floors": [{"area": "pit_1", "ores": {"coal": -1}}]}, "floor 1: 'coal' needs a whole number of rocks, 0 or more."],
 		[{"lift": [4]}, "'lift' names floor '4', which there isn't."],
 		[{"lift": "all"}, "'lift' must be a list of floor numbers."],
+		[{"rocks": {"stone": {"blows": 2, "gives": "stone"}, "coal": {"blows": 2, "gives": "coal", "wants": "coal"}}}, "rock 'coal' wants 'coal', which is no pickaxe."],
+		[{"rocks": {"stone": {"blows": 2, "gives": "stone"}, "coal": {"blows": 2, "gives": "coal", "wants": "big_pick"}}}, "rock 'coal' needs more 'blows' than the pickaxe it wants takes off."],
 	]
 	for case: Array in cases:
 		var rules: Dictionary = RULES.duplicate(true)

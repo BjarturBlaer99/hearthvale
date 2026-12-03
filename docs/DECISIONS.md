@@ -2292,3 +2292,14 @@ building it decided these, none of which the plan named:
   made literal. From the paw, the heavy blow's and the lunge's narrow arcs held forward would otherwise
   pass over a monster right before him; from his feet the difference had never shown. The raised sword
   of the heavy blow is drawn whole, not foreshortened: a shorter picture would be a new picture.
+- 2026-12-02 — **Ember Ore and its tier, step 2 of the lava cavern plan** (`docs/progress/lava-cavern-plan.md`,
+  "Step 2 as built"; the user: "Lava cavern step 2"). Decided in the build, the simplest way, for the
+  user's review: the Ember tools are the plain tools' shapes with their grey iron in the ember metal's
+  colours (seven of the palette's lava reds and oranges, matched to PixelLab's own ember tools), as
+  the copper and iron tiers are made, so a tool keeps one shape through its tiers; the ore, the bar and
+  the rock are PixelLab's pictures. The Ember Bar has no `unlock` at the furnace, as the gold bar has
+  none (the furnace lists it from the start). Tilda's list puts Ember Ore after the crystal and the
+  Ember Bar after the gold bar. A rock's `wants` in `mine.json` compares `fewer_blows` (any pickaxe at
+  least as strong as the wanted one will do), as the homestead's does; `problems()` refuses a `wants`
+  that is no pickaxe or that would leave the rock no blow. No new save version: Ember Ore is one more
+  kind in the day's roll.

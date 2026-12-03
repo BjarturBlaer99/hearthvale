@@ -28,6 +28,7 @@ const FRAMES: Dictionary = {
 	&"hen": 74, &"sheep": 75, &"cow": 76,
 	&"axe": 77, &"copper_axe": 78, &"iron_axe": 79,
 	&"wooden_shield": 80,
+	&"ember_ore": 81, &"ember_bar": 82, &"ember_pickaxe": 83, &"ember_hoe": 84, &"ember_watering_can": 85,
 }
 
 

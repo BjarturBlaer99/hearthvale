@@ -24,13 +24,15 @@ func test_the_icons_are_the_three_after_the_cow_in_their_order() -> void:
 		assert_int(int(ItemIcons.FRAMES[AXES[index]])).is_equal(first + index)
 
 
-func test_the_held_frames_are_the_last_eighteen_in_their_order() -> void:
+func test_the_held_frames_are_the_eighteen_after_the_iron_tools_in_their_order() -> void:
+	# The Ember tools' eighteen came after them (the lava cavern plan, step 2: ember_art_test).
 	var names: Array[String] = HeldTools.frame_names()
 	var expected: Array = []
 	for axe: StringName in AXES:
 		for pose: String in POSES:
 			expected.append("%s_%s" % [axe, pose])
-	assert_array(names.slice(names.size() - 18)).is_equal(expected)
+	var first: int = names.find("iron_watering_can_side_dip") + 1
+	assert_array(names.slice(first, first + 18)).is_equal(expected)
 	for axe: StringName in AXES:
 		assert_bool(HeldTools.has_item(axe)).is_true()
 		for facing: String in HeldTools.FACINGS:

@@ -68,9 +68,11 @@ func test_tilda_buys_ore_bars_and_crystals_at_her_own_prices_after_the_crops() -
 		{"item": "iron_ore", "price": 3},
 		{"item": "gold_ore", "price": 7},
 		{"item": "crystal", "price": 10},
+		{"item": "ember_ore", "price": 12},
 		{"item": "copper_bar", "price": 8},
 		{"item": "iron_bar", "price": 12},
 		{"item": "gold_bar", "price": 25},
+		{"item": "ember_bar", "price": 40},
 		# And what the animals give, and cloth (the Homestead, phase 4).
 		{"item": "egg", "price": 8},
 		{"item": "milk", "price": 30},
@@ -101,7 +103,7 @@ func test_tilda_buys_ore_bars_and_crystals_at_her_own_prices_after_the_crops() -
 	var price: Dictionary = {}
 	for bought: Dictionary in Shop.bought_things(_tilda):
 		price[bought["item"]] = bought["price"]
-	for metal: String in ["copper", "iron", "gold"]:
+	for metal: String in ["copper", "iron", "gold", "ember"]:
 		assert_int(int(price[metal + "_bar"])).override_failure_message("a %s bar is worth more than its three ore" % metal).is_greater(3 * int(price[metal + "_ore"]))
 
 

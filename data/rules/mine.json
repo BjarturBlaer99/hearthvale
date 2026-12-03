@@ -11,7 +11,7 @@
 		{ "area": "quarry_7", "ores": { "gold_ore": 2, "coal": 2 } },
 		{ "area": "quarry_8", "ores": { "gold_ore": 2, "crystal": 1, "coal": 2 } },
 		{ "area": "quarry_9", "ores": { "gold_ore": 2, "crystal": 2 } },
-		{ "area": "quarry_10", "ores": { "gold_ore": 2, "coal": 1 } }
+		{ "area": "quarry_10", "ores": { "ember_ore": 3, "gold_ore": 2, "coal": 1 } }
 	],
 	"lift": [4, 7, 10],
 	"rocks": {
@@ -20,6 +20,7 @@
 		"coal": { "blows": 2, "gives": "coal" },
 		"iron_ore": { "blows": 3, "gives": "iron_ore" },
 		"gold_ore": { "blows": 3, "gives": "gold_ore" },
-		"crystal": { "blows": 3, "gives": "crystal" }
+		"crystal": { "blows": 3, "gives": "crystal" },
+		"ember_ore": { "blows": 4, "gives": "ember_ore", "wants": "iron_pickaxe" }
 	}
 }

@@ -902,3 +902,58 @@ is stood on row 23 of a 32x24 frame.
 the specks round it); each colour through **the vibrant plan's change** (`vivid.py`, as the cat
 hero's were: PixelLab drew in the colours of before it), then onto the master palette as it stands
 (187) by the nearest colour in OKLab (worst 0.050): 50 of its colours, none added.
+
+## The lava cavern's step 2 (2026-12-02; `docs/progress/lava-cavern-plan.md`, "Step 2 as built")
+
+Raw output in `ember/E1/` (`frame_0..63.png`), the style pictures in `ember/style/` (the game's own
+16 px pictures: the Iron Pickaxe, Hoe and Watering Can icons, the gold ore and gold bar icons, the
+gold ore and crystal rocks, and the 16 px wanderer), the fitting script `ember/fit/fit_ember.py`
+(run from the project root with `PYTHONPATH=art/pixellab/lava/fit`; it refuses to run twice).
+Balance 1,391 before, 1,381 after.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| E1 | `create_1_direction_object` | description: phase C's shared words, "small item icon or prop of a cosy medieval farming RPG, tiny cosy medieval farming RPG sprite, top-down three-quarter view, chunky readable shape, dark outline, warm earthy colours, light from the top left"; 23 `item_descriptions` (below) | name "ember tier", view top-down, `style_images` the eight in `ember/style/`, no palette | 10 | object `6ab0cda9-47bf-4adf-8468-1120c4054ff3` (left in its review state), `ember/E1/frame_0..63.png` |
+
+**E1's words** (the files count from 0): 0 to 3, the ore: "item icon, lump of dark volcanic rock
+holding bright red-orange glowing ember crystals"; "item icon, chunk of black basalt rock with three
+glowing red-orange ember crystals poking out"; "item icon, rough dark rock with a cluster of fiery
+orange ember crystals glowing in it"; "item icon, a nugget of glowing ember ore, dark red crystal
+shards with bright orange cores in a dark stone". 4 to 7, the bar: "item icon, ingot of glowing ember
+metal, deep red with bright orange hot edges, a trapezoid bar"; "item icon, ingot of dark red ember
+metal with a fiery orange shine, a trapezoid bar"; "item icon, bar of smelted ember metal, crimson
+and orange like cooling embers, a trapezoid bar"; "item icon, a trapezoid ingot of red-orange ember
+metal with a bright yellow glint". 8 to 13, the rock, each ending "tiny cosy medieval farming RPG
+sprite, dark outline, warm earthy colours, light from the top left": "grey cave rock with bright
+red-orange glowing ember crystals growing out of it"; "dark grey cave rock with glowing red ember
+crystals in it"; "grey cave rock with fiery orange ember ore crystals poking out of its top"; "chunky
+grey cave boulder with a vein of glowing red-orange ember crystals"; "grey cave rock with small bright
+red ember gems glowing in it"; "grey and black cave rock holding glowing orange ember crystals". 14 to
+19, the tools: "item icon, pickaxe with a wooden handle and a dark red ember metal double pointed head
+glowing orange at its edges"; "item icon, mining pickaxe, wooden handle diagonal, crimson ember metal
+head across the top with fiery orange tips"; "item icon, garden hoe with a long wooden handle and a
+small square dark red ember metal blade glowing orange at its edge"; "item icon, farming hoe, wooden
+handle diagonal, crimson ember metal blade at the top with a fiery orange edge"; "item icon, watering
+can of dark red ember metal with orange glowing trim, a long spout to the right and a handle on top";
+"item icon, crimson ember metal watering can with a long spout, seen from the side, spout to the
+right, bright orange rim". 20 to 22, simpler: "item icon, lump of dark rock with red-orange glowing
+ember crystals, simple"; "item icon, ingot of red ember metal, simple trapezoid bar"; "grey cave rock
+with red-orange ember crystals in it, simple, tiny cosy medieval farming RPG sprite, dark outline".
+
+## What step 2 used (the fitting script `ember/fit/fit_ember.py`: hand edits in **bold**)
+
+| Sheet, place | From |
+|---|---|
+| `items.png` 81, `ember_ore` | E1's 3, whole |
+| `items.png` 82, `ember_bar` | E1's 4, whole |
+| `items.png` 83 to 85, the Ember Pickaxe, Hoe and Can | **the plain tool's icon, each pixel the copper icon changes (its grey iron) taken to the ember metal by the grey's lightness** |
+| `rocks.png` 11, `ember_ore` | E1's 8, whole |
+| `held_tools.png`, the last 18 (`ember_<tool>_<facing>_<pose>`) | **the plain tool's frame, its iron taken to the ember metal as the icons'** |
+| the flash rows | each picture's shape, white |
+
+**The ember metal:** seven of the master palette's lava colours, chosen to match E1's own ember tools
+(its 14 to 19: dark crimson, red and orange with a yellow-orange glint), each grey of the plain iron
+going to one by its OKLab lightness (under 0.49, 0.55, 0.63, 0.72, 0.79, 0.90, and above): 5e0a02,
+740a02, ae0111 (twice), ce2f09, fd6103, ec9034. **E1's own tools were not used whole:** the tiers of
+each tool share one shape. **The palette:** E1's candidates onto the master palette (187) by the
+nearest colour in OKLab (worst 0.049); no colour added.

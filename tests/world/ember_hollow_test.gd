@@ -92,14 +92,14 @@ func test_the_ember_hollow_is_a_floor_of_the_mine_lit_dim_and_warm() -> void:
 	assert_that(ten.grid.size).override_failure_message("one screen").is_equal(Vector2i(20, 11))
 	assert_bool(rules.is_last(10)).is_true()
 	assert_that(ten.ladder_cell()).override_failure_message("the last floor: no ladder down").is_equal(MineRolls.NO_CELL)
-	# Twelve rocks; today's ore is the floor's own (gold and coal until Ember Ore, step 2).
+	# Twelve rocks; today's ore is the floor's own: Ember Ore (step 2), gold and coal.
 	assert_int(ten.rocks().size()).is_equal(12)
 	var held: Dictionary = {}
 	for rock: Rock in ten.rocks():
 		if rock.kind != MineRules.STONE:
 			held[rock.kind] = int(held.get(rock.kind, 0)) + 1
 	assert_dict(held).is_equal(rules.ores_of(10))
-	assert_dict(held).is_equal({&"gold_ore": 2, &"coal": 1})
+	assert_dict(held).is_equal({&"ember_ore": 3, &"gold_ore": 2, &"coal": 1})
 	# Two bats and two goblin archers, made stronger by the floor's own rules.
 	var monsters: Dictionary = {}
 	for enemy: Enemy in ten.enemies():

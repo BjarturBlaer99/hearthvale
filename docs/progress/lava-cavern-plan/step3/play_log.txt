@@ -1,0 +1,17 @@
+[   0.0 s  Day 1  06:00  hearts 0  energy   0  coins   0] START: slot 956, 0 days, speed 1.0
+[   1.1 s  Day 1  06:00  hearts 0  energy   0  coins   0] the title: Enter on 'new_game'
+[   1.5 s  Day 1  06:00  hearts 6  energy 150  coins   0] quest a_place_of_your_own: started
+[   2.4 s  Day 1  06:00  hearts 6  energy 150  coins   0] a new game: Day 1  06:00, coins 0, hearts 6, energy 150.0
+[   2.4 s  Day 1  06:00  hearts 6  energy 150  coins   0] === DAY 1 begins: coins 0, energy 150, nothing
+[   2.4 s  Day 1  06:00  hearts 6  energy 150  coins   0] the day's plan: one deep day: floors 7 to 10, floor 9's ladder down to the Ember Hollow, and back
+[   2.5 s  Day 1  06:00  hearts 6  energy 150  coins   0] SETUP: one deep day: an Iron Pickaxe, a sword, the Lantern, four loaves, Mining at its top level and the lift's stops at 4 and 7 were handed to him (not the stop at 10)
+[   2.5 s  Day 1  06:00  hearts 6  energy 150  coins   0] SETUP: 2 heart containers were handed to him (the Warden's and the Shade's): 5 hearts
+[  64.6 s  Day 1  07:20  hearts 10  energy 130  coins   0] floor 7 (quarry_7): ladder; got { "wisp_ember": 3, "gold_ore": 2, "coal": 2, "stone": 9 }; rocks broken { "stone": 10, "gold_ore": 2, "coal": 2 }; energy 19.8, 14 blows, 0 touches, 42 s
+[  94.9 s  Day 1  08:10  hearts 8  energy  89  coins   0] floor 8 (quarry_8): ladder; got { "wisp_ember": 4, "gold_ore": 2, "crystal": 1, "coal": 2 }; rocks broken { "stone": 1, "gold_ore": 2, "coal": 2, "crystal": 1 }; energy 41.2, 6 blows, 2 touches, 28 s
+[ 104.5 s  Day 1  08:20  hearts 8  energy  86  coins   0] combat rose to level 2
+[ 134.4 s  Day 1  09:00  hearts 8  energy  67  coins   0] floor 9 (quarry_9): ladder; got { "wisp_ember": 3, "gold_ore": 2, "crystal": 3, "stone": 9 }; rocks broken { "stone": 10, "gold_ore": 2, "crystal": 2 }; energy 22.1, 14 blows, 0 touches, 39 s
+[ 162.8 s  Day 1  09:40  hearts 2  energy  83  coins   0] floor 10 (quarry_10): done; got { "gold_ore": 2, "arrow": 6, "coal": 1, "ember_ore": 4 }; rocks broken { "ember_ore": 3, "gold_ore": 2, "coal": 1 }; energy 14.4, 9 blows, 3 touches, 28 s
+[ 164.3 s  Day 1  09:40  hearts 2  energy  83  coins   0] out of the quarry: iron_pickaxe x1, wooden_sword x1, lantern x1, bread x3, wisp_ember x10, gold_ore x8, coal x5, stone x18, crystal x4, arrow x6, ember_ore x4
+[ 164.3 s  Day 1  09:40  hearts 2  energy  83  coins   0] the Ember Hollow: 0 frames on lava; the lift's stop at 10 open
+[ 196.7 s  Day 2  06:00  hearts 10  energy 150  coins   0] === DAY 1 ends (Day 1  10:20 in bed): energy spent 97.5, eaten 30.0; coins 0 -> 0; 194 s played
+[ 196.7 s  Day 2  06:00  hearts 10  energy 150  coins   0] END after 197 seconds
