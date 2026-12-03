@@ -166,6 +166,9 @@ able to drop items and also double the amount of items the player can hold";
 `docs/progress/drop-and-double-plan.md`, the recommended answers taken):** built and approved
 (2026-12-03, "Approve"). Every `max_stack` doubled but the coin's (999), the small key's (9) and the
 can's water (10); the Pack list drops a whole stack at his feet. Not played by hand.
+**The mine's ladder in sight (the user's request, 2026-12-03: "make the stairs appear with no effort";
+`docs/progress/ladder-in-sight-plan.md`):** built (2026-12-03), waits for the user's review; see the
+Old Quarry's rules below. Not played by hand.
 **The music from xDeviruchi's pack (the user's request, 2026-12-01; `docs/progress/music-pack-plan.md`,
 M1 to M8 as recommended):** built (2026-12-01), the pack's OGGs out of git (see "Sound effects and
 fonts" below). **Not heard by anyone yet:** the tracks were chosen by name, and the loops' seams and
@@ -363,7 +366,7 @@ godot --path . -s res://tools/playtest.gd -- full
 # (about 40 minutes; needs a window). Its save is slot 956, emptied before and after. It writes days.json,
 # play_log.txt and pictures to the folder. Farm days clear the field, make and set down the Well and the
 # Coop with a pen, buy hens and tend them. speed=4 is a quick trial of the script (days=2 speed=4 is the
-# quickest); "deep" tries the dark floors alone, "farm" the farm alone (five days, its makings handed over).
+# quickest); "deep" tries the dark floors alone (walking to each ladder), "farm" the farm alone (five days, its makings handed over).
 godot --path . -s res://tools/play_days.gd -- <output_dir>
 godot --path . -s res://tools/play_days.gd -- <output_dir> speed=4
 # One deep day, floors 7 to 10 by floor 9's ladder and back (the lava cavern's step 3; five hearts,
@@ -676,10 +679,17 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   entered from the north-east corner of the North Fields. The numbers are in `data/rules/mine.json`, read by `MineRules` (`core/mining/`, pure).
   - **Underground** (`AreaController.underground`): shown and lit like a dungeon, but **the clock runs**,
     and a Bogwisp is out at every hour. The keep and the crypt are as they were.
-  - **Rocks** are `Rock` nodes made from the map's `rock` markers. Which hold ore and which hides the
-    ladder is `GameState.mine_roll()`: a shuffle from the save's own number, the day and the floor
-    (`MineRolls`). **A test that wants a known roll sets `GameState.mine().number`** (a new game's is
-    random). A broken rock stays broken until morning: go through `GameState.break_rock()`.
+  - **Rocks** are `Rock` nodes made from the map's `rock` markers. Which hold ore and where the
+    ladder down stands is `GameState.mine_roll()`: a shuffle from the save's own number, the day and
+    the floor (`MineRolls`). **A test that wants a known roll sets `GameState.mine().number`** (a new
+    game's is random). A broken rock stays broken until morning: go through `GameState.break_rock()`.
+  - **The ladder down is in sight from the start** (the user's request, 2026-12-03;
+    `docs/progress/ladder-in-sight-plan.md`): no rock stands on today's ladder cell, and the
+    `LadderHole` is there as the floor loads, in the place of the first plain rock (in the day's
+    shuffle) that he can walk to with no rock broken and that walls nothing in
+    (`MineRolls.open_cells()`). A floor with a ladder has one rock fewer than its markers; `ladder()`
+    is never null on floors 1 to 9; no "A ladder leads down." and no chime. **A test that wants a rock
+    to break picks one with `_rock_of()`: the ladder's cell has none.**
     **On the homestead a rock is broken for good:** it goes through `GameState.clear_debris(area, cell)`,
     which keeps its cell in `GameState.homestead()`, and no morning brings it back. Its kind is not
     rolled: it is `rock`, `boulder` or `great_boulder` of `data/rules/homestead.json` (read by
@@ -702,8 +712,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     `quarry/lift/4`, `quarry/lift/7` and `quarry/lift/10` (`mine.json`'s `"lift": [4, 7, 10]`), set on
     arriving.
   - **The Ember Hollow** (`quarry_10`, "The Ember Hollow, Floor 10"; `docs/progress/lava-cavern-plan.md`,
-    step 1, 2026-12-01): reached by **floor 9's ladder down, which the day's roll hides under a plain
-    rock there**, and by the lift. Underground and dim, not dark (`Ambience.OWN_AMBIENT`), lit by the
+    step 1, 2026-12-01): reached by **floor 9's ladder down, in sight from the start**, and by the lift. Underground and dim, not dark (`Ambience.OWN_AMBIENT`), lit by the
     lava's steady glow (`LavaGlow`, pure: one light for each 3 by 3 block with lava, under
     `AreaLighting.MAX_LIGHTS`). **Lava is solid at height 0, as water is** (bats and arrows treat it
     as water), never fills the can, has no glints or reflections, and has a rim of its own
@@ -867,7 +876,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     (`tests/world/story_days_test.gd`), not counted to 150 letters: a stage must end above the line of
     help and be no longer than 200.
   - **Since the farm look's phase E the hero is one cell tall** and no longer hides the cell north
-    of him in a capture shot. `tools/capture.gd`'s shots end at 242 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack); its title shot reads (only reads) the player's slot 1 for its
+    of him in a capture shot. `tools/capture.gd`'s shots end at 244 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack, 243 and 244 the ladder in sight); its title shot reads (only reads) the player's slot 1 for its
     "Continue" line.
   - **A subagent's scratch folder may hold an earlier subagent's files:** work in a subfolder of your
     own, and never run a script there you did not just write.
