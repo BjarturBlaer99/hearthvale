@@ -106,8 +106,8 @@ func test_the_shop_sells_arrows_and_bombs_for_coins() -> void:
 	assert_int(GameState.item_count(&"coin")).is_equal(7)
 
 	# A full quiver: no more arrows sold, and no coins taken.
-	GameState.add_item(&"arrow", 50)
-	assert_int(GameState.item_count(&"arrow")).override_failure_message("a quiver holds 30").is_equal(30)
+	GameState.add_item(&"arrow", 100)
+	assert_int(GameState.item_count(&"arrow")).override_failure_message("a quiver holds 60").is_equal(60)
 	counter.move_cursor(-1)
 	assert_bool(counter.confirm()).is_false()
 	assert_str(counter.note_text()).is_equal(Shop.NO_ROOM)

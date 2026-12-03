@@ -102,9 +102,9 @@ func test_removing_more_than_held_empties_the_stack() -> void:
 
 
 func test_stacks_stop_at_their_limit() -> void:
-	assert_int(_state.add_item(&"arrow", 25)).is_equal(25)
+	assert_int(_state.add_item(&"arrow", 55)).is_equal(55)
 	assert_int(_state.add_item(&"arrow", 10)).override_failure_message("only 5 more fit").is_equal(5)
-	assert_int(_state.item_count(&"arrow")).is_equal(30)
+	assert_int(_state.item_count(&"arrow")).is_equal(60)
 	assert_int(_state.add_item(&"arrow", 1)).is_equal(0)
 	_state.add_item(&"wooden_sword", 2)
 	assert_int(_state.item_count(&"wooden_sword")).override_failure_message("one of a single item").is_equal(1)
@@ -113,9 +113,9 @@ func test_stacks_stop_at_their_limit() -> void:
 
 
 func test_there_is_room_only_for_what_fits_whole() -> void:
-	assert_bool(_state.has_room_for(&"arrow", 30)).is_true()
-	assert_bool(_state.has_room_for(&"arrow", 31)).is_false()
-	_state.add_item(&"arrow", 25)
+	assert_bool(_state.has_room_for(&"arrow", 60)).is_true()
+	assert_bool(_state.has_room_for(&"arrow", 61)).is_false()
+	_state.add_item(&"arrow", 55)
 	assert_bool(_state.has_room_for(&"arrow", 5)).is_true()
 	assert_bool(_state.has_room_for(&"arrow", 6)).override_failure_message("room for five of the six is not room").is_false()
 	assert_bool(_state.has_room_for(&"arrow")).is_true()
@@ -125,7 +125,7 @@ func test_there_is_room_only_for_what_fits_whole() -> void:
 	_state.add_item(&"wooden_sword")
 	assert_bool(_state.has_room_for(&"wooden_sword")).override_failure_message("one of a single item").is_false()
 	assert_bool(_state.has_room_for(&"not_in_data", 5000)).override_failure_message("no data, no limit").is_true()
-	assert_int(_state.item_count(&"arrow")).override_failure_message("asking changes nothing").is_equal(30)
+	assert_int(_state.item_count(&"arrow")).override_failure_message("asking changes nothing").is_equal(60)
 
 
 func test_what_uses_something_up_can_run_out() -> void:

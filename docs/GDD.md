@@ -109,6 +109,15 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
   blow to switches, grass, pots, wood (knocked only) and bosses, and none passes a wall.
 - The sword is always on the attack button (Space); one item is equipped on the item button (Q). The Lantern
   needs no button: it works while it's carried. Food is eaten from the food menu (Tab) *(P2)*.
+- **Dropping** (2026-12-03): the Tab menu's "Pack" lists everything he carries, and choosing a line asks
+  "Drop Turnip x23?" (Yes / No). Yes lays the whole stack where he stands, as a pile he takes back by
+  standing on it and pressing interact; it lies there through leaving the area and through a save. Quest
+  things, keys, coins and building kits can't be dropped ("You can't drop that."). The watering can's water
+  is poured out with the last can. What was in hand leaves its slot on the bar empty until it comes back.
+- **How much he carries** (doubled on 2026-12-03): each thing stacks to its own limit, twice what it was:
+  bread and dishes 20, berries and mushrooms 40, crops, seeds, ores and coal 60, bars 40, wood, stone, fibre
+  and hay 100, paths, fences and floors 198, arrows 60, bombs 20. Coins stay 999, small keys 9, and the can
+  holds 10 water. There is no limit of slots.
 - **The item bar:** along the bottom of the screen, a slot for each thing that can be in hand: his best
   sword, then the bow, bombs, hoe, watering can and seeds in the order he found them. **The mouse wheel
   steps through the slots, and the keys 1 to 9 choose one** (a gamepad's shoulders step). The lit slot is in
@@ -426,7 +435,8 @@ beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user
 - **A heart piece** is walled in by rocks on the last floor.
 - **Mining** is a fourth skill: a point for a rock of ore or coal, none for a plain rock. Each level takes a tenth
   off the energy of a blow, and adds a twentieth to the chance that a rock of ore leaves one more.
-- **What he can't carry stays lying:** stone stacks to 50, ores and coal to 30, crystals to 10.
+- **What he can't carry stays lying:** stone stacks to 100, ores and coal to 60, crystals to 20 (doubled on
+  2026-12-03).
 
   - floor 10, the Ember Hollow (the lava cavern plan, 2026-12-01): basalt round pools of glowing lava,
     which is a wall he can't cross, as water is; dim and warm, not dark; with bats and goblin archers.

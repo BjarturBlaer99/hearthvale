@@ -140,19 +140,19 @@ func test_seeds_and_wares_are_bought_for_their_prices() -> void:
 
 func test_a_ware_there_is_no_room_for_is_not_sold() -> void:
 	GameState.add_item(&"coin", 100)
-	GameState.add_item(&"bomb", 8)
-	GameState.add_item(&"turnip_seeds", 30)
+	GameState.add_item(&"bomb", 18)
+	GameState.add_item(&"turnip_seeds", 60)
 	var shop: AreaController = _load(SHOP)
 	shop.open_shop(&"tilda", Shop.BUY)
 	var counter: ShopMenu = shop.hud.shop_menu
 	counter.move_cursor(1)
-	assert_bool(counter.confirm()).override_failure_message("eight bombs and three more don't fit a bag of ten").is_false()
+	assert_bool(counter.confirm()).override_failure_message("eighteen bombs and three more don't fit a bag of twenty").is_false()
 	assert_str(counter.note_text()).is_equal(Shop.NO_ROOM)
 	counter.move_cursor(10)
-	assert_bool(counter.confirm()).override_failure_message("thirty seeds is a full pouch").is_false()
+	assert_bool(counter.confirm()).override_failure_message("sixty seeds is a full pouch").is_false()
 	assert_str(counter.note_text()).is_equal(Shop.NO_ROOM)
 	assert_int(GameState.item_count(&"coin")).is_equal(100)
-	assert_int(GameState.item_count(&"bomb")).is_equal(8)
+	assert_int(GameState.item_count(&"bomb")).is_equal(18)
 
 
 func test_the_harvest_is_sold_one_at_a_time_for_each_crops_price() -> void:

@@ -233,7 +233,7 @@ func test_every_crop_is_raised_from_seed_to_pack_in_its_days_and_eaten_raw() -> 
 
 func test_a_full_pack_leaves_the_crop_in_the_soil() -> void:
 	GameState.farm().load_saved({"cells": {"2,1": {"watered": false, "crop": "pumpkin", "stage": 8}}})
-	GameState.add_item(&"pumpkin", 30)
+	GameState.add_item(&"pumpkin", 60)
 	var farm: AreaController = _load(FARM)
 	_face(farm, CELL)
 	assert_bool(GameState.is_crop_ripe(CELL)).is_true()
@@ -241,10 +241,10 @@ func test_a_full_pack_leaves_the_crop_in_the_soil() -> void:
 	assert_str(farm.hud.message_text()).is_equal("Your pack holds no more pumpkin.")
 	assert_array(_heard).contains([&"nope"])
 	assert_str(GameState.farm().crop_at(CELL)).override_failure_message("it waits in the soil").is_equal("pumpkin")
-	assert_int(GameState.item_count(&"pumpkin")).is_equal(30)
+	assert_int(GameState.item_count(&"pumpkin")).is_equal(60)
 	GameState.add_item(&"pumpkin", -1)
 	assert_bool(farm.interact()).is_true()
-	assert_int(GameState.item_count(&"pumpkin")).is_equal(30)
+	assert_int(GameState.item_count(&"pumpkin")).is_equal(60)
 	assert_bool(GameState.farm().has_crop(CELL)).is_false()
 
 

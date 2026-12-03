@@ -201,9 +201,9 @@ func test_the_herd_comes_nearer_its_products_and_petting_takes_them() -> void:
 	GameState.start_next_day()
 	assert_bool(GameState.homestead().animal(1)["ready"]).is_true()
 	# A full pack leaves the egg waiting, and he is told.
-	GameState.add_item(&"egg", 29)
+	GameState.add_item(&"egg", 59)
 	assert_str(GameState.pet_animal(0)).is_equal("You pet the chicken. Your pack has no room for the Egg: it waits.")
-	assert_int(GameState.item_count(&"egg")).is_equal(30)
+	assert_int(GameState.item_count(&"egg")).is_equal(60)
 	assert_bool(GameState.homestead().animal(0)["ready"]).is_true()
 	assert_str(GameState.pet_animal(5)).override_failure_message("no such animal").is_empty()
 

@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## The Tab menu's two lists (icons, an axe and the item bar, step I2): "Food", as before (a
 ## click eats), and "Pack", everything he carries in the pack's order with its picture and
-## count, to look at only. Turned with left and right or a click on a name; it opens on Food,
+## count; choosing a line there asks whether to drop it (tests/world/drop_test.gd). Turned with left and right or a click on a name; it opens on Food,
 ## or on Pack when he has no food, so Tab always opens.
 
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
@@ -76,8 +76,8 @@ func test_a_long_pack_scrolls_its_pictures_with_it() -> void:
 	assert_str(menu.shown_lines()[4]).is_equal("> Turnip Seeds x8")
 
 
-func test_nothing_on_pack_is_used_dropped_or_put_in_hand() -> void:
-	# Five stacks: every line shows at once.
+func test_choosing_on_pack_only_asks_and_no_or_back_changes_nothing() -> void:
+	# Five stacks: every line shows at once. (Dropping itself: tests/world/drop_test.gd.)
 	for item: Array in [[&"wooden_sword", 1], [&"bow", 1], [&"arrow", 5], [&"bread", 2], [&"stone", 6]]:
 		GameState.add_item(item[0], item[1])
 	GameState.equip(&"bow")
@@ -90,17 +90,24 @@ func test_nothing_on_pack_is_used_dropped_or_put_in_hand() -> void:
 	await await_idle_frame()
 	var list: Label = menu.get_node(^"Panel/List")
 	for line: int in menu.items.size():
-		# A click on each line, by mouse or by key: the cursor goes there, and that is all.
+		# A click on each line: the cursor goes there and the question is asked, on "No".
 		menu._unhandled_input(_click(list, line, 4.0))
 		assert_int(menu.selected).is_equal(line)
-		for action: StringName in [&"use_item", &"interact", &"ui_accept"]:
-			menu._unhandled_input(_action(action))
-		assert_bool(menu.is_open()).override_failure_message("it stays open").is_true()
+		assert_bool(menu.is_asking()).is_true()
+		assert_int(menu.answer).is_equal(ItemMenu.NO)
+		# Enter on "No": back to the list.
+		menu._unhandled_input(_action(&"ui_accept"))
+		assert_bool(menu.is_asking()).is_false()
+		# Asked again, Tab goes back too, and the menu stays open.
 		assert_that(menu.confirm()).is_equal(&"")
+		assert_bool(menu.is_asking()).is_true()
+		menu._unhandled_input(_action(&"item_menu"))
+		assert_bool(menu.is_asking()).is_false()
+		assert_bool(menu.is_open()).override_failure_message("it stays open").is_true()
 	assert_that(GameState.equipped).override_failure_message("what is in hand is chosen on the bar").is_equal(&"bow")
 	assert_array(GameState.inventory).override_failure_message("nothing taken from the pack").is_equal(pack)
 	assert_float(GameState.energy).override_failure_message("nothing eaten").is_equal(40.0)
-	assert_str(menu.help_text()).override_failure_message("no click is offered").is_equal("A / D: turn   Tab: close")
+	assert_str(menu.help_text()).is_equal(ItemMenu.HELP[ItemMenu.PACK])
 	assert_bool(village.player.controls_enabled).override_failure_message("he stands still while it is open").is_false()
 
 
@@ -170,6 +177,14 @@ func test_each_lists_words_fit_their_labels() -> void:
 	assert_float(help.position.x + help.size.x).override_failure_message("the help ends where the count begins").is_less_equal(menu.get_node(^"Panel/Count").position.x)
 	var list: Label = menu.get_node(^"Panel/List")
 	assert_float(MenuInput.width_of(list, "> Watering Can (Water x10)")).is_less_equal(list.size.x)
+	assert_float(MenuInput.width_of(help, ItemMenu.ASK_HELP)).is_less_equal(help.size.x)
+	# The longest question the data can ask fits the list's line.
+	var longest: String = ""
+	for item: Dictionary in DataRegistry.entries(&"items"):
+		var asked: String = PackList.drop_question(item, Inventory.capacity(item))
+		if PackList.why_not_drop(item).is_empty() and asked.length() > longest.length():
+			longest = asked
+	assert_float(MenuInput.width_of(list, longest)).override_failure_message("'%s' fits" % longest).is_less_equal(list.size.x)
 
 
 func _ids(entries: Array[Dictionary]) -> Array:

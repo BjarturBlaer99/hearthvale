@@ -193,9 +193,9 @@ func test_all_that_the_list_is_made_of_comes_from_the_mine_the_fields_or_the_ben
 func test_the_things_crafting_added_are_what_the_plan_says() -> void:
 	# [item, its type, how many a stack holds]: the plan's table of items.
 	var plan: Array = [
-		[&"copper_bar", "material", 20], [&"iron_bar", "material", 20], [&"gold_bar", "material", 20], [&"wood", "material", 50],
+		[&"copper_bar", "material", 40], [&"iron_bar", "material", 40], [&"gold_bar", "material", 40], [&"wood", "material", 100],
 		[&"copper_hoe", "tool", 1], [&"iron_hoe", "tool", 1], [&"copper_watering_can", "tool", 1], [&"iron_watering_can", "tool", 1],
-		[&"copper_pickaxe", "tool", 1], [&"iron_pickaxe", "tool", 1], [&"sprinkler", "sprinkler", 10], [&"miners_lantern", "lantern", 1],
+		[&"copper_pickaxe", "tool", 1], [&"iron_pickaxe", "tool", 1], [&"sprinkler", "sprinkler", 20], [&"miners_lantern", "lantern", 1],
 	]
 	var gift_types: Array = DataRegistry.get_rules(DataRegistry.RULES_FRIENDSHIP)["gift_types"]
 	for row: Array in plan:
@@ -216,7 +216,7 @@ func test_a_save_keeps_the_furnace_the_chest_and_the_sprinkler_at_their_work() -
 	GameState.set_flag(Crafting.furnished_flag(&"chest"), true)
 	# The furnace is lit. The chest holds two stacks of ore and one of turnips.
 	assert_bool(GameState.light_furnace(&"iron_bar", 4)).is_true()
-	for load: Array in [[&"copper_ore", 30], [&"copper_ore", 12], [&"turnip", 6]]:
+	for load: Array in [[&"copper_ore", 60], [&"copper_ore", 12], [&"turnip", 6]]:
 		GameState.add_item(load[0], load[1])
 		assert_str(GameState.store_put(load[0])).is_equal("")
 	# A sprinkler stands between a turnip and bare tilled soil; another turnip is in the corner.
@@ -233,10 +233,10 @@ func test_a_save_keeps_the_furnace_the_chest_and_the_sprinkler_at_their_work() -
 	assert_str(JSON.stringify(GameState.to_dict(), "", true)).is_equal(before)
 
 	# The chest has its stacks, in their order, and gives them back.
-	assert_array(GameState.store().to_list()).is_equal([{"id": "copper_ore", "count": 30}, {"id": "copper_ore", "count": 12}, {"id": "turnip", "count": 6}])
+	assert_array(GameState.store().to_list()).is_equal([{"id": "copper_ore", "count": 60}, {"id": "copper_ore", "count": 12}, {"id": "turnip", "count": 6}])
 	assert_str(GameState.store_take(1)).is_equal("")
 	assert_int(GameState.item_count(&"copper_ore")).is_equal(12)
-	assert_array(GameState.store().to_list()).is_equal([{"id": "copper_ore", "count": 30}, {"id": "turnip", "count": 6}])
+	assert_array(GameState.store().to_list()).is_equal([{"id": "copper_ore", "count": 60}, {"id": "turnip", "count": 6}])
 
 	# The furnace is still burning, and has its bars the next morning.
 	assert_bool(GameState.furnace().is_burning(GameState.day)).is_true()

@@ -472,7 +472,7 @@ func test_the_heart_piece_on_the_last_floor_is_walled_in_by_rocks() -> void:
 
 
 func test_what_a_full_pack_cant_take_stays_lying_and_he_is_told_once() -> void:
-	GameState.add_item(&"stone", 50)
+	GameState.add_item(&"stone", 100)
 	var floor: AreaController = _floor(1)
 	var rock: Rock = _rock_of(floor, MineRules.STONE)
 	_face(floor, rock)
@@ -484,7 +484,7 @@ func test_what_a_full_pack_cant_take_stays_lying_and_he_is_told_once() -> void:
 	_put(floor, rock.cell())
 	assert_int(floor.collect_pickups()).is_equal(0)
 	assert_bool(drop.taken).override_failure_message("it stays where it lies").is_false()
-	assert_int(GameState.item_count(&"stone")).is_equal(50)
+	assert_int(GameState.item_count(&"stone")).is_equal(100)
 	assert_str(floor.hud.message_text()).is_equal(AreaController.NO_ROOM_WORDS % "stone")
 	floor.hud.show_message("Something else.")
 	floor.collect_pickups()
@@ -492,7 +492,7 @@ func test_what_a_full_pack_cant_take_stays_lying_and_he_is_told_once() -> void:
 	# With room for it, it is his.
 	GameState.add_item(&"stone", -1)
 	assert_int(floor.collect_pickups()).is_equal(1)
-	assert_int(GameState.item_count(&"stone")).is_equal(50)
+	assert_int(GameState.item_count(&"stone")).is_equal(100)
 
 
 func test_tilda_sells_the_pickaxe_once() -> void:

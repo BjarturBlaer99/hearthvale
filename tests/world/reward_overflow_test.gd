@@ -2,14 +2,14 @@ extends GdUnitTestSuite
 ## A reward too big for the pack (the fix round of 2026-11-16): what fits goes in, and the rest
 ## is laid at the hero's feet with a line at the top of the screen. It lies there until he picks
 ## it up, through leaving the area and through a save, and is picked up whole when there is
-## room. Uses the slime bounty (40 coins and 10 arrows; a quiver holds 30) and a slot of its own.
+## room. Uses the slime bounty (40 coins and 10 arrows; a quiver holds 60) and a slot of its own.
 
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 
 const VILLAGE: String = "res://world/areas/village/village.tscn"
 const FIELD: String = "res://world/areas/south_field/south_field.tscn"
 const TEST_SLOT: int = 965
-const QUIVER: int = 30
+const QUIVER: int = 60
 const SPOT: Vector2i = Vector2i(20, 22)
 
 var _area: Node
@@ -60,9 +60,9 @@ func test_given_more_than_fits_the_rest_is_owed_and_none_is_lost() -> void:
 
 
 func test_the_give_item_effect_is_what_gives_so_a_present_is_kept_too() -> void:
-	GameState.add_item(&"bomb", 10)
+	GameState.add_item(&"bomb", 20)
 	assert_bool(EffectApplier.new(GameState).apply({"type": "give_item", "item": "bomb", "count": 3})).is_true()
-	assert_int(GameState.item_count(&"bomb")).is_equal(10)
+	assert_int(GameState.item_count(&"bomb")).is_equal(20)
 	assert_int(int(LeftItems.owed(GameState.flags)[0]["count"])).is_equal(3)
 
 

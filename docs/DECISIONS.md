@@ -2309,3 +2309,16 @@ building it decided these, none of which the plan named:
   running under 10 stay absolute numbers, and a collapse wakes him with half a bar, now 150. The
   save keeps energy as a number (still version 6): a saved 150 loads as 150, and the next sleep
   fills the bar to 300. The HUD's bar keeps its 64 pixels and shows the share, red at the rules' 25.
+- 2026-12-03 — **Twice as much in each stack, and dropping from the Pack list** (the user: "make the player
+  be able to drop items and also double the amount of items the player can hold";
+  `docs/progress/drop-and-double-plan.md`, the coordinator's recommended answers). Every `max_stack` in
+  `data/items/items.json` doubled but `coin` (999), `small_key` (9) and `water` (10: the can's size goes
+  with its tier); things that don't stack stay one, a chest's stacks follow. Choosing a line of the Tab
+  menu's Pack asks "Drop Turnip x23?" (the Pack's own "name x count": the item names are singular), the
+  cursor on No; yes drops the whole stack in his cell as a `LeftItem` through the `left/` flags, so no new
+  save version. **Never dropped:** `quest`, `key`, `currency`, and also `kit` (not in the request: a plan
+  is refused only while its kit is carried, set down or built, so a kit on the ground would let a second
+  of a building be made). **The can's water:** it stays while any tool that holds it is carried and is
+  poured out with the last one (gone, refilled at any pond); it is never a pile of its own on the ground.
+  What was in hand leaves its slot empty (B1's rule); every sword dropped leaves the left click with
+  nothing to swing, as when every sword is taken away.

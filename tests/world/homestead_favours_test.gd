@@ -301,8 +301,8 @@ func test_saves_from_before_phase_5_load_with_neither_favour_begun() -> void:
 # --- Both ------------------------------------------------------------------------------
 
 func test_a_full_pack_loses_nothing_of_either_reward() -> void:
-	# Tilda's cakes: ten are a full stack, so both are laid at his feet.
-	GameState.add_item(&"carrot_cake", 10)
+	# Tilda's cakes: twenty are a full stack, so both are laid at his feet.
+	GameState.add_item(&"carrot_cake", 20)
 	GameState.set_quest_stage(&"market_day", &"bring")
 	GameState.add_item(&"egg", 6)
 	var shop: AreaController = _load(SHOP)
@@ -313,16 +313,16 @@ func test_a_full_pack_loses_nothing_of_either_reward() -> void:
 	assert_int(GameState.item_count(&"coin")).is_equal(50)
 	assert_dict(_lying(shop)).is_equal({&"carrot_cake": 2})
 	assert_array(LeftItems.owed(GameState.flags)).is_empty()
-	# Oda's hay: a stack of 48 takes two, and three are laid down.
+	# Oda's hay: a stack of 98 takes two, and three are laid down.
 	_fresh()
-	GameState.add_item(&"hay", 48)
+	GameState.add_item(&"hay", 98)
 	GameState.set_quest_stage(&"a_roof_for_the_flock", &"build")
 	_stand_coop()
 	var village: AreaController = _load(VILLAGE)
 	_talk(village, "FarmerOda")
 	_say(village, "My coop is built.")
 	_end(village)
-	assert_int(GameState.item_count(&"hay")).is_equal(50)
+	assert_int(GameState.item_count(&"hay")).is_equal(100)
 	assert_int(GameState.item_count(&"coin")).is_equal(60)
 	assert_dict(_lying(village)).is_equal({&"hay": 3})
 

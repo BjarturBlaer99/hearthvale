@@ -89,7 +89,7 @@ func test_the_seven_kinds_are_data_and_fibre_is_a_material() -> void:
 	var fibre: Dictionary = DataRegistry.get_item(&"fibre")
 	assert_str(str(fibre["name"])).is_equal("Fibre")
 	assert_str(str(fibre["type"])).is_equal("material")
-	assert_int(Inventory.capacity(fibre)).is_equal(50)
+	assert_int(Inventory.capacity(fibre)).is_equal(100)
 	assert_that(ItemIcons.name_for(&"fibre")).is_equal(&"fibre")
 	GameState.add_item(&"fibre")
 	assert_bool(GameState.eat(&"fibre")).is_false()
@@ -370,7 +370,7 @@ func test_cleared_stays_cleared_through_a_visit_a_morning_and_a_save() -> void:
 
 
 func test_a_full_pack_leaves_the_drop_lying_and_the_land_is_cleared_all_the_same() -> void:
-	GameState.add_item(&"fibre", 50)
+	GameState.add_item(&"fibre", 100)
 	var farm: AreaController = _load(FARM)
 	var weeds: Breakable = farm.debris_at(ALONE[&"weeds"]) as Breakable
 	_swing_at(farm, weeds)
@@ -379,7 +379,7 @@ func test_a_full_pack_leaves_the_drop_lying_and_the_land_is_cleared_all_the_same
 	_put(farm, weeds.cell())
 	assert_int(farm.collect_pickups()).is_equal(0)
 	assert_bool(drop.taken).override_failure_message("it stays where it lies").is_false()
-	assert_int(GameState.item_count(&"fibre")).is_equal(50)
+	assert_int(GameState.item_count(&"fibre")).is_equal(100)
 	assert_str(farm.hud.message_text()).is_equal(AreaController.NO_ROOM_WORDS % "fibre")
 	farm.hud.show_message("Something else.")
 	farm.collect_pickups()
@@ -388,9 +388,9 @@ func test_a_full_pack_leaves_the_drop_lying_and_the_land_is_cleared_all_the_same
 	# With room for it, it is his.
 	GameState.add_item(&"fibre", -1)
 	assert_int(farm.collect_pickups()).is_equal(1)
-	assert_int(GameState.item_count(&"fibre")).is_equal(50)
+	assert_int(GameState.item_count(&"fibre")).is_equal(100)
 	# The same with a boulder's four stone when there is room for three.
-	GameState.add_item(&"stone", 47)
+	GameState.add_item(&"stone", 97)
 	GameState.add_item(&"iron_pickaxe")
 	GameState.equip(&"iron_pickaxe")
 	var boulder: Rock = farm.debris_at(BOULDERS[2]) as Rock
@@ -401,7 +401,7 @@ func test_a_full_pack_leaves_the_drop_lying_and_the_land_is_cleared_all_the_same
 	assert_bool(boulder.broken).is_true()
 	_put(farm, boulder.cell())
 	assert_int(farm.collect_pickups()).is_equal(0)
-	assert_int(GameState.item_count(&"stone")).override_failure_message("all four or none: nothing is lost").is_equal(47)
+	assert_int(GameState.item_count(&"stone")).override_failure_message("all four or none: nothing is lost").is_equal(97)
 	assert_bool(_drop_at(farm, boulder.cell()).taken).is_false()
 
 

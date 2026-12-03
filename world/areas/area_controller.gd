@@ -309,6 +309,7 @@ func _ready() -> void:
 	_update_light()
 	hud.dialogue.closed.connect(_on_dialogue_closed)
 	hud.item_menu.chosen.connect(_on_item_chosen)
+	hud.item_menu.dropped.connect(drop_from_pack)
 	hud.item_menu.closed.connect(_on_item_menu_closed)
 	hud.shop_menu.closed.connect(_on_item_menu_closed)
 	EventBus.shop_requested.connect(_on_shop_requested)
@@ -1162,7 +1163,7 @@ func faces_farm_work() -> bool:
 
 
 ## Opens the Tab menu: on Food (what he carries that can be eaten, with what each gives), or on
-## Pack (everything he carries, to look at only) when he has no food, so it always opens. What
+## Pack (everything he carries, where a stack can be dropped) when he has no food, so it always opens. What
 ## goes in hand is chosen on the bar (the wheel, the keys 1 to 9), not here. Returns whether
 ## it opened.
 func open_item_menu() -> bool:
@@ -2554,6 +2555,22 @@ func _on_item_chosen(item_id: StringName) -> void:
 	else:
 		EventBus.sound.emit(&"nope")
 		hud.show_message(NOT_HUNGRY_WORDS)
+
+
+## Drops the whole stack of `item_id` at the hero's feet (the Tab menu's Pack, after a yes):
+## out of the pack and lying in his cell as a LeftItem, kept in the flags (GameState.drop_item).
+## Returns how many were dropped (0 if it can't be).
+func drop_from_pack(item_id: StringName) -> int:
+	var cell: Vector2i = _safe_cell if is_in_pit() else player.motor.cell
+	var dropped: int = GameState.drop_item(item_id, area_id, cell)
+	if dropped <= 0:
+		EventBus.sound.emit(&"nope")
+		hud.show_message(PackList.CANT_DROP)
+		return 0
+	EventBus.sound.emit(&"set_down")
+	hud.show_notice(PackList.dropped_words(DataRegistry.get_item(item_id), dropped))
+	_show_left_items()
+	return dropped
 
 
 func _on_item_menu_closed() -> void:

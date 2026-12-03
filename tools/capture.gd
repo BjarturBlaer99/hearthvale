@@ -445,6 +445,10 @@ const SHOTS: Array = [
 	["238_tilda_buys_ember_ore_and_bars", &"shop", Vector2i(5, 4), Vector2.UP, 0, "ember_sell"],
 	["239_the_ember_hoe_at_work", &"homestead", Vector2i(24, 18), Vector2.RIGHT, 0, "ember_till"],
 	["240_the_ember_can_at_work", &"homestead", Vector2i(24, 18), Vector2.RIGHT, 0, "ember_pour"],
+	# The drop-and-double plan: the Pack list asking to drop the turnips ("Yes" lit), and the
+	# turnips lying where he stood, the hero a step above them so they show.
+	["241_the_pack_asks_to_drop_the_turnips", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "drop:ask"],
+	["242_the_turnips_lying_at_his_feet", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "drop:down"],
 ]
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -453,6 +457,7 @@ const PACK_STOCK: Dictionary = {
 		[&"hoe", 1], [&"watering_can", 1], [&"water", 10], [&"pickaxe", 1], [&"turnip_seeds", 8], [&"bread", 3],
 		[&"egg", 4], [&"stone", 40], [&"wood", 25], [&"copper_ore", 7], [&"copper_bar", 2], [&"coal", 5],
 		[&"fibre", 12], [&"hay", 8], [&"weavers_shuttle", 1]],
+	"drop": [[&"wooden_sword", 1], [&"coin", 35], [&"hoe", 1], [&"turnip", 23], [&"stone", 6]],
 	"no_food": [[&"wooden_sword", 1], [&"coin", 35], [&"hoe", 1], [&"watering_can", 1], [&"water", 10], [&"stone", 6]],
 }
 ## What a build shot carries: enough of each thing for a yard, in the order of the build bar.
@@ -790,7 +795,7 @@ func _capture() -> void:
 			for item: Array in [[&"copper_ore", 30], [&"coal", 12], [&"stone", 40], [&"wood", 9], [&"turnip", 6], [&"wheat", 5], [&"bread", 2]]:
 				game_state.call(&"add_item", item[0], item[1])
 			var chest: RefCounted = game_state.call(&"store")
-			for stack: Array in [["copper_ore", 30, 30], ["copper_ore", 12, 30], ["iron_ore", 18, 30], ["copper_bar", 7, 20], ["pumpkin", 3, 20], ["potato", 8, 20]]:
+			for stack: Array in [["copper_ore", 60, 60], ["copper_ore", 12, 60], ["iron_ore", 18, 60], ["copper_bar", 7, 40], ["pumpkin", 3, 60], ["potato", 8, 60]]:
 				chest.call(&"put", stack[0], stack[1], stack[2])
 		if shot[5] == "furnace_talk":
 			for item: Array in [[&"copper_ore", 11], [&"coal", 8], [&"iron_ore", 3]]:
@@ -1033,6 +1038,24 @@ func _capture() -> void:
 			if bool(tab_menu.call(&"is_open")):
 				tab_menu.call(&"move_cursor", int(pack_parts[3]))
 			await _frames(2)
+		elif str(shot[5]).begins_with("drop:"):
+			# The Pack opened over PACK_STOCK's "drop", the turnips chosen and "Yes" lit; for
+			# "down", yes, the menu closed, and the hero a step up from where they lie.
+			for item: Array in PACK_STOCK["drop"]:
+				game_state.call(&"add_item", item[0], item[1])
+			scene.call(&"open_item_menu")
+			var drop_menu: Node = scene.get(&"hud").get(&"item_menu")
+			if str(drop_menu.get(&"list")) != "pack":
+				drop_menu.call(&"switch_list")
+			drop_menu.call(&"move_cursor", 3)
+			drop_menu.call(&"confirm")
+			drop_menu.call(&"move_cursor", -1)
+			if str(shot[5]) == "drop:down":
+				drop_menu.call(&"confirm")
+				drop_menu.call(&"close")
+				player.get(&"motor").call(&"place", shot[2] + Vector2i(0, -1))
+				player.call(&"sync_from_motor")
+			await _frames(3)
 		elif shot[5] == "shoot":
 			scene.call(&"use_item")
 			await _frames(18)

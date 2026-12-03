@@ -249,7 +249,20 @@ res://
     heart container. A `HeartPiece` lies in the world, is taken by touch, and is gone for good. The HUD's
     `HeartsBar` shows the pieces as a gold heart filling a quarter at a time.
 - **Items:** the inventory lives in GameState. `Inventory` (pure) sets the rules:
-  - stack capacity (`max_stack`, or 1), so `GameState.add_item` adds only what fits
+  - stack capacity (`max_stack`, or 1), so `GameState.add_item` adds only what fits. Every `max_stack` in the
+    data was doubled on 2026-12-03 (the drop-and-double plan) but `coin` (999), `small_key` (9) and `water`
+    (10, the can's size); a chest's stacks follow the same limit
+  - **dropping** (the drop-and-double plan, 2026-12-03): the Tab menu's Pack list (`ItemMenu`, list `PACK`)
+    asks "Drop Turnip x23?" when a line is chosen (`is_asking()`, `answer`, `question_text()`, the cursor
+    on No; Tab or Esc back to the list), and a yes sends `ItemMenu.dropped`. The area's
+    `drop_from_pack(item_id)` calls `GameState.drop_item(item_id, area, cell)` with his cell: the whole
+    stack leaves the pack through `add_item()` (the item button and the bar follow B1's rules: its slot
+    stays empty) and its count is added to the flag `LeftItems.lying_flag(area, cell, item_id)`, which the
+    area shows as a `LeftItem` (`_show_left_items()`), so it is kept through leaving and a save with no
+    new save version. `PackList.why_not_drop()` refuses types `quest`, `key`, `currency` and `kit`
+    ("You can't drop that.", shown on the help line); `PackList.drop_question()` and `dropped_words()`
+    are the words. What a tool holds (`PackList.holds()`: the can's water) is poured out when the last
+    tool holding it is dropped; it never lies on the ground
   - **nothing is lost to a full pack** (`Inventory.fits()`, `GameState.has_room_for()`): what can't be carried
     whole is left where it is and the hero is told. An `ItemPickup`, a `ForageSpot` and a `Chest` each have
     `has_room()` and refuse (the chest stays shut); a ripe crop, a dish and a shop's ware were so already. Only
@@ -1720,7 +1733,7 @@ buildings, under "Buildings" below. **Phase 4 is built** (2026-11-19): animals, 
   - **Pictures:** weeds, a bush and a log in `breakables.png` (the land's stumps wear the countryside's
     stump); a field stone, a boulder and a great boulder in `rocks.png`; fibre in `items.png`. All from
     `tools/art/make_sprites.gd`, added after the frames that were there.
-  - **Fibre** is a material (stacks to 50). Nothing uses it until phase 3.
+  - **Fibre** is a material (stacks to 50; 100 since 2026-12-03). Nothing uses it until phase 3.
 - **A sketch with a legend** (`build_maps.gd`): a map's `"legend"` names the characters that lay a tile
   (`[kind, height]`, a cell each) and every other character leaves the base showing; its `"marks"` name
   the characters that are spawn markers. A sketch without one is read as the Old Quarry's are.

@@ -128,9 +128,9 @@ func test_a_deal_needs_the_coins_and_the_room() -> void:
 	var quiver: Dictionary = DataRegistry.get_item(&"arrow")
 	assert_str(Shop.why_not_buy(arrows, 5, 0, quiver)).is_equal("")
 	assert_str(Shop.why_not_buy(arrows, 4, 0, quiver)).is_equal(Shop.NO_COINS)
-	assert_str(Shop.why_not_buy(arrows, 99, 20, quiver)).override_failure_message("twenty and ten make a full quiver").is_equal("")
-	assert_str(Shop.why_not_buy(arrows, 99, 21, quiver)).override_failure_message("all ten must fit").is_equal(Shop.NO_ROOM)
-	assert_str(Shop.why_not_buy(arrows, 0, 30, quiver)).override_failure_message("the coins are said first").is_equal(Shop.NO_COINS)
+	assert_str(Shop.why_not_buy(arrows, 99, 50, quiver)).override_failure_message("fifty and ten make a full quiver").is_equal("")
+	assert_str(Shop.why_not_buy(arrows, 99, 51, quiver)).override_failure_message("all ten must fit").is_equal(Shop.NO_ROOM)
+	assert_str(Shop.why_not_buy(arrows, 0, 60, quiver)).override_failure_message("the coins are said first").is_equal(Shop.NO_COINS)
 	assert_str(Shop.why_not_buy({"item": "gift", "count": 1, "price": 0}, 0, 0, {})).override_failure_message("a free ware").is_equal("")
 	# Selling: the purse must hold the coins, and he must have one to sell.
 	var turnips: Dictionary = {"item": "turnip", "count": 3, "price": 12}

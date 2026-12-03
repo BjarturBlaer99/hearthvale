@@ -164,8 +164,8 @@ func test_at_two_marks_the_recipe_is_taught_and_no_favour_is_asked() -> void:
 
 
 func test_a_full_pack_loses_nothing_of_either_reward() -> void:
-	# Wenna's tea: ten cups are a full stack, so both of hers are laid at his feet.
-	GameState.add_item(&"blossom_tea", 10)
+	# Wenna's tea: twenty cups are a full stack, so both of hers are laid at his feet.
+	GameState.add_item(&"blossom_tea", 20)
 	GameState.set_quest_stage(&"black_for_the_loom", &"bring")
 	GameState.add_item(&"coal", 5)
 	var house: AreaController = _load(WEAVER)
@@ -174,14 +174,14 @@ func test_a_full_pack_loses_nothing_of_either_reward() -> void:
 	_end(house)
 	assert_that(Quests.runner.status(&"black_for_the_loom")).is_equal(QuestState.COMPLETE)
 	assert_int(GameState.item_count(&"coin")).is_equal(30)
-	assert_int(GameState.item_count(&"blossom_tea")).is_equal(10)
+	assert_int(GameState.item_count(&"blossom_tea")).is_equal(20)
 	assert_dict(_lying(house)).override_failure_message("two cups at his feet").is_equal({&"blossom_tea": 2})
 	assert_array(LeftItems.owed(GameState.flags)).override_failure_message("laid down, no longer owed").is_empty()
 	assert_array(Array(house.hud.notice_lines())).contains([LeftItems.words("Cherry Blossom Tea", 2)])
 	# Edda's coins and pie: a purse nineteen short of full takes nineteen, and the pie has no room.
 	_fresh()
 	GameState.add_item(&"coin", 980)
-	GameState.add_item(&"shepherds_pie", 10)
+	GameState.add_item(&"shepherds_pie", 20)
 	GameState.set_quest_stage(&"new_shears", &"bring")
 	GameState.add_item(&"iron_bar", 2)
 	var fields: AreaController = _load(FIELDS)
@@ -190,7 +190,7 @@ func test_a_full_pack_loses_nothing_of_either_reward() -> void:
 	_end(fields)
 	assert_that(Quests.runner.status(&"new_shears")).is_equal(QuestState.COMPLETE)
 	assert_int(GameState.item_count(&"coin")).is_equal(999)
-	assert_int(GameState.item_count(&"shepherds_pie")).is_equal(10)
+	assert_int(GameState.item_count(&"shepherds_pie")).is_equal(20)
 	assert_dict(_lying(fields)).override_failure_message("thirty-one coins and the pie at his feet").is_equal({&"coin": 31, &"shepherds_pie": 1})
 
 

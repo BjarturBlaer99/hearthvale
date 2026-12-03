@@ -65,3 +65,19 @@ func _ids(entries: Array[Dictionary]) -> Array:
 	for entry: Dictionary in entries:
 		out.append(str(entry["id"]))
 	return out
+
+
+func test_quest_things_keys_coins_and_kits_cant_be_dropped() -> void:
+	const KIT: Dictionary = {"id": "well_kit", "name": "Well Kit", "type": "kit"}
+	for item: Dictionary in [SHUTTLE, KEY, COIN, KIT]:
+		assert_str(PackList.why_not_drop(item)).override_failure_message(str(item["id"])).is_equal(PackList.CANT_DROP)
+	for item: Dictionary in [SWORD, STONE, BOW, ARROW, CAN, HOE, BREAD]:
+		assert_str(PackList.why_not_drop(item)).override_failure_message(str(item["id"])).is_empty()
+
+
+func test_the_question_and_the_words_after_it() -> void:
+	assert_str(PackList.drop_question(STONE, 23)).is_equal("Drop Stone x23?")
+	assert_str(PackList.drop_question(HOE, 1)).is_equal("Drop the Hoe?")
+	assert_str(PackList.drop_question(BREAD, 1)).is_equal("Drop the Bread?")
+	assert_str(PackList.dropped_words(STONE, 23)).is_equal("You set down Stone x23.")
+	assert_str(PackList.dropped_words(CAN, 1)).is_equal("You set down the Watering Can.")
