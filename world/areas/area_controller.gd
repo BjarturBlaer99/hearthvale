@@ -219,6 +219,10 @@ var _tune: StringName = &""
 ## of the pack, the hand, the bar and whether he talks or is in a menu.
 var _hud_minute: int = -1
 var _hud_pack: int = 0
+## What was in hand at the last look (its id, "" for nothing), and whether there has been a look
+## yet: the name beside the bar shows when it changes (the UI plan's U3).
+var _hud_hand: StringName = &""
+var _hand_known: bool = false
 ## Where the hero arrived in this area, facing which way: where they come back after falling.
 var _entrance_cell: Vector2i = Vector2i.ZERO
 var _entrance_facing: Vector2 = Vector2.DOWN
@@ -794,7 +798,29 @@ func _show_bar() -> void:
 	hud.item_bar.visible = not (is_talking() or is_in_menu())
 	# The entries once (GameState.hand_index() would put them together again).
 	var entries: Array[Dictionary] = GameState.hand_entries()
-	hud.item_bar.show_hand(entries, HandBar.index_of(entries, GameState.equipped))
+	var in_hand: int = HandBar.index_of(entries, GameState.equipped)
+	hud.item_bar.show_hand(entries, in_hand)
+	_follow_hand_name(entries[in_hand] if in_hand >= 0 and in_hand < entries.size() else {})
+
+
+## The name of what is in hand beside the bar (the UI plan's U3): shown when the hand changes
+## (the wheel, 1 to 9, a new thing put in hand, the last seed used), its count kept true while it
+## shows. Not as the area loads: what he arrives holding is no change.
+func _follow_hand_name(entry: Dictionary) -> void:
+	var hand: StringName = StringName(str(entry.get("id", "")))
+	var names: Dictionary = {}
+	var ammo: String = Inventory.ammo_for(entry)
+	if not ammo.is_empty():
+		names[ammo] = str(DataRegistry.get_item(StringName(ammo)).get("name", ammo))
+	var words: String = HandName.words(entry, GameState.item_count, names)
+	if not _hand_known:
+		_hand_known = true
+		_hud_hand = hand
+	elif hand != _hud_hand:
+		_hud_hand = hand
+		hud.show_hand_name(words)
+	else:
+		hud.update_hand_name(words)
 
 
 ## Picks up what's underfoot, else talks to whoever the hero faces. Returns true if

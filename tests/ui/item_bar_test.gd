@@ -66,8 +66,8 @@ func test_the_bar_shows_what_can_be_in_hand_with_the_one_in_hand_lit() -> void:
 	assert_float(message.position.y + message.size.y).override_failure_message("the message ends above the prompt").is_less_equal(prompt.position.y)
 	assert_int(bar.mouse_filter).override_failure_message("it takes no clicks").is_equal(Control.MOUSE_FILTER_IGNORE)
 	# The keys in the corner say how.
-	assert_str((village.hud.get_node(^"Hint") as Label).text).contains("Wheel or 1-9: choose what is in hand")
-	assert_str((village.hud.get_node(^"Hint") as Label).text).contains("Tab: food")
+	assert_str((village.hud.get_node(^"Hint") as Label).text).contains("Left click: use")
+	assert_str((village.hud.get_node(^"Hint") as Label).text).contains("Tab: food and pack")
 
 
 func test_with_nothing_to_hold_there_is_no_bar() -> void:

@@ -111,6 +111,16 @@ func test_what_is_missing_is_what_he_is_short_of() -> void:
 	assert_array(Array(Crafting.need_lines(FURNACE, _count, {}))).override_failure_message("with no names, the ids").is_equal(["stone 12 of 20", "copper_ore 0 of 5"])
 
 
+func test_which_needs_he_is_short_of() -> void:
+	# The UI plan's U4: the workbench shows a line he is short of in red, in need_lines()'s order.
+	_held = {"stone": 12, "copper_ore": 5}
+	assert_array(Crafting.short_of(FURNACE, _count)).is_equal([true, false])
+	_held = {"stone": 25, "copper_ore": 9}
+	assert_array(Crafting.short_of(FURNACE, _count)).override_failure_message("more than enough is not short").is_equal([false, false])
+	_held = {"stone": 20}
+	assert_array(Crafting.short_of(FURNACE, _count)).override_failure_message("just enough is not short; none is").is_equal([false, true])
+
+
 func test_why_a_thing_cant_be_made() -> void:
 	_most = {"bomb": 10, "copper_hoe": 1}
 	assert_str(_why_not(BOMBS)).is_equal(Crafting.LACKING_WORDS)

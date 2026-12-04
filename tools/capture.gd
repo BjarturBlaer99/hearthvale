@@ -476,6 +476,15 @@ const SHOTS: Array = [
 	["246_the_hero_from_the_front", &"village", Vector2i(23, 20), Vector2.DOWN, 0, ""],
 	["247_the_hero_from_behind", &"village", Vector2i(23, 20), Vector2.UP, 0, ""],
 	["248_the_hero_from_the_side", &"village", Vector2i(23, 20), Vector2.LEFT, 0, ""],
+	# Easier to read (the UI plan's step 1, 2026-12-04): the news at the top on its band over the
+	# roofs, and a message line on its own ("band_news"); the prompt on its band and the name of
+	# what was just put in hand beside the bar ("crops_hand": the carrot seeds chosen); build
+	# mode's words on a band, under its three-line hint in a box that fits them; and the
+	# workbench's needs with the line he is short of in red. The two-line hint shows in each.
+	["249_the_news_on_a_band", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "band_news"],
+	["250_the_prompt_and_the_name_in_hand", &"homestead", Vector2i(22, 19), Vector2.UP, 0, "crops_hand"],
+	["251_build_modes_words_on_a_band", &"homestead", Vector2i(30, 13), Vector2.RIGHT, 0, "build:33,12:1"],
+	["252_the_workbench_marks_what_is_short", &"home", Vector2i(8, 3), Vector2.RIGHT, 0, "workbench"],
 ]
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -667,7 +676,7 @@ func _capture() -> void:
 			# A purse and a harvest: enough to buy seeds, to sell, and to cook every dish.
 			for item: Array in [[&"coin", 34], [&"turnip", 4], [&"carrot", 2], [&"wheat", 6], [&"potato", 2], [&"pumpkin", 1], [&"mushroom", 3]]:
 				game_state.call(&"add_item", item[0], item[1])
-		if shot[5] in ["crops", "plant", "seeds_bar"]:
+		if shot[5] in ["crops", "plant", "seeds_bar", "crops_hand"]:
 			# The plot in the middle of a season: the top row growing, the middle row ripe (a column
 			# a crop: turnip, carrot, wheat, potato, pumpkin), and along the bottom a seed just
 			# planted, a sprout and a withered crop. The last column is tilled and empty.
@@ -921,6 +930,21 @@ func _capture() -> void:
 				if String(child.name).begins_with("ShadeBrazier"):
 					child.call(&"light")
 			await create_timer(0.5).timeout
+		elif shot[5] == "band_news":
+			var news_hud: Node = scene.get(&"hud")
+			news_hud.call(&"show_notice", "Quest updated: A Place of Your Own")
+			news_hud.call(&"show_notice", "Farming rose to level 2.")
+			news_hud.call(&"show_message", "The cottage stands empty, and its door is locked.")
+			await _frames(2)
+		elif shot[5] == "crops_hand":
+			# The carrot seeds put in hand by the keys: their name shows by the bar.
+			var held: Array = game_state.call(&"hand_entries")
+			var carrots: int = -1
+			for index: int in held.size():
+				if str((held[index] as Dictionary).get("id", "")) == "carrot_seeds":
+					carrots = index
+			scene.call(&"choose_slot", carrots - int(scene.get(&"hud").get(&"item_bar").get(&"top")))
+			await _frames(2)
 		elif shot[5] in ["bar", "tools_bar", "seeds_bar"]:
 			# What can be in hand is on the bar at the bottom: nothing to open.
 			await _frames(2)

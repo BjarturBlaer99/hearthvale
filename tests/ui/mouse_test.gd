@@ -392,7 +392,7 @@ func test_every_screen_names_the_clicks_and_none_names_e() -> void:
 	assert_int(named).override_failure_message("the HUD's keys, the answer mark, the item menu, the pause menu, the title, the ending").is_greater_equal(6)
 	var all: String = "\n".join(said)
 	assert_bool(all.contains("WASD: move")).override_failure_message("moving is as it was").is_true()
-	assert_bool(all.contains("Left click: sword / item")).is_true()
+	assert_bool(all.contains("Left click: use")).is_true()
 	assert_bool(all.contains("Right click: talk / take")).is_true()
 	assert_bool(all.contains("[Left click]")).override_failure_message("the answer mark in a conversation").is_true()
 	assert_bool(all.contains("[Right click]")).override_failure_message("no conversation is answered with the right click").is_false()

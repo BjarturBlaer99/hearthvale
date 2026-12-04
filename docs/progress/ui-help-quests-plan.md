@@ -261,3 +261,46 @@ them off, the tests pass, and the suite is green.
    them as for a new game.
 7. **The order of the steps:** recommended 1 (easier to read), 2 (tracking), 3 (How to play), 4
    (tips). Other: tracking first.
+
+## Step 1 as built (2026-12-04)
+
+Built in a session of its own, as the plan wrote it. Pictures in `docs/progress/ui-help-quests/step-1/`:
+capture shots 249 to 252, and shots 1, 117, 150 and 168 before (left) and after (right).
+
+- **U1, the bands.** `TextBand` (`core/menus/text_band.gd`, pure): `rect_for(width, lines, centre_x,
+  top, line_height)` for centred words and `rect_from(width, lines, left, top, line_height)` for words
+  from a left edge; 5 px each side (`PAD`), 1 px above and below (`PAD_Y`), whole pixels, empty with no
+  words. `WordBand` (`ui/word_band.gd`) is a `ColorRect` made a child of its label
+  (`WordBand.behind(label)`), drawn behind it (`show_behind_parent`), so it hides and fades with its
+  words and has no fade of its own; colour `(0.04, 0.03, 0.06, 0.6)`. The HUD fits it whenever the
+  words change: `show_notice()`, `show_message()`, `set_prompt()` (which now returns at once when the
+  words are the same), `show_build()`. Labels with bands: `Notice`, `Message`, `Prompt`,
+  `BuildWords`, `HandName`. Tests read `hud.band_rect(&"notice" | &"prompt" | &"message" | &"build" |
+  &"hand")`.
+- **U2, the hint.** `AreaHud.PLAY_HINT` is the two lines; `_fit_hint()` sizes `HintPanel` to the
+  words (`HINT_PAD` 5, `HINT_PAD_Y` 2): 233 by 26 px in play (it was 228 by 36), and fitted again on
+  entering and leaving build mode, whose `BUILD_HINT` is unchanged. The hint's words moved a pixel left
+  (`offset_right` -11) so the box hangs at 6 px from the right edge as it did. `hud.hint_rect()` for
+  tests. The Controls page of step 3 is where the other keys go (Space, Q, F, B, the wheel).
+- **U3, the name in hand.** `HandName.words(entry, count_of, names)` (`core/inventory/hand_name.gd`,
+  pure): the name alone for what uses nothing up, "Name xN" for what is used up itself (seeds, bombs,
+  the sprinkler), "Name (Ammo xN)" for the bow and the cans, "" for an empty hand. The HUD's label
+  `HandName` (made in code, after the item bar) stands `HAND_NAME_GAP` (8 px) right of the bar, clear of
+  its arrow, centred on the slots, for `HAND_NAME_TIME` (2 s), then fades over `HAND_NAME_FADE` (0.5 s),
+  as faint as the bar when he stands under it, and hidden whenever the bar is.
+  `AreaController._follow_hand_name()`, called from `_show_bar()` (so only when the pack, the hand or
+  the bar changes, `_follow_hud()`'s rule), shows it when the id in hand changes, keeps its count true
+  while it shows, and says nothing the first time it looks (arriving in an area is no change). The last
+  seed used puts the sword in hand, and "Wooden Sword" shows. `hud.show_hand_name()`,
+  `update_hand_name()`, `hand_name_text()`.
+- **U4, the shortfall.** `Crafting.short_of(recipe, held)` (pure) gives a flag a need, in
+  `need_lines()`'s order. `craft_menu.tscn` has `Panel/NeedsShort` over `Panel/Needs`, red
+  (`AreaHud.BUILD_REFUSED`); a line is on one of them and blank on the other. `need_lines()` and
+  `needs_text()` (both labels read together) are as they were; `short_lines()` and `short_flags()` are
+  new.
+- **Tests.** New: `tests/core/menus/text_band_test.gd`, `tests/core/inventory/hand_name_test.gd`,
+  `tests/ui/readable_hud_test.gd`; `crafting_test.gd` gains the shortfall. `item_bar_test.gd` and
+  `mouse_test.gd` carry the new hint words (`build_mode_test.gd`'s "WASD: move" still holds). The whole
+  suite: 1,609 cases, 0 failures.
+- **Not changed:** the corner box, the hearts, the energy bar, the dial, the item bar's slots, the
+  save (still version 6), the data. Seen in capture shots, not played by hand.
