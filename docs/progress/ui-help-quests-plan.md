@@ -1,0 +1,260 @@
+# A clearer screen, help for a new player, and a quest on the screen: plan
+
+The user's request (2026-12-04): "improve the UI and add better insctructions for the player on how
+to play and add a new quest tracking feature".
+
+This is new work beyond every finished plan, so this is a plan only: nothing is built until the user
+approves it. It has four steps, each stopped for review as the pivot's rule asks (all tests pass, new
+logic has tests, the step is committed, a summary and pictures).
+
+The pictures are in `docs/progress/ui-help-quests/`. Each `*_before_after.png` is the game as it
+stands on the left and a mock-up on the right. The mock-ups are the real areas and the real HUD,
+with the proposed pieces laid over them in the game's own face and frame (`PanelFrame`). They were
+drawn by a scratch script that is not in the project. They show what is proposed, not finished work.
+
+## 1. What a new player meets today
+
+Seen in 22 capture shots (`tools/capture.gd`: 49, 50, 59, 61, 98, 105, 117, 120, 123, 128, 130,
+133, 135, 139, 150, 152, 159, 168, 210, 211, 222, 245) and in the code.
+
+1. **The quest is out of sight.** The main quest is the new player's guide, but it shows only in
+   the pause menu's quest log (Esc, then Quests). Nothing on the screen says what to do next. The
+   only sign is "New quest: A Place of Your Own" at the top for 3.5 seconds (shot 128).
+2. **Words over the world are hard to read.** The notices at the top and the prompt at the bottom
+   are gold letters with no backdrop. Over the thatch they almost vanish: in shot 139, "Quest
+   updated" and "Quest complete" sit on a yellow roof. The prompt "[Right click] Pick the Turnip"
+   (shot 117) and build mode's "Fence x30" (shot 168, green) sit on bright grass.
+3. **The key help is crowded, and partly wrong.** The box at the top right has three dense lines.
+   It says "Tab: food", but Tab opens Food and Pack. It doesn't mention the sword's key (Space), the
+   item key (Q), the shield (F) or build mode (B). The game has no other page that lists the keys.
+4. **What is in hand has no name.** The item bar shows pictures only. Three bags of seeds look
+   alike (shot 117), and nothing says which one is lit.
+5. **The quest log is plain.** Objectives are ASCII boxes, "[ ]" and "[x]". A finished quest is
+   told apart only by the words "(done)". Its help line says "W / S: choose", while every other
+   menu says "Click: ...".
+6. **The workbench doesn't say what is short.** "Needs: Wood 4 of 10, Copper Bar 1 of 1" (shot
+   150) shows both lines in the same colour. The player has to work out which one is missing.
+7. **Nothing explains a system when it first comes up:** tilling, watering, energy, night, build
+   mode, the mine. The quest's journal covers the first steps (the hoe, the seeds, the pond) and no
+   more.
+
+What works and stays as it is: the boxes' frame and dark wood, the heading face, the corner box with
+hearts, energy, day and area, the dial, the item bar, the Tab menu's icons, and the mouse pointing
+in every menu.
+
+## 2. The steps
+
+| Step | What | New data | Save |
+|---|---|---|---|
+| 1 | Easier to read: bands behind words, a truer key box, the name of what is in hand, the workbench's shortfall | none | unchanged |
+| 2 | Quest tracking: one quest on the screen, chosen in the quest log; the quest log tidied | none | `"tracked"`, read with a default, still version 6 |
+| 3 | How to play: a page in the pause menu, its topics from data | `data/help/` | unchanged |
+| 4 | Tips: a short tip the first time something comes up, from data | `data/tips/` | `"tips_seen"`, read with a default, still version 6 |
+
+Each step stands on its own and could be stopped after. Step 2 comes before help because it is the
+most concrete part of the request and changes the most for a new player.
+
+## 3. Step 1: easier to read
+
+Picture: `1_a_game_begins_before_after.png` (the band behind the notice, the shorter key box),
+`2_on_the_farm_before_after.png` (the band behind the prompt, the name by the bar).
+
+- **U1. A band behind words that lie over the world.** The notice lines at the top, the prompt and
+  the message line at the bottom, and build mode's words each get a dark band (the HUD's dark,
+  about 60% opaque, no frame). The band fits the longest line and grows with joined notices. It
+  fades with its words. Pure part: `TextBand.rect_for(width, lines, centre_x, top)` in `ui/` or
+  `core/menus/`, with tests: the band hugs the words, has 5 px on each side, and is whole pixels.
+- **U2. The key box tells the truth, in two lines.** "WASD: move   Shift: sprint   Tab: food and
+  pack" and "Left click: use   Right click: talk / take   Esc: menu". The box fits its words, as the
+  corner box does (today the box is a fixed 228 px). Build mode's three lines stay, in a box fitted
+  the same way. The full list of keys goes on step 3's Controls page. Settings' "Controls hint: On"
+  still hides it.
+- **U3. The name of what is in hand, by the bar.** When the hand changes (the wheel, 1 to 9, a new
+  thing picked up, the last seed used), its name and count ("Carrot Seeds x3") show right of the
+  item bar on a band for 2 seconds, then fade. Nothing shows for an empty hand. Pure part:
+  `HandName.words(entry)` with tests. The HUD only follows it (`AreaController._follow_hud()`, as
+  the polish plan asks).
+- **U4. The workbench marks what is short.** In "Needs:", a line he is short of ("Wood 4 of 10")
+  is in the refused colour (`AreaHud.BUILD_REFUSED`'s red) and a line he has is plain. It is drawn
+  as the greyed lines are, on a second label in the same place. `need_lines()` stays as it is, and
+  `short_lines()` is added for tests.
+
+Done when: the four show in capture shots (a new shot after 248 for each), the HUD's tests carry
+the new hint words, and the suite is green.
+
+## 4. Step 2: quest tracking
+
+Pictures: `1_a_game_begins_before_after.png` and `2_on_the_farm_before_after.png` (the tracker
+under the corner box), `3_the_quest_log_before_after.png` (the quest log).
+
+- **T1. One quest on the screen.** A framed box under the corner box shows the tracked quest's
+  title in gold with a small pennant, then its current stage's objectives. Each objective has a
+  drawn box, ticked and dimmed when it is done. Up to four lines show; the box is no wider than the
+  corner box's `BOX_MAX` (192 px), and a longer line ends in an ellipsis. A stage with no
+  objectives shows the title alone. Like the item bar, the box grows faint while the hero stands
+  under it (`ItemBar.fade_for()`'s rule).
+- **T2. Which quest it shows** is pure, `QuestTracking.shown(chosen, quests, main)` in
+  `core/quests/`:
+  1. the quest the player chose, while it is active;
+  2. else the main quest (`auto_start`), while it is active;
+  3. else the first active quest in the quest log's order;
+  4. else none, and the box hides.
+
+  So a new game shows the main quest with no choice made. A finished quest gives way by itself.
+- **T3. Choosing in the quest log.** A click reads a quest, as today. A click on the quest already
+  highlighted (or Enter on it) tracks it, with the `menu_select` sound. The tracked quest has the
+  pennant beside its title. A finished quest can't be tracked. The help line becomes "Click: read
+  Click again: show on screen   Esc: back".
+- **T4. The quest log tidied** (it is the page the tracker sends you to):
+  - objectives get the same drawn boxes as the tracker, not "[ ]" and "[x]";
+  - finished quests are greyed on a second label, as the workbench greys what can't be made,
+    instead of being marked "(done)";
+  - the help line says "Click: read" as the other menus do.
+- **T5. Settings: "Quest tracker: On/Off"**, kept in `settings.cfg` with the others
+  (`SettingsData.KEYS` gains `show_tracker`, on by default).
+- **The save:** `GameState.tracked_quest: StringName` is written as `"tracked"` (the quest's id, or
+  `""` when none was chosen), and **the version stays 6.** It is read with a default, as crafting's
+  `home` and `found` are: a save without it reads `""`, and rule 2 then shows the main quest. A
+  tracked id that names no quest is ignored. Tests:
+  - the fixture `tests/fixtures/saves/v6_buildings_before_animals.json` loads with `tracked_quest`
+    `""` and the tracker on the main quest;
+  - `"tracked"` survives `to_dict()` and `from_dict()`;
+  - an unknown id reads as `""`.
+- **Events:** the tracker updates on `EventBus.quest_updated` and `quest_announced`, and when the
+  setting changes, not every frame.
+
+Done when: the tracker shows in every area that has a HUD, the quest log tracks with two clicks,
+the save keeps the choice, `QuestTracking` and the save are tested, capture shots show the tracker
+at three points of the main quest, and the suite is green.
+
+## 5. Step 3: How to play
+
+Pictures: `4_the_pause_menu_before_after.png` and `5_how_to_play_before_after.png`.
+
+- **H1. A line in the pause menu: "How to play"**, after Quests. The menu goes from seven lines to
+  eight: Resume, Save, Quests, How to play, Friends, Item bar, Settings, Quit to title. The box
+  grows by a line.
+- **H2. The page** has the quest log's shape: topics above the rule and the chosen topic's words
+  below it. The mouse points and clicks, the wheel steps, and Tab or Esc go back (`MenuInput`,
+  `MenuCursor`, `MenuPointer`). Five topics show and the list scrolls past them
+  (`MenuCursor.window_top()`), with the count in the corner.
+- **H3. The topics are data,** one file each in `data/help/` (`docs/data/help.schema.json`:
+  `id`, `title`, `order`, `text`), so a new topic is a file. `DataRegistry` loads them as a new
+  kind, `help`. The words may name a key by its action, in braces (`{attack}`, `{block}`,
+  `{build}`; `{move}` gives "WASD"). `HelpText.fill(text, names)` (pure) puts in the key's name read
+  from the input map, so a change in `tools/setup_input_map.gd` changes the page. Tests:
+  - every brace names an action;
+  - every topic's words fit the box (measured as `story_days_test.gd` measures the quest's stages);
+  - the topics come in their `order`.
+- **The seven topics,** drafted here for the user to read; the words are the step's to settle:
+  1. **Controls:** walk, sprint (it spends energy), use what is in hand, the sword, talk / take /
+     open, the item, the shield, food and pack, build, choosing on the bar, the menu.
+  2. **Your day: energy, food and sleep:** a day runs from 06:00 to 02:00. Work and sprinting spend
+     the green bar, and food brings it back (Tab). Sleep in your bed to wake rested. At 02:00, or
+     with no energy left, you wake at home with half a bar and a tenth of your coins gone.
+  3. **Farming:** till with the hoe, sow, water each morning (fill the can at the pond or a well).
+     A crop grows a stage each watered morning and withers after two dry ones. Pick it with a right
+     click; Tilda buys what you grow.
+  4. **What you carry:** the bar and choosing on it, Food and Pack, dropping a stack, the menu's
+     Item bar to arrange it, the chest at home.
+  5. **Your land: building:** B on your farm, the build bar, left click sets down, right click
+     takes up, and the workbench's Place and Build tabs.
+  6. **Fighting:** the slash, the heavy blow, the spin, the lunge, the shield, the bow; hearts are
+     your life, and food mends them.
+  7. **Friends and favours:** talk each day, gifts, and what two, three and four marks bring.
+
+Done when: the page shows every topic, its words are from data and fit, its tests pass, the pause
+menu's tests carry eight lines, and the suite is green.
+
+## 6. Step 4: tips the first time
+
+Pictures: `1_a_game_begins_before_after.png` and `2_on_the_farm_before_after.png` (the "Tip" box at
+the bottom left).
+
+- **P1. A tip** is a small framed box at the bottom left, "Tip" in gold over at most two lines. It
+  shows for 8 seconds, or until he enters another area, and then fades. One tip shows at a time,
+  with 4 seconds at least between two tips. A tip never shows during a conversation, a menu, build
+  mode or a fall, and never twice.
+- **P2. The tips are data,** in `data/tips/tips.json` (a list, loaded as items are;
+  `docs/data/tip.schema.json`). Each has an `id`, its `words`, an `order`, and `when`, made of one
+  or more of five checks, all of which must hold:
+  - `area`: he is in that area;
+  - `holding`: an item id or item type is in hand;
+  - `condition`: any condition of `CONDITIONS_AND_EFFECTS.md`;
+  - `energy_below`: a number;
+  - `from_hour`: "20:00", outdoors.
+
+  `Tips.next(tips, context)` (pure, `core/help/`) picks the first unseen tip whose checks hold. Its
+  tests cover each check, the order, and seen tips. A new tip is a line of data.
+- **P3. Shown once:** `GameState.tips_seen` (a list of ids) is saved as `"tips_seen"`, **and the
+  version stays 6.** A new game starts with none seen. **A save without the key counts every tip as
+  seen:** a game begun before tips is no new player's, and the How to play page is there. Tests: a
+  v6 fixture loads with every tip seen, a new game with none, and the list survives a save.
+- **P4. Settings: "Tips: On/Off"** (`SettingsData`, on by default).
+- **The first ten tips,** drafted for the user to read; the words are the step's to settle:
+  1. In Hearthvale on the first stage of the main quest: "Your farm lies west, down the lane. Esc
+     opens the menu: How to play is there."
+  2. In the farmhouse: "Right click takes things, opens doors and talks. Your bed ends the day."
+  3. The hoe in hand: "Face the field's clear corner and left click to till. The wheel or 1-9
+     choose what is in hand."
+  4. Seeds in hand: "Seeds go in tilled soil: face it and left click. Water them each morning, or
+     they wither."
+  5. The can in hand: "Left click on tilled soil to water it. Fill the can at the pond."
+  6. The sword in hand: "Space or left click: slash. Press again for a heavy blow; hold and let
+     go for a spin."
+  7. Energy under 25: "You are tired, and slower. Eat (Tab) or go to bed."
+  8. Outdoors from 20:00: "Night falls, and monsters grow bolder. Be in bed by 02:00."
+  9. On the farm, carrying something to set down: "B opens build mode on your own land."
+  10. In the quarry's hall: "Rocks want a pickaxe. Each floor's ladder down is in sight."
+
+Done when: the ten tips show at their moments (capture shots), each only once, the setting turns
+them off, the tests pass, and the suite is green.
+
+## 7. What is not in this
+
+- No arrow or marker in the world pointing to an objective. That would need a place for each
+  objective in the quest data. It can be asked for later.
+- No change to the corner box, the hearts, the energy bar, the dial, the item bar's slots, the Tab
+  menu, the shops, the chest, the title screen or the ending.
+- No new quests or story, and no change to a quest's words. The tracker shows the objectives as
+  they are written.
+- No new keys: How to play is reached from the pause menu.
+- No new art. The pennant, the boxes and the bands are drawn in code, as the hearts are.
+- No change to timing, hits, energy or prices.
+
+## 8. Risks
+
+- **Tests that count the menus.** The pause menu's seven lines (`menus_test.gd`,
+  `bar_menu_test.gd`, `quit_save_test.gd`, `PauseMenu.BAR`'s place), the settings' five
+  (`settings_data_test.gd`, `menus_test.gd`, `pointer_test.gd`), the quest log's "(done)"
+  (`quests_test.gd`) and the key box's words (`item_bar_test.gd`, `build_mode_test.gd`) all change.
+  Each step changes its own tests, and CLAUDE.md's lines on them are the coordinator's to update
+  (the pause menu "has seven lines now").
+- **Room on a 640 by 360 screen.** The corner box and the tracker reach about 115 px down the left
+  side. The fade when he stands under it, the setting to hide it, and the four-line limit keep it
+  from covering play. The tip box sits at the bottom left, clear of the item bar in the middle.
+- **Tips can nag.** They are shown once each, at most one at a time, never in menus or
+  conversations, and there is a setting to turn them off. An old save sees none.
+- **Words.** The help topics and tips are new text. They are drafted here and settled with the user
+  at steps 3 and 4. The project's rule is to write no content beyond what the step needs.
+- **The HUD's performance.** The tracker, the name by the bar and the tips follow changes
+  (`_follow_hud()`), not every frame, as the polish plan's rule asks.
+- **Saves.** Two new keys, both read with a default: no version bump and no migration, as crafting's
+  fields were added. Each step's tests load a v6 fixture to hold that.
+
+## 9. Questions, each with a recommendation
+
+1. **Which quest does the tracker show before the player chooses?** Recommended: the main quest
+   while it lasts, then the first active quest (T2). Other: nothing until the player chooses one.
+2. **How is a quest chosen for the screen?** Recommended: click it in the quest log, then click it
+   again (T3). Other: a line "Show on screen" under the quest's words.
+3. **Can the tracker be hidden?** Recommended: yes, "Quest tracker: On/Off" in Settings, on by
+   default (T5).
+4. **The key box at the top right:** recommended two true lines with the full list on the How to
+   play page (U2). Other: keep three lines, corrected.
+5. **Where does How to play go?** Recommended: a line in the pause menu after Quests (H1). Other:
+   also on the title screen.
+6. **Tips for an old save:** recommended none, since that game is no new player's (P3). Other: show
+   them as for a new game.
+7. **The order of the steps:** recommended 1 (easier to read), 2 (tracking), 3 (How to play), 4
+   (tips). Other: tracking first.
