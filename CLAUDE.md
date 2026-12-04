@@ -176,6 +176,10 @@ built and approved (2026-12-04, "Approve"). The title, the window and the docs s
 words. **`user://` is pinned to `%APPDATA%/Godot/app_userdata/Hearthvale`** by `project.godot`'s
 `use_custom_user_dir` and `custom_user_dir_name`: never change them, or the player's saves would seem
 to vanish (`tests/ui/game_name_test.gd`). File names (`hearthvale.gpl`, `hearth_*.tres`) stay.
+**The hero's backpack, and clothes that hold still (the user's request, 2026-12-04;
+`docs/progress/hero-backpack-plan.md`, Way C, all four answers as recommended):** built (2026-12-04),
+waits for the user's review. Only `player_sheet.png` changed (119 of 123 frames); his feet, frame,
+`HOLD_OFFSET`, timings and hits are as they were. Seen in capture shots and films, not played by hand.
 **The music from xDeviruchi's pack (the user's request, 2026-12-01; `docs/progress/music-pack-plan.md`,
 M1 to M8 as recommended):** built (2026-12-01), the pack's OGGs out of git (see "Sound effects and
 fonts" below). **Not heard by anyone yet:** the tracks were chosen by name, and the loops' seams and
@@ -284,7 +288,10 @@ in `docs/DECISIONS.md` are superseded.
   - The credit "Music by Marllon Silva (xDeviruchi)" stays on the title and the ending.
 - **What the art passes left, still true:** the hero is **the user's grey tabby cat since 2026-11-29** (PixelLab's
   character from their picture: green eyes, red scarf, leather jerkin, blue cape with a gold edge;
-  `cat-hero-plan.md`), **22 px tall with his ears** from the front (the size the wanderer had since the
+  `cat-hero-plan.md`); **since 2026-12-04 he wears a small brown backpack** (seen from behind and the
+  side, two light straps from the front), and **his cape and scarf hold still** in the walk, the
+  standing frames, the shield and the bow, following his body only in the quick strokes
+  (`hero-backpack-plan.md`, Way C); the run is drawn again from PixelLab's backpack version of him, **22 px tall with his ears** from the front (the size the wanderer had since the
   user's word of 2026-11-28; from behind and the side a row or two of his cape is taken out so his ears
   fit the frame), in his 32x32 frames (`PlayerAnimator.FRAME_SIZE`), his feet at `PlayerAnimator.FEET`
   (16, 24): soles on row 23, and a lunge or a fall reaches up to three rows lower. 38 frames a row in
@@ -883,7 +890,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     (`tests/world/story_days_test.gd`), not counted to 150 letters: a stage must end above the line of
     help and be no longer than 200.
   - **Since the farm look's phase E the hero is one cell tall** and no longer hides the cell north
-    of him in a capture shot. `tools/capture.gd`'s shots end at 245 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack, 243 and 244 the ladder in sight, 245 the title named Tabbyhollow); its title shot reads (only reads) the player's slot 1 for its
+    of him in a capture shot. `tools/capture.gd`'s shots end at 248 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack, 243 and 244 the ladder in sight, 245 the title named Tabbyhollow, 246 to 248 the hero with his backpack, front, back and side; and the films `hero_walk_*`, `hero_run_*`, `hero_stand_*`); its title shot reads (only reads) the player's slot 1 for its
     "Continue" line.
   - **A subagent's scratch folder may hold an earlier subagent's files:** work in a subfolder of your
     own, and never run a script there you did not just write.
