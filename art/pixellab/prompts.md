@@ -981,3 +981,19 @@ to the outline's black), stand each rotation in his frame by the rows taken out 
 from the front, two from behind, one from the side), and **hold the cape and scarf** to one frame
 (the idle, or a run's first frame) moved only as far as his head moves, his body and limbs laid over
 it, the outline drawn round again.
+
+## The hero's backpack, built (2026-12-04; `docs/progress/hero-backpack-plan.md`, "As built")
+
+The user chose Way C, the mix, with the cape kept and held still, the straps lightened by script, and
+the cape held in the shield and bow poses. One more call; raw output under
+`art/pixellab/hero-backpack/state-backpack-9beb82f1/Backpack/animations/backpack-run-still/north/`.
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| K5 | `animate_character` v3 | K4's words | on K2; north, 6 frames, no first frame, into K4's group | 1 | `backpack-run-still` north: the run from behind, steadier than his old one; used |
+
+**What became what:** the run's 18 frames (columns 15 to 20) are K4's south and west and K5's north,
+fitted and held still by script. The pack laid on his other frames is cut from K2's rotations (south
+not used: its straps were brown on his brown jerkin, and the straps are drawn by script). K1 and K3
+were not used. **Spent on the backpack: 22 generations** (the trial's 21 and K5). The balance after:
+1,359.

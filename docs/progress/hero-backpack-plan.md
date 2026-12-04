@@ -11,8 +11,20 @@ same cat (`cat-hero-plan.md`), the same size, in the same 32x32 frames, his feet
 collision, reach or `HOLD_OFFSET` changes; the sheet keeps its 41 columns and three rows
 (`art/sheets.json`), so no code should need to change.
 
-This plan builds nothing in the game. A small trial (21 generations, `art/pixellab/prompts.md`,
-"The hero's backpack, a trial") is shown in `docs/progress/hero-backpack/`.
+**What the user has decided (2026-12-04, all four as recommended):**
+
+1. **Way C, the mix:** his own frames with the cape and scarf held still and the pack laid on by
+   script; only the run (18 frames) drawn again with the pack, then held still.
+2. **The cape kept, held still.**
+3. **The straps a shade lighter by script,** so they show from the front.
+4. **The cape held still in the shield and bow poses;** it follows his body in the quick sword and
+   tool strokes.
+
+Also asked: clean up the stray black outline bits in Way B's front walk, and pick the pack for each
+of the spin's four frames by the way it faces. **Built the same day: see "As built" at the end.**
+
+The plan was written before the build, with a small trial (21 generations, `art/pixellab/prompts.md`,
+"The hero's backpack, a trial") shown in `docs/progress/hero-backpack/`.
 
 ## 1. What moves now
 
@@ -157,3 +169,66 @@ spend half again its estimate stops and asks.
 - **The other sessions:** this plan touches only `player_sheet.png` and its `.gpl` when built, and
   `prompts.md`, `ASSETS.md` and `LOG.md` by appending. `CLAUDE.md`'s hero lines are the
   coordinator's to change.
+
+## As built (2026-12-04)
+
+One picture changed, `gameplay/player/player_sheet.png` (and its palette file,
+`art/palettes/player_sheet.gpl`, 23 colours). It keeps its size (1312x96), its 41 columns and three
+rows, his feet at (16, 24), and his soles on row 23 in the idle and the walk. Every frame's lowest
+row is where it was. The hold frame's top row is unchanged, so `HOLD_OFFSET` still lays what he
+holds up on his paws. No code, timing, hit, collision or save changed. 119 of the 123 frames
+changed; the fallen frame in its three rows and the front lunge are as they were.
+
+**By the column** (the script is `build.py` in the session notes' `hero-backpack/`, not in the
+project):
+
+- **Standing** (idle, blink, breathe): his own, the pack laid on.
+- **The walk** (six), **the shield** (block, jolt) and **the bow** (draw, full, loose): the cape and
+  scarf held to the idle, moved only as far as his head moves; his body and limbs over them, the
+  outline drawn round again, then the pack. From behind the cape covers his back as in the idle, but
+  what he holds out stays in front of it (the shield, the bow, his paws). In the shield poses the
+  shield's gold rim is told from the cape's gold edge by whether blue lies beside it.
+- **The run** (six, in three rows): drawn again on the backpack state (K4 front and side, K5
+  behind), fitted as his rotations were, stood on row 23, and its colours held to his own (the
+  state's paler fur, darker stripes and yellower gold named to his). **From the front** its cape and
+  scarf are held to his own idle, as in the walk, so his panels hang in the run as they do standing.
+  **From behind and the side** they are held to the run's first frame.
+- **The quick strokes** (the slash and its wind-up and follow-through, the heavy blow, the charge,
+  the lunge, hurt, the four tool strokes): his own cloth, following his body; the pack laid on.
+- **The spin's four frames** (the same in every row), by the way each faces: front (1) and three
+  quarters front (4) the straps, side (2) the side's pack, behind (3) the back's pack.
+- **Hold** (the same south picture in every row): the straps. **Fallen**: no pack (he lies on his
+  back).
+- **The pack** is laid on by his head, from behind and the side, and never over his paws, his
+  bandaged forearms or their outline, so an arm in front of it shows.
+- **The straps from the front** are two short lines down the edges of his jerkin, `#c38b47` over
+  `#aa7237`: both colours are in the master palette, which gained none. They are laid only where his
+  jerkin shows, so his arms and the scarf cover them where they should. The state's own front straps
+  were brown on his brown jerkin and were not used.
+- **Tidied:** the outline is drawn only round what changed, never below the frame's own soles. Black
+  with no colour beside it, and black spurs, are taken away (the stubs in Way B's front walk).
+
+**PixelLab:** one more call, K5, the run from behind (1 generation), 22 in all with the trial's 21.
+The balance after: 1,359.
+
+**From behind at full draw** the bow's sleeve is drawn in the cape's colours: where it reaches out of
+the held cape and joins his arm it stays, so his paw doesn't float apart from him.
+
+**Checks:** the art tests, `player_animator_test.gd` and `hero_test.gd` (77 cases); the whole suite,
+1,587 cases, 0 failures, run again after the last fix.
+
+**Pictures** (`docs/progress/hero-backpack/`): `after-stills.png` (standing, front, back and side,
+before and after, at the game's size, 3x and 8x), `after-walk.png`, `after-run.png`,
+`after-poses.png` (shield, bow, spin) and `after-strokes.png` (sword, tools, hurt, hold), each
+before and after, enlarged; `after-walk.gif` and `after-run.gif` (moving, before and after). In
+`shots/`: capture shots 246 to 248 (after), `246-248_before_after.png` (him in the square at the
+game's own size and enlarged), and the films before over after: `film_hero_walk_*`,
+`film_hero_run_*`, `film_hero_stand_*` (down, up, side), `film_shield_block_*`,
+`film_shield_from_behind` and `film_bow_*`.
+
+**What fits less well:** the run is PixelLab's drawing, not his; from the side his fur's stripes are a
+little busier than in his walk, and in one frame a paw shows apart from the leg, as PixelLab drew it.
+The front bow poses stay busy round his paws, as they were. The straps are two pixels wide at most
+and read best at 3x.
+
+**Not played by hand.** Seen in the sheet laid out enlarged, in capture shots and films.
