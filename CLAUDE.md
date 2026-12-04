@@ -179,7 +179,9 @@ to vanish (`tests/ui/game_name_test.gd`). File names (`hearthvale.gpl`, `hearth_
 **The hero's backpack, and clothes that hold still (the user's request, 2026-12-04;
 `docs/progress/hero-backpack-plan.md`, Way C, all four answers as recommended):** built (2026-12-04),
 waits for the user's review. Only `player_sheet.png` changed (119 of 123 frames); his feet, frame,
-`HOLD_OFFSET`, timings and hits are as they were. Seen in capture shots and films, not played by hand.
+`HOLD_OFFSET`, timings and hits are as they were. **The scarf taken off the same day** (the user:
+"take the scarf off"): its reds turned to his neck's fur by script, no pixel moved (the plan's "The
+scarf taken off"). Both wait for the user's review. Seen in capture shots and films, not played by hand.
 **The music from xDeviruchi's pack (the user's request, 2026-12-01; `docs/progress/music-pack-plan.md`,
 M1 to M8 as recommended):** built (2026-12-01), the pack's OGGs out of git (see "Sound effects and
 fonts" below). **Not heard by anyone yet:** the tracks were chosen by name, and the loops' seams and
@@ -287,9 +289,10 @@ in `docs/DECISIONS.md` are superseded.
     `audio/music/<id>.wav`; tests pass with the pack and without it (`Audio.pack_folder`).
   - The credit "Music by Marllon Silva (xDeviruchi)" stays on the title and the ending.
 - **What the art passes left, still true:** the hero is **the user's grey tabby cat since 2026-11-29** (PixelLab's
-  character from their picture: green eyes, red scarf, leather jerkin, blue cape with a gold edge;
+  character from their picture: green eyes, leather jerkin, blue cape with a gold edge;
   `cat-hero-plan.md`); **since 2026-12-04 he wears a small brown backpack** (seen from behind and the
-  side, two light straps from the front), and **his cape and scarf hold still** in the walk, the
+  side, two light straps from the front), **no scarf** (taken off at the user's word the same day:
+  his neck is his grey fur), and **his cape holds still** in the walk, the
   standing frames, the shield and the bow, following his body only in the quick strokes
   (`hero-backpack-plan.md`, Way C); the run is drawn again from PixelLab's backpack version of him, **22 px tall with his ears** from the front (the size the wanderer had since the
   user's word of 2026-11-28; from behind and the side a row or two of his cape is taken out so his ears
