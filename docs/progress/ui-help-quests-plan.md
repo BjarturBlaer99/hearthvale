@@ -3,6 +3,9 @@
 The user's request (2026-12-04): "improve the UI and add better insctructions for the player on how
 to play and add a new quest tracking feature".
 
+**Approved by the user on 2026-12-04, as recommended** ("Approve as recommended": all seven
+answers of section 9 as recommended). Each step is built in a session of its own.
+
 This is new work beyond every finished plan, so this is a plan only: nothing is built until the user
 approves it. It has four steps, each stopped for review as the pivot's rule asks (all tests pass, new
 logic has tests, the step is committed, a summary and pictures).

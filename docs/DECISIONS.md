@@ -2361,3 +2361,13 @@ building it decided these, none of which the plan named:
   settle two folders. On macOS the folder is the same as before too; on Linux it would be
   `~/.local/share/Godot/...` where Godot's default was `~/.local/share/godot/...` (no Linux player
   has a save).
+- 2026-12-04 — **A clearer screen, How to play, and a quest on the screen**
+  (`docs/progress/ui-help-quests-plan.md`), approved by the user as recommended ("Approve as
+  recommended"): four steps, each stopped for review: 1 easier to read (bands behind words over the
+  world, a true two-line key box, the name of what is in hand by the bar, the workbench's shortfall
+  in red), 2 quest tracking, 3 How to play, 4 tips the first time. The seven answers: the tracker
+  shows the chosen quest, else the main quest, else the first active one; a quest is chosen by a
+  second click in the quest log; "Quest tracker: On/Off" in Settings; the key box is two lines and
+  the full list is on the How to play page; How to play is a line of the pause menu only, after
+  Quests; an old save gets no tips; the steps go in the order 1 to 4. No new save version: the
+  keys `"tracked"` and `"tips_seen"` are read with a default.
