@@ -453,6 +453,9 @@ const SHOTS: Array = [
 	# set him down, its ladder down already there with no rock over it.
 	["243_floor_2_just_arrived_its_ladder_in_sight", &"quarry_2", Vector2i(7, 1), Vector2.DOWN, 0, ""],
 	["244_floor_5_just_arrived_its_ladder_in_sight", &"quarry_5", Vector2i(1, 4), Vector2.RIGHT, 0, ""],
+	# The game is called Tabbyhollow (2026-12-04): the title screen with its new name, on the
+	# capture's own empty slot, so the player's save is not read.
+	["245_the_title_named_tabbyhollow", &"title", Vector2i.ZERO, Vector2.DOWN, 0, "fresh"],
 ]
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -595,6 +598,9 @@ func _capture() -> void:
 		if shot[1] == &"title":
 			var saves: Node = root.get_node("SaveSystem")
 			var own_slot: int = saves.get(&"current_slot")
+			if shot[5] == "fresh":
+				saves.set(&"current_slot", CAPTURE_SLOT)
+				saves.call(&"erase_slot", CAPTURE_SLOT)
 			if shot[5] == "finished":
 				saves.set(&"current_slot", CAPTURE_SLOT)
 				game_state.call(&"add_play_time", 4031.0)
@@ -607,7 +613,7 @@ func _capture() -> void:
 			_save(out_dir, shot[0])
 			title.queue_free()
 			await _frames(2)
-			if shot[5] == "finished":
+			if shot[5] == "finished" or shot[5] == "fresh":
 				saves.call(&"erase_slot", CAPTURE_SLOT)
 				saves.set(&"current_slot", own_slot)
 			continue

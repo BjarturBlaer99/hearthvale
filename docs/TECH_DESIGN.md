@@ -1,4 +1,6 @@
-# Hearthvale — Technical Design
+# Tabbyhollow — Technical Design
+
+*Called Hearthvale until 2026-12-04; the village in it keeps that name.*
 
 Engine: **Godot 4.x (latest stable), typed GDScript, 2D top-down.** Tests: **gdUnit4**. Target: desktop
 (Windows/Linux/macOS), keyboard+mouse and gamepad. Rendering: 16×16 tiles, base resolution 640×360 (P1a; it was 480×270) scaled up
@@ -572,6 +574,12 @@ the game knows (`RULE_SETS`), and is checked by the class that reads it (`DayClo
 `Crafting.problems()`.
 
 ## 9. Save format
+**Where the saves are:** `user://`, which stays `%APPDATA%/Godot/app_userdata/Hearthvale/` on Windows
+though the game is called Tabbyhollow (2026-12-04): `project.godot` sets
+`application/config/use_custom_user_dir` with `custom_user_dir_name = "Godot/app_userdata/Hearthvale"`,
+the folder the old name gave it (`tests/ui/game_name_test.gd`). Never change that name: the player's
+saves, backups, settings and playtest slots would seem to vanish.
+
 ```json
 { "version": 4, "hearts_max": 3, "health": 5, "heart_pieces": 0, "play_time": 754.25,
   "day": 3, "minute": 870.5, "energy": 100.0,

@@ -1,6 +1,8 @@
-# Hearthvale — Game Design Document
+# Tabbyhollow — Game Design Document
 
-**The pivot (2026-11-12).** Hearthvale began as a short top-down action-adventure. It is becoming a story-driven
+*Called Hearthvale until 2026-12-04; the village in it keeps that name.*
+
+**The pivot (2026-11-12).** The game began as a short top-down action-adventure. It is becoming a story-driven
 RPG with survival and farming, in a modern pixel-art look of its own. Parts marked *(P1)* to *(P4)* are planned
 for that phase of the pivot (`docs/ROADMAP.md`) and are not in the game yet; everything unmarked is built.
 Numbers for energy, time, food and crops are starting values, kept in data so they can be tuned.
@@ -10,7 +12,7 @@ A **cosy 2D story RPG with farming and survival**, seen from above. You settle i
 medieval village: you keep a plot, cook, sleep, and make friends. The days pass, and the old trouble under the
 village does not go away: something has stirred in the keep to the north, and the hero is the one who can go.
 
-It is Hearthvale's own game. It takes the mechanics of its genre, not any one game's art, interface or
+It is Tabbyhollow's own game. It takes the mechanics of its genre, not any one game's art, interface or
 characters.
 
 ## 2. Design pillars

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "conditions_and_effects.schema.json",
-  "title": "Hearthvale condition and effect vocabulary",
+  "title": "Tabbyhollow condition and effect vocabulary",
   "description": "Shared by quests, dialogue, doors and world objects (see CONDITIONS_AND_EFFECTS.md). Editor/documentation aid: the authoritative check is autoload/data_registry.gd, which also resolves ids. Keep both in sync when adding a type.",
   "$defs": {
     "id": { "type": "string", "minLength": 1 },

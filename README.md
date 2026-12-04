@@ -1,4 +1,6 @@
-# Hearthvale
+# Tabbyhollow
+
+*Called Hearthvale until 2026-12-04; the village in it keeps that name.*
 
 A 2D top-down action-adventure in the style of *A Link to the Past*: start in a small medieval village, explore
 the countryside, and delve into dungeons full of enemies and puzzles. Find new weapons, and grow from three hearts

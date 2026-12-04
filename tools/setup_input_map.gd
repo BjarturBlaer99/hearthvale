@@ -1,5 +1,5 @@
 extends SceneTree
-## Writes Hearthvale's input actions (and pixel snapping) into project.godot, and removes
+## Writes Tabbyhollow's input actions (and pixel snapping) into project.godot, and removes
 ## actions the game no longer has. Re-run after changing an action:
 ##   godot --headless --path . -s res://tools/setup_input_map.gd
 ## Keys are physical, so WASD sits in the same place on any keyboard layout.

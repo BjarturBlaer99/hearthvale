@@ -1,4 +1,6 @@
-# Hearthvale — Roadmap
+# Tabbyhollow — Roadmap
+
+*Called Hearthvale until 2026-12-04; the village in it keeps that name.*
 
 Goal: a **vertical slice**: Hearthvale, the countryside beyond it, and the first dungeon with its boss. It
 should prove that exploring, fighting and solving puzzles is fun. Everything uses placeholder art.
