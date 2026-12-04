@@ -171,7 +171,7 @@ can's water (10); the Pack list drops a whole stack at his feet. Not played by h
 `docs/progress/ladder-in-sight-plan.md`):** built and approved (2026-12-03, "Approve"); see the
 Old Quarry's rules below. Not played by hand.
 **The game is called Tabbyhollow (the user's choice, 2026-12-04; `docs/progress/tabbyhollow-rename-plan.md`):**
-built (2026-12-04), waits for the user's review. The title, the window and the docs say Tabbyhollow;
+built and approved (2026-12-04, "Approve"). The title, the window and the docs say Tabbyhollow;
 **the village keeps the name Hearthvale** (the user's word), with every villager's, sign's and quest's
 words. **`user://` is pinned to `%APPDATA%/Godot/app_userdata/Hearthvale`** by `project.godot`'s
 `use_custom_user_dir` and `custom_user_dir_name`: never change them, or the player's saves would seem

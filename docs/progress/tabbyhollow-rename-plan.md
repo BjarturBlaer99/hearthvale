@@ -3,6 +3,9 @@
 The user's choice (2026-12-04): the game's name becomes **Tabbyhollow** (the hero is a tabby cat), and
 **the village in the game keeps its name, Hearthvale**. Only the game's own name changes.
 
+**Status: built (commit f982be6) and approved by the user on 2026-12-04 ("Approve", shown the
+summary and shot 245). Not played by hand.**
+
 ## What changes
 - The title screen's name: the `Title` label of `ui/title_screen.tscn`, text in the `Heading` face
   ("HEARTHVALE" to "TABBYHOLLOW"). The title's picture (`ui/title/backdrop.png`) paints no name, so no
