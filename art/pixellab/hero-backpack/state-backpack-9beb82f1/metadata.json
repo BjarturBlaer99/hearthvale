@@ -1,0 +1,63 @@
+{
+  "group_id": "e064a6da-4fc4-4651-9b14-dd758620c28e",
+  "states": [
+    {
+      "character": {
+        "id": "9beb82f1-01ce-4d5e-9a46-c5f294160920",
+        "name": "Backpack",
+        "prompt": "a grey tabby cat adventurer walking upright: green eyes, red scarf, brown leather jerkin with a belt and pouches, short blue cape with a gold edge hanging straight behind him, bandaged forearms, white paws, striped tail. Empty paws, NO sword on his back, no bedroll, small brown leather backpack with two shoulder straps on his back over the cape, the straps showing on his chest. Tiny cosy medieval farming RPG sprite, top-down three-quarter view, dark outline, warm earthy colours, light from the top left.",
+        "size": {
+          "width": 44,
+          "height": 44
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-04T10:44:14.132214+00:00"
+      },
+      "folder": "Backpack",
+      "frames": {
+        "rotations": {
+          "south": "Backpack/rotations/south.png",
+          "south-east": "Backpack/rotations/south-east.png",
+          "east": "Backpack/rotations/east.png",
+          "north-east": "Backpack/rotations/north-east.png",
+          "north": "Backpack/rotations/north.png",
+          "north-west": "Backpack/rotations/north-west.png",
+          "west": "Backpack/rotations/west.png",
+          "south-west": "Backpack/rotations/south-west.png"
+        },
+        "animations": {
+          "backpack-walk-still": {
+            "north": [
+              "Backpack/animations/backpack-walk-still/north/frame_000.png",
+              "Backpack/animations/backpack-walk-still/north/frame_001.png",
+              "Backpack/animations/backpack-walk-still/north/frame_002.png",
+              "Backpack/animations/backpack-walk-still/north/frame_003.png",
+              "Backpack/animations/backpack-walk-still/north/frame_004.png",
+              "Backpack/animations/backpack-walk-still/north/frame_005.png"
+            ],
+            "west": [
+              "Backpack/animations/backpack-walk-still/west/frame_000.png",
+              "Backpack/animations/backpack-walk-still/west/frame_001.png",
+              "Backpack/animations/backpack-walk-still/west/frame_002.png",
+              "Backpack/animations/backpack-walk-still/west/frame_003.png",
+              "Backpack/animations/backpack-walk-still/west/frame_004.png",
+              "Backpack/animations/backpack-walk-still/west/frame_005.png"
+            ],
+            "south": [
+              "Backpack/animations/backpack-walk-still/south/frame_000.png",
+              "Backpack/animations/backpack-walk-still/south/frame_001.png",
+              "Backpack/animations/backpack-walk-still/south/frame_002.png",
+              "Backpack/animations/backpack-walk-still/south/frame_003.png",
+              "Backpack/animations/backpack-walk-still/south/frame_004.png",
+              "Backpack/animations/backpack-walk-still/south/frame_005.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-04T10:51:02.888358"
+}

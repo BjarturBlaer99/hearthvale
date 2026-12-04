@@ -1,0 +1,56 @@
+{
+  "character": "Cat hero P1",
+  "canvas": {
+    "width": 44,
+    "height": 44
+  },
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "draw_order": [
+    "back"
+  ],
+  "slot_order_reference": [
+    "bottoms",
+    "shoes",
+    "knees",
+    "top",
+    "dress",
+    "waist",
+    "back",
+    "hands",
+    "arms",
+    "shoulders",
+    "hair",
+    "head",
+    "held",
+    "legwear",
+    "barding",
+    "saddle",
+    "tack"
+  ],
+  "files": {
+    "dressed": "dressed/rotations/<direction>.png and dressed/animations/<animation>/<direction>/frame_NNN.png: the character wearing the worn items",
+    "bare": "bare/...: the same without any item",
+    "items": "items/<slot>-<name>-<id>/rotations/<direction>.png and .../animations/<animation>/<direction>/frame_NNN.png: one item alone, aligned with the bare pictures; stack them bottom to top in draw_order"
+  },
+  "items": [
+    {
+      "item_id": "f8b37fad-0d4b-4dbc-90aa-f33b7f856882",
+      "slot": "back",
+      "name": "Backpack",
+      "description": "a small brown leather backpack with two shoulder straps and a buckled flap, worn over the blue cape",
+      "worn": true,
+      "folder": "items/back-backpack-2e15eaec",
+      "covers_hair": false
+    }
+  ],
+  "animations": []
+}
