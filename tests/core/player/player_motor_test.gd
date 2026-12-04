@@ -215,18 +215,21 @@ func test_charging_stands_him_still_and_only_turns_him() -> void:
 	assert_bool(motor.is_charging()).is_false()
 
 
-## The shield (attacks-shield-bow plan, step C): blocking stands him still and turns him four
-## ways; a blocked blow shoves him a little, the shield stays up, and for a moment no blow lands.
-func test_blocking_stands_him_turns_him_and_takes_blows_on_the_shield() -> void:
+## The shield (attacks-shield-bow plan, step C): blocking turns him four ways and (since
+## 2026-12-03) walks him at walking pace; a blocked blow shoves him a little, the shield stays up,
+## and for a moment no blow lands.
+func test_blocking_walks_him_turns_him_and_takes_blows_on_the_shield() -> void:
 	var motor: PlayerMotor = _motor([_row("0", 10)], Vector2i(4, 0))
-	var start: Vector2 = motor.position
+	motor.sprinting = true
+	var walked_from: Vector2 = motor.position
 	assert_bool(motor.block()).is_true()
 	assert_bool(motor.attack(Vector2i.DOWN, 0.3)).override_failure_message("no swing behind the shield").is_false()
 	_hold(motor, Vector2.RIGHT, 0.2)
-	assert_that(motor.position).override_failure_message("no walking with the shield up").is_equal(start)
+	assert_float(motor.position.x - walked_from.x).override_failure_message("walking with the shield up, never sprinting").is_equal_approx(PlayerMotor.WALK_SPEED * 0.2, 1.0)
 	assert_that(motor.facing).is_equal(Vector2.RIGHT)
 	_hold(motor, Vector2(0.7, 0.7).normalized(), 0.05)
 	assert_that(motor.facing).override_failure_message("a diagonal that matches keeps his way").is_equal(Vector2.RIGHT)
+	var start: Vector2 = motor.position
 	assert_bool(motor.take_blocked(Vector2(-10, 0), 0.3)).is_true()
 	assert_bool(motor.take_blocked(Vector2(-10, 0), 0.3)).override_failure_message("guarded a moment").is_false()
 	assert_bool(motor.take_hit(Vector2(-10, 0))).override_failure_message("no blow lands while guarded").is_false()

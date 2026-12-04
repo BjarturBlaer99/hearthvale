@@ -201,7 +201,7 @@ res://
     attacks it is (`attack_kind()`, "" for a tool or a shot), and a lunge carries him through the terrain
     rules in the first part of it
   - `charge`: charging a spin, standing, the keys only turning him
-  - `block`: the shield held up (attacks-shield-bow plan, step C), standing, the keys turning him four ways; a
+  - `block`: the shield held up (attacks-shield-bow plan, step C), the keys turning him four ways and (since 2026-12-03) walking him at walking pace, never sprinting; a
     blow taken on it (`take_blocked()`) shoves him a little at `KNOCKBACK_SPEED` with the shield still up, and
     leaves `guard_left` (0.3 s) in which no blow lands, without the blink
   - `hurt`: pushed along the hit at `KNOCKBACK_SPEED` through the terrain rules

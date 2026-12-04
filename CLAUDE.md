@@ -1038,8 +1038,8 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     charge are stepped in the controller's `_physics_process()`).
   - **He walks while he swings** (the user's word, 2026-12-03: "the hero cant attack while moving"):
     through a slash, a heavy blow or a spin the keys walk him at walking pace, never sprinting,
-    facing the swing (`PlayerAttackState.walks_with_keys()`); a tool's stroke, a shot, a charge and
-    the shield stand him still, and the lunge keeps its own dash. **A test that wants him still
+    facing the swing (`PlayerAttackState.walks_with_keys()`); a tool's stroke, a shot and a charge
+    stand him still, and the lunge keeps its own dash. **A test that wants him still
     through a sword's attack holds no keys** (`motor.step(Vector2.ZERO, FRAME)`).
   - **A press made in code never charges;** a test that charges holds `attack` or `use_hand` with
     `Input.action_press()` and steps `player._physics_process(FRAME)` (as `tests/world/attacks_test.gd`).
@@ -1050,7 +1050,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
 - **The shield (2026-11-29; the attacks plan's step C):** the Wooden Shield (`wooden_shield`, type
   `shield`, carried, never on the item bar) lies in the village's training yard at (5, 29), the flag
   `took_wooden_shield`. **F (the action `block`; a pad's left trigger) holds it up** while he carries
-  it: `PlayerMotor.BLOCK`, standing, turning four ways; no swing, shot or item. A blow from inside
+  it: `PlayerMotor.BLOCK`, turning four ways and walking at walking pace (never sprinting; the user's word, 2026-12-03: "also be able to use the shield while walking"); no swing, shot or item. A blow from inside
   the 120 degrees he faces (`BlockRules`, `data/rules/shield.json`) costs no hearts and no drained
   energy, a quarter of its push, `energy.json`'s `block` (2, eased by Combat), and guards 0.3 s
   (`motor.guard_left`). **A test that blocks** adds `wooden_shield`, holds `block` with

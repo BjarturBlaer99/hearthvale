@@ -2341,5 +2341,9 @@ building it decided these, none of which the plan named:
   Through the sword's slash, heavy blow and spin the keys now walk him at walking pace (72 px/s,
   tired slower; never sprinting, even with the sprint key held), facing the swing all the way
   (`PlayerAttackState.walks_with_keys()`). The lunge keeps its own dash; a tool's stroke, the bow's
-  draw and loose, charging a spin and the raised shield stand him still as before. The attacks'
+  draw and loose, charging a spin stands him still as before. The attacks'
   times, arcs, reach and costs are unchanged.
+- 2026-12-03 — **He walks with the shield up**, on the user's word ("also be able to use the shield
+  while walking"): with F held, the keys turn him four ways, as before, and now walk him at walking
+  pace (never sprinting), so the shield faces the way he walks. A blocked blow still shoves him and
+  guards him a moment; what the shield stops, its cost and its arc are unchanged.
