@@ -177,11 +177,11 @@ words. **`user://` is pinned to `%APPDATA%/Godot/app_userdata/Hearthvale`** by `
 `use_custom_user_dir` and `custom_user_dir_name`: never change them, or the player's saves would seem
 to vanish (`tests/ui/game_name_test.gd`). File names (`hearthvale.gpl`, `hearth_*.tres`) stay.
 **The hero's backpack, and clothes that hold still (the user's request, 2026-12-04;
-`docs/progress/hero-backpack-plan.md`, Way C, all four answers as recommended):** built (2026-12-04),
-waits for the user's review. Only `player_sheet.png` changed (119 of 123 frames); his feet, frame,
+`docs/progress/hero-backpack-plan.md`, Way C, all four answers as recommended):** built and approved
+(2026-12-04, "approve the backpack and the scarf"). Only `player_sheet.png` changed (119 of 123 frames); his feet, frame,
 `HOLD_OFFSET`, timings and hits are as they were. **The scarf taken off the same day** (the user:
 "take the scarf off"): its reds turned to his neck's fur by script, no pixel moved (the plan's "The
-scarf taken off"). Both wait for the user's review. Seen in capture shots and films, not played by hand.
+scarf taken off"), approved with the backpack. Seen in capture shots and films, not played by hand.
 **The music from xDeviruchi's pack (the user's request, 2026-12-01; `docs/progress/music-pack-plan.md`,
 M1 to M8 as recommended):** built (2026-12-01), the pack's OGGs out of git (see "Sound effects and
 fonts" below). **Not heard by anyone yet:** the tracks were chosen by name, and the loops' seams and
