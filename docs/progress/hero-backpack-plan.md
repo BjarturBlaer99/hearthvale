@@ -232,3 +232,15 @@ The front bow poses stay busy round his paws, as they were. The straps are two p
 and read best at 3x.
 
 **Not played by hand.** Seen in the sheet laid out enlarged, in capture shots and films.
+
+## The scarf taken off (2026-12-04)
+
+The user, after the build: "take the scarf off". By script (`unscarf.py` in the session notes'
+`hero-backpack/`): every pixel of the scarf's two reds (`#e81329`, `#ae0111`; 500 in all, in every
+frame that showed it) became his neck's fur, the light red his fur's grey (`#9f9183`) and the dark
+red its stripe (`#4e433a`). Tried as his jerkin's brown too (one heavy block of brown down his
+chest); the fur reads as a cat's neck. No pixel moved, so his soles, the hold frame's top row and
+every outline are as they were; `player_sheet.gpl` is 21 colours. No PixelLab call. The art tests
+(77 cases) and the whole suite (1,587, 0 failures) pass. Pictures in `hero-backpack/no-scarf/`:
+`sheet-with-and-without.png`, `246-248_with_and_without.png`, shots 246 to 248 and the walk's films,
+front and side. Not played by hand.
