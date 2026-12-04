@@ -4392,3 +4392,5 @@ films, not played by hand.
 **The name Tabbyhollow approved (2026-12-04).** Shown the summary and shot 245, the user: "Approve". Not played by hand.
 
 **The hero's scarf taken off (2026-12-04).** At the user's word ("take the scarf off"), after the backpack: every pixel of the red scarf (500, its two reds) in `gameplay/player/player_sheet.png` turned by script to his neck's fur (the light red his grey, the dark red his stripe), tried against his jerkin's brown and chosen by eye. No pixel moved; `player_sheet.gpl` is 21 colours. No PixelLab call. The whole suite: 1,587 cases, 0 failures. Pictures in `docs/progress/hero-backpack/no-scarf/`. Not played by hand. Waiting for the user's review.
+
+**The hero's backpack and the scarf taken off, approved (2026-12-04).** Shown the summaries and the pictures, the user: "approve the backpack and the scarf". Merged into `main` before the approval (pull request 13). Not played by hand.

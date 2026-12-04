@@ -244,3 +244,6 @@ every outline are as they were; `player_sheet.gpl` is 21 colours. No PixelLab ca
 (77 cases) and the whole suite (1,587, 0 failures) pass. Pictures in `hero-backpack/no-scarf/`:
 `sheet-with-and-without.png`, `246-248_with_and_without.png`, shots 246 to 248 and the walk's films,
 front and side. Not played by hand.
+
+**Approved (2026-12-04).** Shown the summary and the pictures, the user: "approve the backpack and the
+scarf". Not played by hand.
