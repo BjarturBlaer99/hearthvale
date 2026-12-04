@@ -16,7 +16,7 @@ extends SceneTree
 ## report's run is at 1. `deep` is a trial of the dark floors alone: a hero handed an Iron
 ## Pickaxe, a sword, the Lantern, bread and the lift's stops goes straight down to floor 7.
 ## `ember` (with `hearts=3` for three hearts, not five) is one deep day (the lava cavern plan's step 3): the same hero, handed the same, goes
-## down from floor 7, finds floor 9's ladder under its plain rocks, works the Ember Hollow
+## down from floor 7, walks to floor 9's ladder (in sight since 2026-12-03), works the Ember Hollow
 ## (floor 10) without a step onto its lava, and comes back up and home.
 ## `farm` is a trial of the farm alone: a hero handed the makings of the Well, the Coop and a
 ## pen clears the field, makes and sets them down, buys hens and tends them for four days.
@@ -205,7 +205,8 @@ func _the_deep_floors_alone() -> void:
 
 ## One deep day (the lava cavern plan's step 3): floors 7 to 10. Handed what the deep trial is
 ## handed, as the earlier reports' late days had come by it; the lift's stop at 10 is not
-## handed: he gets there by floor 9's ladder, which the day's roll hides under a plain rock.
+## handed: he gets there by floor 9's ladder, in the place the day's roll gives it, in sight
+## from the start (since 2026-12-03: no rock stands over it).
 ## He is handed the two heart containers of the keep's Warden and the crypt's Shade too: the
 ## Lantern is the crypt's, so a hero who carries it has beaten both (`hearts=3` leaves them out).
 func _the_ember_day(hearts: int) -> void:
@@ -1433,8 +1434,9 @@ func _wait_for_the_shop() -> void:
 # --- The quarry ------------------------------------------------------------------------------
 
 ## A day's mining: to the quarry, down from `first` (by the lift if it reaches that floor, else
-## by the ladders from the top) as far as `last`, floor by floor: every rock of ore, then
-## plain rocks until the ladder shows. He turns back when he is spent and has nothing to eat,
+## by the ladders from the top) as far as `last`, floor by floor: every rock of ore (and the
+## plain ones in the way), then the ladder, in sight from the start (since 2026-12-03). With
+## none in sight, he breaks plain rocks until it shows. He turns back when he is spent and has nothing to eat,
 ## when it is late, or when he has fallen twice.
 func _mine(first: int, last: int, hall_rocks: bool) -> void:
 	if _best(PICKAXES) == &"":
@@ -1504,7 +1506,7 @@ func _mine(first: int, last: int, hall_rocks: bool) -> void:
 
 
 ## One floor: the monsters in reach are fought, the rocks are worked, and he goes down the
-## ladder if he wants to and has found it. Returns "down" (he is on the next floor), "fell",
+## ladder if he wants to and it is there. Returns "down" (he is on the next floor), "fell",
 ## or why he stopped ("spent", "late", "done", "lost").
 func _floor_visit(level: int, wants_down: bool) -> String:
 	var here: StringName = _area_id()
@@ -1547,7 +1549,7 @@ func _floor_visit(level: int, wants_down: bool) -> String:
 	seen["outcome"] = outcome
 	(_cur["floors"] as Array).append(seen)
 	if level == 9 and outcome == "ladder":
-		_shot("d%d_floor_9_ladder_found" % _today)
+		_shot("d%d_floor_9_ladder_down" % _today)
 	if level == 10 and _area_id() == here:
 		_shot("d%d_floor_10_worked" % _today)
 	_note("floor %d (%s): %s; got %s; rocks broken %s; energy %.1f, %d blows, %d touches, %.0f s" % [
@@ -1562,8 +1564,9 @@ func _floor_visit(level: int, wants_down: bool) -> String:
 
 
 ## Works the rocks of the floor (or the hall) he stands on: ore first, the nearest first;
-## then, if he `wants_down`, plain rocks until the ladder shows. Returns "ladder" (it is
-## found and he wants it), "done", "spent", "late", "fell" or "lost".
+## then, if he `wants_down` and no ladder is in sight (as before 2026-12-03), plain rocks until
+## it shows. Returns "ladder" (it is there and he wants it), "done", "spent", "late", "fell" or
+## "lost".
 func _work_floor(here: StringName, wants_down: bool, reserve: float) -> String:
 	for turn: int in 80:
 		if not _day_is_on():

@@ -84,8 +84,8 @@ func test_breaking_rocks_is_practice_a_point_for_ore_and_none_for_stone() -> voi
 	assert_int(int(GameState.skill_points.get(Skills.MINING, 0))).override_failure_message("a plain rock is no practice").is_equal(0)
 	_break(floor, _rock_of(floor, &"copper_ore"))
 	assert_int(int(GameState.skill_points.get(Skills.MINING, 0))).is_equal(1)
-	# The rock over the ladder is a plain rock like any other: no practice.
-	_break(floor, _rock_at(floor, floor.ladder_cell()))
+	# Another plain rock: no practice either.
+	_break(floor, _rock_of(floor, MineRules.STONE))
 	assert_int(int(GameState.skill_points.get(Skills.MINING, 0))).is_equal(1)
 	assert_float(GameState.energy).override_failure_message("six blows at the first level's price").is_equal(GameState.max_energy() - 12.0)
 	assert_bool(_risen.is_empty()).is_true()

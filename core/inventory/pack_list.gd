@@ -1,7 +1,7 @@
 class_name PackList
 extends RefCounted
 ## The Tab menu's "Pack" (icons, an axe and the item bar, step I2), pure: everything the hero
-## carries, to look at only, in the pack's order, and each stack as its line reads. What a tool
+## carries, in the pack's order (a stack chosen there may be dropped: why_not_drop()), and each stack as its line reads. What a tool
 ## holds (the can's water) is in the tool, not the pack: it is said on the tool's line
 ## ("Watering Can (Water x10)"), not on a line of its own. Works on stacks in
 ## GameState.inventory's shape ({ "id", "count" }) and item entries from data.
@@ -43,3 +43,32 @@ static func line(item: Dictionary, count: int, holds_name: String = "", holds_co
 	if not holds_name.is_empty():
 		words += " (%s x%d)" % [holds_name, holds_count]
 	return words
+
+
+# --- Dropping (the drop-and-double plan, 2026-12-03) ------------------------------------------
+
+## The item types that are never dropped: a quest's thing, a key, coins, and a building's kit (one
+## of each, and a plan is refused while its kit is carried or set down).
+const KEPT_TYPES: Array[String] = ["quest", "key", "currency", "kit"]
+const CANT_DROP: String = "You can't drop that."
+
+
+## "" if `item` can be dropped, else why not.
+static func why_not_drop(item: Dictionary) -> String:
+	return CANT_DROP if KEPT_TYPES.has(str(item.get("type", ""))) else ""
+
+
+## What is asked before `count` of `item` are dropped, in the Pack's own words: "Drop Turnip
+## x23?", or "Drop the Pickaxe?" for one.
+static func drop_question(item: Dictionary, count: int) -> String:
+	return "Drop %s?" % _what(item, count)
+
+
+## What he is told once they are down: "You set down Turnip x23.", "You set down the Pickaxe."
+static func dropped_words(item: Dictionary, count: int) -> String:
+	return "You set down %s." % _what(item, count)
+
+
+static func _what(item: Dictionary, count: int) -> String:
+	var name_text: String = str(item.get("name", item.get("id", "?")))
+	return "%s x%d" % [name_text, count] if count > 1 else "the " + name_text

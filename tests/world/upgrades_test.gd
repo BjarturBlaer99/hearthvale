@@ -278,12 +278,12 @@ func test_a_sprinkler_is_set_on_the_plot_waters_each_morning_and_is_taken_up_aga
 	assert_int(GameState.item_count(&"sprinkler")).is_equal(2)
 	assert_array(_heard).contains([&"item_get"])
 	assert_that(farm.sprinkler_in_front()).is_equal(Vector2i(-1, -1))
-	# With ten already, it stays where it is and he is told.
+	# With twenty already, it stays where it is and he is told.
 	GameState.place_sprinkler(Vector2i(1, 1))
-	GameState.add_item(&"sprinkler", 8)
+	GameState.add_item(&"sprinkler", 18)
 	assert_bool(farm.interact()).is_true()
 	assert_bool(GameState.farm().has_sprinkler(Vector2i(1, 1))).is_true()
-	assert_int(GameState.item_count(&"sprinkler")).is_equal(10)
+	assert_int(GameState.item_count(&"sprinkler")).is_equal(20)
 	assert_str(farm.hud.message_text()).is_equal(AreaController.NO_ROOM_WORDS % "sprinklers")
 
 

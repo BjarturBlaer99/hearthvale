@@ -14,7 +14,8 @@ const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vect
 ## The six cells of the fields' east tree line that changed: rock, the mouth, rock.
 const OUTCROP: Rect2i = Rect2i(38, 5, 2, 3)
 const MOUTH_ROW: int = 6
-## Each floor: how many rocks, and its monsters (enemy id -> how many).
+## Each floor: how many rock markers, and its monsters (enemy id -> how many). A floor with a
+## ladder down has a rock fewer: none stands in the ladder's place (since 2026-12-03).
 const FLOORS: Dictionary = {
 	# One more monster on each floor below the first (harder dungeons, 2026-11-23).
 	1: [16, {&"slime": 2}], 2: [16, {&"slime": 3, &"goblin_archer": 1}], 3: [16, {&"slime": 4, &"goblin_archer": 1}],
@@ -144,7 +145,7 @@ func test_every_floor_has_its_rocks_its_monsters_and_a_way_out() -> void:
 		assert_that(area.fall_area).override_failure_message(where + ": a fall ends in the hall").is_equal(rules.hall)
 		assert_that(area.fall_entry).is_equal(MineRules.ARRIVAL)
 		assert_that(area.grid.size).override_failure_message(where + " is one screen").is_equal(Vector2i(20, 11))
-		assert_int(area.rocks().size()).override_failure_message(where + ": rocks").is_equal(FLOORS[floor][0])
+		assert_int(area.rocks().size()).override_failure_message(where + ": rocks").is_equal(FLOORS[floor][0] - (0 if floor == LAST_FLOOR else 1))
 		var monsters: Dictionary = {}
 		for enemy: Enemy in area.enemies():
 			monsters[enemy.enemy_id] = int(monsters.get(enemy.enemy_id, 0)) + 1
@@ -171,7 +172,10 @@ func test_every_floor_has_its_rocks_its_monsters_and_a_way_out() -> void:
 				held[rock.kind] = int(held.get(rock.kind, 0)) + 1
 		assert_dict(held).override_failure_message(where + ": today's ore").is_equal(rules.ores_of(floor))
 		assert_bool(area.ladder_cell() == MineRolls.NO_CELL).override_failure_message(where + ": a ladder down, but for the last").is_equal(floor == LAST_FLOOR)
-		assert_object(area.ladder()).override_failure_message(where + ": the ladder is hidden").is_null()
+		if floor == LAST_FLOOR:
+			assert_object(area.ladder()).is_null()
+		else:
+			_assert_ladder_in_sight(area, where)
 
 
 func test_the_pickaxe_breaks_a_plain_rock_in_two_blows_for_two_energy_each() -> void:
@@ -264,28 +268,33 @@ func test_ore_shows_in_the_rock_takes_its_blows_and_lies_where_the_rock_stood() 
 	assert_that(ItemIcons.name_for(&"iron_ore")).is_equal(&"iron_ore")
 
 
-func test_the_ladder_is_under_a_plain_rock_and_leads_to_the_floor_below() -> void:
+func test_the_ladder_is_in_sight_as_he_arrives_and_leads_to_the_floor_below() -> void:
 	var floor: AreaController = _floor(2)
-	var hidden: Vector2i = floor.ladder_cell()
-	var rock: Rock = _rock_at(floor, hidden)
-	assert_that(rock.kind).override_failure_message("never under ore").is_equal(MineRules.STONE)
-	_face(floor, rock)
-	for blow: int in 2:
-		assert_bool(floor.use_item()).is_true()
-		_finish(floor)
+	var at: Vector2i = floor.ladder_cell()
 	var ladder: LadderHole = floor.ladder()
-	assert_object(ladder).is_not_null()
-	assert_that(ladder.cell()).is_equal(hidden)
+	assert_object(ladder).override_failure_message("no rock to break first").is_not_null()
+	assert_bool(ladder.visible).is_true()
+	assert_that(ladder.cell()).is_equal(at)
 	assert_that(ladder.target_area).is_equal(&"quarry_3")
 	assert_that(ladder.target_entry).is_equal(MineRules.ARRIVAL)
-	assert_str(floor.hud.message_text()).is_equal(AreaController.LADDER_WORDS)
-	assert_array(_heard).contains([&"secret"])
-	assert_object(_drop_at(floor, hidden)).override_failure_message("the ladder is what that rock gave").is_null()
-	assert_int(GameState.item_count(&"stone")).is_equal(0)
-	# Stepping onto it goes down.
-	var before: Vector2i = floor.player.motor.cell
-	assert_str(Steps.walk_until_travel(floor, Vector2(hidden - before))).is_equal(WorldPaths.scene_for(&"quarry_3"))
+	assert_bool(_heard.has(&"secret")).override_failure_message("nothing to find: no chime").is_false()
+	# He walks to it round the rocks, breaking none, and stepping onto it goes down.
+	var path: Array[Vector2i] = _path(floor, floor.player.motor.cell, at)
+	assert_bool(path.is_empty()).override_failure_message("a way to it round the rocks").is_false()
+	for index: int in range(1, path.size() - 1):
+		_put(floor, path[index])
+	var step: Vector2i = at - path[path.size() - 2]
+	assert_str(Steps.walk_until_travel(floor, Vector2(step))).is_equal(WorldPaths.scene_for(&"quarry_3"))
 	assert_dict(GameState.player).is_equal({"area": "quarry_3", "entry": "ladder"})
+	assert_float(GameState.energy).override_failure_message("no blow struck").is_equal(GameState.max_energy())
+
+
+func test_every_floor_s_ladder_is_in_sight_day_after_day() -> void:
+	for day: int in 8:
+		for number: int in range(1, LAST_FLOOR):
+			var area: AreaController = _floor(number)
+			_assert_ladder_in_sight(area, "floor %d, day %d" % [number, GameState.day])
+		GameState.start_next_day()
 
 
 func test_the_last_floor_has_no_ladder_down() -> void:
@@ -305,33 +314,37 @@ func test_broken_rocks_stay_broken_today_and_are_whole_tomorrow_rolled_anew() ->
 	var today: Dictionary = _kinds(floor)
 	var hidden: Vector2i = floor.ladder_cell()
 	var ore_cell: Vector2i = _rock_of(floor, &"copper_ore").cell()
-	for rock: Rock in [_rock_at(floor, ore_cell), _rock_at(floor, hidden)]:
+	var stone_cell: Vector2i = _rock_of(floor, MineRules.STONE).cell()
+	for rock: Rock in [_rock_at(floor, ore_cell), _rock_at(floor, stone_cell)]:
 		_face(floor, rock)
 		for blow: int in 2:
 			assert_bool(floor.use_item()).is_true()
 			_finish(floor)
 	assert_float(GameState.energy).is_equal(GameState.max_energy() - 8.0)
-	# He leaves and comes back the same day: both are gone, and the ladder stands open.
+	# He leaves and comes back the same day: both are gone, and the ladder is where it was.
 	floor = _floor(1)
 	assert_dict(_kinds(floor)).override_failure_message("the same roll all day").is_equal(today)
-	assert_int(_whole(floor)).is_equal(14)
+	assert_int(_whole(floor)).is_equal(13)
+	assert_bool(_rock_at(floor, stone_cell).broken).is_true()
 	assert_bool(_rock_at(floor, ore_cell).broken).is_true()
 	assert_bool(floor.terrain.is_occupied(ore_cell)).is_false()
 	assert_object(floor.rock_in_front()).is_null()
-	assert_object(floor.ladder()).override_failure_message("found once, open all day").is_not_null()
+	assert_object(floor.ladder()).override_failure_message("in the same place all day").is_not_null()
 	assert_that(floor.ladder().cell()).is_equal(hidden)
 	assert_object(_drop_at(floor, ore_cell)).override_failure_message("what he left lying is gone").is_null()
 	# The next morning every rock is back, and the roll is another.
 	GameState.start_next_day()
 	floor = _floor(1)
-	assert_int(_whole(floor)).is_equal(16)
-	assert_object(floor.ladder()).is_null()
+	assert_int(_whole(floor)).is_equal(15)
+	assert_object(floor.ladder()).is_not_null()
 	assert_bool(_kinds(floor) != today or floor.ladder_cell() != hidden).override_failure_message("tomorrow's roll is its own").is_true()
 	var cells: Array = today.keys()
+	cells.append(hidden)
 	cells.sort()
 	var again: Array = _kinds(floor).keys()
+	again.append(floor.ladder_cell())
 	again.sort()
-	assert_array(again).override_failure_message("the rocks stand where they stood").is_equal(cells)
+	assert_array(again).override_failure_message("the rocks and the ladder stand in the markers' places").is_equal(cells)
 
 
 func test_the_lift_opens_at_floors_four_and_seven_and_takes_him_there() -> void:
@@ -468,11 +481,11 @@ func test_the_heart_piece_on_the_last_floor_is_walled_in_by_rocks() -> void:
 	GameState.start_next_day()
 	floor = _floor(9)
 	assert_bool((floor.interactables.get_node(^"QuarryHeartPiece") as HeartPiece).is_there()).is_false()
-	assert_int(_whole(floor)).is_equal(17)
+	assert_int(_whole(floor)).override_failure_message("seventeen places, one the ladder's").is_equal(16)
 
 
 func test_what_a_full_pack_cant_take_stays_lying_and_he_is_told_once() -> void:
-	GameState.add_item(&"stone", 50)
+	GameState.add_item(&"stone", 100)
 	var floor: AreaController = _floor(1)
 	var rock: Rock = _rock_of(floor, MineRules.STONE)
 	_face(floor, rock)
@@ -484,7 +497,7 @@ func test_what_a_full_pack_cant_take_stays_lying_and_he_is_told_once() -> void:
 	_put(floor, rock.cell())
 	assert_int(floor.collect_pickups()).is_equal(0)
 	assert_bool(drop.taken).override_failure_message("it stays where it lies").is_false()
-	assert_int(GameState.item_count(&"stone")).is_equal(50)
+	assert_int(GameState.item_count(&"stone")).is_equal(100)
 	assert_str(floor.hud.message_text()).is_equal(AreaController.NO_ROOM_WORDS % "stone")
 	floor.hud.show_message("Something else.")
 	floor.collect_pickups()
@@ -492,7 +505,7 @@ func test_what_a_full_pack_cant_take_stays_lying_and_he_is_told_once() -> void:
 	# With room for it, it is his.
 	GameState.add_item(&"stone", -1)
 	assert_int(floor.collect_pickups()).is_equal(1)
-	assert_int(GameState.item_count(&"stone")).is_equal(50)
+	assert_int(GameState.item_count(&"stone")).is_equal(100)
 
 
 func test_tilda_sells_the_pickaxe_once() -> void:
@@ -533,10 +546,65 @@ func _floor(number: int) -> AreaController:
 	return _load(WorldPaths.scene_for(area_id))
 
 
+## Today's ladder down on `area` is there as he arrives, in sight: in a rock marker's place
+## with no rock in it, on open ground he can walk to round the rocks (breaking none), not where
+## he arrives or a monster starts, and not under the HUD's corner.
+func _assert_ladder_in_sight(area: AreaController, where: String) -> void:
+	var ladder: LadderHole = area.ladder()
+	assert_object(ladder).override_failure_message(where + ": the ladder is there from the start").is_not_null()
+	if ladder == null:
+		return
+	var at: Vector2i = area.ladder_cell()
+	assert_that(ladder.cell()).is_equal(at)
+	assert_bool(ladder.visible).override_failure_message(where + ": in sight").is_true()
+	assert_bool(ladder.is_inside_tree()).is_true()
+	for rock: Rock in area.rocks():
+		assert_bool(rock.cell() == at).override_failure_message(where + ": no rock stands over the ladder").is_false()
+	assert_bool(area.terrain.is_occupied(at)).override_failure_message(where + ": its cell is open").is_false()
+	assert_bool(area.grid.is_solid(at)).is_false()
+	var arrival: Vector2i = PlayerMotor.cell_of(area.entry_marker(MineRules.ARRIVAL).position)
+	assert_bool(at == arrival).override_failure_message(where + ": not where he arrives").is_false()
+	assert_bool(UNDER_THE_HUD.has_point(at)).override_failure_message(where + ": not under the HUD").is_false()
+	for enemy: Enemy in area.enemies():
+		assert_bool(GridBody.cell_of(enemy.position) == at).override_failure_message(where + ": not where %s starts" % enemy.name).is_false()
+	var reach: Dictionary = _reach(area, arrival, false)
+	assert_bool(reach.has(at)).override_failure_message(where + ": the ladder at %s is reached with no rock broken" % at).is_true()
+	# And its place walled nothing in: with a rock there, he would reach all the same ground.
+	var walled: Dictionary = _reach(area, arrival, false, at)
+	walled[at] = true
+	assert_int(reach.size()).override_failure_message(where + ": the ladder at %s opens no way the rocks closed" % at).is_equal(walled.size())
+
+
+## The cells from `from` to `to` (both in), round the rocks, or [] if there is no way.
+func _path(area: AreaController, from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	var rocks: Dictionary = {}
+	for rock: Rock in area.rocks():
+		if not rock.broken:
+			rocks[rock.cell()] = true
+	var came: Dictionary = {from: from}
+	var queue: Array[Vector2i] = [from]
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_front()
+		if cell == to:
+			break
+		for side: Vector2i in SIDES:
+			var next: Vector2i = cell + side
+			if came.has(next) or not area.grid.in_bounds(next) or area.grid.is_solid(next) or rocks.has(next):
+				continue
+			came[next] = cell
+			queue.append(next)
+	if not came.has(to):
+		return []
+	var out: Array[Vector2i] = [to]
+	while out[0] != from:
+		out.push_front(came[out[0]])
+	return out
+
+
 ## The cells that can be walked to from `from`: open ground, by way of the rocks' cells too if
 ## `through_rocks` (they can be broken), else only round them.
-func _reach(area: AreaController, from: Vector2i, through_rocks: bool) -> Dictionary:
-	var rocks: Dictionary = {}
+func _reach(area: AreaController, from: Vector2i, through_rocks: bool, also_rock: Vector2i = MineRolls.NO_CELL) -> Dictionary:
+	var rocks: Dictionary = {also_rock: true}
 	for rock: Rock in area.rocks():
 		if not rock.broken:
 			rocks[rock.cell()] = true

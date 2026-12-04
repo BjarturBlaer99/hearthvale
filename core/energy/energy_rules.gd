@@ -8,7 +8,7 @@ extends RefCounted
 
 ## What a missing rule falls back to (a test checks they are the game's own rules).
 const DEFAULTS: Dictionary = {
-	"maximum": 150.0,
+	"maximum": 300.0,
 	"costs": {"sprint_per_second": 0.25, "swing": 0.5, "shot": 0.5, "hoe": 2.0, "water": 1.0, "mine": 2.0, "chop": 0.5, "heavy": 1.0, "spin": 2.0, "lunge": 1.5, "block": 2.0},
 	"low": {"below": 25.0, "move": 0.85, "cooldown": 1.3},
 	"no_sprint_below": 10.0,

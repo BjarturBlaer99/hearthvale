@@ -205,12 +205,12 @@ func test_one_right_click_pets_and_takes_and_a_full_pack_leaves_the_egg_waiting(
 	# Fed and petted again: another egg; the pack full of eggs leaves it waiting.
 	GameState.start_next_day()
 	_noon()
-	GameState.add_item(&"egg", 29)
+	GameState.add_item(&"egg", 59)
 	farm = _farm()
 	hen = farm.animals.shown()[0]
 	_face(farm, hen, Vector2i(16, 14))
 	assert_bool(farm.interact()).is_true()
-	assert_int(GameState.item_count(&"egg")).is_equal(30)
+	assert_int(GameState.item_count(&"egg")).is_equal(60)
 	assert_str(farm.hud.message_text()).is_equal("You pet the chicken. Your pack has no room for the Egg: it waits.")
 	assert_bool(hen.has_ready()).override_failure_message("the egg waits").is_true()
 

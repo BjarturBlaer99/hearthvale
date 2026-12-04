@@ -2303,3 +2303,47 @@ building it decided these, none of which the plan named:
   least as strong as the wanted one will do), as the homestead's does; `problems()` refuses a `wants`
   that is no pickaxe or that would leave the rock no blow. No new save version: Ember Ore is one more
   kind in the day's roll.
+- 2026-12-03 — **The energy bar is 300** (was 150), on the user's word "double the energy", read
+  as the bar's maximum doubled. As with the move to 150, only `maximum` in `data/rules/energy.json`
+  changed (and `EnergyRules.DEFAULTS` with it): every cost is as it was, tired under 25 and no
+  running under 10 stay absolute numbers, and a collapse wakes him with half a bar, now 150. The
+  save keeps energy as a number (still version 6): a saved 150 loads as 150, and the next sleep
+  fills the bar to 300. The HUD's bar keeps its 64 pixels and shows the share, red at the rules' 25.
+- 2026-12-03 — **Twice as much in each stack, and dropping from the Pack list** (the user: "make the player
+  be able to drop items and also double the amount of items the player can hold";
+  `docs/progress/drop-and-double-plan.md`, the coordinator's recommended answers). Every `max_stack` in
+  `data/items/items.json` doubled but `coin` (999), `small_key` (9) and `water` (10: the can's size goes
+  with its tier); things that don't stack stay one, a chest's stacks follow. Choosing a line of the Tab
+  menu's Pack asks "Drop Turnip x23?" (the Pack's own "name x count": the item names are singular), the
+  cursor on No; yes drops the whole stack in his cell as a `LeftItem` through the `left/` flags, so no new
+  save version. **Never dropped:** `quest`, `key`, `currency`, and also `kit` (not in the request: a plan
+  is refused only while its kit is carried, set down or built, so a kit on the ground would let a second
+  of a building be made). **The can's water:** it stays while any tool that holds it is carried and is
+  poured out with the last one (gone, refilled at any pond); it is never a pile of its own on the ground.
+  What was in hand leaves its slot empty (B1's rule); every sword dropped leaves the left click with
+  nothing to swing, as when every sword is taken away.
+- 2026-12-03 — **The ladder down is in sight from the start** (the user: "In the mine make the stairs
+  appear with no effort you dont have to mine the correct place to find it its visible at all times";
+  `docs/progress/ladder-in-sight-plan.md`). Read the simplest way: the day's shuffle is the same, the
+  ore goes where it went, and the ladder still takes the place of one plain rock, but **no rock stands
+  there**: the area frees that rock as the floor loads and puts the `LadderHole` down at once, on every
+  floor with a ladder down (1 to 9; floor 10 has none). So a floor has one plain rock fewer than its
+  markers. **Where he can walk to it:** of the plain places, the ladder takes the first in the day's
+  order that he can walk up to from where he arrives with no rock broken and whose rock walls nothing
+  in (`MineRolls.open_cells()`); floors 3 and 7 have rock places shut in by other rocks, and floor 9's
+  heart piece is walled in by three rocks that the ladder must not open. If no plain place were open,
+  the first plain place would do (no floor has that). **"A ladder leads down." and the `secret`
+  chime are gone:** they told of a find, and there is nothing to find. No new save version: a save
+  holding today's broken rock where the ladder now is loads as before (that cell has no rock to take
+  away). The lift, the ladder up, falls, the hall, ore counts and rock kinds are unchanged.
+- 2026-12-03 — **He walks while he swings**, on the user's word ("the hero cant attack while
+  moving"): until now every stroke rooted him, so an attack pressed on the move stopped him dead.
+  Through the sword's slash, heavy blow and spin the keys now walk him at walking pace (72 px/s,
+  tired slower; never sprinting, even with the sprint key held), facing the swing all the way
+  (`PlayerAttackState.walks_with_keys()`). The lunge keeps its own dash; a tool's stroke, the bow's
+  draw and loose, charging a spin stands him still as before. The attacks'
+  times, arcs, reach and costs are unchanged.
+- 2026-12-03 — **He walks with the shield up**, on the user's word ("also be able to use the shield
+  while walking"): with F held, the keys turn him four ways, as before, and now walk him at walking
+  pace (never sprinting), so the shield faces the way he walks. A blocked blow still shoves him and
+  guards him a moment; what the shield stops, its cost and its arc are unchanged.

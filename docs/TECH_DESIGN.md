@@ -195,11 +195,13 @@ res://
   The motor's state machine has one script per state:
   - `ground`: walks at `WALK_SPEED`, or `SPRINT_SPEED` while sprinting, times `speed_scale` (the controller
     sets both from the energy rules, §17)
-  - `attack`: stands still for the weapon's cooldown (or the attack's time); it knows which of the sword's
+  - `attack`: lasts the weapon's cooldown (or the attack's time), facing the stroke; through the sword's
+    slash, heavy blow and spin the keys walk him at walking pace, never sprinting (since 2026-12-03), and a
+    tool's stroke or a shot stands him still; it knows which of the sword's
     attacks it is (`attack_kind()`, "" for a tool or a shot), and a lunge carries him through the terrain
     rules in the first part of it
   - `charge`: charging a spin, standing, the keys only turning him
-  - `block`: the shield held up (attacks-shield-bow plan, step C), standing, the keys turning him four ways; a
+  - `block`: the shield held up (attacks-shield-bow plan, step C), the keys turning him four ways and (since 2026-12-03) walking him at walking pace, never sprinting; a
     blow taken on it (`take_blocked()`) shoves him a little at `KNOCKBACK_SPEED` with the shield still up, and
     leaves `guard_left` (0.3 s) in which no blow lands, without the blink
   - `hurt`: pushed along the hit at `KNOCKBACK_SPEED` through the terrain rules
@@ -249,7 +251,20 @@ res://
     heart container. A `HeartPiece` lies in the world, is taken by touch, and is gone for good. The HUD's
     `HeartsBar` shows the pieces as a gold heart filling a quarter at a time.
 - **Items:** the inventory lives in GameState. `Inventory` (pure) sets the rules:
-  - stack capacity (`max_stack`, or 1), so `GameState.add_item` adds only what fits
+  - stack capacity (`max_stack`, or 1), so `GameState.add_item` adds only what fits. Every `max_stack` in the
+    data was doubled on 2026-12-03 (the drop-and-double plan) but `coin` (999), `small_key` (9) and `water`
+    (10, the can's size); a chest's stacks follow the same limit
+  - **dropping** (the drop-and-double plan, 2026-12-03): the Tab menu's Pack list (`ItemMenu`, list `PACK`)
+    asks "Drop Turnip x23?" when a line is chosen (`is_asking()`, `answer`, `question_text()`, the cursor
+    on No; Tab or Esc back to the list), and a yes sends `ItemMenu.dropped`. The area's
+    `drop_from_pack(item_id)` calls `GameState.drop_item(item_id, area, cell)` with his cell: the whole
+    stack leaves the pack through `add_item()` (the item button and the bar follow B1's rules: its slot
+    stays empty) and its count is added to the flag `LeftItems.lying_flag(area, cell, item_id)`, which the
+    area shows as a `LeftItem` (`_show_left_items()`), so it is kept through leaving and a save with no
+    new save version. `PackList.why_not_drop()` refuses types `quest`, `key`, `currency` and `kit`
+    ("You can't drop that.", shown on the help line); `PackList.drop_question()` and `dropped_words()`
+    are the words. What a tool holds (`PackList.holds()`: the can's water) is poured out when the last
+    tool holding it is dropped; it never lies on the ground
   - **nothing is lost to a full pack** (`Inventory.fits()`, `GameState.has_room_for()`): what can't be carried
     whole is left where it is and the hero is told. An `ItemPickup`, a `ForageSpot` and a `Chest` each have
     `has_room()` and refuse (the chest stays shut); a ripe crop, a dish and a shop's ware were so already. Only
@@ -1051,7 +1066,7 @@ run headless; see CLAUDE.md for the command and gotchas.
   `tools/playtest.gd` takes an hour after a scenario's name.
 
 ## 17. Energy
-- **The rules are data** (`data/rules/energy.json`, in `docs/data/rules.schema.json`): a full bar (150; 100 until the user's word of 2026-12-01), what
+- **The rules are data** (`data/rules/energy.json`, in `docs/data/rules.schema.json`): a full bar (300; 100 until the user's word of 2026-12-01, then 150 until their "double the energy" of 2026-12-03), what
   things cost (`sprint_per_second`, `swing`, `shot`), when the hero is tired (`low`: under 25 he moves at 85%
   and the sword's cooldown is 1.3 times as long), when he can't sprint (`no_sprint_below`: 10), and what
   collapsing costs (`collapse`: he wakes with half a bar, and loses a tenth of his coins, 30 at most).
@@ -1448,19 +1463,26 @@ Mining (the user's request, 2026-11-17; `docs/progress/mining-crafting-plan.md`,
   - `MineRules` reads `data/rules/mine.json`: the hall, the floors in order (an area and how many of its
     rocks hold each ore), the lift's stops, and for each kind of rock its blows and what it gives.
   - `MineRolls.roll()` shuffles a floor's rock cells from three numbers (the save's own, the day, the
-    floor) and hands out the day's ore, then the ladder to one of the plain rocks left.
+    floor) and hands out the day's ore, then the ladder to the place of one of the plain rocks left: the
+    first of them in the day's order that `MineRolls.open_cells()` finds he can walk up to from where
+    he arrives with no rock broken and whose rock walls nothing in (since 2026-12-03). No rock stands
+    in the ladder's place: it is not in the roll's `kinds`. Where the ladder goes changes no ore.
   - `MineState` keeps that number and the cells of the rocks broken today, by area; it empties the list
     when asked about another day. `GameState.mine()` holds it (always as of today) and saves it.
 - **A rock** is a `Rock` node made from a `rock` marker. `AreaController.roll_rocks()` runs as the area
   loads, before anything is marked occupied: it tells each rock its kind and blows, takes away the ones
-  `GameState.is_rock_broken()`, and shows the ladder if its rock is among them. A rock has no hurt box:
+  `GameState.is_rock_broken()`, frees the rock in the ladder's place, and puts the ladder down there, in
+  sight from the start (the user's word of 2026-12-03). A floor with a ladder has one rock fewer than
+  its markers. A rock has no hurt box:
   the sword and bombs pass it by.
 - **The Pickaxe** is an item of type `tool` whose stats say `"tool": "pick"`. `ToolUse.decide_pick()` says
   whether there is a rock to strike; `AreaController._swing_pick()` spends `EnergyRules.MINE`, strikes,
   and on the last blow calls `_on_rock_broken()`: the rock is marked broken, Mining is practised, and
-  what it held is left as an `ItemDrop` in its cell (or the ladder is shown). With the pickaxe in hand a
+  what it held is left as an `ItemDrop` in its cell. With the pickaxe in hand a
   left click is the sword's unless he faces a rock (`faces_work()`).
-- **The ladder down** is a `LadderHole` (an `AreaExit` that draws itself) added where the day's rock stood.
+- **The ladder down** is a `LadderHole` (an `AreaExit` that draws itself) added in the day's place as the
+  floor loads (until 2026-12-03 it was hidden under a plain rock and shown when that rock broke, with
+  the words "A ladder leads down." and the `secret` chime; both are gone, as there is nothing to find).
   The hall has one of its own. Every ladder up is a plain `AreaExit` on a `ladder_up` tile in a wall, and
   leads to the hall: a way up to the floor above would have nowhere certain to arrive.
 - **The lift** is a `MineLift` (a `Talkable`) in the hall. Its conversation is built by
@@ -1594,7 +1616,7 @@ pass (phase 3: Tilda buys ore and bars, two favours, eight days played) is §29.
 - **Pictures and sound:** `crafted.png` (the workbench, the furnace cold and lit, the chest, the lamp, the
   rug's two halves, the sprinkler), a branch and a stump in `breakables.png` and twelve item icons, all
   from `make_sprites.gd`; the sounds `craft` and `furnace` from `make_audio.gd`. The plan's "ladder" sound
-  was not made: the ladder uses the `secret` chime.
+  was not made: the ladder used the `secret` chime (until 2026-12-03, when it stopped being hidden).
 
 ## 29. The balance pass
 Phase 3 of mining and crafting (`docs/progress/mining-crafting-plan.md`). It added little code: one list
@@ -1610,11 +1632,11 @@ in a shop's data, two favours as data, and a tool that plays the game.
     Enter answers, Tab opens the food menu and leaves a list.
   - **It looks at what a player can see:** which cells can be walked (`TerrainQuery.check_move`, a
     breadth-first search over them), where rocks stand and what shows in them, where monsters are and
-    what a Bogwisp is doing, what a conversation or a list offers. It never reads where the day's ladder
-    is hidden: it breaks plain rocks, the nearest first, until the ladder shows.
+    what a Bogwisp is doing, what a conversation or a list offers. Since 2026-12-03 the ladder is in
+    sight from the start, and it walks to it once the ore is worked; on a floor with no ladder in sight
+    it would break plain rocks, the nearest first, until it shows.
   - **What it does in a day:** the plot (till, sow, water at the well, harvest, set sprinklers), Tilda's
-    counter (sell, buy bread and seed), the quarry (every rock of ore on a floor, then plain rocks until
-    the ladder; the lift; eating when it tires; home when it is spent, late, or has fallen twice), the
+    counter (sell, buy bread and seed), the quarry (every rock of ore on a floor, then the ladder; the lift; eating when it tires; home when it is spent, late, or has fallen twice), the
     furnace (one load a night) and the workbench (the furnace, the better pickaxes, sprinklers, a copper
     can and hoe).
   - **Monsters:** it swings at what comes into the sword's reach, hunts what it can get to on arriving at
@@ -1720,7 +1742,7 @@ buildings, under "Buildings" below. **Phase 4 is built** (2026-11-19): animals, 
   - **Pictures:** weeds, a bush and a log in `breakables.png` (the land's stumps wear the countryside's
     stump); a field stone, a boulder and a great boulder in `rocks.png`; fibre in `items.png`. All from
     `tools/art/make_sprites.gd`, added after the frames that were there.
-  - **Fibre** is a material (stacks to 50). Nothing uses it until phase 3.
+  - **Fibre** is a material (stacks to 50; 100 since 2026-12-03). Nothing uses it until phase 3.
 - **A sketch with a legend** (`build_maps.gd`): a map's `"legend"` names the characters that lay a tile
   (`[kind, height]`, a cell each) and every other character leaves the base showing; its `"marks"` name
   the characters that are spawn markers. A sketch without one is read as the Old Quarry's are.

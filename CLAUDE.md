@@ -158,8 +158,17 @@ pixel changed), C smooth motion on fast screens, D the look with the art we have
 PixelLab (fences, the coop and barn rooms, back walls, chimneys, the canopy). **A, B, D and E are
 built and approved (2026-12-01); C is built (2026-12-01) and its approval is not recorded.** None
 was played by hand; C wants the user's eyes on a 120 Hz screen. Merged into `main` (pull request 8).
-**The energy bar is 150 (the user's word, 2026-12-01: "Maximum 150"):** built and approved ("Approve,
-update CLAUDE.md"); its rules are in "Energy (P2c)" below. Not played by hand.
+**The energy bar is 300 (the user's word, 2026-12-03: "double the energy"; it was 150 from
+2026-12-01, "Maximum 150", approved):** built; its approval is not recorded. Its rules are in
+"Energy (P2c)" below. Not played by hand.
+**Dropping things, and twice as much in a stack (the user's request, 2026-12-03: "make the player be
+able to drop items and also double the amount of items the player can hold";
+`docs/progress/drop-and-double-plan.md`, the recommended answers taken):** built and approved
+(2026-12-03, "Approve"). Every `max_stack` doubled but the coin's (999), the small key's (9) and the
+can's water (10); the Pack list drops a whole stack at his feet. Not played by hand.
+**The mine's ladder in sight (the user's request, 2026-12-03: "make the stairs appear with no effort";
+`docs/progress/ladder-in-sight-plan.md`):** built and approved (2026-12-03, "Approve"); see the
+Old Quarry's rules below. Not played by hand.
 **The music from xDeviruchi's pack (the user's request, 2026-12-01; `docs/progress/music-pack-plan.md`,
 M1 to M8 as recommended):** built (2026-12-01), the pack's OGGs out of git (see "Sound effects and
 fonts" below). **Not heard by anyone yet:** the tracks were chosen by name, and the loops' seams and
@@ -357,7 +366,7 @@ godot --path . -s res://tools/playtest.gd -- full
 # (about 40 minutes; needs a window). Its save is slot 956, emptied before and after. It writes days.json,
 # play_log.txt and pictures to the folder. Farm days clear the field, make and set down the Well and the
 # Coop with a pen, buy hens and tend them. speed=4 is a quick trial of the script (days=2 speed=4 is the
-# quickest); "deep" tries the dark floors alone, "farm" the farm alone (five days, its makings handed over).
+# quickest); "deep" tries the dark floors alone (walking to each ladder), "farm" the farm alone (five days, its makings handed over).
 godot --path . -s res://tools/play_days.gd -- <output_dir>
 godot --path . -s res://tools/play_days.gd -- <output_dir> speed=4
 # One deep day, floors 7 to 10 by floor 9's ladder and back (the lava cavern's step 3; five hearts,
@@ -421,9 +430,9 @@ removes the shim, so recreate it after upgrading.
   for an empty slot (read an entry with `.get("id", "")`); a test that takes away every sword sees its
   slot stay empty, and one that sets `GameState.bar` itself marks a free slot with `""`. After the last bomb or seed
   `GameState.equipped` is empty.
-- **A full bar of energy is 150, not 100** (since 2026-12-01): a test that wants a full bar, or counts
+- **A full bar of energy is 300** (since 2026-12-03; 150 from 2026-12-01, 100 before): a test that wants a full bar, or counts
   what work cost from one, reads `GameState.max_energy()` (`GameState.max_energy() - 2.0` after a stroke
-  of the hoe), never a number; only `energy_rules_test.gd` and `energy_maximum_test.gd` name 150 and 75.
+  of the hoe), never a number; only `energy_rules_test.gd` and `energy_maximum_test.gd` name 300 and 150.
 - **News at the top of the screen joins, it doesn't replace** (`AreaHud.show_notice()`, `NoticeLines`): a
   quest's, a skill's, a friendship's and a recipe's news each take a line while earlier news is still up.
   In a test no time passes, so earlier news is still up: check `hud.notice_lines()` (the latest is the last
@@ -491,8 +500,14 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
 - **What is in hand is chosen on the item bar** (the user's request, 2026-11-15), not in a menu: the wheel
   steps through it, the keys 1 to 9 choose a slot (`HandBar`, pure; `GameState.take_in_hand()`,
   `step_hand()`; `ItemBar` draws it). The Tab menu has two lists (A / D or a click on a name switch
-  them): Food, where a click eats, and Pack (`PackList`), everything he carries, to look at only:
-  nothing on it is eaten, dropped or put in hand. It opens on Food, or on Pack when he has no food,
+  them): Food, where a click eats, and Pack (`PackList`), everything he carries: nothing on it is
+  eaten or put in hand, but **choosing a line asks "Drop Turnip x23?"** (the cursor on No) and yes
+  lays the whole stack at his feet through the `LeftItems` flags (`GameState.drop_item()`,
+  `AreaController.drop_from_pack()`), kept through leaving and a save, taken back with a right
+  click like any pickup. Quest things, keys, coins and kits are never dropped ("You can't drop
+  that."); the can's water is poured out with the last can. A test drops through
+  `drop_from_pack()`, or `menu.confirm()`, `move_cursor(-1)`, `confirm()`; the Tab menu takes Enter
+  as its yes. It opens on Food, or on Pack when he has no food,
   so a test that opens it with no food sees Pack, not a refusal. **Each thing keeps its slot** (step
   B1; `GameState.bar`, `HandBar.settled()`): used up, its slot stays empty and it comes back there; a
   better tool takes its tool's slot; the wheel skips empty slots and a key on one does nothing; empty
@@ -552,9 +567,10 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   `GameState.energy` is spent by sprinting (while he runs), a swing and a shot; under 25 he is slower, under 10
   he can't sprint, and at zero he collapses and wakes at home with half a bar and a tenth of his coins gone.
   Staying up until 02:00 costs the same. A hero left at zero energy in an area collapses on its next frame.
-  **A full bar is 150** (the user's word of 2026-12-01, "Maximum 150"; it was 100): every cost and both
-  lines (25, 10) are absolute numbers and stayed as they were, and a collapse wakes him with 75. The save
-  keeps energy as a number (still version 6): an old save's 100 loads as 100. **The HUD's bar turns red
+  **A full bar is 300** (the user's word of 2026-12-03, "double the energy"; it was 150 from 2026-12-01
+  and 100 before): every cost and both lines (25, 10) are absolute numbers and stayed as they were, and
+  a collapse wakes him with 150. The save keeps energy as a number (still version 6): an old save's 150
+  loads as 150. **The HUD's bar turns red
   at the rules' 25** (`EnergyBar.set_energy(current, maximum, low)`, the area passing `low_below`), not at
   a quarter of the bar; amber under half is a share. Do not change the maximum or a cost without the
   user's word.
@@ -663,10 +679,17 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   entered from the north-east corner of the North Fields. The numbers are in `data/rules/mine.json`, read by `MineRules` (`core/mining/`, pure).
   - **Underground** (`AreaController.underground`): shown and lit like a dungeon, but **the clock runs**,
     and a Bogwisp is out at every hour. The keep and the crypt are as they were.
-  - **Rocks** are `Rock` nodes made from the map's `rock` markers. Which hold ore and which hides the
-    ladder is `GameState.mine_roll()`: a shuffle from the save's own number, the day and the floor
-    (`MineRolls`). **A test that wants a known roll sets `GameState.mine().number`** (a new game's is
-    random). A broken rock stays broken until morning: go through `GameState.break_rock()`.
+  - **Rocks** are `Rock` nodes made from the map's `rock` markers. Which hold ore and where the
+    ladder down stands is `GameState.mine_roll()`: a shuffle from the save's own number, the day and
+    the floor (`MineRolls`). **A test that wants a known roll sets `GameState.mine().number`** (a new
+    game's is random). A broken rock stays broken until morning: go through `GameState.break_rock()`.
+  - **The ladder down is in sight from the start** (the user's request, 2026-12-03;
+    `docs/progress/ladder-in-sight-plan.md`): no rock stands on today's ladder cell, and the
+    `LadderHole` is there as the floor loads, in the place of the first plain rock (in the day's
+    shuffle) that he can walk to with no rock broken and that walls nothing in
+    (`MineRolls.open_cells()`). A floor with a ladder has one rock fewer than its markers; `ladder()`
+    is never null on floors 1 to 9; no "A ladder leads down." and no chime. **A test that wants a rock
+    to break picks one with `_rock_of()`: the ladder's cell has none.**
     **On the homestead a rock is broken for good:** it goes through `GameState.clear_debris(area, cell)`,
     which keeps its cell in `GameState.homestead()`, and no morning brings it back. Its kind is not
     rolled: it is `rock`, `boulder` or `great_boulder` of `data/rules/homestead.json` (read by
@@ -689,8 +712,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     `quarry/lift/4`, `quarry/lift/7` and `quarry/lift/10` (`mine.json`'s `"lift": [4, 7, 10]`), set on
     arriving.
   - **The Ember Hollow** (`quarry_10`, "The Ember Hollow, Floor 10"; `docs/progress/lava-cavern-plan.md`,
-    step 1, 2026-12-01): reached by **floor 9's ladder down, which the day's roll hides under a plain
-    rock there**, and by the lift. Underground and dim, not dark (`Ambience.OWN_AMBIENT`), lit by the
+    step 1, 2026-12-01): reached by **floor 9's ladder down, in sight from the start**, and by the lift. Underground and dim, not dark (`Ambience.OWN_AMBIENT`), lit by the
     lava's steady glow (`LavaGlow`, pure: one light for each 3 by 3 block with lava, under
     `AreaLighting.MAX_LIGHTS`). **Lava is solid at height 0, as water is** (bats and arrows treat it
     as water), never fills the can, has no glints or reflections, and has a rim of its own
@@ -821,7 +843,9 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   - **Floors 4, 5 and 6 have 3 iron and 2 coal rocks each** (they had 4 coal until the tuning).
   - **Do not** change a price, a count or a skill's numbers for balance without the user's word.
     **The Homestead's tuning (2026-11-19, on the user's word):** the Coop costs 150 coins (was 250) and
-    wood stacks to 50 (was 30); the Well keeps its copper bar. A test that fills a stack of wood fills 50.
+    wood stacks to 50 (was 30); the Well keeps its copper bar. **Since 2026-12-03 every stack is
+    doubled** (wood 100; the coin, the small key and the can's water as they were): a test that fills
+    a stack of wood fills 100.
 
 - **The Homestead, phase 1 (2026-11-19; `docs/progress/homestead-plan.md`, TECH_DESIGN §30):** the area
   `homestead` ("Your farm", 40 by 30), west of the village by the lane's west end (`WestRoad` in the
@@ -841,7 +865,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   - **Where each stands is a spawn marker baked from the map's sketch** (`"marks"` in `build_maps.gd`; a
     sketch may have a `"legend"` of its own). The land's markers are a row of their own at the end of
     the atlas (`GreyboxTiles.LAND_MARKER_KINDS`).
-  - **Fibre** is the item `fibre`, a material that stacks to 50; nothing uses it until phase 3. A test
+  - **Fibre** is the item `fibre`, a material that stacks to 100 (50 until 2026-12-03); nothing uses it until phase 3. A test
     that lists every item or every breakable carries it and the four new breakables.
   - **Save version 6** (the section `homestead`: `{"cleared": ["x,y", ...]}`). The fixture
     `tests/fixtures/saves/v5_in_the_old_cottage.json` was written by the game as it stood before the
@@ -852,7 +876,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     (`tests/world/story_days_test.gd`), not counted to 150 letters: a stage must end above the line of
     help and be no longer than 200.
   - **Since the farm look's phase E the hero is one cell tall** and no longer hides the cell north
-    of him in a capture shot. `tools/capture.gd`'s shots end at 240 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools); its title shot reads (only reads) the player's slot 1 for its
+    of him in a capture shot. `tools/capture.gd`'s shots end at 244 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack, 243 and 244 the ladder in sight); its title shot reads (only reads) the player's slot 1 for its
     "Continue" line.
   - **A subagent's scratch folder may hold an earlier subagent's files:** work in a subfolder of your
     own, and never run a script there you did not just write.
@@ -1012,6 +1036,12 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     window it makes a heavy blow. **A test that swings twice and wants two slashes waits 0.5 s
     between,** or drives the hero only through `motor.step()`, where no combo runs (the combo and the
     charge are stepped in the controller's `_physics_process()`).
+  - **He walks while he swings** (the user's word, 2026-12-03: "the hero cant attack while moving"):
+    through a slash, a heavy blow or a spin the keys walk him at walking pace, never sprinting,
+    facing the swing (`PlayerAttackState.walks_with_keys()`); a tool's stroke, a shot and a charge
+    stand him still, and the lunge keeps its own dash. **The user played both (walking while he swings and with the
+    shield up) on 2026-12-04: "it felt good".** **A test that wants him still
+    through a sword's attack holds no keys** (`motor.step(Vector2.ZERO, FRAME)`).
   - **A press made in code never charges;** a test that charges holds `attack` or `use_hand` with
     `Input.action_press()` and steps `player._physics_process(FRAME)` (as `tests/world/attacks_test.gd`).
   - `motor.attack()` takes the attack's name and its lunge (`attack_kind()` is "" for a tool or a
@@ -1021,7 +1051,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
 - **The shield (2026-11-29; the attacks plan's step C):** the Wooden Shield (`wooden_shield`, type
   `shield`, carried, never on the item bar) lies in the village's training yard at (5, 29), the flag
   `took_wooden_shield`. **F (the action `block`; a pad's left trigger) holds it up** while he carries
-  it: `PlayerMotor.BLOCK`, standing, turning four ways; no swing, shot or item. A blow from inside
+  it: `PlayerMotor.BLOCK`, turning four ways and walking at walking pace (never sprinting; the user's word, 2026-12-03: "also be able to use the shield while walking"); no swing, shot or item. A blow from inside
   the 120 degrees he faces (`BlockRules`, `data/rules/shield.json`) costs no hearts and no drained
   energy, a quarter of its push, `energy.json`'s `block` (2, eased by Combat), and guards 0.3 s
   (`motor.guard_left`). **A test that blocks** adds `wooden_shield`, holds `block` with

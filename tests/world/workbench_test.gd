@@ -129,16 +129,17 @@ func test_making_a_thing_takes_what_it_needs_and_gives_what_it_makes() -> void:
 	assert_array(_heard).contains([&"craft"])
 	assert_array(_made).is_equal([&"bombs"])
 	assert_bool(menu.is_open()).override_failure_message("the list stays for more").is_true()
-	# Three times is nine bombs; a fourth would be twelve in a bag of ten.
+	# Three times is nine bombs; with nine more a fourth would be twenty-one in a bag of twenty.
 	assert_bool(menu.confirm()).is_true()
 	assert_bool(menu.confirm()).is_true()
 	assert_int(GameState.item_count(&"bomb")).is_equal(9)
+	GameState.add_item(&"bomb", 9)
 	GameState.add_item(&"coal", 1)
 	assert_str(GameState.why_not_craft(menu.entries()[0])).override_failure_message("he has the makings: it is room he lacks").is_equal(Crafting.NO_ROOM_WORDS)
 	assert_bool(menu.confirm()).is_false()
 	assert_array(menu.greyed_lines()).override_failure_message("what he has no room for is greyed too").is_equal([true, true])
 	assert_str(menu.note_text()).is_equal(Crafting.NO_ROOM_WORDS)
-	assert_int(GameState.item_count(&"bomb")).is_equal(9)
+	assert_int(GameState.item_count(&"bomb")).is_equal(18)
 	assert_int(GameState.item_count(&"coal")).override_failure_message("nothing was used").is_equal(1)
 	# Only what he knows can be made, and only at the workbench.
 	assert_str(GameState.craft(&"furnace")).override_failure_message("copper ore never found").is_equal(Crafting.UNKNOWN_WORDS)
@@ -236,7 +237,7 @@ func test_a_load_is_five_bars_at_the_most_and_what_doesnt_fit_is_laid_at_his_fee
 	GameState.set_flag(Crafting.furnished_flag(&"furnace"), true)
 	GameState.add_item(&"iron_ore", 30)
 	GameState.add_item(&"coal", 30)
-	GameState.add_item(&"iron_bar", 17)
+	GameState.add_item(&"iron_bar", 37)
 	var home: AreaController = _load(HOME)
 	Steps.stand_before(home, "Furnace")
 	home.interact()
@@ -250,10 +251,10 @@ func test_a_load_is_five_bars_at_the_most_and_what_doesnt_fit_is_laid_at_his_fee
 	# A burning furnace takes no second load.
 	assert_bool(GameState.light_furnace(&"copper_bar", 1)).is_false()
 	GameState.start_next_day()
-	# Twenty bars is a full stack: three go in the pack, two are laid at his feet, none is lost.
+	# Forty bars is a full stack: three go in the pack, two are laid at his feet, none is lost.
 	home.interact()
 	home.hud.dialogue.confirm()
-	assert_int(GameState.item_count(&"iron_bar")).is_equal(20)
+	assert_int(GameState.item_count(&"iron_bar")).is_equal(40)
 	assert_bool(GameState.furnace().is_empty()).is_true()
 	var left: Array = []
 	for child: Node in home.interactables.get_children():

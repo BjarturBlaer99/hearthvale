@@ -1,7 +1,9 @@
 class_name PlayerAttackState
 extends PlayerState
-## Swinging the sword: the hero stands still, facing the swing, for the weapon's cooldown, then
-## is back on their feet. Data: { "direction": Vector2i, "time": seconds, "blow": 0 to 1 or -1,
+## Swinging the sword or working: the hero faces the stroke for its time, then is back on their
+## feet. Through the sword's slash, heavy blow and spin the keys walk him at walking pace (never
+## sprinting; since 2026-12-03); a tool's stroke and a shot stand him still, and a lunge carries
+## him on its own. Data: { "direction": Vector2i, "time": seconds, "blow": 0 to 1 or -1,
 ## "attack": which of the sword's attacks (AttackRules; "" for a tool's stroke or a shot),
 ## "lunge": px he is carried the way he faces, "lunge_share": the share of the stroke it takes }.
 ## A lunge carries him through the terrain rules, as walking does: it stops at a wall.
@@ -38,11 +40,16 @@ func exit(motor: PlayerMotor) -> void:
 	_strike(motor)
 
 
-func step(motor: PlayerMotor, _direction: Vector2, delta: float) -> void:
+func step(motor: PlayerMotor, input: Vector2, delta: float) -> void:
 	if _lunge_left > 0.0:
 		var distance: float = minf(_lunge_left, _lunge_speed * delta)
 		motor.walk(Vector2(direction), distance)
 		_lunge_left -= distance
+	elif walks_with_keys() and input != Vector2.ZERO:
+		# The sword's slash, heavy blow and spin let him keep walking (the user's word,
+		# 2026-12-03: "the hero cant attack while moving"), at walking pace, never sprinting,
+		# and facing the swing. A tool's stroke, a shot and the lunge are as they were.
+		motor.walk(input, PlayerMotor.WALK_SPEED * motor.speed_scale * delta)
 	_left -= delta
 	if blow >= 0.0 and progress() >= blow:
 		_strike(motor)
@@ -55,6 +62,12 @@ func _strike(motor: PlayerMotor) -> void:
 		return
 	_struck = true
 	motor.struck.emit()
+
+
+## Whether the keys move him through this stroke: one of the sword's attacks, but the lunge,
+## which carries him on its own.
+func walks_with_keys() -> bool:
+	return attack != &"" and attack != AttackRules.LUNGE
 
 
 ## How far through the swing the hero is, 0 to 1.

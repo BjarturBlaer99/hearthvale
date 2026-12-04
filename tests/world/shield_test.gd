@@ -93,7 +93,9 @@ func test_unguarded_the_same_touch_costs_hearts_and_energy() -> void:
 	assert_float(energy - GameState.energy).override_failure_message("the wisp's 15").is_equal_approx(15.0, 0.001)
 
 
-func test_with_the_shield_up_he_neither_walks_swings_nor_uses_an_item() -> void:
+## Since 2026-12-03 (the user's word: "also be able to use the shield while walking") he walks
+## with the shield up, turning to face the way he goes; still no swing and no item.
+func test_with_the_shield_up_he_walks_but_neither_swings_nor_uses_an_item() -> void:
 	var village: AreaController = _armed(Vector2.RIGHT)
 	GameState.add_item(&"bomb", 3)
 	GameState.equip(&"bomb")
@@ -102,15 +104,17 @@ func test_with_the_shield_up_he_neither_walks_swings_nor_uses_an_item() -> void:
 	var start: Vector2 = village.player.motor.position
 	Input.action_press(&"move_up")
 	_tick(village, 0.3)
-	assert_that(village.player.motor.position).override_failure_message("he stands").is_equal(start)
-	assert_that(village.player.facing_direction()).override_failure_message("but turns").is_equal(Vector2i.UP)
+	assert_bool(village.player.is_blocking()).override_failure_message("the shield stays up").is_true()
+	assert_float(village.player.motor.position.y).override_failure_message("he walks with it up").is_less(start.y)
+	assert_that(village.player.facing_direction()).override_failure_message("and turns").is_equal(Vector2i.UP)
 	assert_bool(village.player.swing()).is_false()
 	assert_bool(village.use_item()).is_false()
 	assert_int(GameState.item_count(&"bomb")).is_equal(3)
+	var shielded: Vector2 = village.player.motor.position
 	Input.action_release(&"block")
 	_tick(village, FRAME * 2)
 	assert_bool(village.player.is_blocking()).override_failure_message("let go, lowered").is_false()
-	assert_float(village.player.motor.position.y).override_failure_message("and he walks on").is_less(start.y)
+	assert_float(village.player.motor.position.y).override_failure_message("and he walks on").is_less(shielded.y)
 
 
 func test_without_a_shield_the_key_does_nothing() -> void:

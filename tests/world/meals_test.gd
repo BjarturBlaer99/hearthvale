@@ -105,6 +105,8 @@ func test_meals_mend_hearts_as_well_as_giving_energy() -> void:
 	assert_bool(GameState.eat(&"vegetable_stew")).is_true()
 	assert_int(GameState.health).override_failure_message("stew: one heart").is_equal(4)
 	assert_float(GameState.energy).is_equal(95.0)
+	# Near the top of the bar (whatever its size), so the pie would fill it past full.
+	GameState.set_energy(GameState.max_energy() - 10.0)
 	assert_bool(GameState.eat(&"pumpkin_pie")).is_true()
 	assert_int(GameState.health).override_failure_message("pie: two hearts, and never more than he has room for").is_equal(6)
 	assert_float(GameState.energy).override_failure_message("nor more than a full bar").is_equal(GameState.max_energy())

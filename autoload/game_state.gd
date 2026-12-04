@@ -1153,14 +1153,15 @@ func break_rock(area: StringName, cell: Vector2i) -> void:
 	mine().mark_broken(area, cell, day)
 
 
-## Today's rocks for `area`, whose rocks stand at `cells`: which hold ore, and which hides the
-## ladder down (MineRolls.roll's answer). Anywhere that isn't a floor of the mine (its hall)
-## has plain rocks and no ladder.
-func mine_roll(area: StringName, cells: Array[Vector2i]) -> Dictionary:
+## Today's rocks for `area`, whose rocks could stand at `cells`: which hold ore, and which
+## plain rock's place is the ladder down, where no rock stands (MineRolls.roll's answer), one
+## of `open` if any is (the places he can walk to with no rock broken). Anywhere that isn't a
+## floor of the mine (its hall) has plain rocks and no ladder.
+func mine_roll(area: StringName, cells: Array[Vector2i], open: Array[Vector2i] = []) -> Dictionary:
 	var rules: MineRules = mine_rules()
 	var floor: int = rules.floor_of(area)
 	var has_ladder: bool = floor != MineRules.NO_FLOOR and not rules.is_last(floor)
-	return MineRolls.roll(mine().number, day, floor, cells, rules.ores_of(floor), has_ladder)
+	return MineRolls.roll(mine().number, day, floor, cells, rules.ores_of(floor), has_ladder, MineRules.STONE, open)
 
 
 ## The next day begins, at the hour days start. The plot wakes to its morning: what was
@@ -1453,6 +1454,34 @@ func give_item(item_id: StringName, count: int = 1) -> int:
 		set_flag(flag, LeftItems.count_of(get_flag(flag, 0)) + count - taken)
 		EventBus.items_owed.emit()
 	return taken
+
+
+## Drops the whole stack of `item_id` from the pack (the Tab menu's Pack list, the
+## drop-and-double plan): it lies in `cell` of `area` as a LeftItem (LeftItems' flag, so it is
+## kept through leaving and a save) until he takes it back. Quest things, keys, coins and kits
+## are never dropped (PackList.why_not_drop). Taken out through add_item(), so the item button
+## and the bar follow their rules (its slot stays empty). What a tool holds (the can's water) is
+## poured out with the last tool that holds it. Returns how many were dropped (0 if refused).
+func drop_item(item_id: StringName, area: StringName, cell: Vector2i) -> int:
+	var item: Dictionary = DataRegistry.get_item(item_id)
+	var count: int = item_count(item_id)
+	if count <= 0 or not PackList.why_not_drop(item).is_empty():
+		return 0
+	add_item(item_id, -count)
+	var holds: String = PackList.holds(item)
+	if not holds.is_empty() and not _carries_a_tool_holding(holds):
+		add_item(StringName(holds), -item_count(StringName(holds)))
+	var lying: StringName = LeftItems.lying_flag(area, cell, item_id)
+	set_flag(lying, LeftItems.count_of(get_flag(lying, 0)) + count)
+	return count
+
+
+## Whether a tool he carries holds `ammo` (the can's water).
+func _carries_a_tool_holding(ammo: String) -> bool:
+	for stack: Dictionary in inventory:
+		if int(stack.get("count", 0)) > 0 and PackList.holds(DataRegistry.get_item(StringName(str(stack["id"])))) == ammo:
+			return true
+	return false
 
 
 ## Lays everything owed in `cell` of `area` (where the hero stands): it lies there until it is

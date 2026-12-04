@@ -308,7 +308,7 @@ func test_taking_up_a_grown_tree_gives_back_its_sapling() -> void:
 	assert_int(GameState.item_count(&"oak_sapling")).is_equal(2)
 	# A full stack of saplings: the tree can't be carried, and stands.
 	GameState.add_item(&"oak_sapling", 50)
-	assert_int(GameState.item_count(&"oak_sapling")).is_equal(10)
+	assert_int(GameState.item_count(&"oak_sapling")).is_equal(20)
 	farm.open_build()
 	farm.build.point_at(YARD)
 	assert_bool(farm.build.take_up()).is_false()
@@ -317,7 +317,7 @@ func test_taking_up_a_grown_tree_gives_back_its_sapling() -> void:
 	# With room, the tree is gone, a sapling is in the pack, and the cell is free.
 	GameState.add_item(&"oak_sapling", -1)
 	assert_bool(farm.build.take_up()).is_true()
-	assert_int(GameState.item_count(&"oak_sapling")).override_failure_message("a grown tree gives back its sapling").is_equal(10)
+	assert_int(GameState.item_count(&"oak_sapling")).override_failure_message("a grown tree gives back its sapling").is_equal(20)
 	assert_bool(farm.scenery.by_cell.has(YARD)).override_failure_message("the tree is felled").is_false()
 	assert_bool(farm.placed.has_tree(YARD)).is_false()
 	assert_object(farm.placed.standing_node(YARD)).is_null()
@@ -387,7 +387,7 @@ func test_the_hand_lifts_a_thing_and_sets_it_down_elsewhere() -> void:
 	assert_bool(_put(farm, &"fence", from)).is_true()
 	assert_bool(_put(farm, &"stone_flooring", from)).is_true()
 	# A full stack of fences: moving goes through no pack, so it is no hindrance.
-	GameState.add_item(&"fence", 200)
+	GameState.add_item(&"fence", 400)
 	_choose(farm, BuildBar.HAND)
 	assert_bool(farm.build.is_hand()).is_true()
 	farm.build.point_at(Vector2i(34, 12))
@@ -430,7 +430,7 @@ func test_the_hand_lifts_a_thing_and_sets_it_down_elsewhere() -> void:
 	assert_bool(farm.terrain.is_occupied(to)).override_failure_message("and its new one filled").is_true()
 	assert_object(farm.placed.standing_node(from)).is_null()
 	assert_object(farm.placed.standing_node(to)).is_not_null()
-	assert_int(GameState.item_count(&"fence")).override_failure_message("nothing went through the pack").is_equal(99)
+	assert_int(GameState.item_count(&"fence")).override_failure_message("nothing went through the pack").is_equal(198)
 	assert_int(_changes).is_equal(1)
 	assert_array(_heard).contains_exactly([&"set_down"])
 	assert_bool(farm.build.lifted.is_empty()).is_true()
@@ -465,7 +465,7 @@ func test_the_hand_lifts_a_thing_and_sets_it_down_elsewhere() -> void:
 				farm.open_build()
 		assert_bool(farm.build.lifted.is_empty()).override_failure_message(let_go).is_true()
 		assert_that(GameState.homestead().standing_at(to)).override_failure_message("%s: it is where it was" % let_go).is_equal(&"fence")
-		assert_int(GameState.item_count(&"fence")).is_equal(99)
+		assert_int(GameState.item_count(&"fence")).is_equal(198)
 	# The hand can't lift what isn't his: bare ground, a tree, weeds.
 	for bare: Vector2i in [Vector2i(36, 12), Vector2i(34, 8), Vector2i(36, 7)]:
 		farm.build.point_at(bare)

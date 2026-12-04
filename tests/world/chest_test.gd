@@ -157,43 +157,43 @@ func test_the_chest_opens_two_lists_and_a_line_chosen_moves_that_stack_across() 
 
 func test_taking_out_gives_only_what_he_has_room_for() -> void:
 	GameState.set_flag(Crafting.furnished_flag(&"chest"), true)
-	GameState.store().put("copper_ore", 30, 30)
-	GameState.store().put("copper_ore", 12, 30)
-	GameState.add_item(&"copper_ore", 25)
+	GameState.store().put("copper_ore", 60, 60)
+	GameState.store().put("copper_ore", 12, 60)
+	GameState.add_item(&"copper_ore", 55)
 	var home: AreaController = _load(HOME)
 	assert_bool(home.open_store()).is_true()
 	var menu: StoreMenu = home.hud.store_menu
 	menu.switch_side()
-	assert_array(Array(menu.shown_lines())).is_equal(["> Copper Ore x30", "  Copper Ore x12"])
-	# Room for five more: five come out, and twenty-five stay in that stack.
+	assert_array(Array(menu.shown_lines())).is_equal(["> Copper Ore x60", "  Copper Ore x12"])
+	# Room for five more: five come out, and fifty-five stay in that stack.
 	assert_bool(menu.confirm()).is_true()
-	assert_int(GameState.item_count(&"copper_ore")).is_equal(30)
-	assert_array(GameState.store().to_list()).is_equal([{"id": "copper_ore", "count": 25}, {"id": "copper_ore", "count": 12}])
+	assert_int(GameState.item_count(&"copper_ore")).is_equal(60)
+	assert_array(GameState.store().to_list()).is_equal([{"id": "copper_ore", "count": 55}, {"id": "copper_ore", "count": 12}])
 	assert_str(menu.note_text()).is_equal("Took out: Copper Ore x5.")
 	# A full stack in the pack: nothing comes out, and he is told why.
 	_heard.clear()
 	assert_bool(menu.confirm()).is_false()
 	assert_str(menu.note_text()).is_equal(Store.NO_ROOM_WORDS)
 	assert_array(_heard).contains([&"nope"])
-	assert_int(GameState.store().count_of("copper_ore")).is_equal(37)
+	assert_int(GameState.store().count_of("copper_ore")).is_equal(67)
 	# Putting away tops up the chest's own stacks before beginning another.
 	menu.switch_side()
 	assert_bool(menu.confirm()).is_true()
-	assert_array(GameState.store().to_list()).is_equal([{"id": "copper_ore", "count": 30}, {"id": "copper_ore", "count": 30}, {"id": "copper_ore", "count": 7}])
+	assert_array(GameState.store().to_list()).is_equal([{"id": "copper_ore", "count": 60}, {"id": "copper_ore", "count": 60}, {"id": "copper_ore", "count": 7}])
 	assert_int(GameState.item_count(&"copper_ore")).is_equal(0)
 
 
 func test_a_full_chest_takes_what_fits_and_says_when_nothing_does() -> void:
 	GameState.set_flag(Crafting.furnished_flag(&"chest"), true)
 	for slot: int in 23:
-		GameState.store().put("stone", 50, 50)
-	GameState.store().put("coal", 22, 30)
+		GameState.store().put("stone", 100, 100)
+	GameState.store().put("coal", 52, 60)
 	assert_int(GameState.store().free_slots()).is_equal(0)
 	GameState.add_item(&"coal", 20)
 	GameState.add_item(&"wood", 4)
 	assert_str(GameState.store_put(&"coal")).override_failure_message("eight go in").is_equal("")
 	assert_int(GameState.item_count(&"coal")).is_equal(12)
-	assert_int(GameState.store().count_of("coal")).is_equal(30)
+	assert_int(GameState.store().count_of("coal")).is_equal(60)
 	assert_str(GameState.store_put(&"coal")).is_equal(Store.FULL_WORDS)
 	assert_str(GameState.store_put(&"wood")).override_failure_message("no slot for a new kind").is_equal(Store.FULL_WORDS)
 	assert_int(GameState.item_count(&"wood")).is_equal(4)
@@ -304,9 +304,9 @@ func test_a_long_list_scrolls_and_the_chest_goes_through_a_save() -> void:
 	assert_bool(GameState.is_furnished(&"chest")).is_true()
 	# A stack a save makes bigger than its item's limit is cut down to it as the game loads.
 	var odd: Dictionary = GameState.to_dict()
-	odd["home"]["chest"] = [{"id": "copper_ore", "count": 99}, {"id": "coal", "count": 4}]
+	odd["home"]["chest"] = [{"id": "copper_ore", "count": 199}, {"id": "coal", "count": 4}]
 	GameState.from_dict(odd)
-	assert_array(GameState.store().to_list()).is_equal([{"id": "copper_ore", "count": 30}, {"id": "coal", "count": 4}])
+	assert_array(GameState.store().to_list()).is_equal([{"id": "copper_ore", "count": 60}, {"id": "coal", "count": 4}])
 
 
 # --- Helpers -------------------------------------------------------------------------------

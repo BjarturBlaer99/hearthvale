@@ -110,7 +110,7 @@ func test_a_sprinkler_in_hand_is_set_on_tilled_empty_soil() -> void:
 	assert_str(ToolUse.kind_of(item)).is_equal(ToolUse.SPRINKLER)
 	assert_bool(Inventory.is_equippable(item)).override_failure_message("it goes on the bar").is_true()
 	assert_str(Inventory.ammo_for(item)).override_failure_message("setting one down uses one up").is_equal("sprinkler")
-	assert_int(Inventory.capacity(item)).is_equal(10)
+	assert_int(Inventory.capacity(item)).is_equal(20)
 	assert_dict(ToolUse.decide(ToolUse.SPRINKLER, Farm.TILLED, false, 2, 10)).is_equal({"does": ToolUse.PLACE, "says": ""})
 	assert_dict(ToolUse.decide(ToolUse.SPRINKLER, Farm.WATERED, false, 1, 10)).override_failure_message("wet soil is tilled soil").is_equal({"does": ToolUse.PLACE, "says": ""})
 	var cases: Array = [

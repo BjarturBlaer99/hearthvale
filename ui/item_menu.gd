@@ -3,15 +3,20 @@ extends Control
 ## The Tab menu: two lists, turned as the shop's are (left and right, or a click on a name).
 ## "Food" (P2d) is the food he carries, with what each gives: a click or Enter eats the line
 ## under the cursor and closes (the area eats it: `chosen`). "Pack" (icons, an axe and the item
-## bar, step I2) is everything he carries, in the pack's order, with its count (PackList), to
-## look at only: a click there only points, and nothing on it is eaten, dropped or put in hand
-## (what is in hand is chosen on the bar). It opens on Food, or on Pack when he has no food, so
+## bar, step I2) is everything he carries, in the pack's order, with its count (PackList).
+## Choosing a line there asks whether to drop the whole stack (the drop-and-double plan,
+## 2026-12-03): "Drop Turnip x23?", Yes or No, the cursor on No; yes sends `dropped` (the area
+## lays it at his feet), and Tab or Esc go back to the list. A quest's thing, a key, coins and
+## a kit are never dropped: choosing one says why. Nothing on it is eaten or put in hand (what
+## is in hand is chosen on the bar). It opens on Food, or on Pack when he has no food, so
 ## Tab always opens. Up/down and the wheel move the cursor; Tab or Esc closes without changing
 ## anything. The area keeps the hero still while it is open. The box shows ROWS lines: a longer
 ## list scrolls to keep the cursor in view, and a corner says where in the list he is. Each
 ## line has its item's picture beside it (ItemIconColumn).
 
 signal chosen(item_id: StringName)
+## Yes to "Drop ...?": the whole stack of `item_id` is to be laid at his feet.
+signal dropped(item_id: StringName)
 signal closed
 
 const CURSOR: String = "> "
@@ -27,8 +32,14 @@ const TAB_NAMES: Dictionary = {FOOD: "Food", PACK: "Pack"}
 const TAB_GAP: String = "  "
 const NOTHING_TO_EAT: String = "You carry nothing to eat."
 const NOTHING_CARRIED: String = "You carry nothing."
-## Each list's help line: on Pack a click does nothing, so it isn't offered.
-const HELP: Dictionary = {FOOD: "Click: eat   A / D: turn   Tab: close", PACK: "A / D: turn   Tab: close"}
+## Each list's help line.
+const HELP: Dictionary = {FOOD: "Click: eat   A / D: turn   Tab: close", PACK: "Click: drop   A / D: turn   Tab: close"}
+## The question's help line.
+const ASK_HELP: String = "Click: answer   Tab: back"
+## The question's two answers, in their order.
+const YES: int = 0
+const NO: int = 1
+const ANSWERS: PackedStringArray = ["Yes", "No"]
 
 ## The list shown (FOOD or PACK).
 var list: StringName = FOOD
@@ -37,6 +48,13 @@ var items: Array[Dictionary] = []
 var selected: int = 0
 ## The first item shown.
 var top: int = 0
+## The item asked about ("Drop ...?"), or "" when no question is asked.
+var asking: StringName = &""
+## The answer the cursor is on while asking (YES or NO).
+var answer: int = NO
+## Why the line chosen can't be dropped, shown on the help line until the cursor moves ("" if
+## nothing was refused).
+var refusal: String = ""
 
 @onready var _title: Label = $Panel/Title
 @onready var _tabs: Label = $Panel/Tabs
@@ -97,6 +115,8 @@ func open(start: StringName = FOOD) -> void:
 	list = start if LISTS.has(start) else FOOD
 	selected = 0
 	top = 0
+	asking = &""
+	refusal = ""
 	show()
 	_refresh()
 
@@ -112,8 +132,14 @@ func selected_id() -> StringName:
 
 
 func move_cursor(step: int) -> void:
+	if is_asking():
+		answer = wrapi(answer + step, 0, ANSWERS.size())
+		EventBus.sound.emit(&"menu_move")
+		_refresh()
+		return
 	if items.is_empty():
 		return
+	refusal = ""
 	selected = wrapi(selected + step, 0, items.size())
 	EventBus.sound.emit(&"menu_move")
 	_refresh()
@@ -124,14 +150,20 @@ func switch_list() -> void:
 	list = PACK if list == FOOD else FOOD
 	selected = 0
 	top = 0
+	asking = &""
+	refusal = ""
 	EventBus.sound.emit(&"menu_move")
 	_refresh()
 
 
-## On Food, eats the highlighted item and closes; returns its id. On Pack, nothing: it is for
-## looking only (returns "").
+## On Food, eats the highlighted item and closes; returns its id. On Pack, asks whether to drop
+## the highlighted stack (returns ""), or says why it can't be; while asking, answers with the
+## answer under the cursor (yes returns the id dropped, no "").
 func confirm() -> StringName:
+	if is_asking():
+		return _answer()
 	if list == PACK:
+		_ask()
 		return &""
 	var id: StringName = selected_id()
 	if id != &"":
@@ -141,9 +173,60 @@ func confirm() -> StringName:
 	return id
 
 
+## Whether "Drop ...?" is asked.
+func is_asking() -> bool:
+	return asking != &""
+
+
+## The question asked ("Drop Turnip x23?"), or "" when none is.
+func question_text() -> String:
+	if not is_asking():
+		return ""
+	return PackList.drop_question(DataRegistry.get_item(asking), GameState.item_count(asking))
+
+
+## Back to the list from the question, nothing dropped.
+func back_to_list() -> void:
+	if not is_asking():
+		return
+	asking = &""
+	EventBus.sound.emit(&"menu_move")
+	_refresh()
+
+
+func _ask() -> void:
+	var id: StringName = selected_id()
+	if id == &"":
+		return
+	refusal = PackList.why_not_drop(DataRegistry.get_item(id))
+	if not refusal.is_empty():
+		EventBus.sound.emit(&"nope")
+		_refresh()
+		return
+	asking = id
+	answer = NO
+	EventBus.sound.emit(&"menu_select")
+	_refresh()
+
+
+func _answer() -> StringName:
+	var id: StringName = asking
+	asking = &""
+	if answer != YES:
+		EventBus.sound.emit(&"menu_move")
+		_refresh()
+		return &""
+	# The area takes it out of the pack and lays it at his feet; the list then reads again.
+	dropped.emit(id)
+	_refresh()
+	return id
+
+
 func close() -> void:
 	if not visible:
 		return
+	asking = &""
+	refusal = ""
 	hide()
 	closed.emit()
 
@@ -186,11 +269,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if MenuInput.is_pointing(event):
 		point_at(event)
 		return
-	if event.is_action_pressed(&"interact") or event.is_action_pressed(&"use_item") or event.is_action_pressed(&"use_hand"):
+	if MenuInput.is_confirm(event) or event.is_action_pressed(&"use_item"):
 		# A click on "Food" or "Pack" turns to that list (beside the two names, nothing: it was
 		# aimed at them). A click on a line picks that line; on no line, the highlighted one.
 		# On Pack a click only points.
-		if MenuInput.line_under(_tabs, event, 1) != MenuPointer.NONE:
+		if is_asking():
+			# A click on an answer chooses it; on neither, the highlighted one.
+			point_at(event)
+			confirm()
+		elif MenuInput.line_under(_tabs, event, 1) != MenuPointer.NONE:
 			var tab: StringName = tab_under(event)
 			if tab != &"" and tab != list:
 				switch_list()
@@ -198,14 +285,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			point_at(event)
 			confirm()
 	elif MenuInput.is_back(event):
-		# Tab or Esc, as in every other list: out, and nothing changed.
-		close()
+		# Tab or Esc, as in every other list: out, and nothing changed (from the question, back
+		# to the list).
+		if is_asking():
+			back_to_list()
+		else:
+			close()
 	elif MenuInput.is_up(event):
 		move_cursor(-1)
 	elif MenuInput.is_down(event):
 		move_cursor(1)
 	elif event.is_action_pressed(&"move_left") or event.is_action_pressed(&"move_right"):
-		switch_list()
+		if not is_asking():
+			switch_list()
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -213,9 +305,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Puts the cursor on the line the mouse is on in `event`, if it is on one.
 func point_at(event: InputEvent) -> void:
+	if is_asking():
+		# The question is the first line; the answers are the two after it.
+		var at: int = MenuInput.line_under(_list, event, 1 + ANSWERS.size(), ItemIconColumn.WIDTH)
+		if at == MenuPointer.NONE or at == 0 or at - 1 == answer:
+			return
+		answer = at - 1
+		EventBus.sound.emit(&"menu_move")
+		_refresh()
+		return
 	var line: int = MenuInput.line_under(_list, event, mini(ROWS, items.size() - top), ItemIconColumn.WIDTH)
 	if line == MenuPointer.NONE or top + line == selected:
 		return
+	refusal = ""
 	selected = top + line
 	EventBus.sound.emit(&"menu_move")
 	_refresh()
@@ -236,6 +338,9 @@ func tab_under(event: InputEvent) -> StringName:
 func _refresh() -> void:
 	items = food_held() if list == FOOD else pack_held()
 	selected = clampi(selected, 0, maxi(items.size() - 1, 0))
+	if is_asking():
+		_show_question()
+		return
 	top = MenuCursor.window_top(top, selected, items.size(), ROWS)
 	var lines: PackedStringArray = []
 	var ids: Array = []
@@ -247,7 +352,22 @@ func _refresh() -> void:
 		lines.append(NOTHING_TO_EAT if list == FOOD else NOTHING_CARRIED)
 	_title.text = TAB_NAMES[list]
 	_tabs.text = tabs_text()
-	_help.text = HELP[list]
+	_help.text = refusal if not refusal.is_empty() else HELP[list]
 	_list.text = "\n".join(lines)
 	_icons.show_icons(ItemIconColumn.icons_of(ids), MenuInput.line_height(_list))
 	_count.text = MenuCursor.count_text(top, selected, items.size(), ROWS)
+
+
+## The question in the list's place: "Drop Turnip x23?" with the item's picture, then the two
+## answers.
+func _show_question() -> void:
+	var lines: PackedStringArray = [question_text()]
+	for i: int in ANSWERS.size():
+		lines.append((CURSOR if i == answer else "  ") + ANSWERS[i])
+	_title.text = TAB_NAMES[list]
+	_tabs.text = tabs_text()
+	_help.text = ASK_HELP
+	_list.text = "\n".join(lines)
+	var shown: Array[StringName] = [ItemIcons.name_for(asking), &"", &""]
+	_icons.show_icons(shown, MenuInput.line_height(_list))
+	_count.text = ""

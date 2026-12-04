@@ -488,21 +488,21 @@ func test_taking_up_gives_the_item_back_and_a_full_pack_refuses() -> void:
 	assert_bool(farm.build.set_down()).is_true()
 	assert_int(GameState.item_count(&"fence")).is_equal(11)
 	# A full stack of fences: the one that stands can't be carried, and stays where it is.
-	GameState.add_item(&"fence", 200)
-	assert_int(GameState.item_count(&"fence")).is_equal(99)
+	GameState.add_item(&"fence", 400)
+	assert_int(GameState.item_count(&"fence")).is_equal(198)
 	_heard.clear()
 	_changes = 0
 	assert_bool(farm.build.take_up()).is_false()
 	assert_str(farm.hud.message_text()).is_equal("You have no room for the Fence.")
 	assert_that(GameState.homestead().standing_at(YARD)).override_failure_message("a full pack loses nothing: it stands").is_equal(&"fence")
 	assert_bool(farm.terrain.is_occupied(YARD)).is_true()
-	assert_int(GameState.item_count(&"fence")).is_equal(99)
+	assert_int(GameState.item_count(&"fence")).is_equal(198)
 	assert_array(_heard).contains_exactly([&"nope"])
 	assert_int(_changes).is_equal(0)
 	# With room for it, it comes back.
 	GameState.add_item(&"fence", -1)
 	assert_bool(farm.build.take_up()).is_true()
-	assert_int(GameState.item_count(&"fence")).is_equal(99)
+	assert_int(GameState.item_count(&"fence")).is_equal(198)
 	assert_that(GameState.homestead().standing_at(YARD)).is_equal(&"")
 
 

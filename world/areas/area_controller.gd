@@ -50,8 +50,6 @@ const SPRINKLER_ITEM: StringName = &"sprinkler"
 const SPRINKLER_PROMPT: String = "Take up the sprinkler"
 ## Said the first time the lift can reach the floor he has come to.
 const LIFT_OPEN_WORDS: String = "The lift can reach this floor now."
-## Said when a rock gives way to the ladder down.
-const LADDER_WORDS: String = "A ladder leads down."
 ## What a fall says: here, and when it carries him to another area (the mine's hall).
 const FELL_WORDS: String = "You wake up back at the entrance."
 ## What is said when the watering can has been filled.
@@ -205,8 +203,8 @@ var _shop_due: Dictionary = {}
 var _gift_due: StringName = &""
 ## Where a conversation asked to be taken ({ "area", "entry" }: the lift), until it closes.
 var _travel_due: Dictionary = {}
-## Where today's ladder down is hidden on this floor of the mine (MineRolls.NO_CELL: nowhere),
-## and the ladder once its rock is broken.
+## Where today's ladder down is on this floor of the mine (MineRolls.NO_CELL: nowhere), and
+## the ladder, there from the moment the floor loads (no rock stands over it since 2026-12-03).
 var _ladder_cell: Vector2i = MineRolls.NO_CELL
 var _ladder: LadderHole
 ## What waits for the blow of the stroke under way (tool polish, D3): its sound, its effects and
@@ -309,6 +307,7 @@ func _ready() -> void:
 	_update_light()
 	hud.dialogue.closed.connect(_on_dialogue_closed)
 	hud.item_menu.chosen.connect(_on_item_chosen)
+	hud.item_menu.dropped.connect(drop_from_pack)
 	hud.item_menu.closed.connect(_on_item_menu_closed)
 	hud.shop_menu.closed.connect(_on_item_menu_closed)
 	EventBus.shop_requested.connect(_on_shop_requested)
@@ -474,8 +473,9 @@ func rocks() -> Array[Rock]:
 
 
 ## Tells every rock what it holds today (GameState.mine_roll: the day's shuffle for this
-## floor), takes away the ones broken earlier today, and shows the ladder down if its rock is
-## one of them. Returns how many rocks stand whole.
+## floor), takes away the ones broken earlier today, and puts the ladder down in its place: no
+## rock stands there, and it is in sight from the start, where he can walk to it with no rock
+## broken (the user's word of 2026-12-03). Returns how many rocks stand whole.
 func roll_rocks() -> int:
 	var standing: Array[Rock] = rocks()
 	if standing.is_empty():
@@ -486,20 +486,33 @@ func roll_rocks() -> int:
 	for rock: Rock in standing:
 		cells.append(rock.cell())
 	var rules: MineRules = GameState.mine_rules()
-	var today: Dictionary = GameState.mine_roll(area_id, cells)
+	var today: Dictionary = GameState.mine_roll(area_id, cells, _open_rock_cells(cells))
 	var kinds: Dictionary = today["kinds"]
 	_ladder_cell = today["ladder"]
 	var whole: int = 0
 	for rock: Rock in standing:
+		if rock.cell() == _ladder_cell:
+			# The ladder's place: no rock stands there today.
+			interactables.remove_child(rock)
+			rock.queue_free()
+			continue
 		var kind: StringName = kinds.get(rock.cell(), MineRules.STONE)
 		rock.hold(kind, rules.blows(kind))
 		if GameState.is_rock_broken(area_id, rock.cell()):
 			rock.be_gone()
-			if rock.cell() == _ladder_cell:
-				_show_ladder()
 		else:
 			whole += 1
+	_show_ladder()
 	return whole
+
+
+## Which of a floor's rock places (`cells`) he can walk up to from where the ladder and the
+## lift set him down, with no rock broken (MineRolls.open_cells). Empty with no such place.
+func _open_rock_cells(cells: Array[Vector2i]) -> Array[Vector2i]:
+	var marker: Marker2D = entry_marker(MineRules.ARRIVAL)
+	if marker == null:
+		return []
+	return MineRolls.open_cells(grid, cells, PlayerMotor.cell_of(marker.position))
 
 
 ## The rocks of the hero's land (the Homestead): each is the kind its marker said, with that
@@ -554,12 +567,12 @@ func rock_in_front() -> Rock:
 	return _find(Rock, player.front_cell()) as Rock
 
 
-## Where today's ladder down is hidden (MineRolls.NO_CELL if this floor has none).
+## Where today's ladder down is (MineRolls.NO_CELL if this floor has none).
 func ladder_cell() -> Vector2i:
 	return _ladder_cell
 
 
-## The ladder down, once the rock over it is broken; null until then.
+## The ladder down, there as the floor loads; null on a floor with none.
 func ladder() -> LadderHole:
 	return _ladder
 
@@ -635,8 +648,8 @@ func _on_knocked() -> void:
 
 
 ## A rock gave way: it stays broken until tomorrow, and breaking it is practice at mining.
-## The one over the ladder shows it; any other leaves what it held lying in its cell, and a
-## rock of ore may leave one more (the chance his Mining gives, rolled by `roll_extra_ore`).
+## It leaves what it held lying in its cell, and a rock of ore may leave one more (the chance
+## his Mining gives, rolled by `roll_extra_ore`).
 func _on_rock_broken(rock: Rock) -> void:
 	if GameState.homestead_rules().is_land(area_id):
 		_on_land_rock_broken(rock)
@@ -647,11 +660,6 @@ func _on_rock_broken(rock: Rock) -> void:
 	GameState.break_rock(area_id, rock.cell())
 	GameState.practise(Skills.MINING, Skills.ORE if rules.is_ore(rock.kind) else Skills.ROCK)
 	at_the_blow(func() -> void: EventBus.sound.emit(&"rock_break"))
-	if rock.cell() == _ladder_cell:
-		_show_ladder()
-		at_the_blow(func() -> void: EventBus.sound.emit(&"secret"))
-		hud.show_message(LADDER_WORDS)
-		return
 	_leave_lying(rules.gives(rock.kind), 2 if extra else 1, rock.position)
 
 
@@ -677,7 +685,7 @@ func _leave_lying(item_id: StringName, count: int, at: Vector2) -> void:
 	_hide_until_the_blow(drop)
 
 
-## Puts the ladder down where its rock stood: a way to the floor below.
+## Puts the ladder down in its place: a way to the floor below, in sight from the start.
 func _show_ladder() -> void:
 	var rules: MineRules = GameState.mine_rules()
 	var below: StringName = rules.below(rules.floor_of(area_id))
@@ -689,7 +697,6 @@ func _show_ladder() -> void:
 	_ladder.target_entry = MineRules.ARRIVAL
 	_ladder.position = Vector2(_ladder_cell * GreyboxTiles.TILE_SIZE)
 	interactables.add_child(_ladder)
-	_hide_until_the_blow(_ladder)
 
 
 ## Coming to one of the lift's floors opens the lift to it, for good, and says so once.
@@ -1162,7 +1169,7 @@ func faces_farm_work() -> bool:
 
 
 ## Opens the Tab menu: on Food (what he carries that can be eaten, with what each gives), or on
-## Pack (everything he carries, to look at only) when he has no food, so it always opens. What
+## Pack (everything he carries, where a stack can be dropped) when he has no food, so it always opens. What
 ## goes in hand is chosen on the bar (the wheel, the keys 1 to 9), not here. Returns whether
 ## it opened.
 func open_item_menu() -> bool:
@@ -1484,7 +1491,7 @@ func _on_struck() -> void:
 		then.call()
 
 
-## Keeps `node` out of sight until the blow (what a rock left, or the ladder it hid).
+## Keeps `node` out of sight until the blow (what a rock or wood left).
 func _hide_until_the_blow(node: Node2D) -> void:
 	if not _blow_waits:
 		return
@@ -2554,6 +2561,22 @@ func _on_item_chosen(item_id: StringName) -> void:
 	else:
 		EventBus.sound.emit(&"nope")
 		hud.show_message(NOT_HUNGRY_WORDS)
+
+
+## Drops the whole stack of `item_id` at the hero's feet (the Tab menu's Pack, after a yes):
+## out of the pack and lying in his cell as a LeftItem, kept in the flags (GameState.drop_item).
+## Returns how many were dropped (0 if it can't be).
+func drop_from_pack(item_id: StringName) -> int:
+	var cell: Vector2i = _safe_cell if is_in_pit() else player.motor.cell
+	var dropped: int = GameState.drop_item(item_id, area_id, cell)
+	if dropped <= 0:
+		EventBus.sound.emit(&"nope")
+		hud.show_message(PackList.CANT_DROP)
+		return 0
+	EventBus.sound.emit(&"set_down")
+	hud.show_notice(PackList.dropped_words(DataRegistry.get_item(item_id), dropped))
+	_show_left_items()
+	return dropped
 
 
 func _on_item_menu_closed() -> void:
