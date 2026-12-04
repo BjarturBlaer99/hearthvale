@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 ## dim away from their lights but never around the hero. In the crypt the only pools of light
 ## are the rule's own (LightRules), at the rule's place and reach, so what is drawn lit is what
 ## the rule says is lit. Shadows are soft; tall things shade the ground to their east. Every
-## label uses Hearthvale's own pixel font, and every box the shared frame. (Specks drifted in
+## label uses Tabbyhollow's own pixel font, and every box the shared frame. (Specks drifted in
 ## the air until 2026-11-13.)
 
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")

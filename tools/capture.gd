@@ -125,7 +125,22 @@ const FILMS: Array = [
 	["bow_side", Vector2i(33, 12), Vector2.RIGHT, "bow", "use", 1],
 	["bow_down", Vector2i(34, 10), Vector2.DOWN, "bow", "use", 1],
 	["bow_up", Vector2i(34, 13), Vector2.UP, "bow", "use", 1],
+	# The hero's backpack (2026-12-04): him walking, running and standing (MOVE_FILMS) each
+	# way on open ground east of the farmhouse, the sword and the shield in his pack.
+	["hero_walk_down", Vector2i(34, 10), Vector2.DOWN, "shield", "walk", 1],
+	["hero_walk_up", Vector2i(34, 13), Vector2.UP, "shield", "walk", 1],
+	["hero_walk_side", Vector2i(37, 12), Vector2.LEFT, "shield", "walk", 1],
+	["hero_run_down", Vector2i(35, 10), Vector2.DOWN, "shield", "run", 1],
+	["hero_run_up", Vector2i(35, 13), Vector2.UP, "shield", "run", 1],
+	["hero_run_side", Vector2i(37, 13), Vector2.LEFT, "shield", "run", 1],
+	["hero_stand_down", Vector2i(34, 12), Vector2.DOWN, "shield", "stand", 1],
+	["hero_stand_up", Vector2i(34, 12), Vector2.UP, "shield", "stand", 1],
+	["hero_stand_side", Vector2i(34, 12), Vector2.LEFT, "shield", "stand", 1],
 ]
+## The hero's own films (the backpack plan): how many pictures each takes, and how far apart. A
+## walk and a run hold the key of the way he faces (a run with sprint); standing holds none, its
+## pictures far enough apart to catch a breath and a blink.
+const MOVE_FILMS: Dictionary = {"walk": [18, 0.04], "run": [18, 0.04], "stand": [18, 0.2]}
 ## How each of the sword's other attacks is pressed in a film, and how many pictures it takes:
 ## "heavy" presses, then again 0.2 s on, as the slash follows through; "spin" holds the button
 ## through the slash and lets go at 1.0 s, once charged; "lunge" runs the way he faces for a
@@ -453,6 +468,14 @@ const SHOTS: Array = [
 	# set him down, its ladder down already there with no rock over it.
 	["243_floor_2_just_arrived_its_ladder_in_sight", &"quarry_2", Vector2i(7, 1), Vector2.DOWN, 0, ""],
 	["244_floor_5_just_arrived_its_ladder_in_sight", &"quarry_5", Vector2i(1, 4), Vector2.RIGHT, 0, ""],
+	# The game is called Tabbyhollow (2026-12-04): the title screen with its new name, on the
+	# capture's own empty slot, so the player's save is not read.
+	["245_the_title_named_tabbyhollow", &"title", Vector2i.ZERO, Vector2.DOWN, 0, "fresh"],
+	# The hero's backpack (2026-12-04, docs/progress/hero-backpack-plan.md): him standing in the
+	# square at noon, from the front, from behind and from the side, at the game's own size.
+	["246_the_hero_from_the_front", &"village", Vector2i(23, 20), Vector2.DOWN, 0, ""],
+	["247_the_hero_from_behind", &"village", Vector2i(23, 20), Vector2.UP, 0, ""],
+	["248_the_hero_from_the_side", &"village", Vector2i(23, 20), Vector2.LEFT, 0, ""],
 ]
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -595,6 +618,9 @@ func _capture() -> void:
 		if shot[1] == &"title":
 			var saves: Node = root.get_node("SaveSystem")
 			var own_slot: int = saves.get(&"current_slot")
+			if shot[5] == "fresh":
+				saves.set(&"current_slot", CAPTURE_SLOT)
+				saves.call(&"erase_slot", CAPTURE_SLOT)
 			if shot[5] == "finished":
 				saves.set(&"current_slot", CAPTURE_SLOT)
 				game_state.call(&"add_play_time", 4031.0)
@@ -607,7 +633,7 @@ func _capture() -> void:
 			_save(out_dir, shot[0])
 			title.queue_free()
 			await _frames(2)
-			if shot[5] == "finished":
+			if shot[5] == "finished" or shot[5] == "fresh":
 				saves.call(&"erase_slot", CAPTURE_SLOT)
 				saves.set(&"current_slot", own_slot)
 			continue
@@ -1407,6 +1433,9 @@ func _film(out_dir: String, names: PackedStringArray) -> void:
 		await _frames(30)
 		var pictures: Array[Image] = []
 		for blow: int in int(film[5]):
+			if MOVE_FILMS.has(str(film[4])):
+				pictures.append_array(await _move_film(player, str(film[4]), film[2]))
+				continue
 			if ATTACK_FILMS.has(str(film[4])):
 				pictures.append_array(await _attack_film(player, str(film[4]), film[2]))
 				continue
@@ -1585,6 +1614,26 @@ func _attack_film(player: Node2D, what: String, facing: Vector2) -> Array[Image]
 	Input.action_release(&"attack")
 	if InputMap.has_action(&"block"):
 		Input.action_release(&"block")
+	return pictures
+
+
+## The hero walking, running or standing the way he faces (MOVE_FILMS[what]).
+func _move_film(player: Node2D, what: String, facing: Vector2) -> Array[Image]:
+	var pictures: Array[Image] = []
+	var move: StringName = &"move_up"
+	if facing.x != 0.0:
+		move = &"move_right" if facing.x > 0.0 else &"move_left"
+	elif facing.y > 0.0:
+		move = &"move_down"
+	if what == "run":
+		Input.action_press(&"sprint")
+	if what != "stand":
+		Input.action_press(move)
+	for i: int in int(MOVE_FILMS[what][0]):
+		await create_timer(float(MOVE_FILMS[what][1])).timeout
+		pictures.append(_film_picture(player))
+	Input.action_release(move)
+	Input.action_release(&"sprint")
 	return pictures
 
 

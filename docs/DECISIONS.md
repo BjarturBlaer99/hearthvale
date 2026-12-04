@@ -2347,3 +2347,17 @@ building it decided these, none of which the plan named:
   while walking"): with F held, the keys turn him four ways, as before, and now walk him at walking
   pace (never sprinting), so the shield faces the way he walks. A blocked blow still shoves him and
   guards him a moment; what the shield stops, its cost and its arc are unchanged.
+- 2026-12-04 — **The game is called Tabbyhollow** (the user's choice: the hero is a tabby cat), and
+  **the village in it keeps its name, Hearthvale** (`docs/progress/tabbyhollow-rename-plan.md`). The
+  title screen's name (text in the `Heading` face; the backdrop paints none), `config/name` (the
+  window's title) and the docs' headings changed; the village, its words, ids, file names
+  (`hearthvale.gpl`, `hearth_*.tres`) and history did not. **The saves stay where they are:** Godot
+  puts `user://` at `%APPDATA%/Godot/app_userdata/<config/name>/`, so the new name alone would have
+  left the player's save behind. `application/config/use_custom_user_dir = true` with
+  `custom_user_dir_name = "Godot/app_userdata/Hearthvale"` points `user://` at the very folder it was
+  (on Windows the custom folder is `%APPDATA%/<name>`, and Godot keeps the slashes: checked in a
+  scratch project before the change, and held by `tests/ui/game_name_test.gd`). Nothing is moved or
+  copied and the player does nothing; a copy at start-up was the other way, and would have had to
+  settle two folders. On macOS the folder is the same as before too; on Linux it would be
+  `~/.local/share/Godot/...` where Godot's default was `~/.local/share/godot/...` (no Linux player
+  has a save).

@@ -957,3 +957,43 @@ going to one by its OKLab lightness (under 0.49, 0.55, 0.63, 0.72, 0.79, 0.90, a
 740a02, ae0111 (twice), ce2f09, fd6103, ec9034. **E1's own tools were not used whole:** the tiers of
 each tool share one shape. **The palette:** E1's candidates onto the master palette (187) by the
 nearest colour in OKLab (worst 0.049); no colour added.
+
+## The hero's backpack, a trial (2026-12-04; `docs/progress/hero-backpack-plan.md`)
+
+The user's request: "fix the animation of the hero why is something moving at the front of him make
+him have a backpack and no moving animation of his clothes". A trial of the two likely ways, shown
+as stills in `docs/progress/hero-backpack/`; nothing in the game changed. Raw output under
+`art/pixellab/hero-backpack/`. No palette in any call.
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| K1 | `character_equipment` make_item | slot `back`, "a small brown leather backpack with two shoulder straps and a buckled flap, worn over the blue cape", named "Backpack" | on the cat, `751b6090-...` | 6 | item `f8b37fad-0d4b-4dbc-90aa-f33b7f856882`, a layer on each of the eight rotations (`hero-backpack/equipment-backpack/`): a small pack from behind, straps from the front, **from the side only a wavy strap**; not used. It grew the cat's canvas to 44x44 (nothing scaled; his animations keep theirs) and is worn by him on the website (free to take off) |
+| K2 | `create_character_state` | "wearing a small brown leather backpack with two shoulder straps on his back, over the blue cape; the straps show on his chest from the front; the blue cape is shorter and hangs straight and still behind him; everything else the same" | state "Backpack", `use_color_palette_from_reference` | 10 | `9beb82f1-01ce-4d5e-9a46-c5f294160920`, 44x44, eight rotations (`hero-backpack/state-backpack-9beb82f1/rot_*.png`): the same cat with a clear pack from behind and the side, straps in his jerkin's brown from the front |
+| K3 | `animate_character` v3 | A3's walk + "; the blue cape, the red scarf and the backpack stay perfectly still and keep the same shape in every frame, only the legs, arms and tail move" | on K2; south, north, west, 6 frames, no first frame | 3 | `backpack-walk-still` (group `8cb7bd77-3870-4ecd-b424-d4cc811f4874`): the pack steady, **the cape still sways** (from behind its hem flares in frames 3 to 5) |
+| K4 | `animate_character` v3 | "running at a steady jog with quick clear steps, legs lifting and pumping, arms swinging, body upright and leaning only a little, a looping run cycle; the blue cape, the red scarf and the backpack keep the same shape in every frame, only the legs, arms and tail move" | on K2; south, west, 6 frames, no first frame | 2 | `backpack-run-still` (group `9642d115-8c1e-412f-a7c4-c0e3229bc7db`): cleaner than C6's run, the cape still flares from the front in frame 4 |
+
+**Spent in the trial: 21 generations.** The balance after: 1,360.
+
+**By script (the trial's, with the session's notes, `hero-backpack/`):** the pack is the pixels where
+K2's rotations differ from the cat's own, its browns and their outline; both ways bring colours onto
+the master palette as the cat's were (the vibrant plan's change, then the nearest colour; near-black
+to the outline's black), stand each rotation in his frame by the rows taken out of his cape (none
+from the front, two from behind, one from the side), and **hold the cape and scarf** to one frame
+(the idle, or a run's first frame) moved only as far as his head moves, his body and limbs laid over
+it, the outline drawn round again.
+
+## The hero's backpack, built (2026-12-04; `docs/progress/hero-backpack-plan.md`, "As built")
+
+The user chose Way C, the mix, with the cape kept and held still, the straps lightened by script, and
+the cape held in the shield and bow poses. One more call; raw output under
+`art/pixellab/hero-backpack/state-backpack-9beb82f1/Backpack/animations/backpack-run-still/north/`.
+
+| # | Tool, mode | Words / template | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| K5 | `animate_character` v3 | K4's words | on K2; north, 6 frames, no first frame, into K4's group | 1 | `backpack-run-still` north: the run from behind, steadier than his old one; used |
+
+**What became what:** the run's 18 frames (columns 15 to 20) are K4's south and west and K5's north,
+fitted and held still by script. The pack laid on his other frames is cut from K2's rotations (south
+not used: its straps were brown on his brown jerkin, and the straps are drawn by script). K1 and K3
+were not used. **Spent on the backpack: 22 generations** (the trial's 21 and K5). The balance after:
+1,359.

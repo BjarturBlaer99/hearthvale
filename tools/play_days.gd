@@ -1,5 +1,5 @@
 extends SceneTree
-## Plays ten days of Hearthvale in a real window, by pressing real keys and mouse buttons
+## Plays ten days of Tabbyhollow in a real window, by pressing real keys and mouse buttons
 ## while the game runs as it does for a player (mining and crafting, phase 3b:
 ## docs/progress/mining-crafting-plan.md; taught the farm by the Homestead's phase 5b:
 ## docs/progress/homestead-plan.md). It starts at the title screen, takes "New game",
