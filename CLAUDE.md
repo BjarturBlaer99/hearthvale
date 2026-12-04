@@ -1,6 +1,7 @@
-# CLAUDE.md — Hearthvale
+# CLAUDE.md — Tabbyhollow
 
-You are building **Hearthvale**, a **cosy 2D story RPG with farming and survival**, seen from above, in
+You are building **Tabbyhollow** (called Hearthvale until 2026-12-04; the village in it keeps that
+name), a **cosy 2D story RPG with farming and survival**, seen from above, in
 **Godot 4.x (latest stable) using typed GDScript**. It began as a top-down action-adventure and **pivoted on
 2026-11-12**: the dungeons, the story and the combat stay, and energy, food, time, farming and a modern
 pixel-art look are added in phases. Read these before writing any code:
@@ -169,6 +170,12 @@ can's water (10); the Pack list drops a whole stack at his feet. Not played by h
 **The mine's ladder in sight (the user's request, 2026-12-03: "make the stairs appear with no effort";
 `docs/progress/ladder-in-sight-plan.md`):** built and approved (2026-12-03, "Approve"); see the
 Old Quarry's rules below. Not played by hand.
+**The game is called Tabbyhollow (the user's choice, 2026-12-04; `docs/progress/tabbyhollow-rename-plan.md`):**
+built (2026-12-04), waits for the user's review. The title, the window and the docs say Tabbyhollow;
+**the village keeps the name Hearthvale** (the user's word), with every villager's, sign's and quest's
+words. **`user://` is pinned to `%APPDATA%/Godot/app_userdata/Hearthvale`** by `project.godot`'s
+`use_custom_user_dir` and `custom_user_dir_name`: never change them, or the player's saves would seem
+to vanish (`tests/ui/game_name_test.gd`). File names (`hearthvale.gpl`, `hearth_*.tres`) stay.
 **The music from xDeviruchi's pack (the user's request, 2026-12-01; `docs/progress/music-pack-plan.md`,
 M1 to M8 as recommended):** built (2026-12-01), the pack's OGGs out of git (see "Sound effects and
 fonts" below). **Not heard by anyone yet:** the tracks were chosen by name, and the loops' seams and
@@ -192,7 +199,7 @@ hand.
 Build nothing beyond these plans' lists, and nothing of a later step early. Ask before building
 more.
 
-It is Hearthvale's own game: take the genre's mechanics, never another game's art, interface or characters.
+It is Tabbyhollow's own game: take the genre's mechanics, never another game's art, interface or characters.
 
 History: the project began as "Low Tide", a water-level game (milestones M0–M4 in `docs/progress/LOG.md`). It
 pivoted to Hearthvale on 2026-11-07; the last water version is on the `water-version` branch. Water-era entries
@@ -215,7 +222,7 @@ in `docs/DECISIONS.md` are superseded.
   `art/palettes/hearthvale.gpl` (PixelLab's master palette, 175 colours, brightened as one by the
   vibrant plan: see below), and
   tiles in their atlas places (an older tile never changes place; new tiles go at the end).
-  How-to: `art/README.md`. Art never changes timing, hits or collisions. Hearthvale's own look: never
+  How-to: `art/README.md`. Art never changes timing, hits or collisions. Tabbyhollow's own look: never
   another game's art. The six tools that painted the art until then are retired in `tools/retired/`
   (Godot ignores it): never run them, they would paint over the PNGs.
 - **All the art is PixelLab's (the PixelLab art plan, 2026-11-28):** every picture the game shows was
@@ -876,7 +883,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     (`tests/world/story_days_test.gd`), not counted to 150 letters: a stage must end above the line of
     help and be no longer than 200.
   - **Since the farm look's phase E the hero is one cell tall** and no longer hides the cell north
-    of him in a capture shot. `tools/capture.gd`'s shots end at 244 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack, 243 and 244 the ladder in sight); its title shot reads (only reads) the player's slot 1 for its
+    of him in a capture shot. `tools/capture.gd`'s shots end at 245 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack, 243 and 244 the ladder in sight, 245 the title named Tabbyhollow); its title shot reads (only reads) the player's slot 1 for its
     "Continue" line.
   - **A subagent's scratch folder may hold an earlier subagent's files:** work in a subfolder of your
     own, and never run a script there you did not just write.
