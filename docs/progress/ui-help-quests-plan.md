@@ -264,6 +264,8 @@ them off, the tests pass, and the suite is green.
 
 ## Step 1 as built (2026-12-04)
 
+**Approved by the user on 2026-12-04** ("Approve", said in the coordinator session after the summary and the pictures). Not played by hand.
+
 Built in a session of its own, as the plan wrote it. Pictures in `docs/progress/ui-help-quests/step-1/`:
 capture shots 249 to 252, and shots 1, 117, 150 and 168 before (left) and after (right).
 
