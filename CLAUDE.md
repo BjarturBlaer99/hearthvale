@@ -1039,7 +1039,8 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   - **He walks while he swings** (the user's word, 2026-12-03: "the hero cant attack while moving"):
     through a slash, a heavy blow or a spin the keys walk him at walking pace, never sprinting,
     facing the swing (`PlayerAttackState.walks_with_keys()`); a tool's stroke, a shot and a charge
-    stand him still, and the lunge keeps its own dash. **A test that wants him still
+    stand him still, and the lunge keeps its own dash. **The user played both (walking while he swings and with the
+    shield up) on 2026-12-04: "it felt good".** **A test that wants him still
     through a sword's attack holds no keys** (`motor.step(Vector2.ZERO, FRAME)`).
   - **A press made in code never charges;** a test that charges holds `attack` or `use_hand` with
     `Input.action_press()` and steps `player._physics_process(FRAME)` (as `tests/world/attacks_test.gd`).
