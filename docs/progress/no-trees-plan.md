@@ -1,5 +1,7 @@
 # No trees on the maps: the plan (2026-12-06)
 
+**Status: built (605d9f7) and approved (2026-12-06, "Approve", shown the summary and the pictures). Not played by hand.**
+
 ## The user's answers (2026-12-06)
 
 Both stops answered as recommended ("As recommended"):

@@ -172,7 +172,7 @@ can's water (10); the Pack list drops a whole stack at his feet. Not played by h
 Old Quarry's rules below. Not played by hand.
 **No trees on the maps (the user's word, 2026-12-06: "remove all trees"; `docs/progress/no-trees-plan.md`;
 their answers: every tree, the Old Wood's too, keep the saplings, let the hidden meadow open, water
-and reeds under the willows):** built (2026-12-06, commit 605d9f7), waits for the user's review.
+and reeds under the willows):** built (2026-12-06, commit 605d9f7) and approved the same day ("Approve").
 804 tree cells gone from six maps; pictures in `docs/progress/no-trees/`. The village's fallen
 blossom stays (blossom tea needs it), and the title keeps its trees. Not played by hand.
 **The quarry's floors 7 to 9 no longer dark (the user's word, 2026-12-06: "take out the darkness
