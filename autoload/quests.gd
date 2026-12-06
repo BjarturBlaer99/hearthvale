@@ -38,6 +38,18 @@ func refresh() -> void:
 	_chimed = false
 
 
+## The quest the HUD's tracker shows (QuestTracking: the player's choice while it is active, else
+## the main quest while it is, else the first active one), or &"".
+func tracked_id() -> StringName:
+	return QuestTracking.shown(GameState.tracked_quest, runner.started_quests(), runner.main_quest())
+
+
+## That quest's entry as the quest log lists it (QuestRunner.started_quests()), or {}.
+func tracked_entry() -> Dictionary:
+	var quests: Array[Dictionary] = runner.started_quests()
+	return QuestTracking.entry_of(QuestTracking.shown(GameState.tracked_quest, quests, runner.main_quest()), quests)
+
+
 ## "New quest: The Lost Shuttle" and the like, for a notice on screen.
 func announcement(quest_id: StringName, what: StringName) -> String:
 	match what:

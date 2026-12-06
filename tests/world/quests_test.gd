@@ -164,7 +164,11 @@ func test_the_quest_log_shows_where_each_quest_stands() -> void:
 	var quest_log: QuestLog = menu.quest_log
 	# A game just begun has the main quest, and nothing else (P4a).
 	assert_array(Array(quest_log.shown_lines())).is_equal(["> A Place of Your Own", "  Back"])
-	assert_str(quest_log.shown_detail()).contains("The old farmstead is yours now").contains("[ ] Take the hoe")
+	assert_str(quest_log.shown_detail()).contains("The old farmstead is yours now").contains("
+Take the hoe")
+	assert_bool(quest_log.shown_detail().contains("[")).override_failure_message("drawn boxes, not \"[ ]\"").is_false()
+	assert_array(quest_log.shown_ticks()).is_equal([false, false, false])
+	assert_str(quest_log.help_text()).is_equal("Click: read   Click again: show on screen   Esc: back")
 	quest_log.close()
 	menu.resume()
 
@@ -178,12 +182,16 @@ func test_the_quest_log_shows_where_each_quest_stands() -> void:
 	menu.choose(PauseMenu.QUESTS)
 	assert_bool(quest_log.is_open()).is_true()
 	assert_array(Array(quest_log.shown_lines())).override_failure_message("active first, then finished").is_equal([
-		"> A Place of Your Own", "  Slimes in the South Field", "  The Lost Shuttle", "  Eggs for Tilda (done)", "  Back",
+		"> A Place of Your Own", "  Slimes in the South Field", "  The Lost Shuttle", "  Eggs for Tilda", "  Back",
 	])
+	assert_array(quest_log.greyed_lines()).override_failure_message("the finished quest is greyed, not marked \"(done)\"").is_equal([false, false, false, true, false])
 	quest_log.move_cursor(1)
-	assert_str(quest_log.shown_detail()).contains("[ ] Beat all three slimes in the South Field")
+	assert_str(quest_log.shown_detail()).contains("
+Beat all three slimes in the South Field")
 	quest_log.move_cursor(1)
-	assert_str(quest_log.shown_detail()).contains("You have the shuttle").contains("[ ] Bring the shuttle to Wenna")
+	assert_str(quest_log.shown_detail()).contains("You have the shuttle").contains("
+Bring the shuttle to Wenna")
+	assert_array(quest_log.shown_ticks()).is_equal([false])
 	quest_log.move_cursor(1)
 	assert_str(quest_log.shown_detail()).contains("five of the bombs")
 	quest_log.close()

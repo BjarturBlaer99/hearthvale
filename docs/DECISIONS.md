@@ -2371,3 +2371,12 @@ building it decided these, none of which the plan named:
   the full list is on the How to play page; How to play is a line of the pause menu only, after
   Quests; an old save gets no tips; the steps go in the order 1 to 4. No new save version: the
   keys `"tracked"` and `"tips_seen"` are read with a default.
+- 2026-12-04 — **Quest tracking as built (the UI plan's step 2), where the plan left a choice:**
+  the "second click" counts only a click on the quest the last click read, so pointing at a line
+  (which highlights it) and then clicking only reads it; Enter (or E) on a quest shows it at once.
+  A quest already on the screen stays there when clicked again (no switching off by click: the
+  setting hides the box). The tracker's four lines are its title and three objectives; with more,
+  those done give way first, then the last ones (`QuestTracking.objectives_shown()`). The pennant
+  marks the quest the screen shows, chosen or not, so a new game's main quest has it. The quest
+  log's count ("^ 6/9 v") moved from the help line's end to the right under the list, above the
+  rule, to make room for the longer help line.

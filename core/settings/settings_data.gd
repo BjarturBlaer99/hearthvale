@@ -2,17 +2,19 @@ class_name SettingsData
 extends RefCounted
 ## The player's settings (docs/TECH_DESIGN.md §12), apart from any save: music and effects
 ## volume (0 to VOLUME_MAX), fullscreen, the window size (a whole multiple of the 640x360
-## picture) and whether the HUD shows the controls hint.
+## picture), whether the HUD shows the controls hint, and whether it shows the quest tracker (the
+## UI plan's T5).
 ## Pure: values, how each one steps to the next, its label, and a ConfigFile round trip. The
 ## Settings autoload applies and stores them.
 
 const FULLSCREEN: StringName = &"fullscreen"
 const WINDOW_SCALE: StringName = &"window_scale"
 const SHOW_CONTROLS: StringName = &"show_controls"
+const SHOW_TRACKER: StringName = &"show_tracker"
 const MUSIC_VOLUME: StringName = &"music_volume"
 const SFX_VOLUME: StringName = &"sfx_volume"
 ## In the order a settings menu lists them.
-const KEYS: Array[StringName] = [MUSIC_VOLUME, SFX_VOLUME, FULLSCREEN, WINDOW_SCALE, SHOW_CONTROLS]
+const KEYS: Array[StringName] = [MUSIC_VOLUME, SFX_VOLUME, FULLSCREEN, WINDOW_SCALE, SHOW_CONTROLS, SHOW_TRACKER]
 ## Volumes run from 0 (silent) to this.
 const VOLUME_MAX: int = 10
 ## Window sizes on offer, as multiples of the base picture.
@@ -21,6 +23,7 @@ const SCALES: Array[int] = [2, 3, 4]
 var fullscreen: bool = false
 var window_scale: int = 3
 var show_controls: bool = true
+var show_tracker: bool = true
 var music_volume: int = 7
 var sfx_volume: int = 7
 
@@ -33,6 +36,8 @@ func cycle(key: StringName, step: int = 1) -> void:
 			fullscreen = not fullscreen
 		SHOW_CONTROLS:
 			show_controls = not show_controls
+		SHOW_TRACKER:
+			show_tracker = not show_tracker
 		WINDOW_SCALE:
 			var at: int = maxi(SCALES.find(window_scale), 0)
 			window_scale = SCALES[wrapi(at + signi(step if step != 0 else 1), 0, SCALES.size())]
@@ -42,7 +47,7 @@ func cycle(key: StringName, step: int = 1) -> void:
 			sfx_volume = wrapi(sfx_volume + signi(step if step != 0 else 1), 0, VOLUME_MAX + 1)
 
 
-## "Fullscreen: Off", "Window size: 3x", "Controls hint: On".
+## "Fullscreen: Off", "Window size: 3x", "Controls hint: On", "Quest tracker: On".
 func describe(key: StringName) -> String:
 	match key:
 		FULLSCREEN:
@@ -51,6 +56,8 @@ func describe(key: StringName) -> String:
 			return "Window size: %dx" % window_scale
 		SHOW_CONTROLS:
 			return "Controls hint: %s" % _on_off(show_controls)
+		SHOW_TRACKER:
+			return "Quest tracker: %s" % _on_off(show_tracker)
 		MUSIC_VOLUME:
 			return "Music volume: %d%%" % (music_volume * 100 / VOLUME_MAX)
 		SFX_VOLUME:
@@ -62,6 +69,7 @@ func to_config(config: ConfigFile) -> void:
 	config.set_value("display", "fullscreen", fullscreen)
 	config.set_value("display", "window_scale", window_scale)
 	config.set_value("hud", "show_controls", show_controls)
+	config.set_value("hud", "show_tracker", show_tracker)
 	config.set_value("audio", "music_volume", music_volume)
 	config.set_value("audio", "sfx_volume", sfx_volume)
 
@@ -70,6 +78,7 @@ func to_config(config: ConfigFile) -> void:
 func from_config(config: ConfigFile) -> void:
 	fullscreen = bool(config.get_value("display", "fullscreen", fullscreen))
 	show_controls = bool(config.get_value("hud", "show_controls", show_controls))
+	show_tracker = bool(config.get_value("hud", "show_tracker", show_tracker))
 	music_volume = clampi(int(config.get_value("audio", "music_volume", music_volume)), 0, VOLUME_MAX)
 	sfx_volume = clampi(int(config.get_value("audio", "sfx_volume", sfx_volume)), 0, VOLUME_MAX)
 	var wanted: int = int(config.get_value("display", "window_scale", window_scale))

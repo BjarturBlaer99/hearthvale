@@ -219,6 +219,9 @@ var _tune: StringName = &""
 ## of the pack, the hand, the bar and whether he talks or is in a menu.
 var _hud_minute: int = -1
 var _hud_pack: int = 0
+## Whether the quest on the screen (the HUD's tracker) is to be worked out again at the next look:
+## set when a quest, a flag, the pack, the day or the player's choice changes (the UI plan's step 2).
+var _tracker_due: bool = true
 ## What was in hand at the last look (its id, "" for nothing), and whether there has been a look
 ## yet: the name beside the bar shows when it changes (the UI plan's U3).
 var _hud_hand: StringName = &""
@@ -337,6 +340,14 @@ func _ready() -> void:
 	EventBus.time_changed.connect(_on_time_changed)
 	EventBus.health_changed.connect(_on_health_changed)
 	EventBus.flag_set.connect(_on_flag_set)
+	# What the tracker shows changes with a quest's stage and with whatever its objectives ask
+	# about: it is worked out again at the next look, once however much changed.
+	EventBus.quest_updated.connect(_tracker_changed.unbind(1))
+	EventBus.quest_announced.connect(_tracker_changed.unbind(2))
+	EventBus.quest_tracked.connect(_tracker_changed.unbind(1))
+	EventBus.flag_set.connect(_tracker_changed.unbind(2))
+	EventBus.item_added.connect(_tracker_changed.unbind(2))
+	EventBus.day_started.connect(_tracker_changed.unbind(1))
 	EventBus.slept.connect(_on_slept)
 	EventBus.energy_changed.connect(_on_energy_changed)
 	hud.show_energy(true)
@@ -410,6 +421,7 @@ func _process(delta: float) -> void:
 	_update_light()
 	scenery.fade_for(standing_points(), delta)
 	hud.item_bar.fade_for(hero_on_screen(), delta)
+	hud.tracker.fade_for(hero_on_screen(), delta)
 	if reflections != null:
 		reflections.follow(player)
 	GameState.update_player(area_id, player.motor.cell)
@@ -2667,13 +2679,20 @@ func _on_enemy_died(enemy: Enemy) -> void:
 func _update_hud() -> void:
 	_hud_minute = -1
 	_hud_pack = 0
+	_tracker_due = true
 	_follow_hud()
+
+
+## The quest on the screen may have changed: the next look works it out again.
+func _tracker_changed() -> void:
+	_tracker_due = true
 
 
 ## What the HUD shows, followed each frame (the polish plan's A4): the clock only when the
 ## minute or the day changes, the item bar only when the pack, the hand,
-## the bar or a conversation or menu changes; the prompt (what he faces, which may walk in front
-## of him) each frame, which is cheap.
+## the bar or a conversation or menu changes; the quest tracker only when a quest, a flag, the
+## pack, the day or the player's choice has changed (`_tracker_due`); the prompt (what he faces,
+## which may walk in front of him) each frame, which is cheap.
 func _follow_hud() -> void:
 	var minute: int = floori(GameState.minute) + GameState.day * 100000
 	if minute != _hud_minute:
@@ -2684,7 +2703,11 @@ func _follow_hud() -> void:
 	var pack: int = hash([GameState.inventory, GameState.equipped, GameState.bar, is_talking(), is_in_menu()])
 	if pack != _hud_pack:
 		_hud_pack = pack
+		_tracker_due = true
 		_show_bar()
+	if _tracker_due:
+		_tracker_due = false
+		hud.show_tracker(Quests.tracked_entry())
 	if is_talking() or is_in_menu():
 		hud.set_prompt("")
 		return

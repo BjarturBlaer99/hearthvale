@@ -8,6 +8,9 @@ extends CanvasLayer
 ## the message line, build mode's words) each have a dark band behind them (WordBand), the
 ## controls hint's box fits its words, and the name of what is in hand shows beside the bar for a
 ## moment when the hand changes.
+## Since its step 2 a box under the corner's shows one quest and what it asks (QuestTracker): the
+## quest the player chose in the quest log, else the main quest (QuestTracking). The area tells it
+## when a quest changes; the setting "Quest tracker" hides it.
 
 const MESSAGE_TIME: float = 3.0
 ## How long a notice (quest news) stays at the top of the screen.
@@ -47,6 +50,10 @@ var vignette: TextureRect
 var dial: ClockDial
 ## How far right of the corner's box the dial stands (px).
 const DIAL_GAP: float = 5.0
+## How far under the corner's box the quest tracker hangs (px).
+const TRACKER_GAP: float = 5.0
+## The quest on the screen, under the corner's box (the UI plan's T1). Made in _ready.
+var tracker: QuestTracker
 
 var _message_left: float = 0.0
 var _notice_left: float = 0.0
@@ -100,6 +107,10 @@ func _ready() -> void:
 	dial.name = "Dial"
 	add_child(dial)
 	move_child(dial, _panel.get_index() + 1)
+	tracker = QuestTracker.new()
+	add_child(tracker)
+	move_child(tracker, dial.get_index() + 1)
+	tracker.set_enabled(Settings.data.show_tracker)
 	_box.minimum_size_changed.connect(_fit_panel)
 	_fit_panel()
 
@@ -172,6 +183,8 @@ func _fit_panel() -> void:
 	_panel.size = _box.position * 2.0 + _box.size
 	if dial != null:
 		dial.position = Vector2(_panel.position.x + _panel.size.x + DIAL_GAP, _panel.position.y)
+	if tracker != null:
+		tracker.position = Vector2(_panel.position.x, _panel.position.y + _panel.size.y + TRACKER_GAP)
 
 
 ## How wide `line`'s words are in its own face (px), with room for the shadow under them.
@@ -206,6 +219,19 @@ func hint_shown() -> bool:
 func _show_settings() -> void:
 	_hint.visible = Settings.data.show_controls
 	_hint_panel.visible = _hint.visible
+	if tracker != null:
+		tracker.set_enabled(Settings.data.show_tracker)
+
+
+## The quest on the screen is now `quest` (a QuestRunner.started_quests() entry, {} for none),
+## as it stands.
+func show_tracker(quest: Dictionary) -> void:
+	tracker.show_quest(quest)
+
+
+## Whether the quest tracker shows (for tests).
+func tracker_shown() -> bool:
+	return tracker.is_showing()
 
 
 func set_health(current: int, maximum: int) -> void:

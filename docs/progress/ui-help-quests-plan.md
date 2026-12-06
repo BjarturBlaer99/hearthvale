@@ -306,3 +306,63 @@ capture shots 249 to 252, and shots 1, 117, 150 and 168 before (left) and after 
   suite: 1,609 cases, 0 failures.
 - **Not changed:** the corner box, the hearts, the energy bar, the dial, the item bar's slots, the
   save (still version 6), the data. Seen in capture shots, not played by hand.
+
+## Step 2 as built (2026-12-04 to 2026-12-06)
+
+Built in a session of its own, as the plan wrote it (T1 to T5 and the save). Pictures in
+`docs/progress/ui-help-quests/step-2/`: capture shots 253 to 257, and shots 1, 61, 117 and 139
+before (left) and after (right). Not played by hand. Waiting for the user's review.
+
+- **T2, which quest.** `QuestTracking` (`core/quests/quest_tracking.gd`, pure): `shown(chosen,
+  quests, main)` (the choice while active, else the main quest while active, else the first active
+  one in the log's order, else `&""`), `entry_of()`, `is_active()`, `can_track()` (an active quest
+  only), `objectives_shown(objectives, room)` (all when they fit; else those done give way first,
+  then the last) and `objective_words()` (" (optional)" after an optional one). `LINES` is 4,
+  `OBJECTIVE_LINES` 3. `QuestRunner.main_quest()` is the quest that begins by itself;
+  `Quests.tracked_id()` and `Quests.tracked_entry()` put the two together.
+- **T1, the box.** `QuestTracker` (`ui/quest_tracker.gd`, a `PanelFrame` made in code by the HUD,
+  `hud.tracker`): 5 px under the corner box (`AreaHud.TRACKER_GAP`), in line with it, its dark
+  (0.55), the title in the notices' gold with the pennant after it, each objective after a drawn box
+  (ticked in gold and its words dimmed when done), lines 11 px with a 1 px gap, 5 px in from the
+  frame, no wider inside than `AreaHud.BOX_MAX` (each line's own label ends in an ellipsis). A
+  stage with nothing to do shows the title alone; no quest hides it. It fades to `ItemBar.FADED` while
+  the hero stands under it (`fade_for()`, called beside the item bar's). `QuestMarks`
+  (`ui/quest_marks.gd`, pure geometry and two draw functions): the 7 px box, the tick, the pennant
+  (a pole of 8 and a flag of 4, 3, 2, 1). The area works the tracker out again only when it is due
+  (`AreaController._tracker_due`): on `quest_updated`, `quest_announced`, the new
+  `EventBus.quest_tracked`, `flag_set`, `item_added`, `day_started` and any change of the pack's
+  hash, once at the next `_follow_hud()` however much changed. `hud.show_tracker(entry)`,
+  `hud.tracker_shown()`; for tests `tracker.shown_title()`, `shown_objectives()`, `shown_ticks()`,
+  `shown_id()`, `pennant_at()`.
+- **T3, choosing.** In the quest log a click reads a quest; a click on the quest the last click
+  read shows it on the screen (`GameState.track_quest()`, the sound `menu_select`), and pointing
+  first does not count as a click (`DECISIONS.md`). Enter (or E) on a quest shows it at once; on
+  Back it goes back. A finished quest is refused, with no sound. The quest on the screen has the
+  pennant after its title. `QuestLog.click(line)`, `confirm()`, `track_selected()`,
+  `pennant_quest()`, `help_text()`. Help: "Click: read   Click again: show on screen   Esc: back".
+- **T4, the log tidied.** No "[ ]" or "[x]": the journal is `Panel/Detail` and the objectives are
+  `Panel/Objectives` under its last line, each after a drawn box (`shown_ticks()`). Finished quests
+  are on `Panel/Done`, greyed, in the list's place, with no "(done)" (`greyed_lines()`;
+  `shown_lines()` is both labels' lines). The marks are drawn by a `Marks` control over the whole
+  log, after the box (not one of the box's parts: `polish_test.gd` wants those below the rule). The
+  count moved up under the list, right, above the rule.
+- **T5, the setting.** `SettingsData.SHOW_TRACKER` (`show_tracker`, on by default, kept in
+  `settings.cfg` under `hud`), "Quest tracker: On", the sixth setting; the settings box had room for
+  the seventh line and is unchanged.
+- **The save.** `GameState.tracked_quest` is written as `"tracked"` (the id, or `""`); **still
+  version 6**. Read with a default: a save without it, one that names no quest of the game, or not a
+  word reads `""`. `GameState.track_quest(id)` refuses an unknown, unstarted or finished quest and
+  emits `EventBus.quest_tracked` when the choice changes; `clear()` empties it.
+- **Tests.** New: `tests/core/quests/quest_tracking_test.gd` (14), `tests/ui/quest_tracker_test.gd`
+  (16: the box, a tick at the next look, worked out only on a change, the title alone, the
+  ellipsis, done ones giving way, the fade, the choice and a finished one giving way, the setting,
+  two clicks, pointing then a click, Enter and a finished quest, the marks in whole pixels, the save
+  round trip, an unknown id, the fixture `v6_buildings_before_animals.json` loading with `""` and the
+  main quest on the screen). Changed: `quest_runner_test.gd` (`main_quest()`),
+  `settings_data_test.gd`, `menus_test.gd` (the seventh line, hiding the tracker), `quests_test.gd`,
+  `story_days_test.gd` and `pointer_test.gd` (no "[ ]", no "(done)", the help line).
+- **Found, not fixed:** `tests/ui/menus_test.gd` run on its own hangs at its second case
+  (`test_the_keeps_window_goes_dark_on_the_title_once_the_game_is_finished`) and never ends; it does
+  the same at 2208603, before this step. In the whole suite it passes. A run killed there leaves
+  `slot_992.json` behind, and the next run's first title case then sees a "Continue".
+

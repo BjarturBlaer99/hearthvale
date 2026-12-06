@@ -130,7 +130,7 @@ func test_settings_apply_at_once_are_kept_and_can_hide_the_controls_hint() -> vo
 	menu.choose(PauseMenu.SETTINGS)
 	var settings: SettingsMenu = menu.settings_menu
 	assert_bool(settings.is_open()).is_true()
-	assert_array(Array(settings.shown_lines())).is_equal(["> Music volume: 70%", "  Sound volume: 70%", "  Fullscreen: Off", "  Window size: 3x", "  Controls hint: On", "  Back"])
+	assert_array(Array(settings.shown_lines())).is_equal(["> Music volume: 70%", "  Sound volume: 70%", "  Fullscreen: Off", "  Window size: 3x", "  Controls hint: On", "  Quest tracker: On", "  Back"])
 	settings.move_cursor(4)
 	settings.change(1)
 	assert_str(settings.shown_lines()[4]).is_equal("> Controls hint: Off")
@@ -140,6 +140,15 @@ func test_settings_apply_at_once_are_kept_and_can_hide_the_controls_hint() -> vo
 	assert_bool(config.get_value("hud", "show_controls")).is_false()
 	Settings.load_settings()
 	assert_bool(Settings.data.show_controls).is_false()
+	# The quest tracker (the UI plan's T5) is the next line, and hides the same way. (The area
+	# looks at the quests begun as it loaded at its next frame, but the menu has paused it: the
+	# frame is run by hand.)
+	village._process(FRAME)
+	assert_bool(village.hud.tracker_shown()).is_true()
+	settings.move_cursor(1)
+	settings.change(1)
+	assert_str(settings.shown_lines()[5]).is_equal("> Quest tracker: Off")
+	assert_bool(village.hud.tracker_shown()).override_failure_message("hidden at once").is_false()
 	settings.move_cursor(1)
 	settings.change(1)
 	assert_bool(settings.is_open()).override_failure_message("Back closes it").is_false()

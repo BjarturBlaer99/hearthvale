@@ -12,6 +12,9 @@ signal quest_updated(quest_id: StringName)
 ## &"completed".
 signal quest_announced(quest_id: StringName, what: StringName)
 
+## The player chose a quest for the HUD's tracker in the quest log (the UI plan's T3).
+signal quest_tracked(quest_id: StringName)
+
 ## Items entered the inventory. A negative `count` means items were removed.
 signal item_added(item_id: StringName, count: int)
 

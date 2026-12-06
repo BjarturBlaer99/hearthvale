@@ -485,6 +485,15 @@ const SHOTS: Array = [
 	["250_the_prompt_and_the_name_in_hand", &"homestead", Vector2i(22, 19), Vector2.UP, 0, "crops_hand"],
 	["251_build_modes_words_on_a_band", &"homestead", Vector2i(30, 13), Vector2.RIGHT, 0, "build:33,12:1"],
 	["252_the_workbench_marks_what_is_short", &"home", Vector2i(8, 3), Vector2.RIGHT, 0, "workbench"],
+	# Quest tracking (the UI plan's step 2, 2026-12-04): the quest on the screen under the corner
+	# box at three points of the main quest (the hoe taken, one of three ticked; on the farm with a
+	# seed to plant; the keep's two things to do), the quest log with a quest chosen for the screen
+	# (its pennant) and a finished one greyed ("tracked_log"), and the chosen quest on the screen.
+	["253_the_tracker_the_hoe_taken", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "flag:took_hoe"],
+	["254_the_tracker_on_the_farm", &"homestead", Vector2i(22, 19), Vector2.UP, 0, "stage:plant"],
+	["255_the_tracker_the_keep", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "stage:keep"],
+	["256_the_quest_log_a_quest_tracked", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tracked_log"],
+	["257_the_tracker_a_quest_chosen", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tracked"],
 ]
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -579,6 +588,9 @@ func _capture() -> void:
 			game_state.call(&"set_flag", StringName(str(shot[5]).trim_prefix("flag:")), true)
 		if shot[5] == "lights":
 			game_state.call(&"set_flag", &"planted_first_crop", true)
+		if str(shot[5]).begins_with("stage:"):
+			# The main quest at a stage of its own (the tracker's shots).
+			game_state.call(&"set_quest_stage", &"a_place_of_your_own", StringName(str(shot[5]).trim_prefix("stage:")))
 		# The main quest begins by itself: here, where there is no HUD yet to announce it.
 		if shot[5] != "begin":
 			root.get_node("Quests").call(&"refresh")
@@ -1119,6 +1131,20 @@ func _capture() -> void:
 			scene.get(&"hud").get(&"pause_menu").call(&"choose", &"quests")
 			scene.get(&"hud").get(&"pause_menu").get(&"quest_log").call(&"move_cursor", 1)
 			await _frames(2)
+		elif shot[5] in ["tracked_log", "tracked"]:
+			# Three quests begun, Tilda's eggs done, and the Lost Shuttle chosen for the screen.
+			var runner: RefCounted = root.get_node("Quests").get(&"runner")
+			for quest_id: StringName in [&"lost_shuttle", &"slime_bounty", &"eggs_for_tilda"]:
+				runner.call(&"start", quest_id)
+			for flag: StringName in [&"eggs_delivered", &"told_oda_eggs"]:
+				game_state.call(&"set_flag", flag, true)
+			game_state.call(&"track_quest", &"lost_shuttle")
+			await _frames(2)
+			if shot[5] == "tracked_log":
+				scene.call(&"open_pause_menu")
+				scene.get(&"hud").get(&"pause_menu").call(&"choose", &"quests")
+				scene.get(&"hud").get(&"pause_menu").get(&"quest_log").call(&"move_cursor", 2)
+				await _frames(2)
 		elif shot[5] == "long_log":
 			# Every quest begun, two of them done: eight lines and "Back", the cursor well down.
 			var runner: RefCounted = root.get_node("Quests").get(&"runner")

@@ -196,6 +196,8 @@ func test_a_quest_marked_auto_start_begins_by_itself_once() -> void:
 	assert_bool(runner.starts_itself(&"story")).is_true()
 	assert_bool(runner.starts_itself(&"lost_key")).is_false()
 	assert_bool(runner.starts_itself(&"no_such_quest")).is_false()
+	assert_that(runner.main_quest()).override_failure_message("the quest that begins by itself is the main quest").is_equal(&"story")
+	assert_that(QuestRunner.new({&"lost_key": LOST_KEY}, _state).main_quest()).is_equal(&"")
 	assert_that(runner.status(&"story")).override_failure_message("not before anything asks").is_equal(QuestState.NOT_STARTED)
 	assert_int(runner.update()).override_failure_message("begun, and its first stage entered").is_equal(2)
 	assert_that(runner.status(&"story")).is_equal(QuestState.ACTIVE)

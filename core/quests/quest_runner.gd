@@ -50,6 +50,17 @@ func starts_itself(quest_id: StringName) -> bool:
 	return typeof(marked) == TYPE_BOOL and marked
 
 
+## The main quest: the one that begins by itself (the first such by id, should there be more), or
+## &"" when no quest does. The HUD's tracker falls back to it (QuestTracking).
+func main_quest() -> StringName:
+	var ids: Array[StringName] = quest_ids()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	for quest_id: StringName in ids:
+		if starts_itself(quest_id):
+			return quest_id
+	return &""
+
+
 func title(quest_id: StringName) -> String:
 	return str((_quests.get(quest_id, {}) as Dictionary).get("title", quest_id))
 

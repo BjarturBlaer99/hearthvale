@@ -36,6 +36,10 @@ var friends: Dictionary[StringName, Dictionary] = {}
 var tally: Dictionary[StringName, int] = {}
 ## quest id -> current stage id
 var quests: Dictionary[StringName, StringName] = {}
+## The quest the player chose for the HUD's tracker in the quest log (the UI plan's step 2), or
+## &"" when none was chosen (QuestTracking then shows the main quest). Saved as "tracked", read
+## with a default: the save stays version 6.
+var tracked_quest: StringName = &""
 ## Stacks of { "id": StringName, "count": int }, in pickup order. Capped by Inventory rules.
 var inventory: Array[Dictionary] = []
 ## The item on the item button (bow, bombs), or empty.
@@ -1286,6 +1290,17 @@ func get_quest_stage(quest_id: StringName) -> StringName:
 	return quests.get(quest_id, &"")
 
 
+## Chooses `quest_id` for the HUD's tracker (the quest log's second click). Refused (false) for a
+## quest the game hasn't, one not started and one finished; a choice made stays until another.
+func track_quest(quest_id: StringName) -> bool:
+	if not DataRegistry.has_entry(&"quests", quest_id) or get_quest_stage(quest_id) == &"" 			or get_flag(QuestState.complete_flag(quest_id)) == true:
+		return false
+	if tracked_quest != quest_id:
+		tracked_quest = quest_id
+		EventBus.quest_tracked.emit(quest_id)
+	return true
+
+
 # --- Inventory -------------------------------------------------------------
 
 ## Adds `count` of an item, as many as fit (Inventory.capacity, from the item's data); a
@@ -1531,6 +1546,7 @@ func clear() -> void:
 	friends.clear()
 	tally.clear()
 	quests.clear()
+	tracked_quest = &""
 	inventory.clear()
 	equipped = &""
 	bar.clear()
@@ -1554,6 +1570,7 @@ func to_dict() -> Dictionary:
 		"flags": _json_safe(flags),
 		"flag_days": _json_safe(flag_days),
 		"quests": _json_safe(quests),
+		"tracked": String(tracked_quest),
 		"inventory": stacks,
 		"equipped": String(equipped),
 		"bar": Array(bar),
@@ -1624,6 +1641,12 @@ func from_dict(data: Dictionary) -> void:
 	var src_quests: Dictionary = _dictionary(data.get("quests"))
 	for key: Variant in src_quests:
 		quests[StringName(str(key))] = StringName(str(src_quests[key]))
+	# The quest chosen for the tracker (the UI plan's step 2, read with a default: the save stays
+	# version 6). A save from before has none; one that names no quest of the game is no choice.
+	var src_tracked: Variant = data.get("tracked", "")
+	tracked_quest = StringName(str(src_tracked)) if typeof(src_tracked) == TYPE_STRING else &""
+	if tracked_quest != &"" and not DataRegistry.has_entry(&"quests", tracked_quest):
+		tracked_quest = &""
 	_load_inventory(data.get("inventory"))
 	# The bar's columns (step B1, read with a default: the save stays version 6). A save from
 	# before has none: its bar is as it was, the sword, then the pack's order.
