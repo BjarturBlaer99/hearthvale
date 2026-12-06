@@ -371,6 +371,9 @@ coordinator session after playing it).
 
 ## Step 3 as built (2026-12-06)
 
+**Approved by the user on 2026-12-06** ("Approve, start step 4", shown the summary and the
+pictures). Not played by hand.
+
 Built in a session of its own, as the plan wrote it (H1 to H3 and the seven topics), and nothing of
 step 4. Pictures in `docs/progress/ui-help-quests/step-3/`: capture shots 258 to 261, and the pause
 menu before (shot 130, taken from a copy of the last commit) and after (258), and shot 222 on the
