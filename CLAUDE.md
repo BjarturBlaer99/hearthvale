@@ -132,7 +132,7 @@ the master palette brightened as one (the user's "B vibrant": OKLab chroma x1.5,
 code that match the art with it, and noon plain white light ("Daylight only"). **V2 is built and
 approved (2026-11-29, "Approve V2"):** the woods round the edges of Hearthvale, the North Fields, the South
 Field, Willowmere and the homestead are gone ("Nothing" at the edge: the map's edge and the camera
-keep him in); the Old Wood keeps its trees ("Keep it"). Seen in capture shots and two days played by
+keep him in); the Old Wood kept its trees ("Keep it") until no map had trees (2026-12-06, below). Seen in capture shots and two days played by
 `tools/play_days.gd`, not by hand. Nothing further is planned: ask before building more.
 **Three attacks, a shield and the bow drawn (the user's request, 2026-11-29: "add more attack
 animations and add 3 different attacks also also a block with a shield and a real animation for using
@@ -170,6 +170,11 @@ can's water (10); the Pack list drops a whole stack at his feet. Not played by h
 **The mine's ladder in sight (the user's request, 2026-12-03: "make the stairs appear with no effort";
 `docs/progress/ladder-in-sight-plan.md`):** built and approved (2026-12-03, "Approve"); see the
 Old Quarry's rules below. Not played by hand.
+**No trees on the maps (the user's word, 2026-12-06: "remove all trees"; `docs/progress/no-trees-plan.md`;
+their answers: every tree, the Old Wood's too, keep the saplings, let the hidden meadow open, water
+and reeds under the willows):** built (2026-12-06, commit 605d9f7), waits for the user's review.
+804 tree cells gone from six maps; pictures in `docs/progress/no-trees/`. The village's fallen
+blossom stays (blossom tea needs it), and the title keeps its trees. Not played by hand.
 **The quarry's floors 7 to 9 no longer dark (the user's word, 2026-12-06: "take out the darkness
 in the mines with the blue things"):** built (2026-12-06, commit 9e25156) and approved the same day
 after the user played it ("Approve"): the three scenes no longer set `dark`, so they are lit as floors 1 to 6; the Bogwisps stay,
@@ -323,13 +328,17 @@ in `docs/DECISIONS.md` are superseded.
   40x56 with his feet at (20, 40) (`HeldTools`), phase C's icons and PixelLab's upright tools laid at
   his hands. Villagers are PixelLab's people at the hero's height too (about 22 rows, Pip a few rows
   shorter), each at the foot of a 16x32 frame (feet and cell as before), and breathe and blink (`Idling`).
-  Trees stand up from their cell (`Scenery`, the hero walks behind them, a crown fades when
-  anything that matters is behind it) and block only that cell; their pictures are 48x48 in cells
-  of 56x56, the trunk's foot at (24, 45) (`SceneryAtlas`); cherry trees are `"cherry"` blocks in
-  `build_maps.gd`. **No woods ring the outdoor maps** (the vibrant plan's V2, 2026-11-29): the ground
+  **No map has a tree since 2026-12-06** (the user's "remove all trees"; `docs/progress/no-trees-plan.md`,
+  `tests/world/no_trees_test.gd`): the only trees are saplings planted on the homestead, grown. A tree
+  stands up from its cell (`Scenery`, the hero walks behind it, a crown fades when anything that
+  matters is behind it) and blocks only that cell; its picture is 48x48 in a cell of 56x56, the
+  trunk's foot at (24, 45) (`SceneryAtlas`). The tree tiles stay in the atlas; `build_maps.gd` lays
+  none. **No woods ring the outdoor maps** (the vibrant plan's V2, 2026-11-29): the ground
   runs to the map's edge, which keeps the hero in (`TerrainQuery`: "out of bounds") as the camera
-  stops there; the ways out are the roads' ends. Only the Old Wood is a wood (and the North Fields'
-  thicket round the hidden meadow, a grove); Willowmere's edge is open water. **A test that wants a
+  stops there; the ways out are the roads' ends. The Old Wood is open ground before the keep (its
+  road, the keep's gate and the walled shrine as they were); the North Fields' meadow chest stands in
+  plain sight; Willowmere's edge is open water, and its heart piece's nook is reached by the one cell
+  of ground round the pools at (37, 5..8), where the willows' water and reeds lie again. **A test that wants a
   solid cell at an edge, or counts the village's reachable cells, carries this** (266 more). The grass and the marsh's ground are a quiet grain on a plain colour (the plain
   colour most of the tile): the ground details carry the tufts and flowers. The houses are
   PixelLab's thatch, clay and slate roofs (each roof's gables, ridge and eave drawn by script on one
