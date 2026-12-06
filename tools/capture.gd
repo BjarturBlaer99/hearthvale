@@ -494,6 +494,13 @@ const SHOTS: Array = [
 	["255_the_tracker_the_keep", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "stage:keep"],
 	["256_the_quest_log_a_quest_tracked", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tracked_log"],
 	["257_the_tracker_a_quest_chosen", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tracked"],
+	# How to play (the UI plan's step 3, 2026-12-06): the pause menu's eight lines with "How to
+	# play" highlighted ("help_pause"), and the page on three of its topics ("help:<id>"): the
+	# keys, the farm, and friends at the foot of the list, scrolled.
+	["258_the_pause_menu_how_to_play", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help_pause"],
+	["259_how_to_play_controls", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:controls"],
+	["260_how_to_play_farming", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:farming"],
+	["261_how_to_play_friends_scrolled", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:friends"],
 ]
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -1131,6 +1138,24 @@ func _capture() -> void:
 			scene.get(&"hud").get(&"pause_menu").call(&"choose", &"quests")
 			scene.get(&"hud").get(&"pause_menu").get(&"quest_log").call(&"move_cursor", 1)
 			await _frames(2)
+		elif shot[5] == "help_pause":
+			scene.call(&"open_pause_menu")
+			var pause_menu: Node = scene.get(&"hud").get(&"pause_menu")
+			for step: int in 3:
+				pause_menu.call(&"move_cursor", 1)
+			await _frames(2)
+		elif shot[5].begins_with("help:"):
+			# The How to play page, stepped down to the topic named.
+			scene.call(&"open_pause_menu")
+			var pause_menu: Node = scene.get(&"hud").get(&"pause_menu")
+			pause_menu.call(&"choose", &"help")
+			var page: Node = pause_menu.get(&"how_to_play")
+			var topic: StringName = StringName(shot[5].trim_prefix("help:"))
+			for step: int in (page.get(&"cursor").get(&"options") as Array).size():
+				if page.get(&"cursor").call(&"selected_id") == topic:
+					break
+				page.call(&"move_cursor", 1)
+			await _frames(2)
 		elif shot[5] in ["tracked_log", "tracked"]:
 			# Three quests begun, Tilda's eggs done, and the Lost Shuttle chosen for the screen.
 			var runner: RefCounted = root.get_node("Quests").get(&"runner")
@@ -1170,7 +1195,7 @@ func _capture() -> void:
 			scene.call(&"open_pause_menu")
 			var pause_menu: Node = scene.get(&"hud").get(&"pause_menu")
 			if shot[5] == "bar_pause":
-				for step: int in 4:
+				for step: int in 5:
 					pause_menu.call(&"move_cursor", 1)
 			else:
 				pause_menu.call(&"choose", &"bar")

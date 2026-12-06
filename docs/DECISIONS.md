@@ -2400,3 +2400,12 @@ building it decided these, none of which the plan named:
   `SceneryAtlas`, `Petals` and the tree tiles stay for them (and the baker still knows the kinds). The
   village's three spots of fallen blossom stay where they lay (blossom tea and gifts want them). The
   Old Wood's mist and fireflies stay. No number changed.
+- 2026-12-06 — **How to play as built (the UI plan's step 3), where the plan left a choice:** the
+  page has the quest log's shape but a bigger box (300 by 232, the quest log's is 280 by 192), so a
+  topic has nine lines of words under the rule, not six; the mock-up's Controls page needed more
+  than six. The list ends with "Back", as the quest log's and the settings' do, so the page can be
+  left with the mouse alone (the count reads "1/8"). A click on a topic only reads it. Besides the
+  plan's `{move}` ("WASD") there is one more group brace, `{slots}` ("1-9", from `slot_1` and
+  `slot_9`). A key is named by the first key or mouse button its action has (a pad's are never
+  named), Escape as "Esc", the wheel as "Wheel". DataRegistry checks each topic's braces against
+  the input map as it loads, as it checks every other reference.

@@ -368,3 +368,92 @@ coordinator session after playing it).
   the same at 2208603, before this step. In the whole suite it passes. A run killed there leaves
   `slot_992.json` behind, and the next run's first title case then sees a "Continue".
 
+
+## Step 3 as built (2026-12-06)
+
+Built in a session of its own, as the plan wrote it (H1 to H3 and the seven topics), and nothing of
+step 4. Pictures in `docs/progress/ui-help-quests/step-3/`: capture shots 258 to 261, and the pause
+menu before (shot 130, taken from a copy of the last commit) and after (258), and shot 222 on the
+farm before and after.
+
+- **H1, the line.** The pause menu has eight lines: Resume, Save, Quests, How to play, Friends,
+  Item bar, Settings, Quit to title (`PauseMenu.HELP`, `&"help"`). Its box grows by a line (11 px:
+  the panel is 220 by 237, 6 px higher and 5 px lower than it was); the note and the help line move
+  down with it.
+- **H2, the page.** `HowToPlay` (`ui/how_to_play.gd` and `.tscn`, `pause_menu.how_to_play`), a
+  page of the pause menu in the quest log's shape, in a bigger box (300 by 232, `DECISIONS.md`):
+  the heading "How to play", the topics above the rule, five at a time
+  (`MenuCursor.window_top()`), the count in the corner ("1/8 v"), the chosen topic's words below
+  the rule (nine lines of room), and "Click: read   Esc: back". The list ends with "Back". Pointing
+  at a topic reads it, a click reads it, the wheel steps, a click on "Back", Tab or Esc go back to
+  the pause menu, and resuming closes it. It works while paused. For tests: `shown_lines()`,
+  `all_lines()`, `corner_text()`, `shown_words()`, `help_text()`, `click()`, `line_under()`.
+- **H3, the data.** One file a topic in `data/help/` (`docs/data/help.schema.json`: `id`,
+  `title`, `order`, `text`), loaded by `DataRegistry` as the kind `help` (`get_help()`,
+  `entries(&"help")`), which refuses a topic without its fields, an `order` that is not a whole
+  number, and a brace that names no action of the input map. `HelpText` (`core/help/`, pure):
+  `fill(text, names)`, `braces(text)`, `is_known(name, actions)`, `names(events_by_action)` (the
+  first key or mouse button of each action; "Left click", "Right click", "Wheel", "Esc"; a pad's
+  are never named), the groups `{move}` ("WASD") and `{slots}` ("1-9"), and `in_order(topics)`
+  (by `order`, ties by id). The page fills the words as it opens (`HowToPlay.key_names()` reads
+  `InputMap`), so a change in `tools/setup_input_map.gd` changes the page.
+- **The seven topics,** each checked against the code and the data (in the order they show; the
+  keys as the page shows them):
+  1. **Controls:** "WASD: walk   Shift: sprint (spends energy) / Left click: use what is in hand
+     Space: sword / Right click: talk, take, open   Q: tool or item / F: shield up   Tab: food and
+     pack / B: build mode, on your own farm / Wheel or 1-9: choose what is in hand / Esc: the
+     menu, quests, saving and this page".
+  2. **Your day: energy, food and sleep:** "A day runs from 06:00 to 02:00. Work, the sword and
+     sprinting spend your energy, the green bar. Low on it, you are slower, and then you can't
+     sprint. / Eat to get it back: Tab opens Food, and a click eats. Cook at the hearth in your
+     farmhouse; some dishes mend hearts too. / Sleep in your bed to wake rested. Stay up until
+     02:00, or run out of energy, and you wake at home with half your energy and a tenth of your
+     coins gone."
+  3. **Farming:** "Your field lies south of your farmhouse. Clear the weeds, rocks and logs first,
+     with the sword, the pickaxe and the axe. / Till the soil with the hoe and sow seeds in it: with
+     either in hand, face the soil and use Left click. Water it with the can each day; fill the can
+     at water or at a Well. / A crop grows a stage each morning after a watering, and withers after
+     two dry days. Pick it with Right click when it is ripe. Tilda sells seeds and buys what you
+     grow."
+  4. **What you carry:** "The bar at the bottom holds what you can have in hand: the sword, tools,
+     seeds, the bow. Wheel or 1-9 choose; each thing keeps its slot. To arrange the bar, open the
+     menu (Esc) and choose Item bar. / Tab opens two lists: Food, where a click eats, and Pack, all
+     you carry. Choose a line in Pack to drop the whole stack at your feet; Right click takes it
+     back. / A storage chest at home holds more. Make one at the workbench."
+  5. **Your land: building:** "On your own farm, B opens build mode. Choose on the build bar with
+     Wheel or 1-9, point with the mouse, Left click to set a thing down and Right click to take it
+     up. The bar's first slot, the hand, lifts a thing to move it. / Things to set down are made at
+     the workbench (its Place tab) or bought from Tilda. Its Build tab makes the kits for the Well,
+     the Silo, the Coop, the Barn and the Shed: set one down and it stands the next morning."
+  6. **Fighting:** "Space swings the sword (Left click too, with it in hand). Press again as it
+     follows through for a heavy blow. Hold it through a swing and let go for a spin. Press it while
+     sprinting to lunge. / With a shield, hold F: a blow from the front costs no hearts. Put the bow
+     in hand and use Left click to shoot; it wants arrows. / Hearts are your life. Monsters may drop
+     one, and some dishes mend them. Monsters out of doors grow bolder at night."
+  7. **Friends and favours:** "Talk with the folk of Hearthvale each day. Once a day you may give
+     each one a gift of food or something to cook with: talk, and choose "I brought you
+     something." A gift they like counts for more. / Friendship grows in marks, five at the most;
+     Friends in the menu shows them. At two marks a friend may teach you a recipe or ask a favour,
+     and some ask one at three. At four each has a present for you. / A favour is a quest, kept in
+     Quests."
+
+  Checked: the day's ends (`time.json`), the costs and the two lines of 25 and 10
+  (`energy.json`), a collapse and 02:00 (`GameState.collapse()`: half the bar, a tenth of the coins,
+  30 at most, which the words leave out), sleep filling energy and hearts, the dishes that give
+  hearts (cooked ones only), the field's place, `ToolUse` filling the can at any water and the
+  Well, `farm.json`'s two dry mornings, the left click's fall-back to the sword
+  (`AreaController.use_hand()`), the chest made at the workbench's "Make", Tilda's wares, the five
+  kits, the four attacks, the shield's front, the slime's heart, the night's rules, and the marks
+  in `friendship.json` and the eight villagers' conversations (a favour or a recipe at two, a
+  favour at three for Tilda, Oda, Wenna and Edda, a present at four for all eight).
+- **Tests.** New: `tests/core/help/help_text_test.gd` (7: filling, braces, names from events,
+  the groups, known braces, the order) and `tests/ui/how_to_play_test.gd` (8: the topics in their
+  order from data, every brace a key and filled in, every topic fits the box as `story_days_test`
+  measures the quest log, the Controls' keys, the eight lines and the page opening from a click,
+  pointing and the wheel and the scroll and Back, Tab and Esc and resuming, and the registry naming
+  a bad topic, with the fixture `tests/fixtures/bad_help/`). Changed: `menus_test.gd` and
+  `bar_menu_test.gd` (eight lines; the item bar's line is the sixth), `pointer_test.gd` (the
+  lines after Quests one further down), `polish_test.gd` (the page's heading and frame with the
+  other boxes'). `tools/capture.gd`: shots 258 to 261, and shot 222 steps five lines to the item
+  bar.
+- **Not changed:** the save, the quest log, the settings, the HUD, any other data.

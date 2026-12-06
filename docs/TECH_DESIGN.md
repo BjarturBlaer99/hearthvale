@@ -567,6 +567,7 @@ res://
 | `data/crafting/` | one crafting recipe per file: where it is made (the workbench or the furnace), what it needs, what it makes, and when it is known (§28) |
 | `data/crops/` | one crop per file: how long it takes, its seed, what it gives, its prices |
 | `data/shops/` | one shop per file: its wares and prices, whether it sells seeds and buys crops |
+| `data/help/` | one topic of the pause menu's How to play page per file: its title, its place in the list and its words, which name keys by action in braces (`HelpText`, the UI plan's step 3) |
 | `data/rules/` | one set of rules per file: the numbers a system runs on (`time.json`: the day's clock; `energy.json`: the hero's energy; `hours.json`: who is where when; `night.json`: what the night does to monsters; `farm.json`: the hero's plot; `skills.json`, `friendship.json`, `mine.json`; `crafting.json`: the furnace's load, the chest's slots and the home's furnishings) |
 
 DataRegistry validates required fields and resolves every cross-reference at load. A set of rules must be one
@@ -690,9 +691,13 @@ run headless; see CLAUDE.md for the command and gotchas.
   - The menu pauses the scene tree and runs anyway (`PROCESS_MODE_ALWAYS`), so enemies, arrows and the play clock
     stop.
   - It shows hearts, heart pieces, keys in a dungeon and the play time.
-  - It offers Resume, Save (the menus' slot), Quests, Settings, and Quit to title. Quests opens the
-    `QuestLog`: started quests, active first, each with its journal line and objectives ticked when done. **Quitting to the title saves first,**
-    and the menu says so.
+  - It offers Resume, Save (the menus' slot), Quests, How to play, Friends, Item bar, Settings, and Quit to
+    title. Quests opens the `QuestLog`: started quests, active first, each with its journal line and objectives
+    ticked when done. How to play opens `HowToPlay` (the UI plan's step 3), laid out as the quest log: the
+    topics of `data/help/` in their `order` above the rule, five at a time, and the chosen one's words below,
+    each `{action}` in them filled in with its key's name from the input map as the page opens
+    (`HelpText.fill()`, `HowToPlay.key_names()`; `{move}` is "WASD", `{slots}` "1-9"). DataRegistry refuses
+    a topic whose braces name no action. **Quitting to the title saves first,** and the menu says so.
 - **Leaving saves** (the fix round of 2026-11-16). `SaveSystem` turns `auto_accept_quit` off and takes the
   window's close request itself: the scene the game is showing is asked to `save_and_leave(then)` if it has
   that method (an area, the ending screen), and anything else (the title) quits at once.

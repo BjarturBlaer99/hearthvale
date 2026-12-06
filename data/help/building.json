@@ -1,0 +1,6 @@
+{
+	"id": "building",
+	"title": "Your land: building",
+	"order": 5,
+	"text": "On your own farm, {build} opens build mode. Choose on the build bar with {slot_next} or {slots}, point with the mouse, {use_hand} to set a thing down and {interact} to take it up. The bar's first slot, the hand, lifts a thing to move it.\nThings to set down are made at the workbench (its Place tab) or bought from Tilda. Its Build tab makes the kits for the Well, the Silo, the Coop, the Barn and the Shed: set one down and it stands the next morning."
+}

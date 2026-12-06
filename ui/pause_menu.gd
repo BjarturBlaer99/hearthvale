@@ -2,7 +2,7 @@ class_name PauseMenu
 extends Control
 ## The pause menu (Esc or Start, docs/TECH_DESIGN.md §12): the game stops behind it. It shows
 ## the hero's hearts, heart pieces, keys and play time, and offers Resume, Save, Quests (the
-## quest log), Friends (the villagers and their marks), Item bar (the screen that arranges the
+## quest log), How to play (the topics of data/help, the UI plan's step 3), Friends (the villagers and their marks), Item bar (the screen that arranges the
 ## bar, step B2 of the icons, axe and bar plan), Settings and Quit to title. Save writes
 ## the save slot (SaveSystem); quitting to the title saves first (the area does it), and the
 ## menu says so. Esc resumes. The mouse points: the line under it is
@@ -16,6 +16,7 @@ signal saving
 const RESUME: StringName = &"resume"
 const SAVE: StringName = &"save"
 const QUESTS: StringName = &"quests"
+const HELP: StringName = &"help"
 const FRIENDS: StringName = &"friends"
 const BAR: StringName = &"bar"
 const SETTINGS: StringName = &"settings"
@@ -27,6 +28,7 @@ var cursor: MenuCursor = MenuCursor.new()
 
 @onready var settings_menu: SettingsMenu = $SettingsMenu
 @onready var quest_log: QuestLog = $QuestLog
+@onready var how_to_play: HowToPlay = $HowToPlay
 @onready var friends_page: FriendsPage = $FriendsPage
 @onready var bar_menu: BarMenu = $BarMenu
 @onready var _status: Label = $Panel/Status
@@ -39,6 +41,7 @@ func _ready() -> void:
 	hide()
 	settings_menu.closed.connect(_show_panel.bind(true))
 	quest_log.closed.connect(_show_panel.bind(true))
+	how_to_play.closed.connect(_show_panel.bind(true))
 	friends_page.closed.connect(_show_panel.bind(true))
 	bar_menu.closed.connect(_show_panel.bind(true))
 
@@ -52,6 +55,7 @@ func open(status: String) -> void:
 		MenuCursor.option(RESUME, "Resume"),
 		MenuCursor.option(SAVE, "Save"),
 		MenuCursor.option(QUESTS, "Quests"),
+		MenuCursor.option(HELP, "How to play"),
 		MenuCursor.option(FRIENDS, "Friends"),
 		MenuCursor.option(BAR, "Item bar"),
 		MenuCursor.option(SETTINGS, "Settings"),
@@ -101,6 +105,9 @@ func choose(id: StringName = &"") -> void:
 		QUESTS:
 			_show_panel(false)
 			quest_log.open()
+		HELP:
+			_show_panel(false)
+			how_to_play.open()
 		FRIENDS:
 			_show_panel(false)
 			friends_page.open()
@@ -121,6 +128,7 @@ func resume() -> void:
 		return
 	settings_menu.close()
 	quest_log.close()
+	how_to_play.close()
 	friends_page.close()
 	bar_menu.close()
 	hide()
@@ -131,7 +139,7 @@ func resume() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# Take the viewport now: a choice can change the scene, which takes this menu out of the tree.
 	var viewport: Viewport = get_viewport()
-	if not visible or settings_menu.is_open() or quest_log.is_open() or friends_page.is_open() or bar_menu.is_open():
+	if not visible or settings_menu.is_open() or quest_log.is_open() or how_to_play.is_open() or friends_page.is_open() or bar_menu.is_open():
 		return
 	if MenuInput.is_pointing(event):
 		point_at(event)
@@ -159,8 +167,8 @@ func point_at(event: InputEvent) -> void:
 		_refresh()
 
 
-## The pause panel steps aside while the settings menu, the quest log, the Friends page or the
-## item bar's screen is open in its place.
+## The pause panel steps aside while the settings menu, the quest log, How to play, the Friends
+## page or the item bar's screen is open in its place.
 func _show_panel(shown: bool) -> void:
 	$Border.visible = shown
 	$Panel.visible = shown

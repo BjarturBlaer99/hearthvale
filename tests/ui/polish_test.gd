@@ -73,6 +73,7 @@ func test_every_heading_is_set_in_the_heading_face() -> void:
 	var boxes: Dictionary = {
 		"Paused": pause.get_node(^"Panel"), "Food": village.hud.item_menu.get_node(^"Panel"),
 		"Settings": pause.get_node(^"SettingsMenu/Panel"), "Quests": pause.get_node(^"QuestLog/Panel"),
+		"How to play": pause.get_node(^"HowToPlay/Panel"),
 	}
 	for words: String in boxes:
 		var box: PanelFrame = boxes[words]

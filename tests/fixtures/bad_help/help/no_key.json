@@ -1,0 +1,6 @@
+{
+	"id": "no_key",
+	"title": "No key",
+	"order": 1,
+	"text": "{sword}: swing it. {attack} and {move} are keys."
+}

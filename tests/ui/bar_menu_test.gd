@@ -43,16 +43,16 @@ func after_test() -> void:
 	GameState.clear()
 
 
-func test_the_pause_menu_has_seven_lines_and_item_bar_opens_the_screen() -> void:
+func test_the_pause_menu_has_eight_lines_and_item_bar_opens_the_screen() -> void:
 	GameState.equip(&"watering_can")
 	var village: AreaController = _load(VILLAGE)
 	assert_bool(village.open_pause_menu()).is_true()
 	var menu: PauseMenu = village.hud.pause_menu
-	assert_array(Array(menu.shown_lines())).is_equal(["> Resume", "  Save", "  Quests", "  Friends", "  Item bar", "  Settings", "  Quit to title"])
+	assert_array(Array(menu.shown_lines())).is_equal(["> Resume", "  Save", "  Quests", "  How to play", "  Friends", "  Item bar", "  Settings", "  Quit to title"])
 	var minute: float = GameState.minute
 	# A click on its line opens the screen in the pause panel's place.
 	var list: Label = menu.get_node(^"Panel/List")
-	menu._unhandled_input(_click_at(list.get_global_transform_with_canvas() * Vector2(4.0, MenuInput.line_height(list) * 4.5)))
+	menu._unhandled_input(_click_at(list.get_global_transform_with_canvas() * Vector2(4.0, MenuInput.line_height(list) * 5.5)))
 	var screen: BarMenu = menu.bar_menu
 	assert_bool(screen.is_open()).is_true()
 	assert_bool(menu.get_node(^"Panel").visible).override_failure_message("the pause panel steps aside").is_false()
