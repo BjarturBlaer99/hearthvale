@@ -424,8 +424,10 @@ beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user
 - **The Old Quarry** has an entrance hall and ten floors, each one screen:
   - floors 1 to 3: stone and copper ore, with slimes;
   - floors 4 to 6: iron ore and coal, with bats and goblin archers;
-  - floors 7 to 9: gold ore and crystals, in the dark, with Bogwisps. The Lantern lights a pool round the
-    hero and gives a Bogwisp a body; without it he sees a cell or so and can only dodge.
+  - floors 7 to 9: gold ore and crystals, with Bogwisps. They are lit as the floors above them, in the
+    dungeon's dimness (the user's word of 2026-12-06: "take out the darkness in the mines"; until then
+    they were dark, and without a light he saw a cell or so). The Lantern still gives a Bogwisp a body;
+    without it he sees the wisps but can only dodge them.
 - **Rocks:** a plain rock, copper and coal take two blows; iron, gold and crystal three. Ore shows in the
   rock. A broken rock leaves one of what it held lying in its cell. Only the pickaxe breaks a rock.
 - **The ladder down** is in sight from the moment he arrives on a floor (since 2026-12-03, the user's

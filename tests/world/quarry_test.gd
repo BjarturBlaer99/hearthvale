@@ -2,8 +2,9 @@ extends GdUnitTestSuite
 ## The Old Quarry (mining, phase 1): its mouth in the North Fields, its entrance hall, nine
 ## floors in three bands (and since the lava cavern plan a tenth, the Ember Hollow: its own
 ## tests are tests/world/ember_hollow_test.gd), the Pickaxe, rocks that stay broken until morning, the day's roll of
-## ore and ladder, the lift, a fall that ends in the hall, the clock underground, the dark
-## floors and their Bogwisps, and the heart piece on the last.
+## ore and ladder, the lift, a fall that ends in the hall, the clock underground, the deep
+## floors and their Bogwisps (dark until 2026-12-06, lit as the others since), and the heart
+## piece on the last.
 
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 
@@ -25,8 +26,8 @@ const FLOORS: Dictionary = {
 	# The Ember Hollow (the lava cavern plan, step 1): dim, not dark, its ladder in basalt.
 	10: [12, {&"bat": 2, &"goblin_archer": 2}],
 }
-## The floors that are dark (7 to 9), and the last floor.
-const DARK_FLOORS: Array[int] = [7, 8, 9]
+## The floors of the Bogwisps (7 to 9; dark until the user's word of 2026-12-06), and the last floor.
+const WISP_FLOORS: Array[int] = [7, 8, 9]
 const LAST_FLOOR: int = 10
 ## The cells the HUD's corner covers at a dungeon's size: nothing he must see is under it.
 const UNDER_THE_HUD: Rect2i = Rect2i(0, 0, 5, 3)
@@ -141,7 +142,7 @@ func test_every_floor_has_its_rocks_its_monsters_and_a_way_out() -> void:
 		assert_str(area.area_name).override_failure_message(where + " says which floor it is").ends_with("Floor %d" % floor)
 		assert_bool(area.underground).override_failure_message(where + " is underground").is_true()
 		assert_that(area.music).is_equal(&"mine")
-		assert_bool(area.dark).override_failure_message(where + ": the dark is floors 7 to 9").is_equal(DARK_FLOORS.has(floor))
+		assert_bool(area.dark).override_failure_message(where + ": no floor of the quarry is dark (2026-12-06)").is_false()
 		assert_that(area.fall_area).override_failure_message(where + ": a fall ends in the hall").is_equal(rules.hall)
 		assert_that(area.fall_entry).is_equal(MineRules.ARRIVAL)
 		assert_that(area.grid.size).override_failure_message(where + " is one screen").is_equal(Vector2i(20, 11))
@@ -441,24 +442,46 @@ func test_the_clock_runs_underground_and_a_day_spent_there_is_gone() -> void:
 	assert_int(GameState.day).is_equal(2)
 
 
-func test_bogwisps_are_out_at_any_hour_on_the_dark_floors() -> void:
+func test_bogwisps_are_out_at_any_hour_on_the_deep_floors() -> void:
 	for hour: String in ["09:00", "12:00", "21:00"]:
 		GameState.set_time(GameState.day_clock().in_day(hour))
 		var floor: AreaController = _floor(7)
-		assert_bool(floor.dark).is_true()
 		assert_int(floor.enemies().size()).is_equal(3)
 		for wisp: Enemy in floor.enemies():
 			assert_bool(wisp.waits_for_night()).override_failure_message("the same Bogwisp as the marsh's").is_true()
 			assert_bool(wisp.lying_low).override_failure_message("%s: out, at %s" % [wisp.name, hour]).is_false()
 			assert_bool(wisp.night).override_failure_message("and no tougher for the hour").is_false()
-	# Without a lantern he sees a cell or so, and a wisp has no body.
-	var dark: AreaController = _floor(7)
-	assert_float(dark.hero_light_radius()).is_equal(AreaController.DIM_RADIUS)
-	var wisp: Enemy = dark.enemies()[0]
-	assert_bool(dark.holds_at(wisp.position)).is_false()
+	# The floor is lit for the eye, but without a Lantern a wisp still has no body.
+	var deep: AreaController = _floor(7)
+	assert_float(deep.hero_light_radius()).is_equal(AreaController.DIM_RADIUS)
+	var wisp: Enemy = deep.enemies()[0]
+	assert_bool(deep.holds_at(wisp.position)).is_false()
 	GameState.add_item(&"lantern")
-	_put(dark, GridBody.cell_of(wisp.position) + Vector2i.LEFT)
-	assert_bool(dark.holds_at(wisp.position)).override_failure_message("the Lantern's light gives it a body").is_true()
+	_put(deep, GridBody.cell_of(wisp.position) + Vector2i.LEFT)
+	assert_bool(deep.holds_at(wisp.position)).override_failure_message("the Lantern's light gives it a body").is_true()
+
+
+## The user's word of 2026-12-06 ("take out the darkness in the mines with the blue things"):
+## floors 7 to 9 are shown and lit as floors 1 to 6 are, in the dungeon's dimness, every cell
+## seen; the crypt keeps its dark.
+func test_the_wisp_floors_are_lit_as_the_others_and_the_crypt_is_still_dark() -> void:
+	var dim: Color = AreaLighting.AMBIENT[Ambience.DUNGEON]
+	for floor: int in [1, 4] + WISP_FLOORS:
+		var area: AreaController = _floor(floor)
+		var where: String = "floor %d" % floor
+		assert_bool(area.dark).override_failure_message(where + " is not dark").is_false()
+		assert_that(area.ambience).is_equal(Ambience.DUNGEON)
+		assert_that(area.lighting.ambient).override_failure_message(where + ": the dungeon's dimness, not near black").is_equal(dim)
+		for cell: Vector2i in [Vector2i(0, 0), Vector2i(10, 5), Vector2i(19, 10)]:
+			assert_float(area.brightness_at(cell)).override_failure_message("%s: %s is seen" % [where, cell]).is_equal(1.0)
+		# The Bogwisps are where they were.
+		assert_int(area.enemies().size()).is_equal(FLOORS[floor][1].values().reduce(func(a: int, b: int) -> int: return a + b, 0))
+	if is_instance_valid(_area):
+		_area.free()
+	_area = null
+	var crypt: AreaController = auto_free(load("res://world/areas/crypt/crypt.tscn").instantiate())
+	assert_bool(crypt.dark).override_failure_message("the crypt keeps its dark").is_true()
+	assert_that(AreaLighting.ambient_for(Ambience.DUNGEON, crypt.dark)).is_equal(AreaLighting.DARK)
 
 
 func test_the_heart_piece_on_the_last_floor_is_walled_in_by_rocks() -> void:

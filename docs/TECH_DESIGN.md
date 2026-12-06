@@ -1467,6 +1467,10 @@ Mining (the user's request, 2026-11-17; `docs/progress/mining-crafting-plan.md`,
 - **Underground.** `AreaController.underground` makes an area a dungeon for looks and light
   (`Ambience.kind_of`), but the day's clock runs (`clock_runs()`), and an enemy that `waits_for_night()`
   is always out. There is no daylight, so the night's rules never strengthen anything there.
+  **No floor of the quarry is `dark`** (since 2026-12-06, the user's word: floors 7 to 9 were, and are
+  now shown and lit as 1 to 6, in `AreaLighting.AMBIENT`'s dungeon dimness). A Bogwisp there still has
+  a body only in the light of the Lantern he carries (`holding_lights()`, `WispBrain.lit`): the floor's
+  dimness is for show. The crypt is the only `dark` area.
 - **Rules, rolls and what is remembered** are three pure classes in `core/mining/`:
   - `MineRules` reads `data/rules/mine.json`: the hall, the floors in order (an area and how many of its
     rocks hold each ore), the lift's stops, and for each kind of rock its blows and what it gives.
@@ -1657,7 +1661,7 @@ in a shop's data, two favours as data, and a tool that plays the game.
     gave, skills, touches and falls), `play_log.txt`, and pictures.
   - **`speed=4` is for trying the script out:** more steps a second, each as long as ever. The area sets
     `Engine.time_scale` back to 1 after a hit's freeze, so the tool says its speed again each step.
-    `deep` is a trial of the dark floors alone, with a kit handed over.
+    `deep` is a trial of the deep floors (7 to 9, the Bogwisps') alone, with a kit handed over.
 - **The report** is `docs/progress/mining-balance-report.md`: the eight days, the floors, what the script
   set up or left out, a day in the quarry beside a day on the plot against the plan's first guesses, and
   the numbers it proposes to change.

@@ -14,7 +14,6 @@ script = ExtResource("1_area")
 area_id = &"quarry_9"
 area_name = "The Heart of the Quarry, Floor 9"
 music = &"mine"
-dark = true
 underground = true
 fall_area = &"quarry"
 fall_entry = &"ladder"

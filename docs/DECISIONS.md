@@ -2380,3 +2380,11 @@ building it decided these, none of which the plan named:
   marks the quest the screen shows, chosen or not, so a new game's main quest has it. The quest
   log's count ("^ 6/9 v") moved from the help line's end to the right under the list, above the
   rule, to make room for the longer help line.
+- 2026-12-06 — **The quarry's floors 7 to 9 are no longer dark**, on the user's word after playing
+  ("it feels right but take out the darkness in the mines with the blue things"): the three scenes
+  drop `dark = true`, so they are shown and lit as floors 1 to 6, in the dungeon's dimness
+  (`AreaLighting.AMBIENT`), every cell seen. Read as the quarry only: the crypt keeps its dark (the
+  user named the mines) and the Ember Hollow its own warm dimness. The darkness was for show; the
+  Bogwisp's rule is play and stays: a wisp has a body only in the light of the Lantern he carries
+  (`holding_lights()`, `WispBrain.lit`), so the Lantern is still what makes floors 7 to 9 winnable.
+  No number, ore, monster, map or name changed (floor 7 is still "The Dark Drift").
