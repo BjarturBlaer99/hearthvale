@@ -463,6 +463,9 @@ farm before and after.
 
 ## Step 4 as built (2026-12-06)
 
+**Approved by the user on 2026-12-06** ("Approve step 4", shown the summary and the pictures).
+Not played by hand. With it the plan is finished.
+
 Built in a session of its own, as the plan wrote it (P1 to P4 and the ten tips), and nothing
 beyond it but the sixth check, `carrying` (below). Pictures in `docs/progress/ui-help-quests/step-4/`:
 capture shots 262 to 271 (each tip at its moment), shot 50 (the settings with "Tips: On"), and
