@@ -11,6 +11,8 @@ extends CanvasLayer
 ## Since its step 2 a box under the corner's shows one quest and what it asks (QuestTracker): the
 ## quest the player chose in the quest log, else the main quest (QuestTracking). The area tells it
 ## when a quest changes; the setting "Quest tracker" hides it.
+## Since its step 4 a small box at the bottom left shows a tip the first time its moment comes
+## (TipBox; the area chooses it with Tips.next()); the setting "Tips" turns them off.
 
 const MESSAGE_TIME: float = 3.0
 ## How long a notice (quest news) stays at the top of the screen.
@@ -54,6 +56,8 @@ const DIAL_GAP: float = 5.0
 const TRACKER_GAP: float = 5.0
 ## The quest on the screen, under the corner's box (the UI plan's T1). Made in _ready.
 var tracker: QuestTracker
+## The tip at the bottom left (the UI plan's step 4). Made in _ready.
+var tip: TipBox
 
 var _message_left: float = 0.0
 var _notice_left: float = 0.0
@@ -111,6 +115,9 @@ func _ready() -> void:
 	add_child(tracker)
 	move_child(tracker, dial.get_index() + 1)
 	tracker.set_enabled(Settings.data.show_tracker)
+	tip = TipBox.new()
+	add_child(tip)
+	move_child(tip, tracker.get_index() + 1)
 	_box.minimum_size_changed.connect(_fit_panel)
 	_fit_panel()
 
@@ -221,6 +228,8 @@ func _show_settings() -> void:
 	_hint_panel.visible = _hint.visible
 	if tracker != null:
 		tracker.set_enabled(Settings.data.show_tracker)
+	if tip != null and not Settings.data.show_tips:
+		tip.dismiss()
 
 
 ## The quest on the screen is now `quest` (a QuestRunner.started_quests() entry, {} for none),

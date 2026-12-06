@@ -1,0 +1,10 @@
+{
+	"tips": [
+		{ "id": "no_key", "order": 1, "words": "{sword}: swing it. {attack} is a key.", "when": { "area": "village" } },
+		{ "id": "nowhere", "order": 2, "words": "Words.", "when": { "area": "the_moon" } },
+		{ "id": "spoon", "order": 3, "words": "Words.", "when": { "holding": "spoon" } },
+		{ "id": "no_quest", "order": 4, "words": "Words.", "when": { "condition": { "type": "quest_stage", "quest": "no_such_quest", "stage": "a" } } },
+		{ "id": "late", "order": 5, "words": "Words.", "when": { "from_hour": "late" } },
+		{ "id": "no_when", "order": 6, "words": "Words." }
+	]
+}

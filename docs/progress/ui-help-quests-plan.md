@@ -460,3 +460,88 @@ farm before and after.
   other boxes'). `tools/capture.gd`: shots 258 to 261, and shot 222 steps five lines to the item
   bar.
 - **Not changed:** the save, the quest log, the settings, the HUD, any other data.
+
+## Step 4 as built (2026-12-06)
+
+Built in a session of its own, as the plan wrote it (P1 to P4 and the ten tips), and nothing
+beyond it but the sixth check, `carrying` (below). Pictures in `docs/progress/ui-help-quests/step-4/`:
+capture shots 262 to 271 (each tip at its moment), shot 50 (the settings with "Tips: On"), and
+shots 262 and 265 before (left, tips off) and after (right). Not played by hand.
+
+- **P1, the box.** `TipBox` (`ui/tip_box.gd`, a `PanelFrame` made in code by the HUD, `hud.tip`):
+  at the bottom left, 6 px from the screen's side and bottom (the corner box's margin), its dark
+  as the tracker's (0.55), "Tip" in the `Heading` face (16, as every heading; the face shows it
+  in capitals) over one or two lines at 8 px, 5 px in from the frame, as wide as its widest line
+  and never wider inside than `WIDE_MOST` (204 px), so it stays clear of a full item bar (which
+  starts at x 222). It shows for `SHOW_TIME` (8 s), fades over `FADE_TIME` (0.5 s), and the next
+  may come `REST_TIME` (4 s) after it has gone. While he is busy (a conversation, a list, build
+  mode, a fall or a collapse, on his way out: `AreaController.tip_busy()`) it is out of sight and
+  its time stands still (`set_held()`); it comes back when he is free. Entering another area ends
+  it (each area has its own HUD), and the rest is counted within an area. It grows faint while
+  the hero stands under it, as the item bar and the tracker do. No sound.
+- **P2, the data.** `data/tips/tips.json`, a list (`docs/data/tip.schema.json`), loaded by
+  `DataRegistry` as the kind `tips` (`entries(&"tips")`), which refuses a tip whose words are
+  more than two lines, whose `order` is not whole, whose checks name no area, item or item type,
+  an unknown check, a bad hour or energy, a bad condition (checked as every condition is), and a
+  brace that names no action of the input map. Each tip has `id`, `order`, `words` (two lines at
+  most, broken by "\n"; keys in braces, filled by `HelpText.fill()` from the input map as the tip
+  shows) and `when`: the plan's five checks (`area`, `holding`, `condition`, `energy_below`,
+  `from_hour`, out of doors) and a sixth, `carrying` (an item id or type anywhere in the pack),
+  which the ninth tip needs: a placeable is never in hand, and no condition asks for a type
+  (`DECISIONS.md`). `holding` and `carrying` take an id, a type, or a list. `Tips`
+  (`core/help/tips.gd`, pure): `next(tips, context)` (the first unseen tip in `order`, ties by
+  id, whose checks all hold; the condition is asked last), `holds()`, `is_one_of()`,
+  `minute_of()` (an hour before the day's start is after midnight), `in_order()`, `lines_of()`
+  and `problems()`.
+- **When it looks.** The area asks `Tips.next()` only when something has changed
+  (`AreaController._tips_due`, at the next `_follow_hud()`): arriving, the hand, the pack, a
+  talk or a list opening or closing, a flag, a quest, the minute, the energy by a whole point, a
+  morning, the setting. It keeps asking while a tip can't show yet (busy, a tip showing, the rest
+  after one), so a moment that came meanwhile is shown after. `tip_context()` is what it reads.
+- **P3, the save.** `GameState.tips_seen` (ids, in the order shown) is written as `"tips_seen"`;
+  **still version 6**. `GameState.see_tip(id)` marks one; a tip counts as seen the moment it
+  shows. A new game has seen none. Read with a default: a save without the key (or with one that
+  is not a list) has seen every tip there is, so an old game is not flooded with tips.
+- **P4, the setting.** `SettingsData.SHOW_TIPS` (`show_tips`, on by default, kept in
+  `settings.cfg` under `hud`), "Tips: On", the seventh setting; the settings box had room for the
+  eighth line and is unchanged. Turned off, a tip showing goes at once, none shows, and none is
+  marked seen, so turning it on again finds them.
+- **The ten tips,** each claim checked against the code and the data (keys as the box shows
+  them):
+  1. `farm_lies_west`, in Hearthvale while the main quest is at its first stage (`settle`): "Your
+     farm lies west, down the lane. / Esc opens the menu: How to play is there."
+  2. `in_the_farmhouse`, in the farmhouse: "Right click takes things and talks to folk. / Use it
+     on your bed to sleep and end the day." (The plan's "opens doors" is left out: doors are
+     walked through.)
+  3. `the_hoe`, a hoe of any tier in hand: "Face the field's clear corner; Left click tills. /
+     Wheel or 1-9 choose what is in hand."
+  4. `seeds`, seeds in hand: "Sow seeds in tilled soil: face it, use Left click. / Water them
+     each day; two dry days kill them." (`farm.json`'s `wither_after` 2; a withered crop is dead.)
+  5. `the_can`, a watering can of any tier in hand: "Face tilled soil and use Left click to water
+     it. / Face the pond and use it to fill the can." (`ToolUse`: the can fills at water.)
+  6. `the_sword`, a sword in hand: "Space: slash, and press again for a heavy blow. / Hold it
+     through a slash and let go for a spin."
+  7. `tired`, energy under 25: "You are tired, and slower. / Eat something (Tab) or go to bed."
+     (`energy.json`'s `low` below 25: slower.)
+  8. `night`, out of doors from 20:00: "Night falls, and monsters outside grow bolder. / Be in
+     bed by 02:00, or wake at home poorer." (`night.json`; at 02:00 he wakes at home with a tenth
+     of his coins gone.)
+  9. `build_mode`, on the farm carrying a placeable or a kit: "B opens build mode here, on your
+     own land: / set down what you have made or bought."
+  10. `the_quarry`, in the quarry's hall: "Rocks below want a pickaxe; Tilda sells one. / Each
+      floor's ladder down is in sight." (Tilda sells the Pickaxe; the ladder in sight since
+      2026-12-03.)
+- **Tests.** New: `tests/core/help/tips_test.gd` (12: each check, an id, a type and a list, the
+  condition asked last, the hour into the small hours, every check at once, the order and ties,
+  seen tips, the words filled, the data's problems) and `tests/ui/tips_test.gd` (15: the ten in
+  their order from data, every brace a key and every line within the box, each tip the one its
+  moment brings and never twice, the registry naming a bad tip with the fixture
+  `tests/fixtures/bad_tips/`, the first tip of a new game at the bottom left in whole pixels and
+  clear of a full bar and the tracker, its time and the rest before the next, never twice through
+  another area and a save, none while in a list and the moment kept, the fade, tips at their
+  moments in five areas, the setting off and on, the settings' eighth line, the save round trip,
+  a save without the key, and the fixture `v6_buildings_before_animals.json` loading with every
+  tip seen). Changed: `settings_data_test.gd` (seven settings) and `menus_test.gd` (the settings'
+  lines). `tools/capture.gd`: shots 262 to 271 (`TIP_MOMENTS`), and every other shot is taken with
+  every tip seen, so the older shots look as they did.
+- **Not changed:** the save's version, the HUD's other parts, the How to play page, any other data.

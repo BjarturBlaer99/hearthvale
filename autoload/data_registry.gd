@@ -28,6 +28,9 @@ const KIND_BUILDING: StringName = &"building"
 const KIND_ANIMAL: StringName = &"animal"
 ## A topic of the How to play page (data/help/<id>.json; the UI plan's step 3).
 const KIND_HELP: StringName = &"help"
+## The tips shown the first time their moment comes (data/tips/tips.json, a list; the UI plan's
+## step 4).
+const KIND_TIPS: StringName = &"tips"
 
 ## Directory under DATA_ROOT -> the kind of file it holds.
 const DIRECTORY_KINDS: Dictionary = {
@@ -45,6 +48,7 @@ const DIRECTORY_KINDS: Dictionary = {
 	"buildings": KIND_BUILDING,
 	"animals": KIND_ANIMAL,
 	"help": KIND_HELP,
+	"tips": KIND_TIPS,
 }
 
 const REQUIRED_FIELDS: Dictionary = {
@@ -66,6 +70,7 @@ const REQUIRED_FIELDS: Dictionary = {
 	&"building": ["id", "name", "size", "look"],
 	&"animal": ["id", "name", "lives_in", "gives", "every", "grazes"],
 	&"help": ["id", "title", "order", "text"],
+	&"tip": ["id", "words", "order", "when"],
 }
 ## The sets of rules the game knows (data/rules/<id>.json), by id.
 const RULES_TIME: StringName = &"time"
@@ -279,7 +284,7 @@ func get_help(id: StringName) -> Dictionary:
 func load_all(root: String = DATA_ROOT) -> PackedStringArray:
 	errors = []
 	_forget_order()
-	_collections = {&"items": {}, &"quests": {}, &"dialogues": {}, &"enemies": {}, &"breakables": {}, &"rules": {}, &"recipes": {}, &"crops": {}, &"shops": {}, &"crafting": {}, &"villagers": {}, &"buildings": {}, &"animals": {}, &"help": {}}
+	_collections = {&"items": {}, &"quests": {}, &"dialogues": {}, &"enemies": {}, &"breakables": {}, &"rules": {}, &"recipes": {}, &"crops": {}, &"shops": {}, &"crafting": {}, &"villagers": {}, &"buildings": {}, &"animals": {}, &"help": {}, &"tips": {}}
 	if not DirAccess.dir_exists_absolute(root):
 		errors.append("%s: data directory does not exist." % root)
 		return errors
@@ -340,6 +345,8 @@ func _load_file(path: String, kind: StringName) -> void:
 			_register(path, data, &"animal", &"animals")
 		KIND_HELP:
 			_register(path, data, &"help", &"help")
+		KIND_TIPS:
+			_load_list(path, data, "tips", &"tip", &"tips")
 
 
 ## Registers every object in the array `data[key]`.
@@ -421,6 +428,7 @@ func _validate_references() -> void:
 			errors.append("%s: crafting recipe '%s': %s" % [crafted["_source"], crafted["id"], problem])
 	_check_buildings(item_of)
 	_check_help()
+	_check_tips()
 	# The animals of the hero's land (the Homestead, phase 4): each can be used.
 	var building_of: Callable = func(id: String) -> Dictionary: return _collections[&"buildings"].get(StringName(id), {})
 	for animal: Dictionary in _collections[&"animals"].values():
@@ -497,6 +505,27 @@ func _check_help() -> void:
 		for name: String in HelpText.braces(str(topic["text"])):
 			if not HelpText.is_known(name, actions):
 				errors.append("%s: help '%s': {%s} names no key of the input map." % [path, topic["id"], name])
+
+
+## The tips (the UI plan's step 4): their words, order and checks (Tips.problems), the
+## condition as every condition is checked, and braces that name only keys the input map has.
+func _check_tips() -> void:
+	var actions: Array = InputMap.get_actions()
+	var types: Dictionary = {}
+	for item: Dictionary in _collections[&"items"].values():
+		types[str(item.get("type", ""))] = true
+	var known_item: Callable = func(name: String) -> bool: return _collections[&"items"].has(StringName(name)) or types.has(name)
+	var known_area: Callable = func(name: String) -> bool: return ResourceLoader.exists(WorldPaths.scene_for(StringName(name)))
+	for tip: Dictionary in _collections[&"tips"].values():
+		var path: String = tip["_source"]
+		for problem: String in Tips.problems(tip, known_area, known_item):
+			errors.append("%s: tip '%s': %s" % [path, tip["id"], problem])
+		var when: Variant = tip["when"]
+		if typeof(when) == TYPE_DICTIONARY and (when as Dictionary).has("condition"):
+			_check_condition(path, "tip '%s' condition" % tip["id"], when["condition"])
+		for name: String in HelpText.braces(str(tip["words"])):
+			if not HelpText.is_known(name, actions):
+				errors.append("%s: tip '%s': {%s} names no key of the input map." % [path, tip["id"], name])
 
 
 func _check_quest(quest: Dictionary) -> void:

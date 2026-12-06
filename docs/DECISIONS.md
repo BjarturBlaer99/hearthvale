@@ -2409,3 +2409,18 @@ building it decided these, none of which the plan named:
   `slot_9`). A key is named by the first key or mouse button its action has (a pad's are never
   named), Escape as "Esc", the wheel as "Wheel". DataRegistry checks each topic's braces against
   the input map as it loads, as it checks every other reference.
+- 2026-12-06 — **Tips as built (the UI plan's step 4), where the plan left a choice:** a sixth
+  check, `carrying` (an item id or type anywhere in the pack), beside the plan's five, because
+  the plan's ninth tip ("on the farm, carrying something to set down") can't be said with the
+  five: a placeable is never in hand and no condition asks for a type. `holding` and `carrying`
+  take an id, a type, or a list of either (the hoe's and the can's tip name all four tiers). The
+  words are at most two lines, broken by "\n" in the data, not wrapped, and every line fits the
+  box's 204 px (a test measures each), so the box stays clear of a full item bar. The 4 seconds
+  between two tips are counted within an area: arriving in another starts fresh, and a tip cut
+  short by leaving is not shown again. A tip counts as seen the moment it shows. While he is busy
+  a tip showing goes out of sight and its time stands still, and comes back after. Like the item
+  bar and the quest tracker, the box grows faint while the hero stands under it. No sound. With
+  the setting off no tip shows and none is marked seen, so turning it on again finds them. A save
+  whose `"tips_seen"` is missing or not a list has seen every tip there is then. The capture tool
+  takes every shot with every tip seen, but a tip's own (262 to 271), so older shots look as they
+  did.

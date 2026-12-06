@@ -40,6 +40,10 @@ var quests: Dictionary[StringName, StringName] = {}
 ## &"" when none was chosen (QuestTracking then shows the main quest). Saved as "tracked", read
 ## with a default: the save stays version 6.
 var tracked_quest: StringName = &""
+## The tips shown already (the UI plan's step 4: each is shown once), their ids in the order
+## shown. Saved as "tips_seen", read with a default: the save stays version 6. A new game has
+## seen none; a save from before tips has seen them all (it is no new player's game).
+var tips_seen: Array[StringName] = []
 ## Stacks of { "id": StringName, "count": int }, in pickup order. Capped by Inventory rules.
 var inventory: Array[Dictionary] = []
 ## The item on the item button (bow, bombs), or empty.
@@ -1301,6 +1305,12 @@ func track_quest(quest_id: StringName) -> bool:
 	return true
 
 
+## The tip `tip_id` has been shown (the UI plan's step 4): it is never shown again.
+func see_tip(tip_id: StringName) -> void:
+	if not tips_seen.has(tip_id):
+		tips_seen.append(tip_id)
+
+
 # --- Inventory -------------------------------------------------------------
 
 ## Adds `count` of an item, as many as fit (Inventory.capacity, from the item's data); a
@@ -1547,6 +1557,7 @@ func clear() -> void:
 	tally.clear()
 	quests.clear()
 	tracked_quest = &""
+	tips_seen.clear()
 	inventory.clear()
 	equipped = &""
 	bar.clear()
@@ -1571,6 +1582,7 @@ func to_dict() -> Dictionary:
 		"flag_days": _json_safe(flag_days),
 		"quests": _json_safe(quests),
 		"tracked": String(tracked_quest),
+		"tips_seen": _json_safe(tips_seen),
 		"inventory": stacks,
 		"equipped": String(equipped),
 		"bar": Array(bar),
@@ -1647,6 +1659,15 @@ func from_dict(data: Dictionary) -> void:
 	tracked_quest = StringName(str(src_tracked)) if typeof(src_tracked) == TYPE_STRING else &""
 	if tracked_quest != &"" and not DataRegistry.has_entry(&"quests", tracked_quest):
 		tracked_quest = &""
+	# The tips shown (the UI plan's step 4, read with a default: the save stays version 6). A save
+	# from before tips counts every tip as seen: that game is no new player's.
+	var src_seen: Variant = data.get("tips_seen")
+	if typeof(src_seen) == TYPE_ARRAY:
+		for id: Variant in src_seen:
+			if typeof(id) == TYPE_STRING and not tips_seen.has(StringName(id)):
+				tips_seen.append(StringName(id))
+	else:
+		tips_seen.assign(DataRegistry.ids(&"tips"))
 	_load_inventory(data.get("inventory"))
 	# The bar's columns (step B1, read with a default: the save stays version 6). A save from
 	# before has none: its bar is as it was, the sword, then the pack's order.
