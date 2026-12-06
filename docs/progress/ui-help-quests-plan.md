@@ -311,7 +311,8 @@ capture shots 249 to 252, and shots 1, 117, 150 and 168 before (left) and after 
 
 Built in a session of its own, as the plan wrote it (T1 to T5 and the save). Pictures in
 `docs/progress/ui-help-quests/step-2/`: capture shots 253 to 257, and shots 1, 61, 117 and 139
-before (left) and after (right). Not played by hand. Waiting for the user's review.
+before (left) and after (right). **Played by hand from the title on 2026-12-06: "it feels
+right".** Its approval is not recorded yet.
 
 - **T2, which quest.** `QuestTracking` (`core/quests/quest_tracking.gd`, pure): `shown(chosen,
   quests, main)` (the choice while active, else the main quest while active, else the first active
