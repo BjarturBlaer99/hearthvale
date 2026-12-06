@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## Willowmere by day (2026-11-17, step 1 of docs/progress/willowmere-plan.md): a marsh reached
 ## from Hearthvale's east meadow. Water and deep reeds block and the boardwalks are the paths;
 ## three things grow to be gathered, back each morning; a heart piece lies in a nook that only
-## the cell of ground behind the willows leads to; Marsh Stew is cooked from two of the marsh's
+## one cell of ground round the pools leads to (willows hid it until every map tree went,
+## 2026-12-06: the reeds and water they stood on are back); Marsh Stew is cooked from two of the marsh's
 ## foods. A save from before the marsh loads with all of it untouched.
 
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
@@ -22,7 +23,7 @@ const NORTH_ISLET: Vector2i = Vector2i(20, 4)
 const SOUTH_ISLET: Vector2i = Vector2i(20, 24)
 const EAST_BANK: Vector2i = Vector2i(34, 14)
 const NOOK: Vector2i = Vector2i(34, 3)
-## The one cell of ground wide that leads round the willows to the nook.
+## The one cell of ground wide that leads round the pools and reeds to the nook.
 const WAY_ROUND: Array[Vector2i] = [Vector2i(37, 5), Vector2i(37, 6), Vector2i(37, 7), Vector2i(37, 8)]
 ## [node, what it gives, how many]
 const FORAGE: Array = [
@@ -131,19 +132,23 @@ func test_the_boardwalks_join_every_patch_of_land() -> void:
 	assert_that(layer.get_cell_atlas_coords(Vector2i(20, 8))).override_failure_message("planks lie across the way a walk runs").is_equal(GreyboxTiles.coords("boardwalk_ns"))
 
 
-func test_the_heart_piece_is_reached_only_by_the_way_behind_the_willows() -> void:
+func test_the_heart_piece_is_reached_only_by_the_way_round_the_pools() -> void:
 	var marsh: AreaController = _load(MARSH)
 	var piece: HeartPiece = marsh.interactables.get_node(^"MarshHeartPiece")
 	assert_bool(_reachable(marsh, WAY_IN).has(piece.cell())).is_true()
-	# Every way to it passes through the one cell of ground between the willows and the woods.
+	# Every way to it passes through the one cell of ground between the pools and the open water.
+	var layer: TileMapLayer = marsh.get_node(^"Height")
 	for cell: Vector2i in WAY_ROUND:
 		assert_bool(marsh.grid.is_solid(cell)).is_false()
-		assert_bool(marsh.grid.is_solid(cell + Vector2i.LEFT)).override_failure_message("a willow to its west").is_true()
-		assert_bool(marsh.grid.is_solid(cell + Vector2i.RIGHT)).override_failure_message("the woods to its east").is_true()
+		assert_bool(marsh.grid.is_solid(cell + Vector2i.LEFT)).override_failure_message("water or reeds to its west").is_true()
+		assert_bool(marsh.grid.is_solid(cell + Vector2i.RIGHT)).override_failure_message("open water to its east").is_true()
 		assert_bool(_reachable(marsh, WAY_IN, [cell]).has(piece.cell())).override_failure_message("no way round %s" % cell).is_false()
-	# The willows hide it: they stand as tall pictures the hero walks behind.
-	assert_str(str(marsh.scenery.by_cell[Vector2i(36, 6)].get_meta(&"kind"))).is_equal("willow")
-	assert_bool(Scenery.hides(Scenery.foot_of(Vector2i(36, 6)), Vector2(37 * 16 + 4, 5 * 16 + 8))).override_failure_message("a crown hangs over the way").is_true()
+	# Where the willows stood: the water (rows 5 and 6) and the reed bed (rows 7 and 8) they stood
+	# on, and no tree over the way now.
+	for x: int in range(31, 37):
+		assert_that(layer.get_cell_atlas_coords(Vector2i(x, 6))).override_failure_message("water at (%d, 6)" % x).is_equal(GreyboxTiles.coords("water"))
+		assert_array([GreyboxTiles.coords("reeds"), GreyboxTiles.coords("reeds_b")]).override_failure_message("reeds at (%d, 7)" % x).contains([layer.get_cell_atlas_coords(Vector2i(x, 7))])
+	assert_int(marsh.scenery.by_cell.size()).override_failure_message("no willow stands").is_equal(0)
 	# Taken once, and it is a piece like any other.
 	marsh.player.motor.place(piece.cell())
 	marsh.player.sync_from_motor()
@@ -262,11 +267,12 @@ func test_the_marshs_tiles_are_the_marshs_own_and_nothing_else_moved() -> void:
 	assert_bool(GreyboxTiles.is_decor("cattail") and GreyboxTiles.is_decor("planks") and GreyboxTiles.is_decor("ruin_hole")).is_true()
 	assert_bool(GreyboxTiles.is_decor("prop_marsh_lantern")).override_failure_message("a post is a prop: it blocks").is_false()
 	assert_bool(GreyboxTiles.is_prop("prop_marsh_lantern") and GreyboxTiles.is_prop("prop_mossy_rock") and GreyboxTiles.is_prop("prop_willow")).is_true()
-	# The hut, the lantern posts and the stones block; the ground and the decorations don't.
+	# The hut, the lantern posts and the stones block; the ground and the decorations don't, nor
+	# where a lone willow stood (every map tree went, 2026-12-06).
 	var marsh: AreaController = _load(MARSH)
-	for cell: Vector2i in [Vector2i(16, 10), Vector2i(19, 12), Vector2i(6, 13), Vector2i(24, 13), Vector2i(5, 16), Vector2i(3, 11)]:
+	for cell: Vector2i in [Vector2i(16, 10), Vector2i(19, 12), Vector2i(6, 13), Vector2i(24, 13), Vector2i(5, 16)]:
 		assert_bool(marsh.grid.is_solid(cell)).override_failure_message("%s blocks" % cell).is_true()
-	for cell: Vector2i in [Vector2i(2, 10), Vector2i(16, 17), HUT_ISLAND, Vector2i(22, 13), Vector2i(20, 10), Vector2i(21, 10)]:
+	for cell: Vector2i in [Vector2i(2, 10), Vector2i(16, 17), HUT_ISLAND, Vector2i(22, 13), Vector2i(20, 10), Vector2i(21, 10), Vector2i(3, 11)]:
 		assert_bool(marsh.grid.is_solid(cell)).override_failure_message("%s is open" % cell).is_false()
 	assert_int(marsh.grid.size.x * marsh.grid.size.y).override_failure_message("the size of the North Fields").is_equal(40 * 30)
 

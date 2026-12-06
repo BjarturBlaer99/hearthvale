@@ -96,7 +96,9 @@ res://
     The chapel is built the same way from `chapel_window`, `chapel_wall` and a two-leaf `chapel_door_l`.
   - trees, rocks, fences and the well become solid ground at the right height, with their picture on top. A tree
     is one of three kinds picked by its cell (round, pine, oak), or a closed canopy where trees stand on all four
-    sides of it (`GreyboxTiles.TREE_KINDS`).
+    sides of it (`GreyboxTiles.TREE_KINDS`). **No map has a tree block since 2026-12-06** (the user's word,
+    `docs/progress/no-trees-plan.md`): the baker still knows the kinds, and `tests/world/no_trees_test.gd`
+    holds every area's Decor layer free of tree tiles.
 
   Chimneys, the chapel's cross and the shop's sign are overlays (`HOUSE_DECOR_KINDS`) that a map's `decor` blocks
   put on house tiles; `smoke` above a chimney is a still tile: the first of the `SMOKE_FRAMES` painted (it was animated until
@@ -944,8 +946,9 @@ run headless; see CLAUDE.md for the command and gotchas.
     tree), tufts, flowers and washing leaned in the wind on a layer of their own (`SwayLayer`), petals drifted
     from the cherry trees, specks hung in the air (`Motes`), the mist drifted and chimney smoke played four
     frames. `SwayLayer` and `Motes` are gone; the rest stands still. Do not add motion to the scenery.
-  - **Tall trees** (`Scenery`, `world/areas/`): at load, every tree tile on the Decor layer but the closed
-    canopy is taken off it and a `Sprite2D` stands in its cell, 32 by 40 pixels from `SceneryAtlas`
+  - **Tall trees** (`Scenery`, `world/areas/`): no map has a tree tile since 2026-12-06, so `build()` stands
+    none; the trees are the saplings grown on the homestead, stood by `Scenery.stand()` (§30). At load, every
+    tree tile on the Decor layer but the closed canopy is taken off it and a `Sprite2D` stands in its cell, 32 by 40 pixels from `SceneryAtlas`
     (`world/tiles/scenery.png`, painted by `tools/art/make_scenery.gd`). `Scenery` is y-sorted, so trees sort by
     depth with the hero and everything in `Interactables`. A tree's foot is `Scenery.foot_of(cell)`.
     - The tree's cell is solid as it always was (the Height layer). The crown only overlaps the cells behind.
@@ -956,7 +959,9 @@ run headless; see CLAUDE.md for the command and gotchas.
   - **Cherry trees:** a `"cherry"` block in `build_maps.gd` makes a solid cell with a `prop_cherry` tile, which
     `Scenery` stands up as `cherry` or `cherry_b` by cell. `Petals` (`gameplay/ambient/`) scatters settled petals
     round each (`scatter(foot)`, the same every time; only on cells `ground_at()` calls "open" or "water").
-    None are in the air.
+    None are in the air. Since the trees went (2026-12-06) no map has a cherry, so no petals lie anywhere;
+    the village's three spots of fallen blossom (`BlossomA` to `C`) stay where they were, by the pond and
+    the main path.
   - **Water** (`WaterSurface`): one rectangle over the water's bounds, just above the Height layer, with a shader
     that reads a one-pixel-a-cell map of the water: a slow swell, glints, sparkles, and foam at the bank one to
     three pixels wide. `HeightShading` draws the bank's picture over it (earth and a line of foam,
@@ -1406,7 +1411,10 @@ the marsh by day, step 2, the Bogwisp, and step 3, Old Henrik, are all built.
   `make_tile_texture.gd`: no older tile changed place. `MARSH_KINDS` go on the Height layer (with
   `MARSH_SOLID` and `MARSH_HEIGHTS` for the tileset), `MARSH_DECOR_KINDS` on the Decor layer.
 - **The willow** is a tall picture (`SceneryAtlas`, two of them, painted by `make_scenery.gd`): `"willow"`
-  blocks in a map become `prop_willow` tiles, which `Scenery` stands up like the cherry trees.
+  blocks in a map become `prop_willow` tiles, which `Scenery` stands up like the cherry trees. **The marsh has
+  none since 2026-12-06** (every map tree went): the two rows that hid the nook are the reed bed and the
+  water they stood on again, so the one cell of ground at (37, 5..8) is still the only way to the heart
+  piece, now in sight; the seven lone willows' cells are the marsh's ground.
 - **The way from Hearthvale:** `MarshWalk` (an `AreaExit`, two cells) in the village's east tree line, and
   `WestWalk` in the marsh; the planks on the east meadow are the Decor layer's `planks`, laid over the
   meadow's own ground, so they need no height of their own.
@@ -1692,7 +1700,8 @@ buildings, under "Buildings" below. **Phase 4 is built** (2026-11-19): animals, 
     they treat the village's cottages.
   - **The pond** is (4..9, 21..24), water tiles on the Height layer, so `is_water_source()` is true there
     and the can fills. There is no well.
-  - **Eleven old trees** stand inside the woods, tall pictures from `Scenery`, each blocking its own cell.
+  - **No old trees** since 2026-12-06 (eleven stood on the land until then, each blocking its own cell):
+    their cells are grass, and the only trees on the land are the saplings he grows.
   - **Nothing lives there:** no villagers, monsters, critters or forage spots.
 - **The home's move is where two doors lead.** The area `home` is the same scene and the same room, named
   "Your farmhouse"; its `Doormat` leads to `homestead` / `farmhouse_door` (the cell (28, 12), facing

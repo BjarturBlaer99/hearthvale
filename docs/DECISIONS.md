@@ -2388,3 +2388,15 @@ building it decided these, none of which the plan named:
   Bogwisp's rule is play and stays: a wisp has a body only in the light of the Lantern he carries
   (`holding_lights()`, `WispBrain.lit`), so the Lantern is still what makes floors 7 to 9 winnable.
   No number, ore, monster, map or name changed (floor 7 is still "The Dark Drift").
+- 2026-12-06 — **No trees on the maps** (the user's word, "remove all trees", narrowed to "every
+  tree, the Old Wood too" and "keep the saplings"; `docs/progress/no-trees-plan.md`): every `tree`,
+  `cherry` and `willow` block and the homestead sketch's `t` are out of `build_maps.gd`, and the six
+  maps that had them are re-baked. Where a tree stood is what lay under it: grass at its height, or
+  in the marsh its ground. Two secrets were put to the user, who took both as recommended: the North
+  Fields' meadow and its chest of bombs **lie open** (the thicket that hid them is gone), and
+  Willowmere's two rows of willows give back **the reed bed and the water** they stood on, not land,
+  so the nook's heart piece is still reached only by the one cell of ground round them, now in sight.
+  Saplings grown on the homestead are the only trees, stood by `Scenery.stand()` as before; `Scenery`,
+  `SceneryAtlas`, `Petals` and the tree tiles stay for them (and the baker still knows the kinds). The
+  village's three spots of fallen blossom stay where they lay (blossom tea and gifts want them). The
+  Old Wood's mist and fireflies stay. No number changed.

@@ -163,40 +163,8 @@ func test_houses_carry_chimneys_that_smoke_a_cross_and_a_sign() -> void:
 	assert_int(source.get_tile_animation_frames_count(smoke)).override_failure_message("the smoke stands still (2026-11-13)").is_equal(1)
 
 
-func test_woods_mix_three_kinds_of_tree_and_close_into_a_canopy() -> void:
-	var trees: Array[Vector2i] = [GreyboxTiles.coords("prop_tree"), GreyboxTiles.coords("prop_tree_b"), GreyboxTiles.coords("prop_tree_c")]
-	# The closed canopy is four tiles since the polish plan's step E, laid by a fixed rule.
-	var canopies: Array[Vector2i] = []
-	for kind: String in GreyboxTiles.CANOPY_KINDS:
-		canopies.append(GreyboxTiles.coords(kind))
-	for area_id: StringName in [&"old_wood", &"village", &"south_field", &"north_fields"]:
-		var scene: Node = _scene(area_id)
-		var decor: TileMapLayer = scene.get_node(^"Decor")
-		var bounds: Rect2i = (scene.get_node(^"Height") as TileMapLayer).get_used_rect()
-		var counts: Dictionary = {}
-		for cell: Vector2i in decor.get_used_cells():
-			var tile: Vector2i = decor.get_cell_atlas_coords(cell)
-			if not canopies.has(tile) and not trees.has(tile):
-				continue
-			counts[tile] = int(counts.get(tile, 0)) + 1
-			var hemmed_in: bool = true
-			for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-				var beside: Vector2i = decor.get_cell_atlas_coords(cell + side)
-				if bounds.has_point(cell + side) and not canopies.has(beside) and not trees.has(beside):
-					hemmed_in = false
-			assert_bool(canopies.has(tile)).override_failure_message("%s %s: a canopy exactly where trees stand on every side" % [area_id, cell]).is_equal(hemmed_in)
-			if hemmed_in:
-				assert_that(tile).override_failure_message("%s %s: the canopy's tile by its rule" % [area_id, cell]).is_equal(GreyboxTiles.coords(GreyboxTiles.canopy_kind(cell)))
-		# Only the Old Wood is a wood since the vibrant plan's V2 (2026-11-29): the woods round
-		# the other maps' edges were taken away, and their few trees stand alone or in groves.
-		if area_id == &"old_wood":
-			for tree: Vector2i in trees:
-				assert_int(int(counts.get(tree, 0))).override_failure_message("%s has every kind of tree" % area_id).is_greater(2)
-			var canopy_cells: int = 0
-			for canopy: Vector2i in canopies:
-				assert_int(int(counts.get(canopy, 0))).override_failure_message("the Old Wood shows all four canopy tiles").is_greater(5)
-				canopy_cells += int(counts.get(canopy, 0))
-			assert_int(canopy_cells).override_failure_message("the Old Wood is thick").is_greater(40)
+# The woods' three kinds of tree and their closed canopy (polish step E) were tested here until
+# every map tree went (2026-12-06): no map has a tree tile now (tests/world/no_trees_test.gd).
 
 
 func test_the_well_is_four_quarters_on_solid_ground() -> void:

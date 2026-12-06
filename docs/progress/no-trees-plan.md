@@ -1,5 +1,15 @@
 # No trees on the maps: the plan (2026-12-06)
 
+## The user's answers (2026-12-06)
+
+Both stops answered as recommended ("As recommended"):
+
+1. **The North Fields' hidden meadow: "Let it open".** The thicket goes; the chest stays where it is
+   with its five bombs, now in plain sight.
+2. **Willowmere's nook: "Water and reeds".** Under the two rows of willows the water and reeds they
+   stood on are put back (both solid), so the nook is still reached only by the one cell of ground
+   at (37, 5..8). The seven lone willows become marsh ground.
+
 The user's request (2026-12-06): "remove all trees". Narrowed with them:
 
 - **Every tree, the Old Wood too:** no tree stands on any map. Where one stood, the ground is open
@@ -89,3 +99,33 @@ and re-baking leaves the cell as what lies under it.
    grows into a tree that `Scenery` stands.
 3. Docs: `GDD.md`, `TECH_DESIGN.md`, a line in `DECISIONS.md`, the log; pictures before and after
    in `docs/progress/no-trees/`.
+
+## As built (2026-12-06)
+
+- `build_maps.gd`: the `tree`, `cherry` and `willow` blocks are out of the six maps, and the
+  homestead's `t` (with its legend entry); the ground blocks that only cut clearings out of trees
+  (the North Fields' meadow and path, the Old Wood's forecourt, clearings and shrine nook) went with
+  them, since the base is the same ground. The maps re-baked: only their tile data changed
+  (Willowmere's scene also had one property line moved by the engine's save).
+- Kept for the saplings: `Scenery`, `SceneryAtlas`, `Petals`, `Reflections`' trees, the atlas's tree
+  tiles and the baker's tree kinds. No map uses them now.
+- What lies where the trees stood: grass at the tree's height (the village's north rise and east
+  meadow, the plateaus), the marsh's ground for the seven lone willows, water and reeds for the two
+  rows. Every one of Hearthvale's 24 tree cells can be walked to (1,505 cells from the square).
+- Not changed: the village's three spots of fallen blossom (`BlossomA` to `C`) lie where they were,
+  under no tree now; the Old Wood's mist and fireflies; the title picture's trees (the title is not
+  a map). No number changed.
+- Tests: `tests/world/no_trees_test.gd` (new: no area's Decor layer has a tree tile, the six areas
+  that had trees stand none, and an oak sapling set down on the homestead still grows into the one
+  tree there); `nature_test.gd` (its trees are an oak and a cherry grown on the homestead; the
+  village's cherries gone and their cells walkable; no petals round a planted cherry; no tree
+  mirrored in the pond); `countryside_test.gd` (the meadow lies open, the chest still gives five
+  bombs); `willowmere_test.gd` (the way round is still the only way; water and reeds where the rows
+  stood; the lone willow at (3, 11) open); `homestead_test.gd` (grass where the old trees stood);
+  `build_mode_test.gd` (an old tree's cell can be built on); `placeables_test.gd`, `home_test.gd`
+  (24 more cells), `south_field_test.gd` (the arrow stops in the plateau's rock), `decor_test.gd`
+  (the woods' kinds and canopy test taken out).
+- Pictures: `docs/progress/no-trees/`, a before and after of the whole map of Hearthvale, the North
+  Fields, the Old Wood, Willowmere, the homestead and the South Field at noon (taken with a scratch
+  script that stitches screen-sized views; `tools/capture.gd` is unchanged).
+- Not played by hand.
