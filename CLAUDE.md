@@ -170,6 +170,12 @@ can's water (10); the Pack list drops a whole stack at his feet. Not played by h
 **The mine's ladder in sight (the user's request, 2026-12-03: "make the stairs appear with no effort";
 `docs/progress/ladder-in-sight-plan.md`):** built and approved (2026-12-03, "Approve"); see the
 Old Quarry's rules below. Not played by hand.
+**The quarry's floors 7 to 9 no longer dark (the user's word, 2026-12-06: "take out the darkness
+in the mines with the blue things"):** built (2026-12-06, commit 9e25156), waits for the user's
+review: the three scenes no longer set `dark`, so they are lit as floors 1 to 6; the Bogwisps stay,
+and a Bogwisp still has a body only in the Lantern's light. **The crypt is the only dark area.**
+Floor 7 is still called "The Dark Drift". Pictures in `docs/progress/quarry-no-dark/`. Not played
+by hand.
 **The game is called Tabbyhollow (the user's choice, 2026-12-04; `docs/progress/tabbyhollow-rename-plan.md`):**
 built and approved (2026-12-04, "Approve"). The title, the window and the docs say Tabbyhollow;
 **the village keeps the name Hearthvale** (the user's word), with every villager's, sign's and quest's
@@ -383,7 +389,7 @@ godot --path . -s res://tools/playtest.gd -- full
 # (about 40 minutes; needs a window). Its save is slot 956, emptied before and after. It writes days.json,
 # play_log.txt and pictures to the folder. Farm days clear the field, make and set down the Well and the
 # Coop with a pen, buy hens and tend them. speed=4 is a quick trial of the script (days=2 speed=4 is the
-# quickest); "deep" tries the dark floors alone (walking to each ladder), "farm" the farm alone (five days, its makings handed over).
+# quickest); "deep" tries floors 7 to 9 alone (walking to each ladder), "farm" the farm alone (five days, its makings handed over).
 godot --path . -s res://tools/play_days.gd -- <output_dir>
 godot --path . -s res://tools/play_days.gd -- <output_dir> speed=4
 # One deep day, floors 7 to 10 by floor 9's ladder and back (the lava cavern's step 3; five hearts,
