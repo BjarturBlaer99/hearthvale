@@ -171,11 +171,10 @@ can's water (10); the Pack list drops a whole stack at his feet. Not played by h
 `docs/progress/ladder-in-sight-plan.md`):** built and approved (2026-12-03, "Approve"); see the
 Old Quarry's rules below. Not played by hand.
 **The quarry's floors 7 to 9 no longer dark (the user's word, 2026-12-06: "take out the darkness
-in the mines with the blue things"):** built (2026-12-06, commit 9e25156), waits for the user's
-review: the three scenes no longer set `dark`, so they are lit as floors 1 to 6; the Bogwisps stay,
+in the mines with the blue things"):** built (2026-12-06, commit 9e25156) and approved the same day
+after the user played it ("Approve"): the three scenes no longer set `dark`, so they are lit as floors 1 to 6; the Bogwisps stay,
 and a Bogwisp still has a body only in the Lantern's light. **The crypt is the only dark area.**
-Floor 7 is still called "The Dark Drift". Pictures in `docs/progress/quarry-no-dark/`. Not played
-by hand.
+Floor 7 is still called "The Dark Drift". Pictures in `docs/progress/quarry-no-dark/`.
 **The game is called Tabbyhollow (the user's choice, 2026-12-04; `docs/progress/tabbyhollow-rename-plan.md`):**
 built and approved (2026-12-04, "Approve"). The title, the window and the docs say Tabbyhollow;
 **the village keeps the name Hearthvale** (the user's word), with every villager's, sign's and quest's
