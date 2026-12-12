@@ -170,6 +170,17 @@ can's water (10); the Pack list drops a whole stack at his feet. Not played by h
 **The mine's ladder in sight (the user's request, 2026-12-03: "make the stairs appear with no effort";
 `docs/progress/ladder-in-sight-plan.md`):** built and approved (2026-12-03, "Approve"); see the
 Old Quarry's rules below. Not played by hand.
+**A clearer screen, help for a new player, and a quest on the screen (the user's request, 2026-12-04;
+`docs/progress/ui-help-quests-plan.md`, approved as recommended):** four steps, each stopped for
+review, **all built and approved (2026-12-04 to 2026-12-12; the plan is finished)**: 1 easier to read
+(words on dark bands, a two-line controls hint, the name in hand beside the item bar, what the
+workbench is short of in red); 2 quest tracking (a box under the corner box with one quest, chosen
+by a second click in the quest log, "Quest tracker: On/Off" in Settings, the save's `"tracked"`); 3
+How to play (the pause menu's eighth line, after Quests: seven topics, one file each in `data/help/`,
+keys filled from the input map by `HelpText`); 4 tips the first time (`TipBox`, ten tips in
+`data/tips/tips.json`, `Tips.next()`, `GameState.tips_seen`, a save without it has seen them all,
+"Tips: On/Off"). Still save version 6. The user played steps 1 and 2 by hand ("it feels right");
+steps 3 and 4 were seen in capture shots, not played by hand.
 **No trees on the maps (the user's word, 2026-12-06: "remove all trees"; `docs/progress/no-trees-plan.md`;
 their answers: every tree, the Old Wood's too, keep the saplings, let the hidden meadow open, water
 and reeds under the willows):** built (2026-12-06, commit 605d9f7) and approved the same day ("Approve").
@@ -677,7 +688,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   `greet()`, `give_gift()` and `add_friendship()`. The answer "I brought you something." is added by
   `AreaController.talk_to()` to a copy of the conversation: **never write it into a dialogue file.** It shows
   only when a gift can be given today and he carries food or an ingredient, so **a test that lists a
-  villager's answers with food in the pack sees it.** The pause menu has seven lines now: Resume, Save, Quests, Friends, Item bar, Settings, Quit to title.
+  villager's answers with food in the pack sees it.** The pause menu has eight lines now: Resume, Save, Quests, How to play, Friends, Item bar, Settings, Quit to title.
 - **What friendship opens (P4d):** it is in each villager's conversation, as `openings` on the condition
   `friendship` (a villager, so many marks): a present at four marks (the flag `present/<villager>`), and at
   two a favour (a quest) or a recipe. **A new favour, recipe or present is data only.** A recipe marked
@@ -907,7 +918,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     (`tests/world/story_days_test.gd`), not counted to 150 letters: a stage must end above the line of
     help and be no longer than 200.
   - **Since the farm look's phase E the hero is one cell tall** and no longer hides the cell north
-    of him in a capture shot. `tools/capture.gd`'s shots end at 248 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack, 243 and 244 the ladder in sight, 245 the title named Tabbyhollow, 246 to 248 the hero with his backpack, front, back and side; and the films `hero_walk_*`, `hero_run_*`, `hero_stand_*`); its title shot reads (only reads) the player's slot 1 for its
+    of him in a capture shot. `tools/capture.gd`'s shots end at 271 (249 to 271 are the UI plan's; 168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack, 243 and 244 the ladder in sight, 245 the title named Tabbyhollow, 246 to 248 the hero with his backpack, front, back and side; and the films `hero_walk_*`, `hero_run_*`, `hero_stand_*`); its title shot reads (only reads) the player's slot 1 for its
     "Continue" line.
   - **A subagent's scratch folder may hold an earlier subagent's files:** work in a subfolder of your
     own, and never run a script there you did not just write.
