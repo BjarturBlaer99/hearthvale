@@ -1,0 +1,248 @@
+# Glow and grading (plan, 2026-12-13)
+
+The user asked to "add shaders" and chose **"Glow and grading"**: one effect over the whole
+screen in which lamps, fires, crystals and lava glow softly, the colours are graded a little warmer
+by day and cooler by night, and the corners darken slightly. They also chose **"Keep it still"**:
+no wind or sway, and CLAUDE.md's still-world rule stands. They did not pick richer water and lava,
+outlines and hit effects, or a retro screen: none of those is in this plan.
+
+**Status: a plan, waiting for the user's word. Nothing is built.** The coordinator owns `CLAUDE.md`.
+
+## 1. How light is drawn today
+
+- **`AreaLighting`** (`world/areas/area_lighting.gd`), one per area: a `CanvasModulate` with the
+  ambient colour (clear outdoors by day, the hour's colour outdoors, warm dim in a house, cool dim in
+  a dungeon, near black in a `dark` area), and up to 14 `PointLight2D`s filled every frame from
+  `AreaController.scene_lights()`. A `POOL` ("mix") shows what it reaches; a `GLOW` ("add") is the
+  bloom round a flame, a lamp, a crystal. Fires flicker there (`FLICKER`); the rest is steady.
+- **`Ambience`**: what kind of place an area is, the tile lights (hearths, candles, lamps, marsh
+  lanterns), the night rules for a lamp's glow (`NIGHT_GLOW_REACH`, `NIGHT_POOL_COLOR`).
+- **`LavaGlow`**: the Ember Hollow's lava as at most 12 steady `GLOW`s, one per 3x3 block.
+- **`WindowGlow`**: lit panes drawn unshaded from dusk to dawn.
+- **Three shaders**, all `canvas_item`, all in the world's canvas: `Mist` (a still cloud texture,
+  stepped in four), `WaterSurface` (the water's glint, foam and swell) and `Reflections`. None reads
+  the screen.
+- **`project.godot`**: the `gl_compatibility` renderer (OpenGL 3.3), a 640x360 picture stretched as
+  `canvas_items` at a whole-number scale, nearest filtering, 2D transforms snapped to the pixel,
+  physics interpolation on. **With `canvas_items` the screen is drawn at the window's size** (the
+  laptop's 1920x1080 window is 3 window pixels to a game pixel), so a screen shader runs on every
+  window pixel and must make its own output pixel-sized.
+- **The layers:** the world is canvas layer 0 (the `CanvasModulate` and the lights act there only);
+  the HUD (`ui/area_hud.tscn`) is a `CanvasLayer` at layer 1, and so is build mode's ghost
+  (`BuildMode.GHOST_LAYER`). Nothing else is on a canvas layer. The title and the ending are scenes
+  of their own.
+- **What play depends on:** `LightRules` (the crypt's dark: `brightness_at()`, `lights()`), and
+  `AreaController.holds_at()` (a Bogwisp has a body only in the Lantern's light or the burning marsh
+  lanterns'). Both are rules, not pictures: no shader can change them. What a shader *can* do is
+  make the picture lie about them, and that is what section 5 guards against.
+
+## 2. How it would be done in this renderer
+
+**The engine's own glow is not used.** Godot's glow and colour adjustments live on a
+`WorldEnvironment` (`Environment.glow_*`, `adjustment_*`). In the Compatibility renderer 2D is drawn
+in low dynamic range only (no `hdr_2d`), glow there has no control over its levels and size, and the
+docs up to 4.2 call the adjustments Forward+ and Mobile only. Even where it works it is the wrong
+tool here: it picks what glows by brightness alone, so at noon every pale wall and stone path would
+glow, and it blurs at the window's resolution, smooth rather than in pixels. (Checked on
+2026-12-13 against the engine's docs, issue godotengine/godot#66455 and the forum; step 1 confirms
+on this machine in a few minutes, and the plan does not depend on the answer.)
+
+**A hand-written screen shader instead**, one pass:
+
+- `ScreenEffects` (`world/areas/screen_effects.gd`), made by the area as it makes `AreaLighting`: a
+  `CanvasLayer` at **layer 1** holding one full-screen `ColorRect` with a `canvas_item` shader that
+  reads `hint_screen_texture` (`filter_nearest`). **The HUD and the build ghost move up to layer 2**
+  (one line each), so the effect sees the world and nothing drawn over it. The effect's layer has no
+  `CanvasModulate` and no lights reach it, so it is neither tinted nor lit itself.
+- **Pixel-sized:** the shader is told the window pixels to a game pixel and where the picture starts
+  in the window (from the viewport's final transform: it holds at 2x, 3x, 4x and fullscreen with its
+  bars). The grade is worked on each pixel's own colour, which is already in blocks; the vignette and
+  the glow are worked once per game pixel (`floor(FRAGCOORD / scale)`) and sample the screen at game
+  pixel centres, so every 3x3 block is one colour and nothing is blurred.
+- **Grade** (section 3), **vignette** (section 4) and **glow** (section 5) are three parts of the same
+  pass. A pixel far from any glow pays one sample of the screen and a little arithmetic.
+- **The numbers are data**: `data/rules/screen.json` (grade by the hour, the vignette, the glow),
+  read by a pure `ScreenLook` (`core/art/screen_look.gd`), as `DayClock` reads `time.json`. The
+  shader is a mirror of `ScreenLook`'s functions, which the tests hold.
+- **What it covers:** every area, indoors and out, underground and the crypt (with the exceptions
+  in sections 3 to 5). **Not the HUD, menus, tips, the tracker, the build bar or ghost, the title
+  or the ending** (recommended: Q8). The pause menu is on the HUD: the world behind it stays graded.
+- **A Settings line**, "Screen effects: On/Off" (`SettingsData.SCREEN_EFFECTS`, the settings file,
+  not the save; on by default): off, the layer is hidden and the screen is exactly as today.
+
+## 3. The grade
+
+- **The problem with "warmer by day":** the vibrant plan made noon plain white light ("Daylight
+  only", the user's word), and `time.json`'s light is white from 07:30 to 17:00. A warm tint over the
+  whole picture at noon would undo that.
+- **Recommended (Q1): warm the shadows and middle tones, never the whites; cool them at night.**
+  The grade adds a small shift to each colour, weighted by how far it is from both black and white
+  (most in the middle tones, nothing at pure white, nothing at black). By day the shift leans warm
+  (a touch more red and yellow, a touch less blue: about 3 to 4 per cent at the middle); at night it
+  leans cool (blue-violet), and the warm lamps, windows and fires, being bright, keep their warmth
+  against it. Dawn and dusk ease between, with `time.json`'s hours. White stays white at noon and
+  black stays black in the crypt.
+- **By the hour outdoors only.** Indoors, underground and in the Ember Hollow the grade is neutral:
+  their ambient colours already set their mood (recommended: Q4). The crypt and any `dark` area:
+  neutral, always.
+- **Steady:** the grade changes with the clock's minutes, as the light already does; it adds no
+  motion of its own.
+- **WindowGlow's panes, the night monsters' tint, the mist:** all in the world, all graded; the
+  grade leaves bright colours almost alone, so the panes stay warm.
+
+## 4. The vignette
+
+- The corners darken by multiplying, never brightening: nothing within about 55 per cent of the
+  half-diagonal from the middle, then a smooth fall to **about 12 per cent darker at the very
+  corners** (recommended: Q2), worked per game pixel.
+- **Off in a `dark` area** (the crypt): the dark already frames the screen, and a torch's pool near
+  a corner, drawn lit by the rule, should look as lit as the rule says (recommended: Q5).
+- The camera keeps the hero near the middle, so the vignette never falls on him; the HUD is above it.
+
+## 5. The glow
+
+- **What glows is the game's own list, not brightness.** `AreaLighting.shown` already holds this
+  frame's lights. The `GLOW` ones (hearths, candles, lamps and lanterns once lit, torches, crystals
+  in their colours, the lava's blocks, the hero's Lantern) are handed to the shader as at most 14
+  emitters: where (in window pixels), how far, what colour, how strong. **A pale wall at noon never
+  glows,** because no emitter is near it.
+- **How a pixel glows:** inside an emitter's bloom circle (its glow radius times about 0.6, a few
+  game pixels past the flame or the crystal), the shader samples the screen on a ring of game pixels
+  1 and 2 away (16 samples and the middle), keeps only what is brighter than a threshold (the
+  flame's own bright pixels), and adds it in the emitter's colour, fading to the circle's edge.
+  The bloom is the flame's light spilling over its own edge: the existing `GLOW` lights stay as they
+  are.
+- **Still:** the bloom uses each light's own strength, not `AreaLighting`'s flicker, so it adds no
+  motion. Over a fire that already flickers, the bloom follows the fire's pixels; the lava's stays
+  steady as the lava's glow is. Nothing rises, drifts or pulses.
+- **The crypt's dark (the rule play depends on):** the bloom adds only light taken from pixels that
+  are already bright; a pixel in the dark (ambient 0.06) is never above the threshold, so the bloom
+  can never brighten what the dark hides into view. In a `dark` area the glows are only those inside
+  a rule's light already (`AreaController._inside_a_core()`), and **each emitter's bloom circle is
+  held inside that rule's light** (a test). The grade is neutral and the vignette off there.
+- **The Bogwisp:** **its light is never an emitter** (recommended: Q6), lit or unlit, flaring or
+  not. Its see-through picture without a body and its whole picture in the light are drawn exactly as
+  now, and the bloom has nothing of it to spread. `Enemy.glow_now()` marks its glow
+  (`"bloom": false`), and `ScreenLook.emitters()` leaves it out (a test).
+- **Smooth motion:** the emitters are put in window pixels from the camera's interpolated transform
+  at the moment of drawing, or the bloom would lag a pixel behind a lamp while he walks on a fast
+  screen. `tools/motion_film.gd` checks it (step 3).
+
+## 6. What it costs, and how it is measured
+
+- **`tools/perf.gd`, as the polish plan measured** (section 1 there): the same laptop, plugged in,
+  the window 1920x1080, the twelve places in the same order. **A "before" run on the commit this
+  plan starts from,** then an "after" run at the end of each step.
+- **The fair number is the effect on and off in one run:** the tool's ablation hides each part in
+  turn; it gains the part "screen effects" (the layer hidden), so the saving is read in the same
+  process, minutes apart. The frame times between runs swing about twofold as the laptop warms
+  (polish plan, section 1), so "before" and "after" runs are kept, but not leaned on.
+- **The budget (recommended: Q7): at most 1 ms of frame time median in the heaviest place** (the
+  village at night, the farm with every building at night, the Ember Hollow, the crypt). The cost is
+  one copy of the screen and one pass over 2 million window pixels; the glow's 17 samples are paid
+  only inside the bloom circles. If it costs more, fewer samples (8 on one ring) come first, then
+  sampling a half-size copy for the glow.
+- Draw calls: the effect is one more (two with the screen copy), in every area.
+- The perf runs and the capture runs each open a game window that plays by itself for minutes;
+  the session says so before each.
+
+## 7. The steps
+
+Each step ends with the whole suite green, the work committed by explicit paths (never `git add -A`),
+before-and-after pictures in `docs/progress/shaders/`, a `tools/perf.gd` run, a note in
+`docs/progress/LOG.md` and a stop for the user's review. No push. No number of play changes:
+no timing, hit, collision, light radius or rule. The pictures come from `tools/capture.gd`, new
+shots from 272.
+
+### Step 1. The frame and the vignette
+
+- `ScreenEffects` (layer 1) with the shader's frame: pixel scale and offset, the vignette only. The
+  HUD and the build ghost to layer 2.
+- `data/rules/screen.json` (the vignette's part), `ScreenLook` (pure): `vignette_at(point, size)`.
+- Settings: "Screen effects: On/Off" (`SettingsData`, the `Settings` autoload, the menu's line; the
+  pause menu's Settings page lists one more line).
+- `tools/perf.gd`: the "screen effects" part; the "before" run first, then the "after".
+- **Tests:** `ScreenLook`'s vignette (1 in the middle, never above 1, the corner's value, the same in
+  every quarter); `SettingsData` (the line, its label, the round trip, an old settings file reads
+  On); the area has its `ScreenEffects` between the world and the HUD, hidden with the setting off,
+  vignette off in a `dark` area; the HUD's and the ghost's layer is 2. **A windowed check**
+  (`tools/screen_check.gd`, needs a window, saves nothing): draws a known picture, reads the screen
+  back and checks the middle untouched, the corners darker, the HUD's pixels untouched, each 3x3
+  block one colour.
+- **Pictures:** the village at noon, the farmhouse, a quarry floor, each before and after, and the
+  setting's line.
+
+### Step 2. The grade
+
+- `screen.json` gains the grade by the hour (warm shift by day, cool by night, eased between);
+  `ScreenLook.grade_at(minute, kind, dark)` and `graded(color, shift)`; the shader's grade, the
+  area handing it the shift each minute (the light already changes there).
+- **Tests:** white stays white and black stays black at every hour; a middle tone is warmer by day
+  and cooler at night; neutral indoors, underground and in a `dark` area; the hours read from data
+  (`problems()` for a broken file, as `DayClock` has). The windowed check gains: white at noon reads
+  back white, the HUD untouched.
+- **Pictures:** the village at 06:30, 12:00, 18:30 and 22:00, each before and after; Willowmere at
+  night; the farmhouse.
+
+### Step 3. The glow
+
+- `ScreenLook.emitters(shown, canvas)`: the `GLOW` lights, without the Bogwisp's, at most 14, in
+  window pixels; `bloom_radius()`; the shader's bloom. `Enemy.glow_now()` marks its glow.
+- **Tests:** a pale emitter-free spot gets no glow; a dark pixel gets none whatever is near; the
+  wisp's light is never an emitter (lit, unlit, flaring); in the crypt every bloom circle lies inside
+  a rule's light; the emitters are the steady strengths, not the flicker. The windowed check gains:
+  a bright pixel near an emitter spreads, the same pixel with no emitter does not, the output in
+  3x3 blocks.
+- **Pictures:** the village at night (lamps, windows), the farmhouse's hearth and lamp, a crystal
+  (the keep's switch, floors 7 to 9), the Ember Hollow's lava, the crypt by a torch, Willowmere at
+  night with a Bogwisp in and out of the Lantern's light; and `tools/motion_film.gd rate=120` walking
+  past a lamp.
+
+## 8. Not in this
+
+Richer water or lava, outlines, hit effects, a retro screen (scanlines, curvature, noise), wind,
+sway, any new motion, new art, the title's and the ending's look, any change to `LightRules`, the
+lights' radii, `holds_at()` or the crypt's dark, and no new save version (the setting is in the
+settings file).
+
+## 9. Risks
+
+- **The crypt or a Bogwisp given away by the picture.** Guarded in section 5, each by a test.
+- **Pixel-crispness at other window sizes and fullscreen.** The scale and offset come from the
+  viewport each frame; the windowed check runs at 2x and 3x.
+- **The bloom a pixel behind a moving lamp** on a 120 Hz screen: interpolated positions, a film.
+- **Intel graphics cost.** The budget and its fallbacks (section 6).
+- **Tests that read a layer or count the HUD's parts** may need the new layer number.
+- **The engine's screen copy and `canvas_items` stretch.** If the screen texture comes back at the
+  640x360 picture's size rather than the window's on this renderer, the shader simply works at one
+  sample per game pixel, which is what it wants anyway; step 1's windowed check finds out which.
+
+## 10. Questions, each with a recommendation
+
+1. **Does a warmer grade by day break "Daylight only"?** A warm tint over everything would.
+   **Recommended: warm the shadows and middle tones only, never the whites** (section 3): noon's
+   white light stays white, and the picture still feels warmer. The other ways: warm only at the
+   golden hours (dawn and dusk) and neutral 07:30 to 17:00; or a faint warmth over everything,
+   noon no longer plain white.
+2. **How strong are the glow and the vignette?** **Recommended: soft.** The vignette about 12 per
+   cent at the very corners, nothing in the middle half; the bloom a few game pixels past the
+   flame, about as strong again as the light's own glow there. Both in `screen.json`; the user sees
+   them in step 1's and step 3's pictures and can ask for stronger or weaker before going on.
+3. **A Settings switch?** **Recommended: yes, one line, "Screen effects: On/Off",** on by default,
+   in the settings file (not the save). Off is the screen exactly as today, for a slow machine or a
+   taste. No separate strength settings.
+4. **Indoors and underground, a grade?** **Recommended: neutral.** Houses are warm and dungeons cool
+   by their ambient colour already; a grade by the hour there would only make the clock show
+   through walls.
+5. **In the crypt?** **Recommended: the glow only** (torches and the Lantern, held inside their
+   lights), no grade and no vignette, so what the rule says is lit looks lit, and nothing else.
+6. **The Bogwisp's own light?** **Recommended: never bloomed,** so its being seen or not is exactly
+   as now.
+7. **The cost?** **Recommended: at most 1 ms median at 1920x1080 in the heaviest place,** measured
+   by `tools/perf.gd` with the effect on and off in the same run, and a "before" run on the commit
+   this starts from. Over budget: fewer samples first.
+8. **The title and the ending?** **Recommended: left as they are.** They are painted pictures with
+   their own light; the effect is for the world in play.
+9. **The order of the steps?** **Recommended: frame and vignette, then the grade, then the glow,**
+   smallest first, so the layer, the pixel size and the cost are settled before the glow that
+   leans on them.
