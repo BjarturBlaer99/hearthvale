@@ -941,10 +941,23 @@ run headless; see CLAUDE.md for the command and gotchas.
     `CanvasModulate` and lights don't reach it) and under the HUD and build mode's ghost (both at layer 2). Its
     shader reads the screen (`hint_screen_texture`) and darkens the corners (the vignette), worked once per game
     pixel so it comes in whole pixels at every window size. Its numbers are `data/rules/screen.json`, read by
-    `ScreenLook` (`core/art/`, pure), which does the shader's sums for the tests; `GameState.screen_look()`. None in
-    a `dark` area (the crypt), where the layer is hidden. Settings' "Screen effects: On/Off"
+    `ScreenLook` (`core/art/`, pure), which does the shader's sums for the tests; `GameState.screen_look()`. No
+    vignette in a `dark` area (the crypt). Settings' "Screen effects: On/Off"
     (`SettingsData.SCREEN_EFFECTS`, kept under `display`) hides it at once. `tools/screen_check.gd` (a window)
     reads the screen back and checks the pixels. For show only: nothing in play reads it.
+    **Step 2, the grade:** outdoors each colour is moved by the hour's shift (`screen.json`'s `grade`, eased between
+    its times; `ScreenLook.grade_at()`), weighted 4 l (1 - l) by its brightness, so white and black are never
+    moved; none indoors, underground or in a `dark` area. The area hands it over in `_update_light()`
+    (`ScreenEffects.set_grade()`). **Step 3, the glow:** the area hands the lights it shows to
+    `ScreenEffects.set_lights()`; `ScreenLook.emitters()` takes the GLOW ones not marked `"bloom": false` (a
+    Bogwisp's, the hero's Lantern), at most 14, and puts them on the screen with the world's canvas transform at
+    `RenderingServer.frame_pre_draw`, so the bloom sits on its lamp as the camera moves. Inside a light's bloom
+    circle (`glow.reach` of its radius), the pixels above `glow.threshold` in their brightest part spill 1 and 2
+    art pixels out (`ScreenLook.spread()`) onto pixels not bright already, in the light's colour, the same
+    strength for every light (`glow.strength`), never the flicker, fading to the circle's edge
+    (`ScreenLook.glow_added()`); worked once per art pixel (two game pixels where the camera's zoom is 2). In a
+    `dark` area the layer shows only while a flame blooms, with no vignette or grade, and every bloom lies inside
+    a rule's light. `tools/motion_film.gd ... glow` checks the bloom against its lamp in every picture.
   - **Soft shadows** (P1b): `SoftShadow.draw(canvas, center, radii, strength)` (`gameplay/effects/`) draws the
     shadow under every actor, pickup and prop: a dark heart and a fainter rim, in violet. `SoftShadowNode` is the
     same as a node, for the hero's scene. **Since the polish plan's B2 (2026-12-01)** the shadows of the

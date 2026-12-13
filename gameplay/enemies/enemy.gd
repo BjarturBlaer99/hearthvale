@@ -169,12 +169,16 @@ func is_fading() -> bool:
 
 
 ## What it gives off as light right now (an Ambience.glow), or {} for an enemy that gives none.
+## A Bogwisp's light never blooms over the screen (`"bloom": false`, the shaders plan's Q6): it is
+## seen exactly as the rules say, lit or not.
 func glow_now() -> Dictionary:
 	if not brain is WispBrain or brain.is_dead() or is_fading() or lying_low:
 		return {}
 	var wisp: WispBrain = brain
 	var strength: float = 0.55 if wisp.is_flaring() or wisp.is_darting() else 0.30
-	return Ambience.glow(position + WISP_AT, WISP_GLOW * (1.5 if wisp.is_flaring() else 1.0), WISP_COLOR, strength, true)
+	var made: Dictionary = Ambience.glow(position + WISP_AT, WISP_GLOW * (1.5 if wisp.is_flaring() else 1.0), WISP_COLOR, strength, true)
+	made["bloom"] = false
+	return made
 
 
 func _fade_out() -> void:

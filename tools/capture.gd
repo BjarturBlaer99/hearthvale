@@ -527,6 +527,12 @@ const SHOTS: Array = [
 	["278_screen_village_dawn", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "time:06:30"],
 	["279_screen_village_dusk", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "time:18:30"],
 	["280_screen_willowmere_night", &"willowmere", Vector2i(21, 14), Vector2.DOWN, 0, "time:22:00"],
+	# Step 3, the glow (with 273, 274 and 280): a crystal in the keep, the Ember Hollow's lava, the
+	# crypt's first torches, and floor 8's Bogwisps by the Lantern (their light never blooms).
+	["281_screen_a_crystal_in_the_keep", &"keep", Vector2i(35, 26), Vector2.DOWN, 0, ""],
+	["282_screen_the_ember_hollow", &"quarry_10", Vector2i(10, 6), Vector2.LEFT, 0, ""],
+	["283_screen_the_crypt_by_its_torches", &"crypt", Vector2i(22, 38), Vector2.UP, 0, ""],
+	["284_screen_wisps_by_the_lantern", &"quarry_8", Vector2i(8, 4), Vector2.LEFT, 0, "lantern"],
 ]
 ## What a tip's shot (262 to 271) sets up for its moment: the hour, his energy, what he carries
 ## before the area loads, and what he takes once it has (the first thing for the hand goes in it).

@@ -14,6 +14,9 @@ extends SceneTree
 ## whatever the real time, so the film is what a screen of that rate shows even though reading each
 ## picture back is slow; the numbers are then against game time.
 ## interp: physics interpolation on or off for the run (default: as project.godot says).
+## glow: the same walk at 22:00, the lamps lit (the shaders plan's step 3): every picture also
+## records how far the glow's emitters the screen's shader drew with lie from where the camera put
+## their lamps in that picture (game px; 0 is the bloom on its lamp).
 ## Writes <prefix>_numbers.json, <prefix>_numbers.txt and <prefix>_film.png. Saves nothing: the game
 ## is pointed at slot 958, emptied at the end. A -s script compiles before the autoloads exist, so
 ## GameState is looked up at runtime.
@@ -35,6 +38,8 @@ var _film: Array[Image] = []
 var _player: Node2D = null
 var _fixed: bool = false
 var _rate: int = 120
+var _glow: bool = false
+var _area: Node = null
 
 
 func _initialize() -> void:
@@ -61,6 +66,8 @@ func _run() -> void:
 			physics_interpolation = false
 		elif arg.begins_with("name="):
 			_prefix = arg.trim_prefix("name=")
+		elif arg == "glow":
+			_glow = true
 	_rate = rate
 	if rate >= 120:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
@@ -77,6 +84,7 @@ func _run() -> void:
 	root.add_child(area)
 	current_scene = area
 	area.set(&"travel", func(_to: String) -> void: pass)
+	_area = area
 	_player = area.get(&"player")
 	for i: int in 30:
 		await process_frame
@@ -112,7 +120,7 @@ func _run() -> void:
 func _set_up() -> void:
 	var game_state: Node = root.get_node("GameState")
 	game_state.call(&"new_game")
-	game_state.call(&"set_time", float((game_state.call(&"day_clock") as DayClock).in_day("12:00")))
+	game_state.call(&"set_time", float((game_state.call(&"day_clock") as DayClock).in_day("22:00" if _glow else "12:00")))
 	root.get_node("Quests").call(&"refresh")
 	game_state.call(&"update_player", &"village", START)
 
@@ -161,6 +169,8 @@ func _on_post_draw() -> void:
 		return
 	var row: Dictionary = {"usec": _now(), "ticks": _ticks,
 		"world_y": -root.canvas_transform.origin.y, "fraction": Engine.get_physics_interpolation_fraction()}
+	if _glow:
+		row.merge(_glow_offsets())
 	if _recording:
 		_rows.append(row)
 	if _filming and _film.size() < FILM_FRAMES:
@@ -237,6 +247,15 @@ func _write(rate: int, lane: Array[Vector2i]) -> void:
 		"frame_ms_min": dts.min(), "frame_ms_max": dts.max(),
 		"film_frame_ms": film_dts, "film_step_px": film_steps,
 	}
+	if _glow:
+		var counts: Array[int] = []
+		var worst: float = 0.0
+		for row: Dictionary in walk:
+			counts.append(int(row.get("emitters", 0)))
+			worst = maxf(worst, float(row.get("emitter_off_px", 0.0)))
+		summary["emitters_min"] = counts.min()
+		summary["emitters_max"] = counts.max()
+		summary["emitter_off_px_max"] = worst
 	var json: FileAccess = FileAccess.open(_out_dir.path_join("%s_numbers.json" % _prefix), FileAccess.WRITE)
 	json.store_string(JSON.stringify({"summary": summary, "rows": _rows}, "  "))
 	json.close()
@@ -252,11 +271,30 @@ func _write(rate: int, lane: Array[Vector2i]) -> void:
 	lines.append("  a picture's step: %.3f to %.3f game px; frame time %.2f to %.2f ms" % [summary["step_px_min"], summary["step_px_max"], summary["frame_ms_min"], summary["frame_ms_max"]])
 	lines.append("  the film's steps (game px): %s" % ", ".join(film_steps.map(func(s: float) -> String: return "%.2f" % s)))
 	lines.append("  the film's frame times (ms): %s" % ", ".join(film_dts.map(func(s: float) -> String: return "%.1f" % s)))
+	if _glow:
+		lines.append("  the glow: %d to %d emitters a picture; the furthest from its lamp: %.3f game px" % [summary["emitters_min"], summary["emitters_max"], summary["emitter_off_px_max"]])
 	var text: FileAccess = FileAccess.open(_out_dir.path_join("%s_numbers.txt" % _prefix), FileAccess.WRITE)
 	text.store_string("\n".join(lines) + "\n")
 	text.close()
 	print("\n".join(lines))
 	_write_film()
+
+
+## How far the emitters the look's shader drew this picture with lie from where the camera put
+## their lights (the lights the area handed it, through the picture's canvas transform).
+func _glow_offsets() -> Dictionary:
+	var effects: Node = _area.get(&"screen_effects")
+	if effects == null:
+		return {}
+	var look: ScreenLook = effects.get(&"look")
+	var wanted: Array = look.emitters(effects.get(&"lights"), root.canvas_transform)
+	var made: ShaderMaterial = effects.get(&"material")
+	var count: int = int(made.get_shader_parameter(&"emitter_count"))
+	var places: PackedVector4Array = made.get_shader_parameter(&"emitter_at")
+	var off: float = 0.0 if count == wanted.size() else 999.0
+	for i: int in mini(count, wanted.size()):
+		off = maxf(off, Vector2(places[i].x, places[i].y).distance_to(wanted[i]["at"]))
+	return {"emitters": count, "emitter_off_px": off}
 
 
 ## The sixteen pictures in two columns, top to bottom then the next column, a light line across

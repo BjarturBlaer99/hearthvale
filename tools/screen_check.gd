@@ -11,7 +11,11 @@ extends SceneTree
 ## - the far corner is the graded grey darker by ScreenLook.vignette_at();
 ## - the HUD's patch is exactly as drawn (nothing over the HUD);
 ## - every game pixel is one colour (each block of scale x scale window pixels);
-## - with the look turned off the corner is exactly as drawn.
+## - with the look turned off the corner is exactly as drawn;
+## - the glow (step 3), with no grade: a white "flame" of 3 by 3 game pixels with a glowing light
+##   on it spills onto the grey beside it exactly as ScreenLook.spread() and glow_added() say,
+##   the flame itself keeps its white, a pixel past the bloom's reach is untouched, the game
+##   pixels round it are each one colour, and with no light the same pixels are exactly as drawn.
 ## A -s script compiles before the autoloads exist: none is named here.
 
 const GREY: Color = Color(0.5, 0.5, 0.5)
@@ -20,6 +24,10 @@ const HUD_RECT: Rect2 = Rect2(0, 0, 40, 20)
 ## A white and a black patch by the middle (game pixels), where the vignette is none.
 const WHITE_AT: Vector2i = Vector2i(300, 170)
 const BLACK_AT: Vector2i = Vector2i(330, 170)
+## The "flame": a white patch of 3 by 3 game pixels round FLAME_AT, and its light's reach.
+const FLAME_AT: Vector2i = Vector2i(200, 100)
+const FLAME_LIGHT: float = 24.0
+const FLAME_COLOR: Color = Color(1.0, 0.62, 0.26)
 ## One step of 8-bit rounding, and a little more.
 const CLOSE: float = 1.6 / 255.0
 
@@ -49,6 +57,11 @@ func _run() -> void:
 		patch_rect.position = Vector2(patch_at) - Vector2(2, 2)
 		patch_rect.size = Vector2(5, 5)
 		root.add_child(patch_rect)
+	var flame: ColorRect = ColorRect.new()
+	flame.color = Color.WHITE
+	flame.position = Vector2(FLAME_AT) - Vector2(1, 1)
+	flame.size = Vector2(3, 3)
+	root.add_child(flame)
 	var layer: CanvasLayer = ScreenEffects.make(_look, false)
 	root.add_child(layer)
 	_effects = ScreenEffects.of(layer)
@@ -117,6 +130,59 @@ func _check(scale: int) -> void:
 	image = root.get_texture().get_image()
 	_expect_close("at %dx, the look off, the far corner" % scale, _game_pixel(image, far, scale), GREY, CLOSE)
 	_effects.set_enabled(true)
+	await _check_glow(scale)
+
+
+## The glow round the white "flame", with no grade (the world's canvas is the picture's own here).
+func _check_glow(scale: int) -> void:
+	_effects.set_grade(Vector3.ZERO)
+	var flame_light: Dictionary = {"at": Vector2(FLAME_AT) + Vector2(0.5, 0.5), "radius": FLAME_LIGHT, "color": FLAME_COLOR, "kind": &"glow", "strength": 0.4, "flickers": true, "exact": false}
+	var spots: Array[Vector2i] = [FLAME_AT + Vector2i(2, 0), FLAME_AT + Vector2i(3, 0), FLAME_AT + Vector2i(-2, -2), FLAME_AT + Vector2i(0, 3)]
+	var emitter_radius: float = _look.bloom_radius(FLAME_LIGHT)
+	var past: Vector2i = FLAME_AT + Vector2i(ceili(emitter_radius) + 3, 0)
+	for with_light: bool in [true, false]:
+		_effects.set_lights([flame_light] if with_light else [])
+		await _frames(3)
+		var image: Image = root.get_texture().get_image()
+		var words: String = "with its light" if with_light else "with no light"
+		_expect_close("at %dx the flame %s" % [scale, words], _game_pixel(image, FLAME_AT, scale), Color.WHITE, 0.0)
+		for spot: Vector2i in spots:
+			var wanted: Color = _game_pixel_drawn()
+			if with_light:
+				var share: float = (Vector2(spot) + Vector2(0.5, 0.5)).distance_to(flame_light["at"]) / emitter_radius
+				var added: Color = ScreenLook.glow_added(_spread_at(spot), FLAME_COLOR, _look.glow_strength, share)
+				wanted = Color(minf(wanted.r + added.r, 1.0), minf(wanted.g + added.g, 1.0), minf(wanted.b + added.b, 1.0))
+			_expect_close("at %dx beside the flame %s, %s" % [scale, words, spot - FLAME_AT], _game_pixel(image, spot, scale), wanted, CLOSE)
+			if with_light and _game_pixel(image, spot, scale).r <= _game_pixel_drawn().r + 0.5 / 255.0 and _spread_at(spot) > 0.0:
+				_failures.append("at %dx nothing spills at %s." % [scale, spot - FLAME_AT])
+		_expect_close("at %dx past the bloom %s" % [scale, words], _game_pixel(image, past, scale), _game_pixel_drawn(), 0.0)
+		var mixed: int = 0
+		for y: int in range(-5, 6):
+			for x: int in range(-5, 6):
+				mixed += 0 if _is_whole(image, FLAME_AT + Vector2i(x, y), scale) else 1
+		if mixed > 0:
+			_failures.append("at %dx %d game pixels round the flame are not one colour." % [scale, mixed])
+	_effects.set_lights([])
+
+
+## The colour the picture has at game pixel `pixel`, as the screen holds it.
+func _drawn_at(pixel: Vector2i) -> Color:
+	if absi(pixel.x - FLAME_AT.x) <= 1 and absi(pixel.y - FLAME_AT.y) <= 1:
+		return Color.WHITE
+	return _game_pixel_drawn()
+
+
+## ScreenLook.spread() at `pixel`, from the picture's known colours.
+func _spread_at(pixel: Vector2i) -> float:
+	var near: Array = []
+	var far: Array = []
+	for y: int in range(-1, 2):
+		for x: int in range(-1, 2):
+			if x == 0 and y == 0:
+				continue
+			near.append(_drawn_at(pixel + Vector2i(x, y)))
+			far.append(_drawn_at(pixel + Vector2i(x, y) * 2))
+	return _look.spread(_drawn_at(pixel), near, far)
 
 
 ## The grey as the screen holds it (8 bits a part), which is what the shader grades.

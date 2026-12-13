@@ -140,3 +140,97 @@ func test_a_broken_grade_is_named() -> void:
 	assert_array(Array(ScreenLook.problems({"vignette": vignette, "grade": [{"at": "12:00", "shift": [0, 0, 0]}, {"at": "08:00", "shift": [0, 0, 0]}]}))).has_size(1)
 	assert_array(Array(ScreenLook.problems({"vignette": vignette, "grade": [{"at": "21:00", "shift": [0, 0, 0]}, {"at": "01:00", "shift": [0, 0, 0]}]}))).override_failure_message("past midnight is later").is_empty()
 	assert_array(ScreenLook.new({"vignette": vignette}).grade).override_failure_message("left out: none").is_empty()
+
+
+# --- Step 3: the glow ---------------------------------------------------------
+
+func _light(kind: StringName, at: Vector2 = Vector2(100, 50), radius: float = 30.0, flickers: bool = false) -> Dictionary:
+	return AreaLighting.light(at, radius, Ambience.FIRE, kind, 0.4, flickers)
+
+
+func test_the_emitters_are_the_glowing_lights_that_bloom() -> void:
+	var look: ScreenLook = _look()
+	var wisp: Dictionary = _light(AreaLighting.GLOW)
+	wisp["bloom"] = false
+	var shown: Array = [_light(AreaLighting.POOL), _light(AreaLighting.GLOW, Vector2(10, 20), 30.0, true), wisp, _light(AreaLighting.GLOW, Vector2(40, 8), 20.0)]
+	var made: Array = look.emitters(shown, Transform2D.IDENTITY)
+	assert_int(made.size()).override_failure_message("no pool, no wisp").is_equal(2)
+	assert_that(made[0]["at"]).is_equal(Vector2(10, 20))
+	assert_float(float(made[0]["radius"])).is_equal_approx(30.0 * look.glow_reach, 0.0001)
+	# The flickering light and the steady one bloom alike.
+	assert_float(float(made[0]["strength"])).is_equal(look.glow_strength)
+	assert_float(float(made[1]["strength"])).is_equal(look.glow_strength)
+
+
+func test_the_emitters_are_put_on_the_screen_by_the_camera() -> void:
+	var look: ScreenLook = _look()
+	var canvas: Transform2D = Transform2D(0.0, Vector2(2, 2), 0.0, Vector2(-30, 12))
+	var made: Array = look.emitters([_light(AreaLighting.GLOW, Vector2(100, 50), 30.0)], canvas)
+	assert_that(made[0]["at"]).is_equal(Vector2(170, 112))
+	assert_float(float(made[0]["radius"])).is_equal_approx(look.bloom_radius(30.0) * 2.0, 0.0001)
+
+
+func test_no_more_emitters_than_lights_may_be_shown() -> void:
+	var shown: Array = []
+	for i: int in 20:
+		shown.append(_light(AreaLighting.GLOW, Vector2(i * 10, 0)))
+	assert_int(_look().emitters(shown, Transform2D.IDENTITY).size()).is_equal(ScreenLook.MAX_EMITTERS)
+	assert_int(ScreenLook.MAX_EMITTERS).is_equal(AreaLighting.MAX_LIGHTS)
+
+
+func _ring(color: Color) -> Array:
+	var out: Array = []
+	for i: int in 8:
+		out.append(color)
+	return out
+
+
+func test_a_pixel_with_only_dark_round_it_gets_no_glow() -> void:
+	var look: ScreenLook = _look()
+	assert_float(look.spread(AreaLighting.DARK, _ring(AreaLighting.DARK), _ring(AreaLighting.DARK))).is_equal(0.0)
+	assert_float(look.spread(Color.BLACK, _ring(Color(0.6, 0.6, 0.6)), _ring(Color(0.6, 0.6, 0.6)))).override_failure_message("nothing under the threshold spills").is_equal(0.0)
+	var added: Color = ScreenLook.glow_added(look.spread(AreaLighting.DARK, _ring(AreaLighting.DARK), _ring(AreaLighting.DARK)), Ambience.FIRE, look.glow_strength, 0.0)
+	assert_float(added.r + added.g + added.b).is_equal(0.0)
+
+
+func test_a_flame_spills_onto_what_is_beside_it() -> void:
+	var look: ScreenLook = _look()
+	var near: Array = _ring(AreaLighting.DARK)
+	near[0] = Color(1.0, 0.9, 0.4)
+	var spilled: float = look.spread(AreaLighting.DARK, near, _ring(AreaLighting.DARK))
+	assert_float(spilled).is_greater(0.0)
+	var far: Array = _ring(AreaLighting.DARK)
+	far[0] = Color(1.0, 0.9, 0.4)
+	assert_float(look.spread(AreaLighting.DARK, _ring(AreaLighting.DARK), far)).override_failure_message("two pixels off spills less").is_less(spilled)
+	# What is bright already takes none: the flame keeps its own colours.
+	assert_float(look.spread(Color.WHITE, _ring(Color.WHITE), _ring(Color.WHITE))).is_equal(0.0)
+	assert_float(look.spread(AreaLighting.DARK, _ring(Color.WHITE), _ring(Color.WHITE))).is_equal(1.0)
+
+
+func test_the_glow_fades_to_its_circle_s_edge() -> void:
+	var look: ScreenLook = _look()
+	var middle: Color = ScreenLook.glow_added(0.5, Ambience.FIRE, look.glow_strength, 0.0)
+	var halfway: Color = ScreenLook.glow_added(0.5, Ambience.FIRE, look.glow_strength, 0.5)
+	assert_float(middle.r).is_greater(halfway.r)
+	assert_float(halfway.r).is_greater(0.0)
+	assert_float(ScreenLook.glow_added(0.5, Ambience.FIRE, look.glow_strength, 1.0).r).is_equal(0.0)
+	assert_float(ScreenLook.glow_added(0.5, Ambience.FIRE, look.glow_strength, 1.3).r).is_equal(0.0)
+
+
+func test_a_bloom_stays_inside_its_light() -> void:
+	var look: ScreenLook = _look()
+	assert_float(look.glow_reach).is_greater(0.0)
+	assert_float(look.glow_reach).is_less_equal(1.0)
+	# The smallest glowing light (a crystal's 18) holds its bloom and the samples' reach.
+	assert_float(look.bloom_radius(18.0) + ScreenLook.SAMPLE_REACH).is_less_equal(18.0)
+
+
+func test_a_broken_glow_is_named() -> void:
+	var vignette: Dictionary = {"from": 0.5, "corner": 0.1}
+	assert_array(Array(ScreenLook.problems({"vignette": vignette, "glow": "soft"}))).has_size(1)
+	assert_array(Array(ScreenLook.problems({"vignette": vignette, "glow": {"reach": 1.5, "threshold": 0.7, "strength": 1.0}}))).has_size(1)
+	assert_array(Array(ScreenLook.problems({"vignette": vignette, "glow": {"reach": 0.6, "threshold": 1.0, "strength": 1.0}}))).has_size(1)
+	assert_array(Array(ScreenLook.problems({"vignette": vignette, "glow": {"reach": 0.6, "threshold": 0.7, "strength": 9.0}}))).has_size(1)
+	assert_array(Array(ScreenLook.problems({"vignette": vignette, "glow": {"reach": 0.6, "threshold": 0.7, "strength": 1.0}}))).is_empty()
+	assert_array(_look().emitters([_light(AreaLighting.GLOW)], Transform2D.IDENTITY)).has_size(1)
+	assert_array(ScreenLook.new({"vignette": vignette, "glow": {"reach": 0.6, "threshold": 0.7, "strength": 0.0}}).emitters([_light(AreaLighting.GLOW)], Transform2D.IDENTITY)).override_failure_message("no strength, no emitters").is_empty()

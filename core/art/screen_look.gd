@@ -16,8 +16,33 @@ extends RefCounted
 ## white (noon's white light stays white: "Daylight only") and nothing at black (the dark stays
 ## dark). Indoors, underground and in a `dark` area there is none: their ambient colours set their
 ## mood already.
+##
+## The glow (step 3): what glows is the game's own list of lights, never brightness alone. Each
+## of the area's GLOW lights (a flame, a lamp, a crystal, the lava) is an `emitter` with a bloom
+## circle (its radius times `glow_reach`); inside it, the bright pixels of the flame itself (those
+## above `glow_threshold` in their brightest part) spill over their edge, 1 and 2 art pixels out,
+## in the light's colour, fading to the circle's edge (`spread()`, `glow_added()`). The light falls
+## on what is not bright already: the flame, the lava and the crystal keep their own colours, and
+## the ground round them takes the glow. A pale wall far
+## from every light never glows, a pixel with only dark round it never does (the crypt's dark stays
+## dark). Every light blooms alike (`glow_strength`), never with the flicker: the glow adds no
+## motion, and a small flame (a lamp's pane) spills little because it has few bright pixels.
+## A light marked `"bloom": false` (a Bogwisp's, the hero's Lantern, which has no flame drawn) is
+## never an emitter.
 
-const DEFAULTS: Dictionary = {"vignette": {"from": 0.55, "corner": 0.12}}
+const DEFAULTS: Dictionary = {
+	"vignette": {"from": 0.55, "corner": 0.12},
+	"glow": {"reach": 0.6, "threshold": 0.7, "strength": 0.7},
+}
+## The most emitters at once (AreaLighting.MAX_LIGHTS: no more lights are ever shown).
+const MAX_EMITTERS: int = 14
+## How the samples round an art pixel count (the shader's own): the 8 beside it, and the 8 two art
+## pixels off. Their weights add up to SAMPLE_TOTAL.
+const SAMPLE_NEAR: float = 0.5
+const SAMPLE_FAR: float = 0.25
+const SAMPLE_TOTAL: float = 8.0 * SAMPLE_NEAR + 8.0 * SAMPLE_FAR
+## How far the samples reach, in art pixels: a bloom spills no further past its circle's edge.
+const SAMPLE_REACH: float = 2.0
 ## How a colour's brightness is reached from its parts (the shader's own).
 const LUMA: Vector3 = Vector3(0.299, 0.587, 0.114)
 ## The most a grade's shift may move a part (the rules are refused past it).
@@ -29,6 +54,11 @@ var vignette_from: float
 var vignette_corner: float
 ## The grade: [minute of the day (since the midnight the day began on), shift (Vector3)], in order.
 var grade: Array = []
+## The glow: a light's bloom circle as a share of its radius, how bright the brightest part of a
+## pixel must be to spill (0 to 1), and how strongly it spills (0 to 2).
+var glow_reach: float
+var glow_threshold: float
+var glow_strength: float
 
 
 ## `day_starts` is the minute the day begins (DayClock.starts): a time before it is in the small
@@ -37,6 +67,10 @@ func _init(rules: Dictionary = {}, day_starts: int = 360) -> void:
 	var vignette: Dictionary = rules.get("vignette", DEFAULTS["vignette"]) if rules.get("vignette") is Dictionary else DEFAULTS["vignette"]
 	vignette_from = clampf(float(vignette.get("from", DEFAULTS["vignette"]["from"])), 0.0, 0.99)
 	vignette_corner = clampf(float(vignette.get("corner", DEFAULTS["vignette"]["corner"])), 0.0, 1.0)
+	var glow: Dictionary = rules["glow"] if rules.get("glow") is Dictionary else {}
+	glow_reach = clampf(float(glow.get("reach", DEFAULTS["glow"]["reach"])), 0.0, 1.0)
+	glow_threshold = clampf(float(glow.get("threshold", DEFAULTS["glow"]["threshold"])), 0.0, 0.99)
+	glow_strength = clampf(float(glow.get("strength", DEFAULTS["glow"]["strength"])), 0.0, 2.0)
 	if problems_of_grade(rules.get("grade", []), day_starts).is_empty():
 		for stop: Dictionary in rules.get("grade", []):
 			var at: int = DayClock.parse(str(stop["at"]))
@@ -84,6 +118,62 @@ func does_nothing(dark: bool) -> bool:
 	return corner_for(dark) <= 0.0 and (dark or grade.is_empty())
 
 
+## How far a light of `radius` blooms: its bloom circle's radius, in the light's own units.
+func bloom_radius(radius: float) -> float:
+	return radius * glow_reach
+
+
+## The emitters among `shown` (AreaLighting.light dictionaries, as the area's lighting shows them):
+## the GLOW lights not marked `"bloom": false`, at most MAX_EMITTERS, each as
+## {"at" (screen px), "radius" (its bloom circle, screen px), "color", "strength"}, put on the screen
+## by `canvas` (the world's canvas transform). The strength is the rules' own, the same for every
+## light: never the light's flicker, nor the night's dimming of a lamp's glow.
+func emitters(shown: Array, canvas: Transform2D) -> Array:
+	var out: Array = []
+	if glow_strength <= 0.0:
+		return out
+	var scale: float = canvas.get_scale().x
+	for light: Dictionary in shown:
+		if light.get("kind") != AreaLighting.GLOW or not light.get("bloom", true):
+			continue
+		out.append({
+			"at": canvas * (light["at"] as Vector2),
+			"radius": bloom_radius(float(light["radius"])) * scale,
+			"color": light["color"],
+			"strength": glow_strength,
+		})
+		if out.size() >= MAX_EMITTERS:
+			break
+	return out
+
+
+## How much of `color` spills: 0 up to the threshold in its brightest part, then up to 1 at white.
+func over_threshold(color: Color) -> float:
+	var brightest: float = maxf(color.r, maxf(color.g, color.b))
+	return clampf((brightest - glow_threshold) / (1.0 - glow_threshold), 0.0, 1.0)
+
+
+## How much spills into an art pixel from round it (the shader's own sum): `near` are the 8 beside
+## it and `far` the 8 two art pixels off; `middle`, its own colour, takes less the brighter it is
+## already, and none at white. 0 to 1.
+func spread(middle: Color, near: Array, far: Array) -> float:
+	var sum: float = 0.0
+	for color: Color in near:
+		sum += over_threshold(color) * SAMPLE_NEAR
+	for color: Color in far:
+		sum += over_threshold(color) * SAMPLE_FAR
+	return sum / SAMPLE_TOTAL * (1.0 - over_threshold(middle))
+
+
+## The light added to a pixel by one emitter (its colour and strength) at `share` of the way out
+## to its bloom circle's edge, where `spread` spills there: none at the edge or past it.
+static func glow_added(spread_here: float, color: Color, strength: float, share: float) -> Color:
+	if share >= 1.0 or spread_here <= 0.0:
+		return Color(0, 0, 0, 0)
+	var amount: float = spread_here * strength * (1.0 - smoothstep(0.0, 1.0, share))
+	return Color(color.r * amount, color.g * amount, color.b * amount, 0.0)
+
+
 ## What the game pixel `pixel` (whole numbers, 0 to `picture` - 1) of a picture of `picture`
 ## pixels is multiplied by: 1 in the middle, 1 - `corner` at most. The shader's own sum.
 func vignette_at(pixel: Vector2, picture: Vector2, corner: float = -1.0) -> float:
@@ -106,6 +196,17 @@ static func problems(rules: Dictionary) -> PackedStringArray:
 	if not _is_number(vignette.get("corner")) or float(vignette["corner"]) < 0.0 or float(vignette["corner"]) > 1.0:
 		out.append("'vignette.corner' must be a share from 0 to 1.")
 	out.append_array(problems_of_grade(rules.get("grade", [])))
+	if rules.has("glow"):
+		var glow: Variant = rules["glow"]
+		if typeof(glow) != TYPE_DICTIONARY:
+			out.append("'glow' must be an object with 'reach', 'threshold' and 'strength'.")
+		else:
+			if not _is_number(glow.get("reach")) or float(glow["reach"]) <= 0.0 or float(glow["reach"]) > 1.0:
+				out.append("'glow.reach' must be a share above 0, up to 1 (a bloom stays inside its light).")
+			if not _is_number(glow.get("threshold")) or float(glow["threshold"]) < 0.0 or float(glow["threshold"]) >= 1.0:
+				out.append("'glow.threshold' must be a share from 0 up to (not including) 1.")
+			if not _is_number(glow.get("strength")) or float(glow["strength"]) < 0.0 or float(glow["strength"]) > 2.0:
+				out.append("'glow.strength' must be a number from 0 to 2.")
 	return out
 
 

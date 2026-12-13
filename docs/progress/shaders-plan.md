@@ -358,3 +358,106 @@ costs nothing that can be measured here.
 
 **For CLAUDE.md (the coordinator's):** step 2 built; capture shots end at 280 (278 to 280 the
 grade's); the grade is outdoors only, none in a house, underground or the crypt.
+
+## Step 3 as built (2026-12-13): the glow
+
+**Waiting for the user's review.** Not played by hand. **One thing for the user to decide: its
+cost in the crypt is over the 1 ms budget** (below).
+
+- **`data/rules/screen.json`** gains `"glow": { "reach": 0.6, "threshold": 0.7, "strength": 0.7 }`
+  (the schema and the example too).
+- **`ScreenLook`**: `bloom_radius()`, `emitters(shown, canvas)` (the GLOW lights not marked
+  `"bloom": false`, at most 14, on the screen by the canvas transform), `over_threshold()`,
+  `spread()` and `glow_added()` (the shader's own sums), and the glow's `problems()`.
+- **The shader**, before the grade and the vignette: inside each emitter's bloom circle, the
+  pixels round this art pixel (8 beside it, 8 two off) that are brighter than the threshold in
+  their brightest part spill into it, in the emitter's colour, fading to the circle's edge, and
+  the more so the less bright it is already. Worked once per art pixel (a game pixel outdoors,
+  two indoors and underground, where the camera's zoom is 2), from the art pixels' own colours.
+- **`ScreenEffects.set_lights()`**, from the area's `_update_light()`; the emitters are placed again
+  at `RenderingServer.frame_pre_draw` with the camera's transform as it is drawn.
+- **What blooms:** hearths, candles, lamps and lanterns once lit, torches, crystals, the lava's
+  blocks, the furnace, lamp posts. **Never:** a Bogwisp's light (lit, unlit, flaring or darting:
+  `Enemy.glow_now()` marks it) and **the hero's Lantern** (no flame of it is drawn on him, so its
+  bloom would only light pale ground near him: a choice made in building).
+- **Changed from the plan in building:**
+  - every light blooms with the same strength, not its own: the night halves a lamp's glow
+    (the polish plan's G6), and its bloom could not be seen at all;
+  - the light spills onto what is not bright already: the first try brightened the lava and the
+    braziers themselves rather than their edges.
+- **The crypt:** no vignette, no grade; the layer shows while a torch's bloom is in sight, else it
+  is hidden as in step 1. Every bloom circle, and the samples' reach past it, lies inside a rule's
+  light (a test), and a pixel with only dark round it gets nothing (a test, and the windowed check).
+
+**Checks:**
+- **Tests:** `screen_look_test.gd` (21) and `screen_effects_test.gd` (12):
+  - which lights are emitters, put by the camera, at most 14;
+  - every light alike, never the flicker;
+  - dark round a pixel gives nothing, a flame spills, what is bright takes none;
+  - the fade to the edge, a bloom inside its light, broken rules named;
+  - the farmhouse's flames at zoom 2;
+  - nothing blooms in the village by day, and the lamps bloom at night;
+  - none with the setting off;
+  - the crypt's blooms inside the rules' lights;
+  - the wisps and the Lantern never bloom.
+- **The whole suite:** 1,717 cases, 0 failures.
+- **`tools/screen_check.gd`** gains a white "flame": the grey beside it reads back exactly as
+  `ScreenLook` says, the flame stays white, nothing changes past the bloom or with no light, and
+  each game pixel round it is one colour. Every check holds at 3x and 2x.
+- **`tools/motion_film.gd ... glow`** (the village at 22:00, 120 Hz): 231 pictures, 3 emitters in
+  each, every one 0.000 game px from where the camera put its lamp in that picture.
+
+**Pictures** (`docs/progress/shaders/step-3/`, step 2 on the left, step 3 on the right):
+- shots 273 (the village's lamps at night), 274 (the farmhouse's hearth and candle), 276 (the
+  crypt), 280 (Willowmere at night), and four new ones:
+  - 281, a crystal in the keep;
+  - 282, the Ember Hollow's lava;
+  - 283, the crypt by its first torches;
+  - 284, floor 8's Bogwisps by the Lantern, which do not bloom;
+- each at half size, with a close crop where the glow is.
+
+The glow is soft, as the plan asked: a warm rim round the flames, a red one round the crystal, a
+faint warmth in the lava's dark crust, and only a little round a village lamp's small pane.
+
+**The numbers** (`tools/perf.gd`, the same laptop and window; raw in
+`docs/progress/shaders/step-3/perf/`):
+- **Draw calls:** one more in three places.
+- **Where nothing blooms or little does,** hiding the look in the same run saves -1.3 to 0.8 ms,
+  as in step 2.
+- **The crypt is over the budget.** Hiding the look there saved 1.9 ms in the full run, and 1.6 ms
+  at the median of seven runs of the crypt alone. Those runs ranged from -0.2 to 3.7 ms as the
+  laptop warmed.
+- **Most of that is the layer itself.** Step 1 kept the layer hidden in the crypt; it now shows
+  there for the torches. With the glow's sums taken out of the shader, the bare layer saved 0.6,
+  2.1 and 2.8 ms in three runs.
+- Eight samples in place of sixteen made no difference that could be measured.
+
+**The choice:** keep the glow in the crypt as built, or leave a `dark` area with no layer at all,
+as before this step.
+
+| place | frame ms, step 2 -> 3 | GPU ms, step 2 -> 3 | draw calls | hiding the look saves |
+|---|---|---|---|---|
+| crypt | 4.32 -> 5.97 | 3.55 -> 4.49 | 63 -> 64 | 1.94 |
+| home | 2.42 -> 2.63 | 1.72 -> 1.92 | 37 -> 37 | -0.13 |
+| homestead_animals | 3.84 -> 3.88 | 1.90 -> 1.69 | 220 -> 220 | -1.32 |
+| homestead_built | 2.99 -> 2.24 | 1.38 -> 1.36 | 63 -> 63 | -0.07 |
+| homestead_built_night | 2.10 -> 2.26 | 1.34 -> 1.36 | 65 -> 65 | -0.51 |
+| keep | 2.30 -> 2.15 | 1.65 -> 1.63 | 63 -> 63 | -0.25 |
+| north_fields | 2.41 -> 2.46 | 1.32 -> 1.32 | 75 -> 78 | 0.10 |
+| old_wood | 2.58 -> 2.43 | 1.53 -> 1.76 | 81 -> 81 | -0.28 |
+| quarry_deep | 3.00 -> 2.87 | 2.24 -> 2.31 | 39 -> 39 | 0.84 |
+| village_night | 3.01 -> 3.56 | 1.52 -> 2.14 | 78 -> 81 | 0.30 |
+| village_noon | 3.04 -> 3.63 | 1.35 -> 1.49 | 74 -> 75 | 0.19 |
+| willowmere_night | 4.99 -> 4.96 | 4.53 -> 4.53 | 64 -> 64 | 0.42 |
+
+**Known issues:**
+- The crypt's cost, above.
+- A village lamp's bloom is faint: its lit pane is two pixels. `glow.strength` in `screen.json`
+  turns every light's bloom up or down.
+
+**For CLAUDE.md (the coordinator's):**
+- The shaders plan's three steps are built.
+- Capture shots end at 284 (281 to 284 are the glow's).
+- `tools/motion_film.gd` takes `glow`.
+- A light marked `"bloom": false` never blooms (a Bogwisp's, the hero's Lantern).
+- In the crypt the layer shows while a torch blooms.

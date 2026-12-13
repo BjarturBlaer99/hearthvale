@@ -454,6 +454,16 @@
               "corner": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much darker the very corners are (0 none, 1 black)." }
             }
           },
+          "glow": {
+            "type": "object",
+            "description": "The bloom round the area's glowing lights (never the Bogwisp's or the hero's Lantern): inside each light's bloom circle, the bright pixels of its flame spill 1 and 2 art pixels out, in the light's colour.",
+            "required": ["reach", "threshold", "strength"],
+            "properties": {
+              "reach": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "A light's bloom circle as a share of its radius." },
+              "threshold": { "type": "number", "minimum": 0, "exclusiveMaximum": 1, "description": "How bright a pixel's brightest part must be to spill." },
+              "strength": { "type": "number", "minimum": 0, "maximum": 2, "description": "How strongly it spills, the same for every light." }
+            }
+          },
           "grade": {
             "type": "array",
             "description": "Outdoors, the shift of each colour by the hour, from the day's start to its end, eased between: most in the middle tones, none at white or black. None indoors, underground or in a dark area.",

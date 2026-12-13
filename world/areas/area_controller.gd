@@ -2069,6 +2069,9 @@ func _update_light() -> void:
 		buildings.glow.set_lit(GameState.day_clock().lamps_lit(GameState.minute))
 	var room: Rect2i = RoomGrid.camera_rect(player.motor.cell, room_size, grid.size, GreyboxTiles.TILE_SIZE)
 	lighting.show_lights(scene_lights(), Rect2(room))
+	# The glow over the screen blooms round the glowing lights shown (the shaders plan, step 3).
+	if screen_effects != null:
+		screen_effects.set_lights(lighting.shown)
 
 
 ## Small still details on the ground (the warm-ground plan, step 3), for show only: just above
@@ -2193,7 +2196,7 @@ func scene_lights() -> Array:
 			out.append(AreaLighting.light(rule["at"], float(rule["radius"]), RULE_TINT, AreaLighting.POOL, 1.0, false, true))
 		for glow: Dictionary in glows:
 			if _inside_a_core(glow, rules):
-				out.append(AreaLighting.light(glow["at"], float(glow["radius"]), glow["color"], AreaLighting.GLOW, float(glow["strength"]), glow["flickers"]))
+				out.append(_blooming(glow, AreaLighting.light(glow["at"], float(glow["radius"]), glow["color"], AreaLighting.GLOW, float(glow["strength"]), glow["flickers"])))
 		return out
 	# Indoors the hero stands in a pool of his own. Outdoors the night is dim, not dark, and
 	# only lamps make pools.
@@ -2212,8 +2215,16 @@ func scene_lights() -> Array:
 			out.append(AreaLighting.light(glow["at"], float(glow["radius"]) * Ambience.REACH, pool_color, AreaLighting.POOL, pool_strength, glow["flickers"]))
 		var reach: float = float(glow["radius"]) * (Ambience.NIGHT_GLOW_REACH if lamp_at_night else 1.0)
 		var shine: float = float(glow["strength"]) * (Ambience.NIGHT_GLOW_STRENGTH if lamp_at_night else 1.0)
-		out.append(AreaLighting.light(glow["at"], reach, glow["color"], AreaLighting.GLOW, shine, glow["flickers"]))
+		out.append(_blooming(glow, AreaLighting.light(glow["at"], reach, glow["color"], AreaLighting.GLOW, shine, glow["flickers"])))
 	return out
+
+
+## `light` (made from `glow`), marked as never blooming over the screen when the glow says so (a
+## Bogwisp's, the hero's Lantern: ScreenLook.emitters).
+static func _blooming(glow: Dictionary, light: Dictionary) -> Dictionary:
+	if not glow.get("bloom", true):
+		light["bloom"] = false
+	return light
 
 
 ## Everything that glows right now (Ambience.glow dictionaries): the tiles that give light,
@@ -2243,7 +2254,10 @@ func glows_now() -> Array:
 				out.append(post_glow)
 	var radius: float = hero_light_radius()
 	if radius > DIM_RADIUS:
-		out.append(Ambience.glow(player.position + Vector2(0, -8), radius * 0.5, Ambience.LAMP, 0.16, true))
+		# The Lantern has no flame drawn on him: its light never blooms over the screen.
+		var lantern: Dictionary = Ambience.glow(player.position + Vector2(0, -8), radius * 0.5, Ambience.LAMP, 0.16, true)
+		lantern["bloom"] = false
+		out.append(lantern)
 	return out
 
 
