@@ -137,6 +137,9 @@ var room_mask: RoomMask
 var ambience: StringName = Ambience.OUTDOOR
 ## The area's ambient colour and its real lights (P1b).
 var lighting: AreaLighting
+## The look over the screen (the shaders plan): the vignette and the grade, on a canvas layer of
+## its own between the world and the HUD. For show only.
+var screen_effects: ScreenEffects
 ## The glows of the tiles that give light (lamp posts, hearths, candles): they never move.
 var tile_glows: Array = []
 ## The trees, standing up from the ground and sorted by depth with everyone else (P1c).
@@ -359,6 +362,7 @@ func _ready() -> void:
 	EventBus.quest_updated.connect(_tips_changed.unbind(1))
 	EventBus.day_started.connect(_tips_changed.unbind(1))
 	EventBus.settings_changed.connect(_tips_changed)
+	EventBus.settings_changed.connect(_screen_effects_changed)
 	EventBus.energy_changed.connect(_tips_on_energy)
 	EventBus.slept.connect(_on_slept)
 	EventBus.energy_changed.connect(_on_energy_changed)
@@ -2055,6 +2059,9 @@ func _update_light() -> void:
 		return
 	if has_daylight():
 		lighting.set_ambient(GameState.daylight())
+	# The look's grade follows the hour outdoors (the shaders plan, step 2); none elsewhere.
+	if screen_effects != null:
+		screen_effects.set_grade(GameState.screen_look().grade_at(GameState.minute, has_daylight(), dark))
 	if windows != null:
 		windows.set_lit(GameState.day_clock().lamps_lit(GameState.minute))
 	# The windows of the buildings on his land (tool polish, D11), with the same lamps.
@@ -2062,6 +2069,9 @@ func _update_light() -> void:
 		buildings.glow.set_lit(GameState.day_clock().lamps_lit(GameState.minute))
 	var room: Rect2i = RoomGrid.camera_rect(player.motor.cell, room_size, grid.size, GreyboxTiles.TILE_SIZE)
 	lighting.show_lights(scene_lights(), Rect2(room))
+	# The glow over the screen blooms round the glowing lights shown (the shaders plan, step 3).
+	if screen_effects != null:
+		screen_effects.set_lights(lighting.shown)
 
 
 ## Small still details on the ground (the warm-ground plan, step 3), for show only: just above
@@ -2084,6 +2094,9 @@ func _add_ambience() -> void:
 	if not dark and Ambience.has_own_ambient(area_id):
 		lighting.set_ambient(Ambience.own_ambient(area_id, lighting.ambient))
 	add_child(lighting)
+	var look_layer: CanvasLayer = ScreenEffects.make(GameState.screen_look(), dark, Settings.data.screen_effects)
+	add_child(look_layer)
+	screen_effects = ScreenEffects.of(look_layer)
 	var decor: TileMapLayer = get_node_or_null(^"Decor") as TileMapLayer
 	# The plot (P3) is a bed of soil: the flowers that grew on its cells are taken off.
 	for child: Node in get_children():
@@ -2183,7 +2196,7 @@ func scene_lights() -> Array:
 			out.append(AreaLighting.light(rule["at"], float(rule["radius"]), RULE_TINT, AreaLighting.POOL, 1.0, false, true))
 		for glow: Dictionary in glows:
 			if _inside_a_core(glow, rules):
-				out.append(AreaLighting.light(glow["at"], float(glow["radius"]), glow["color"], AreaLighting.GLOW, float(glow["strength"]), glow["flickers"]))
+				out.append(_blooming(glow, AreaLighting.light(glow["at"], float(glow["radius"]), glow["color"], AreaLighting.GLOW, float(glow["strength"]), glow["flickers"])))
 		return out
 	# Indoors the hero stands in a pool of his own. Outdoors the night is dim, not dark, and
 	# only lamps make pools.
@@ -2202,8 +2215,16 @@ func scene_lights() -> Array:
 			out.append(AreaLighting.light(glow["at"], float(glow["radius"]) * Ambience.REACH, pool_color, AreaLighting.POOL, pool_strength, glow["flickers"]))
 		var reach: float = float(glow["radius"]) * (Ambience.NIGHT_GLOW_REACH if lamp_at_night else 1.0)
 		var shine: float = float(glow["strength"]) * (Ambience.NIGHT_GLOW_STRENGTH if lamp_at_night else 1.0)
-		out.append(AreaLighting.light(glow["at"], reach, glow["color"], AreaLighting.GLOW, shine, glow["flickers"]))
+		out.append(_blooming(glow, AreaLighting.light(glow["at"], reach, glow["color"], AreaLighting.GLOW, shine, glow["flickers"])))
 	return out
+
+
+## `light` (made from `glow`), marked as never blooming over the screen when the glow says so (a
+## Bogwisp's, the hero's Lantern: ScreenLook.emitters).
+static func _blooming(glow: Dictionary, light: Dictionary) -> Dictionary:
+	if not glow.get("bloom", true):
+		light["bloom"] = false
+	return light
 
 
 ## Everything that glows right now (Ambience.glow dictionaries): the tiles that give light,
@@ -2233,7 +2254,10 @@ func glows_now() -> Array:
 				out.append(post_glow)
 	var radius: float = hero_light_radius()
 	if radius > DIM_RADIUS:
-		out.append(Ambience.glow(player.position + Vector2(0, -8), radius * 0.5, Ambience.LAMP, 0.16, true))
+		# The Lantern has no flame drawn on him: its light never blooms over the screen.
+		var lantern: Dictionary = Ambience.glow(player.position + Vector2(0, -8), radius * 0.5, Ambience.LAMP, 0.16, true)
+		lantern["bloom"] = false
+		out.append(lantern)
 	return out
 
 
@@ -2705,6 +2729,12 @@ func _tracker_changed() -> void:
 ## A tip's moment may have come: the next look asks (the UI plan's step 4).
 func _tips_changed() -> void:
 	_tips_due = true
+
+
+## Settings' "Screen effects" may have changed: the look follows it at once.
+func _screen_effects_changed() -> void:
+	if screen_effects != null:
+		screen_effects.set_enabled(Settings.data.screen_effects)
 
 
 ## The energy has changed: a tip may want it lower than it was, so the next look asks, once a

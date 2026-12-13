@@ -514,6 +514,25 @@ const SHOTS: Array = [
 	["269_tip_night", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tip:night"],
 	["270_tip_build_mode", &"homestead", Vector2i(30, 13), Vector2.RIGHT, 0, "tip:build_mode"],
 	["271_tip_the_quarry", &"quarry", Vector2i(2, 4), Vector2.RIGHT, 0, "tip:the_quarry"],
+	# The look over the screen (the shaders plan, 2026-12-13): the same places before and after
+	# each step. Step 1, the vignette: the village at noon and at night, the farmhouse, a quarry
+	# floor, the crypt (no look: it is left as it is), and the settings with "Screen effects".
+	["272_screen_village_noon", &"village", Vector2i(23, 20), Vector2.DOWN, 0, ""],
+	["273_screen_village_night", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "time:22:00"],
+	["274_screen_the_farmhouse", &"home", Vector2i(5, 6), Vector2.UP, 0, "time:21:00"],
+	["275_screen_quarry_floor_5", &"quarry_5", Vector2i(2, 5), Vector2.RIGHT, 0, ""],
+	["276_screen_the_crypt", &"crypt", Vector2i(22, 30), Vector2.UP, 0, ""],
+	["277_screen_settings", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "settings"],
+	# Step 2, the grade (with 272 to 274): the village at dawn and at dusk, Willowmere at night.
+	["278_screen_village_dawn", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "time:06:30"],
+	["279_screen_village_dusk", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "time:18:30"],
+	["280_screen_willowmere_night", &"willowmere", Vector2i(21, 14), Vector2.DOWN, 0, "time:22:00"],
+	# Step 3, the glow (with 273, 274 and 280): a crystal in the keep, the Ember Hollow's lava, the
+	# crypt's first torches, and floor 8's Bogwisps by the Lantern (their light never blooms).
+	["281_screen_a_crystal_in_the_keep", &"keep", Vector2i(35, 26), Vector2.DOWN, 0, ""],
+	["282_screen_the_ember_hollow", &"quarry_10", Vector2i(10, 6), Vector2.LEFT, 0, ""],
+	["283_screen_the_crypt_by_its_torches", &"crypt", Vector2i(22, 38), Vector2.UP, 0, ""],
+	["284_screen_wisps_by_the_lantern", &"quarry_8", Vector2i(8, 4), Vector2.LEFT, 0, "lantern"],
 ]
 ## What a tip's shot (262 to 271) sets up for its moment: the hour, his energy, what he carries
 ## before the area loads, and what he takes once it has (the first thing for the hand goes in it).

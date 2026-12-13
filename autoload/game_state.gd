@@ -71,6 +71,7 @@ var _day_clock: DayClock
 var _energy_rules: EnergyRules
 var _attack_rules: AttackRules
 var _block_rules: BlockRules
+var _screen_look: ScreenLook
 var _skills: Skills
 var _friendship: Friendship
 ## The hero's plot (P3): made from the farm's rules when first asked for. Saved.
@@ -278,6 +279,13 @@ func block_rules() -> BlockRules:
 	if _block_rules == null:
 		_block_rules = BlockRules.new(DataRegistry.get_rules(DataRegistry.RULES_SHIELD))
 	return _block_rules
+
+
+## The look over the screen, from data (data/rules/screen.json; the shaders plan). For show only.
+func screen_look() -> ScreenLook:
+	if _screen_look == null:
+		_screen_look = ScreenLook.new(DataRegistry.get_rules(DataRegistry.RULES_SCREEN), day_clock().starts)
+	return _screen_look
 
 
 ## Whether he carries a shield (an item of type `shield`): then the block key raises it.

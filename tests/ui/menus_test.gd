@@ -130,7 +130,7 @@ func test_settings_apply_at_once_are_kept_and_can_hide_the_controls_hint() -> vo
 	menu.choose(PauseMenu.SETTINGS)
 	var settings: SettingsMenu = menu.settings_menu
 	assert_bool(settings.is_open()).is_true()
-	assert_array(Array(settings.shown_lines())).is_equal(["> Music volume: 70%", "  Sound volume: 70%", "  Fullscreen: Off", "  Window size: 3x", "  Controls hint: On", "  Quest tracker: On", "  Tips: On", "  Back"])
+	assert_array(Array(settings.shown_lines())).is_equal(["> Music volume: 70%", "  Sound volume: 70%", "  Fullscreen: Off", "  Window size: 3x", "  Controls hint: On", "  Quest tracker: On", "  Tips: On", "  Screen effects: On", "  Back"])
 	settings.move_cursor(4)
 	settings.change(1)
 	assert_str(settings.shown_lines()[4]).is_equal("> Controls hint: Off")
@@ -154,6 +154,11 @@ func test_settings_apply_at_once_are_kept_and_can_hide_the_controls_hint() -> vo
 	settings.change(1)
 	assert_str(settings.shown_lines()[6]).is_equal("> Tips: Off")
 	assert_bool(Settings.data.show_tips).is_false()
+	# The look over the screen (the shaders plan) is the next line, and is laid off at once.
+	settings.move_cursor(1)
+	settings.change(1)
+	assert_str(settings.shown_lines()[7]).is_equal("> Screen effects: Off")
+	assert_bool(village.screen_effects.visible).override_failure_message("laid off at once").is_false()
 	settings.move_cursor(1)
 	settings.change(1)
 	assert_bool(settings.is_open()).override_failure_message("Back closes it").is_false()

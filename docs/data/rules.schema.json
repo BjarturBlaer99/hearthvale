@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "rules.schema.json",
   "title": "Rules file (data/rules/<id>.json, one set of rules per file)",
-  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) 'attacks' (the sword's four attacks, read by AttackRules) and 'shield' (the shield's block, read by BlockRules) and 'music' (which track of xDeviruchi's pack each tune plays, read by MusicTracks).",
+  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) 'attacks' (the sword's four attacks, read by AttackRules) and 'shield' (the shield's block, read by BlockRules) and 'music' (which track of xDeviruchi's pack each tune plays, read by MusicTracks) and 'screen' (the look laid over the screen of an area, read by ScreenLook; the shaders plan).",
   "type": "object",
   "required": ["id"],
   "properties": {
-    "id": { "enum": ["time", "energy", "hours", "night", "farm", "skills", "friendship", "mine", "crafting", "homestead", "dungeon", "ground_detail", "attacks", "shield", "music"], "description": "Which rules these are." }
+    "id": { "enum": ["time", "energy", "hours", "night", "farm", "skills", "friendship", "mine", "crafting", "homestead", "dungeon", "ground_detail", "attacks", "shield", "music", "screen"], "description": "Which rules these are." }
   },
   "allOf": [
     {
@@ -439,9 +439,48 @@
           }
         }
       }
+    },
+    {
+      "if": { "properties": { "id": { "const": "screen" } } },
+      "then": {
+        "required": ["vignette"],
+        "properties": {
+          "vignette": {
+            "type": "object",
+            "required": ["from", "corner"],
+            "description": "The corners of the picture darken a little (none in a dark area).",
+            "properties": {
+              "from": { "type": "number", "minimum": 0, "exclusiveMaximum": 1, "description": "Where the darkening begins, as a share of the half-diagonal from the middle." },
+              "corner": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much darker the very corners are (0 none, 1 black)." }
+            }
+          },
+          "glow": {
+            "type": "object",
+            "description": "The bloom round the area's glowing lights (never the Bogwisp's or the hero's Lantern): inside each light's bloom circle, the bright pixels of its flame spill 1 and 2 art pixels out, in the light's colour.",
+            "required": ["reach", "threshold", "strength"],
+            "properties": {
+              "reach": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "A light's bloom circle as a share of its radius." },
+              "threshold": { "type": "number", "minimum": 0, "exclusiveMaximum": 1, "description": "How bright a pixel's brightest part must be to spill." },
+              "strength": { "type": "number", "minimum": 0, "maximum": 2, "description": "How strongly it spills, the same for every light." }
+            }
+          },
+          "grade": {
+            "type": "array",
+            "description": "Outdoors, the shift of each colour by the hour, from the day's start to its end, eased between: most in the middle tones, none at white or black. None indoors, underground or in a dark area.",
+            "items": {
+              "type": "object",
+              "required": ["at", "shift"],
+              "properties": {
+                "at": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$", "description": "A time of day." },
+                "shift": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -0.1, "maximum": 0.1 }, "description": "Red, green and blue, added in full to a middle tone." }
+              }
+            }
+          }
+        }
+      }
     }
   ],
-  "$comment": "One entry of allOf for each id: time, energy, hours, night, farm, skills, mine, friendship, crafting, homestead, ground_detail, attacks, shield, music.",
+  "$comment": "One entry of allOf for each id: time, energy, hours, night, farm, skills, mine, friendship, crafting, homestead, ground_detail, attacks, shield, music, screen.",
   "$defs": {
     "time_of_day": { "type": "string", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$", "description": "A time on a 24-hour clock, like \"06:00\"." },
     "span": {

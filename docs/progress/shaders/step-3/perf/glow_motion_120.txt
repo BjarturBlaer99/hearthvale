@@ -1,0 +1,9 @@
+glow_120: 120 Hz (vsync), physics interpolation on, jitter fix 0.00
+  231 pictures in 1.92 s (120.0 a second), 60.0 physics steps a second
+  pictures with the world where it was the picture before: 0 of 230 (0%)
+  different places a second: 120.5; scroll 72.0 game px a second
+  off a steady scroll: 0.009 game px RMS, 0.040 at most (x3 for the screen's pixels)
+  a picture's step: -0.636 to -0.559 game px; frame time 7.81 to 8.84 ms
+  the film's steps (game px): -1.24, -1.14, -1.02, -0.79, -0.74, -0.74, -0.82, -0.71, -0.75, -0.75, -0.89, -0.74, -0.73, -0.82, -0.70
+  the film's frame times (ms): 15.2, 14.2, 13.5, 10.4, 10.2, 11.6, 10.3, 9.6, 10.2, 11.5, 11.7, 10.0, 12.1, 9.3, 10.3
+  the glow: 3 to 3 emitters a picture; the furthest from its lamp: 0.000 game px
