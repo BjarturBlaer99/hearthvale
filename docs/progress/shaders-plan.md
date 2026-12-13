@@ -6,7 +6,8 @@ by day and cooler by night, and the corners darken slightly. They also chose **"
 no wind or sway, and CLAUDE.md's still-world rule stands. They did not pick richer water and lava,
 outlines and hit effects, or a retro screen: none of those is in this plan.
 
-**Status: a plan, waiting for the user's word. Nothing is built.** The coordinator owns `CLAUDE.md`.
+**Status: finished.** The user approved the plan as recommended ("Approve as recommended") and
+each step (below); merged into `main` as pull request 16 on 2026-12-13.
 
 ## 1. How light is drawn today
 
@@ -249,7 +250,7 @@ settings file).
 
 ## Step 1 as built (2026-12-13): the frame and the vignette
 
-**Waiting for the user's review.** Not played by hand.
+**Approved (2026-12-13, "Approve, start step 2").** Not played by hand.
 
 - **`ScreenEffects`** (`world/areas/screen_effects.gd`): a 640x360 `ColorRect` (named `Look`) on a
   `CanvasLayer` named `ScreenEffects` at `ScreenEffects.LAYER` (1), made by the area's
@@ -320,7 +321,7 @@ plan's); `tools/screen_check.gd` among the commands (needs a window).
 
 ## Step 2 as built (2026-12-13): the grade
 
-**Waiting for the user's review.** Not played by hand.
+**Approved (2026-12-13, "Approve, start step 3").** Not played by hand.
 
 - **`data/rules/screen.json`** gains `"grade"`: a shift (red, green, blue) at seven times of the
   day, the light's own times in `time.json`: a warm morning at 06:00 (+0.040, +0.010, -0.030), the
@@ -361,8 +362,8 @@ grade's); the grade is outdoors only, none in a house, underground or the crypt.
 
 ## Step 3 as built (2026-12-13): the glow
 
-**Waiting for the user's review.** Not played by hand. **One thing for the user to decide: its
-cost in the crypt is over the 1 ms budget** (below).
+**Approved (2026-12-13, "Keep it, approve"), the glow kept in the crypt though its cost there is
+over the 1 ms budget** (below). Not played by hand.
 
 - **`data/rules/screen.json`** gains `"glow": { "reach": 0.6, "threshold": 0.7, "strength": 0.7 }`
   (the schema and the example too).
@@ -433,7 +434,7 @@ faint warmth in the lava's dark crust, and only a little round a village lamp's 
 - Eight samples in place of sixteen made no difference that could be measured.
 
 **The choice:** keep the glow in the crypt as built, or leave a `dark` area with no layer at all,
-as before this step.
+as before this step. **The user kept it** ("Keep it, approve").
 
 | place | frame ms, step 2 -> 3 | GPU ms, step 2 -> 3 | draw calls | hiding the look saves |
 |---|---|---|---|---|
