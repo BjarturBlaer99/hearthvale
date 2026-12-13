@@ -197,7 +197,7 @@ over the world in every area, in three steps, each stopped for review: 1 the fra
 vignette, 2 the grade by the hour, 3 the glow round the lights. **All three are built and approved
 (2026-12-13: "Approve, start step 2", "Approve, start step 3", "Keep it, approve") and merged into
 `main` (pull request 16).** The glow costs about 1.6 ms in the crypt, over the plan's 1 ms; the user
-kept it there. Seen in capture shots, a pixel check and a film, not played by hand. Not in it: richer
+kept it there. **The user played it by hand on 2026-12-13: "it feels right".** Not in it: richer
 water and lava, outlines and hit effects, a retro screen. Nothing further is planned: ask before
 building more.
 **The game is called Tabbyhollow (the user's choice, 2026-12-04; `docs/progress/tabbyhollow-rename-plan.md`):**
