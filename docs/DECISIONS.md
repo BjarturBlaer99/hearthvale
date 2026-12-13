@@ -2459,4 +2459,4 @@ building it decided these, none of which the plan named:
     at the median of seven runs, from -0.2 to 3.7 as the laptop warmed); most of it is the layer
     itself, which step 1 kept hidden there: with the glow's sums taken out, the bare layer saved
     0.6, 2.1 and 2.8 ms in three runs. Eight samples in place of sixteen made no difference that
-    could be measured. Left for the user's word (the step's review).
+    could be measured. **The user kept it** (2026-12-13, "Keep it, approve").

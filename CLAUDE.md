@@ -191,6 +191,15 @@ in the mines with the blue things"):** built (2026-12-06, commit 9e25156) and ap
 after the user played it ("Approve"): the three scenes no longer set `dark`, so they are lit as floors 1 to 6; the Bogwisps stay,
 and a Bogwisp still has a body only in the Lantern's light. **The crypt is the only dark area.**
 Floor 7 is still called "The Dark Drift". Pictures in `docs/progress/quarry-no-dark/`.
+**Glow and grading over the screen (the user's request, 2026-12-13: "add shaders", then "Glow and
+grading" and "Keep it still"; `docs/progress/shaders-plan.md`, Q1 to Q9 as recommended):** one shader
+over the world in every area, in three steps, each stopped for review: 1 the frame and a soft
+vignette, 2 the grade by the hour, 3 the glow round the lights. **All three are built and approved
+(2026-12-13: "Approve, start step 2", "Approve, start step 3", "Keep it, approve") and merged into
+`main` (pull request 16).** The glow costs about 1.6 ms in the crypt, over the plan's 1 ms; the user
+kept it there. Seen in capture shots, a pixel check and a film, not played by hand. Not in it: richer
+water and lava, outlines and hit effects, a retro screen. Nothing further is planned: ask before
+building more.
 **The game is called Tabbyhollow (the user's choice, 2026-12-04; `docs/progress/tabbyhollow-rename-plan.md`):**
 built and approved (2026-12-04, "Approve"). The title, the window and the docs say Tabbyhollow;
 **the village keeps the name Hearthvale** (the user's word), with every villager's, sign's and quest's
@@ -284,7 +293,8 @@ in `docs/DECISIONS.md` are superseded.
   plan: `gameplay/art/sword.png`), lights and darkness (`AreaLighting`, `Ambience`), the water's movement
   and reflections, mist, the boxes' frames (`PanelFrame`, from the frame's pieces in `ui_parts`), the
   hearts, the energy bar and the item bar's slots, the title's stars, window and petals, a building
-  site's string and pegs (`BuildingArt.twine()`), lit windows, and the things outlined in
+  site's string and pegs (`BuildingArt.twine()`), lit windows, the look over the screen
+  (`ScreenEffects`: the vignette, the grade and the glow), and the things outlined in
   `PixelGrade.INK` (chests, doors, signposts, pickups, plates, push blocks). The grass's fringe over a
   path, the water's bank and the cliff faces are pictures since the farm look (`ground_edges.png`):
   `HeightShading` still finds the edges and draws the shadows, the lip and the thin dark edges.
@@ -420,6 +430,10 @@ godot --path . -s res://tools/perf.gd -- <output_dir> [spot ...] [quick] [deps]
 # How smoothly the world scrolls as he walks (the polish plan's step C; needs a window; saves nothing)
 godot --path . -s res://tools/motion_film.gd -- <output_dir> rate=120
 godot --path . --fixed-fps 75 -s res://tools/motion_film.gd -- <output_dir> rate=75 fixed
+# ...or the same walk at 22:00, checking the glow sits on its lamp in every picture (the shaders plan)
+godot --path . -s res://tools/motion_film.gd -- <output_dir> rate=120 glow
+# The look over the screen read back pixel by pixel at 3x and 2x (needs a window; saves nothing; exit 0 = every check holds)
+godot --path . -s res://tools/screen_check.gd
 # After adding or editing an art PNG (an Aseprite export), let Godot import it, then check the art
 godot --headless --path . --import
 godot --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd --add res://tests/art --ignoreHeadlessMode --continue
@@ -918,7 +932,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     (`tests/world/story_days_test.gd`), not counted to 150 letters: a stage must end above the line of
     help and be no longer than 200.
   - **Since the farm look's phase E the hero is one cell tall** and no longer hides the cell north
-    of him in a capture shot. `tools/capture.gd`'s shots end at 271 (249 to 271 are the UI plan's; 168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack, 243 and 244 the ladder in sight, 245 the title named Tabbyhollow, 246 to 248 the hero with his backpack, front, back and side; and the films `hero_walk_*`, `hero_run_*`, `hero_stand_*`); its title shot reads (only reads) the player's slot 1 for its
+    of him in a capture shot. `tools/capture.gd`'s shots end at 284 (272 to 284 are the shaders plan's; 249 to 271 the UI plan's; 168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack, 243 and 244 the ladder in sight, 245 the title named Tabbyhollow, 246 to 248 the hero with his backpack, front, back and side; and the films `hero_walk_*`, `hero_run_*`, `hero_stand_*`); its title shot reads (only reads) the player's slot 1 for its
     "Continue" line.
   - **A subagent's scratch folder may hold an earlier subagent's files:** work in a subfolder of your
     own, and never run a script there you did not just write.
@@ -1160,3 +1174,27 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     furnished for their animals, each piece in the cell of what it replaced; a back wall of plaster in
     every timber room (`relief.png`, `WallRelief`); chimneys by roof; the canopy in four tiles laid by
     (x + 2y) mod 4.
+- **The look over the screen (2026-12-13; `docs/progress/shaders-plan.md`, TECH_DESIGN §14):**
+  `ScreenEffects` (`world/areas/screen_effects.gd`, `area.screen_effects`), one 640x360 rectangle
+  on canvas layer 1 whose shader reads what the world drew. Its numbers are `data/rules/screen.json`,
+  read by `ScreenLook` (`core/art/`, pure, `GameState.screen_look()`), which does the shader's own
+  sums for the tests. For show only: nothing in play reads it.
+  - **The HUD and build mode's ghost are on canvas layer 2** (they were on 1), above the look.
+  - **Settings' "Screen effects: On/Off"** (`SettingsData.SCREEN_EFFECTS`, under `display`; a
+    settings file without it reads On) turns it all off at once. The settings list has eight lines.
+  - **The vignette:** the corners darken softly, worked once per game pixel; none in a `dark` area.
+  - **The grade:** outdoors only (`has_daylight()`), each colour moved by the hour's shift, most in
+    the middle tones and never at white or black, so noon's white stays white ("Daylight only");
+    none indoors, underground or in the crypt. **A test reads it with `screen_effects.grade()`**
+    after `area._process()`.
+  - **The glow:** round each GLOW light the area shows, the flame's bright pixels spill one and two
+    art pixels onto what is not bright already, in the light's colour, every light alike and never
+    with the flicker; worked once per art pixel (two game pixels at the camera's zoom of 2). **A
+    light marked `"bloom": false` never glows:** a Bogwisp's (`Enemy.glow_now()`) and the hero's
+    Lantern. The emitters are placed again at `RenderingServer.frame_pre_draw`; **a test that wants
+    them placed by the camera awaits a frame first** (`screen_effects.shown_emitters`).
+  - **In the crypt** there is no vignette or grade; the layer shows only while a torch glows, and
+    every glow lies inside a rule's light (a test).
+  - **Do not** let the look read or change what play reads (`LightRules`, `holds_at()`), make it
+    move (no flicker, drift or pulse), let a Bogwisp's light glow, lay it over the HUD, the title
+    or the ending, or change its numbers without the user's word.
