@@ -137,6 +137,9 @@ var room_mask: RoomMask
 var ambience: StringName = Ambience.OUTDOOR
 ## The area's ambient colour and its real lights (P1b).
 var lighting: AreaLighting
+## The look over the screen (the shaders plan): the vignette, on a canvas layer of its own
+## between the world and the HUD. For show only.
+var screen_effects: ScreenEffects
 ## The glows of the tiles that give light (lamp posts, hearths, candles): they never move.
 var tile_glows: Array = []
 ## The trees, standing up from the ground and sorted by depth with everyone else (P1c).
@@ -359,6 +362,7 @@ func _ready() -> void:
 	EventBus.quest_updated.connect(_tips_changed.unbind(1))
 	EventBus.day_started.connect(_tips_changed.unbind(1))
 	EventBus.settings_changed.connect(_tips_changed)
+	EventBus.settings_changed.connect(_screen_effects_changed)
 	EventBus.energy_changed.connect(_tips_on_energy)
 	EventBus.slept.connect(_on_slept)
 	EventBus.energy_changed.connect(_on_energy_changed)
@@ -2084,6 +2088,9 @@ func _add_ambience() -> void:
 	if not dark and Ambience.has_own_ambient(area_id):
 		lighting.set_ambient(Ambience.own_ambient(area_id, lighting.ambient))
 	add_child(lighting)
+	var look_layer: CanvasLayer = ScreenEffects.make(GameState.screen_look(), dark, Settings.data.screen_effects)
+	add_child(look_layer)
+	screen_effects = ScreenEffects.of(look_layer)
 	var decor: TileMapLayer = get_node_or_null(^"Decor") as TileMapLayer
 	# The plot (P3) is a bed of soil: the flowers that grew on its cells are taken off.
 	for child: Node in get_children():
@@ -2705,6 +2712,12 @@ func _tracker_changed() -> void:
 ## A tip's moment may have come: the next look asks (the UI plan's step 4).
 func _tips_changed() -> void:
 	_tips_due = true
+
+
+## Settings' "Screen effects" may have changed: the look follows it at once.
+func _screen_effects_changed() -> void:
+	if screen_effects != null:
+		screen_effects.set_enabled(Settings.data.screen_effects)
 
 
 ## The energy has changed: a tip may want it lower than it was, so the next look asks, once a

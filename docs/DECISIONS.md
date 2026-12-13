@@ -2424,3 +2424,18 @@ building it decided these, none of which the plan named:
   whose `"tips_seen"` is missing or not a list has seen every tip there is then. The capture tool
   takes every shot with every tip seen, but a tip's own (262 to 271), so older shots look as they
   did.
+
+## Glow and grading over the screen (2026-12-13; `docs/progress/shaders-plan.md`)
+- **The plan's answers (its section 10, the recommended ones; the approval is the coordinator's to
+  record):** a hand-written screen shader, not
+  the engine's glow (Compatibility draws 2D in low dynamic range and its glow can't be told what
+  glows); the HUD, menus, the title and the ending untouched; the vignette soft (about 12 per cent
+  at the very corners, nothing in the middle half); one Settings line, "Screen effects: On/Off", on
+  by default; none of it in the crypt but the glow (step 3); the grade warms shadows and middle
+  tones only, so noon's white stays white, and is neutral indoors and underground (step 2); a
+  Bogwisp's light never bloomed (step 3); at most 1 ms a frame in the heaviest place.
+- **Step 1, chosen in building:** the HUD and build mode's ghost move from canvas layer 1 to 2, so
+  the look's own layer (1) lies between them and the world; they keep their order among themselves
+  (both at 2, as both were at 1). Where the look does nothing (a `dark` area) its layer is hidden,
+  so the screen there is not read or touched at all. The setting is kept with the window's, under
+  `display`; a settings file without it reads On. The settings box grew a line (11 px).

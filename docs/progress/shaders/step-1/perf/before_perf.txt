@@ -1,0 +1,248 @@
+tools/perf: 4.7.2-stable (official), gl_compatibility on Intel(R) Graphics (Intel(R) Core(TM) Ultra 5 135U), window (1920, 1080)
+start-up: engine to script 3169 ms (the game's data read again: 40 ms); title read 66, made 10, ready 51, first picture 38 ms
+  title: frame 1.215 ms median (mean 1.352, p95 2.214, max 3.87; 823 fps), scripts 0.084 (p95 0.146), drawing 1.094, gpu 0.500, render cpu 0.239 ms, draw calls 9 (max 9), objects 472, primitives 978, video mem 23.2 MB
+title to the village (New game after 1.5 s at the menu): 346 ms (read 144, made and ready 159, first picture 43)
+
+village_noon (village 12:00): load 96 ms (read 0, made 3, ready 68, first picture 25)
+  counts: {"area2d":0,"lights_made":0,"lights_on":0,"nodes":296,"objects":2748,"physics_processing":{"area_controller":1,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"critter":7,"dialogue_box":1,"heart_piece":1,"player_controller":1,"tip_box":1,"villager":3},"shader_materials":{"Sprite2D":1,"water_surface":1},"tile_layers_shown":2,"visible_canvas_items":157}
+  standing: frame 2.513 ms median (mean 2.574, p95 3.488, max 8.25; 398 fps), scripts 1.179 (p95 1.791), drawing 1.217, gpu 0.934, render cpu 0.741 ms, draw calls 73 (max 74), objects 3691, primitives 7918, video mem 41.2 MB
+  walking:  frame 2.384 ms median (mean 2.383, p95 3.106, max 3.92; 419 fps), scripts 0.927 (p95 1.524), drawing 1.263, gpu 0.909, render cpu 0.873 ms, draw calls 73 (max 74), objects 3691, primitives 7918, video mem 41.2 MB
+  redraws per frame, standing: {"critter":7.0,"heart_piece":1.0}
+  its _ready again, in parts (ms): {"_add_ambience":4.821,"_add_animals":0.029,"_add_building":0.017,"_add_ground_detail":19.554,"_play_tune":0.005,"_refresh_doors":0.031,"_set_up_villagers":5.164,"_update_light":0.068,"ambience/scenery_stone":1.343,"ambience/scenery_trees":1.383,"ambience/tile_glows":0.188,"ambience/wall_relief":0.038,"ambience/water_surface":1.254,"ambience/window_glow":0.126,"height_grid":4.483,"height_shading":27.44,"spawn_markers":0.015,"update_room":0.017}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.034,"_physics_process":0.039,"_show_bar":0.235,"_update_hud":0.44,"_update_light":0.019,"fade_trees":0.041,"glows_now":0.014,"ground_detail_rebuild":19.355,"hand_entries":0.223,"scene_lights":0.015,"standing_points":0.022,"talkable_in_front":0.008,"usable_in_front":0.006,"walk_villagers":0.016}
+  without stop critter (x7)                        saves  1.023 ms (median 1.490; scripts 0.439, drawing 1.019), draw calls 73
+  without stop area_controller (x1)                saves  0.858 ms (median 1.655; scripts 0.482, drawing 1.086), draw calls 73
+  without stop heart_piece (x1)                    saves  0.740 ms (median 1.773; scripts 0.690, drawing 1.003), draw calls 76
+  without stop tip_box (x1)                        saves  0.689 ms (median 1.824; scripts 0.777, drawing 0.978), draw calls 70
+  without stop dialogue_box (x1)                   saves  0.674 ms (median 1.839; scripts 0.756, drawing 0.996), draw calls 70
+  without stop villager (x3)                       saves  0.658 ms (median 1.855; scripts 0.777, drawing 1.019), draw calls 73
+  without stop player_controller (x1)              saves  0.640 ms (median 1.873; scripts 0.778, drawing 1.038), draw calls 70
+  without hide villager (x3)                       saves  0.518 ms (median 1.995; scripts 0.807, drawing 1.097), draw calls 64
+  without stop area_hud (x1)                       saves  0.435 ms (median 2.078; scripts 0.863, drawing 1.164), draw calls 70
+  without hide TileMapLayer (x2)                   saves  0.391 ms (median 2.122; scripts 0.901, drawing 1.140), draw calls 71
+  without hide critter (x7)                        saves  0.365 ms (median 2.148; scripts 0.884, drawing 1.184), draw calls 70
+  without hide reflections (x1)                    saves  0.340 ms (median 2.173; scripts 0.912, drawing 1.146), draw calls 73
+
+village_night (village 22:00): load 102 ms (read 0, made 3, ready 72, first picture 27)
+  counts: {"area2d":0,"lights_made":6,"lights_on":6,"nodes":302,"objects":2764,"physics_processing":{"area_controller":1,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"critter":7,"dialogue_box":1,"heart_piece":1,"player_controller":1,"tip_box":1,"villager":3},"shader_materials":{"Sprite2D":1,"water_surface":1},"tile_layers_shown":2,"visible_canvas_items":160}
+  standing: frame 2.180 ms median (mean 2.294, p95 3.334, max 4.87; 459 fps), scripts 0.886 (p95 1.553), drawing 1.168, gpu 1.192, render cpu 0.730 ms, draw calls 77 (max 77), objects 3716, primitives 7928, video mem 41.2 MB
+  walking:  frame 1.995 ms median (mean 2.064, p95 2.619, max 3.03; 501 fps), scripts 0.831 (p95 1.115), drawing 1.096, gpu 1.180, render cpu 0.704 ms, draw calls 80 (max 80), objects 3719, primitives 7954, video mem 41.2 MB
+  redraws per frame, standing: {"critter":7.0,"heart_piece":1.0}
+  its _ready again, in parts (ms): {"_add_ambience":4.822,"_add_animals":0.028,"_add_building":0.007,"_add_ground_detail":20.396,"_play_tune":0.006,"_refresh_doors":0.03,"_set_up_villagers":5.353,"_update_light":0.302,"ambience/scenery_stone":1.454,"ambience/scenery_trees":1.412,"ambience/tile_glows":0.19,"ambience/wall_relief":0.048,"ambience/water_surface":1.066,"ambience/window_glow":0.067,"height_grid":4.34,"height_shading":25.767,"spawn_markers":0.013,"update_room":0.016}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.032,"_physics_process":0.04,"_show_bar":0.254,"_update_hud":0.464,"_update_light":0.061,"fade_trees":0.034,"glows_now":0.014,"ground_detail_rebuild":20.065,"hand_entries":0.238,"scene_lights":0.026,"standing_points":0.022,"talkable_in_front":0.007,"usable_in_front":0.006,"walk_villagers":0.01}
+  without stop area_controller (x1)                saves  0.425 ms (median 1.755; scripts 0.490, drawing 1.212), draw calls 77
+  without hide ground_detail (x1)                  saves  0.250 ms (median 1.930; scripts 0.821, drawing 1.090), draw calls 77
+  without hide scenery (x1)                        saves  0.212 ms (median 1.968; scripts 0.848, drawing 1.083), draw calls 73
+  without hide breakable (x13)                     saves  0.193 ms (median 1.987; scripts 0.849, drawing 1.058), draw calls 74
+  without lights (x6)                              saves  0.190 ms (median 1.990; scripts 0.879, drawing 1.064), draw calls 68
+  without hide item_bar (x1)                       saves  0.166 ms (median 2.014; scripts 0.867, drawing 1.096), draw calls 78
+  without hide water_surface (x1)                  saves  0.149 ms (median 2.031; scripts 0.869, drawing 1.072), draw calls 76
+  without stop critter (x7)                        saves  0.119 ms (median 2.061; scripts 0.700, drawing 1.268), draw calls 78
+  without hide TileMapLayer (x2)                   saves  0.113 ms (median 2.067; scripts 0.914, drawing 1.075), draw calls 67
+  without hide petals (x1)                         saves  0.101 ms (median 2.079; scripts 0.895, drawing 1.142), draw calls 77
+  without stop area_hud (x1)                       saves  0.096 ms (median 2.084; scripts 0.880, drawing 1.126), draw calls 77
+  without stop dialogue_box (x1)                   saves  0.094 ms (median 2.086; scripts 0.908, drawing 1.142), draw calls 77
+
+homestead_built (homestead 12:00): load 130 ms (read 3, made 3, ready 86, first picture 39)
+  counts: {"area2d":0,"lights_made":0,"lights_on":0,"nodes":513,"objects":2957,"physics_processing":{"area_controller":1,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"dialogue_box":1,"placed_animals":1,"player_controller":1,"tip_box":1},"shader_materials":{"Sprite2D":1,"water_surface":1},"tile_layers_shown":2,"visible_canvas_items":352}
+  standing: frame 2.273 ms median (mean 2.331, p95 3.437, max 4.74; 440 fps), scripts 0.727 (p95 1.109), drawing 1.418, gpu 0.902, render cpu 0.755 ms, draw calls 62 (max 62), objects 2892, primitives 8474, video mem 45.4 MB
+  walking:  frame 2.010 ms median (mean 2.123, p95 3.143, max 4.37; 498 fps), scripts 0.658 (p95 1.008), drawing 1.287, gpu 0.913, render cpu 0.775 ms, draw calls 62 (max 62), objects 2892, primitives 8474, video mem 45.4 MB
+  redraws per frame, standing: {}
+  its _ready again, in parts (ms): {"_add_ambience":6.565,"_add_animals":0.079,"_add_building":2.195,"_add_ground_detail":13.857,"_play_tune":0.005,"_refresh_doors":0.015,"_set_up_villagers":0.072,"_update_light":0.149,"ambience/scenery_stone":0.764,"ambience/scenery_trees":1.452,"ambience/tile_glows":0.116,"ambience/wall_relief":0.029,"ambience/water_surface":1.117,"ambience/window_glow":0.057,"height_grid":3.186,"height_shading":19.516,"spawn_markers":0.017,"update_room":0.019}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.067,"_physics_process":0.117,"_show_bar":0.286,"_update_hud":0.531,"_update_light":0.071,"fade_trees":0.063,"glows_now":0.068,"ground_detail_rebuild":14.518,"hand_entries":0.274,"scene_lights":0.065,"standing_points":0.062,"talkable_in_front":0.013,"usable_in_front":0.026,"walk_villagers":0.016}
+  without hide ground_detail (x1)                  saves  0.689 ms (median 1.584; scripts 0.485, drawing 1.041), draw calls 61
+  without stop tip_box (x1)                        saves  0.664 ms (median 1.609; scripts 0.498, drawing 1.057), draw calls 62
+  without hide water_surface (x1)                  saves  0.626 ms (median 1.647; scripts 0.518, drawing 1.041), draw calls 61
+  without hide reflections (x1)                    saves  0.616 ms (median 1.657; scripts 0.516, drawing 1.069), draw calls 61
+  without hide TileMapLayer (x2)                   saves  0.609 ms (median 1.664; scripts 0.544, drawing 1.051), draw calls 60
+  without hide height_shading (x1)                 saves  0.599 ms (median 1.674; scripts 0.511, drawing 1.108), draw calls 59
+  without hide farm_plot (x1)                      saves  0.592 ms (median 1.681; scripts 0.505, drawing 1.085), draw calls 60
+  without stop player_controller (x1)              saves  0.579 ms (median 1.694; scripts 0.520, drawing 1.097), draw calls 62
+  without hide placed_things (x1)                  saves  0.549 ms (median 1.724; scripts 0.517, drawing 1.134), draw calls 62
+  without stop dialogue_box (x1)                   saves  0.529 ms (median 1.744; scripts 0.522, drawing 1.145), draw calls 62
+  without stop area_controller (x1)                saves  0.440 ms (median 1.833; scripts 0.118, drawing 1.647), draw calls 62
+  without hide placed_buildings (x1)               saves  0.429 ms (median 1.844; scripts 0.601, drawing 1.180), draw calls 54
+
+homestead_built_night (homestead 21:00): load 92 ms (read 0, made 2, ready 60, first picture 29)
+  counts: {"area2d":0,"lights_made":0,"lights_on":0,"nodes":513,"objects":2959,"physics_processing":{"area_controller":1,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"dialogue_box":1,"placed_animals":1,"player_controller":1,"tip_box":1},"shader_materials":{"Sprite2D":1,"water_surface":1},"tile_layers_shown":2,"visible_canvas_items":352}
+  standing: frame 2.349 ms median (mean 2.481, p95 3.881, max 4.51; 426 fps), scripts 0.596 (p95 0.914), drawing 1.593, gpu 1.405, render cpu 0.805 ms, draw calls 64 (max 64), objects 2904, primitives 8498, video mem 45.4 MB
+  walking:  frame 1.950 ms median (mean 2.079, p95 3.127, max 4.04; 513 fps), scripts 0.587 (p95 0.826), drawing 1.280, gpu 1.173, render cpu 0.756 ms, draw calls 64 (max 64), objects 2904, primitives 8498, video mem 45.4 MB
+  redraws per frame, standing: {}
+  its _ready again, in parts (ms): {"_add_ambience":3.855,"_add_animals":0.051,"_add_building":1.22,"_add_ground_detail":13.063,"_play_tune":0.006,"_refresh_doors":0.016,"_set_up_villagers":0.035,"_update_light":0.169,"ambience/scenery_stone":0.702,"ambience/scenery_trees":1.432,"ambience/tile_glows":0.128,"ambience/wall_relief":0.028,"ambience/water_surface":1.06,"ambience/window_glow":0.057,"height_grid":3.608,"height_shading":16.072,"spawn_markers":0.011,"update_room":0.019}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.068,"_physics_process":0.082,"_show_bar":0.319,"_update_hud":0.577,"_update_light":0.071,"fade_trees":0.063,"glows_now":0.068,"ground_detail_rebuild":13.077,"hand_entries":0.305,"scene_lights":0.072,"standing_points":0.073,"talkable_in_front":0.014,"usable_in_front":0.026,"walk_villagers":0.015}
+  without hide rock (x18)                          saves  0.779 ms (median 1.570; scripts 0.469, drawing 1.040), draw calls 50
+  without stop area_controller (x1)                saves  0.762 ms (median 1.587; scripts 0.083, drawing 1.444), draw calls 64
+  without stop tip_box (x1)                        saves  0.729 ms (median 1.620; scripts 0.486, drawing 1.086), draw calls 64
+  without stop player_controller (x1)              saves  0.724 ms (median 1.625; scripts 0.489, drawing 1.084), draw calls 64
+  without hide petals (x1)                         saves  0.715 ms (median 1.634; scripts 0.506, drawing 1.091), draw calls 64
+  without stop dialogue_box (x1)                   saves  0.703 ms (median 1.646; scripts 0.493, drawing 1.082), draw calls 64
+  without hide breakable (x124)                    saves  0.702 ms (median 1.647; scripts 0.509, drawing 1.078), draw calls 50
+  without hide TileMapLayer (x2)                   saves  0.613 ms (median 1.736; scripts 0.607, drawing 1.100), draw calls 62
+  without hide window_glow (x2)                    saves  0.587 ms (median 1.762; scripts 0.566, drawing 1.159), draw calls 62
+  without hide ground_detail (x1)                  saves  0.510 ms (median 1.839; scripts 0.579, drawing 1.206), draw calls 63
+  without hide item_bar (x1)                       saves  0.502 ms (median 1.847; scripts 0.577, drawing 1.208), draw calls 59
+  without hide water_surface (x1)                  saves  0.439 ms (median 1.910; scripts 0.621, drawing 1.206), draw calls 63
+
+homestead_animals (homestead 12:00): load 105 ms (read 0, made 3, ready 67, first picture 35)
+  counts: {"area2d":0,"lights_made":0,"lights_on":0,"nodes":557,"objects":3015,"physics_processing":{"area_controller":1,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"dialogue_box":1,"placed_animals":1,"player_controller":1,"tip_box":1},"shader_materials":{"Sprite2D":1,"water_surface":1},"tile_layers_shown":2,"visible_canvas_items":401}
+  standing: frame 3.390 ms median (mean 3.655, p95 5.413, max 6.67; 295 fps), scripts 1.494 (p95 2.365), drawing 1.770, gpu 1.381, render cpu 1.100 ms, draw calls 219 (max 219), objects 3126, primitives 10294, video mem 45.5 MB
+  walking:  frame 3.689 ms median (mean 3.864, p95 5.199, max 7.83; 271 fps), scripts 1.444 (p95 2.010), drawing 2.019, gpu 1.520, render cpu 1.348 ms, draw calls 219 (max 219), objects 3126, primitives 10294, video mem 45.5 MB
+  redraws per frame, standing: {"animal":8.0}
+  its _ready again, in parts (ms): {"_add_ambience":3.977,"_add_animals":3.584,"_add_building":1.909,"_add_ground_detail":12.907,"_play_tune":0.006,"_refresh_doors":0.02,"_set_up_villagers":0.045,"_update_light":0.284,"ambience/scenery_stone":0.674,"ambience/scenery_trees":1.377,"ambience/tile_glows":0.089,"ambience/wall_relief":0.027,"ambience/water_surface":1.081,"ambience/window_glow":0.054,"height_grid":3.241,"height_shading":18.611,"spawn_markers":0.013,"update_room":0.017}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.099,"_physics_process":0.097,"_show_bar":0.273,"_update_hud":0.623,"_update_light":0.142,"fade_trees":0.091,"glows_now":0.135,"ground_detail_rebuild":12.84,"hand_entries":0.255,"scene_lights":0.133,"standing_points":0.102,"talkable_in_front":0.019,"usable_in_front":0.029,"walk_villagers":0.019}
+  without hide animal (x8)                         saves  1.211 ms (median 2.179; scripts 0.665, drawing 1.444), draw calls 195
+  without stop placed_animals (x1)                 saves  0.297 ms (median 3.093; scripts 0.968, drawing 1.984), draw calls 215
+  without hide window_glow (x2)                    saves  0.160 ms (median 3.230; scripts 1.173, drawing 1.847), draw calls 219
+  without hide placed_buildings (x1)               saves  0.155 ms (median 3.235; scripts 1.206, drawing 1.849), draw calls 213
+  without hide breakable (x124)                    saves  0.117 ms (median 3.273; scripts 1.217, drawing 1.813), draw calls 200
+  without hide rock (x23)                          saves  0.098 ms (median 3.292; scripts 1.320, drawing 1.855), draw calls 201
+  without hide item_bar (x1)                       saves  0.053 ms (median 3.337; scripts 1.363, drawing 1.865), draw calls 217
+  without hide scenery (x1)                        saves  0.047 ms (median 3.343; scripts 1.276, drawing 1.912), draw calls 217
+  without hide placed_things (x1)                  saves  0.031 ms (median 3.359; scripts 1.287, drawing 1.877), draw calls 219
+  without stop tip_box (x1)                        saves -0.004 ms (median 3.394; scripts 1.405, drawing 1.893), draw calls 219
+  without hide reflections (x1)                    saves -0.007 ms (median 3.397; scripts 1.426, drawing 1.865), draw calls 214
+  without hide farm_plot (x1)                      saves -0.019 ms (median 3.409; scripts 1.290, drawing 1.921), draw calls 217
+
+willowmere_night (willowmere 22:30): load 99 ms (read 3, made 2, ready 49, first picture 44)
+  counts: {"area2d":0,"lights_made":12,"lights_on":12,"nodes":232,"objects":2730,"physics_processing":{"area_controller":1,"enemy":5,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"critter":8,"dialogue_box":1,"heart_piece":1,"mist":1,"player_controller":1,"tip_box":1,"villager":1},"shader_materials":{"Sprite2D":1,"mist":1,"water_surface":1},"tile_layers_shown":2,"visible_canvas_items":90}
+  standing: frame 4.476 ms median (mean 4.491, p95 5.503, max 7.75; 223 fps), scripts 0.807 (p95 1.118), drawing 3.507, gpu 3.666, render cpu 0.759 ms, draw calls 63 (max 63), objects 3140, primitives 6543, video mem 45.3 MB
+  walking:  frame 4.555 ms median (mean 4.471, p95 5.533, max 6.32; 220 fps), scripts 0.802 (p95 1.096), drawing 3.525, gpu 3.589, render cpu 0.736 ms, draw calls 63 (max 63), objects 3140, primitives 6543, video mem 45.3 MB
+  redraws per frame, standing: {"critter":8.0,"enemy":1.35,"heart_piece":1.0}
+  its _ready again, in parts (ms): {"_add_ambience":5.297,"_add_animals":0.034,"_add_building":0.007,"_add_ground_detail":10.551,"_play_tune":0.008,"_refresh_doors":0.006,"_set_up_villagers":0.429,"_update_light":0.45,"ambience/scenery_stone":0.743,"ambience/scenery_trees":1.597,"ambience/tile_glows":0.12,"ambience/wall_relief":0.036,"ambience/water_surface":1.428,"ambience/window_glow":0.205,"height_grid":3.932,"height_shading":21.587,"spawn_markers":0.013,"update_room":0.02}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.03,"_physics_process":0.035,"_show_bar":0.339,"_update_hud":0.568,"_update_light":0.156,"fade_trees":0.038,"glows_now":0.038,"ground_detail_rebuild":11.013,"hand_entries":0.307,"scene_lights":0.066,"standing_points":0.014,"talkable_in_front":0.004,"usable_in_front":0.005,"walk_villagers":0.009}
+  without lights (x12)                             saves  2.108 ms (median 2.368; scripts 0.878, drawing 1.254), draw calls 51
+  without hide water_surface (x1)                  saves  1.374 ms (median 3.102; scripts 0.722, drawing 2.331), draw calls 58
+  without hide mist (x1)                           saves  1.158 ms (median 3.318; scripts 0.793, drawing 2.416), draw calls 62
+  without hide TileMapLayer (x2)                   saves  0.472 ms (median 4.004; scripts 0.756, drawing 3.097), draw calls 55
+  without hide height_shading (x1)                 saves  0.166 ms (median 4.310; scripts 1.348, drawing 2.738), draw calls 60
+  without hide scenery (x1)                        saves  0.143 ms (median 4.333; scripts 0.778, drawing 3.480), draw calls 63
+  without hide reflections (x1)                    saves  0.048 ms (median 4.428; scripts 0.772, drawing 3.539), draw calls 62
+  without hide ground_detail (x1)                  saves  0.002 ms (median 4.474; scripts 0.818, drawing 3.462), draw calls 57
+  without hide critter (x8)                        saves -0.015 ms (median 4.491; scripts 0.813, drawing 3.525), draw calls 63
+  without stop tip_box (x1)                        saves -0.022 ms (median 4.498; scripts 1.114, drawing 3.180), draw calls 62
+  without hide item_bar (x1)                       saves -0.040 ms (median 4.516; scripts 0.814, drawing 3.563), draw calls 61
+  without hide petals (x1)                         saves -0.085 ms (median 4.561; scripts 0.796, drawing 3.495), draw calls 63
+
+north_fields (north_fields 12:00): load 131 ms (read 4, made 3, ready 86, first picture 38)
+  counts: {"area2d":0,"lights_made":0,"lights_on":0,"nodes":243,"objects":2732,"physics_processing":{"area_controller":1,"enemy":6,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"critter":2,"dialogue_box":1,"heart_piece":1,"player_controller":1,"tip_box":1,"villager":1},"shader_materials":{"Sprite2D":1,"water_surface":1},"tile_layers_shown":2,"visible_canvas_items":102}
+  standing: frame 3.746 ms median (mean 4.059, p95 5.590, max 27.88; 267 fps), scripts 1.256 (p95 1.619), drawing 2.272, gpu 1.382, render cpu 1.462 ms, draw calls 76 (max 78), objects 2842, primitives 6301, video mem 45.2 MB
+  walking:  frame 2.959 ms median (mean 3.185, p95 5.368, max 21.03; 338 fps), scripts 1.022 (p95 1.566), drawing 1.757, gpu 1.017, render cpu 1.192 ms, draw calls 78 (max 79), objects 2849, primitives 6311, video mem 45.2 MB
+  redraws per frame, standing: {"critter":2.0,"enemy":1.45,"heart_piece":1.0}
+  its _ready again, in parts (ms): {"_add_ambience":5.266,"_add_animals":0.033,"_add_building":0.009,"_add_ground_detail":16.238,"_play_tune":0.005,"_refresh_doors":0.005,"_set_up_villagers":1.209,"_update_light":0.087,"ambience/scenery_stone":0.576,"ambience/scenery_trees":1.507,"ambience/tile_glows":0.161,"ambience/wall_relief":0.028,"ambience/water_surface":1.091,"ambience/window_glow":0.191,"height_grid":4.53,"height_shading":26.617,"spawn_markers":0.015,"update_room":0.017}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.036,"_physics_process":0.069,"_show_bar":0.327,"_update_hud":0.569,"_update_light":0.031,"fade_trees":0.048,"glows_now":0.023,"ground_detail_rebuild":17.287,"hand_entries":0.273,"scene_lights":0.026,"standing_points":0.022,"talkable_in_front":0.007,"usable_in_front":0.006,"walk_villagers":0.008}
+
+old_wood (old_wood 12:00): load 122 ms (read 4, made 3, ready 74, first picture 41)
+  counts: {"area2d":0,"lights_made":0,"lights_on":0,"nodes":241,"objects":2739,"physics_processing":{"area_controller":1,"enemy":7,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"critter":5,"dialogue_box":1,"heart_piece":1,"mist":1,"player_controller":1,"tip_box":1},"shader_materials":{"mist":1},"tile_layers_shown":2,"visible_canvas_items":100}
+  standing: frame 2.275 ms median (mean 2.366, p95 3.622, max 5.00; 440 fps), scripts 0.784 (p95 1.066), drawing 1.400, gpu 1.079, render cpu 0.942 ms, draw calls 80 (max 81), objects 2820, primitives 6453, video mem 46.9 MB
+  walking:  frame 2.423 ms median (mean 2.564, p95 3.996, max 4.93; 413 fps), scripts 0.847 (p95 1.158), drawing 1.470, gpu 1.094, render cpu 0.982 ms, draw calls 80 (max 84), objects 2820, primitives 6453, video mem 46.9 MB
+  redraws per frame, standing: {"critter":5.0,"enemy":1.02,"heart_piece":1.0}
+  its _ready again, in parts (ms): {"_add_ambience":5.753,"_add_animals":0.037,"_add_building":0.006,"_add_ground_detail":16.711,"_play_tune":0.009,"_refresh_doors":0.062,"_set_up_villagers":0.012,"_update_light":0.123,"ambience/scenery_stone":0.619,"ambience/scenery_trees":1.798,"ambience/tile_glows":0.083,"ambience/wall_relief":2.602,"ambience/water_surface":0.031,"ambience/window_glow":0.118,"height_grid":3.419,"height_shading":20.306,"spawn_markers":0.018,"update_room":0.03}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.032,"_physics_process":0.068,"_show_bar":0.312,"_update_hud":0.516,"_update_light":0.024,"fade_trees":0.042,"glows_now":0.018,"ground_detail_rebuild":16.275,"hand_entries":0.267,"scene_lights":0.02,"standing_points":0.016,"talkable_in_front":0.004,"usable_in_front":0.006,"walk_villagers":0.009}
+  without stop critter (x5)                        saves  0.626 ms (median 1.649; scripts 0.453, drawing 1.138), draw calls 80
+  without hide TileMapLayer (x2)                   saves  0.573 ms (median 1.702; scripts 0.605, drawing 1.035), draw calls 79
+  without stop heart_piece (x1)                    saves  0.561 ms (median 1.714; scripts 0.516, drawing 1.141), draw calls 80
+  without hide enemy (x7)                          saves  0.469 ms (median 1.806; scripts 0.645, drawing 1.081), draw calls 62
+  without hide wall_relief (x1)                    saves  0.452 ms (median 1.823; scripts 0.642, drawing 1.151), draw calls 79
+  without stop player_controller (x1)              saves  0.420 ms (median 1.855; scripts 0.649, drawing 1.141), draw calls 80
+  without hide petals (x1)                         saves  0.406 ms (median 1.869; scripts 0.645, drawing 1.180), draw calls 83
+  without hide height_shading (x1)                 saves  0.376 ms (median 1.899; scripts 0.642, drawing 1.144), draw calls 80
+  without stop enemy (x7)                          saves  0.352 ms (median 1.923; scripts 0.667, drawing 1.180), draw calls 80
+  without stop dialogue_box (x1)                   saves  0.295 ms (median 1.980; scripts 0.716, drawing 1.222), draw calls 80
+  without stop area_hud (x1)                       saves  0.276 ms (median 1.999; scripts 0.704, drawing 1.216), draw calls 80
+  without stop mist (x1)                           saves  0.213 ms (median 2.062; scripts 0.699, drawing 1.260), draw calls 81
+
+quarry_deep (quarry_7 12:00): load 72 ms (read 1, made 2, ready 45, first picture 23)
+  counts: {"area2d":0,"lights_made":9,"lights_on":9,"nodes":217,"objects":2675,"physics_processing":{"area_controller":1,"enemy":3,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"dialogue_box":1,"player_controller":1,"tip_box":1},"shader_materials":{},"tile_layers_shown":2,"visible_canvas_items":72}
+  standing: frame 1.999 ms median (mean 2.262, p95 3.438, max 22.40; 500 fps), scripts 0.455 (p95 0.637), drawing 1.536, gpu 1.417, render cpu 0.514 ms, draw calls 38 (max 38), objects 1104, primitives 2506, video mem 45.2 MB
+  walking:  frame 2.143 ms median (mean 2.382, p95 3.658, max 23.78; 467 fps), scripts 0.525 (p95 0.853), drawing 1.522, gpu 1.473, render cpu 0.567 ms, draw calls 38 (max 39), objects 1104, primitives 2506, video mem 45.2 MB
+  redraws per frame, standing: {"enemy":0.4}
+  its _ready again, in parts (ms): {"_add_ambience":2.134,"_add_animals":0.021,"_add_building":0.005,"_add_ground_detail":1.954,"_play_tune":0.004,"_refresh_doors":0.006,"_set_up_villagers":0.007,"_update_light":0.273,"ambience/scenery_stone":0.121,"ambience/scenery_trees":0.891,"ambience/tile_glows":0.023,"ambience/wall_relief":0.01,"ambience/water_surface":0.002,"ambience/window_glow":0.025,"height_grid":0.618,"height_shading":3.226,"spawn_markers":0.013,"update_room":0.017}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.023,"_physics_process":0.02,"_show_bar":0.315,"_update_hud":0.905,"_update_light":0.114,"fade_trees":0.017,"glows_now":0.034,"ground_detail_rebuild":2.215,"hand_entries":0.287,"scene_lights":0.05,"standing_points":0.01,"talkable_in_front":0.003,"usable_in_front":0.003,"walk_villagers":0.007}
+  without hide TileMapLayer (x2)                   saves  0.669 ms (median 1.330; scripts 0.412, drawing 0.846), draw calls 37
+  without lights (x9)                              saves  0.635 ms (median 1.364; scripts 0.446, drawing 0.882), draw calls 33
+  without hide height_shading (x1)                 saves  0.135 ms (median 1.864; scripts 0.501, drawing 1.318), draw calls 36
+  without hide scenery (x1)                        saves  0.028 ms (median 1.971; scripts 0.592, drawing 1.365), draw calls 38
+  without hide item_bar (x1)                       saves  0.023 ms (median 1.976; scripts 0.445, drawing 1.525), draw calls 34
+  without hide rock (x13)                          saves  0.017 ms (median 1.982; scripts 0.454, drawing 1.491), draw calls 31
+  without hide ground_detail (x1)                  saves -0.001 ms (median 2.000; scripts 0.422, drawing 1.522), draw calls 37
+  without hide enemy (x3)                          saves -0.032 ms (median 2.031; scripts 0.446, drawing 1.598), draw calls 34
+  without hide petals (x1)                         saves -0.046 ms (median 2.045; scripts 0.474, drawing 1.546), draw calls 38
+  without stop area_controller (x1)                saves -0.063 ms (median 2.062; scripts 0.051, drawing 1.978), draw calls 37
+  without stop dialogue_box (x1)                   saves -0.063 ms (median 2.062; scripts 0.483, drawing 1.585), draw calls 38
+  without stop area_lighting (x1)                  saves -0.090 ms (median 2.089; scripts 0.460, drawing 1.616), draw calls 38
+
+keep (keep ): load 227 ms (read 72, made 3, ready 118, first picture 34)
+  counts: {"area2d":0,"lights_made":1,"lights_on":1,"nodes":345,"objects":2913,"physics_processing":{"area_controller":1,"boss":1,"enemy":29,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"dialogue_box":1,"heart_container":1,"player_controller":1,"tip_box":1},"shader_materials":{},"tile_layers_shown":2,"visible_canvas_items":205}
+  standing: frame 1.898 ms median (mean 2.426, p95 5.813, max 6.45; 527 fps), scripts 0.567 (p95 0.816), drawing 1.251, gpu 1.514, render cpu 0.744 ms, draw calls 62 (max 62), objects 2923, primitives 5909, video mem 47.9 MB
+  walking:  frame 1.841 ms median (mean 2.240, p95 5.391, max 6.97; 543 fps), scripts 0.579 (p95 0.817), drawing 1.156, gpu 1.159, render cpu 0.739 ms, draw calls 62 (max 62), objects 2923, primitives 5909, video mem 47.9 MB
+  redraws per frame, standing: {"enemy":4.23}
+  its _ready again, in parts (ms): {"_add_ambience":10.286,"_add_animals":0.039,"_add_building":0.008,"_add_ground_detail":26.999,"_play_tune":0.006,"_refresh_doors":0.159,"_set_up_villagers":0.024,"_update_light":0.382,"ambience/scenery_stone":1.126,"ambience/scenery_trees":1.463,"ambience/tile_glows":0.143,"ambience/wall_relief":5.371,"ambience/water_surface":0.051,"ambience/window_glow":0.072,"height_grid":5.96,"height_shading":32.384,"spawn_markers":0.033,"update_room":0.033}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.055,"_physics_process":0.523,"_show_bar":0.312,"_update_hud":0.57,"_update_light":0.094,"fade_trees":0.1,"glows_now":0.05,"ground_detail_rebuild":26.093,"hand_entries":0.278,"scene_lights":0.074,"standing_points":0.039,"talkable_in_front":0.01,"usable_in_front":0.02,"walk_villagers":0.01}
+  without hide enemy (x29)                         saves  0.218 ms (median 1.680; scripts 0.520, drawing 1.139), draw calls 52
+  without hide TileMapLayer (x2)                   saves  0.194 ms (median 1.704; scripts 0.576, drawing 1.042), draw calls 59
+  without stop area_controller (x1)                saves  0.175 ms (median 1.723; scripts 0.092, drawing 1.552), draw calls 61
+  without lights (x1)                              saves  0.147 ms (median 1.751; scripts 0.546, drawing 1.040), draw calls 60
+  without hide petals (x1)                         saves  0.117 ms (median 1.781; scripts 0.557, drawing 1.065), draw calls 61
+  without stop player_controller (x1)              saves  0.110 ms (median 1.788; scripts 0.534, drawing 1.104), draw calls 63
+  without hide breakable (x6)                      saves  0.095 ms (median 1.803; scripts 0.547, drawing 1.085), draw calls 59
+  without hide item_bar (x1)                       saves  0.082 ms (median 1.816; scripts 0.580, drawing 1.110), draw calls 60
+  without stop boss (x1)                           saves  0.059 ms (median 1.839; scripts 0.561, drawing 1.163), draw calls 63
+  without stop heart_container (x1)                saves  0.056 ms (median 1.842; scripts 0.560, drawing 1.124), draw calls 63
+  without hide height_shading (x1)                 saves  0.043 ms (median 1.855; scripts 0.591, drawing 1.089), draw calls 58
+  without hide wall_relief (x1)                    saves  0.038 ms (median 1.860; scripts 0.581, drawing 1.140), draw calls 59
+
+crypt (crypt ): load 235 ms (read 65, made 3, ready 107, first picture 59)
+  counts: {"area2d":0,"lights_made":9,"lights_on":9,"nodes":368,"objects":2946,"physics_processing":{"area_controller":1,"enemy":26,"player_controller":1,"shade_boss":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"dialogue_box":1,"heart_container":1,"player_controller":1,"tip_box":1,"torch":33},"shader_materials":{},"tile_layers_shown":2,"visible_canvas_items":223}
+  standing: frame 3.846 ms median (mean 4.408, p95 7.773, max 9.59; 260 fps), scripts 1.596 (p95 2.418), drawing 1.847, gpu 3.724, render cpu 1.145 ms, draw calls 63 (max 63), objects 2430, primitives 4939, video mem 49.3 MB
+  walking:  frame 3.634 ms median (mean 4.063, p95 6.808, max 8.97; 275 fps), scripts 1.626 (p95 2.313), drawing 1.571, gpu 3.065, render cpu 1.075 ms, draw calls 63 (max 65), objects 2430, primitives 4939, video mem 49.3 MB
+  redraws per frame, standing: {"enemy":6.83,"torch":16.0}
+  its _ready again, in parts (ms): {"_add_ambience":9.596,"_add_animals":0.032,"_add_building":0.008,"_add_ground_detail":24.073,"_play_tune":0.004,"_refresh_doors":0.144,"_set_up_villagers":0.032,"_update_light":0.492,"ambience/scenery_stone":1.116,"ambience/scenery_trees":1.55,"ambience/tile_glows":0.18,"ambience/wall_relief":6.108,"ambience/water_surface":0.08,"ambience/window_glow":0.097,"height_grid":5.901,"height_shading":31.536,"spawn_markers":0.014,"update_room":0.021}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.089,"_physics_process":0.48,"_show_bar":0.311,"_update_hud":1.005,"_update_light":0.301,"fade_trees":0.112,"glows_now":0.078,"ground_detail_rebuild":23.993,"hand_entries":0.289,"scene_lights":0.195,"standing_points":0.053,"talkable_in_front":0.016,"usable_in_front":0.045,"walk_villagers":0.012}
+  without lights (x9)                              saves  0.696 ms (median 3.150; scripts 1.599, drawing 1.326), draw calls 65
+  without stop dialogue_box (x1)                   saves  0.647 ms (median 3.199; scripts 1.507, drawing 1.531), draw calls 66
+  without hide height_shading (x1)                 saves  0.603 ms (median 3.243; scripts 1.568, drawing 1.432), draw calls 64
+  without hide ground_detail (x1)                  saves  0.572 ms (median 3.274; scripts 1.616, drawing 1.401), draw calls 65
+  without stop shade_boss (x1)                     saves  0.552 ms (median 3.294; scripts 1.473, drawing 1.518), draw calls 69
+  without hide petals (x1)                         saves  0.471 ms (median 3.375; scripts 1.451, drawing 1.576), draw calls 69
+  without hide breakable (x11)                     saves  0.469 ms (median 3.377; scripts 1.668, drawing 1.428), draw calls 67
+  without stop tip_box (x1)                        saves  0.414 ms (median 3.432; scripts 1.745, drawing 1.578), draw calls 66
+  without stop area_hud (x1)                       saves  0.401 ms (median 3.445; scripts 1.871, drawing 1.572), draw calls 66
+  without stop player_controller (x1)              saves  0.393 ms (median 3.453; scripts 1.837, drawing 1.600), draw calls 66
+  without stop torch (x33)                         saves  0.382 ms (median 3.464; scripts 0.674, drawing 2.696), draw calls 69
+  without hide wall_relief (x1)                    saves  0.369 ms (median 3.477; scripts 1.984, drawing 1.502), draw calls 65
+
+home (home 21:00): load 57 ms (read 20, made 3, ready 22, first picture 12)
+  counts: {"area2d":0,"lights_made":5,"lights_on":5,"nodes":203,"objects":2679,"physics_processing":{"area_controller":1,"player_controller":1},"processing":{"area_controller":1,"area_hud":1,"area_lighting":1,"dialogue_box":1,"player_controller":1,"tip_box":1},"shader_materials":{},"tile_layers_shown":2,"visible_canvas_items":64}
+  standing: frame 2.808 ms median (mean 2.939, p95 4.322, max 5.15; 356 fps), scripts 0.445 (p95 0.714), drawing 2.325, gpu 2.201, render cpu 0.551 ms, draw calls 36 (max 36), objects 1234, primitives 2720, video mem 46.8 MB
+  walking:  frame 1.964 ms median (mean 2.081, p95 2.878, max 3.65; 509 fps), scripts 0.412 (p95 0.586), drawing 1.548, gpu 1.311, render cpu 0.502 ms, draw calls 36 (max 36), objects 1234, primitives 2720, video mem 46.8 MB
+  redraws per frame, standing: {}
+  its _ready again, in parts (ms): {"_add_ambience":4.246,"_add_animals":0.027,"_add_building":0.01,"_add_ground_detail":0.123,"_play_tune":0.005,"_refresh_doors":0.008,"_set_up_villagers":0.006,"_update_light":0.313,"ambience/scenery_stone":0.068,"ambience/scenery_trees":1.527,"ambience/tile_glows":0.042,"ambience/wall_relief":1.475,"ambience/water_surface":0.008,"ambience/window_glow":0.045,"height_grid":0.351,"height_shading":1.813,"spawn_markers":0.008,"update_room":0.026}
+  the area's _process, in parts (ms a frame): {"_follow_hud":0.038,"_physics_process":0.012,"_show_bar":0.283,"_update_hud":0.555,"_update_light":0.062,"fade_trees":0.018,"glows_now":0.02,"hand_entries":0.279,"scene_lights":0.03,"standing_points":0.008,"talkable_in_front":0.018,"usable_in_front":0.004,"walk_villagers":0.008}
+  without lights (x5)                              saves  1.402 ms (median 1.406; scripts 0.408, drawing 0.946), draw calls 36
+  without hide wall_relief (x1)                    saves  1.247 ms (median 1.561; scripts 0.398, drawing 1.149), draw calls 35
+  without hide TileMapLayer (x2)                   saves  0.976 ms (median 1.832; scripts 0.572, drawing 1.192), draw calls 35
+  without hide scenery (x1)                        saves  0.908 ms (median 1.900; scripts 0.412, drawing 1.492), draw calls 36
+  without hide height_shading (x1)                 saves  0.896 ms (median 1.912; scripts 0.444, drawing 1.417), draw calls 34
+  without stop area_lighting (x1)                  saves  0.886 ms (median 1.922; scripts 0.418, drawing 1.520), draw calls 36
+  without stop player_controller (x1)              saves  0.872 ms (median 1.936; scripts 0.414, drawing 1.509), draw calls 36
+  without hide item_bar (x1)                       saves  0.864 ms (median 1.944; scripts 0.431, drawing 1.507), draw calls 36
+  without stop tip_box (x1)                        saves  0.833 ms (median 1.975; scripts 0.404, drawing 1.573), draw calls 36
+  without hide petals (x1)                         saves  0.824 ms (median 1.984; scripts 0.414, drawing 1.510), draw calls 36
+  without stop area_controller (x1)                saves  0.819 ms (median 1.989; scripts 0.055, drawing 1.851), draw calls 36
+  without stop dialogue_box (x1)                   saves  0.818 ms (median 1.990; scripts 0.438, drawing 1.539), draw calls 36
+
+farm_strokes: 30 changes, frame 2.29 ms median (p95 3.84, worst 29.45; worst just after a change 29.45), frames over 25 ms: {"40":29.5}; the ground's details after one change: 1.140 ms
+
+Loads again, cached:
+  village_noon           read     0  made     2  ready   102  first picture    65 ms
+  village_night          read     0  made     5  ready   110  first picture    26 ms
+  homestead_built        read     0  made     3  ready    72  first picture    36 ms
+  homestead_built_night  read     0  made     3  ready    85  first picture    29 ms
+  homestead_animals      read     0  made     3  ready    74  first picture    46 ms
+  willowmere_night       read     0  made     3  ready    52  first picture    38 ms
+  north_fields           read     0  made     4  ready    61  first picture    24 ms
+  old_wood               read     0  made     3  ready    62  first picture    32 ms
+  quarry_deep            read     0  made     2  ready    23  first picture    10 ms
+  keep                   read     0  made     5  ready    95  first picture    39 ms
+  crypt                  read     0  made     3  ready    86  first picture    45 ms
+  home                   read     0  made     3  ready    18  first picture    12 ms

@@ -935,6 +935,16 @@ run headless; see CLAUDE.md for the command and gotchas.
       pool round the hero (`Ambience.HERO_POOL`) and round each glow (`Ambience.REACH` times as wide).
     - Light pictures are made in code (`picture(core, steps)`) from `falloff()`, and kept.
     - `brightness_at()` and `lights()`, the rules play depends on, are untouched.
+  - **The look over the screen** (the shaders plan, `docs/progress/shaders-plan.md`, step 1, 2026-12-13):
+    `ScreenEffects` (`world/areas/screen_effects.gd`), made by `_add_ambience()` (`area.screen_effects`), is one
+    640x360 `ColorRect` on a `CanvasLayer` of its own at `ScreenEffects.LAYER` (1), over the world's canvas (whose
+    `CanvasModulate` and lights don't reach it) and under the HUD and build mode's ghost (both at layer 2). Its
+    shader reads the screen (`hint_screen_texture`) and darkens the corners (the vignette), worked once per game
+    pixel so it comes in whole pixels at every window size. Its numbers are `data/rules/screen.json`, read by
+    `ScreenLook` (`core/art/`, pure), which does the shader's sums for the tests; `GameState.screen_look()`. None in
+    a `dark` area (the crypt), where the layer is hidden. Settings' "Screen effects: On/Off"
+    (`SettingsData.SCREEN_EFFECTS`, kept under `display`) hides it at once. `tools/screen_check.gd` (a window)
+    reads the screen back and checks the pixels. For show only: nothing in play reads it.
   - **Soft shadows** (P1b): `SoftShadow.draw(canvas, center, radii, strength)` (`gameplay/effects/`) draws the
     shadow under every actor, pickup and prop: a dark heart and a fainter rim, in violet. `SoftShadowNode` is the
     same as a node, for the hero's scene. **Since the polish plan's B2 (2026-12-01)** the shadows of the

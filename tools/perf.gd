@@ -42,7 +42,7 @@ const ABLATE: int = 150
 ## The parts hidden one at a time (by script, or class with none): what draws the world.
 const HIDDEN_PARTS: Array[String] = ["height_shading", "scenery", "wall_relief", "water_surface", "reflections",
 	"mist", "ground_detail", "petals", "window_glow", "placed_things", "placed_buildings", "animal", "critter",
-	"breakable", "villager", "rock", "enemy", "area_hud", "TileMapLayer", "farm_plot", "item_bar"]
+	"breakable", "villager", "rock", "enemy", "area_hud", "TileMapLayer", "farm_plot", "item_bar", "screen_effects"]
 
 var _out_dir: String = ""
 var _quick: bool = false

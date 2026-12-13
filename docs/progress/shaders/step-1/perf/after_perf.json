@@ -1,0 +1,3747 @@
+{
+  "farm_strokes": {
+    "after_a_change_ms_max": 12.673,
+    "changes": 30,
+    "frame_ms_max": 12.673,
+    "frame_ms_median": 2.441,
+    "frame_ms_p95": 5.017,
+    "ground_detail_update_ms": 0.9853,
+    "hitches_over_25ms": {}
+  },
+  "machine": {
+    "adapter": "Intel(R) Graphics",
+    "cpu": "Intel(R) Core(TM) Ultra 5 135U",
+    "godot": "4.7.2-stable (official)",
+    "renderer": "gl_compatibility",
+    "vendor": "Intel",
+    "window": "(1920, 1080)"
+  },
+  "spots": {
+    "crypt": {
+      "ablations": [
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 1.465,
+          "frame_ms_median": 2.657,
+          "process_ms_median": 5.33,
+          "saves_ms": 1.547,
+          "scripts_ms_median": 0.888,
+          "what": "lights (x9)"
+        },
+        {
+          "draw_calls": 61,
+          "drawing_ms_median": 1.694,
+          "frame_ms_median": 3.036,
+          "process_ms_median": 6.233,
+          "saves_ms": 1.168,
+          "scripts_ms_median": 0.919,
+          "what": "hide TileMapLayer (x2)"
+        },
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 2.06,
+          "frame_ms_median": 3.142,
+          "process_ms_median": 4.931,
+          "saves_ms": 1.062,
+          "scripts_ms_median": 0.863,
+          "what": "hide wall_relief (x1)"
+        },
+        {
+          "draw_calls": 61,
+          "drawing_ms_median": 2.329,
+          "frame_ms_median": 3.641,
+          "process_ms_median": 6.233,
+          "saves_ms": 0.563,
+          "scripts_ms_median": 1.073,
+          "what": "hide height_shading (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 2.155,
+          "frame_ms_median": 3.654,
+          "process_ms_median": 7.097,
+          "saves_ms": 0.55,
+          "scripts_ms_median": 1.149,
+          "what": "stop area_hud (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 2.303,
+          "frame_ms_median": 3.866,
+          "process_ms_median": 6.863,
+          "saves_ms": 0.338,
+          "scripts_ms_median": 1.2,
+          "what": "hide petals (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 2.473,
+          "frame_ms_median": 3.897,
+          "process_ms_median": 7.097,
+          "saves_ms": 0.307,
+          "scripts_ms_median": 0.96,
+          "what": "stop dialogue_box (x1)"
+        },
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 2.51,
+          "frame_ms_median": 3.909,
+          "process_ms_median": 4.931,
+          "saves_ms": 0.295,
+          "scripts_ms_median": 1.035,
+          "what": "hide ground_detail (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 2.267,
+          "frame_ms_median": 3.95,
+          "process_ms_median": 5.203,
+          "saves_ms": 0.254,
+          "scripts_ms_median": 1.253,
+          "what": "stop tip_box (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 3.685,
+          "frame_ms_median": 4.02,
+          "process_ms_median": 5.593,
+          "saves_ms": 0.184,
+          "scripts_ms_median": 0.073,
+          "what": "stop torch (x33)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 2.59,
+          "frame_ms_median": 4.051,
+          "process_ms_median": 6.44,
+          "saves_ms": 0.153,
+          "scripts_ms_median": 1.104,
+          "what": "stop shade_boss (x1)"
+        },
+        {
+          "draw_calls": 60,
+          "drawing_ms_median": 1.955,
+          "frame_ms_median": 4.056,
+          "process_ms_median": 7.009,
+          "saves_ms": 0.148,
+          "scripts_ms_median": 1.62,
+          "what": "hide enemy (x26)"
+        },
+        {
+          "draw_calls": 55,
+          "drawing_ms_median": 2.026,
+          "frame_ms_median": 4.138,
+          "process_ms_median": 107.358,
+          "saves_ms": 0.0659999999999998,
+          "scripts_ms_median": 1.615,
+          "what": "hide item_bar (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 2.705,
+          "frame_ms_median": 4.192,
+          "process_ms_median": 5.593,
+          "saves_ms": 0.0119999999999996,
+          "scripts_ms_median": 1.413,
+          "what": "stop enemy (x26)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 3.11,
+          "frame_ms_median": 4.267,
+          "process_ms_median": 7.142,
+          "saves_ms": -0.0630000000000006,
+          "scripts_ms_median": 0.943,
+          "what": "stop player_controller (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 2.646,
+          "frame_ms_median": 4.283,
+          "process_ms_median": 7.142,
+          "saves_ms": -0.0790000000000006,
+          "scripts_ms_median": 1.194,
+          "what": "stop heart_container (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 2.851,
+          "frame_ms_median": 4.344,
+          "process_ms_median": 13.979,
+          "saves_ms": -0.140000000000001,
+          "scripts_ms_median": 1.14,
+          "what": "stop area_lighting (x1)"
+        },
+        {
+          "draw_calls": 61,
+          "drawing_ms_median": 2.39,
+          "frame_ms_median": 4.769,
+          "process_ms_median": 7.009,
+          "saves_ms": -0.565,
+          "scripts_ms_median": 1.648,
+          "what": "hide breakable (x11)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 2.519,
+          "frame_ms_median": 5.17,
+          "process_ms_median": 9.418,
+          "saves_ms": -0.966,
+          "scripts_ms_median": 1.601,
+          "what": "hide scenery (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 8.703,
+          "frame_ms_median": 10.751,
+          "process_ms_median": 14.607,
+          "saves_ms": -6.547,
+          "scripts_ms_median": 0.836,
+          "what": "stop area_controller (x1)"
+        }
+      ],
+      "counts": {
+        "area2d": 0,
+        "lights_made": 9,
+        "lights_on": 9,
+        "nodes": 370,
+        "objects": 2961,
+        "physics_processing": {
+          "area_controller": 1,
+          "enemy": 26,
+          "player_controller": 1,
+          "shade_boss": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "dialogue_box": 1,
+          "heart_container": 1,
+          "player_controller": 1,
+          "tip_box": 1,
+          "torch": 33
+        },
+        "shader_materials": {},
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 223
+      },
+      "frame_parts": {
+        "_follow_hud": 0.087,
+        "_physics_process": 0.0,
+        "_show_bar": 0.326,
+        "_update_hud": 0.68,
+        "_update_light": 0.257,
+        "fade_trees": 0.111,
+        "glows_now": 0.089,
+        "ground_detail_rebuild": 23.724,
+        "hand_entries": 0.289,
+        "scene_lights": 0.183,
+        "standing_points": 0.057,
+        "talkable_in_front": 0.015,
+        "usable_in_front": 0.034,
+        "walk_villagers": 0.009
+      },
+      "hour": "",
+      "load": {
+        "first_frame_ms": 51.469,
+        "make_ms": 3.753,
+        "read_ms": 60.346,
+        "ready_ms": 110.481,
+        "total_ms": 226.049
+      },
+      "ready_parts": {
+        "_add_ambience": 9.888,
+        "_add_animals": 0.049,
+        "_add_building": 0.015,
+        "_add_ground_detail": 24.702,
+        "_play_tune": 0.006,
+        "_refresh_doors": 0.186,
+        "_set_up_villagers": 0.035,
+        "_update_light": 0.651,
+        "ambience/scenery_stone": 1.044,
+        "ambience/scenery_trees": 1.307,
+        "ambience/tile_glows": 0.137,
+        "ambience/wall_relief": 5.557,
+        "ambience/water_surface": 0.056,
+        "ambience/window_glow": 0.075,
+        "height_grid": 6.127,
+        "height_shading": 32.293,
+        "spawn_markers": 0.022,
+        "update_room": 0.043
+      },
+      "redraws_per_frame": {
+        "enemy": 7.15,
+        "torch": 16.0
+      },
+      "scenario": "crypt",
+      "standing": {
+        "draw_calls": 63.0,
+        "draw_calls_max": 63.0,
+        "drawing_ms_median": 1.908,
+        "fps_median": 237.868696479543,
+        "frame_ms_max": 8.625,
+        "frame_ms_mean": 4.60146861924686,
+        "frame_ms_median": 4.204,
+        "frame_ms_p95": 7.182,
+        "frames": 240,
+        "gpu_ms_median": 3.11800003051758,
+        "hitches": {},
+        "objects": 2430.0,
+        "physics_ms_median": 4.033,
+        "primitives": 4939.0,
+        "process_ms_median": 5.39,
+        "render_cpu_ms_median": 1.22699999809265,
+        "scripts_ms_median": 1.859,
+        "scripts_ms_p95": 2.426,
+        "static_mem_mb": 128.298971176147,
+        "texture_mem_mb": 39.426043510437,
+        "video_mem_mb": 72.0232191085815
+      },
+      "walking": {
+        "draw_calls": 63.0,
+        "draw_calls_max": 65.0,
+        "drawing_ms_median": 2.194,
+        "fps_median": 237.135404315864,
+        "frame_ms_max": 12.517,
+        "frame_ms_mean": 5.20714644351464,
+        "frame_ms_median": 4.217,
+        "frame_ms_p95": 9.86,
+        "frames": 240,
+        "gpu_ms_median": 3.84599995613098,
+        "hitches": {},
+        "objects": 2430.0,
+        "physics_ms_median": 4.548,
+        "primitives": 4939.0,
+        "process_ms_median": 5.611,
+        "render_cpu_ms_median": 1.26999998092651,
+        "scripts_ms_median": 1.712,
+        "scripts_ms_p95": 2.337,
+        "static_mem_mb": 128.313701629639,
+        "texture_mem_mb": 39.426043510437,
+        "video_mem_mb": 72.0232191085815
+      },
+      "walking_redraws_per_frame": {
+        "enemy": 8.13,
+        "torch": 16.0
+      }
+    },
+    "home": {
+      "ablations": [
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 1.601,
+          "frame_ms_median": 2.045,
+          "process_ms_median": 18.116,
+          "saves_ms": 0.423,
+          "scripts_ms_median": 0.376,
+          "what": "lights (x5)"
+        },
+        {
+          "draw_calls": 36,
+          "drawing_ms_median": 1.78,
+          "frame_ms_median": 2.243,
+          "process_ms_median": 96.902,
+          "saves_ms": 0.225,
+          "scripts_ms_median": 0.361,
+          "what": "hide screen_effects (x1)"
+        },
+        {
+          "draw_calls": 36,
+          "drawing_ms_median": 2.077,
+          "frame_ms_median": 2.555,
+          "process_ms_median": 12.128,
+          "saves_ms": -0.0870000000000002,
+          "scripts_ms_median": 0.412,
+          "what": "hide TileMapLayer (x2)"
+        },
+        {
+          "draw_calls": 36,
+          "drawing_ms_median": 2.15,
+          "frame_ms_median": 2.655,
+          "process_ms_median": 18.116,
+          "saves_ms": -0.187,
+          "scripts_ms_median": 0.379,
+          "what": "hide wall_relief (x1)"
+        },
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 2.158,
+          "frame_ms_median": 2.697,
+          "process_ms_median": 96.902,
+          "saves_ms": -0.229,
+          "scripts_ms_median": 0.452,
+          "what": "hide item_bar (x1)"
+        },
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 1.972,
+          "frame_ms_median": 2.698,
+          "process_ms_median": 3.878,
+          "saves_ms": -0.23,
+          "scripts_ms_median": 0.569,
+          "what": "stop area_hud (x1)"
+        },
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 2.567,
+          "frame_ms_median": 2.701,
+          "process_ms_median": 18.116,
+          "saves_ms": -0.233,
+          "scripts_ms_median": 0.065,
+          "what": "stop area_controller (x1)"
+        },
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 2.046,
+          "frame_ms_median": 2.705,
+          "process_ms_median": 4.415,
+          "saves_ms": -0.237,
+          "scripts_ms_median": 0.562,
+          "what": "stop player_controller (x1)"
+        },
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 2.015,
+          "frame_ms_median": 2.709,
+          "process_ms_median": 3.878,
+          "saves_ms": -0.241,
+          "scripts_ms_median": 0.526,
+          "what": "stop area_lighting (x1)"
+        },
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 1.878,
+          "frame_ms_median": 2.715,
+          "process_ms_median": 96.902,
+          "saves_ms": -0.247,
+          "scripts_ms_median": 0.639,
+          "what": "hide petals (x1)"
+        },
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 2.215,
+          "frame_ms_median": 2.734,
+          "process_ms_median": 5.582,
+          "saves_ms": -0.266,
+          "scripts_ms_median": 0.396,
+          "what": "hide scenery (x1)"
+        },
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 2.246,
+          "frame_ms_median": 2.788,
+          "process_ms_median": 4.415,
+          "saves_ms": -0.32,
+          "scripts_ms_median": 0.427,
+          "what": "stop tip_box (x1)"
+        },
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 2.356,
+          "frame_ms_median": 2.853,
+          "process_ms_median": 4.415,
+          "saves_ms": -0.385,
+          "scripts_ms_median": 0.394,
+          "what": "stop dialogue_box (x1)"
+        },
+        {
+          "draw_calls": 35,
+          "drawing_ms_median": 2.382,
+          "frame_ms_median": 2.885,
+          "process_ms_median": 12.128,
+          "saves_ms": -0.417,
+          "scripts_ms_median": 0.378,
+          "what": "hide height_shading (x1)"
+        }
+      ],
+      "counts": {
+        "area2d": 0,
+        "lights_made": 5,
+        "lights_on": 5,
+        "nodes": 205,
+        "objects": 2689,
+        "physics_processing": {
+          "area_controller": 1,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "dialogue_box": 1,
+          "player_controller": 1,
+          "tip_box": 1
+        },
+        "shader_materials": {
+          "screen_effects": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 65
+      },
+      "frame_parts": {
+        "_follow_hud": 0.075,
+        "_physics_process": 0.016,
+        "_show_bar": 0.482,
+        "_update_hud": 1.104,
+        "_update_light": 0.122,
+        "fade_trees": 0.032,
+        "glows_now": 0.037,
+        "hand_entries": 0.437,
+        "scene_lights": 0.058,
+        "standing_points": 0.016,
+        "talkable_in_front": 0.029,
+        "usable_in_front": 0.005,
+        "walk_villagers": 0.014
+      },
+      "hour": "21:00",
+      "load": {
+        "first_frame_ms": 13.913,
+        "make_ms": 2.771,
+        "read_ms": 20.298,
+        "ready_ms": 16.49,
+        "total_ms": 53.472
+      },
+      "ready_parts": {
+        "_add_ambience": 4.37,
+        "_add_animals": 0.028,
+        "_add_building": 0.009,
+        "_add_ground_detail": 0.115,
+        "_play_tune": 0.005,
+        "_refresh_doors": 0.007,
+        "_set_up_villagers": 0.008,
+        "_update_light": 0.299,
+        "ambience/scenery_stone": 0.104,
+        "ambience/scenery_trees": 1.541,
+        "ambience/tile_glows": 0.046,
+        "ambience/wall_relief": 1.425,
+        "ambience/water_surface": 0.012,
+        "ambience/window_glow": 0.051,
+        "height_grid": 0.526,
+        "height_shading": 2.967,
+        "spawn_markers": 0.011,
+        "update_room": 0.023
+      },
+      "redraws_per_frame": {},
+      "scenario": "home",
+      "standing": {
+        "draw_calls": 37.0,
+        "draw_calls_max": 37.0,
+        "drawing_ms_median": 1.943,
+        "fps_median": 405.186385737439,
+        "frame_ms_max": 5.914,
+        "frame_ms_mean": 2.69501255230125,
+        "frame_ms_median": 2.468,
+        "frame_ms_p95": 3.954,
+        "frames": 240,
+        "gpu_ms_median": 1.71099996566772,
+        "hitches": {},
+        "objects": 1235.0,
+        "physics_ms_median": 0.469,
+        "primitives": 2722.0,
+        "process_ms_median": 798.792,
+        "render_cpu_ms_median": 0.693000018596649,
+        "scripts_ms_median": 0.457,
+        "scripts_ms_p95": 0.643,
+        "static_mem_mb": 125.964488983154,
+        "texture_mem_mb": 36.9768896102905,
+        "video_mem_mb": 69.5060873031616
+      },
+      "walking": {
+        "draw_calls": 37.0,
+        "draw_calls_max": 37.0,
+        "drawing_ms_median": 1.976,
+        "fps_median": 406.008932196508,
+        "frame_ms_max": 3.796,
+        "frame_ms_mean": 2.54315481171548,
+        "frame_ms_median": 2.463,
+        "frame_ms_p95": 3.339,
+        "frames": 240,
+        "gpu_ms_median": 1.71099996566772,
+        "hitches": {},
+        "objects": 1235.0,
+        "physics_ms_median": 0.444,
+        "primitives": 2722.0,
+        "process_ms_median": 5.582,
+        "render_cpu_ms_median": 0.481000006198883,
+        "scripts_ms_median": 0.408,
+        "scripts_ms_p95": 0.609,
+        "static_mem_mb": 125.966796875,
+        "texture_mem_mb": 36.9768896102905,
+        "video_mem_mb": 69.5060873031616
+      },
+      "walking_redraws_per_frame": {}
+    },
+    "homestead_animals": {
+      "ablations": [
+        {
+          "draw_calls": 196,
+          "drawing_ms_median": 1.854,
+          "frame_ms_median": 2.749,
+          "process_ms_median": 6.171,
+          "saves_ms": 1.355,
+          "scripts_ms_median": 0.825,
+          "what": "hide animal (x8)"
+        },
+        {
+          "draw_calls": 220,
+          "drawing_ms_median": 1.948,
+          "frame_ms_median": 2.984,
+          "process_ms_median": 5.424,
+          "saves_ms": 1.12,
+          "scripts_ms_median": 0.835,
+          "what": "stop placed_animals (x1)"
+        },
+        {
+          "draw_calls": 216,
+          "drawing_ms_median": 2.167,
+          "frame_ms_median": 3.036,
+          "process_ms_median": 6.358,
+          "saves_ms": 1.068,
+          "scripts_ms_median": 0.712,
+          "what": "stop area_controller (x1)"
+        },
+        {
+          "draw_calls": 220,
+          "drawing_ms_median": 1.954,
+          "frame_ms_median": 3.522,
+          "process_ms_median": 5.991,
+          "saves_ms": 0.582,
+          "scripts_ms_median": 1.322,
+          "what": "stop tip_box (x1)"
+        },
+        {
+          "draw_calls": 202,
+          "drawing_ms_median": 2.007,
+          "frame_ms_median": 3.654,
+          "process_ms_median": 6.378,
+          "saves_ms": 0.45,
+          "scripts_ms_median": 1.582,
+          "what": "hide rock (x23)"
+        },
+        {
+          "draw_calls": 220,
+          "drawing_ms_median": 1.943,
+          "frame_ms_median": 3.664,
+          "process_ms_median": 5.991,
+          "saves_ms": 0.44,
+          "scripts_ms_median": 1.535,
+          "what": "stop player_controller (x1)"
+        },
+        {
+          "draw_calls": 220,
+          "drawing_ms_median": 1.974,
+          "frame_ms_median": 3.682,
+          "process_ms_median": 6.498,
+          "saves_ms": 0.422,
+          "scripts_ms_median": 1.532,
+          "what": "stop dialogue_box (x1)"
+        },
+        {
+          "draw_calls": 201,
+          "drawing_ms_median": 2.062,
+          "frame_ms_median": 3.707,
+          "process_ms_median": 6.171,
+          "saves_ms": 0.397,
+          "scripts_ms_median": 1.49,
+          "what": "hide breakable (x124)"
+        },
+        {
+          "draw_calls": 213,
+          "drawing_ms_median": 2.057,
+          "frame_ms_median": 3.726,
+          "process_ms_median": 6.753,
+          "saves_ms": 0.378,
+          "scripts_ms_median": 1.448,
+          "what": "hide height_shading (x1)"
+        },
+        {
+          "draw_calls": 214,
+          "drawing_ms_median": 2.134,
+          "frame_ms_median": 3.753,
+          "process_ms_median": 6.556,
+          "saves_ms": 0.351,
+          "scripts_ms_median": 1.525,
+          "what": "hide TileMapLayer (x2)"
+        },
+        {
+          "draw_calls": 220,
+          "drawing_ms_median": 2.131,
+          "frame_ms_median": 3.76,
+          "process_ms_median": 5.854,
+          "saves_ms": 0.344,
+          "scripts_ms_median": 1.429,
+          "what": "hide window_glow (x2)"
+        },
+        {
+          "draw_calls": 220,
+          "drawing_ms_median": 2.055,
+          "frame_ms_median": 3.763,
+          "process_ms_median": 6.378,
+          "saves_ms": 0.341,
+          "scripts_ms_median": 1.522,
+          "what": "hide petals (x1)"
+        },
+        {
+          "draw_calls": 215,
+          "drawing_ms_median": 2.109,
+          "frame_ms_median": 3.805,
+          "process_ms_median": 6.537,
+          "saves_ms": 0.299,
+          "scripts_ms_median": 1.563,
+          "what": "hide water_surface (x1)"
+        },
+        {
+          "draw_calls": 214,
+          "drawing_ms_median": 2.105,
+          "frame_ms_median": 3.811,
+          "process_ms_median": 5.854,
+          "saves_ms": 0.293,
+          "scripts_ms_median": 1.605,
+          "what": "hide placed_buildings (x1)"
+        },
+        {
+          "draw_calls": 220,
+          "drawing_ms_median": 2.084,
+          "frame_ms_median": 3.824,
+          "process_ms_median": 6.498,
+          "saves_ms": 0.28,
+          "scripts_ms_median": 1.533,
+          "what": "stop area_hud (x1)"
+        },
+        {
+          "draw_calls": 215,
+          "drawing_ms_median": 2.094,
+          "frame_ms_median": 3.838,
+          "process_ms_median": 6.556,
+          "saves_ms": 0.266,
+          "scripts_ms_median": 1.536,
+          "what": "hide reflections (x1)"
+        },
+        {
+          "draw_calls": 220,
+          "drawing_ms_median": 2.258,
+          "frame_ms_median": 3.881,
+          "process_ms_median": 5.424,
+          "saves_ms": 0.223,
+          "scripts_ms_median": 1.609,
+          "what": "stop area_lighting (x1)"
+        },
+        {
+          "draw_calls": 220,
+          "drawing_ms_median": 2.166,
+          "frame_ms_median": 3.883,
+          "process_ms_median": 5.68,
+          "saves_ms": 0.221,
+          "scripts_ms_median": 1.549,
+          "what": "hide placed_things (x1)"
+        },
+        {
+          "draw_calls": 218,
+          "drawing_ms_median": 2.149,
+          "frame_ms_median": 3.929,
+          "process_ms_median": 6.203,
+          "saves_ms": 0.175,
+          "scripts_ms_median": 1.676,
+          "what": "hide item_bar (x1)"
+        },
+        {
+          "draw_calls": 215,
+          "drawing_ms_median": 2.16,
+          "frame_ms_median": 3.939,
+          "process_ms_median": 6.358,
+          "saves_ms": 0.165,
+          "scripts_ms_median": 1.624,
+          "what": "hide ground_detail (x1)"
+        },
+        {
+          "draw_calls": 219,
+          "drawing_ms_median": 2.217,
+          "frame_ms_median": 4.033,
+          "process_ms_median": 91.471,
+          "saves_ms": 0.0709999999999997,
+          "scripts_ms_median": 1.687,
+          "what": "hide screen_effects (x1)"
+        },
+        {
+          "draw_calls": 218,
+          "drawing_ms_median": 2.375,
+          "frame_ms_median": 4.068,
+          "process_ms_median": 91.471,
+          "saves_ms": 0.0360000000000005,
+          "scripts_ms_median": 1.471,
+          "what": "hide scenery (x1)"
+        },
+        {
+          "draw_calls": 214,
+          "drawing_ms_median": 2.353,
+          "frame_ms_median": 4.354,
+          "process_ms_median": 6.753,
+          "saves_ms": -0.25,
+          "scripts_ms_median": 1.719,
+          "what": "hide farm_plot (x1)"
+        }
+      ],
+      "counts": {
+        "area2d": 0,
+        "lights_made": 0,
+        "lights_on": 0,
+        "nodes": 559,
+        "objects": 3023,
+        "physics_processing": {
+          "area_controller": 1,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "dialogue_box": 1,
+          "placed_animals": 1,
+          "player_controller": 1,
+          "tip_box": 1
+        },
+        "shader_materials": {
+          "Sprite2D": 1,
+          "screen_effects": 1,
+          "water_surface": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 402
+      },
+      "frame_parts": {
+        "_follow_hud": 0.1,
+        "_physics_process": 0.109,
+        "_show_bar": 0.322,
+        "_update_hud": 0.635,
+        "_update_light": 0.148,
+        "fade_trees": 0.121,
+        "glows_now": 0.144,
+        "ground_detail_rebuild": 13.821,
+        "hand_entries": 0.301,
+        "scene_lights": 0.146,
+        "standing_points": 0.107,
+        "talkable_in_front": 0.022,
+        "usable_in_front": 0.032,
+        "walk_villagers": 0.024
+      },
+      "hour": "12:00",
+      "load": {
+        "first_frame_ms": 40.135,
+        "make_ms": 3.105,
+        "read_ms": 0.014,
+        "ready_ms": 78.636,
+        "total_ms": 121.89
+      },
+      "ready_parts": {
+        "_add_ambience": 4.789,
+        "_add_animals": 3.88,
+        "_add_building": 2.057,
+        "_add_ground_detail": 14.684,
+        "_play_tune": 0.007,
+        "_refresh_doors": 0.023,
+        "_set_up_villagers": 0.047,
+        "_update_light": 0.308,
+        "ambience/scenery_stone": 0.754,
+        "ambience/scenery_trees": 1.537,
+        "ambience/tile_glows": 0.185,
+        "ambience/wall_relief": 0.032,
+        "ambience/water_surface": 1.146,
+        "ambience/window_glow": 0.059,
+        "height_grid": 3.715,
+        "height_shading": 19.256,
+        "spawn_markers": 0.018,
+        "update_room": 0.021
+      },
+      "redraws_per_frame": {
+        "animal": 8.0
+      },
+      "scenario": "homestead",
+      "standing": {
+        "draw_calls": 220.0,
+        "draw_calls_max": 220.0,
+        "drawing_ms_median": 2.106,
+        "fps_median": 243.664717348928,
+        "frame_ms_max": 5.921,
+        "frame_ms_mean": 4.19751046025105,
+        "frame_ms_median": 4.104,
+        "frame_ms_p95": 5.438,
+        "frames": 240,
+        "gpu_ms_median": 1.72800004482269,
+        "hitches": {},
+        "objects": 3127.0,
+        "physics_ms_median": 0.924,
+        "primitives": 10296.0,
+        "process_ms_median": 6.364,
+        "render_cpu_ms_median": 1.26699995994568,
+        "scripts_ms_median": 1.842,
+        "scripts_ms_p95": 2.31,
+        "static_mem_mb": 111.750505447388,
+        "texture_mem_mb": 35.4250707626343,
+        "video_mem_mb": 68.2145528793335
+      },
+      "walking": {
+        "draw_calls": 220.0,
+        "draw_calls_max": 220.0,
+        "drawing_ms_median": 2.805,
+        "fps_median": 213.675213675214,
+        "frame_ms_max": 7.399,
+        "frame_ms_mean": 4.69844769874477,
+        "frame_ms_median": 4.68,
+        "frame_ms_p95": 5.934,
+        "frames": 240,
+        "gpu_ms_median": 1.99300003051758,
+        "hitches": {},
+        "objects": 3127.0,
+        "physics_ms_median": 0.744,
+        "primitives": 10296.0,
+        "process_ms_median": 5.791,
+        "render_cpu_ms_median": 2.07100009918213,
+        "scripts_ms_median": 1.832,
+        "scripts_ms_p95": 2.135,
+        "static_mem_mb": 111.753137588501,
+        "texture_mem_mb": 35.4250707626343,
+        "video_mem_mb": 68.2145528793335
+      },
+      "walking_redraws_per_frame": {
+        "animal": 8.0
+      }
+    },
+    "homestead_built": {
+      "ablations": [
+        {
+          "draw_calls": 61,
+          "drawing_ms_median": 1.29,
+          "frame_ms_median": 1.975,
+          "process_ms_median": 6.337,
+          "saves_ms": 0.2,
+          "scripts_ms_median": 0.578,
+          "what": "hide TileMapLayer (x2)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.918,
+          "frame_ms_median": 2.059,
+          "process_ms_median": 4.563,
+          "saves_ms": 0.116,
+          "scripts_ms_median": 0.072,
+          "what": "stop area_controller (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.374,
+          "frame_ms_median": 2.068,
+          "process_ms_median": 7.493,
+          "saves_ms": 0.107,
+          "scripts_ms_median": 0.578,
+          "what": "hide petals (x1)"
+        },
+        {
+          "draw_calls": 49,
+          "drawing_ms_median": 1.4,
+          "frame_ms_median": 2.104,
+          "process_ms_median": 89.348,
+          "saves_ms": 0.0709999999999997,
+          "scripts_ms_median": 0.557,
+          "what": "hide breakable (x124)"
+        },
+        {
+          "draw_calls": 49,
+          "drawing_ms_median": 1.401,
+          "frame_ms_median": 2.105,
+          "process_ms_median": 89.348,
+          "saves_ms": 0.0699999999999998,
+          "scripts_ms_median": 0.584,
+          "what": "hide rock (x18)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.427,
+          "frame_ms_median": 2.143,
+          "process_ms_median": 3.747,
+          "saves_ms": 0.032,
+          "scripts_ms_median": 0.556,
+          "what": "stop tip_box (x1)"
+        },
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 1.433,
+          "frame_ms_median": 2.167,
+          "process_ms_median": 4.6,
+          "saves_ms": 0.00800000000000001,
+          "scripts_ms_median": 0.623,
+          "what": "hide scenery (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.394,
+          "frame_ms_median": 2.174,
+          "process_ms_median": 3.781,
+          "saves_ms": 0.00099999999999989,
+          "scripts_ms_median": 0.622,
+          "what": "stop area_lighting (x1)"
+        },
+        {
+          "draw_calls": 55,
+          "drawing_ms_median": 1.425,
+          "frame_ms_median": 2.175,
+          "process_ms_median": 7.493,
+          "saves_ms": 0.0,
+          "scripts_ms_median": 0.586,
+          "what": "hide placed_buildings (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.456,
+          "frame_ms_median": 2.182,
+          "process_ms_median": 3.747,
+          "saves_ms": -0.00700000000000012,
+          "scripts_ms_median": 0.602,
+          "what": "stop player_controller (x1)"
+        },
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 1.444,
+          "frame_ms_median": 2.187,
+          "process_ms_median": 4.563,
+          "saves_ms": -0.012,
+          "scripts_ms_median": 0.615,
+          "what": "hide ground_detail (x1)"
+        },
+        {
+          "draw_calls": 60,
+          "drawing_ms_median": 1.438,
+          "frame_ms_median": 2.205,
+          "process_ms_median": 8.411,
+          "saves_ms": -0.0300000000000002,
+          "scripts_ms_median": 0.642,
+          "what": "hide height_shading (x1)"
+        },
+        {
+          "draw_calls": 58,
+          "drawing_ms_median": 1.458,
+          "frame_ms_median": 2.224,
+          "process_ms_median": 89.348,
+          "saves_ms": -0.0490000000000004,
+          "scripts_ms_median": 0.632,
+          "what": "hide item_bar (x1)"
+        },
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 1.45,
+          "frame_ms_median": 2.224,
+          "process_ms_median": 6.337,
+          "saves_ms": -0.0490000000000004,
+          "scripts_ms_median": 0.621,
+          "what": "hide reflections (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.473,
+          "frame_ms_median": 2.229,
+          "process_ms_median": 8.411,
+          "saves_ms": -0.0540000000000003,
+          "scripts_ms_median": 0.652,
+          "what": "hide placed_things (x1)"
+        },
+        {
+          "draw_calls": 61,
+          "drawing_ms_median": 1.461,
+          "frame_ms_median": 2.232,
+          "process_ms_median": 8.411,
+          "saves_ms": -0.0570000000000004,
+          "scripts_ms_median": 0.631,
+          "what": "hide farm_plot (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.482,
+          "frame_ms_median": 2.239,
+          "process_ms_median": 4.563,
+          "saves_ms": -0.0640000000000001,
+          "scripts_ms_median": 0.62,
+          "what": "stop placed_animals (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.457,
+          "frame_ms_median": 2.244,
+          "process_ms_median": 3.781,
+          "saves_ms": -0.0690000000000004,
+          "scripts_ms_median": 0.653,
+          "what": "stop area_hud (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.486,
+          "frame_ms_median": 2.286,
+          "process_ms_median": 3.781,
+          "saves_ms": -0.111,
+          "scripts_ms_median": 0.651,
+          "what": "stop dialogue_box (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.55,
+          "frame_ms_median": 2.295,
+          "process_ms_median": 7.493,
+          "saves_ms": -0.12,
+          "scripts_ms_median": 0.635,
+          "what": "hide window_glow (x2)"
+        },
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 1.489,
+          "frame_ms_median": 2.299,
+          "process_ms_median": 4.6,
+          "saves_ms": -0.124,
+          "scripts_ms_median": 0.656,
+          "what": "hide screen_effects (x1)"
+        },
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 1.504,
+          "frame_ms_median": 2.334,
+          "process_ms_median": 6.337,
+          "saves_ms": -0.159,
+          "scripts_ms_median": 0.668,
+          "what": "hide water_surface (x1)"
+        }
+      ],
+      "counts": {
+        "area2d": 0,
+        "lights_made": 0,
+        "lights_on": 0,
+        "nodes": 515,
+        "objects": 2965,
+        "physics_processing": {
+          "area_controller": 1,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "dialogue_box": 1,
+          "placed_animals": 1,
+          "player_controller": 1,
+          "tip_box": 1
+        },
+        "shader_materials": {
+          "Sprite2D": 1,
+          "screen_effects": 1,
+          "water_surface": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 353
+      },
+      "frame_parts": {
+        "_follow_hud": 0.084,
+        "_physics_process": 0.101,
+        "_show_bar": 0.386,
+        "_update_hud": 0.626,
+        "_update_light": 0.079,
+        "fade_trees": 0.078,
+        "glows_now": 0.07,
+        "ground_detail_rebuild": 14.57,
+        "hand_entries": 0.284,
+        "scene_lights": 0.072,
+        "standing_points": 0.079,
+        "talkable_in_front": 0.017,
+        "usable_in_front": 0.03,
+        "walk_villagers": 0.018
+      },
+      "hour": "12:00",
+      "load": {
+        "first_frame_ms": 37.504,
+        "make_ms": 2.263,
+        "read_ms": 3.686,
+        "ready_ms": 72.447,
+        "total_ms": 115.9
+      },
+      "ready_parts": {
+        "_add_ambience": 6.206,
+        "_add_animals": 0.082,
+        "_add_building": 1.398,
+        "_add_ground_detail": 14.837,
+        "_play_tune": 0.008,
+        "_refresh_doors": 0.017,
+        "_set_up_villagers": 0.029,
+        "_update_light": 0.2,
+        "ambience/scenery_stone": 0.724,
+        "ambience/scenery_trees": 1.44,
+        "ambience/tile_glows": 0.084,
+        "ambience/wall_relief": 0.03,
+        "ambience/water_surface": 1.18,
+        "ambience/window_glow": 0.054,
+        "height_grid": 3.739,
+        "height_shading": 18.87,
+        "spawn_markers": 0.017,
+        "update_room": 0.028
+      },
+      "redraws_per_frame": {},
+      "scenario": "homestead",
+      "standing": {
+        "draw_calls": 63.0,
+        "draw_calls_max": 63.0,
+        "drawing_ms_median": 1.411,
+        "fps_median": 459.770114942529,
+        "frame_ms_max": 3.921,
+        "frame_ms_mean": 2.1923179916318,
+        "frame_ms_median": 2.175,
+        "frame_ms_p95": 2.951,
+        "frames": 240,
+        "gpu_ms_median": 1.34800004959106,
+        "hitches": {},
+        "objects": 2893.0,
+        "physics_ms_median": 0.779,
+        "primitives": 8476.0,
+        "process_ms_median": 687.614,
+        "render_cpu_ms_median": 0.864000022411346,
+        "scripts_ms_median": 0.596,
+        "scripts_ms_p95": 0.916,
+        "static_mem_mb": 110.981000900269,
+        "texture_mem_mb": 35.4250707626343,
+        "video_mem_mb": 68.1641683578491
+      },
+      "walking": {
+        "draw_calls": 63.0,
+        "draw_calls_max": 63.0,
+        "drawing_ms_median": 1.461,
+        "fps_median": 460.617227084293,
+        "frame_ms_max": 4.349,
+        "frame_ms_mean": 2.16949790794979,
+        "frame_ms_median": 2.171,
+        "frame_ms_p95": 2.88,
+        "frames": 240,
+        "gpu_ms_median": 1.34899997711182,
+        "hitches": {},
+        "objects": 2893.0,
+        "physics_ms_median": 0.779,
+        "primitives": 8476.0,
+        "process_ms_median": 687.614,
+        "render_cpu_ms_median": 0.745999991893768,
+        "scripts_ms_median": 0.599,
+        "scripts_ms_p95": 0.86,
+        "static_mem_mb": 110.983308792114,
+        "texture_mem_mb": 35.4250707626343,
+        "video_mem_mb": 68.1641683578491
+      },
+      "walking_redraws_per_frame": {}
+    },
+    "homestead_built_night": {
+      "ablations": [
+        {
+          "draw_calls": 65,
+          "drawing_ms_median": 1.9,
+          "frame_ms_median": 2.014,
+          "process_ms_median": 5.378,
+          "saves_ms": 0.166,
+          "scripts_ms_median": 0.071,
+          "what": "stop area_controller (x1)"
+        },
+        {
+          "draw_calls": 60,
+          "drawing_ms_median": 1.373,
+          "frame_ms_median": 2.059,
+          "process_ms_median": 78.19,
+          "saves_ms": 0.121,
+          "scripts_ms_median": 0.583,
+          "what": "hide item_bar (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.332,
+          "frame_ms_median": 2.059,
+          "process_ms_median": 3.551,
+          "saves_ms": 0.121,
+          "scripts_ms_median": 0.614,
+          "what": "hide TileMapLayer (x2)"
+        },
+        {
+          "draw_calls": 65,
+          "drawing_ms_median": 1.4,
+          "frame_ms_median": 2.085,
+          "process_ms_median": 4.056,
+          "saves_ms": 0.0950000000000002,
+          "scripts_ms_median": 0.605,
+          "what": "stop placed_animals (x1)"
+        },
+        {
+          "draw_calls": 51,
+          "drawing_ms_median": 1.393,
+          "frame_ms_median": 2.091,
+          "process_ms_median": 78.19,
+          "saves_ms": 0.089,
+          "scripts_ms_median": 0.577,
+          "what": "hide breakable (x124)"
+        },
+        {
+          "draw_calls": 65,
+          "drawing_ms_median": 1.423,
+          "frame_ms_median": 2.094,
+          "process_ms_median": 4.404,
+          "saves_ms": 0.0860000000000003,
+          "scripts_ms_median": 0.59,
+          "what": "stop dialogue_box (x1)"
+        },
+        {
+          "draw_calls": 65,
+          "drawing_ms_median": 1.394,
+          "frame_ms_median": 2.122,
+          "process_ms_median": 3.456,
+          "saves_ms": 0.0580000000000003,
+          "scripts_ms_median": 0.622,
+          "what": "hide placed_things (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 1.353,
+          "frame_ms_median": 2.126,
+          "process_ms_median": 78.19,
+          "saves_ms": 0.0540000000000003,
+          "scripts_ms_median": 0.624,
+          "what": "hide screen_effects (x1)"
+        },
+        {
+          "draw_calls": 65,
+          "drawing_ms_median": 1.397,
+          "frame_ms_median": 2.133,
+          "process_ms_median": 4.404,
+          "saves_ms": 0.0470000000000002,
+          "scripts_ms_median": 0.585,
+          "what": "stop tip_box (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 1.417,
+          "frame_ms_median": 2.153,
+          "process_ms_median": 4.684,
+          "saves_ms": 0.0270000000000001,
+          "scripts_ms_median": 0.622,
+          "what": "hide scenery (x1)"
+        },
+        {
+          "draw_calls": 51,
+          "drawing_ms_median": 1.457,
+          "frame_ms_median": 2.156,
+          "process_ms_median": 3.785,
+          "saves_ms": 0.024,
+          "scripts_ms_median": 0.608,
+          "what": "hide rock (x18)"
+        },
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 1.443,
+          "frame_ms_median": 2.184,
+          "process_ms_median": 3.456,
+          "saves_ms": -0.004,
+          "scripts_ms_median": 0.66,
+          "what": "hide height_shading (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.437,
+          "frame_ms_median": 2.186,
+          "process_ms_median": 3.456,
+          "saves_ms": -0.00599999999999978,
+          "scripts_ms_median": 0.628,
+          "what": "hide window_glow (x2)"
+        },
+        {
+          "draw_calls": 65,
+          "drawing_ms_median": 1.472,
+          "frame_ms_median": 2.194,
+          "process_ms_median": 4.056,
+          "saves_ms": -0.0139999999999998,
+          "scripts_ms_median": 0.633,
+          "what": "stop area_hud (x1)"
+        },
+        {
+          "draw_calls": 56,
+          "drawing_ms_median": 1.441,
+          "frame_ms_median": 2.203,
+          "process_ms_median": 3.785,
+          "saves_ms": -0.0229999999999997,
+          "scripts_ms_median": 0.598,
+          "what": "hide placed_buildings (x1)"
+        },
+        {
+          "draw_calls": 65,
+          "drawing_ms_median": 1.467,
+          "frame_ms_median": 2.239,
+          "process_ms_median": 4.404,
+          "saves_ms": -0.0589999999999997,
+          "scripts_ms_median": 0.624,
+          "what": "stop player_controller (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 1.444,
+          "frame_ms_median": 2.248,
+          "process_ms_median": 3.551,
+          "saves_ms": -0.0680000000000001,
+          "scripts_ms_median": 0.654,
+          "what": "hide water_surface (x1)"
+        },
+        {
+          "draw_calls": 65,
+          "drawing_ms_median": 1.518,
+          "frame_ms_median": 2.275,
+          "process_ms_median": 3.785,
+          "saves_ms": -0.0949999999999998,
+          "scripts_ms_median": 0.647,
+          "what": "hide petals (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 1.47,
+          "frame_ms_median": 2.282,
+          "process_ms_median": 5.378,
+          "saves_ms": -0.102,
+          "scripts_ms_median": 0.69,
+          "what": "hide ground_detail (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 1.509,
+          "frame_ms_median": 2.286,
+          "process_ms_median": 3.551,
+          "saves_ms": -0.106,
+          "scripts_ms_median": 0.663,
+          "what": "hide reflections (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.464,
+          "frame_ms_median": 2.288,
+          "process_ms_median": 3.551,
+          "saves_ms": -0.108,
+          "scripts_ms_median": 0.658,
+          "what": "hide farm_plot (x1)"
+        },
+        {
+          "draw_calls": 65,
+          "drawing_ms_median": 1.506,
+          "frame_ms_median": 2.311,
+          "process_ms_median": 4.056,
+          "saves_ms": -0.131,
+          "scripts_ms_median": 0.665,
+          "what": "stop area_lighting (x1)"
+        }
+      ],
+      "counts": {
+        "area2d": 0,
+        "lights_made": 0,
+        "lights_on": 0,
+        "nodes": 515,
+        "objects": 2967,
+        "physics_processing": {
+          "area_controller": 1,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "dialogue_box": 1,
+          "placed_animals": 1,
+          "player_controller": 1,
+          "tip_box": 1
+        },
+        "shader_materials": {
+          "Sprite2D": 1,
+          "screen_effects": 1,
+          "water_surface": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 353
+      },
+      "frame_parts": {
+        "_follow_hud": 0.087,
+        "_physics_process": 0.098,
+        "_show_bar": 0.344,
+        "_update_hud": 0.639,
+        "_update_light": 0.074,
+        "fade_trees": 0.076,
+        "glows_now": 0.07,
+        "ground_detail_rebuild": 15.748,
+        "hand_entries": 0.317,
+        "scene_lights": 0.069,
+        "standing_points": 0.072,
+        "talkable_in_front": 0.017,
+        "usable_in_front": 0.033,
+        "walk_villagers": 0.021
+      },
+      "hour": "21:00",
+      "load": {
+        "first_frame_ms": 33.041,
+        "make_ms": 3.39,
+        "read_ms": 0.016,
+        "ready_ms": 62.077,
+        "total_ms": 98.524
+      },
+      "ready_parts": {
+        "_add_ambience": 4.612,
+        "_add_animals": 0.051,
+        "_add_building": 1.259,
+        "_add_ground_detail": 15.941,
+        "_play_tune": 0.006,
+        "_refresh_doors": 0.016,
+        "_set_up_villagers": 0.044,
+        "_update_light": 0.178,
+        "ambience/scenery_stone": 0.758,
+        "ambience/scenery_trees": 1.536,
+        "ambience/tile_glows": 0.1,
+        "ambience/wall_relief": 0.032,
+        "ambience/water_surface": 1.153,
+        "ambience/window_glow": 0.054,
+        "height_grid": 3.956,
+        "height_shading": 20.758,
+        "spawn_markers": 0.018,
+        "update_room": 0.018
+      },
+      "redraws_per_frame": {},
+      "scenario": "homestead",
+      "standing": {
+        "draw_calls": 65.0,
+        "draw_calls_max": 65.0,
+        "drawing_ms_median": 1.457,
+        "fps_median": 458.715596330275,
+        "frame_ms_max": 3.904,
+        "frame_ms_mean": 2.22748953974895,
+        "frame_ms_median": 2.18,
+        "frame_ms_p95": 3.087,
+        "frames": 240,
+        "gpu_ms_median": 1.34300005435944,
+        "hitches": {},
+        "objects": 2905.0,
+        "physics_ms_median": 0.555,
+        "primitives": 8500.0,
+        "process_ms_median": 709.443,
+        "render_cpu_ms_median": 0.734000027179718,
+        "scripts_ms_median": 0.585,
+        "scripts_ms_p95": 0.958,
+        "static_mem_mb": 111.17328453064,
+        "texture_mem_mb": 35.4250707626343,
+        "video_mem_mb": 68.1641683578491
+      },
+      "walking": {
+        "draw_calls": 65.0,
+        "draw_calls_max": 65.0,
+        "drawing_ms_median": 1.415,
+        "fps_median": 453.103760761214,
+        "frame_ms_max": 3.444,
+        "frame_ms_mean": 2.19627615062762,
+        "frame_ms_median": 2.207,
+        "frame_ms_p95": 2.707,
+        "frames": 240,
+        "gpu_ms_median": 1.33399999141693,
+        "hitches": {},
+        "objects": 2905.0,
+        "physics_ms_median": 0.682,
+        "primitives": 8500.0,
+        "process_ms_median": 4.684,
+        "render_cpu_ms_median": 0.867999970912933,
+        "scripts_ms_median": 0.617,
+        "scripts_ms_p95": 0.871,
+        "static_mem_mb": 111.175592422485,
+        "texture_mem_mb": 35.4250707626343,
+        "video_mem_mb": 68.1641683578491
+      },
+      "walking_redraws_per_frame": {}
+    },
+    "keep": {
+      "ablations": [
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.506,
+          "frame_ms_median": 2.421,
+          "process_ms_median": 6.387,
+          "saves_ms": 0.0100000000000002,
+          "scripts_ms_median": 0.68,
+          "what": "hide breakable (x6)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 1.883,
+          "frame_ms_median": 2.629,
+          "process_ms_median": 6.794,
+          "saves_ms": -0.198,
+          "scripts_ms_median": 0.669,
+          "what": "stop heart_container (x1)"
+        },
+        {
+          "draw_calls": 61,
+          "drawing_ms_median": 1.783,
+          "frame_ms_median": 2.646,
+          "process_ms_median": 6.026,
+          "saves_ms": -0.215,
+          "scripts_ms_median": 0.647,
+          "what": "hide height_shading (x1)"
+        },
+        {
+          "draw_calls": 60,
+          "drawing_ms_median": 1.605,
+          "frame_ms_median": 2.77,
+          "process_ms_median": 90.162,
+          "saves_ms": -0.339,
+          "scripts_ms_median": 0.653,
+          "what": "hide scenery (x1)"
+        },
+        {
+          "draw_calls": 66,
+          "drawing_ms_median": 1.683,
+          "frame_ms_median": 2.794,
+          "process_ms_median": 5.67,
+          "saves_ms": -0.363,
+          "scripts_ms_median": 0.641,
+          "what": "hide ground_detail (x1)"
+        },
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 1.917,
+          "frame_ms_median": 2.863,
+          "process_ms_median": 7.076,
+          "saves_ms": -0.432,
+          "scripts_ms_median": 0.698,
+          "what": "stop area_hud (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 2.107,
+          "frame_ms_median": 2.936,
+          "process_ms_median": 90.162,
+          "saves_ms": -0.505,
+          "scripts_ms_median": 0.592,
+          "what": "hide screen_effects (x1)"
+        },
+        {
+          "draw_calls": 65,
+          "drawing_ms_median": 2.075,
+          "frame_ms_median": 2.971,
+          "process_ms_median": 6.469,
+          "saves_ms": -0.54,
+          "scripts_ms_median": 0.614,
+          "what": "stop enemy (x29)"
+        },
+        {
+          "draw_calls": 65,
+          "drawing_ms_median": 2.283,
+          "frame_ms_median": 3.013,
+          "process_ms_median": 6.045,
+          "saves_ms": -0.582,
+          "scripts_ms_median": 0.697,
+          "what": "hide wall_relief (x1)"
+        },
+        {
+          "draw_calls": 65,
+          "drawing_ms_median": 2.284,
+          "frame_ms_median": 3.09,
+          "process_ms_median": 6.794,
+          "saves_ms": -0.659,
+          "scripts_ms_median": 0.627,
+          "what": "stop boss (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 2.302,
+          "frame_ms_median": 3.163,
+          "process_ms_median": 5.981,
+          "saves_ms": -0.732,
+          "scripts_ms_median": 0.671,
+          "what": "hide petals (x1)"
+        },
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 2.48,
+          "frame_ms_median": 3.219,
+          "process_ms_median": 6.387,
+          "saves_ms": -0.788,
+          "scripts_ms_median": 0.661,
+          "what": "hide item_bar (x1)"
+        },
+        {
+          "draw_calls": 67,
+          "drawing_ms_median": 2.964,
+          "frame_ms_median": 3.27,
+          "process_ms_median": 6.395,
+          "saves_ms": -0.839,
+          "scripts_ms_median": 0.083,
+          "what": "stop area_controller (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 2.235,
+          "frame_ms_median": 3.28,
+          "process_ms_median": 5.67,
+          "saves_ms": -0.849,
+          "scripts_ms_median": 0.697,
+          "what": "lights (x1)"
+        },
+        {
+          "draw_calls": 55,
+          "drawing_ms_median": 2.531,
+          "frame_ms_median": 3.463,
+          "process_ms_median": 5.981,
+          "saves_ms": -1.032,
+          "scripts_ms_median": 0.556,
+          "what": "hide enemy (x29)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 2.097,
+          "frame_ms_median": 3.469,
+          "process_ms_median": 6.395,
+          "saves_ms": -1.038,
+          "scripts_ms_median": 0.74,
+          "what": "stop area_lighting (x1)"
+        },
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 2.653,
+          "frame_ms_median": 3.905,
+          "process_ms_median": 6.026,
+          "saves_ms": -1.474,
+          "scripts_ms_median": 0.714,
+          "what": "hide TileMapLayer (x2)"
+        },
+        {
+          "draw_calls": 60,
+          "drawing_ms_median": 3.057,
+          "frame_ms_median": 4.123,
+          "process_ms_median": 7.076,
+          "saves_ms": -1.692,
+          "scripts_ms_median": 0.653,
+          "what": "stop dialogue_box (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 3.475,
+          "frame_ms_median": 4.244,
+          "process_ms_median": 7.446,
+          "saves_ms": -1.813,
+          "scripts_ms_median": 0.651,
+          "what": "stop player_controller (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 4.003,
+          "frame_ms_median": 4.737,
+          "process_ms_median": 6.777,
+          "saves_ms": -2.306,
+          "scripts_ms_median": 0.574,
+          "what": "stop tip_box (x1)"
+        }
+      ],
+      "counts": {
+        "area2d": 0,
+        "lights_made": 1,
+        "lights_on": 1,
+        "nodes": 347,
+        "objects": 2922,
+        "physics_processing": {
+          "area_controller": 1,
+          "boss": 1,
+          "enemy": 29,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "dialogue_box": 1,
+          "heart_container": 1,
+          "player_controller": 1,
+          "tip_box": 1
+        },
+        "shader_materials": {
+          "screen_effects": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 206
+      },
+      "frame_parts": {
+        "_follow_hud": 0.061,
+        "_physics_process": 0.562,
+        "_show_bar": 0.288,
+        "_update_hud": 0.601,
+        "_update_light": 0.096,
+        "fade_trees": 0.103,
+        "glows_now": 0.052,
+        "ground_detail_rebuild": 28.756,
+        "hand_entries": 0.285,
+        "scene_lights": 0.073,
+        "standing_points": 0.038,
+        "talkable_in_front": 0.011,
+        "usable_in_front": 0.021,
+        "walk_villagers": 0.008
+      },
+      "hour": "",
+      "load": {
+        "first_frame_ms": 39.76,
+        "make_ms": 3.768,
+        "read_ms": 61.415,
+        "ready_ms": 113.458,
+        "total_ms": 218.401
+      },
+      "ready_parts": {
+        "_add_ambience": 10.666,
+        "_add_animals": 0.044,
+        "_add_building": 0.015,
+        "_add_ground_detail": 28.586,
+        "_play_tune": 0.006,
+        "_refresh_doors": 0.16,
+        "_set_up_villagers": 0.042,
+        "_update_light": 0.409,
+        "ambience/scenery_stone": 1.263,
+        "ambience/scenery_trees": 1.43,
+        "ambience/tile_glows": 0.146,
+        "ambience/wall_relief": 5.485,
+        "ambience/water_surface": 0.058,
+        "ambience/window_glow": 0.078,
+        "height_grid": 6.374,
+        "height_shading": 34.701,
+        "spawn_markers": 0.022,
+        "update_room": 0.036
+      },
+      "redraws_per_frame": {
+        "enemy": 5.56
+      },
+      "scenario": "keep",
+      "standing": {
+        "draw_calls": 63.0,
+        "draw_calls_max": 63.0,
+        "drawing_ms_median": 1.553,
+        "fps_median": 411.353352529823,
+        "frame_ms_max": 8.126,
+        "frame_ms_mean": 3.14313807531381,
+        "frame_ms_median": 2.431,
+        "frame_ms_p95": 7.047,
+        "frames": 240,
+        "gpu_ms_median": 1.64800000190735,
+        "hitches": {},
+        "objects": 2924.0,
+        "physics_ms_median": 2.386,
+        "primitives": 5911.0,
+        "process_ms_median": 643.335,
+        "render_cpu_ms_median": 1.03799998760223,
+        "scripts_ms_median": 0.71,
+        "scripts_ms_p95": 0.899,
+        "static_mem_mb": 127.98463344574,
+        "texture_mem_mb": 38.0536603927612,
+        "video_mem_mb": 70.6264371871948
+      },
+      "walking": {
+        "draw_calls": 63.0,
+        "draw_calls_max": 63.0,
+        "drawing_ms_median": 1.447,
+        "fps_median": 430.477830391735,
+        "frame_ms_max": 9.757,
+        "frame_ms_mean": 3.00257740585774,
+        "frame_ms_median": 2.323,
+        "frame_ms_p95": 6.222,
+        "frames": 240,
+        "gpu_ms_median": 1.66400003433228,
+        "hitches": {},
+        "objects": 2924.0,
+        "physics_ms_median": 6.438,
+        "primitives": 5911.0,
+        "process_ms_median": 3.997,
+        "render_cpu_ms_median": 0.96399998664856,
+        "scripts_ms_median": 0.642,
+        "scripts_ms_p95": 0.865,
+        "static_mem_mb": 127.987242698669,
+        "texture_mem_mb": 38.0536603927612,
+        "video_mem_mb": 70.6264371871948
+      },
+      "walking_redraws_per_frame": {
+        "enemy": 5.2
+      }
+    },
+    "north_fields": {
+      "ablations": [],
+      "counts": {
+        "area2d": 0,
+        "lights_made": 0,
+        "lights_on": 0,
+        "nodes": 245,
+        "objects": 2741,
+        "physics_processing": {
+          "area_controller": 1,
+          "enemy": 6,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "critter": 2,
+          "dialogue_box": 1,
+          "heart_piece": 1,
+          "player_controller": 1,
+          "tip_box": 1,
+          "villager": 1
+        },
+        "shader_materials": {
+          "Sprite2D": 1,
+          "screen_effects": 1,
+          "water_surface": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 103
+      },
+      "frame_parts": {
+        "_follow_hud": 0.03,
+        "_physics_process": 0.079,
+        "_show_bar": 0.296,
+        "_update_hud": 0.546,
+        "_update_light": 0.026,
+        "fade_trees": 0.04,
+        "glows_now": 0.02,
+        "ground_detail_rebuild": 16.599,
+        "hand_entries": 0.267,
+        "scene_lights": 0.022,
+        "standing_points": 0.019,
+        "talkable_in_front": 0.007,
+        "usable_in_front": 0.007,
+        "walk_villagers": 0.006
+      },
+      "hour": "12:00",
+      "load": {
+        "first_frame_ms": 37.281,
+        "make_ms": 2.88,
+        "read_ms": 3.928,
+        "ready_ms": 66.36,
+        "total_ms": 110.449
+      },
+      "ready_parts": {
+        "_add_ambience": 4.61,
+        "_add_animals": 0.04,
+        "_add_building": 0.008,
+        "_add_ground_detail": 16.928,
+        "_play_tune": 0.01,
+        "_refresh_doors": 0.009,
+        "_set_up_villagers": 1.309,
+        "_update_light": 0.133,
+        "ambience/scenery_stone": 0.655,
+        "ambience/scenery_trees": 1.653,
+        "ambience/tile_glows": 0.083,
+        "ambience/wall_relief": 0.033,
+        "ambience/water_surface": 1.297,
+        "ambience/window_glow": 0.144,
+        "height_grid": 3.894,
+        "height_shading": 21.793,
+        "spawn_markers": 0.011,
+        "update_room": 0.029
+      },
+      "redraws_per_frame": {
+        "critter": 2.0,
+        "enemy": 0.9,
+        "heart_piece": 1.0
+      },
+      "scenario": "north_fields",
+      "standing": {
+        "draw_calls": 75.0,
+        "draw_calls_max": 78.0,
+        "drawing_ms_median": 1.5,
+        "fps_median": 411.01520756268,
+        "frame_ms_max": 4.698,
+        "frame_ms_mean": 2.46755648535565,
+        "frame_ms_median": 2.433,
+        "frame_ms_p95": 3.51,
+        "frames": 240,
+        "gpu_ms_median": 1.32400000095367,
+        "hitches": {},
+        "objects": 2841.0,
+        "physics_ms_median": 1.147,
+        "primitives": 6279.0,
+        "process_ms_median": 584.926,
+        "render_cpu_ms_median": 0.912999987602234,
+        "scripts_ms_median": 0.764,
+        "scripts_ms_p95": 0.989,
+        "static_mem_mb": 118.021108627319,
+        "texture_mem_mb": 35.4250707626343,
+        "video_mem_mb": 67.9802389144897
+      },
+      "walking": {
+        "draw_calls": 77.0,
+        "draw_calls_max": 80.0,
+        "drawing_ms_median": 1.448,
+        "fps_median": 434.971726837756,
+        "frame_ms_max": 4.129,
+        "frame_ms_mean": 2.38208368200837,
+        "frame_ms_median": 2.299,
+        "frame_ms_p95": 3.532,
+        "frames": 240,
+        "gpu_ms_median": 1.30799996852875,
+        "hitches": {},
+        "objects": 2843.0,
+        "physics_ms_median": 2.47,
+        "primitives": 6303.0,
+        "process_ms_median": 3.954,
+        "render_cpu_ms_median": 0.906000018119812,
+        "scripts_ms_median": 0.73,
+        "scripts_ms_p95": 0.993,
+        "static_mem_mb": 118.023862838745,
+        "texture_mem_mb": 35.4250707626343,
+        "video_mem_mb": 67.9802389144897
+      },
+      "walking_redraws_per_frame": {
+        "critter": 2.0,
+        "enemy": 0.85,
+        "heart_piece": 1.0
+      }
+    },
+    "old_wood": {
+      "ablations": [
+        {
+          "draw_calls": 84,
+          "drawing_ms_median": 1.596,
+          "frame_ms_median": 2.164,
+          "process_ms_median": 3.989,
+          "saves_ms": 0.243,
+          "scripts_ms_median": 0.449,
+          "what": "stop area_controller (x1)"
+        },
+        {
+          "draw_calls": 82,
+          "drawing_ms_median": 1.376,
+          "frame_ms_median": 2.205,
+          "process_ms_median": 4.154,
+          "saves_ms": 0.202,
+          "scripts_ms_median": 0.727,
+          "what": "hide TileMapLayer (x2)"
+        },
+        {
+          "draw_calls": 81,
+          "drawing_ms_median": 1.496,
+          "frame_ms_median": 2.262,
+          "process_ms_median": 3.861,
+          "saves_ms": 0.145,
+          "scripts_ms_median": 0.601,
+          "what": "stop critter (x5)"
+        },
+        {
+          "draw_calls": 80,
+          "drawing_ms_median": 1.416,
+          "frame_ms_median": 2.31,
+          "process_ms_median": 87.217,
+          "saves_ms": 0.097,
+          "scripts_ms_median": 0.758,
+          "what": "hide screen_effects (x1)"
+        },
+        {
+          "draw_calls": 77,
+          "drawing_ms_median": 1.525,
+          "frame_ms_median": 2.336,
+          "process_ms_median": 4.143,
+          "saves_ms": 0.0710000000000002,
+          "scripts_ms_median": 0.675,
+          "what": "stop heart_piece (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 1.445,
+          "frame_ms_median": 2.342,
+          "process_ms_median": 4.186,
+          "saves_ms": 0.0649999999999999,
+          "scripts_ms_median": 0.739,
+          "what": "hide enemy (x7)"
+        },
+        {
+          "draw_calls": 76,
+          "drawing_ms_median": 1.456,
+          "frame_ms_median": 2.358,
+          "process_ms_median": 4.186,
+          "saves_ms": 0.0489999999999999,
+          "scripts_ms_median": 0.744,
+          "what": "hide breakable (x9)"
+        },
+        {
+          "draw_calls": 77,
+          "drawing_ms_median": 1.541,
+          "frame_ms_median": 2.371,
+          "process_ms_median": 4.143,
+          "saves_ms": 0.036,
+          "scripts_ms_median": 0.744,
+          "what": "stop enemy (x7)"
+        },
+        {
+          "draw_calls": 81,
+          "drawing_ms_median": 1.494,
+          "frame_ms_median": 2.381,
+          "process_ms_median": 4.04,
+          "saves_ms": 0.0260000000000002,
+          "scripts_ms_median": 0.764,
+          "what": "hide mist (x1)"
+        },
+        {
+          "draw_calls": 81,
+          "drawing_ms_median": 1.511,
+          "frame_ms_median": 2.387,
+          "process_ms_median": 3.861,
+          "saves_ms": 0.02,
+          "scripts_ms_median": 0.758,
+          "what": "stop tip_box (x1)"
+        },
+        {
+          "draw_calls": 82,
+          "drawing_ms_median": 1.515,
+          "frame_ms_median": 2.434,
+          "process_ms_median": 87.217,
+          "saves_ms": -0.0270000000000001,
+          "scripts_ms_median": 0.796,
+          "what": "hide item_bar (x1)"
+        },
+        {
+          "draw_calls": 82,
+          "drawing_ms_median": 1.522,
+          "frame_ms_median": 2.436,
+          "process_ms_median": 4.265,
+          "saves_ms": -0.0289999999999999,
+          "scripts_ms_median": 0.781,
+          "what": "stop area_hud (x1)"
+        },
+        {
+          "draw_calls": 82,
+          "drawing_ms_median": 1.517,
+          "frame_ms_median": 2.443,
+          "process_ms_median": 4.005,
+          "saves_ms": -0.036,
+          "scripts_ms_median": 0.779,
+          "what": "hide petals (x1)"
+        },
+        {
+          "draw_calls": 84,
+          "drawing_ms_median": 1.52,
+          "frame_ms_median": 2.445,
+          "process_ms_median": 3.989,
+          "saves_ms": -0.0379999999999998,
+          "scripts_ms_median": 0.775,
+          "what": "stop mist (x1)"
+        },
+        {
+          "draw_calls": 81,
+          "drawing_ms_median": 1.543,
+          "frame_ms_median": 2.449,
+          "process_ms_median": 3.989,
+          "saves_ms": -0.0419999999999998,
+          "scripts_ms_median": 0.758,
+          "what": "stop area_lighting (x1)"
+        },
+        {
+          "draw_calls": 81,
+          "drawing_ms_median": 1.544,
+          "frame_ms_median": 2.451,
+          "process_ms_median": 3.861,
+          "saves_ms": -0.044,
+          "scripts_ms_median": 0.791,
+          "what": "stop player_controller (x1)"
+        },
+        {
+          "draw_calls": 81,
+          "drawing_ms_median": 1.543,
+          "frame_ms_median": 2.455,
+          "process_ms_median": 4.186,
+          "saves_ms": -0.048,
+          "scripts_ms_median": 0.782,
+          "what": "hide critter (x5)"
+        },
+        {
+          "draw_calls": 83,
+          "drawing_ms_median": 1.527,
+          "frame_ms_median": 2.459,
+          "process_ms_median": 4.154,
+          "saves_ms": -0.052,
+          "scripts_ms_median": 0.776,
+          "what": "hide wall_relief (x1)"
+        },
+        {
+          "draw_calls": 81,
+          "drawing_ms_median": 1.525,
+          "frame_ms_median": 2.469,
+          "process_ms_median": 87.217,
+          "saves_ms": -0.0619999999999998,
+          "scripts_ms_median": 0.783,
+          "what": "hide scenery (x1)"
+        },
+        {
+          "draw_calls": 78,
+          "drawing_ms_median": 1.508,
+          "frame_ms_median": 2.486,
+          "process_ms_median": 4.005,
+          "saves_ms": -0.0790000000000002,
+          "scripts_ms_median": 0.802,
+          "what": "hide height_shading (x1)"
+        },
+        {
+          "draw_calls": 84,
+          "drawing_ms_median": 1.557,
+          "frame_ms_median": 2.504,
+          "process_ms_median": 4.154,
+          "saves_ms": -0.097,
+          "scripts_ms_median": 0.814,
+          "what": "hide ground_detail (x1)"
+        },
+        {
+          "draw_calls": 84,
+          "drawing_ms_median": 1.569,
+          "frame_ms_median": 2.521,
+          "process_ms_median": 4.265,
+          "saves_ms": -0.114,
+          "scripts_ms_median": 0.796,
+          "what": "stop dialogue_box (x1)"
+        }
+      ],
+      "counts": {
+        "area2d": 0,
+        "lights_made": 0,
+        "lights_on": 0,
+        "nodes": 243,
+        "objects": 2748,
+        "physics_processing": {
+          "area_controller": 1,
+          "enemy": 7,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "critter": 5,
+          "dialogue_box": 1,
+          "heart_piece": 1,
+          "mist": 1,
+          "player_controller": 1,
+          "tip_box": 1
+        },
+        "shader_materials": {
+          "mist": 1,
+          "screen_effects": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 101
+      },
+      "frame_parts": {
+        "_follow_hud": 0.033,
+        "_physics_process": 0.074,
+        "_show_bar": 0.297,
+        "_update_hud": 0.514,
+        "_update_light": 0.024,
+        "fade_trees": 0.043,
+        "glows_now": 0.019,
+        "ground_detail_rebuild": 17.727,
+        "hand_entries": 0.29,
+        "scene_lights": 0.019,
+        "standing_points": 0.017,
+        "talkable_in_front": 0.005,
+        "usable_in_front": 0.006,
+        "walk_villagers": 0.009
+      },
+      "hour": "12:00",
+      "load": {
+        "first_frame_ms": 34.941,
+        "make_ms": 3.16,
+        "read_ms": 3.544,
+        "ready_ms": 63.109,
+        "total_ms": 104.754
+      },
+      "ready_parts": {
+        "_add_ambience": 6.632,
+        "_add_animals": 0.051,
+        "_add_building": 0.006,
+        "_add_ground_detail": 18.068,
+        "_play_tune": 0.011,
+        "_refresh_doors": 0.064,
+        "_set_up_villagers": 0.022,
+        "_update_light": 0.129,
+        "ambience/scenery_stone": 0.63,
+        "ambience/scenery_trees": 1.787,
+        "ambience/tile_glows": 0.123,
+        "ambience/wall_relief": 2.199,
+        "ambience/water_surface": 0.023,
+        "ambience/window_glow": 0.114,
+        "height_grid": 3.945,
+        "height_shading": 21.295,
+        "spawn_markers": 0.018,
+        "update_room": 0.028
+      },
+      "redraws_per_frame": {
+        "critter": 5.0,
+        "enemy": 1.05,
+        "heart_piece": 1.0
+      },
+      "scenario": "old_wood",
+      "standing": {
+        "draw_calls": 81.0,
+        "draw_calls_max": 82.0,
+        "drawing_ms_median": 1.509,
+        "fps_median": 415.454923140839,
+        "frame_ms_max": 5.054,
+        "frame_ms_mean": 2.47399163179916,
+        "frame_ms_median": 2.407,
+        "frame_ms_p95": 3.532,
+        "frames": 240,
+        "gpu_ms_median": 1.52499997615814,
+        "hitches": {},
+        "objects": 2821.0,
+        "physics_ms_median": 1.393,
+        "primitives": 6455.0,
+        "process_ms_median": 591.441,
+        "render_cpu_ms_median": 0.925999999046326,
+        "scripts_ms_median": 0.758,
+        "scripts_ms_p95": 1.003,
+        "static_mem_mb": 118.102035522461,
+        "texture_mem_mb": 37.0693435668945,
+        "video_mem_mb": 69.6244354248047
+      },
+      "walking": {
+        "draw_calls": 84.0,
+        "draw_calls_max": 84.0,
+        "drawing_ms_median": 1.52,
+        "fps_median": 406.834825061025,
+        "frame_ms_max": 4.473,
+        "frame_ms_mean": 2.51458577405858,
+        "frame_ms_median": 2.458,
+        "frame_ms_p95": 3.66,
+        "frames": 240,
+        "gpu_ms_median": 1.52799999713898,
+        "hitches": {},
+        "objects": 2824.0,
+        "physics_ms_median": 1.5,
+        "primitives": 6481.0,
+        "process_ms_median": 4.04,
+        "render_cpu_ms_median": 0.941999971866608,
+        "scripts_ms_median": 0.789,
+        "scripts_ms_p95": 1.012,
+        "static_mem_mb": 118.104789733887,
+        "texture_mem_mb": 37.0693435668945,
+        "video_mem_mb": 69.6244354248047
+      },
+      "walking_redraws_per_frame": {
+        "critter": 5.0,
+        "enemy": 1.05,
+        "heart_piece": 1.0
+      }
+    },
+    "quarry_deep": {
+      "ablations": [
+        {
+          "draw_calls": 35,
+          "drawing_ms_median": 1.188,
+          "frame_ms_median": 1.785,
+          "process_ms_median": 8.358,
+          "saves_ms": 1.208,
+          "scripts_ms_median": 0.505,
+          "what": "hide TileMapLayer (x2)"
+        },
+        {
+          "draw_calls": 34,
+          "drawing_ms_median": 1.217,
+          "frame_ms_median": 1.786,
+          "process_ms_median": 4.475,
+          "saves_ms": 1.207,
+          "scripts_ms_median": 0.465,
+          "what": "lights (x9)"
+        },
+        {
+          "draw_calls": 38,
+          "drawing_ms_median": 1.409,
+          "frame_ms_median": 2.018,
+          "process_ms_median": 123.365,
+          "saves_ms": 0.975,
+          "scripts_ms_median": 0.495,
+          "what": "hide screen_effects (x1)"
+        },
+        {
+          "draw_calls": 32,
+          "drawing_ms_median": 1.877,
+          "frame_ms_median": 2.483,
+          "process_ms_median": 4.949,
+          "saves_ms": 0.51,
+          "scripts_ms_median": 0.488,
+          "what": "hide rock (x13)"
+        },
+        {
+          "draw_calls": 38,
+          "drawing_ms_median": 1.881,
+          "frame_ms_median": 2.496,
+          "process_ms_median": 123.365,
+          "saves_ms": 0.497,
+          "scripts_ms_median": 0.549,
+          "what": "hide scenery (x1)"
+        },
+        {
+          "draw_calls": 35,
+          "drawing_ms_median": 1.933,
+          "frame_ms_median": 2.535,
+          "process_ms_median": 4.949,
+          "saves_ms": 0.458,
+          "scripts_ms_median": 0.513,
+          "what": "hide enemy (x3)"
+        },
+        {
+          "draw_calls": 34,
+          "drawing_ms_median": 1.897,
+          "frame_ms_median": 2.547,
+          "process_ms_median": 8.358,
+          "saves_ms": 0.446,
+          "scripts_ms_median": 0.493,
+          "what": "hide height_shading (x1)"
+        },
+        {
+          "draw_calls": 35,
+          "drawing_ms_median": 1.891,
+          "frame_ms_median": 2.575,
+          "process_ms_median": 123.365,
+          "saves_ms": 0.418,
+          "scripts_ms_median": 0.497,
+          "what": "hide item_bar (x1)"
+        },
+        {
+          "draw_calls": 39,
+          "drawing_ms_median": 1.951,
+          "frame_ms_median": 2.583,
+          "process_ms_median": 4.307,
+          "saves_ms": 0.41,
+          "scripts_ms_median": 0.557,
+          "what": "stop player_controller (x1)"
+        },
+        {
+          "draw_calls": 39,
+          "drawing_ms_median": 2.01,
+          "frame_ms_median": 2.606,
+          "process_ms_median": 4.307,
+          "saves_ms": 0.387,
+          "scripts_ms_median": 0.491,
+          "what": "stop dialogue_box (x1)"
+        },
+        {
+          "draw_calls": 36,
+          "drawing_ms_median": 1.979,
+          "frame_ms_median": 2.608,
+          "process_ms_median": 4.475,
+          "saves_ms": 0.385,
+          "scripts_ms_median": 0.483,
+          "what": "hide ground_detail (x1)"
+        },
+        {
+          "draw_calls": 39,
+          "drawing_ms_median": 1.996,
+          "frame_ms_median": 2.629,
+          "process_ms_median": 4.185,
+          "saves_ms": 0.364,
+          "scripts_ms_median": 0.59,
+          "what": "stop enemy (x3)"
+        },
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 2.007,
+          "frame_ms_median": 2.63,
+          "process_ms_median": 8.358,
+          "saves_ms": 0.363,
+          "scripts_ms_median": 0.49,
+          "what": "hide petals (x1)"
+        },
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 2.071,
+          "frame_ms_median": 2.636,
+          "process_ms_median": 3.975,
+          "saves_ms": 0.357,
+          "scripts_ms_median": 0.513,
+          "what": "stop area_lighting (x1)"
+        },
+        {
+          "draw_calls": 39,
+          "drawing_ms_median": 1.866,
+          "frame_ms_median": 2.638,
+          "process_ms_median": 4.307,
+          "saves_ms": 0.355,
+          "scripts_ms_median": 0.529,
+          "what": "stop tip_box (x1)"
+        },
+        {
+          "draw_calls": 39,
+          "drawing_ms_median": 1.964,
+          "frame_ms_median": 2.661,
+          "process_ms_median": 3.975,
+          "saves_ms": 0.332,
+          "scripts_ms_median": 0.503,
+          "what": "stop area_hud (x1)"
+        },
+        {
+          "draw_calls": 37,
+          "drawing_ms_median": 2.366,
+          "frame_ms_median": 2.665,
+          "process_ms_median": 4.475,
+          "saves_ms": 0.328,
+          "scripts_ms_median": 0.059,
+          "what": "stop area_controller (x1)"
+        }
+      ],
+      "counts": {
+        "area2d": 0,
+        "lights_made": 9,
+        "lights_on": 9,
+        "nodes": 219,
+        "objects": 2684,
+        "physics_processing": {
+          "area_controller": 1,
+          "enemy": 3,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "dialogue_box": 1,
+          "player_controller": 1,
+          "tip_box": 1
+        },
+        "shader_materials": {
+          "screen_effects": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 73
+      },
+      "frame_parts": {
+        "_follow_hud": 0.017,
+        "_physics_process": 0.022,
+        "_show_bar": 0.387,
+        "_update_hud": 1.016,
+        "_update_light": 0.128,
+        "fade_trees": 0.026,
+        "glows_now": 0.034,
+        "ground_detail_rebuild": 2.718,
+        "hand_entries": 0.328,
+        "scene_lights": 0.056,
+        "standing_points": 0.012,
+        "talkable_in_front": 0.004,
+        "usable_in_front": 0.004,
+        "walk_villagers": 0.01
+      },
+      "hour": "12:00",
+      "load": {
+        "first_frame_ms": 23.68,
+        "make_ms": 3.124,
+        "read_ms": 1.224,
+        "ready_ms": 27.737,
+        "total_ms": 55.765
+      },
+      "ready_parts": {
+        "_add_ambience": 3.492,
+        "_add_animals": 0.02,
+        "_add_building": 0.005,
+        "_add_ground_detail": 2.124,
+        "_play_tune": 0.005,
+        "_refresh_doors": 0.007,
+        "_set_up_villagers": 0.009,
+        "_update_light": 0.314,
+        "ambience/scenery_stone": 0.118,
+        "ambience/scenery_trees": 1.074,
+        "ambience/tile_glows": 0.038,
+        "ambience/wall_relief": 0.012,
+        "ambience/water_surface": 0.004,
+        "ambience/window_glow": 0.031,
+        "height_grid": 0.807,
+        "height_shading": 4.18,
+        "spawn_markers": 0.015,
+        "update_room": 0.02
+      },
+      "redraws_per_frame": {
+        "enemy": 0.55
+      },
+      "scenario": "quarry_7",
+      "standing": {
+        "draw_calls": 39.0,
+        "draw_calls_max": 40.0,
+        "drawing_ms_median": 2.31,
+        "fps_median": 334.112930170398,
+        "frame_ms_max": 6.152,
+        "frame_ms_mean": 3.05284937238494,
+        "frame_ms_median": 2.993,
+        "frame_ms_p95": 4.304,
+        "frames": 240,
+        "gpu_ms_median": 2.31699991226196,
+        "hitches": {},
+        "objects": 1105.0,
+        "physics_ms_median": 2.116,
+        "primitives": 2508.0,
+        "process_ms_median": 558.7,
+        "render_cpu_ms_median": 0.717000007629395,
+        "scripts_ms_median": 0.496,
+        "scripts_ms_p95": 0.757,
+        "static_mem_mb": 120.859848022461,
+        "texture_mem_mb": 35.4235563278198,
+        "video_mem_mb": 67.972804069519
+      },
+      "walking": {
+        "draw_calls": 39.0,
+        "draw_calls_max": 40.0,
+        "drawing_ms_median": 2.097,
+        "fps_median": 375.234521575985,
+        "frame_ms_max": 5.423,
+        "frame_ms_mean": 2.76366945606695,
+        "frame_ms_median": 2.665,
+        "frame_ms_p95": 3.953,
+        "frames": 240,
+        "gpu_ms_median": 1.90199995040894,
+        "hitches": {},
+        "objects": 1105.0,
+        "physics_ms_median": 1.644,
+        "primitives": 2508.0,
+        "process_ms_median": 5.02,
+        "render_cpu_ms_median": 0.714999973773956,
+        "scripts_ms_median": 0.518,
+        "scripts_ms_p95": 0.734,
+        "static_mem_mb": 120.86594581604,
+        "texture_mem_mb": 35.4235563278198,
+        "video_mem_mb": 67.972804069519
+      },
+      "walking_redraws_per_frame": {
+        "enemy": 0.5
+      }
+    },
+    "village_night": {
+      "ablations": [
+        {
+          "draw_calls": 71,
+          "drawing_ms_median": 1.541,
+          "frame_ms_median": 2.37,
+          "process_ms_median": 4.882,
+          "saves_ms": 0.446,
+          "scripts_ms_median": 0.735,
+          "what": "stop critter (x7)"
+        },
+        {
+          "draw_calls": 81,
+          "drawing_ms_median": 1.691,
+          "frame_ms_median": 2.548,
+          "process_ms_median": 4.413,
+          "saves_ms": 0.268,
+          "scripts_ms_median": 0.789,
+          "what": "stop area_controller (x1)"
+        },
+        {
+          "draw_calls": 74,
+          "drawing_ms_median": 1.442,
+          "frame_ms_median": 2.62,
+          "process_ms_median": 4.774,
+          "saves_ms": 0.196,
+          "scripts_ms_median": 1.069,
+          "what": "stop player_controller (x1)"
+        },
+        {
+          "draw_calls": 74,
+          "drawing_ms_median": 1.392,
+          "frame_ms_median": 2.685,
+          "process_ms_median": 4.774,
+          "saves_ms": 0.131,
+          "scripts_ms_median": 1.207,
+          "what": "stop dialogue_box (x1)"
+        },
+        {
+          "draw_calls": 68,
+          "drawing_ms_median": 1.396,
+          "frame_ms_median": 2.772,
+          "process_ms_median": 4.196,
+          "saves_ms": 0.044,
+          "scripts_ms_median": 1.227,
+          "what": "hide TileMapLayer (x2)"
+        },
+        {
+          "draw_calls": 75,
+          "drawing_ms_median": 1.435,
+          "frame_ms_median": 2.777,
+          "process_ms_median": 82.016,
+          "saves_ms": 0.0389999999999997,
+          "scripts_ms_median": 1.154,
+          "what": "hide scenery (x1)"
+        },
+        {
+          "draw_calls": 81,
+          "drawing_ms_median": 1.493,
+          "frame_ms_median": 2.826,
+          "process_ms_median": 4.58,
+          "saves_ms": -0.0100000000000002,
+          "scripts_ms_median": 1.232,
+          "what": "stop area_lighting (x1)"
+        },
+        {
+          "draw_calls": 77,
+          "drawing_ms_median": 1.455,
+          "frame_ms_median": 2.86,
+          "process_ms_median": 4.993,
+          "saves_ms": -0.044,
+          "scripts_ms_median": 1.237,
+          "what": "hide water_surface (x1)"
+        },
+        {
+          "draw_calls": 71,
+          "drawing_ms_median": 1.463,
+          "frame_ms_median": 2.862,
+          "process_ms_median": 4.882,
+          "saves_ms": -0.0460000000000003,
+          "scripts_ms_median": 1.257,
+          "what": "stop villager (x3)"
+        },
+        {
+          "draw_calls": 71,
+          "drawing_ms_median": 1.528,
+          "frame_ms_median": 2.866,
+          "process_ms_median": 4.223,
+          "saves_ms": -0.0500000000000003,
+          "scripts_ms_median": 1.179,
+          "what": "stop heart_piece (x1)"
+        },
+        {
+          "draw_calls": 77,
+          "drawing_ms_median": 1.48,
+          "frame_ms_median": 2.876,
+          "process_ms_median": 4.993,
+          "saves_ms": -0.0600000000000001,
+          "scripts_ms_median": 1.264,
+          "what": "hide reflections (x1)"
+        },
+        {
+          "draw_calls": 74,
+          "drawing_ms_median": 1.464,
+          "frame_ms_median": 2.879,
+          "process_ms_median": 82.016,
+          "saves_ms": -0.0630000000000002,
+          "scripts_ms_median": 1.165,
+          "what": "hide screen_effects (x1)"
+        },
+        {
+          "draw_calls": 75,
+          "drawing_ms_median": 1.461,
+          "frame_ms_median": 2.892,
+          "process_ms_median": 5.703,
+          "saves_ms": -0.0760000000000001,
+          "scripts_ms_median": 1.272,
+          "what": "hide height_shading (x1)"
+        },
+        {
+          "draw_calls": 71,
+          "drawing_ms_median": 1.488,
+          "frame_ms_median": 2.903,
+          "process_ms_median": 4.413,
+          "saves_ms": -0.0870000000000002,
+          "scripts_ms_median": 1.282,
+          "what": "lights (x6)"
+        },
+        {
+          "draw_calls": 81,
+          "drawing_ms_median": 1.502,
+          "frame_ms_median": 2.915,
+          "process_ms_median": 4.993,
+          "saves_ms": -0.0990000000000002,
+          "scripts_ms_median": 1.266,
+          "what": "hide ground_detail (x1)"
+        },
+        {
+          "draw_calls": 77,
+          "drawing_ms_median": 1.537,
+          "frame_ms_median": 2.947,
+          "process_ms_median": 4.196,
+          "saves_ms": -0.131,
+          "scripts_ms_median": 1.3,
+          "what": "hide window_glow (x1)"
+        },
+        {
+          "draw_calls": 78,
+          "drawing_ms_median": 1.463,
+          "frame_ms_median": 2.978,
+          "process_ms_median": 5.703,
+          "saves_ms": -0.162,
+          "scripts_ms_median": 1.332,
+          "what": "hide petals (x1)"
+        },
+        {
+          "draw_calls": 74,
+          "drawing_ms_median": 1.509,
+          "frame_ms_median": 2.984,
+          "process_ms_median": 4.58,
+          "saves_ms": -0.168,
+          "scripts_ms_median": 1.299,
+          "what": "stop area_hud (x1)"
+        },
+        {
+          "draw_calls": 75,
+          "drawing_ms_median": 1.579,
+          "frame_ms_median": 3.018,
+          "process_ms_median": 82.016,
+          "saves_ms": -0.202,
+          "scripts_ms_median": 1.356,
+          "what": "hide item_bar (x1)"
+        },
+        {
+          "draw_calls": 79,
+          "drawing_ms_median": 1.563,
+          "frame_ms_median": 3.029,
+          "process_ms_median": 5.169,
+          "saves_ms": -0.213,
+          "scripts_ms_median": 1.348,
+          "what": "hide critter (x7)"
+        },
+        {
+          "draw_calls": 74,
+          "drawing_ms_median": 1.563,
+          "frame_ms_median": 3.032,
+          "process_ms_median": 4.774,
+          "saves_ms": -0.216,
+          "scripts_ms_median": 1.338,
+          "what": "stop tip_box (x1)"
+        },
+        {
+          "draw_calls": 75,
+          "drawing_ms_median": 1.868,
+          "frame_ms_median": 3.514,
+          "process_ms_median": 5.169,
+          "saves_ms": -0.698,
+          "scripts_ms_median": 1.505,
+          "what": "hide breakable (x13)"
+        }
+      ],
+      "counts": {
+        "area2d": 0,
+        "lights_made": 6,
+        "lights_on": 6,
+        "nodes": 304,
+        "objects": 2772,
+        "physics_processing": {
+          "area_controller": 1,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "critter": 7,
+          "dialogue_box": 1,
+          "heart_piece": 1,
+          "player_controller": 1,
+          "tip_box": 1,
+          "villager": 3
+        },
+        "shader_materials": {
+          "Sprite2D": 1,
+          "screen_effects": 1,
+          "water_surface": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 161
+      },
+      "frame_parts": {
+        "_follow_hud": 0.037,
+        "_physics_process": 0.045,
+        "_show_bar": 0.269,
+        "_update_hud": 0.507,
+        "_update_light": 0.067,
+        "fade_trees": 0.038,
+        "glows_now": 0.017,
+        "ground_detail_rebuild": 23.206,
+        "hand_entries": 0.266,
+        "scene_lights": 0.03,
+        "standing_points": 0.023,
+        "talkable_in_front": 0.008,
+        "usable_in_front": 0.007,
+        "walk_villagers": 0.012
+      },
+      "hour": "22:00",
+      "load": {
+        "first_frame_ms": 28.25,
+        "make_ms": 3.021,
+        "read_ms": 0.009,
+        "ready_ms": 85.086,
+        "total_ms": 116.366
+      },
+      "ready_parts": {
+        "_add_ambience": 4.735,
+        "_add_animals": 0.039,
+        "_add_building": 0.008,
+        "_add_ground_detail": 22.4,
+        "_play_tune": 0.009,
+        "_refresh_doors": 0.042,
+        "_set_up_villagers": 5.189,
+        "_update_light": 0.334,
+        "ambience/scenery_stone": 1.384,
+        "ambience/scenery_trees": 2.097,
+        "ambience/tile_glows": 0.19,
+        "ambience/wall_relief": 0.049,
+        "ambience/water_surface": 1.11,
+        "ambience/window_glow": 0.063,
+        "height_grid": 4.673,
+        "height_shading": 28.582,
+        "spawn_markers": 0.017,
+        "update_room": 0.025
+      },
+      "redraws_per_frame": {
+        "critter": 7.0,
+        "heart_piece": 1.0
+      },
+      "scenario": "village",
+      "standing": {
+        "draw_calls": 78.0,
+        "draw_calls_max": 82.0,
+        "drawing_ms_median": 1.519,
+        "fps_median": 355.113636363636,
+        "frame_ms_max": 4.68,
+        "frame_ms_mean": 2.86229288702929,
+        "frame_ms_median": 2.816,
+        "frame_ms_p95": 3.638,
+        "frames": 240,
+        "gpu_ms_median": 1.50899994373322,
+        "hitches": {},
+        "objects": 3717.0,
+        "physics_ms_median": 0.602,
+        "primitives": 7930.0,
+        "process_ms_median": 678.819,
+        "render_cpu_ms_median": 0.869000017642975,
+        "scripts_ms_median": 1.24,
+        "scripts_ms_p95": 1.581,
+        "static_mem_mb": 104.810579299927,
+        "texture_mem_mb": 35.4257488250732,
+        "video_mem_mb": 55.7950191497803
+      },
+      "walking": {
+        "draw_calls": 82.0,
+        "draw_calls_max": 82.0,
+        "drawing_ms_median": 1.48,
+        "fps_median": 347.342827370615,
+        "frame_ms_max": 4.443,
+        "frame_ms_mean": 2.87137656903766,
+        "frame_ms_median": 2.879,
+        "frame_ms_p95": 3.783,
+        "frames": 240,
+        "gpu_ms_median": 1.50899994373322,
+        "hitches": {},
+        "objects": 3720.0,
+        "physics_ms_median": 0.539,
+        "primitives": 7956.0,
+        "process_ms_median": 4.359,
+        "render_cpu_ms_median": 0.842999994754791,
+        "scripts_ms_median": 1.213,
+        "scripts_ms_p95": 1.61,
+        "static_mem_mb": 104.813272476196,
+        "texture_mem_mb": 35.4257488250732,
+        "video_mem_mb": 55.7950191497803
+      },
+      "walking_redraws_per_frame": {
+        "critter": 7.0,
+        "heart_piece": 1.0
+      }
+    },
+    "village_noon": {
+      "ablations": [
+        {
+          "draw_calls": 69,
+          "drawing_ms_median": 1.381,
+          "frame_ms_median": 2.177,
+          "process_ms_median": 5.307,
+          "saves_ms": 1.091,
+          "scripts_ms_median": 0.709,
+          "what": "stop critter (x7)"
+        },
+        {
+          "draw_calls": 70,
+          "drawing_ms_median": 1.559,
+          "frame_ms_median": 2.403,
+          "process_ms_median": 3.823,
+          "saves_ms": 0.865,
+          "scripts_ms_median": 0.701,
+          "what": "stop area_controller (x1)"
+        },
+        {
+          "draw_calls": 66,
+          "drawing_ms_median": 1.437,
+          "frame_ms_median": 2.5,
+          "process_ms_median": 5.18,
+          "saves_ms": 0.768,
+          "scripts_ms_median": 1.008,
+          "what": "stop dialogue_box (x1)"
+        },
+        {
+          "draw_calls": 70,
+          "drawing_ms_median": 1.442,
+          "frame_ms_median": 2.52,
+          "process_ms_median": 4.388,
+          "saves_ms": 0.748,
+          "scripts_ms_median": 0.933,
+          "what": "hide window_glow (x1)"
+        },
+        {
+          "draw_calls": 69,
+          "drawing_ms_median": 1.399,
+          "frame_ms_median": 2.521,
+          "process_ms_median": 5.307,
+          "saves_ms": 0.747,
+          "scripts_ms_median": 1.051,
+          "what": "stop player_controller (x1)"
+        },
+        {
+          "draw_calls": 71,
+          "drawing_ms_median": 1.4,
+          "frame_ms_median": 2.618,
+          "process_ms_median": 4.388,
+          "saves_ms": 0.65,
+          "scripts_ms_median": 1.042,
+          "what": "hide TileMapLayer (x2)"
+        },
+        {
+          "draw_calls": 73,
+          "drawing_ms_median": 1.452,
+          "frame_ms_median": 2.761,
+          "process_ms_median": 5.307,
+          "saves_ms": 0.507,
+          "scripts_ms_median": 1.163,
+          "what": "stop villager (x3)"
+        },
+        {
+          "draw_calls": 66,
+          "drawing_ms_median": 1.49,
+          "frame_ms_median": 2.777,
+          "process_ms_median": 3.823,
+          "saves_ms": 0.491,
+          "scripts_ms_median": 1.111,
+          "what": "stop area_lighting (x1)"
+        },
+        {
+          "draw_calls": 66,
+          "drawing_ms_median": 1.564,
+          "frame_ms_median": 2.795,
+          "process_ms_median": 3.823,
+          "saves_ms": 0.473,
+          "scripts_ms_median": 1.174,
+          "what": "stop area_hud (x1)"
+        },
+        {
+          "draw_calls": 70,
+          "drawing_ms_median": 1.511,
+          "frame_ms_median": 2.814,
+          "process_ms_median": 4.64,
+          "saves_ms": 0.454,
+          "scripts_ms_median": 1.178,
+          "what": "hide ground_detail (x1)"
+        },
+        {
+          "draw_calls": 69,
+          "drawing_ms_median": 1.464,
+          "frame_ms_median": 2.826,
+          "process_ms_median": 5.18,
+          "saves_ms": 0.442,
+          "scripts_ms_median": 1.191,
+          "what": "stop tip_box (x1)"
+        },
+        {
+          "draw_calls": 69,
+          "drawing_ms_median": 1.517,
+          "frame_ms_median": 2.843,
+          "process_ms_median": 4.388,
+          "saves_ms": 0.425,
+          "scripts_ms_median": 1.192,
+          "what": "hide reflections (x1)"
+        },
+        {
+          "draw_calls": 75,
+          "drawing_ms_median": 1.632,
+          "frame_ms_median": 2.885,
+          "process_ms_median": 5.8,
+          "saves_ms": 0.383,
+          "scripts_ms_median": 1.131,
+          "what": "hide critter (x7)"
+        },
+        {
+          "draw_calls": 73,
+          "drawing_ms_median": 1.517,
+          "frame_ms_median": 2.93,
+          "process_ms_median": 3.607,
+          "saves_ms": 0.338,
+          "scripts_ms_median": 1.213,
+          "what": "stop heart_piece (x1)"
+        },
+        {
+          "draw_calls": 70,
+          "drawing_ms_median": 1.578,
+          "frame_ms_median": 2.952,
+          "process_ms_median": 4.64,
+          "saves_ms": 0.316,
+          "scripts_ms_median": 1.229,
+          "what": "hide water_surface (x1)"
+        },
+        {
+          "draw_calls": 71,
+          "drawing_ms_median": 1.597,
+          "frame_ms_median": 2.969,
+          "process_ms_median": 4.722,
+          "saves_ms": 0.299,
+          "scripts_ms_median": 1.275,
+          "what": "hide height_shading (x1)"
+        },
+        {
+          "draw_calls": 68,
+          "drawing_ms_median": 1.677,
+          "frame_ms_median": 3.024,
+          "process_ms_median": 5.8,
+          "saves_ms": 0.244,
+          "scripts_ms_median": 1.253,
+          "what": "hide villager (x3)"
+        },
+        {
+          "draw_calls": 75,
+          "drawing_ms_median": 1.684,
+          "frame_ms_median": 3.067,
+          "process_ms_median": 4.722,
+          "saves_ms": 0.201,
+          "scripts_ms_median": 1.321,
+          "what": "hide petals (x1)"
+        },
+        {
+          "draw_calls": 74,
+          "drawing_ms_median": 1.67,
+          "frame_ms_median": 3.091,
+          "process_ms_median": 5.591,
+          "saves_ms": 0.177,
+          "scripts_ms_median": 1.306,
+          "what": "hide item_bar (x1)"
+        },
+        {
+          "draw_calls": 71,
+          "drawing_ms_median": 1.842,
+          "frame_ms_median": 3.395,
+          "process_ms_median": 5.591,
+          "saves_ms": -0.127,
+          "scripts_ms_median": 1.406,
+          "what": "hide breakable (x13)"
+        },
+        {
+          "draw_calls": 72,
+          "drawing_ms_median": 1.917,
+          "frame_ms_median": 3.481,
+          "process_ms_median": 90.5,
+          "saves_ms": -0.213,
+          "scripts_ms_median": 1.529,
+          "what": "hide scenery (x1)"
+        },
+        {
+          "draw_calls": 73,
+          "drawing_ms_median": 2.025,
+          "frame_ms_median": 3.722,
+          "process_ms_median": 90.5,
+          "saves_ms": -0.454,
+          "scripts_ms_median": 1.514,
+          "what": "hide screen_effects (x1)"
+        }
+      ],
+      "counts": {
+        "area2d": 0,
+        "lights_made": 0,
+        "lights_on": 0,
+        "nodes": 298,
+        "objects": 2756,
+        "physics_processing": {
+          "area_controller": 1,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "critter": 7,
+          "dialogue_box": 1,
+          "heart_piece": 1,
+          "player_controller": 1,
+          "tip_box": 1,
+          "villager": 3
+        },
+        "shader_materials": {
+          "Sprite2D": 1,
+          "screen_effects": 1,
+          "water_surface": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 158
+      },
+      "frame_parts": {
+        "_follow_hud": 0.032,
+        "_physics_process": 0.044,
+        "_show_bar": 0.25,
+        "_update_hud": 0.512,
+        "_update_light": 0.019,
+        "fade_trees": 0.043,
+        "glows_now": 0.015,
+        "ground_detail_rebuild": 23.18,
+        "hand_entries": 0.244,
+        "scene_lights": 0.015,
+        "standing_points": 0.023,
+        "talkable_in_front": 0.01,
+        "usable_in_front": 0.008,
+        "walk_villagers": 0.017
+      },
+      "hour": "12:00",
+      "load": {
+        "first_frame_ms": 21.523,
+        "make_ms": 2.957,
+        "read_ms": 0.007,
+        "ready_ms": 74.611,
+        "total_ms": 99.098
+      },
+      "ready_parts": {
+        "_add_ambience": 5.002,
+        "_add_animals": 0.045,
+        "_add_building": 0.007,
+        "_add_ground_detail": 24.072,
+        "_play_tune": 0.008,
+        "_refresh_doors": 0.05,
+        "_set_up_villagers": 5.744,
+        "_update_light": 0.102,
+        "ambience/scenery_stone": 1.353,
+        "ambience/scenery_trees": 1.268,
+        "ambience/tile_glows": 0.236,
+        "ambience/wall_relief": 0.04,
+        "ambience/water_surface": 1.045,
+        "ambience/window_glow": 0.065,
+        "height_grid": 4.591,
+        "height_shading": 30.55,
+        "spawn_markers": 0.012,
+        "update_room": 0.029
+      },
+      "redraws_per_frame": {
+        "critter": 7.0,
+        "heart_piece": 1.0
+      },
+      "scenario": "village",
+      "standing": {
+        "draw_calls": 74.0,
+        "draw_calls_max": 74.0,
+        "drawing_ms_median": 1.615,
+        "fps_median": 305.997552019584,
+        "frame_ms_max": 6.029,
+        "frame_ms_mean": 3.39433472803347,
+        "frame_ms_median": 3.268,
+        "frame_ms_p95": 4.902,
+        "frames": 240,
+        "gpu_ms_median": 1.43099999427795,
+        "hitches": {},
+        "objects": 3692.0,
+        "physics_ms_median": 0.379,
+        "primitives": 7920.0,
+        "process_ms_median": 217.077,
+        "render_cpu_ms_median": 0.875,
+        "scripts_ms_median": 1.552,
+        "scripts_ms_p95": 2.366,
+        "static_mem_mb": 99.9487390518188,
+        "texture_mem_mb": 35.4257488250732,
+        "video_mem_mb": 47.670446395874
+      },
+      "walking": {
+        "draw_calls": 74.0,
+        "draw_calls_max": 77.0,
+        "drawing_ms_median": 1.949,
+        "fps_median": 278.164116828929,
+        "frame_ms_max": 5.68,
+        "frame_ms_mean": 3.6703640167364,
+        "frame_ms_median": 3.595,
+        "frame_ms_p95": 4.917,
+        "frames": 240,
+        "gpu_ms_median": 1.53299999237061,
+        "hitches": {},
+        "objects": 3692.0,
+        "physics_ms_median": 0.58,
+        "primitives": 7920.0,
+        "process_ms_median": 5.943,
+        "render_cpu_ms_median": 1.28100001811981,
+        "scripts_ms_median": 1.487,
+        "scripts_ms_p95": 2.001,
+        "static_mem_mb": 99.9519548416138,
+        "texture_mem_mb": 35.4257488250732,
+        "video_mem_mb": 47.670446395874
+      },
+      "walking_redraws_per_frame": {
+        "critter": 7.0,
+        "heart_piece": 1.0
+      }
+    },
+    "willowmere_night": {
+      "ablations": [
+        {
+          "draw_calls": 53,
+          "drawing_ms_median": 1.582,
+          "frame_ms_median": 2.907,
+          "process_ms_median": 6.938,
+          "saves_ms": 2.107,
+          "scripts_ms_median": 1.15,
+          "what": "lights (x12)"
+        },
+        {
+          "draw_calls": 58,
+          "drawing_ms_median": 2.434,
+          "frame_ms_median": 3.704,
+          "process_ms_median": 6.225,
+          "saves_ms": 1.31,
+          "scripts_ms_median": 0.994,
+          "what": "hide water_surface (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 2.325,
+          "frame_ms_median": 3.95,
+          "process_ms_median": 5.722,
+          "saves_ms": 1.064,
+          "scripts_ms_median": 1.49,
+          "what": "hide mist (x1)"
+        },
+        {
+          "draw_calls": 51,
+          "drawing_ms_median": 3.198,
+          "frame_ms_median": 4.389,
+          "process_ms_median": 5.836,
+          "saves_ms": 0.625,
+          "scripts_ms_median": 0.974,
+          "what": "hide TileMapLayer (x2)"
+        },
+        {
+          "draw_calls": 60,
+          "drawing_ms_median": 3.256,
+          "frame_ms_median": 4.563,
+          "process_ms_median": 5.836,
+          "saves_ms": 0.451000000000001,
+          "scripts_ms_median": 1.092,
+          "what": "hide height_shading (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 3.182,
+          "frame_ms_median": 4.675,
+          "process_ms_median": 6.005,
+          "saves_ms": 0.339,
+          "scripts_ms_median": 1.171,
+          "what": "hide screen_effects (x1)"
+        },
+        {
+          "draw_calls": 58,
+          "drawing_ms_median": 3.656,
+          "frame_ms_median": 4.862,
+          "process_ms_median": 6.225,
+          "saves_ms": 0.152,
+          "scripts_ms_median": 0.985,
+          "what": "hide ground_detail (x1)"
+        },
+        {
+          "draw_calls": 58,
+          "drawing_ms_median": 3.633,
+          "frame_ms_median": 4.892,
+          "process_ms_median": 5.636,
+          "saves_ms": 0.122,
+          "scripts_ms_median": 1.069,
+          "what": "hide reflections (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 3.946,
+          "frame_ms_median": 4.902,
+          "process_ms_median": 6.635,
+          "saves_ms": 0.112,
+          "scripts_ms_median": 0.718,
+          "what": "stop critter (x8)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 3.711,
+          "frame_ms_median": 4.913,
+          "process_ms_median": 6.324,
+          "saves_ms": 0.101,
+          "scripts_ms_median": 0.942,
+          "what": "hide petals (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 3.721,
+          "frame_ms_median": 4.937,
+          "process_ms_median": 6.046,
+          "saves_ms": 0.077,
+          "scripts_ms_median": 0.915,
+          "what": "stop area_hud (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 3.702,
+          "frame_ms_median": 4.94,
+          "process_ms_median": 6.046,
+          "saves_ms": 0.0739999999999998,
+          "scripts_ms_median": 0.987,
+          "what": "stop dialogue_box (x1)"
+        },
+        {
+          "draw_calls": 59,
+          "drawing_ms_median": 4.284,
+          "frame_ms_median": 4.941,
+          "process_ms_median": 6.938,
+          "saves_ms": 0.0730000000000004,
+          "scripts_ms_median": 0.428,
+          "what": "stop area_controller (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 3.573,
+          "frame_ms_median": 4.965,
+          "process_ms_median": 5.964,
+          "saves_ms": 0.0490000000000004,
+          "scripts_ms_median": 1.203,
+          "what": "hide critter (x8)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 3.628,
+          "frame_ms_median": 4.988,
+          "process_ms_median": 6.383,
+          "saves_ms": 0.0259999999999998,
+          "scripts_ms_median": 1.168,
+          "what": "stop mist (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 3.689,
+          "frame_ms_median": 4.992,
+          "process_ms_median": 6.635,
+          "saves_ms": 0.0220000000000002,
+          "scripts_ms_median": 1.143,
+          "what": "stop villager (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 3.556,
+          "frame_ms_median": 4.996,
+          "process_ms_median": 5.85,
+          "saves_ms": 0.0179999999999998,
+          "scripts_ms_median": 1.147,
+          "what": "stop area_lighting (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 3.414,
+          "frame_ms_median": 4.999,
+          "process_ms_median": 110.753,
+          "saves_ms": 0.0150000000000006,
+          "scripts_ms_median": 1.435,
+          "what": "hide scenery (x1)"
+        },
+        {
+          "draw_calls": 62,
+          "drawing_ms_median": 3.601,
+          "frame_ms_median": 5.0,
+          "process_ms_median": 5.964,
+          "saves_ms": 0.0140000000000002,
+          "scripts_ms_median": 1.209,
+          "what": "hide item_bar (x1)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 3.591,
+          "frame_ms_median": 5.012,
+          "process_ms_median": 7.633,
+          "saves_ms": 0.00200000000000067,
+          "scripts_ms_median": 1.207,
+          "what": "stop tip_box (x1)"
+        },
+        {
+          "draw_calls": 64,
+          "drawing_ms_median": 3.876,
+          "frame_ms_median": 5.021,
+          "process_ms_median": 6.091,
+          "saves_ms": -0.00699999999999967,
+          "scripts_ms_median": 0.989,
+          "what": "stop heart_piece (x1)"
+        },
+        {
+          "draw_calls": 61,
+          "drawing_ms_median": 3.873,
+          "frame_ms_median": 5.023,
+          "process_ms_median": 6.321,
+          "saves_ms": -0.00899999999999945,
+          "scripts_ms_median": 0.845,
+          "what": "hide enemy (x5)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 3.84,
+          "frame_ms_median": 5.025,
+          "process_ms_median": 6.241,
+          "saves_ms": -0.0110000000000001,
+          "scripts_ms_median": 0.89,
+          "what": "stop enemy (x5)"
+        },
+        {
+          "draw_calls": 63,
+          "drawing_ms_median": 3.603,
+          "frame_ms_median": 5.046,
+          "process_ms_median": 6.276,
+          "saves_ms": -0.032,
+          "scripts_ms_median": 1.341,
+          "what": "stop player_controller (x1)"
+        }
+      ],
+      "counts": {
+        "area2d": 0,
+        "lights_made": 12,
+        "lights_on": 12,
+        "nodes": 234,
+        "objects": 2739,
+        "physics_processing": {
+          "area_controller": 1,
+          "enemy": 5,
+          "player_controller": 1
+        },
+        "processing": {
+          "area_controller": 1,
+          "area_hud": 1,
+          "area_lighting": 1,
+          "critter": 8,
+          "dialogue_box": 1,
+          "heart_piece": 1,
+          "mist": 1,
+          "player_controller": 1,
+          "tip_box": 1,
+          "villager": 1
+        },
+        "shader_materials": {
+          "Sprite2D": 1,
+          "mist": 1,
+          "screen_effects": 1,
+          "water_surface": 1
+        },
+        "tile_layers_shown": 2,
+        "visible_canvas_items": 91
+      },
+      "frame_parts": {
+        "_follow_hud": 0.034,
+        "_physics_process": 0.035,
+        "_show_bar": 0.325,
+        "_update_hud": 0.545,
+        "_update_light": 0.163,
+        "fade_trees": 0.041,
+        "glows_now": 0.039,
+        "ground_detail_rebuild": 10.327,
+        "hand_entries": 0.32,
+        "scene_lights": 0.068,
+        "standing_points": 0.013,
+        "talkable_in_front": 0.005,
+        "usable_in_front": 0.004,
+        "walk_villagers": 0.011
+      },
+      "hour": "22:30",
+      "load": {
+        "first_frame_ms": 39.581,
+        "make_ms": 2.667,
+        "read_ms": 3.468,
+        "ready_ms": 49.351,
+        "total_ms": 95.067
+      },
+      "ready_parts": {
+        "_add_ambience": 5.413,
+        "_add_animals": 0.036,
+        "_add_building": 0.007,
+        "_add_ground_detail": 10.148,
+        "_play_tune": 0.01,
+        "_refresh_doors": 0.008,
+        "_set_up_villagers": 0.474,
+        "_update_light": 0.485,
+        "ambience/scenery_stone": 0.62,
+        "ambience/scenery_trees": 1.269,
+        "ambience/tile_glows": 0.063,
+        "ambience/wall_relief": 0.031,
+        "ambience/water_surface": 1.156,
+        "ambience/window_glow": 0.139,
+        "height_grid": 3.985,
+        "height_shading": 20.037,
+        "spawn_markers": 0.019,
+        "update_room": 0.027
+      },
+      "redraws_per_frame": {
+        "critter": 8.0,
+        "enemy": 1.52,
+        "heart_piece": 1.0
+      },
+      "scenario": "willowmere",
+      "standing": {
+        "draw_calls": 64.0,
+        "draw_calls_max": 64.0,
+        "drawing_ms_median": 3.868,
+        "fps_median": 199.441563621859,
+        "frame_ms_max": 8.17,
+        "frame_ms_mean": 5.08205439330544,
+        "frame_ms_median": 5.014,
+        "frame_ms_p95": 6.383,
+        "frames": 240,
+        "gpu_ms_median": 4.56400012969971,
+        "hitches": {},
+        "objects": 3141.0,
+        "physics_ms_median": 0.699,
+        "primitives": 6545.0,
+        "process_ms_median": 727.378,
+        "render_cpu_ms_median": 0.843999981880188,
+        "scripts_ms_median": 0.886,
+        "scripts_ms_p95": 1.525,
+        "static_mem_mb": 110.695162773132,
+        "texture_mem_mb": 35.5084037780762,
+        "video_mem_mb": 68.0437812805176
+      },
+      "walking": {
+        "draw_calls": 63.0,
+        "draw_calls_max": 63.0,
+        "drawing_ms_median": 3.812,
+        "fps_median": 200.0400080016,
+        "frame_ms_max": 6.247,
+        "frame_ms_mean": 4.95038075313808,
+        "frame_ms_median": 4.999,
+        "frame_ms_p95": 5.809,
+        "frames": 240,
+        "gpu_ms_median": 4.53599977493286,
+        "hitches": {},
+        "objects": 3141.0,
+        "physics_ms_median": 0.884,
+        "primitives": 6545.0,
+        "process_ms_median": 9.369,
+        "render_cpu_ms_median": 0.883000016212463,
+        "scripts_ms_median": 0.878,
+        "scripts_ms_p95": 1.434,
+        "static_mem_mb": 110.697916984558,
+        "texture_mem_mb": 35.5084037780762,
+        "video_mem_mb": 68.0437812805176
+      },
+      "walking_redraws_per_frame": {
+        "critter": 8.0,
+        "enemy": 1.5,
+        "heart_piece": 1.0
+      }
+    }
+  },
+  "startup": {
+    "data_registry_reload_ms": 57.273,
+    "engine_to_script_msec": 1828,
+    "title": {
+      "first_frame_ms": 12.823,
+      "make_ms": 0.773,
+      "read_ms": 63.542,
+      "ready_ms": 18.078,
+      "total_ms": 95.216
+    }
+  },
+  "title": {
+    "draw_calls": 9.0,
+    "draw_calls_max": 9.0,
+    "drawing_ms_median": 0.958,
+    "fps_median": 939.84962406015,
+    "frame_ms_max": 2.714,
+    "frame_ms_mean": 1.21812133891213,
+    "frame_ms_median": 1.064,
+    "frame_ms_p95": 2.168,
+    "frames": 240,
+    "gpu_ms_median": 0.472000002861023,
+    "hitches": {},
+    "objects": 472.0,
+    "physics_ms_median": 0.134,
+    "primitives": 978.0,
+    "process_ms_median": 59.139,
+    "render_cpu_ms_median": 0.24600000679493,
+    "scripts_ms_median": 0.068,
+    "scripts_ms_p95": 0.112,
+    "static_mem_mb": 106.075698852539,
+    "texture_mem_mb": 17.130259513855,
+    "video_mem_mb": 23.2448263168335
+  },
+  "title_to_area": {
+    "first_frame_ms": 27.497,
+    "made_and_ready_ms": 116.417,
+    "read_ms": 73.856,
+    "total_ms": 217.77
+  },
+  "warm_loads": {
+    "crypt": {
+      "first_frame_ms": 44.421,
+      "make_ms": 3.732,
+      "read_ms": 0.016,
+      "ready_ms": 88.909,
+      "total_ms": 137.078
+    },
+    "home": {
+      "first_frame_ms": 10.286,
+      "make_ms": 2.508,
+      "read_ms": 0.017,
+      "ready_ms": 16.108,
+      "total_ms": 28.919
+    },
+    "homestead_animals": {
+      "first_frame_ms": 36.961,
+      "make_ms": 3.064,
+      "read_ms": 0.014,
+      "ready_ms": 68.882,
+      "total_ms": 108.921
+    },
+    "homestead_built": {
+      "first_frame_ms": 25.386,
+      "make_ms": 2.971,
+      "read_ms": 0.02,
+      "ready_ms": 60.679,
+      "total_ms": 89.056
+    },
+    "homestead_built_night": {
+      "first_frame_ms": 29.979,
+      "make_ms": 2.786,
+      "read_ms": 0.012,
+      "ready_ms": 60.997,
+      "total_ms": 93.774
+    },
+    "keep": {
+      "first_frame_ms": 36.827,
+      "make_ms": 2.727,
+      "read_ms": 0.016,
+      "ready_ms": 93.491,
+      "total_ms": 133.061
+    },
+    "north_fields": {
+      "first_frame_ms": 23.026,
+      "make_ms": 2.626,
+      "read_ms": 0.012,
+      "ready_ms": 59.755,
+      "total_ms": 85.419
+    },
+    "old_wood": {
+      "first_frame_ms": 32.281,
+      "make_ms": 2.771,
+      "read_ms": 0.015,
+      "ready_ms": 59.543,
+      "total_ms": 94.61
+    },
+    "quarry_deep": {
+      "first_frame_ms": 10.099,
+      "make_ms": 2.24,
+      "read_ms": 0.013,
+      "ready_ms": 18.965,
+      "total_ms": 31.317
+    },
+    "village_night": {
+      "first_frame_ms": 25.664,
+      "make_ms": 2.643,
+      "read_ms": 0.015,
+      "ready_ms": 84.119,
+      "total_ms": 112.441
+    },
+    "village_noon": {
+      "first_frame_ms": 46.341,
+      "make_ms": 3.205,
+      "read_ms": 0.025,
+      "ready_ms": 85.232,
+      "total_ms": 134.803
+    },
+    "willowmere_night": {
+      "first_frame_ms": 36.292,
+      "make_ms": 2.477,
+      "read_ms": 0.012,
+      "ready_ms": 50.677,
+      "total_ms": 89.458
+    }
+  }
+}

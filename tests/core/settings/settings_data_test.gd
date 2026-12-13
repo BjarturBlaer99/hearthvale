@@ -10,6 +10,7 @@ func test_defaults_match_the_project_window() -> void:
 	assert_bool(data.show_controls).is_true()
 	assert_bool(data.show_tracker).override_failure_message("the quest tracker shows by default").is_true()
 	assert_bool(data.show_tips).override_failure_message("tips show by default").is_true()
+	assert_bool(data.screen_effects).override_failure_message("the look over the screen is on by default").is_true()
 
 
 func test_settings_step_on_and_wrap() -> void:
@@ -24,6 +25,10 @@ func test_settings_step_on_and_wrap() -> void:
 	assert_bool(data.show_tracker).is_true()
 	data.cycle(SettingsData.SHOW_TIPS)
 	assert_bool(data.show_tips).is_false()
+	data.cycle(SettingsData.SCREEN_EFFECTS)
+	assert_bool(data.screen_effects).is_false()
+	data.cycle(SettingsData.SCREEN_EFFECTS)
+	assert_bool(data.screen_effects).is_true()
 	data.cycle(SettingsData.WINDOW_SCALE)
 	assert_int(data.window_scale).is_equal(4)
 	data.cycle(SettingsData.WINDOW_SCALE)
@@ -39,8 +44,9 @@ func test_labels_say_the_value() -> void:
 	assert_str(data.describe(SettingsData.SHOW_CONTROLS)).is_equal("Controls hint: On")
 	assert_str(data.describe(SettingsData.SHOW_TRACKER)).is_equal("Quest tracker: On")
 	assert_str(data.describe(SettingsData.SHOW_TIPS)).is_equal("Tips: On")
-	assert_int(SettingsData.KEYS.size()).override_failure_message("seven settings, tips last").is_equal(7)
-	assert_that(SettingsData.KEYS.back()).is_equal(SettingsData.SHOW_TIPS)
+	assert_str(data.describe(SettingsData.SCREEN_EFFECTS)).is_equal("Screen effects: On")
+	assert_int(SettingsData.KEYS.size()).override_failure_message("eight settings, screen effects last").is_equal(8)
+	assert_that(SettingsData.KEYS.back()).is_equal(SettingsData.SCREEN_EFFECTS)
 	assert_str(data.describe(SettingsData.MUSIC_VOLUME)).is_equal("Music volume: 70%")
 	assert_str(data.describe(SettingsData.SFX_VOLUME)).is_equal("Sound volume: 70%")
 
@@ -73,10 +79,12 @@ func test_a_config_round_trip_keeps_them_and_fixes_odd_values() -> void:
 	data.cycle(SettingsData.SHOW_CONTROLS)
 	data.cycle(SettingsData.SHOW_TRACKER)
 	data.cycle(SettingsData.SHOW_TIPS)
+	data.cycle(SettingsData.SCREEN_EFFECTS)
 	var config: ConfigFile = ConfigFile.new()
 	data.to_config(config)
 	var back: SettingsData = SettingsData.new()
 	back.from_config(config)
+	assert_bool(back.screen_effects).is_false()
 	assert_bool(back.fullscreen).is_true()
 	assert_int(back.window_scale).is_equal(2)
 	assert_bool(back.show_controls).is_false()
@@ -90,3 +98,4 @@ func test_a_config_round_trip_keeps_them_and_fixes_odd_values() -> void:
 	assert_bool(back.show_controls).override_failure_message("missing: the default").is_true()
 	assert_bool(back.show_tracker).override_failure_message("a settings file from before the tracker shows it").is_true()
 	assert_bool(back.show_tips).override_failure_message("one from before tips shows them").is_true()
+	assert_bool(back.screen_effects).override_failure_message("one from before the screen's look lays it on").is_true()

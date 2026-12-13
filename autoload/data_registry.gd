@@ -88,7 +88,8 @@ const RULES_GROUND_DETAIL: StringName = &"ground_detail"
 const RULES_ATTACKS: StringName = &"attacks"
 const RULES_SHIELD: StringName = &"shield"
 const RULES_MUSIC: StringName = &"music"
-const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL, RULES_ATTACKS, RULES_SHIELD, RULES_MUSIC]
+const RULES_SCREEN: StringName = &"screen"
+const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL, RULES_ATTACKS, RULES_SHIELD, RULES_MUSIC, RULES_SCREEN]
 
 ## Enemy behaviour ids (EnemyBrains makes one brain per id) and drop-table entry types.
 const ENEMY_BEHAVIOURS: Array[String] = ["hopper", "archer", "flier", "warden", "shade", "wisp", "charger"]
@@ -697,6 +698,8 @@ func _check_rules(rules: Dictionary) -> void:
 			problems = BlockRules.problems(rules)
 		RULES_MUSIC:
 			problems = MusicTracks.problems(rules)
+		RULES_SCREEN:
+			problems = ScreenLook.problems(rules)
 	for problem: String in problems:
 		errors.append("%s: rules '%s': %s" % [path, id, problem])
 

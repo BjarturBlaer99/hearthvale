@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://ui/build_bar_view.gd" id="93_build"]
 
 [node name="HUD" type="CanvasLayer"]
+layer = 2
 script = ExtResource("1_hud")
 
 [node name="Panel" type="ColorRect" parent="."]

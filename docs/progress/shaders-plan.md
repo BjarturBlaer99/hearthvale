@@ -246,3 +246,74 @@ settings file).
 9. **The order of the steps?** **Recommended: frame and vignette, then the grade, then the glow,**
    smallest first, so the layer, the pixel size and the cost are settled before the glow that
    leans on them.
+
+## Step 1 as built (2026-12-13): the frame and the vignette
+
+**Waiting for the user's review.** Not played by hand.
+
+- **`ScreenEffects`** (`world/areas/screen_effects.gd`): a 640x360 `ColorRect` (named `Look`) on a
+  `CanvasLayer` named `ScreenEffects` at `ScreenEffects.LAYER` (1), made by the area's
+  `_add_ambience()` and kept as `area.screen_effects`. Its shader reads the screen
+  (`hint_screen_texture`, `filter_nearest`) at each window pixel's own place, so the picture is read
+  as drawn, and multiplies it by the vignette, worked once per game pixel (`floor(UV * picture)`).
+  It never takes a click (`mouse_filter` ignore) and names no autoload, so a tool script can make
+  one. The world's `CanvasModulate` and lights stay on layer 0 and don't touch it.
+- **The HUD (`ui/area_hud.tscn`) and build mode's ghost (`BuildMode.GHOST_LAYER`) are at layer 2**,
+  both as before among themselves.
+- **`data/rules/screen.json`** (`"vignette": {"from": 0.55, "corner": 0.12}`), read by
+  **`ScreenLook`** (`core/art/screen_look.gd`, pure: `vignette_at()`, `corner_for()`,
+  `does_nothing()`, `problems()`), `GameState.screen_look()`, the registry's `RULES_SCREEN`, the
+  rules schema and `docs/data/rules_screen.example.json`.
+- **None in a `dark` area:** the crypt's layer is hidden, so its screen is neither read nor touched.
+- **Settings' eighth line, "Screen effects: On/Off"** (`SettingsData.SCREEN_EFFECTS`, under
+  `display` in the settings file; a file without it reads On), followed at once by the area
+  (`_screen_effects_changed()`). The settings box is a line (11 px) taller.
+- **`tools/screen_check.gd`** (needs a window, saves nothing): a grey world, the look, a "HUD" patch
+  on layer 2; read back at 3x and 2x. Every check holds: the middle exactly as drawn (808080), the
+  far corner x0.880 (707070), the HUD's patch untouched, every game pixel one colour, and the corner
+  as drawn with the look off.
+- **`tools/perf.gd`** hides the part `screen_effects` in turn.
+
+**Tests:** `tests/core/art/screen_look_test.gd` (7), `tests/world/screen_effects_test.gd` (5);
+`settings_data_test.gd` and `menus_test.gd` carry the eighth setting. The whole suite: 1,696 cases,
+0 failures. (`menus_test.gd` run on its own still hangs at its second case, as the log noted on
+2026-12-06; in the whole suite it passes.)
+
+**Pictures** (`docs/progress/shaders/step-1/`, before on the left, after on the right, each half
+size): capture shots 272 to 277, the village at noon and at 22:00, the farmhouse at 21:00, quarry
+floor 5, the crypt (unchanged but for its torches' flicker), the settings; and two corners at full
+size, the village at noon and floor 5. The vignette is soft, as Q2 asked: the very corners 12 per
+cent darker, nothing in the middle half.
+
+**The numbers** (`tools/perf.gd`, the laptop plugged in, the window 1920x1080, the twelve places;
+raw in `docs/progress/shaders/step-1/perf/`):
+
+| Place | Frame ms before -> after (median) | GPU ms before -> after | Draw calls | Hiding the look in the same run saves |
+|---|---|---|---|---|
+| Village, noon | 2.51 -> 3.27 | 0.93 -> 1.43 | 73 -> 74 | -0.45 ms |
+| Village, night | 2.18 -> 2.82 | 1.19 -> 1.51 | 77 -> 78 | -0.06 ms |
+| Homestead, every building | 2.27 -> 2.18 | 0.90 -> 1.35 | 62 -> 63 | -0.12 ms |
+| Homestead, every building, night | 2.35 -> 2.18 | 1.40 -> 1.34 | 64 -> 65 | 0.05 ms |
+| Homestead, animals | 3.39 -> 4.10 | 1.38 -> 1.73 | 219 -> 220 | 0.07 ms |
+| Willowmere, night | 4.48 -> 5.01 | 3.67 -> 4.56 | 63 -> 64 | 0.34 ms |
+| North Fields | 3.75 -> 2.43 | 1.38 -> 1.32 | 76 -> 75 | (not measured) |
+| Old Wood | 2.28 -> 2.41 | 1.08 -> 1.52 | 80 -> 81 | 0.10 ms |
+| Quarry, floor 7 | 2.00 -> 2.99 | 1.42 -> 2.32 | 38 -> 39 | 0.98 ms |
+| The keep | 1.90 -> 2.43 | 1.51 -> 1.65 | 62 -> 63 | -0.51 ms |
+| The crypt (no look) | 3.85 -> 4.20 | 3.72 -> 3.12 | 63 -> 63 | (hidden there) |
+| The farmhouse, 21:00 | 2.81 -> 2.47 | 2.20 -> 1.71 | 36 -> 37 | 0.23 ms |
+
+- **One draw call more** in every place with the look, none in the crypt.
+- **The cost is inside the budget (Q7, 1 ms) and mostly inside the noise.** Hiding the look in the
+  same run saved between -0.5 and +1.0 ms, and a part that saves less than about 0.5 ms is within
+  this laptop's noise (polish plan, section 1); the crypt, which has no look, moved by as much as
+  the places that do. The GPU's median rose by about 0.4 ms in most places, the most on floor 7
+  and in Willowmere (0.9 ms), which is what one read of a 1920x1080 screen should cost on Intel
+  graphics. Step 3's glow adds samples only round the lights; it will be measured the same way.
+
+**Known issues:** none found. The title and the ending have no look (Q8).
+
+**For CLAUDE.md (the coordinator's):** the shaders plan, step 1 built; the HUD and build mode's
+ghost are at canvas layer 2 and the look at 1; Settings has eight lines ("Screen effects" last); a
+test that lists the settings carries eight; capture shots end at 277 (272 to 277 the shaders
+plan's); `tools/screen_check.gd` among the commands (needs a window).

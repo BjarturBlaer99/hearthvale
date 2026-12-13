@@ -52,8 +52,9 @@ const MOVE_WORDS: String = "Set the %s down here"
 ## What is said when a thing is taken up (its name).
 const TAKEN_UP_WORDS: String = "Taken up: %s."
 ## The ghost is drawn over the world and under the HUD, in the world's own coordinates, clear
-## of the night's tint (a layer of its own that follows the camera).
-const GHOST_LAYER: int = 1
+## of the night's tint (a layer of its own that follows the camera). It shares the HUD's layer
+## (2), above the look over the screen (ScreenEffects.LAYER), so the look never tints it.
+const GHOST_LAYER: int = 2
 
 var area: AreaController
 ## What is chosen on the bar: BuildBar.HAND, or the id of a placeable he carries. (&"" until
