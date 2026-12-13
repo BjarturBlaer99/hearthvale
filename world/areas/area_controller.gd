@@ -137,8 +137,8 @@ var room_mask: RoomMask
 var ambience: StringName = Ambience.OUTDOOR
 ## The area's ambient colour and its real lights (P1b).
 var lighting: AreaLighting
-## The look over the screen (the shaders plan): the vignette, on a canvas layer of its own
-## between the world and the HUD. For show only.
+## The look over the screen (the shaders plan): the vignette and the grade, on a canvas layer of
+## its own between the world and the HUD. For show only.
 var screen_effects: ScreenEffects
 ## The glows of the tiles that give light (lamp posts, hearths, candles): they never move.
 var tile_glows: Array = []
@@ -2059,6 +2059,9 @@ func _update_light() -> void:
 		return
 	if has_daylight():
 		lighting.set_ambient(GameState.daylight())
+	# The look's grade follows the hour outdoors (the shaders plan, step 2); none elsewhere.
+	if screen_effects != null:
+		screen_effects.set_grade(GameState.screen_look().grade_at(GameState.minute, has_daylight(), dark))
 	if windows != null:
 		windows.set_lit(GameState.day_clock().lamps_lit(GameState.minute))
 	# The windows of the buildings on his land (tool polish, D11), with the same lamps.

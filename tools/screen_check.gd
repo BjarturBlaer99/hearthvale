@@ -5,8 +5,10 @@ extends SceneTree
 ##   godot --path . -s res://tools/screen_check.gd
 ## The picture: a grey world (layer 0), a "HUD" patch on layer 2 in the top left corner. Checked
 ## at the window sizes 3x and 2x:
-## - the middle of the world is exactly as drawn;
-## - the far corner is darker by ScreenLook.vignette_at(), within a step of rounding;
+## - with the noon's grade (step 2): a white patch stays white and a black one black, and the
+##   grey middle is ScreenLook.graded(), within a step of rounding;
+## - with no grade, the middle of the world is exactly as drawn;
+## - the far corner is the graded grey darker by ScreenLook.vignette_at();
 ## - the HUD's patch is exactly as drawn (nothing over the HUD);
 ## - every game pixel is one colour (each block of scale x scale window pixels);
 ## - with the look turned off the corner is exactly as drawn.
@@ -15,6 +17,9 @@ extends SceneTree
 const GREY: Color = Color(0.5, 0.5, 0.5)
 const HUD_COLOR: Color = Color(0.2, 0.6, 0.9)
 const HUD_RECT: Rect2 = Rect2(0, 0, 40, 20)
+## A white and a black patch by the middle (game pixels), where the vignette is none.
+const WHITE_AT: Vector2i = Vector2i(300, 170)
+const BLACK_AT: Vector2i = Vector2i(330, 170)
 ## One step of 8-bit rounding, and a little more.
 const CLOSE: float = 1.6 / 255.0
 
@@ -38,6 +43,12 @@ func _run() -> void:
 	world.color = GREY
 	world.size = ScreenEffects.PICTURE
 	root.add_child(world)
+	for patch_at: Vector2i in [WHITE_AT, BLACK_AT]:
+		var patch_rect: ColorRect = ColorRect.new()
+		patch_rect.color = Color.WHITE if patch_at == WHITE_AT else Color.BLACK
+		patch_rect.position = Vector2(patch_at) - Vector2(2, 2)
+		patch_rect.size = Vector2(5, 5)
+		root.add_child(patch_rect)
 	var layer: CanvasLayer = ScreenEffects.make(_look, false)
 	root.add_child(layer)
 	_effects = ScreenEffects.of(layer)
@@ -65,6 +76,7 @@ func _run() -> void:
 
 func _check(scale: int) -> void:
 	_effects.set_enabled(true)
+	_effects.set_grade(Vector3.ZERO)
 	await _frames(3)
 	var image: Image = root.get_texture().get_image()
 	var picture: Vector2 = ScreenEffects.PICTURE
@@ -74,10 +86,21 @@ func _check(scale: int) -> void:
 		_failures.append("at %dx the window is %dx%d, not %dx the picture." % [scale, image.get_width(), image.get_height(), scale])
 		return
 	var middle: Color = _game_pixel(image, Vector2i(320, 180), scale)
-	_expect_close("at %dx the middle" % scale, middle, GREY, CLOSE)
+	_expect_close("at %dx the middle, no grade" % scale, middle, GREY, CLOSE)
+	# The noon's grade.
+	var shift: Vector3 = _look.grade_at(720.0, true)
+	_effects.set_grade(shift)
+	await _frames(3)
+	image = root.get_texture().get_image()
+	var graded: Color = ScreenLook.graded(_game_pixel_drawn(), shift)
+	_expect_close("at %dx the middle, noon's grade" % scale, _game_pixel(image, Vector2i(320, 180), scale), graded, CLOSE)
+	_expect_close("at %dx white at noon" % scale, _game_pixel(image, WHITE_AT, scale), Color.WHITE, 0.0)
+	_expect_close("at %dx black at noon" % scale, _game_pixel(image, BLACK_AT, scale), Color.BLACK, 0.0)
+	if graded.r <= GREY.r:
+		_failures.append("noon's grade is not warmer.")
 	var far: Vector2i = Vector2i(639, 359)
 	var shade: float = _look.vignette_at(Vector2(far), picture)
-	_expect_close("at %dx the far corner (x%.3f)" % [scale, shade], _game_pixel(image, far, scale), Color(GREY.r * shade, GREY.g * shade, GREY.b * shade), CLOSE)
+	_expect_close("at %dx the far corner (x%.3f)" % [scale, shade], _game_pixel(image, far, scale), Color(graded.r * shade, graded.g * shade, graded.b * shade), CLOSE)
 	if shade >= 0.999:
 		_failures.append("at %dx the far corner is not darker at all." % scale)
 	_expect_close("at %dx the HUD" % scale, _game_pixel(image, Vector2i(5, 5), scale), HUD_COLOR, CLOSE)
@@ -94,6 +117,11 @@ func _check(scale: int) -> void:
 	image = root.get_texture().get_image()
 	_expect_close("at %dx, the look off, the far corner" % scale, _game_pixel(image, far, scale), GREY, CLOSE)
 	_effects.set_enabled(true)
+
+
+## The grey as the screen holds it (8 bits a part), which is what the shader grades.
+func _game_pixel_drawn() -> Color:
+	return Color8(GREY.r8, GREY.g8, GREY.b8)
 
 
 func _game_pixel(image: Image, pixel: Vector2i, scale: int) -> Color:

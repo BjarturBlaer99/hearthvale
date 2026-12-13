@@ -8,6 +8,10 @@ extends ColorRect
 ##
 ## - Step 1, the vignette: the corners darken a little, worked once per game pixel, so the
 ##   output comes in whole pixels like the art (the screen is drawn at the window's size).
+## - Step 2, the grade: outdoors each colour is moved by the hour's shift (ScreenLook.grade_at,
+##   handed over by the area as the clock moves), most in the middle tones and not at all at
+##   white or black (ScreenLook.graded). It is worked on each pixel's own colour, which is
+##   already one colour a game pixel.
 ## - The world's CanvasModulate and lights act on layer 0 only: this layer is neither tinted nor
 ##   lit. It never takes a click (mouse_filter: ignore).
 ## - Settings' "Screen effects: Off", or an area where the look does nothing (the crypt), hides
@@ -24,10 +28,14 @@ uniform sampler2D screen : hint_screen_texture, filter_nearest;
 uniform vec2 picture = vec2(640.0, 360.0);
 uniform float vignette_from = 0.55;
 uniform float vignette_corner = 0.12;
+uniform vec3 grade_shift = vec3(0.0);
 
 void fragment() {
 	// COLOR holds the rectangle's own white: the world is read from the screen instead.
 	vec3 seen = texture(screen, SCREEN_UV).rgb;
+	// The grade: most in the middle tones, nothing at white or black.
+	float luma = clamp(dot(seen, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
+	seen = clamp(seen + grade_shift * (4.0 * luma * (1.0 - luma)), 0.0, 1.0);
 	// The game pixel this window pixel belongs to: the vignette is one value a pixel.
 	vec2 half_picture = picture * 0.5;
 	vec2 at = floor(UV * picture) + vec2(0.5);
@@ -90,6 +98,20 @@ func _init() -> void:
 func set_enabled(now: bool) -> void:
 	enabled = now
 	refresh()
+
+
+## Sets the grade's shift for this moment (ScreenLook.grade_at: none indoors or in the dark).
+func set_grade(shift: Vector3) -> void:
+	var made: ShaderMaterial = material
+	if made.get_shader_parameter(&"grade_shift") == shift:
+		return
+	made.set_shader_parameter(&"grade_shift", shift)
+
+
+## The grade's shift the shader has now (for tests).
+func grade() -> Vector3:
+	var shift: Variant = (material as ShaderMaterial).get_shader_parameter(&"grade_shift")
+	return shift if shift is Vector3 else Vector3.ZERO
 
 
 ## Hands the numbers to the shader, and shows it only when it is wanted and does something.

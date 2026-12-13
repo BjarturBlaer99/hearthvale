@@ -453,6 +453,18 @@
               "from": { "type": "number", "minimum": 0, "exclusiveMaximum": 1, "description": "Where the darkening begins, as a share of the half-diagonal from the middle." },
               "corner": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much darker the very corners are (0 none, 1 black)." }
             }
+          },
+          "grade": {
+            "type": "array",
+            "description": "Outdoors, the shift of each colour by the hour, from the day's start to its end, eased between: most in the middle tones, none at white or black. None indoors, underground or in a dark area.",
+            "items": {
+              "type": "object",
+              "required": ["at", "shift"],
+              "properties": {
+                "at": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$", "description": "A time of day." },
+                "shift": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -0.1, "maximum": 0.1 }, "description": "Red, green and blue, added in full to a middle tone." }
+              }
+            }
           }
         }
       }

@@ -83,3 +83,27 @@ func test_the_crypt_is_left_as_the_rules_draw_it() -> void:
 	Settings.change(SettingsData.SCREEN_EFFECTS)
 	Settings.change(SettingsData.SCREEN_EFFECTS)
 	assert_bool(area.screen_effects.visible).override_failure_message("turned on again, still nothing in the dark").is_false()
+
+
+# --- Step 2: the grade --------------------------------------------------------
+
+func test_outdoors_the_grade_follows_the_hour() -> void:
+	var area: AreaController = Steps.load_area(VILLAGE)
+	_area = area
+	var look: ScreenLook = GameState.screen_look()
+	assert_that(area.screen_effects.grade()).is_equal(look.grade_at(GameState.minute, true))
+	assert_float(area.screen_effects.grade().x).override_failure_message("warm at noon").is_greater(0.0)
+	GameState.set_time(float(GameState.day_clock().in_day("23:00")))
+	area._process(1.0 / 60.0)
+	assert_float(area.screen_effects.grade().z).override_failure_message("cool at night").is_greater(0.0)
+	assert_that(area.screen_effects.grade()).is_equal(look.grade_at(GameState.minute, true))
+
+
+func test_indoors_and_underground_there_is_no_grade() -> void:
+	var area: AreaController = Steps.load_area(HOME)
+	_area = area
+	assert_that(area.screen_effects.grade()).is_equal(Vector3.ZERO)
+	GameState.go_to(&"quarry_5", MineRules.ARRIVAL)
+	_area = Steps.load_area("res://world/areas/quarry_5/quarry_5.tscn", _area)
+	assert_that((_area as AreaController).screen_effects.grade()).is_equal(Vector3.ZERO)
+	assert_bool((_area as AreaController).screen_effects.visible).override_failure_message("its vignette still").is_true()

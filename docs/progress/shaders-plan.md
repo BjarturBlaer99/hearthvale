@@ -317,3 +317,44 @@ raw in `docs/progress/shaders/step-1/perf/`):
 ghost are at canvas layer 2 and the look at 1; Settings has eight lines ("Screen effects" last); a
 test that lists the settings carries eight; capture shots end at 277 (272 to 277 the shaders
 plan's); `tools/screen_check.gd` among the commands (needs a window).
+
+## Step 2 as built (2026-12-13): the grade
+
+**Waiting for the user's review.** Not played by hand.
+
+- **`data/rules/screen.json`** gains `"grade"`: a shift (red, green, blue) at seven times of the
+  day, the light's own times in `time.json`: a warm morning at 06:00 (+0.040, +0.010, -0.030), the
+  day from 07:30 to 17:00 (+0.035, +0.012, -0.030), a warmer dusk at 18:30 (+0.045, +0.012,
+  -0.035), turning at 19:45 (0, 0, +0.010), and the night from 21:00 to 02:00 (-0.020, -0.004,
+  +0.035). Eased between, as the day's light is.
+- **`ScreenLook`**: `grade_at(minute, outdoors, dark)` (none indoors, underground or in a dark
+  area), `grade_weight(luma)` (4 l (1 - l): 1 in the middle tones, 0 at black and at white),
+  `graded(color, shift)` (the shader's own sum), and `problems_of_grade()` (each entry, its range
+  of -0.1 to 0.1, and the order of the day). `GameState.screen_look()` passes the day's start.
+- **The shader** grades each pixel's own colour before the vignette; **the area** hands it the
+  hour's shift in `_update_light()` each frame (`ScreenEffects.set_grade()`, which sets the shader
+  only when it changes). The schema and the example carry the grade.
+- **"Daylight only" holds:** white reads back white at noon and black stays black (the windowed
+  check); the middle grey 808080 reads 898378 at noon. Indoors (the farmhouse) only its fires'
+  flicker differs between the pictures.
+
+**Tests:** `screen_look_test.gd` (13: white and black at every hour, the crypt's dark barely
+moved, warmer by day and cooler at night, eased between, none indoors or in the dark, the weight,
+broken grades named), `screen_effects_test.gd` (7: the area's grade follows the hour, none in the
+farmhouse or on quarry floor 5, whose vignette stays). `tools/screen_check.gd` gains the noon's
+grade: every check holds at 3x and 2x. The whole suite: 1,704 cases, 0 failures.
+
+**Pictures** (`docs/progress/shaders/step-2/`, step 1 on the left, step 2 on the right): shots 272
+(noon), 273 (22:00), 274 (the farmhouse), 278 (06:30), 279 (18:30) and 280 (Willowmere at 22:00),
+each at half size and its middle at full size. The grade is slight, as the plan asked.
+
+**The numbers** (`tools/perf.gd`, the same laptop and window; raw in
+`docs/progress/shaders/step-2/perf/`, step 1's run as "before"): no draw call more; the GPU's
+median within 0.2 ms of step 1's everywhere the look is (the crypt, which has none, moved 0.4 ms);
+hiding the look in the same run saves -0.04 to 0.86 ms, inside the noise and the budget. The grade
+costs nothing that can be measured here.
+
+**Known issues:** none found.
+
+**For CLAUDE.md (the coordinator's):** step 2 built; capture shots end at 280 (278 to 280 the
+grade's); the grade is outdoors only, none in a house, underground or the crypt.

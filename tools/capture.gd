@@ -523,6 +523,10 @@ const SHOTS: Array = [
 	["275_screen_quarry_floor_5", &"quarry_5", Vector2i(2, 5), Vector2.RIGHT, 0, ""],
 	["276_screen_the_crypt", &"crypt", Vector2i(22, 30), Vector2.UP, 0, ""],
 	["277_screen_settings", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "settings"],
+	# Step 2, the grade (with 272 to 274): the village at dawn and at dusk, Willowmere at night.
+	["278_screen_village_dawn", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "time:06:30"],
+	["279_screen_village_dusk", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "time:18:30"],
+	["280_screen_willowmere_night", &"willowmere", Vector2i(21, 14), Vector2.DOWN, 0, "time:22:00"],
 ]
 ## What a tip's shot (262 to 271) sets up for its moment: the hour, his energy, what he carries
 ## before the area loads, and what he takes once it has (the first thing for the hand goes in it).

@@ -284,7 +284,7 @@ func block_rules() -> BlockRules:
 ## The look over the screen, from data (data/rules/screen.json; the shaders plan). For show only.
 func screen_look() -> ScreenLook:
 	if _screen_look == null:
-		_screen_look = ScreenLook.new(DataRegistry.get_rules(DataRegistry.RULES_SCREEN))
+		_screen_look = ScreenLook.new(DataRegistry.get_rules(DataRegistry.RULES_SCREEN), day_clock().starts)
 	return _screen_look
 
 
