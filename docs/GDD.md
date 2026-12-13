@@ -32,13 +32,19 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
 
 ## 4. World
 - **View:** from above, on a 16×16 grid, drawn at **640×360** *(P1)*. Outdoors the camera follows the hero;
-  indoors and in dungeons it shows the room at twice the size *(P1)*. Tall things (trees, roofs) stand up from
-  the ground, and the hero walks behind them *(P1)*.
+  indoors and in dungeons it shows the room at twice the size *(P1)*. Tall things (roofs, and the trees he grows
+  from saplings) stand up from the ground, and the hero walks behind them *(P1)*.
 - The world is split into **areas**: the village, house interiors, the countryside, and dungeons (room by room).
 - **Terrain:** ground heights make cliffs and plateaus. **Stairs** connect levels; **ledges** can be hopped
-  down (one way, never hurts); trees, rocks, walls, fences and water block the way. No swimming or climbing.
-- **Hearthvale:** houses you can enter, a well, a chapel on the rise, a shop, a fenced field, a pond, and
-  **cherry blossom trees** by the chapel, round the pond and along the main path *(P1)*.
+  down (one way, never hurts); rocks, walls, fences and water block the way. No swimming or climbing.
+- **Hearthvale:** houses you can enter, a well, a chapel on the rise, a shop, a fenced field and a pond.
+  *(Cherry blossom trees stood by the chapel, round the pond and along the main path from P1; they went
+  with every map tree on 2026-12-06, and their fallen blossom still lies there to gather.)*
+- **No trees on the maps** *(the user's word, 2026-12-06: "remove all trees")*: no tree stands on any
+  map, the Old Wood included; where one stood is open ground like what lies round it. The only trees in
+  the game are those he grows from saplings on his own land (§15). The North Fields' meadow with its
+  chest of bombs, which a thicket hid, lies open beside the road; the Old Wood is open ground before the
+  keep, its road still winding down from the gate.
 - **The hero's home** *(moved by the Homestead, 2026-11-17; §15)*: the farmhouse on his own land, an old
   farmstead out the lane's west end, with a bed and a hearth, and his field below it across the road. Until
   then it was the thatched cottage west of the weaver's, which now stands empty and locked, and the plot
@@ -48,7 +54,8 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
   meadow. Open from the first day and never needed for the story. Shallow pools and deep reeds block, and
   boardwalks are the paths between its banks and islets. Cattail root, marsh berries and bog mushrooms grow
   there (two of them make Marsh Stew), a ruined fisher's hut stands in the middle, and a heart piece lies
-  behind the willows. After dark the mist thickens and **Bogwisps** rise over the pools (§8). **Old
+  in a nook in the north-east, reached only by one cell of ground round the pools (willows hid it until
+  2026-12-06). After dark the mist thickens and **Bogwisps** rise over the pools (§8). **Old
   Henrik** stands by the hut by day (§10): his favour lights the six lanterns where the boards meet land.
 - **The Old Quarry** *(2026-11-17)*: a disused mine in the north-east corner of the North Fields, past
   the stream. Open from the first day and never needed for the story (§14).
@@ -406,8 +413,8 @@ under thatch, red clay tiles or blue slate, with smoking chimneys, and a stone c
 - Many shades per material and soft saturation; shadows lean violet and lights lean warm.
 - Outlines only where a shape needs one, in a dark shade of the thing itself *(P1; today everything is outlined)*.
 - Real light: lamps, hearths, torches and windows light what is near them, and the hour colours the air *(P1, P2)*.
-- The scenery is still, but for the water: it ripples, foams at the bank and mirrors what stands by it. Petals
-  lie under the cherry trees and mist lies in the Old Wood. *(Until 2026-11-13 the grass, the trees and the
+- The scenery is still, but for the water: it ripples, foams at the bank and mirrors what stands by it. Mist lies
+  in the Old Wood (petals lay under the cherry trees until the trees went, 2026-12-06). *(Until 2026-11-13 the grass, the trees and the
   washing moved in the wind, petals and specks drifted and the mist with them; the user asked for a still
   world.)*
 - The hero is an original young adventurer: a blue tunic with gold trim, a red scarf, a leather vest, his sword
@@ -424,8 +431,10 @@ beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user
 - **The Old Quarry** has an entrance hall and ten floors, each one screen:
   - floors 1 to 3: stone and copper ore, with slimes;
   - floors 4 to 6: iron ore and coal, with bats and goblin archers;
-  - floors 7 to 9: gold ore and crystals, in the dark, with Bogwisps. The Lantern lights a pool round the
-    hero and gives a Bogwisp a body; without it he sees a cell or so and can only dodge.
+  - floors 7 to 9: gold ore and crystals, with Bogwisps. They are lit as the floors above them, in the
+    dungeon's dimness (the user's word of 2026-12-06: "take out the darkness in the mines"; until then
+    they were dark, and without a light he saw a cell or so). The Lantern still gives a Bogwisp a body;
+    without it he sees the wisps but can only dodge them.
 - **Rocks:** a plain rock, copper and coal take two blows; iron, gold and crystal three. Ore shows in the
   rock. A broken rock leaves one of what it held lying in its cell. Only the pickaxe breaks a rock.
 - **The ladder down** is in sight from the moment he arrives on a floor (since 2026-12-03, the user's

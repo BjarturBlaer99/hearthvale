@@ -57,7 +57,11 @@ func test_a_new_game_has_the_main_quest_in_its_log_and_says_so() -> void:
 	var quest_log: QuestLog = village.hud.pause_menu.quest_log
 	assert_array(Array(quest_log.shown_lines())).is_equal(["> A Place of Your Own", "  Back"])
 	assert_str(quest_log.shown_detail()).contains("The old farmstead is yours now").contains("Follow the lane west out of Hearthvale").contains("farmhouse")
-	assert_str(quest_log.shown_detail()).contains("[ ] Take the hoe").contains("[ ] Take the watering can").contains("[ ] Take the seeds")
+	assert_str(quest_log.shown_detail()).contains("
+Take the hoe").contains("
+Take the watering can").contains("
+Take the seeds")
+	assert_array(quest_log.shown_ticks()).override_failure_message("three boxes, none ticked").is_equal([false, false, false])
 	quest_log.close()
 	village.hud.pause_menu.resume()
 	# Loading another area doesn't begin it again.

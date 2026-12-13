@@ -8,7 +8,8 @@ extends SceneTree
 ## Layout rules the tests check (tests/world/village_test.gd):
 ## - the north rise is reached by its stairs; the east meadow by the stairs at its south end,
 ##   and its long west edge is a one-way ledge down to the road;
-## - houses, the chapel, the well, the pond and the trees are solid;
+## - houses, the chapel, the well and the pond are solid (no map has trees since 2026-12-06:
+##   docs/progress/no-trees-plan.md; only a sapling grown on the homestead is a tree);
 ## - the south road leaves the map at its edge (no woods round the edges since the vibrant
 ##   plan's V2, 2026-11-29: the map's edge itself keeps the hero in);
 ## - the houses have a door in their front wall (tests/world/doors_test.gd): the weaver's, the
@@ -31,21 +32,23 @@ extends SceneTree
 ## the keep's shape mirrored; the stairs up to the chapel are in the south wall. Its pits are
 ## "pit" blocks (the top row of each shows the far wall).
 ## The countryside (H8, tests/world/countryside_test.gd): the village's north road leads to the
-## North Fields (a stream and its bridge, a plateau, a farm plot, a hidden meadow behind a gap in
-## its thicket), then the Old Wood (clearings off a winding road, the keep's front and gate,
-## and a walled shrine with a cracked wall and a heart piece).
+## North Fields (a stream and its bridge, a plateau, a farm plot, the meadow with its chest of
+## bombs, hidden by a thicket until the trees went), then the Old Wood (open ground since the
+## trees went: a road from the fields to the keep's front and gate, and a walled shrine with a
+## cracked wall and a heart piece).
 ## Willowmere (2026-11-17, tests/world/willowmere_test.gd): a marsh reached from the village's
-## east meadow; water and reeds block, boardwalks are the paths, a nook behind the willows.
+## east meadow; water and reeds block, boardwalks are the paths, a nook reached by one cell of
+## ground round its pools (the willows that hid it went with every map tree, 2026-12-06).
 ## The Homestead (2026-11-17, tests/world/homestead_test.gd): the hero's farm west of the village,
-## at the end of the lane: the road in, the farmhouse and the path to its door, a pond, old trees,
-## and the land's overgrowth as markers.
+## at the end of the lane: the road in, the farmhouse and the path to its door, a pond, and the
+## land's overgrowth as markers.
 
 ## Each area: scene, size in cells, blocks, and optionally the base kind (default grass).
 ## Block = [x, y, width, height, terrain height, kind]; kind is "ground", "stairs", "path" (at
 ## that height) or a fixed-height kind from GreyboxTiles (solid, floor or furniture; the
 ## height is then ignored). Everything else is the base at height 0. Later blocks win.
 ## Details come by themselves: a roof block's top row gets a ridge and its bottom row eaves,
-## and walls get a window every third cell (doors, laid later, replace them). Trees, rocks,
+## and walls get a window every third cell (doors, laid later, replace them). Rocks,
 ## fences and the 2x2 "well" become solid ground at the block's height (so they sit on grass of
 ## any height) with their picture on the Decor layer.
 ## Grass, pots and critters: "spawns" blocks [x, y, width, height, kind] paint markers on a hidden
@@ -88,8 +91,6 @@ const MAPS: Dictionary = {
 			# map's edge (where the woods stood until the vibrant plan's V2).
 			[38, 12, 10, 18, 1, "ground"],
 			[40, 30, 3, 1, 1, "stairs"],
-			[42, 15, 2, 2, 1, "tree"],
-			[44, 22, 2, 2, 1, "tree"],
 			[40, 25, 1, 1, 1, "rock"],
 			# Houses: a roof over a half-timbered upper floor and a ground floor. Two thatched
 			# cottages, Elder Bram's under blue slate, and the shop under red tiles.
@@ -123,21 +124,10 @@ const MAPS: Dictionary = {
 			[8, 27, 2, 1, 0, "ground"],
 			# The pond.
 			[28, 26, 6, 4, 0, "water"],
-			# Rocks and trees about the village.
+			# Rocks about the village. (Its oaks and cherry trees were taken away at the user's word,
+			# 2026-12-06: docs/progress/no-trees-plan.md.)
 			[33, 20, 1, 1, 0, "rock"],
 			[16, 26, 1, 1, 0, "rock"],
-			[3, 9, 2, 2, 0, "cherry"],
-			[34, 31, 2, 2, 0, "cherry"],
-			# P1c: cherry trees by the chapel, round the pond and along the main path. These eight
-			# are new solid cells, approved by the user on 2026-11-12 (tests/world/nature_test.gd).
-			[16, 4, 1, 1, 2, "cherry"],
-			[31, 4, 1, 1, 2, "cherry"],
-			[34, 25, 1, 1, 0, "cherry"],
-			[27, 31, 1, 1, 0, "cherry"],
-			[21, 10, 1, 1, 0, "cherry"],
-			[26, 10, 1, 1, 0, "cherry"],
-			[26, 22, 1, 1, 0, "cherry"],
-			[21, 27, 1, 1, 0, "cherry"],
 			# H12: a market stall in the square with a keg and a crate, lamp posts along the road.
 			[29, 19, 3, 2, 0, "stall"],
 			[32, 19, 1, 1, 0, "keg"],
@@ -208,7 +198,7 @@ const MAPS: Dictionary = {
 			[23, 2, 1, 1, "cross_l"], [24, 2, 1, 1, "cross_r"],
 			[20, 20, 1, 1, "bucket"],
 			[3, 19, 2, 1, "laundry"],
-			# Planks across the east meadow to the gap in the trees: the walk to the marsh.
+			# Planks across the east meadow to its edge: the walk to the marsh.
 			[44, 17, 4, 2, "planks"],
 		],
 		"scatter": {"seed": 7, "kinds": [["tuft", 6], ["flowers_red", 1], ["flowers_yellow", 1], ["flowers_blue", 1], ["pebbles", 1]]},
@@ -626,11 +616,9 @@ const MAPS: Dictionary = {
 		"blocks": [
 			# The road comes in at the bottom and leaves at the top. (The woods round the edges were
 			# taken away at the user's word: the vibrant plan, V2, 2026-11-29.)
-			# A thicket in the north-west hiding a meadow, reached by a narrow path from a gap
-			# in its east side beside the road (the first secret). It is a grove, not the edge: it stays.
-			[2, 2, 11, 7, 0, "tree"],
-			[3, 3, 5, 4, 0, "ground"],
-			[8, 5, 5, 1, 0, "ground"],
+			# The meadow in the north-west with its chest of bombs: hidden by a thicket until every
+			# map tree was taken away at the user's word (2026-12-06, docs/progress/no-trees-plan.md,
+			# "let it open"). It lies open beside the road now, its flowers where they were.
 			# The stream across the fields; the road crosses it (laid later, so a bridge).
 			[2, 10, 36, 2, 0, "water"],
 			# The road, winding north.
@@ -642,7 +630,6 @@ const MAPS: Dictionary = {
 			# The plateau in the east: stairs on its west side, a ledge all round, an archer.
 			[27, 14, 10, 8, 1, "ground"],
 			[26, 17, 1, 2, 1, "stairs"],
-			[33, 15, 2, 2, 1, "tree"],
 			[29, 19, 1, 1, 1, "rock"],
 			# A fenced farm plot with a gate.
 			[4, 18, 9, 1, 0, "fence"],
@@ -650,13 +637,9 @@ const MAPS: Dictionary = {
 			[4, 18, 1, 8, 0, "fence"],
 			[12, 18, 1, 8, 0, "fence"],
 			[8, 18, 1, 1, 0, "ground"],
-			# Trees and rocks about the fields.
-			[24, 4, 2, 2, 0, "tree"],
-			[30, 5, 2, 2, 0, "cherry"],
+			# Rocks about the fields (their trees were taken away, 2026-12-06).
 			[8, 13, 1, 1, 0, "rock"],
-			[25, 24, 2, 2, 0, "tree"],
 			[32, 25, 1, 1, 0, "rock"],
-			[16, 22, 2, 2, 0, "cherry"],
 			# H12: hay by the farm, logs, a standing stone by the stream, a stump below the plateau.
 			[13, 19, 1, 2, 0, "hay"],
 			[3, 26, 1, 1, 0, "logs"],
@@ -668,8 +651,8 @@ const MAPS: Dictionary = {
 			[38, 6, 2, 1, 0, "mine_mouth"],
 		],
 		"spawns": [
-			# Wood (2026-11-17): four fallen branches and two old stumps, off the road and clear of
-			# the crowns. They are back each morning.
+			# Wood (2026-11-17): four fallen branches and two old stumps, off the road. They are back
+			# each morning.
 			[23, 15, 1, 1, "branch"],
 			[36, 3, 1, 1, "branch"],
 			[14, 25, 1, 1, "branch"],
@@ -704,13 +687,13 @@ const MAPS: Dictionary = {
 		"scene": "res://world/areas/old_wood/old_wood.tscn",
 		"size": Vector2i(40, 30),
 		"blocks": [
-			# Trees everywhere; clearings and the road are cut out of them below.
-			[0, 0, 40, 30, 0, "tree"],
+			# The wood's trees were all taken away at the user's word (2026-12-06,
+			# docs/progress/no-trees-plan.md): open ground before the keep, the road still winding
+			# down it from the gate to the fields, past where the clearings were.
 			# The keep's stone front along the top, its gate in the middle.
 			[10, 0, 20, 4, 0, "stone"],
 			[18, 3, 2, 1, 0, "stairway"],
-			# The forecourt before the keep.
-			[8, 4, 24, 6, 0, "ground"],
+			# Rocks on the forecourt before the keep.
 			[14, 6, 1, 1, 0, "rock"],
 			[26, 7, 1, 1, 0, "rock"],
 			# Corner towers standing out from the keep's front.
@@ -722,16 +705,12 @@ const MAPS: Dictionary = {
 			[10, 14, 2, 10, 0, "path"],
 			[10, 22, 10, 2, 0, "path"],
 			[18, 24, 2, 6, 0, "path"],
-			# Clearings off the road: bats in the west, slimes and an archer in the south-east.
-			[2, 14, 8, 8, 0, "ground"],
-			[20, 18, 12, 8, 0, "ground"],
 			# The old shrine east of the forecourt (the second secret): stone walls round a
-			# heart piece, one stretch cracked (its door is in the scene), and a nook before it.
-			[24, 10, 6, 6, 0, "ground"],
+			# heart piece, one stretch cracked (its door is in the scene).
 			[30, 10, 8, 7, 0, "stone"],
 			[31, 11, 6, 5, 0, "ground"],
 			[30, 13, 1, 1, 0, "ground"],
-			# H12: logs and stumps in the clearings, a standing stone by the shrine.
+			# H12: logs and stumps where the clearings were, a standing stone by the shrine.
 			[3, 15, 1, 1, 0, "logs"],
 			[8, 20, 1, 1, 0, "stump"],
 			[22, 24, 1, 1, 0, "stump"],
@@ -739,7 +718,7 @@ const MAPS: Dictionary = {
 			[26, 11, 1, 1, 0, "standing_stone"],
 		],
 		"spawns": [
-			# Wood (2026-11-17): three fallen branches and an old stump in the clearings.
+			# Wood (2026-11-17): three fallen branches and an old stump on the forecourt.
 			[22, 7, 1, 1, "branch"],
 			[15, 7, 1, 1, "branch"],
 			[26, 9, 1, 1, "branch"],
@@ -766,9 +745,11 @@ const MAPS: Dictionary = {
 	# size of the North Fields. Water is the base and blocks, and so do the deep reeds; the
 	# boardwalks are the paths between four patches of land: the west bank where the walk from
 	# Hearthvale comes in, the island with the ruined fisher's hut, an islet to its north
-	# (cattails) and one to its south (bog mushrooms), and the east bank (marsh berries). Behind
-	# two rows of willows in the north-east, one cell of ground between them and the woods
-	# leads to a nook with a heart piece. Props stand on the marsh's own ground.
+	# (cattails) and one to its south (bog mushrooms), and the east bank (marsh berries). In the
+	# north-east one cell of ground east of the pools leads to a nook with a heart piece (two
+	# rows of willows hid it until every map tree was taken away, 2026-12-06: the reeds and the
+	# water they stood on are back, so the way round is still the only way). Props stand on the
+	# marsh's own ground.
 	"willowmere": {
 		"scene": "res://world/areas/willowmere/willowmere.tscn",
 		"size": Vector2i(40, 30),
@@ -790,10 +771,8 @@ const MAPS: Dictionary = {
 			[17, 3, 7, 3, 0, "marsh"],
 			[15, 23, 11, 4, 0, "marsh"],
 			[31, 9, 7, 12, 0, "marsh"],
-			# The nook behind the willows, and the one cell of ground that leads round them.
+			# The nook, and the one cell of ground that leads round the pools and reeds to it.
 			[31, 2, 7, 3, 0, "marsh"],
-			[30, 5, 7, 2, 0, "willow"],
-			[31, 7, 6, 2, 0, "willow"],
 			[37, 5, 1, 4, 0, "marsh"],
 			# Boardwalks: west bank to the island, island to the east bank, and north and south.
 			[7, 14, 9, 2, 0, "boardwalk"],
@@ -814,14 +793,7 @@ const MAPS: Dictionary = {
 			[31, 13, 1, 1, 0, "marsh_lantern"],
 			[22, 10, 1, 1, 0, "marsh_lantern"],
 			[19, 17, 1, 1, 0, "marsh_lantern"],
-			# Willows and mossy stones about the land.
-			[3, 11, 1, 1, 0, "willow"],
-			[4, 18, 1, 1, 0, "willow"],
-			[23, 16, 1, 1, 0, "willow"],
-			[33, 19, 1, 1, 0, "willow"],
-			[36, 12, 1, 1, 0, "willow"],
-			[16, 25, 1, 1, 0, "willow"],
-			[24, 24, 1, 1, 0, "willow"],
+			# Mossy stones about the land (its lone willows were taken away, 2026-12-06).
 			[5, 16, 1, 1, 0, "mossy_rock"],
 			[17, 16, 1, 1, 0, "mossy_rock"],
 			[35, 17, 1, 1, 0, "mossy_rock"],
@@ -870,9 +842,10 @@ const MAPS: Dictionary = {
 	# woods (">", rows 14 and 15) and runs west as the road ("="), with a path up to the
 	# farmhouse's door. The farmhouse (H, its door D) is laid by the blocks below, with the
 	# village's own house tiles. "F" is the field's clear corner; the whole field is the
-	# FarmPlot node in the scene, (22..33, 17..22). "~" is the pond. "t" is an old tree left
-	# standing (the woods round the edge, "T", were taken away at the user's word: the vibrant
-	# plan, V2, 2026-11-29; the land runs to the map's edge). The other letters are the land's overgrowth,
+	# FarmPlot node in the scene, (22..33, 17..22). "~" is the pond. (The woods round the edge
+	# were taken away at the user's word, the vibrant plan, V2, 2026-11-29, and the old trees
+	# left standing on 2026-12-06, docs/progress/no-trees-plan.md: the land runs to the map's
+	# edge, and only saplings he plants grow into trees.) The other letters are the land's overgrowth,
 	# spawn markers named by "marks": "w" weeds, "b" a bush, "l" a fallen log, "s" an old
 	# stump, "o" a rock, "O" a boulder, "@" a great boulder. The quote marks are the meadow's
 	# tall grass (phase 3): cut, each leaves a hay and is back the next morning.
@@ -883,13 +856,13 @@ const MAPS: Dictionary = {
 			"........................................",
 			"........................................",
 			"...........ww...........s...............",
-			"....\".\"..\".\".\"..................o..t....",
-			"...o.\".l\".\".\".b.t.............o...t.t...",
+			"....\".\"..\".\".\"..................o.......",
+			"...o.\".l\".\".\".b...............o.........",
 			"....\"..\".\".\".\"..s.............o...l.w...",
 			".................oww.......l............",
 			"..............O.w..............ww...w...",
-			".....w....w........w......HHHHHH..t.l...",
-			"...t.O..oOs..........w.t..HHHHHH...ow...",
+			".....w....w........w......HHHHHH....l...",
+			".....O..oOs..........w....HHHHHH...ow...",
 			"...s...b....O...O......wsbHHHHHH........",
 			"...w............o.b....o..HHDHHH........",
 			"..........w...l..o.s........=...........",
@@ -898,21 +871,21 @@ const MAPS: Dictionary = {
 			".................w..==================>>",
 			"........................................",
 			".......b......o....b..FFFFFFwwwwww......",
-			"...t..................FFFFFFwwwsww......",
+			"......................FFFFFFwwwsww......",
 			"...ow.......o.O.b.....FFFFFFwbwbww..o...",
 			"...b.w....wl....o...s.wowwblowwbww......",
 			"....~~~~~~w@.@........wwwwwlwwooww..b...",
 			"....~~~~~~.....b...l..wsbwwwwwwwwo......",
 			"....~~~~~~..wo..........................",
-			"....~~~~~~....s........b............t...",
-			"...s..@.s.w...wo....o..sw.......ow.t....",
-			"............t...........................",
+			"....~~~~~~....s........b................",
+			"...s..@.s.w...wo....o..sw.......ow......",
+			"........................................",
 			"........................................",
 			"........................................",
 			"........................................",
 		],
 		"legend": {
-			"t": ["tree", 0], "~": ["water", 0], "=": ["path", 0], ">": ["path", 0],
+			"~": ["water", 0], "=": ["path", 0], ">": ["path", 0],
 		},
 		"marks": {
 			"w": "weeds", "b": "bush", "l": "log", "s": "farm_stump",
@@ -948,14 +921,11 @@ const MAPS: Dictionary = {
 			# The plateau: a raised meadow with a ledge all round, stairs on its west side.
 			[26, 3, 12, 9, 2, "ground"],
 			[25, 6, 1, 2, 1, "stairs"],
-			[33, 4, 2, 2, 2, "tree"],
 			[28, 9, 1, 1, 2, "rock"],
 			# The meadow in the west, with a pond.
 			[5, 17, 6, 4, 0, "water"],
-			[4, 6, 2, 2, 0, "tree"],
 			[10, 11, 1, 1, 0, "rock"],
 			[14, 21, 1, 1, 0, "rock"],
-			[12, 24, 2, 2, 0, "tree"],
 			# The old ruin, open to the south, with a stairway down to the cellar.
 			[31, 19, 1, 1, 0, "stairway"],
 			[27, 18, 9, 1, 0, "stone"],

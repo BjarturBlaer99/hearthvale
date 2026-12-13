@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 ## The countryside (H8): the road runs from the village through the North Fields and the Old
-## Wood to the keep's gate, and back. Two optional secrets: a gap in the fields' tree line leads
-## to a hidden meadow with a chest of bombs, and a bombable crack in the wood's walled shrine
-## opens the way to a heart piece. Both areas have enemies.
+## Wood to the keep's gate, and back. A meadow in the fields holds a chest of bombs (a thicket hid
+## it until every map tree went, 2026-12-06: it lies open now), and a bombable crack in the wood's
+## walled shrine opens the way to a heart piece. Both areas have enemies.
 
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 
@@ -44,16 +44,15 @@ func test_the_road_runs_from_the_village_to_the_keep_and_back() -> void:
 	assert_that(area.player.motor.cell).override_failure_message("back where the north road comes in").is_equal(Vector2i(36, 1))
 
 
-func test_secret_one_a_gap_in_the_tree_line_hides_a_meadow_with_bombs() -> void:
+func test_the_meadow_with_its_chest_of_bombs_lies_open() -> void:
 	GameState.go_to(&"north_fields", &"south_road")
 	var fields: AreaController = _load(FIELDS)
 	var reachable: Dictionary = _reachable(fields, fields.player.motor.cell)
 	assert_bool(reachable.has(Vector2i(5, 5))).override_failure_message("the meadow can be reached").is_true()
-	# Off the road: a narrow path through the thicket, its mouth beside the road.
-	for side: Vector2i in [Vector2i.UP, Vector2i.DOWN]:
-		assert_bool(fields.grid.is_solid(Vector2i(10, 5) + side)).override_failure_message("a path one tree wide").is_true()
-	assert_bool(fields.grid.is_solid(Vector2i(13, 5))).is_false()
-	assert_int(fields.grid.height_at(Vector2i(14, 5))).is_equal(0)
+	# No thicket round it now (2026-12-06): it is open on every side.
+	for cell: Vector2i in [Vector2i(2, 2), Vector2i(10, 4), Vector2i(10, 6), Vector2i(5, 8), Vector2i(2, 5)]:
+		assert_bool(fields.grid.is_solid(cell)).override_failure_message("%s, where the thicket stood, is open" % cell).is_false()
+		assert_bool(reachable.has(cell)).is_true()
 	fields.player.motor.place(Vector2i(5, 5))
 	fields.player.face(Vector2.UP)
 	assert_bool(fields.interact()).is_true()

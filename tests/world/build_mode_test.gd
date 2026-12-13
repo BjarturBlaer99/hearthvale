@@ -21,8 +21,9 @@ const START: Vector2i = Vector2i(30, 13)
 const YARD: Vector2i = Vector2i(33, 12)
 ## The land at the map's edge: the woods until the vibrant plan's V2 (2026-11-29), open land now.
 const EDGE: Vector2i = Vector2i(1, 13)
+## Where an old tree stood until every map tree went (2026-12-06): open land now.
+const WHERE_A_TREE_STOOD: Vector2i = Vector2i(34, 8)
 ## One cell of each thing the plan says is never built on.
-const OLD_TREE: Vector2i = Vector2i(34, 8)
 const HOUSE: Vector2i = Vector2i(27, 10)
 const ROAD: Vector2i = Vector2i(31, 14)
 const DOOR_PATH: Vector2i = Vector2i(28, 13)
@@ -331,13 +332,13 @@ func test_the_ghost_is_green_where_it_fits_and_red_with_the_reason_where_not() -
 	assert_str(farm.hud.build_words()).is_equal("Fence x12")
 	# Every refusal of the plan's table that the land can show, with its words.
 	var rows: Array = [
-		[OLD_TREE, Placement.NO_GROUND_WORDS, "an old tree"], [HOUSE, Placement.NO_GROUND_WORDS, "the house"],
+		[HOUSE, Placement.NO_GROUND_WORDS, "the house"],
 		[ROAD, Placement.ROAD_WORDS, "the road"], [DOOR_PATH, Placement.ROAD_WORDS, "the path to the door"],
 		[WAY_OUT, Placement.ROAD_WORDS, "the way out"], [DOOR, Placement.ROAD_WORDS, "the door itself is a way out"],
 		[FIELD, Placement.FIELD_WORDS, "the field"], [Vector2i(33, 22), Placement.FIELD_WORDS, "the field's far corner"],
 		[WEEDS, Placement.CLEAR_FIRST_WORDS, "weeds"], [START, Placement.SOMEONE_WORDS, "the cell he stands in"],
 	]
-	assert_bool(farm.grid.is_solid(OLD_TREE) and farm.debris_at(WEEDS) != null).override_failure_message("the map is as the test takes it to be").is_true()
+	assert_bool(farm.debris_at(WEEDS) != null).override_failure_message("the map is as the test takes it to be").is_true()
 	for row: Array in rows:
 		farm.build.point_at(row[0])
 		assert_that(farm.build.cell).override_failure_message("%s is on screen" % row[2]).is_equal(row[0])
@@ -351,8 +352,9 @@ func test_the_ghost_is_green_where_it_fits_and_red_with_the_reason_where_not() -
 	assert_int(GameState.homestead().placed_count()).is_equal(0)
 	assert_int(GameState.item_count(&"fence")).is_equal(12)
 	assert_int(_changes).is_equal(0)
-	# The land runs to the map's edge, and can be built on there (the woods are gone).
-	for edge: Vector2i in [EDGE, Vector2i(0, 12)]:
+	# The land runs to the map's edge, and can be built on there (the woods are gone), and where
+	# an old tree stood (every map tree went on 2026-12-06).
+	for edge: Vector2i in [EDGE, Vector2i(0, 12), WHERE_A_TREE_STOOD]:
 		farm.build.point_at(edge)
 		assert_that(farm.build.cell).override_failure_message("%s is on screen" % edge).is_equal(edge)
 		assert_bool(farm.build.fits()).override_failure_message("%s, at the edge, is land to build on" % edge).is_true()
@@ -440,9 +442,9 @@ func test_a_fence_blocks_the_moment_it_is_set_and_frees_its_cell_when_taken_up()
 	farm.build.close()
 	_walk(farm, Vector2.RIGHT, 60)
 	assert_that(farm.player.motor.cell.x).override_failure_message("he walks where the fence stood").is_greater(beside.x)
-	# Nothing else on the land changed for it: the weeds still stand, the tree still blocks.
+	# Nothing else on the land changed for it: the weeds still stand, the house still blocks.
 	assert_bool(farm.terrain.is_occupied(WEEDS)).is_true()
-	assert_bool(farm.grid.is_solid(OLD_TREE)).is_true()
+	assert_bool(farm.grid.is_solid(HOUSE)).is_true()
 
 
 func test_a_path_never_blocks_and_the_hero_walks_through_a_gate() -> void:

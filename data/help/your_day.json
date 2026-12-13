@@ -1,0 +1,6 @@
+{
+	"id": "your_day",
+	"title": "Your day: energy, food and sleep",
+	"order": 2,
+	"text": "A day runs from 06:00 to 02:00. Work, the sword and sprinting spend your energy, the green bar. Low on it, you are slower, and then you can't sprint.\nEat to get it back: {item_menu} opens Food, and a click eats. Cook at the hearth in your farmhouse; some dishes mend hearts too.\nSleep in your bed to wake rested. Stay up until 02:00, or run out of energy, and you wake at home with half your energy and a tenth of your coins gone."
+}

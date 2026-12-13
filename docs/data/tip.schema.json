@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tip.schema.json",
+  "title": "Tips (data/tips/tips.json: { \"tips\": [ tip, ... ] })",
+  "description": "A tip is shown once, the first time its moment comes, in a small box at the bottom left of the screen (the UI plan's step 4, docs/progress/ui-help-quests-plan.md \u00a76). Tips.next() picks the first tip not yet seen, in `order`, whose checks in `when` all hold. A new tip is a line of data. Its words must fit the box (tests/ui/tips_test.gd measures each).",
+  "type": "object",
+  "required": ["tips"],
+  "additionalProperties": false,
+  "properties": {
+    "tips": { "type": "array", "items": { "$ref": "#/$defs/tip" } }
+  },
+  "$defs": {
+    "item_or_type": {
+      "description": "An item id from data/items (\"hoe\") or an item type (\"seed\", \"weapon_melee\", \"placeable\"); a list is any of them.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      ]
+    },
+    "tip": {
+      "type": "object",
+      "required": ["id", "words", "order", "when"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Kept in the save's \"tips_seen\" once shown: never change it." },
+        "order": { "type": "integer", "minimum": 0, "description": "Which of two tips whose moment comes together is shown first, lowest first; ties by id." },
+        "words": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One or two lines; \"\\n\" starts the second. A key is named by its action in braces, filled in from the input map by HelpText.fill(): \"{interact}\" gives \"Right click\", \"{use_hand}\" \"Left click\", \"{pause}\" \"Esc\"; \"{move}\" gives \"WASD\" and \"{slots}\" \"1-9\"."
+        },
+        "when": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "description": "One or more checks, all of which must hold.",
+          "properties": {
+            "area": { "type": "string", "description": "He is in this area (an area id: \"village\", \"home\", \"homestead\", \"quarry\")." },
+            "holding": { "$ref": "#/$defs/item_or_type", "description": "What is in hand is this item, or of this type." },
+            "carrying": { "$ref": "#/$defs/item_or_type", "description": "He carries this item, or one of this type, anywhere in the pack." },
+            "condition": { "$ref": "conditions_and_effects.schema.json#/$defs/condition", "description": "Any condition of CONDITIONS_AND_EFFECTS.md." },
+            "energy_below": { "type": "number", "exclusiveMinimum": 0, "description": "His energy is under this number." },
+            "from_hour": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$", "description": "Out of doors, from this hour to the day's end (an hour before the day starts is after midnight)." }
+          }
+        }
+      }
+    }
+  }
+}

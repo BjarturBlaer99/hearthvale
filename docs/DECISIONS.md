@@ -2361,3 +2361,66 @@ building it decided these, none of which the plan named:
   settle two folders. On macOS the folder is the same as before too; on Linux it would be
   `~/.local/share/Godot/...` where Godot's default was `~/.local/share/godot/...` (no Linux player
   has a save).
+- 2026-12-04 — **A clearer screen, How to play, and a quest on the screen**
+  (`docs/progress/ui-help-quests-plan.md`), approved by the user as recommended ("Approve as
+  recommended"): four steps, each stopped for review: 1 easier to read (bands behind words over the
+  world, a true two-line key box, the name of what is in hand by the bar, the workbench's shortfall
+  in red), 2 quest tracking, 3 How to play, 4 tips the first time. The seven answers: the tracker
+  shows the chosen quest, else the main quest, else the first active one; a quest is chosen by a
+  second click in the quest log; "Quest tracker: On/Off" in Settings; the key box is two lines and
+  the full list is on the How to play page; How to play is a line of the pause menu only, after
+  Quests; an old save gets no tips; the steps go in the order 1 to 4. No new save version: the
+  keys `"tracked"` and `"tips_seen"` are read with a default.
+- 2026-12-04 — **Quest tracking as built (the UI plan's step 2), where the plan left a choice:**
+  the "second click" counts only a click on the quest the last click read, so pointing at a line
+  (which highlights it) and then clicking only reads it; Enter (or E) on a quest shows it at once.
+  A quest already on the screen stays there when clicked again (no switching off by click: the
+  setting hides the box). The tracker's four lines are its title and three objectives; with more,
+  those done give way first, then the last ones (`QuestTracking.objectives_shown()`). The pennant
+  marks the quest the screen shows, chosen or not, so a new game's main quest has it. The quest
+  log's count ("^ 6/9 v") moved from the help line's end to the right under the list, above the
+  rule, to make room for the longer help line.
+- 2026-12-06 — **The quarry's floors 7 to 9 are no longer dark**, on the user's word after playing
+  ("it feels right but take out the darkness in the mines with the blue things"): the three scenes
+  drop `dark = true`, so they are shown and lit as floors 1 to 6, in the dungeon's dimness
+  (`AreaLighting.AMBIENT`), every cell seen. Read as the quarry only: the crypt keeps its dark (the
+  user named the mines) and the Ember Hollow its own warm dimness. The darkness was for show; the
+  Bogwisp's rule is play and stays: a wisp has a body only in the light of the Lantern he carries
+  (`holding_lights()`, `WispBrain.lit`), so the Lantern is still what makes floors 7 to 9 winnable.
+  No number, ore, monster, map or name changed (floor 7 is still "The Dark Drift").
+- 2026-12-06 — **No trees on the maps** (the user's word, "remove all trees", narrowed to "every
+  tree, the Old Wood too" and "keep the saplings"; `docs/progress/no-trees-plan.md`): every `tree`,
+  `cherry` and `willow` block and the homestead sketch's `t` are out of `build_maps.gd`, and the six
+  maps that had them are re-baked. Where a tree stood is what lay under it: grass at its height, or
+  in the marsh its ground. Two secrets were put to the user, who took both as recommended: the North
+  Fields' meadow and its chest of bombs **lie open** (the thicket that hid them is gone), and
+  Willowmere's two rows of willows give back **the reed bed and the water** they stood on, not land,
+  so the nook's heart piece is still reached only by the one cell of ground round them, now in sight.
+  Saplings grown on the homestead are the only trees, stood by `Scenery.stand()` as before; `Scenery`,
+  `SceneryAtlas`, `Petals` and the tree tiles stay for them (and the baker still knows the kinds). The
+  village's three spots of fallen blossom stay where they lay (blossom tea and gifts want them). The
+  Old Wood's mist and fireflies stay. No number changed.
+- 2026-12-06 — **How to play as built (the UI plan's step 3), where the plan left a choice:** the
+  page has the quest log's shape but a bigger box (300 by 232, the quest log's is 280 by 192), so a
+  topic has nine lines of words under the rule, not six; the mock-up's Controls page needed more
+  than six. The list ends with "Back", as the quest log's and the settings' do, so the page can be
+  left with the mouse alone (the count reads "1/8"). A click on a topic only reads it. Besides the
+  plan's `{move}` ("WASD") there is one more group brace, `{slots}` ("1-9", from `slot_1` and
+  `slot_9`). A key is named by the first key or mouse button its action has (a pad's are never
+  named), Escape as "Esc", the wheel as "Wheel". DataRegistry checks each topic's braces against
+  the input map as it loads, as it checks every other reference.
+- 2026-12-06 — **Tips as built (the UI plan's step 4), where the plan left a choice:** a sixth
+  check, `carrying` (an item id or type anywhere in the pack), beside the plan's five, because
+  the plan's ninth tip ("on the farm, carrying something to set down") can't be said with the
+  five: a placeable is never in hand and no condition asks for a type. `holding` and `carrying`
+  take an id, a type, or a list of either (the hoe's and the can's tip name all four tiers). The
+  words are at most two lines, broken by "\n" in the data, not wrapped, and every line fits the
+  box's 204 px (a test measures each), so the box stays clear of a full item bar. The 4 seconds
+  between two tips are counted within an area: arriving in another starts fresh, and a tip cut
+  short by leaving is not shown again. A tip counts as seen the moment it shows. While he is busy
+  a tip showing goes out of sight and its time stands still, and comes back after. Like the item
+  bar and the quest tracker, the box grows faint while the hero stands under it. No sound. With
+  the setting off no tip shows and none is marked seen, so turning it on again finds them. A save
+  whose `"tips_seen"` is missing or not a list has seen every tip there is then. The capture tool
+  takes every shot with every tip seen, but a tip's own (262 to 271), so older shots look as they
+  did.

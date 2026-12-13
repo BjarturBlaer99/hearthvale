@@ -327,13 +327,8 @@ func test_taking_up_a_grown_tree_gives_back_its_sapling() -> void:
 	assert_bool(_put(farm, &"oak_sapling", YARD)).is_true()
 	assert_int(GameState.homestead().age_at(YARD)).is_equal(0)
 	assert_bool(farm.scenery.by_cell.has(YARD)).is_false()
-	# The map's own trees are none of this: one can't be taken up.
-	var old_tree: Vector2i = Vector2i(34, 8)
-	assert_bool(farm.scenery.by_cell.has(old_tree)).is_true()
-	farm.build.point_at(old_tree)
-	assert_bool(farm.build.take_up()).is_false()
-	assert_bool(farm.scenery.by_cell.has(old_tree)).is_true()
-	assert_bool(farm.grid.is_solid(old_tree)).is_true()
+	# (The map's own old trees, which could never be taken up, went on 2026-12-06:
+	# tests/world/no_trees_test.gd.)
 
 
 func test_a_saplings_age_is_saved_and_a_tree_stands_after_loading() -> void:

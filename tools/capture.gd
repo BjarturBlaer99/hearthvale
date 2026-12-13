@@ -476,7 +476,56 @@ const SHOTS: Array = [
 	["246_the_hero_from_the_front", &"village", Vector2i(23, 20), Vector2.DOWN, 0, ""],
 	["247_the_hero_from_behind", &"village", Vector2i(23, 20), Vector2.UP, 0, ""],
 	["248_the_hero_from_the_side", &"village", Vector2i(23, 20), Vector2.LEFT, 0, ""],
+	# Easier to read (the UI plan's step 1, 2026-12-04): the news at the top on its band over the
+	# roofs, and a message line on its own ("band_news"); the prompt on its band and the name of
+	# what was just put in hand beside the bar ("crops_hand": the carrot seeds chosen); build
+	# mode's words on a band, under its three-line hint in a box that fits them; and the
+	# workbench's needs with the line he is short of in red. The two-line hint shows in each.
+	["249_the_news_on_a_band", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "band_news"],
+	["250_the_prompt_and_the_name_in_hand", &"homestead", Vector2i(22, 19), Vector2.UP, 0, "crops_hand"],
+	["251_build_modes_words_on_a_band", &"homestead", Vector2i(30, 13), Vector2.RIGHT, 0, "build:33,12:1"],
+	["252_the_workbench_marks_what_is_short", &"home", Vector2i(8, 3), Vector2.RIGHT, 0, "workbench"],
+	# Quest tracking (the UI plan's step 2, 2026-12-04): the quest on the screen under the corner
+	# box at three points of the main quest (the hoe taken, one of three ticked; on the farm with a
+	# seed to plant; the keep's two things to do), the quest log with a quest chosen for the screen
+	# (its pennant) and a finished one greyed ("tracked_log"), and the chosen quest on the screen.
+	["253_the_tracker_the_hoe_taken", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "flag:took_hoe"],
+	["254_the_tracker_on_the_farm", &"homestead", Vector2i(22, 19), Vector2.UP, 0, "stage:plant"],
+	["255_the_tracker_the_keep", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "stage:keep"],
+	["256_the_quest_log_a_quest_tracked", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tracked_log"],
+	["257_the_tracker_a_quest_chosen", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tracked"],
+	# How to play (the UI plan's step 3, 2026-12-06): the pause menu's eight lines with "How to
+	# play" highlighted ("help_pause"), and the page on three of its topics ("help:<id>"): the
+	# keys, the farm, and friends at the foot of the list, scrolled.
+	["258_the_pause_menu_how_to_play", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help_pause"],
+	["259_how_to_play_controls", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:controls"],
+	["260_how_to_play_farming", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:farming"],
+	["261_how_to_play_friends_scrolled", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:friends"],
+	# Tips the first time (the UI plan's step 4, 2026-12-06): each of the ten tips in the box at the
+	# bottom left, at its moment ("tip:<id>", set up by TIP_MOMENTS), with every other tip seen. Every
+	# other shot is taken with every tip seen, so no tip covers it.
+	["262_tip_your_farm_lies_west", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tip:farm_lies_west"],
+	["263_tip_in_the_farmhouse", &"home", Vector2i(5, 6), Vector2.UP, 0, "tip:in_the_farmhouse"],
+	["264_tip_the_hoe", &"homestead", Vector2i(22, 16), Vector2.DOWN, 0, "tip:the_hoe"],
+	["265_tip_seeds", &"homestead", Vector2i(22, 19), Vector2.UP, 0, "tip:seeds"],
+	["266_tip_the_can", &"homestead", Vector2i(10, 22), Vector2.LEFT, 0, "tip:the_can"],
+	["267_tip_the_sword", &"village", Vector2i(5, 30), Vector2.DOWN, 0, "tip:the_sword"],
+	["268_tip_tired", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tip:tired"],
+	["269_tip_night", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tip:night"],
+	["270_tip_build_mode", &"homestead", Vector2i(30, 13), Vector2.RIGHT, 0, "tip:build_mode"],
+	["271_tip_the_quarry", &"quarry", Vector2i(2, 4), Vector2.RIGHT, 0, "tip:the_quarry"],
 ]
+## What a tip's shot (262 to 271) sets up for its moment: the hour, his energy, what he carries
+## before the area loads, and what he takes once it has (the first thing for the hand goes in it).
+const TIP_MOMENTS: Dictionary = {
+	"night": {"time": "20:30"},
+	"tired": {"energy": 20.0},
+	"build_mode": {"before": [[&"fence", 8], [&"lamp_post", 1]]},
+	"the_hoe": {"after": [[&"hoe", 1]]},
+	"seeds": {"after": [[&"turnip_seeds", 5]]},
+	"the_can": {"after": [[&"watering_can", 1], [&"water", 4]]},
+	"the_sword": {"after": [[&"wooden_sword", 1]]},
+}
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
 	"few": [[&"wooden_sword", 1], [&"coin", 35], [&"bread", 2], [&"wild_berries", 3], [&"stone", 6]],
@@ -570,9 +619,26 @@ func _capture() -> void:
 			game_state.call(&"set_flag", StringName(str(shot[5]).trim_prefix("flag:")), true)
 		if shot[5] == "lights":
 			game_state.call(&"set_flag", &"planted_first_crop", true)
+		if str(shot[5]).begins_with("stage:"):
+			# The main quest at a stage of its own (the tracker's shots).
+			game_state.call(&"set_quest_stage", &"a_place_of_your_own", StringName(str(shot[5]).trim_prefix("stage:")))
 		# The main quest begins by itself: here, where there is no HUD yet to announce it.
 		if shot[5] != "begin":
 			root.get_node("Quests").call(&"refresh")
+		# Tips (the UI plan's step 4): every tip seen, but in a tip's own shot, which sets up its
+		# moment.
+		var tips_seen: Array = game_state.get(&"tips_seen")
+		tips_seen.assign(root.get_node("DataRegistry").call(&"ids", &"tips"))
+		var tip_id: String = str(shot[5]).trim_prefix("tip:") if str(shot[5]).begins_with("tip:") else ""
+		if tip_id != "":
+			tips_seen.erase(StringName(tip_id))
+			var moment: Dictionary = TIP_MOMENTS.get(tip_id, {})
+			if moment.has("time"):
+				game_state.call(&"set_time", float(clock.call(&"in_day", str(moment["time"]))))
+			if moment.has("energy"):
+				game_state.call(&"set_energy", float(moment["energy"]))
+			for item: Array in moment.get("before", []):
+				game_state.call(&"add_item", item[0], item[1])
 		if shot[5] == "sunk":
 			game_state.call(&"set_flag", &"dungeon/crypt/block/trench", "37,36")
 		if shot[5] in ["lantern", "haunt", "braziers", "lantern_talk", "ladder_nine"]:
@@ -651,6 +717,9 @@ func _capture() -> void:
 		player.call(&"face", shot[3])
 		if scene.has_method(&"update_room"):
 			scene.call(&"update_room")
+		if tip_id != "":
+			for item: Array in (TIP_MOMENTS.get(tip_id, {}) as Dictionary).get("after", []):
+				game_state.call(&"add_item", item[0], item[1])
 		if shot[5] == "swing":
 			game_state.call(&"add_item", &"wooden_sword", 1)
 			game_state.call(&"set_flag", &"took_wooden_sword", true)
@@ -667,7 +736,7 @@ func _capture() -> void:
 			# A purse and a harvest: enough to buy seeds, to sell, and to cook every dish.
 			for item: Array in [[&"coin", 34], [&"turnip", 4], [&"carrot", 2], [&"wheat", 6], [&"potato", 2], [&"pumpkin", 1], [&"mushroom", 3]]:
 				game_state.call(&"add_item", item[0], item[1])
-		if shot[5] in ["crops", "plant", "seeds_bar"]:
+		if shot[5] in ["crops", "plant", "seeds_bar", "crops_hand"]:
 			# The plot in the middle of a season: the top row growing, the middle row ripe (a column
 			# a crop: turnip, carrot, wheat, potato, pumpkin), and along the bottom a seed just
 			# planted, a sprout and a withered crop. The last column is tilled and empty.
@@ -921,6 +990,21 @@ func _capture() -> void:
 				if String(child.name).begins_with("ShadeBrazier"):
 					child.call(&"light")
 			await create_timer(0.5).timeout
+		elif shot[5] == "band_news":
+			var news_hud: Node = scene.get(&"hud")
+			news_hud.call(&"show_notice", "Quest updated: A Place of Your Own")
+			news_hud.call(&"show_notice", "Farming rose to level 2.")
+			news_hud.call(&"show_message", "The cottage stands empty, and its door is locked.")
+			await _frames(2)
+		elif shot[5] == "crops_hand":
+			# The carrot seeds put in hand by the keys: their name shows by the bar.
+			var held: Array = game_state.call(&"hand_entries")
+			var carrots: int = -1
+			for index: int in held.size():
+				if str((held[index] as Dictionary).get("id", "")) == "carrot_seeds":
+					carrots = index
+			scene.call(&"choose_slot", carrots - int(scene.get(&"hud").get(&"item_bar").get(&"top")))
+			await _frames(2)
 		elif shot[5] in ["bar", "tools_bar", "seeds_bar"]:
 			# What can be in hand is on the bar at the bottom: nothing to open.
 			await _frames(2)
@@ -1095,6 +1179,38 @@ func _capture() -> void:
 			scene.get(&"hud").get(&"pause_menu").call(&"choose", &"quests")
 			scene.get(&"hud").get(&"pause_menu").get(&"quest_log").call(&"move_cursor", 1)
 			await _frames(2)
+		elif shot[5] == "help_pause":
+			scene.call(&"open_pause_menu")
+			var pause_menu: Node = scene.get(&"hud").get(&"pause_menu")
+			for step: int in 3:
+				pause_menu.call(&"move_cursor", 1)
+			await _frames(2)
+		elif shot[5].begins_with("help:"):
+			# The How to play page, stepped down to the topic named.
+			scene.call(&"open_pause_menu")
+			var pause_menu: Node = scene.get(&"hud").get(&"pause_menu")
+			pause_menu.call(&"choose", &"help")
+			var page: Node = pause_menu.get(&"how_to_play")
+			var topic: StringName = StringName(shot[5].trim_prefix("help:"))
+			for step: int in (page.get(&"cursor").get(&"options") as Array).size():
+				if page.get(&"cursor").call(&"selected_id") == topic:
+					break
+				page.call(&"move_cursor", 1)
+			await _frames(2)
+		elif shot[5] in ["tracked_log", "tracked"]:
+			# Three quests begun, Tilda's eggs done, and the Lost Shuttle chosen for the screen.
+			var runner: RefCounted = root.get_node("Quests").get(&"runner")
+			for quest_id: StringName in [&"lost_shuttle", &"slime_bounty", &"eggs_for_tilda"]:
+				runner.call(&"start", quest_id)
+			for flag: StringName in [&"eggs_delivered", &"told_oda_eggs"]:
+				game_state.call(&"set_flag", flag, true)
+			game_state.call(&"track_quest", &"lost_shuttle")
+			await _frames(2)
+			if shot[5] == "tracked_log":
+				scene.call(&"open_pause_menu")
+				scene.get(&"hud").get(&"pause_menu").call(&"choose", &"quests")
+				scene.get(&"hud").get(&"pause_menu").get(&"quest_log").call(&"move_cursor", 2)
+				await _frames(2)
 		elif shot[5] == "long_log":
 			# Every quest begun, two of them done: eight lines and "Back", the cursor well down.
 			var runner: RefCounted = root.get_node("Quests").get(&"runner")
@@ -1120,7 +1236,7 @@ func _capture() -> void:
 			scene.call(&"open_pause_menu")
 			var pause_menu: Node = scene.get(&"hud").get(&"pause_menu")
 			if shot[5] == "bar_pause":
-				for step: int in 4:
+				for step: int in 5:
 					pause_menu.call(&"move_cursor", 1)
 			else:
 				pause_menu.call(&"choose", &"bar")
@@ -1143,6 +1259,9 @@ func _capture() -> void:
 			player.get(&"motor").call(&"place", shot[2] + Vector2i(0, 2))
 			player.call(&"sync_from_motor")
 			await _frames(40)
+		elif tip_id != "":
+			# The area's look for the moment, and the box laid out.
+			await _frames(4)
 		if shot[5] != "walk":
 			_save(out_dir, shot[0])
 		paused = false

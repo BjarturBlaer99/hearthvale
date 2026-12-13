@@ -219,6 +219,19 @@ var _tune: StringName = &""
 ## of the pack, the hand, the bar and whether he talks or is in a menu.
 var _hud_minute: int = -1
 var _hud_pack: int = 0
+## Whether the quest on the screen (the HUD's tracker) is to be worked out again at the next look:
+## set when a quest, a flag, the pack, the day or the player's choice changes (the UI plan's step 2).
+var _tracker_due: bool = true
+## Whether a tip is to be looked for at the next look (the UI plan's step 4): set when the area,
+## the hand, the pack, a flag, a quest, the hour, the energy or the setting changes, and kept
+## while one can't show yet (he is busy, a tip shows, or the rest after one lasts). The energy
+## at the last look, in whole points.
+var _tips_due: bool = true
+var _tips_energy: int = -1
+## What was in hand at the last look (its id, "" for nothing), and whether there has been a look
+## yet: the name beside the bar shows when it changes (the UI plan's U3).
+var _hud_hand: StringName = &""
+var _hand_known: bool = false
 ## Where the hero arrived in this area, facing which way: where they come back after falling.
 var _entrance_cell: Vector2i = Vector2i.ZERO
 var _entrance_facing: Vector2 = Vector2.DOWN
@@ -333,6 +346,20 @@ func _ready() -> void:
 	EventBus.time_changed.connect(_on_time_changed)
 	EventBus.health_changed.connect(_on_health_changed)
 	EventBus.flag_set.connect(_on_flag_set)
+	# What the tracker shows changes with a quest's stage and with whatever its objectives ask
+	# about: it is worked out again at the next look, once however much changed.
+	EventBus.quest_updated.connect(_tracker_changed.unbind(1))
+	EventBus.quest_announced.connect(_tracker_changed.unbind(2))
+	EventBus.quest_tracked.connect(_tracker_changed.unbind(1))
+	EventBus.flag_set.connect(_tracker_changed.unbind(2))
+	EventBus.item_added.connect(_tracker_changed.unbind(2))
+	EventBus.day_started.connect(_tracker_changed.unbind(1))
+	# A tip's moment may come with any of these (the UI plan's step 4).
+	EventBus.flag_set.connect(_tips_changed.unbind(2))
+	EventBus.quest_updated.connect(_tips_changed.unbind(1))
+	EventBus.day_started.connect(_tips_changed.unbind(1))
+	EventBus.settings_changed.connect(_tips_changed)
+	EventBus.energy_changed.connect(_tips_on_energy)
 	EventBus.slept.connect(_on_slept)
 	EventBus.energy_changed.connect(_on_energy_changed)
 	hud.show_energy(true)
@@ -406,6 +433,8 @@ func _process(delta: float) -> void:
 	_update_light()
 	scenery.fade_for(standing_points(), delta)
 	hud.item_bar.fade_for(hero_on_screen(), delta)
+	hud.tracker.fade_for(hero_on_screen(), delta)
+	hud.tip.fade_for(hero_on_screen(), delta)
 	if reflections != null:
 		reflections.follow(player)
 	GameState.update_player(area_id, player.motor.cell)
@@ -794,7 +823,29 @@ func _show_bar() -> void:
 	hud.item_bar.visible = not (is_talking() or is_in_menu())
 	# The entries once (GameState.hand_index() would put them together again).
 	var entries: Array[Dictionary] = GameState.hand_entries()
-	hud.item_bar.show_hand(entries, HandBar.index_of(entries, GameState.equipped))
+	var in_hand: int = HandBar.index_of(entries, GameState.equipped)
+	hud.item_bar.show_hand(entries, in_hand)
+	_follow_hand_name(entries[in_hand] if in_hand >= 0 and in_hand < entries.size() else {})
+
+
+## The name of what is in hand beside the bar (the UI plan's U3): shown when the hand changes
+## (the wheel, 1 to 9, a new thing put in hand, the last seed used), its count kept true while it
+## shows. Not as the area loads: what he arrives holding is no change.
+func _follow_hand_name(entry: Dictionary) -> void:
+	var hand: StringName = StringName(str(entry.get("id", "")))
+	var names: Dictionary = {}
+	var ammo: String = Inventory.ammo_for(entry)
+	if not ammo.is_empty():
+		names[ammo] = str(DataRegistry.get_item(StringName(ammo)).get("name", ammo))
+	var words: String = HandName.words(entry, GameState.item_count, names)
+	if not _hand_known:
+		_hand_known = true
+		_hud_hand = hand
+	elif hand != _hud_hand:
+		_hud_hand = hand
+		hud.show_hand_name(words)
+	else:
+		hud.update_hand_name(words)
 
 
 ## Picks up what's underfoot, else talks to whoever the hero faces. Returns true if
@@ -2641,24 +2692,93 @@ func _on_enemy_died(enemy: Enemy) -> void:
 func _update_hud() -> void:
 	_hud_minute = -1
 	_hud_pack = 0
+	_tracker_due = true
+	_tips_due = true
 	_follow_hud()
+
+
+## The quest on the screen may have changed: the next look works it out again.
+func _tracker_changed() -> void:
+	_tracker_due = true
+
+
+## A tip's moment may have come: the next look asks (the UI plan's step 4).
+func _tips_changed() -> void:
+	_tips_due = true
+
+
+## The energy has changed: a tip may want it lower than it was, so the next look asks, once a
+## whole point.
+func _tips_on_energy(current: float, _maximum: float) -> void:
+	if floori(current) != _tips_energy:
+		_tips_energy = floori(current)
+		_tips_due = true
+
+
+## The tip at the bottom left (the UI plan's step 4): out of sight while he is busy; when one may
+## come, the first tip not yet seen whose moment this is (Tips.next()), shown once and kept as
+## seen. Looked for only when something has changed (`_tips_due`), and again after a tip, for
+## the next whose moment came while it showed.
+func _follow_tips() -> void:
+	var busy: bool = tip_busy()
+	hud.tip.set_held(busy)
+	if not _tips_due or busy or not Settings.data.show_tips or not hud.tip.is_free():
+		return
+	var tip: Dictionary = Tips.next(DataRegistry.entries(&"tips"), tip_context())
+	if tip.is_empty():
+		_tips_due = false
+		return
+	GameState.see_tip(StringName(str(tip["id"])))
+	hud.tip.show_tip(tip, Tips.lines_of(tip, HowToPlay.key_names()))
+
+
+## Whether he is too busy for a tip: talking, in a list or build mode, falling, down, or on his
+## way out.
+func tip_busy() -> bool:
+	return _travelling or _dying or _collapsing or is_in_pit() or is_talking() or is_in_menu()
+
+
+## What Tips.next() asks of this moment: where he is, what is in hand and in the pack, his
+## energy, the hour, whether it is out of doors, the tips seen, and the conditions as they stand.
+func tip_context() -> Dictionary:
+	var entries: Array[Dictionary] = GameState.hand_entries()
+	var in_hand: int = HandBar.index_of(entries, GameState.equipped)
+	return {
+		"area": area_id,
+		"holding": entries[in_hand] if in_hand >= 0 and in_hand < entries.size() else {},
+		"carrying": held_items(),
+		"energy": GameState.energy,
+		"minute": GameState.minute,
+		"day_starts": GameState.day_clock().starts,
+		"outdoors": has_daylight(),
+		"seen": GameState.tips_seen,
+		"condition": func(condition: Dictionary) -> bool: return ConditionEvaluator.for_state(GameState).is_met(condition),
+	}
 
 
 ## What the HUD shows, followed each frame (the polish plan's A4): the clock only when the
 ## minute or the day changes, the item bar only when the pack, the hand,
-## the bar or a conversation or menu changes; the prompt (what he faces, which may walk in front
-## of him) each frame, which is cheap.
+## the bar or a conversation or menu changes; the quest tracker only when a quest, a flag, the
+## pack, the day or the player's choice has changed (`_tracker_due`); the prompt (what he faces,
+## which may walk in front of him) each frame, which is cheap.
 func _follow_hud() -> void:
 	var minute: int = floori(GameState.minute) + GameState.day * 100000
 	if minute != _hud_minute:
 		_hud_minute = minute
+		_tips_due = true
 		hud.set_clock(GameState.time_text())
 		hud.set_time(GameState.minute)
 	hud.set_area(area_text())
 	var pack: int = hash([GameState.inventory, GameState.equipped, GameState.bar, is_talking(), is_in_menu()])
 	if pack != _hud_pack:
 		_hud_pack = pack
+		_tracker_due = true
+		_tips_due = true
 		_show_bar()
+	if _tracker_due:
+		_tracker_due = false
+		hud.show_tracker(Quests.tracked_entry())
+	_follow_tips()
 	if is_talking() or is_in_menu():
 		hud.set_prompt("")
 		return

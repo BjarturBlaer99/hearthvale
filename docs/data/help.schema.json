@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "help.schema.json",
+  "title": "How to play topic (data/help/<id>.json, one topic per file)",
+  "description": "A topic of the How to play page (the pause menu's \"How to play\"; the UI plan's step 3, docs/progress/ui-help-quests-plan.md \u00a75). The page lists the topics in their `order` and shows the chosen one's words under the rule. A new topic is a file. The words must fit the page's box (tests/ui/how_to_play_test.gd measures each).",
+  "type": "object",
+  "required": ["id", "title", "order", "text"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "description": "The file's name without .json: \"farming\"." },
+    "title": { "type": "string", "minLength": 1, "description": "The topic's line in the list: \"Farming\"." },
+    "order": { "type": "integer", "minimum": 0, "description": "Where it stands in the list, lowest first; ties by id." },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The words, wrapped to the box; \"\n\" starts a new line. A key is named by its action in braces, filled in from the input map by HelpText.fill(): \"{attack}\" gives \"Space\", \"{use_hand}\" \"Left click\", \"{interact}\" \"Right click\", \"{slot_next}\" \"Wheel\". Two braces name a group: \"{move}\" gives \"WASD\" and \"{slots}\" \"1-9\". Every brace must name an action of project.godot's input map or a group."
+    }
+  }
+}

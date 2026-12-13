@@ -88,12 +88,13 @@ func test_the_pause_menu_and_its_pages_follow_the_pointer() -> void:
 	assert_bool(village.open_pause_menu()).is_true()
 	var menu: PauseMenu = village.hud.pause_menu
 	var list: Label = menu.get_node(^"Panel/List")
-	menu._unhandled_input(_move(list, 3))
+	menu._unhandled_input(_move(list, 4))
 	assert_that(menu.cursor.selected_id()).is_equal(PauseMenu.FRIENDS)
-	assert_str(menu.shown_lines()[3]).is_equal("> Friends")
+	assert_str(menu.shown_lines()[4]).is_equal("> Friends")
 	# The wheel moves the highlight, a line a notch.
 	menu._unhandled_input(_wheel(MOUSE_BUTTON_WHEEL_DOWN))
 	assert_that(menu.cursor.selected_id()).is_equal(PauseMenu.BAR)
+	menu._unhandled_input(_wheel(MOUSE_BUTTON_WHEEL_UP))
 	menu._unhandled_input(_wheel(MOUSE_BUTTON_WHEEL_UP))
 	menu._unhandled_input(_wheel(MOUSE_BUTTON_WHEEL_UP))
 	assert_that(menu.cursor.selected_id()).is_equal(PauseMenu.QUESTS)
@@ -112,14 +113,15 @@ func test_the_pause_menu_and_its_pages_follow_the_pointer() -> void:
 	assert_that(log.cursor.selected_id()).is_equal(QuestLog.BACK)
 	log._unhandled_input(_click(quests, 0))
 	assert_bool(log.is_open()).override_failure_message("a click on a quest reads it").is_true()
-	assert_str(log.shown_detail()).contains("[")
+	assert_str(log.shown_detail()).is_not_empty()
+	assert_array(log.shown_ticks()).override_failure_message("its objectives, each with a box").is_not_empty()
 	log._unhandled_input(_click(quests, 1))
 	assert_bool(log.is_open()).override_failure_message("a click on Back goes back").is_false()
 	assert_bool(menu.get_node(^"Panel").visible).is_true()
 
 	# Settings: pointing at "Back" and a click closes it; nothing was changed.
 	var before: Array = Array(SettingsData.KEYS).map(func(key: StringName) -> String: return Settings.data.describe(key))
-	menu._unhandled_input(_click(list, 5))
+	menu._unhandled_input(_click(list, 6))
 	var settings: SettingsMenu = menu.settings_menu
 	assert_bool(settings.is_open()).is_true()
 	var lines: Label = settings.get_node(^"Panel/List")

@@ -41,7 +41,11 @@ var tab: String = Crafting.TAB_MAKE
 ## one of them and blank on the other.
 @onready var _list: Label = $Panel/List
 @onready var _dim: Label = $Panel/ListDim
+## What the thing under the cursor needs, on two labels in the same place as the two lists are
+## (the UI plan's U4): the lines he has in the plain colour, and those he is short of in the
+## refused red (AreaHud.BUILD_REFUSED). A line is on one of them and blank on the other.
 @onready var _needs: Label = $Panel/Needs
+@onready var _short: Label = $Panel/NeedsShort
 @onready var _note: Label = $Panel/Note
 @onready var _count: Label = $Panel/Count
 
@@ -195,8 +199,33 @@ func need_lines() -> PackedStringArray:
 	return Crafting.need_lines(list[clampi(selected, 0, list.size() - 1)], func(item_id: String) -> int: return GameState.item_count(StringName(item_id)), _names())
 
 
+## Which of need_lines() he is short of (true: shown in red), in their order.
+func short_flags() -> Array[bool]:
+	var list: Array[Dictionary] = entries()
+	if list.is_empty():
+		return []
+	return Crafting.short_of(list[clampi(selected, 0, list.size() - 1)], func(item_id: String) -> int: return GameState.item_count(StringName(item_id)))
+
+
+## The lines of what the thing under the cursor needs that he is short of, as they read in red.
+func short_lines() -> PackedStringArray:
+	var out: PackedStringArray = []
+	if not visible:
+		return out
+	for line: String in _short.text.split("\n"):
+		if not line.is_empty():
+			out.append(line)
+	return out
+
+
+## The heading and every line of need, as they read, whichever label each is on.
 func needs_text() -> String:
-	return _needs.text
+	var plain: PackedStringArray = _needs.text.split("\n")
+	var red: PackedStringArray = _short.text.split("\n")
+	var out: PackedStringArray = []
+	for index: int in plain.size():
+		out.append(plain[index] if not plain[index].is_empty() or index >= red.size() else red[index])
+	return "\n".join(out) if not _needs.text.is_empty() else ""
 
 
 func note_text() -> String:
@@ -268,5 +297,13 @@ func _refresh() -> void:
 	_tabs.text = tabs_text()
 	_list.text = "\n".join(bright)
 	_dim.text = "\n".join(grey)
-	_needs.text = NEEDS_WORDS + "\n" + "\n".join(need_lines()) if not list.is_empty() else ""
+	var plain: PackedStringArray = [NEEDS_WORDS]
+	var red: PackedStringArray = [""]
+	var lines: PackedStringArray = need_lines()
+	var short: Array[bool] = short_flags()
+	for index: int in lines.size():
+		plain.append("" if short[index] else lines[index])
+		red.append(lines[index] if short[index] else "")
+	_needs.text = "\n".join(plain) if not list.is_empty() else ""
+	_short.text = "\n".join(red) if not list.is_empty() else ""
 	_count.text = MenuCursor.count_text(top, selected, list.size(), ROWS)

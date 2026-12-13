@@ -132,7 +132,7 @@ the master palette brightened as one (the user's "B vibrant": OKLab chroma x1.5,
 code that match the art with it, and noon plain white light ("Daylight only"). **V2 is built and
 approved (2026-11-29, "Approve V2"):** the woods round the edges of Hearthvale, the North Fields, the South
 Field, Willowmere and the homestead are gone ("Nothing" at the edge: the map's edge and the camera
-keep him in); the Old Wood keeps its trees ("Keep it"). Seen in capture shots and two days played by
+keep him in); the Old Wood kept its trees ("Keep it") until no map had trees (2026-12-06, below). Seen in capture shots and two days played by
 `tools/play_days.gd`, not by hand. Nothing further is planned: ask before building more.
 **Three attacks, a shield and the bow drawn (the user's request, 2026-11-29: "add more attack
 animations and add 3 different attacks also also a block with a shield and a real animation for using
@@ -170,6 +170,27 @@ can's water (10); the Pack list drops a whole stack at his feet. Not played by h
 **The mine's ladder in sight (the user's request, 2026-12-03: "make the stairs appear with no effort";
 `docs/progress/ladder-in-sight-plan.md`):** built and approved (2026-12-03, "Approve"); see the
 Old Quarry's rules below. Not played by hand.
+**A clearer screen, help for a new player, and a quest on the screen (the user's request, 2026-12-04;
+`docs/progress/ui-help-quests-plan.md`, approved as recommended):** four steps, each stopped for
+review, **all built and approved (2026-12-04 to 2026-12-12; the plan is finished)**: 1 easier to read
+(words on dark bands, a two-line controls hint, the name in hand beside the item bar, what the
+workbench is short of in red); 2 quest tracking (a box under the corner box with one quest, chosen
+by a second click in the quest log, "Quest tracker: On/Off" in Settings, the save's `"tracked"`); 3
+How to play (the pause menu's eighth line, after Quests: seven topics, one file each in `data/help/`,
+keys filled from the input map by `HelpText`); 4 tips the first time (`TipBox`, ten tips in
+`data/tips/tips.json`, `Tips.next()`, `GameState.tips_seen`, a save without it has seen them all,
+"Tips: On/Off"). Still save version 6. The user played steps 1 and 2 by hand ("it feels right");
+steps 3 and 4 were seen in capture shots, not played by hand.
+**No trees on the maps (the user's word, 2026-12-06: "remove all trees"; `docs/progress/no-trees-plan.md`;
+their answers: every tree, the Old Wood's too, keep the saplings, let the hidden meadow open, water
+and reeds under the willows):** built (2026-12-06, commit 605d9f7) and approved the same day ("Approve").
+804 tree cells gone from six maps; pictures in `docs/progress/no-trees/`. The village's fallen
+blossom stays (blossom tea needs it), and the title keeps its trees. Not played by hand.
+**The quarry's floors 7 to 9 no longer dark (the user's word, 2026-12-06: "take out the darkness
+in the mines with the blue things"):** built (2026-12-06, commit 9e25156) and approved the same day
+after the user played it ("Approve"): the three scenes no longer set `dark`, so they are lit as floors 1 to 6; the Bogwisps stay,
+and a Bogwisp still has a body only in the Lantern's light. **The crypt is the only dark area.**
+Floor 7 is still called "The Dark Drift". Pictures in `docs/progress/quarry-no-dark/`.
 **The game is called Tabbyhollow (the user's choice, 2026-12-04; `docs/progress/tabbyhollow-rename-plan.md`):**
 built and approved (2026-12-04, "Approve"). The title, the window and the docs say Tabbyhollow;
 **the village keeps the name Hearthvale** (the user's word), with every villager's, sign's and quest's
@@ -318,13 +339,17 @@ in `docs/DECISIONS.md` are superseded.
   40x56 with his feet at (20, 40) (`HeldTools`), phase C's icons and PixelLab's upright tools laid at
   his hands. Villagers are PixelLab's people at the hero's height too (about 22 rows, Pip a few rows
   shorter), each at the foot of a 16x32 frame (feet and cell as before), and breathe and blink (`Idling`).
-  Trees stand up from their cell (`Scenery`, the hero walks behind them, a crown fades when
-  anything that matters is behind it) and block only that cell; their pictures are 48x48 in cells
-  of 56x56, the trunk's foot at (24, 45) (`SceneryAtlas`); cherry trees are `"cherry"` blocks in
-  `build_maps.gd`. **No woods ring the outdoor maps** (the vibrant plan's V2, 2026-11-29): the ground
+  **No map has a tree since 2026-12-06** (the user's "remove all trees"; `docs/progress/no-trees-plan.md`,
+  `tests/world/no_trees_test.gd`): the only trees are saplings planted on the homestead, grown. A tree
+  stands up from its cell (`Scenery`, the hero walks behind it, a crown fades when anything that
+  matters is behind it) and blocks only that cell; its picture is 48x48 in a cell of 56x56, the
+  trunk's foot at (24, 45) (`SceneryAtlas`). The tree tiles stay in the atlas; `build_maps.gd` lays
+  none. **No woods ring the outdoor maps** (the vibrant plan's V2, 2026-11-29): the ground
   runs to the map's edge, which keeps the hero in (`TerrainQuery`: "out of bounds") as the camera
-  stops there; the ways out are the roads' ends. Only the Old Wood is a wood (and the North Fields'
-  thicket round the hidden meadow, a grove); Willowmere's edge is open water. **A test that wants a
+  stops there; the ways out are the roads' ends. The Old Wood is open ground before the keep (its
+  road, the keep's gate and the walled shrine as they were); the North Fields' meadow chest stands in
+  plain sight; Willowmere's edge is open water, and its heart piece's nook is reached by the one cell
+  of ground round the pools at (37, 5..8), where the willows' water and reeds lie again. **A test that wants a
   solid cell at an edge, or counts the village's reachable cells, carries this** (266 more). The grass and the marsh's ground are a quiet grain on a plain colour (the plain
   colour most of the tile): the ground details carry the tufts and flowers. The houses are
   PixelLab's thatch, clay and slate roofs (each roof's gables, ridge and eave drawn by script on one
@@ -383,7 +408,7 @@ godot --path . -s res://tools/playtest.gd -- full
 # (about 40 minutes; needs a window). Its save is slot 956, emptied before and after. It writes days.json,
 # play_log.txt and pictures to the folder. Farm days clear the field, make and set down the Well and the
 # Coop with a pen, buy hens and tend them. speed=4 is a quick trial of the script (days=2 speed=4 is the
-# quickest); "deep" tries the dark floors alone (walking to each ladder), "farm" the farm alone (five days, its makings handed over).
+# quickest); "deep" tries floors 7 to 9 alone (walking to each ladder), "farm" the farm alone (five days, its makings handed over).
 godot --path . -s res://tools/play_days.gd -- <output_dir>
 godot --path . -s res://tools/play_days.gd -- <output_dir> speed=4
 # One deep day, floors 7 to 10 by floor 9's ladder and back (the lava cavern's step 3; five hearts,
@@ -663,7 +688,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
   `greet()`, `give_gift()` and `add_friendship()`. The answer "I brought you something." is added by
   `AreaController.talk_to()` to a copy of the conversation: **never write it into a dialogue file.** It shows
   only when a gift can be given today and he carries food or an ingredient, so **a test that lists a
-  villager's answers with food in the pack sees it.** The pause menu has seven lines now: Resume, Save, Quests, Friends, Item bar, Settings, Quit to title.
+  villager's answers with food in the pack sees it.** The pause menu has eight lines now: Resume, Save, Quests, How to play, Friends, Item bar, Settings, Quit to title.
 - **What friendship opens (P4d):** it is in each villager's conversation, as `openings` on the condition
   `friendship` (a villager, so many marks): a present at four marks (the flag `present/<villager>`), and at
   two a favour (a quest) or a recipe. **A new favour, recipe or present is data only.** A recipe marked
@@ -893,7 +918,7 @@ sample the texture again, pass the tint from `vertex()` in a varying; multiplyin
     (`tests/world/story_days_test.gd`), not counted to 150 letters: a stage must end above the line of
     help and be no longer than 200.
   - **Since the farm look's phase E the hero is one cell tall** and no longer hides the cell north
-    of him in a capture shot. `tools/capture.gd`'s shots end at 248 (168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack, 243 and 244 the ladder in sight, 245 the title named Tabbyhollow, 246 to 248 the hero with his backpack, front, back and side; and the films `hero_walk_*`, `hero_run_*`, `hero_stand_*`); its title shot reads (only reads) the player's slot 1 for its
+    of him in a capture shot. `tools/capture.gd`'s shots end at 271 (249 to 271 are the UI plan's; 168 to 176 are phase 2's, 177 to 191 phase 3's, 192 to 203 phase 4's, 204 to 207 phase 5's, 208 the tool polish's, 209 the ground details', 210 to 213 the Tab menu's two lists, 214 to 218 the axe, 219 to 221 the bar's slots, 222 to 224 arranging the bar, 225 the item bar faint over the hero, 226 to 229 the Cragboar, 230 to 233 the Ember Hollow, 234 to 240 Ember Ore and its tools, 241 and 242 dropping from the pack, 243 and 244 the ladder in sight, 245 the title named Tabbyhollow, 246 to 248 the hero with his backpack, front, back and side; and the films `hero_walk_*`, `hero_run_*`, `hero_stand_*`); its title shot reads (only reads) the player's slot 1 for its
     "Continue" line.
   - **A subagent's scratch folder may hold an earlier subagent's files:** work in a subfolder of your
     own, and never run a script there you did not just write.

@@ -117,8 +117,9 @@ func test_the_goblin_shoots_arrows_that_hurt_and_stop_at_solid_tiles() -> void:
 	assert_int(GameState.health).override_failure_message("the arrow hurts").is_equal(5)
 	assert_bool(arrow.stopped).is_true()
 
-	# Shot at the tree beside it, an arrow stops there.
-	goblin.body.place(Vector2i(32, 4))
+	# Shot at the rock beside it, an arrow stops there (it was the plateau's tree until every map
+	# tree went, 2026-12-06).
+	goblin.body.place(Vector2i(27, 9))
 	goblin.position = goblin.body.position
 	goblin.brain.shot.emit(Vector2.RIGHT)
 	arrow = goblin.last_arrow
@@ -126,7 +127,7 @@ func test_the_goblin_shoots_arrows_that_hurt_and_stop_at_solid_tiles() -> void:
 	while arrow.fly(FRAME):
 		flew += 1
 		assert_int(flew).override_failure_message("still flying").is_less(120)
-	assert_int(GridBody.cell_of(arrow.position).x).override_failure_message("stopped in the tree").is_equal(33)
+	assert_int(GridBody.cell_of(arrow.position).x).override_failure_message("stopped in the rock").is_equal(28)
 
 
 func test_no_enemy_climbs_a_cliff_hops_down_a_ledge_or_enters_a_solid_tile() -> void:

@@ -1,0 +1,6 @@
+{
+	"id": "carrying",
+	"title": "What you carry",
+	"order": 4,
+	"text": "The bar at the bottom holds what you can have in hand: the sword, tools, seeds, the bow. {slot_next} or {slots} choose; each thing keeps its slot. To arrange the bar, open the menu ({pause}) and choose Item bar.\n{item_menu} opens two lists: Food, where a click eats, and Pack, all you carry. Choose a line in Pack to drop the whole stack at your feet; {interact} takes it back.\nA storage chest at home holds more. Make one at the workbench."
+}

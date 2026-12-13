@@ -1,0 +1,67 @@
+{
+	"tips": [
+		{
+			"id": "farm_lies_west",
+			"order": 1,
+			"words": "Your farm lies west, down the lane.\n{pause} opens the menu: How to play is there.",
+			"when": {
+				"area": "village",
+				"condition": { "type": "quest_stage", "quest": "a_place_of_your_own", "stage": "settle" }
+			}
+		},
+		{
+			"id": "in_the_farmhouse",
+			"order": 2,
+			"words": "{interact} takes things and talks to folk.\nUse it on your bed to sleep and end the day.",
+			"when": { "area": "home" }
+		},
+		{
+			"id": "the_hoe",
+			"order": 3,
+			"words": "Face the field's clear corner; {use_hand} tills.\n{slot_next} or {slots} choose what is in hand.",
+			"when": { "holding": ["hoe", "copper_hoe", "iron_hoe", "ember_hoe"] }
+		},
+		{
+			"id": "seeds",
+			"order": 4,
+			"words": "Sow seeds in tilled soil: face it, use {use_hand}.\nWater them each day; two dry days kill them.",
+			"when": { "holding": "seed" }
+		},
+		{
+			"id": "the_can",
+			"order": 5,
+			"words": "Face tilled soil and use {use_hand} to water it.\nFace the pond and use it to fill the can.",
+			"when": { "holding": ["watering_can", "copper_watering_can", "iron_watering_can", "ember_watering_can"] }
+		},
+		{
+			"id": "the_sword",
+			"order": 6,
+			"words": "{attack}: slash, and press again for a heavy blow.\nHold it through a slash and let go for a spin.",
+			"when": { "holding": "weapon_melee" }
+		},
+		{
+			"id": "tired",
+			"order": 7,
+			"words": "You are tired, and slower.\nEat something ({item_menu}) or go to bed.",
+			"when": { "energy_below": 25 }
+		},
+		{
+			"id": "night",
+			"order": 8,
+			"words": "Night falls, and monsters outside grow bolder.\nBe in bed by 02:00, or wake at home poorer.",
+			"when": { "from_hour": "20:00" }
+		},
+		{
+			"id": "build_mode",
+			"order": 9,
+			"words": "{build} opens build mode here, on your own land:\nset down what you have made or bought.",
+			"when": { "area": "homestead", "carrying": ["placeable", "kit"] }
+		},
+		{
+			"id": "the_quarry",
+			"order": 10,
+			"words": "Rocks below want a pickaxe; Tilda sells one.\nEach floor's ladder down is in sight.",
+			"when": { "area": "quarry" }
+		}
+	]
+}

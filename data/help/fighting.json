@@ -1,0 +1,6 @@
+{
+	"id": "fighting",
+	"title": "Fighting",
+	"order": 6,
+	"text": "{attack} swings the sword ({use_hand} too, with it in hand). Press again as it follows through for a heavy blow. Hold it through a swing and let go for a spin. Press it while sprinting to lunge.\nWith a shield, hold {block}: a blow from the front costs no hearts. Put the bow in hand and use {use_hand} to shoot; it wants arrows.\nHearts are your life. Monsters may drop one, and some dishes mend them. Monsters out of doors grow bolder at night."
+}

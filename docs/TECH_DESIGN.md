@@ -96,7 +96,9 @@ res://
     The chapel is built the same way from `chapel_window`, `chapel_wall` and a two-leaf `chapel_door_l`.
   - trees, rocks, fences and the well become solid ground at the right height, with their picture on top. A tree
     is one of three kinds picked by its cell (round, pine, oak), or a closed canopy where trees stand on all four
-    sides of it (`GreyboxTiles.TREE_KINDS`).
+    sides of it (`GreyboxTiles.TREE_KINDS`). **No map has a tree block since 2026-12-06** (the user's word,
+    `docs/progress/no-trees-plan.md`): the baker still knows the kinds, and `tests/world/no_trees_test.gd`
+    holds every area's Decor layer free of tree tiles.
 
   Chimneys, the chapel's cross and the shop's sign are overlays (`HOUSE_DECOR_KINDS`) that a map's `decor` blocks
   put on house tiles; `smoke` above a chimney is a still tile: the first of the `SMOKE_FRAMES` painted (it was animated until
@@ -565,6 +567,7 @@ res://
 | `data/crafting/` | one crafting recipe per file: where it is made (the workbench or the furnace), what it needs, what it makes, and when it is known (§28) |
 | `data/crops/` | one crop per file: how long it takes, its seed, what it gives, its prices |
 | `data/shops/` | one shop per file: its wares and prices, whether it sells seeds and buys crops |
+| `data/help/` | one topic of the pause menu's How to play page per file: its title, its place in the list and its words, which name keys by action in braces (`HelpText`, the UI plan's step 3) |
 | `data/rules/` | one set of rules per file: the numbers a system runs on (`time.json`: the day's clock; `energy.json`: the hero's energy; `hours.json`: who is where when; `night.json`: what the night does to monsters; `farm.json`: the hero's plot; `skills.json`, `friendship.json`, `mine.json`; `crafting.json`: the furnace's load, the chest's slots and the home's furnishings) |
 
 DataRegistry validates required fields and resolves every cross-reference at load. A set of rules must be one
@@ -688,9 +691,13 @@ run headless; see CLAUDE.md for the command and gotchas.
   - The menu pauses the scene tree and runs anyway (`PROCESS_MODE_ALWAYS`), so enemies, arrows and the play clock
     stop.
   - It shows hearts, heart pieces, keys in a dungeon and the play time.
-  - It offers Resume, Save (the menus' slot), Quests, Settings, and Quit to title. Quests opens the
-    `QuestLog`: started quests, active first, each with its journal line and objectives ticked when done. **Quitting to the title saves first,**
-    and the menu says so.
+  - It offers Resume, Save (the menus' slot), Quests, How to play, Friends, Item bar, Settings, and Quit to
+    title. Quests opens the `QuestLog`: started quests, active first, each with its journal line and objectives
+    ticked when done. How to play opens `HowToPlay` (the UI plan's step 3), laid out as the quest log: the
+    topics of `data/help/` in their `order` above the rule, five at a time, and the chosen one's words below,
+    each `{action}` in them filled in with its key's name from the input map as the page opens
+    (`HelpText.fill()`, `HowToPlay.key_names()`; `{move}` is "WASD", `{slots}` "1-9"). DataRegistry refuses
+    a topic whose braces name no action. **Quitting to the title saves first,** and the menu says so.
 - **Leaving saves** (the fix round of 2026-11-16). `SaveSystem` turns `auto_accept_quit` off and takes the
   window's close request itself: the scene the game is showing is asked to `save_and_leave(then)` if it has
   that method (an area, the ending screen), and anything else (the title) quits at once.
@@ -944,8 +951,9 @@ run headless; see CLAUDE.md for the command and gotchas.
     tree), tufts, flowers and washing leaned in the wind on a layer of their own (`SwayLayer`), petals drifted
     from the cherry trees, specks hung in the air (`Motes`), the mist drifted and chimney smoke played four
     frames. `SwayLayer` and `Motes` are gone; the rest stands still. Do not add motion to the scenery.
-  - **Tall trees** (`Scenery`, `world/areas/`): at load, every tree tile on the Decor layer but the closed
-    canopy is taken off it and a `Sprite2D` stands in its cell, 32 by 40 pixels from `SceneryAtlas`
+  - **Tall trees** (`Scenery`, `world/areas/`): no map has a tree tile since 2026-12-06, so `build()` stands
+    none; the trees are the saplings grown on the homestead, stood by `Scenery.stand()` (§30). At load, every
+    tree tile on the Decor layer but the closed canopy is taken off it and a `Sprite2D` stands in its cell, 32 by 40 pixels from `SceneryAtlas`
     (`world/tiles/scenery.png`, painted by `tools/art/make_scenery.gd`). `Scenery` is y-sorted, so trees sort by
     depth with the hero and everything in `Interactables`. A tree's foot is `Scenery.foot_of(cell)`.
     - The tree's cell is solid as it always was (the Height layer). The crown only overlaps the cells behind.
@@ -956,7 +964,9 @@ run headless; see CLAUDE.md for the command and gotchas.
   - **Cherry trees:** a `"cherry"` block in `build_maps.gd` makes a solid cell with a `prop_cherry` tile, which
     `Scenery` stands up as `cherry` or `cherry_b` by cell. `Petals` (`gameplay/ambient/`) scatters settled petals
     round each (`scatter(foot)`, the same every time; only on cells `ground_at()` calls "open" or "water").
-    None are in the air.
+    None are in the air. Since the trees went (2026-12-06) no map has a cherry, so no petals lie anywhere;
+    the village's three spots of fallen blossom (`BlossomA` to `C`) stay where they were, by the pond and
+    the main path.
   - **Water** (`WaterSurface`): one rectangle over the water's bounds, just above the Height layer, with a shader
     that reads a one-pixel-a-cell map of the water: a slow swell, glints, sparkles, and foam at the bank one to
     three pixels wide. `HeightShading` draws the bank's picture over it (earth and a line of foam,
@@ -1406,7 +1416,10 @@ the marsh by day, step 2, the Bogwisp, and step 3, Old Henrik, are all built.
   `make_tile_texture.gd`: no older tile changed place. `MARSH_KINDS` go on the Height layer (with
   `MARSH_SOLID` and `MARSH_HEIGHTS` for the tileset), `MARSH_DECOR_KINDS` on the Decor layer.
 - **The willow** is a tall picture (`SceneryAtlas`, two of them, painted by `make_scenery.gd`): `"willow"`
-  blocks in a map become `prop_willow` tiles, which `Scenery` stands up like the cherry trees.
+  blocks in a map become `prop_willow` tiles, which `Scenery` stands up like the cherry trees. **The marsh has
+  none since 2026-12-06** (every map tree went): the two rows that hid the nook are the reed bed and the
+  water they stood on again, so the one cell of ground at (37, 5..8) is still the only way to the heart
+  piece, now in sight; the seven lone willows' cells are the marsh's ground.
 - **The way from Hearthvale:** `MarshWalk` (an `AreaExit`, two cells) in the village's east tree line, and
   `WestWalk` in the marsh; the planks on the east meadow are the Decor layer's `planks`, laid over the
   meadow's own ground, so they need no height of their own.
@@ -1467,6 +1480,10 @@ Mining (the user's request, 2026-11-17; `docs/progress/mining-crafting-plan.md`,
 - **Underground.** `AreaController.underground` makes an area a dungeon for looks and light
   (`Ambience.kind_of`), but the day's clock runs (`clock_runs()`), and an enemy that `waits_for_night()`
   is always out. There is no daylight, so the night's rules never strengthen anything there.
+  **No floor of the quarry is `dark`** (since 2026-12-06, the user's word: floors 7 to 9 were, and are
+  now shown and lit as 1 to 6, in `AreaLighting.AMBIENT`'s dungeon dimness). A Bogwisp there still has
+  a body only in the light of the Lantern he carries (`holding_lights()`, `WispBrain.lit`): the floor's
+  dimness is for show. The crypt is the only `dark` area.
 - **Rules, rolls and what is remembered** are three pure classes in `core/mining/`:
   - `MineRules` reads `data/rules/mine.json`: the hall, the floors in order (an area and how many of its
     rocks hold each ore), the lift's stops, and for each kind of rock its blows and what it gives.
@@ -1657,7 +1674,7 @@ in a shop's data, two favours as data, and a tool that plays the game.
     gave, skills, touches and falls), `play_log.txt`, and pictures.
   - **`speed=4` is for trying the script out:** more steps a second, each as long as ever. The area sets
     `Engine.time_scale` back to 1 after a hit's freeze, so the tool says its speed again each step.
-    `deep` is a trial of the dark floors alone, with a kit handed over.
+    `deep` is a trial of the deep floors (7 to 9, the Bogwisps') alone, with a kit handed over.
 - **The report** is `docs/progress/mining-balance-report.md`: the eight days, the floors, what the script
   set up or left out, a day in the quarry beside a day on the plot against the plan's first guesses, and
   the numbers it proposes to change.
@@ -1688,7 +1705,8 @@ buildings, under "Buildings" below. **Phase 4 is built** (2026-11-19): animals, 
     they treat the village's cottages.
   - **The pond** is (4..9, 21..24), water tiles on the Height layer, so `is_water_source()` is true there
     and the can fills. There is no well.
-  - **Eleven old trees** stand inside the woods, tall pictures from `Scenery`, each blocking its own cell.
+  - **No old trees** since 2026-12-06 (eleven stood on the land until then, each blocking its own cell):
+    their cells are grass, and the only trees on the land are the saplings he grows.
   - **Nothing lives there:** no villagers, monsters, critters or forage spots.
 - **The home's move is where two doors lead.** The area `home` is the same scene and the same room, named
   "Your farmhouse"; its `Doormat` leads to `homestead` / `farmhouse_door` (the cell (28, 12), facing

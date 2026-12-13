@@ -4,6 +4,15 @@ extends CanvasLayer
 ## (since the polish plan's D4 the corner no longer says what he carries or holds: the bar and
 ## the Tab menu's Pack show both), the prompt for whatever the hero can use, short messages, the dialogue box, the food and pause
 ## menus, and a screen flash for scene changes. The controls hint shows or hides with the player's setting.
+## Since the UI plan's step 1 (2026-12-04) the words that lie over the world (the news, the prompt,
+## the message line, build mode's words) each have a dark band behind them (WordBand), the
+## controls hint's box fits its words, and the name of what is in hand shows beside the bar for a
+## moment when the hand changes.
+## Since its step 2 a box under the corner's shows one quest and what it asks (QuestTracker): the
+## quest the player chose in the quest log, else the main quest (QuestTracking). The area tells it
+## when a quest changes; the setting "Quest tracker" hides it.
+## Since its step 4 a small box at the bottom left shows a tip the first time its moment comes
+## (TipBox; the area chooses it with Tips.next()); the setting "Tips" turns them off.
 
 const MESSAGE_TIME: float = 3.0
 ## How long a notice (quest news) stays at the top of the screen.
@@ -19,6 +28,19 @@ const BOX_MAX: float = 192.0
 const BUILD_FITS: Color = Color(0.62, 1.0, 0.66)
 const BUILD_REFUSED: Color = Color(1.0, 0.52, 0.45)
 const BUILD_HINT: String = "Build mode   Mouse or WASD: point   B or Tab: leave\nLeft click: set down   Right click: take up\nWheel or 1-9: choose what to set down"
+## What the controls hint says in play (the UI plan's U2): two lines, and true ones.
+const PLAY_HINT: String = "WASD: move   Shift: sprint   Tab: food and pack\nLeft click: use   Right click: talk / take   Esc: menu"
+## The controls hint's box reaches this far past its words on the left and the right (px), and
+## this far above and below them.
+const HINT_PAD: float = 5.0
+const HINT_PAD_Y: float = 2.0
+
+## The name of what is in hand (the UI plan's U3): how long it shows whole after the hand
+## changes, how long it then takes to fade (s), and how far right of the item bar its band
+## begins (px: clear of the bar's arrow).
+const HAND_NAME_TIME: float = 2.0
+const HAND_NAME_FADE: float = 0.5
+const HAND_NAME_GAP: float = 8.0
 
 ## The corners of the screen: how dark they get, and how far from the middle it starts (0-1).
 const VIGNETTE_COLOR: Color = Color(0.06, 0.03, 0.12, 0.36)
@@ -30,13 +52,20 @@ var vignette: TextureRect
 var dial: ClockDial
 ## How far right of the corner's box the dial stands (px).
 const DIAL_GAP: float = 5.0
+## How far under the corner's box the quest tracker hangs (px).
+const TRACKER_GAP: float = 5.0
+## The quest on the screen, under the corner's box (the UI plan's T1). Made in _ready.
+var tracker: QuestTracker
+## The tip at the bottom left (the UI plan's step 4). Made in _ready.
+var tip: TipBox
 
 var _message_left: float = 0.0
 var _notice_left: float = 0.0
 var _flash_left: float = 0.0
 var _flash_time: float = FLASH_TIME
-## What the controls hint says in play (the scene's words): put back when build mode closes.
-var _play_hint: String = ""
+var _hand_left: float = 0.0
+## The name of what is in hand, right of the item bar on its band. Made in _ready.
+var _hand_name: Label
 
 @onready var hearts: HeartsBar = $Panel/Box/Hearts
 ## The hero's energy, under the hearts. Hidden until the energy rules exist (P2).
@@ -71,13 +100,24 @@ func _ready() -> void:
 	_prompt.text = ""
 	_message.text = ""
 	_notice.text = ""
-	_play_hint = _hint.text
+	_hint.text = PLAY_HINT
+	_add_hand_name()
+	for words: Label in [_prompt, _message, _notice, _build_words, _hand_name]:
+		WordBand.behind(words)
+	_fit_hint()
 	_show_settings()
 	EventBus.settings_changed.connect(_show_settings)
 	dial = ClockDial.new()
 	dial.name = "Dial"
 	add_child(dial)
 	move_child(dial, _panel.get_index() + 1)
+	tracker = QuestTracker.new()
+	add_child(tracker)
+	move_child(tracker, dial.get_index() + 1)
+	tracker.set_enabled(Settings.data.show_tracker)
+	tip = TipBox.new()
+	add_child(tip)
+	move_child(tip, tracker.get_index() + 1)
 	_box.minimum_size_changed.connect(_fit_panel)
 	_fit_panel()
 
@@ -105,6 +145,39 @@ func _add_vignette() -> void:
 	move_child(vignette, 0)
 
 
+## The label for the name of what is in hand, beside the item bar (in the item bar's colours of
+## words), out of sight until the hand changes.
+func _add_hand_name() -> void:
+	_hand_name = Label.new()
+	_hand_name.name = "HandName"
+	_hand_name.add_theme_font_size_override(&"font_size", 8)
+	_hand_name.add_theme_color_override(&"font_color", Color(0.95, 0.95, 0.9))
+	_hand_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hand_name.visible = false
+	add_child(_hand_name)
+	move_child(_hand_name, item_bar.get_index() + 1)
+
+
+## The controls hint's box is as big as its words (the UI plan's U2), as the corner's box is: it
+## hangs from the right edge where it always did, as wide as the longest line and as tall as the
+## lines, in play and in build mode.
+func _fit_hint() -> void:
+	var lines: PackedStringArray = _hint.text.split("\n", false)
+	var widest: float = 0.0
+	for line: String in lines:
+		widest = maxf(widest, WordBand.words_width(_hint, line))
+	var high: float = float(_hint.get_line_height() + _hint.get_theme_constant(&"line_spacing"))
+	_hint_panel.offset_right = _hint.offset_right + HINT_PAD
+	_hint_panel.offset_left = _hint.offset_right - widest - HINT_PAD
+	_hint_panel.offset_top = _hint.offset_top - HINT_PAD_Y
+	_hint_panel.offset_bottom = _hint.offset_top + high * lines.size() + HINT_PAD_Y
+
+
+## The controls hint's box on the screen (for tests).
+func hint_rect() -> Rect2:
+	return _hint_panel.get_global_rect()
+
+
 ## The corner's box is as big as what it holds: as wide as its longest line (or its hearts),
 ## taller with a second row of hearts, the energy bar or another line showing.
 func _fit_panel() -> void:
@@ -117,6 +190,8 @@ func _fit_panel() -> void:
 	_panel.size = _box.position * 2.0 + _box.size
 	if dial != null:
 		dial.position = Vector2(_panel.position.x + _panel.size.x + DIAL_GAP, _panel.position.y)
+	if tracker != null:
+		tracker.position = Vector2(_panel.position.x, _panel.position.y + _panel.size.y + TRACKER_GAP)
 
 
 ## How wide `line`'s words are in its own face (px), with room for the shadow under them.
@@ -151,6 +226,21 @@ func hint_shown() -> bool:
 func _show_settings() -> void:
 	_hint.visible = Settings.data.show_controls
 	_hint_panel.visible = _hint.visible
+	if tracker != null:
+		tracker.set_enabled(Settings.data.show_tracker)
+	if tip != null and not Settings.data.show_tips:
+		tip.dismiss()
+
+
+## The quest on the screen is now `quest` (a QuestRunner.started_quests() entry, {} for none),
+## as it stands.
+func show_tracker(quest: Dictionary) -> void:
+	tracker.show_quest(quest)
+
+
+## Whether the quest tracker shows (for tests).
+func tracker_shown() -> bool:
+	return tracker.is_showing()
 
 
 func set_health(current: int, maximum: int) -> void:
@@ -201,7 +291,61 @@ func _lines() -> Array[Label]:
 
 
 func set_prompt(text: String) -> void:
+	if _prompt.text == text:
+		return
 	_prompt.text = text
+	_band_of(_prompt).fit()
+
+
+## The dark band behind `words` (one of the HUD's labels that lie over the world).
+func _band_of(words: Label) -> WordBand:
+	return words.get_node(^"Band") as WordBand
+
+
+## Where the band behind the news, the prompt, the message line, build mode's words or the name
+## of what is in hand lies on the screen (`which`: &"notice", &"prompt", &"message", &"build",
+## &"hand"), or an empty rectangle while it is out of sight (for tests).
+func band_rect(which: StringName) -> Rect2:
+	var words: Label = {&"notice": _notice, &"prompt": _prompt, &"message": _message, &"build": _build_words, &"hand": _hand_name}[which]
+	return _band_of(words).screen_rect()
+
+
+## The name of what is in hand has changed (the UI plan's U3): `words` show right of the item bar
+## for HAND_NAME_TIME, then fade. No words (an empty hand) take it away at once.
+func show_hand_name(words: String) -> void:
+	_hand_left = HAND_NAME_TIME + HAND_NAME_FADE if not words.is_empty() else 0.0
+	_set_hand_name(words)
+
+
+## The hand is as it was but its count may have changed: the name showing says so; one that has
+## gone stays gone.
+func update_hand_name(words: String) -> void:
+	if _hand_left <= 0.0:
+		return
+	if words.is_empty():
+		_hand_left = 0.0
+	_set_hand_name(words)
+
+
+func _set_hand_name(words: String) -> void:
+	_hand_name.text = words
+	_hand_name.size = Vector2.ZERO
+	var high: float = float(_hand_name.get_line_height())
+	_hand_name.position = Vector2(item_bar.position.x + item_bar.size.x + HAND_NAME_GAP + TextBand.PAD,
+			item_bar.position.y + floorf((ItemBar.SLOT - high) / 2.0))
+	_band_of(_hand_name).fit()
+	_show_hand_name_now()
+
+
+## The name shows while its time lasts and the bar shows, as faint as the bar is.
+func _show_hand_name_now() -> void:
+	_hand_name.visible = _hand_left > 0.0 and item_bar.visible and not _hand_name.text.is_empty()
+	_hand_name.modulate.a = clampf(_hand_left / HAND_NAME_FADE, 0.0, 1.0) * item_bar.modulate.a
+
+
+## The name of what is in hand while it shows ("Carrot Seeds x3"), else "".
+func hand_name_text() -> String:
+	return _hand_name.text if _hand_left > 0.0 else ""
 
 
 ## Build mode is open: its bar shows `held` (BuildBar.entries) with entry `chosen` lit, in the
@@ -214,7 +358,10 @@ func show_build(held: Array[Dictionary], chosen: int, words: String, fits: bool)
 	_build_words.visible = true
 	_build_words.text = words
 	_build_words.add_theme_color_override(&"font_color", BUILD_FITS if fits else BUILD_REFUSED)
-	_hint.text = BUILD_HINT
+	_band_of(_build_words).fit()
+	if _hint.text != BUILD_HINT:
+		_hint.text = BUILD_HINT
+		_fit_hint()
 
 
 ## Build mode has closed: its bar and words go, and the hint says what it said.
@@ -222,7 +369,8 @@ func hide_build() -> void:
 	build_bar.visible = false
 	_build_words.visible = false
 	_build_words.text = ""
-	_hint.text = _play_hint
+	_hint.text = PLAY_HINT
+	_fit_hint()
 
 
 ## Whether build mode's bar is showing.
@@ -252,6 +400,7 @@ func prompt_text() -> String:
 func show_message(text: String) -> void:
 	_message.text = text
 	_message_left = MESSAGE_TIME
+	_band_of(_message).fit()
 
 
 ## News at the top of the screen (a quest started, moved on or finished, a skill risen, a mark
@@ -261,6 +410,7 @@ func show_message(text: String) -> void:
 func show_notice(text: String) -> void:
 	_notice.text = "\n".join(NoticeLines.joined(notice_lines(), text))
 	_notice_left = NOTICE_TIME
+	_band_of(_notice).fit()
 
 
 func notice_text() -> String:
@@ -285,5 +435,8 @@ func _process(delta: float) -> void:
 	if _notice_left > 0.0:
 		_notice_left -= delta
 		_notice.modulate.a = clampf(_notice_left, 0.0, 1.0)
+	if _hand_left > 0.0:
+		_hand_left = maxf(0.0, _hand_left - delta)
+		_show_hand_name_now()
 	_flash_left = maxf(0.0, _flash_left - delta)
 	_fade.color.a = (_flash_left / _flash_time) * 0.85

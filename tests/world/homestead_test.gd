@@ -22,7 +22,7 @@ const DOORSTEP: Vector2i = Vector2i(28, 12)
 const HOUSE: Rect2i = Rect2i(26, 8, 6, 4)
 const POND: Rect2i = Rect2i(4, 21, 6, 4)
 const FIELD: Rect2i = Rect2i(22, 17, 12, 6)
-## The old trees left standing about the land.
+## Where the old trees stood about the land, until every map tree went (2026-12-06): grass now.
 const OLD_TREES: Array[Vector2i] = [
 	Vector2i(35, 3), Vector2i(16, 4), Vector2i(34, 4), Vector2i(36, 4), Vector2i(34, 8), Vector2i(3, 9),
 	Vector2i(23, 9), Vector2i(3, 18), Vector2i(36, 24), Vector2i(35, 25), Vector2i(12, 26),
@@ -185,17 +185,12 @@ func test_the_land_is_as_the_plan_drew_it() -> void:
 		for y: int in POND.size.y:
 			assert_that(layer.get_cell_atlas_coords(POND.position + Vector2i(x, y))).is_equal(GreyboxTiles.coords("water"))
 	assert_object(farm.water).override_failure_message("its water moves, as all water does").is_not_null()
-	# The old trees: each blocks its own cell and stands tall, and none hides the door.
+	# Where the old trees stood is open grass, and no tree stands on the land until he plants one.
 	for cell: Vector2i in OLD_TREES:
-		assert_bool(farm.grid.is_solid(cell)).override_failure_message("a tree at %s" % cell).is_true()
-		assert_bool(farm.scenery.by_cell.has(cell)).override_failure_message("standing tall at %s" % cell).is_true()
-		assert_bool(Scenery.hides(Scenery.foot_of(cell), GridBody.cell_center(DOORSTEP))).override_failure_message("%s doesn't hide the doorstep" % cell).is_false()
-	var inner_trees: int = 0
-	for cell: Vector2i in farm.scenery.by_cell:
-		if Rect2i(2, 2, 36, 26).has_point(cell):
-			inner_trees += 1
-	assert_int(inner_trees).is_equal(OLD_TREES.size())
-	# The field lies below the road, clear of the house, the pond and the trees.
+		assert_bool(farm.grid.is_solid(cell)).override_failure_message("no tree at %s" % cell).is_false()
+		assert_that(layer.get_cell_atlas_coords(cell)).override_failure_message("grass at %s" % cell).is_equal(GreyboxTiles.coords("ground", 0))
+	assert_int(farm.scenery.by_cell.size()).override_failure_message("no tree on the land").is_equal(0)
+	# The field lies below the road, clear of the house and the pond.
 	assert_that(Rect2i(farm.plot.origin(), farm.plot.plot_size())).is_equal(FIELD)
 	assert_bool(FIELD.intersects(HOUSE) or FIELD.intersects(POND)).is_false()
 	# Nobody lives here, nothing hunts here and nothing grows to be gathered (the plan's D7).

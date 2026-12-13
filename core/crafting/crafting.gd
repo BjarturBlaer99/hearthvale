@@ -219,6 +219,15 @@ static func need_lines(recipe: Dictionary, held: Callable, names: Dictionary) ->
 	return out
 
 
+## Which of `recipe`'s needs he is short of, in need_lines()'s order (true: he has fewer than it
+## wants). The workbench shows those lines in red (the UI plan's U4).
+static func short_of(recipe: Dictionary, held: Callable) -> Array[bool]:
+	var out: Array[bool] = []
+	for need: Dictionary in needs_of(recipe):
+		out.append(int(held.call(str(need["item"]))) < int(need["count"]))
+	return out
+
+
 ## What is wrong with `recipe`, in words: nothing, if it can be used. `item_of` gives the item
 ## entry for an id (empty if there is none); `furnishings` are the home's, and `skills` the
 ## hero's skill ids; `rooms` are the furnishings of buildings' rooms (room -> names), and

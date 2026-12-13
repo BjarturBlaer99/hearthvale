@@ -26,6 +26,11 @@ const KIND_VILLAGER: StringName = &"villager"
 const KIND_CRAFTING: StringName = &"crafting"
 const KIND_BUILDING: StringName = &"building"
 const KIND_ANIMAL: StringName = &"animal"
+## A topic of the How to play page (data/help/<id>.json; the UI plan's step 3).
+const KIND_HELP: StringName = &"help"
+## The tips shown the first time their moment comes (data/tips/tips.json, a list; the UI plan's
+## step 4).
+const KIND_TIPS: StringName = &"tips"
 
 ## Directory under DATA_ROOT -> the kind of file it holds.
 const DIRECTORY_KINDS: Dictionary = {
@@ -42,6 +47,8 @@ const DIRECTORY_KINDS: Dictionary = {
 	"crafting": KIND_CRAFTING,
 	"buildings": KIND_BUILDING,
 	"animals": KIND_ANIMAL,
+	"help": KIND_HELP,
+	"tips": KIND_TIPS,
 }
 
 const REQUIRED_FIELDS: Dictionary = {
@@ -62,6 +69,8 @@ const REQUIRED_FIELDS: Dictionary = {
 	&"crafting": ["id", "needs", "makes"],
 	&"building": ["id", "name", "size", "look"],
 	&"animal": ["id", "name", "lives_in", "gives", "every", "grazes"],
+	&"help": ["id", "title", "order", "text"],
+	&"tip": ["id", "words", "order", "when"],
 }
 ## The sets of rules the game knows (data/rules/<id>.json), by id.
 const RULES_TIME: StringName = &"time"
@@ -264,12 +273,18 @@ func get_animal(id: StringName) -> Dictionary:
 	return get_entry(&"animals", id)
 
 
+## A topic of the How to play page (data/help/<id>.json; the UI plan's step 3): its title, its
+## place in the list and its words.
+func get_help(id: StringName) -> Dictionary:
+	return get_entry(&"help", id)
+
+
 ## Clears everything and loads all JSON under `root`. Returns the problems found;
 ## an empty result means every file is valid and every reference resolves.
 func load_all(root: String = DATA_ROOT) -> PackedStringArray:
 	errors = []
 	_forget_order()
-	_collections = {&"items": {}, &"quests": {}, &"dialogues": {}, &"enemies": {}, &"breakables": {}, &"rules": {}, &"recipes": {}, &"crops": {}, &"shops": {}, &"crafting": {}, &"villagers": {}, &"buildings": {}, &"animals": {}}
+	_collections = {&"items": {}, &"quests": {}, &"dialogues": {}, &"enemies": {}, &"breakables": {}, &"rules": {}, &"recipes": {}, &"crops": {}, &"shops": {}, &"crafting": {}, &"villagers": {}, &"buildings": {}, &"animals": {}, &"help": {}, &"tips": {}}
 	if not DirAccess.dir_exists_absolute(root):
 		errors.append("%s: data directory does not exist." % root)
 		return errors
@@ -328,6 +343,10 @@ func _load_file(path: String, kind: StringName) -> void:
 			_register(path, data, &"building", &"buildings")
 		KIND_ANIMAL:
 			_register(path, data, &"animal", &"animals")
+		KIND_HELP:
+			_register(path, data, &"help", &"help")
+		KIND_TIPS:
+			_load_list(path, data, "tips", &"tip", &"tips")
 
 
 ## Registers every object in the array `data[key]`.
@@ -408,6 +427,8 @@ func _validate_references() -> void:
 				rooms if typeof(rooms) == TYPE_DICTIONARY else {}, building_ids):
 			errors.append("%s: crafting recipe '%s': %s" % [crafted["_source"], crafted["id"], problem])
 	_check_buildings(item_of)
+	_check_help()
+	_check_tips()
 	# The animals of the hero's land (the Homestead, phase 4): each can be used.
 	var building_of: Callable = func(id: String) -> Dictionary: return _collections[&"buildings"].get(StringName(id), {})
 	for animal: Dictionary in _collections[&"animals"].values():
@@ -468,6 +489,43 @@ func _check_buildings(item_of: Callable) -> void:
 		var held: Dictionary = Buildings.holds(building)
 		if not held.is_empty() and (item_of.call(String(held["item"])) as Dictionary).is_empty():
 			errors.append("%s: building '%s' holds '%s', which is no item." % [building["_source"], building["id"], held["item"]])
+
+
+## The How to play page's topics (the UI plan's step 3): a title and words, a whole number for
+## their place, and braces that name only keys the input map has (HelpText).
+func _check_help() -> void:
+	var actions: Array = InputMap.get_actions()
+	for topic: Dictionary in _collections[&"help"].values():
+		var path: String = topic["_source"]
+		for field: String in ["title", "text"]:
+			if typeof(topic[field]) != TYPE_STRING or str(topic[field]).is_empty():
+				errors.append("%s: help '%s': '%s' must be words." % [path, topic["id"], field])
+		if typeof(topic["order"]) not in [TYPE_INT, TYPE_FLOAT] or float(topic["order"]) != floorf(float(topic["order"])):
+			errors.append("%s: help '%s': 'order' must be a whole number." % [path, topic["id"]])
+		for name: String in HelpText.braces(str(topic["text"])):
+			if not HelpText.is_known(name, actions):
+				errors.append("%s: help '%s': {%s} names no key of the input map." % [path, topic["id"], name])
+
+
+## The tips (the UI plan's step 4): their words, order and checks (Tips.problems), the
+## condition as every condition is checked, and braces that name only keys the input map has.
+func _check_tips() -> void:
+	var actions: Array = InputMap.get_actions()
+	var types: Dictionary = {}
+	for item: Dictionary in _collections[&"items"].values():
+		types[str(item.get("type", ""))] = true
+	var known_item: Callable = func(name: String) -> bool: return _collections[&"items"].has(StringName(name)) or types.has(name)
+	var known_area: Callable = func(name: String) -> bool: return ResourceLoader.exists(WorldPaths.scene_for(StringName(name)))
+	for tip: Dictionary in _collections[&"tips"].values():
+		var path: String = tip["_source"]
+		for problem: String in Tips.problems(tip, known_area, known_item):
+			errors.append("%s: tip '%s': %s" % [path, tip["id"], problem])
+		var when: Variant = tip["when"]
+		if typeof(when) == TYPE_DICTIONARY and (when as Dictionary).has("condition"):
+			_check_condition(path, "tip '%s' condition" % tip["id"], when["condition"])
+		for name: String in HelpText.braces(str(tip["words"])):
+			if not HelpText.is_known(name, actions):
+				errors.append("%s: tip '%s': {%s} names no key of the input map." % [path, tip["id"], name])
 
 
 func _check_quest(quest: Dictionary) -> void:
