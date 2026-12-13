@@ -7,7 +7,8 @@ no wind or sway, and CLAUDE.md's still-world rule stands. They did not pick rich
 outlines and hit effects, or a retro screen: none of those is in this plan.
 
 **Status: finished.** The user approved the plan as recommended ("Approve as recommended") and
-each step (below); merged into `main` as pull request 16 on 2026-12-13.
+each step (below); merged into `main` as pull request 16 on 2026-12-13. **The user played it by hand the
+same day: "it feels right".**
 
 ## 1. How light is drawn today
 
