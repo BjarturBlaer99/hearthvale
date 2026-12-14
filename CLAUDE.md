@@ -74,7 +74,9 @@ Nobody has played it by hand. **Phase 5 is built (2026-11-19) and waits for the 
 and Oda's favours, ten days played by `tools/play_days.gd` (`docs/progress/homestead-balance-report.md`),
 and the numbers the user settled on the report ("Lower to 150", "Keep the copper bar", "Stack to 50"):
 the Coop costs 150 coins, wood stacks to 50, the Well is as it was. The ten days were not played again
-with them. Nobody has played phase 5 by hand. The plan's
+with them. Nobody has played phase 5 by hand. **The user played the farm by hand on 2026-12-14**
+(the `homestead` playtest: arriving by the lane with the three pickaxes, no coins or materials for
+the buildings and no animals): "it feels right". The plan's
 thirty numbered decisions are the approved ones: they are at the head of the plan ("What the user has
 decided", which stands in for the `docs/HOMESTEAD-NOTES.md` the request names) and in
 `docs/DECISIONS.md`. Each phase is built by a subagent with a fresh context; **CLAUDE.md is the

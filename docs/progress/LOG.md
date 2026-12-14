@@ -4428,3 +4428,5 @@ films, not played by hand.
 **The shaders plan finished (2026-12-13).** The user approved each step ("Approve, start step 2", "Approve, start step 3", "Keep it, approve"), keeping the glow in the crypt though it costs about 1.6 ms there, over the plan's 1 ms; pushed and merged into `main` as pull request 16. CLAUDE.md says so, with the look's rules in code.
 
 **The shaders plan played by hand (2026-12-13).** The user played the game with the vignette, the grade and the glow: "it feels right".
+
+**The Homestead played by hand (2026-12-14).** The user played the farm in the `homestead` playtest (`tools/playtest.gd -- homestead`: arriving by the lane with the three pickaxes, no coins or materials for the buildings, no animals): "it feels right". The first time a person has played it. Phase 5 still waits for the user's review; the buildings and the animals were not reached in this start.
