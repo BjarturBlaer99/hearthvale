@@ -1,19 +1,71 @@
 # CLAUDE.md — Tabbyhollow
 
 You are building **Tabbyhollow** (called Hearthvale until 2026-12-04; the village in it keeps that
-name), a **cosy 2D story RPG with farming and survival**, seen from above, in
-**Godot 4.x (latest stable) using typed GDScript**. It began as a top-down action-adventure and **pivoted on
-2026-11-12**: the dungeons, the story and the combat stay, and energy, food, time, farming and a modern
-pixel-art look are added in phases. Read these before writing any code:
+name), a **top-down 2D post-apocalyptic survival RPG with sandbox digging and building**, in
+**Godot 4.x (latest stable) using typed GDScript**. **It pivoted on 2026-12-16** (the wasteland pivot,
+the user's word): until then it was a cosy story RPG with farming, which is what the game still is on
+the screen until each phase of the pivot changes it. Before that it began as a top-down
+action-adventure and pivoted on 2026-11-12 to the cosy game. Read these before writing any code:
 
-1. `docs/GDD.md` — what the game is (design source of truth; parts marked *(P1)*–*(P4)* are not built yet)
+1. `docs/GDD.md` — what the game is (design source of truth; parts marked *(N1)*–*(N11)* are not built yet)
 2. `docs/TECH_DESIGN.md` — how it is built (architecture source of truth)
-3. `docs/ROADMAP.md` — what to build next (the slice H0–H9, phase 2 H10–H15, the pivot P1–P4)
-4. `docs/progress/pivot-plan.md` — the pivot's audit, the nine decisions the user approved, and the risks
-5. `docs/data/` — example data files showing the schemas content must follow
+3. `docs/ROADMAP.md` — what to build next (the wasteland pivot N0–N11; before it the slice H0–H9,
+   phase 2 H10–H15 and the first pivot P1–P4, all finished)
+4. `docs/progress/wasteland-pivot-plan.md` — the wasteland pivot's audit, the user's four choices and
+   twenty decisions, the phases and the risks
+5. `docs/progress/pivot-plan.md` — the first pivot's audit and its nine decisions (history)
+6. `docs/data/` — example data files showing the schemas content must follow
 
 ## Current goal
-**The pivot** in `docs/ROADMAP.md` (P1–P4), in order: **P1** the visual overhaul (six steps, 1a–1f), **P2**
+**The wasteland pivot (the user's request, 2026-12-16: "change of plans the game is not a cozy game its
+a survival post apolytipc game similiar to fallout but with terraria and minecraft sandbox elements";
+`docs/progress/wasteland-pivot-plan.md`, approved the same day: "Approve as recommended").** Eleven
+phases after a housekeeping step, each with a short plan of its own first, and each ending with tests
+green, a commit, pictures and a stop for the user's review; **a phase begins only on the user's word.**
+- **N0, housekeeping: done (2026-12-16).** The cosy game is kept on the branch `cosy-version` (commit
+  2f2f0c1); this file, the GDD, the roadmap and `docs/DECISIONS.md` are rewritten. No change to the game.
+- **N1** the look tried in stills (nothing in the game changes; the user picks by eye). **N2** the
+  ground, the water, the colours and the light. **N3** ruins: houses, insides, props, the title, the
+  areas' names and the signs. **N4** thirst, searching ruins and lean shops (save version 7, in a save
+  place of the new game's own). **N5** the eight people re-dressed, the seven monsters redrawn, harder
+  nights. **N6** zones, part one: gather and dig on the three countryside maps. **N7** zones, part two:
+  build there (the riskiest phase). **N8** one large new map, only on the user's word after N7. **N9**
+  scavenged weapons. **N10** settlements and the new story, proposed in full first. **N11** new tunes,
+  the help and tips reworded, ten days played by script, the numbers settled. **None of N1 to N11 is
+  built.**
+- **The user's four choices (2026-12-16):** C1 the view stays top-down; C2 what is built is reworked
+  into the wasteland (the systems stay; the world, the story, the people and the art change step by
+  step); C3 a hand-made world with wide zones to dig, gather and build in, not a generated world; C4
+  the hero stays the grey tabby cat.
+- **The twenty decisions, all as recommended** (the plan's section 11; `docs/DECISIONS.md`): the
+  setting is **"the engines stopped"** (the valley's people built great engines that dug, ploughed and
+  kept watch; one year they stopped; some still walk; what is scavenged is scrap, wire, glass and
+  parts); the tone is **weary but hopeful**; no firearms; the colours are chosen from N1's stills;
+  **Tabbyhollow and Hearthvale keep their names** (the village is the last holdout); survival is
+  thirst, food that is needed, scarce supplies, searching ruins and harsher nights (no wear on gear, no
+  heat and cold); a fall in a fight costs what it does now until N11; one kind of money, renamed, with
+  lean shops; farming, animals and friendship stay; a new story in the same shape, with play going on
+  after the ending; **the new game starts new, on saves of its own, and never writes the cosy save**;
+  the still world and the mouse rules stand; digging is flat (a shovel takes the top off a cell: no
+  pits, mounds or layers); zones on today's three countryside maps first; dug earth and what he clears
+  never come back, scrap heaps and timber after some days; the order is N1 to N11 as written; the
+  loose ends (the sword plan's steps 3 and 4, the approvals not recorded) are parked.
+- **Not in the pivot unless the user asks** (the plan's section 10): a generated world, a side-on view,
+  digging down through layers or changing the ground's height, multiplayer, firearms, vehicles,
+  companions, monsters that break what he builds or raid his camp, roofed buildings off his own land,
+  weather, seasons, heat and cold, wear on gear, a carrying limit, new kinds of monster behaviour, new
+  dungeons, sides to choose, perks or a skill tree, voices, new clothes for the hero, more than one new
+  map, swimming and climbing.
+- **The rules below describe the game as it stands** (the cosy game, cell for cell) and each holds
+  until its phase is built and this file says so: "you can only build on your own land" until N7, "do
+  not add areas" until N8, every price and number until the user settles it in N4 or N11. Every "nothing
+  further is planned" below is the cosy game's history: what is planned now is this list, and nothing
+  outside the current phase is built.
+- **Do not build anything outside the current phase, and ask the user before adding anything the plan
+  doesn't list.** Scope creep is the main risk on this project, and this pivot is its largest piece of
+  work: eleven phases, three of them large (N6, N7, N10).
+
+**The first pivot (2026-11-12, the cosy game; finished, and now history)** in `docs/ROADMAP.md` (P1–P4), in order: **P1** the visual overhaul (six steps, 1a–1f), **P2**
 energy, food and time, **P3** farming, **P4** RPG and story. Do not build anything outside the current step, and
 ask the user before adding anything the roadmap doesn't list. Scope creep is the main risk on this project.
 **P1, P2 and P3 are built** (P3 finished on 2026-11-13). **P4's four steps are built** (2026-11-14; the user approved its
@@ -238,6 +290,12 @@ Build nothing beyond these plans' lists, and nothing of a later step early. Ask 
 more.
 
 It is Tabbyhollow's own game: take the genre's mechanics, never another game's art, interface or characters.
+**In the wasteland pivot each phase's plan lists every new name, creature, thing and screen and asks of
+each: would someone who knows the games the user named think this was taken from one of them? If yes,
+it changes before it is built.** In particular none of these, in any form: an atomic war or its fallout
+as the cause; numbered shelters; a wrist computer or its screens; bottle tops or the like as money;
+walking suits of armour; those games' creatures, groups, ores, bosses or places; a world made of cubes;
+a crafting grid; a slowed-time aiming screen.
 
 History: the project began as "Low Tide", a water-level game (milestones M0–M4 in `docs/progress/LOG.md`). It
 pivoted to Hearthvale on 2026-11-07; the last water version is on the `water-version` branch. Water-era entries

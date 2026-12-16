@@ -322,6 +322,41 @@ five phases with a stop after each:
 
 ---
 
+# The wasteland pivot (N0–N11)
+On 2026-12-16 the user changed the game's direction again: a post-apocalyptic survival game with sandbox
+digging and building, top-down, reworked from what is built. The audit, the user's four choices, the
+three settings, the twenty decisions (all approved as recommended, the same day) and the risks are in
+`docs/progress/wasteland-pivot-plan.md`. Everything above this part is the cosy game, finished, and kept
+on the branch `cosy-version`.
+
+Rules for every phase: the architecture stays (pure logic with tests, thin scenes, state in `GameState`,
+signals on `EventBus`, content as JSON); art is PixelLab's on the master palette, each call logged; a
+save format change needs a version and a migration; each phase begins with a short plan of its own
+(`docs/progress/N<n>-plan.md`), which lists every new name, creature, thing and screen and checks that
+none is another game's; each ends with tests green, a commit, pictures and a stop; **a phase begins only
+on the user's word.** A phase's "done when" is written in its own plan and copied here when the plan is
+approved.
+
+| Phase | What | Size | Save |
+|---|---|---|---|
+| **N0** ✅ | Housekeeping: the cosy game kept on `cosy-version`; `CLAUDE.md`, the GDD and this roadmap rewritten. Done 2026-12-16 | small | none |
+| **N1** | The look, in stills: two or three looks of one village screen and one field screen for "the engines stopped", the vibrant and a dustier palette both shown. The user chooses by eye. Nothing in the game changes | small | none |
+| **N2** | The ground and the sky: the chosen look in the game (ground, edges, water, ground details, the palette if remapped, the hour's light and the grade). No collision, map or rule changes | medium | none |
+| **N3** | Ruins: houses, insides, walls and props repainted in place; the homestead's overgrowth as rubble and scrub; the title; the areas' names and the signs' words | medium | none |
+| **N4** | Thirst and scarcity: the flask and the thirst bar, things to search in the ruins that exist, the shops' daily limits, the empty-stomach rule. Every number put to the user. The new game's own save place | medium | **v7** |
+| **N5** | People and monsters: the eight re-dressed, the seven monsters redrawn on their own frames with new names, more that appear at night | medium | none |
+| **N6** | Zones, part one: gather and dig on the three countryside maps (scrap heaps and rubble as data, the shovel, dug earth) | **large** | fields with defaults |
+| **N7** | Zones, part two: build there (walls, a door, a chest, a fire), with a test on every map that nothing built can lock him in or out, and performance measured | **large, the riskiest** | fields with defaults |
+| **N8** | One wide new map, only on the user's word after N7's numbers | large | none |
+| **N9** | Scavenged weapons: two melee and one ranged, found and made | medium | none |
+| **N10** | Settlements and the story, proposed in full first: the main quest, the favours, the people's words, the dungeons' new reasons, the ending | **large** | none expected |
+| **N11** | Sound, help and balance: new tunes, How to play and the tips reworded, ten days played by script, the numbers settled with the user | medium | none |
+
+After N3 the game looks like the new game with no rule changed; after N5 it plays like it. Not in the
+pivot unless the user asks: the plan's section 10.
+
+---
+
 ## Later (not in phase 2)
 A new region and a bigger world (moved out of phase 2 on 2026-11-08: detail first), more dungeons and items, key
 rebinding, several save slots.

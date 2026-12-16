@@ -2460,3 +2460,50 @@ building it decided these, none of which the plan named:
     itself, which step 1 kept hidden there: with the glow's sums taken out, the bare layer saved
     0.6, 2.1 and 2.8 ms in three runs. Eight samples in place of sixteen made no difference that
     could be measured. **The user kept it** (2026-12-13, "Keep it, approve").
+
+## The wasteland pivot (2026-12-16; `docs/progress/wasteland-pivot-plan.md`)
+The user changed the game's direction: a post-apocalyptic survival game with sandbox digging and
+building. Everything cosy in the entries above describes the game as it was built and as it stands
+until each phase changes it; the cosy game is kept on the branch `cosy-version`.
+
+**Chosen before the plan (each the recommended option):**
+- **C1** The view stays top-down.
+- **C2** What is built is reworked into the wasteland: the systems stay; the world, the story, the
+  people and the art change step by step.
+- **C3** A hand-made world with wide zones to dig, gather and build in. Not a generated world.
+- **C4** The hero stays the grey tabby cat.
+
+**The plan's twenty decisions, approved as recommended ("Approve as recommended"):**
+1. **Setting:** B, "the engines stopped": the valley's people built great engines that dug, ploughed
+   and kept watch; one year they stopped; some still walk.
+2. **Tone:** weary but hopeful.
+3. **Firearms:** none in the pivot (blades, bows, crossbows, things thrown, bombs).
+4. **Colours:** decided from N1's stills, the vibrant palette and a dustier one both shown.
+5. **The game's name:** Tabbyhollow stays.
+6. **The village's name:** Hearthvale stays, now the last holdout.
+7. **Survival:** thirst, food that is needed (the empty-stomach rule), scarce supplies, searching
+   ruins, harsher nights. No wear on gear, no heat and cold; a sickness of the setting later, if at all.
+   **7b.** A fall in a fight costs what it does now, until N11's report.
+8. **Money and shops:** one kind of money, renamed as the setting's own, with lean shops and daily
+   limits. No barter.
+9. **Farming and animals:** both stay, re-themed in time.
+10. **Friendship:** stays as it is, with new words.
+11. **The story:** a new one in the same shape, proposed in full before N10; the ending screen kept,
+    play going on after it.
+12. **Saves:** the new game starts new and keeps its saves in a place of its own (N4, save version 7);
+    the cosy save is never touched and plays from the cosy branch.
+13. **The cosy game:** the branch `cosy-version`.
+14. **The still world:** stands.
+15. **The mouse rules:** stand, with build mode's pointing widened to zones in N7.
+16. **Digging:** flat. A shovel takes the top off a cell; no pits, mounds or layers.
+17. **How wide:** zones on the three countryside maps first; one large new map (N8) only on the
+    user's word after N7.
+18. **What comes back:** dug earth and what he clears never; scrap heaps and timber after some days;
+    searched ruins some never, some after days. Each kind's days are put to the user in its phase.
+19. **The order:** N1 to N11 as written.
+20. **The loose ends** (the sword plan's steps 3 and 4; the approvals not recorded for the lava
+    cavern's step 1, the polish plan's step C, the music and the energy bar): parked.
+
+**Where `cosy-version` points:** commit 2f2f0c1, the last commit of the cosy game (the record of the
+user's play of the farm), one before the plan's own commit. The plan said "from `main` with that commit
+in it"; the commit itself is the same game and needs no merge first.

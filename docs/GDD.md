@@ -7,24 +7,44 @@ RPG with survival and farming, in a modern pixel-art look of its own. Parts mark
 for that phase of the pivot (`docs/ROADMAP.md`) and are not in the game yet; everything unmarked is built.
 Numbers for energy, time, food and crops are starting values, kept in data so they can be tuned.
 
+**The wasteland pivot (2026-12-16).** The user changed the game's direction: a **post-apocalyptic survival
+RPG with sandbox digging and building**, top-down, reworked from the cosy game, which is kept on the branch
+`cosy-version`. The plan and the user's decisions are `docs/progress/wasteland-pivot-plan.md`. §1, §2, §12,
+§13 and §16 below are written for the new direction. **Everything else describes the game as it is built
+today**, which is still the cosy game on the screen: each part is rewritten when its phase changes it. Parts
+marked *(N1)* to *(N11)* are planned for that phase (`docs/ROADMAP.md`) and are not in the game yet.
+
 ## 1. Pitch
-A **cosy 2D story RPG with farming and survival**, seen from above. You settle in **Hearthvale**, a small
-medieval village: you keep a plot, cook, sleep, and make friends. The days pass, and the old trouble under the
-village does not go away: something has stirred in the keep to the north, and the hero is the one who can go.
+A **post-apocalyptic survival RPG with sandbox digging and building**, seen from above. Long ago the
+valley's people built great engines that dug, ploughed and kept watch. One year the engines stopped. Some
+still walk, and nobody remembers how to mend them. **Hearthvale** is the last village that held. You are a
+grey tabby cat with a pack on his back and a ruined farm to his name: you find water, search the ruins for
+what is left, keep a plot, dig and build in the wastes, make friends of the few who stayed, and go where the
+old works still stir. *(The setting on the screen: N1 to N5; the sandbox: N6 to N8; the story: N10.)*
+
+Until those phases the game on the screen is the cosy one it was reworked from: a small medieval village, a
+plot, a hearth, and the old trouble in the keep to the north.
 
 It is Tabbyhollow's own game. It takes the mechanics of its genre, not any one game's art, interface or
 characters.
 
 ## 2. Design pillars
-1. **A day is a budget.** Energy and daylight are what you spend: on the plot, on the road, in a fight. Food and
-   sleep give them back. *(P2)*
-2. **The village is home.** A bed, a hearth, a plot, neighbours with hours and likes of their own. *(P2–P4)*
+1. **A day is a budget.** Energy, water and daylight are what you spend: on the plot, on the road, in a fight.
+   Food, drink and sleep give them back, and supplies are scarce, so what you find matters. *(Thirst and
+   scarcity: N4.)*
+2. **The holdout is home.** Hearthvale held when the rest did not, and his own land is a small place to make
+   good again: a bed, a hearth, a plot, neighbours with hours and likes of their own. Weary but hopeful, never
+   grim for its own sake.
 3. **Curiosity pays.** Side paths, secrets and hidden heart pieces reward looking off the road.
 4. **Every dungeon is a puzzle box built around its item.** You find the item inside, learn it on its puzzles,
    then need it to beat the boss.
 5. **Readable fights.** Few enemy types, each with a clear tell; damage is measured in hearts, not numbers.
 6. **Visible growth.** New tools, weapons, recipes and heart containers change how you play, not just your
    stats.
+7. **The land can be changed.** Beyond his own land, wide stretches of the wastes can be searched, dug and
+   built on, on maps made by hand. *(N6 to N8.)*
+8. **Its own end of the world.** Nothing of another game's: no war from the sky, no shelters, no gadgets,
+   creatures, money or screens of theirs.
 
 ## 3. Core loop
 Morning at home (water the plot, eat) → the day's errand (the village, the countryside, a dungeon) → back before
@@ -378,6 +398,10 @@ Enemies sometimes drop hearts or coins.
 | Shepherd Edda | Mushroom soup, carrots |
 
 ## 11. Story
+*The story below is the cosy game's, and it stays in the game until N10 replaces it. The new story is for the
+setting of §16, in the same shape (a main quest over days, favours, two dungeons, an ending after which play
+goes on), and is proposed in full to the user before N10. None of it is written yet.*
+
 Something has stirred in the old keep north of Hearthvale, and Elder Bram asks the hero to quiet it.
 
 Long ago a knight, Sir Aldric, drove a Shade into the crypt under the village chapel and bound it with light. He
@@ -408,7 +432,14 @@ it took, the crops grown, and how many of the seven villagers are friends (three
 he took up the sword, and that the hero's farm was his.
 
 ## 12. Tone & look
-Warm and cosy: a storybook countryside in modern pixel art. Green meadows, cherry blossom, half-timbered houses
+**Weary but hopeful.** The world ended a long time ago, and this is about making a small place good again. Not
+grim for its own sake, and not jokes in the ruins.
+
+**The look *(N1 to N3, N5)*:** the valley after the engines stopped, in the same modern pixel art. Rusted iron
+hulks half sunk in dry ground, dead lamp lines, houses patched from plate and timber, the holdout's few lit
+windows; the dungeons as old works. Whether the colours stay vibrant or turn dustier is chosen by the user
+from N1's stills. What follows is the look as it is built today, which stands until those phases repaint it:
+a storybook countryside. Green meadows, half-timbered houses
 under thatch, red clay tiles or blue slate, with smoking chimneys, and a stone chapel; darker, colder dungeons.
 - Many shades per material and soft saturation; shadows lean violet and lights lean warm.
 - Outlines only where a shape needs one, in a dark shade of the thing itself *(P1; today everything is outlined)*.
@@ -421,8 +452,12 @@ under thatch, red clay tiles or blue slate, with smoking chimneys, and a stone c
   on his back, and his hood worn down so his hair shows *(P1; today the hood is up)*.
 
 ## 13. Out of scope (unless asked)
-Multiplayer, procedural generation, 3D, voice acting, swimming, climbing, seasons, weather, crafting beyond cooking, the workbench and the furnace (§14), placing furniture by hand indoors (out of doors on the homestead things are set down by hand: §15), fishing, an inventory limit, an open world, new areas
-beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user asked for it on 2026-11-17).
+A generated world, a side-on view, 3D, digging down through layers or changing the ground's height,
+multiplayer, firearms, vehicles, companions, monsters that break what he builds or raid his camp, roofed
+buildings off his own land, weather, seasons, heat and cold, wear on gear, a carrying limit, new kinds of
+monster behaviour, new dungeons, a reputation screen or sides to choose, perks or a skill tree, voices, new
+clothes for the hero, more than one new map (N8's, on the user's word), fishing, placing furniture by hand
+indoors, swimming and climbing (still never). And nothing of any other game's own, at any time.
 
 ## 14. Mining and crafting *(2026-11-17)*
 **Mining**
@@ -641,3 +676,46 @@ animals. Phase 5, the balance, is planned and not built.)*
   - **The workbench has two tabs:** "Make", its list as it was, and "Place", the nine made there.
     **Tilda sells** the hedge, the flower beds and the saplings, and fibre five at a time for 6 coins.
   - **It is all kept in the save,** and there after a night.
+
+## 16. The wasteland *(2026-12-16; `docs/progress/wasteland-pivot-plan.md`)*
+What the pivot adds, each part planned for its phase and not in the game yet. Numbers are settled with the
+user in the phase that builds them.
+
+**The setting: the engines stopped.** The valley's people once built great engines that dug, ploughed and
+kept watch: the Iron Warden is one, the quarry's lift another. One year they stopped. Some still walk, and
+nobody remembers how to mend them. What is left to find is scrap, wire, glass and parts; the dangers are the
+engines that still walk and the people who strip what is left. Weapons are blades, bows, crossbows, things
+thrown and bombs: no firearms. Names for the engines, the money and the places come with the phases that
+show them, each checked against the rule that nothing is another game's.
+
+**Thirst *(N4)*.** A flask that fills where the watering can does, and a short bar under the energy bar that
+runs down with the day and with work. Thirsty, he tires faster; thirst never costs hearts. Foul water is
+boiled at the hearth.
+
+**Food that is needed *(N4)*.** One rule: a day with nothing eaten, and sleep gives back only part of his
+energy.
+
+**Scarce supplies *(N4)*.** Fewer wares at the shops, each with a daily limit; one kind of money, renamed as
+the setting's own. No barter.
+
+**Searching ruins *(N4)*.** Crates, cupboards and wrecks searched with a right click, each giving a roll from
+its own table, known from the save's number, the day and the place. Some come back after some days, some
+never.
+
+**Harsher nights *(N5)*.** More that appears only at night in the wastes, so being out after dark is a
+choice. The eight people are re-dressed and the seven monsters redrawn and renamed.
+
+**Zones *(N6, N7)*.** Wide stretches of the three countryside maps where he can gather (scrap heaps, rubble,
+timber), dig (a shovel takes the top off a cell and leaves dug earth for good: no pits or layers) and build
+(walls, a door, a chest, a fire) in build mode, as on his own land. Nothing built may lock him in or out.
+Dug earth and what he clears never come back; scrap heaps and timber do after some days.
+
+**One wide map *(N8, on the user's word)*.** A new stretch of the wastes about four screens big, almost all
+zone, with ruins to search.
+
+**Scavenged weapons *(N9)*.** Two melee and one ranged, found and made from scrap at the workbench.
+
+**Settlements and the story *(N10)*.** See §11.
+
+**Saves.** The new game starts new and keeps its saves in a place of its own from N4 (save version 7); the
+cosy game's save is never written by it, and still plays from the branch `cosy-version`.

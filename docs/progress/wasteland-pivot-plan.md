@@ -8,6 +8,12 @@ phase below waits for the user's approval of this plan, and each phase begins wi
 and ends with tests green, a commit, pictures and a stop. Modelled on `docs/progress/pivot-plan.md` (the
 pivot of 2026-11-12).
 
+**Approved (2026-12-16).** Shown this plan's summary (the three settings, the phases, the recommendations
+and the risks), the user: "Approve as recommended". All twenty decisions of section 11 stand as
+recommended: the setting is **B, "the engines stopped"**. **N0 is done** the same day (the local branch
+`cosy-version` at commit 2f2f0c1; `CLAUDE.md`, the GDD, the roadmap and `docs/DECISIONS.md` rewritten).
+Each later phase begins on the user's word.
+
 **The game stays its own.** It takes the *mechanics* of its genres (scarce supplies, scavenging, a world
 that can be dug and built on) and nothing else from any other game: no names, creatures, factions, money,
 gadgets, interface, look, humour or setting details of the three games named above, or of any other.
