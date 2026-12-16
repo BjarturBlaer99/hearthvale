@@ -31,8 +31,17 @@ green, a commit, pictures and a stop for the user's review; **a phase begins onl
   nights. **N6** zones, part one: gather and dig on the three countryside maps. **N7** zones, part two:
   build there (the riskiest phase). **N8** one large new map, only on the user's word after N7. **N9**
   scavenged weapons. **N10** settlements and the new story, proposed in full first. **N11** new tunes,
-  the help and tips reworded, ten days played by script, the numbers settled. **None of N1 to N11 is
-  built.**
+  the help and tips reworded, ten days played by script, the numbers settled.
+- **"Finish all milestones" (the user's word, 2026-12-16), and they declined to be asked more:** the
+  phases are built one after another without waiting for a review, N8 included. At every choice a
+  phase takes the plan's or its own recommendation and records it as **a working choice, not the
+  user's approval, and theirs to change**; the pictures are shown to the user as they come. Push
+  only when asked.
+- **N1 is built (2026-12-16, commit 0762efb):** three looks in stills on the real village and field
+  (`docs/progress/wasteland/N1/`, `docs/progress/N1-plan.md`); nothing in the game changed. **Look B,
+  "dust", is the working choice** (every picture remapped as one to a dustier palette, a pale warm
+  haze at noon, an eased dusk), not picked by the user's eye. 40 generations spent; 1,319 of 2,000
+  left. **N2 to N11 are not built.**
 - **The user's four choices (2026-12-16):** C1 the view stays top-down; C2 what is built is reworked
   into the wasteland (the systems stay; the world, the story, the people and the art change step by
   step); C3 a hand-made world with wide zones to dig, gather and build in, not a generated world; C4
