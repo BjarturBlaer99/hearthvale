@@ -2507,3 +2507,56 @@ until each phase changes it; the cosy game is kept on the branch `cosy-version`.
 **Where `cosy-version` points:** commit 2f2f0c1, the last commit of the cosy game (the record of the
 user's play of the farm), one before the plan's own commit. The plan said "from `main` with that commit
 in it"; the commit itself is the same game and needs no merge first.
+
+## The wasteland pivot, N2: the ground and the sky (2026-12-16; `docs/progress/N2-plan.md`)
+Built on the user's word "finish all milestones", with no review between phases. **Every entry here
+is a working choice taken by the phase, not the user's approval, and theirs to change.**
+
+**Two earlier words of the user's are set aside by it, as working choices:**
+- **"Daylight only"** (the vibrant plan's V-4, 2026-11-29: plain white light by day). N1's look B
+  has a pale warm haze at noon, so by day the light is `[1.0, 0.965, 0.90]`. **To turn the haze
+  off:** in `data/rules/time.json`'s `"light"` list, the `"color"` of the two lines at `"07:30"` and
+  `"17:00"` goes back to `[1.0, 1.0, 1.0]` (and `tests/core/time/day_clock_test.gd` back to white).
+  Nothing else needs to change.
+- **"The colours already there never change"** (the master palette's rule; the vibrant plan set it
+  aside once, at the user's word). All 187 colours of `art/palettes/hearthvale.gpl` and every
+  picture held to it were remapped as one to a dustier palette. **To turn it back:** the palette and
+  the pictures as they were are at commit 77533a9 (`git checkout 77533a9 -- art/palettes 'gameplay/art/*.png' gameplay/player/player_sheet.png 'world/tiles/*.png' ui/title/backdrop.png`), or, to keep the
+  dry ground and the road but bring the richness back, run the phase's script again with a higher
+  chroma (`CHROMA` at the head of `n2_build.py`, kept with the session's notes: 0.60 is the dust,
+  1.0 the palette as it was; a build at other numbers was not tried).
+
+**The rest, each the plan's or the phase's own recommendation:**
+- **The look is N1's look B, "dust",** as its stills show it: chroma x0.60, the darks lifted a
+  little, a warm cast in the middle tones. x0.70 was not captured beside it: the stills the choice
+  was made from are x0.60.
+- **The ground is N1's plain ochre earth** (W1 tile 14), and the code and the data still call it
+  "grass": the name is in forty places and renaming it is no part of the look.
+- **The road is a new tile** (W5 tile 0, packed grey-brown earth with flat stones), not the rutted
+  road of N1's stills, whose streaks stood upright on a road running east to west.
+- **What grows stays green:** the crops, the vegetable patch, the trees saplings grow into, and the
+  hedge, flower beds and saplings he sets down are remapped gently (chroma x0.86), so the tended
+  field is the one rich thing on a dry screen. That is the pivot's tone (weary but hopeful).
+- **The hero is remapped gently too,** so the grey cat and his blue cape stay easy to find.
+- **The HUD is not changed:** `ui_parts.png`, the hearts, the energy bar, the item bar's slots and
+  `PanelFrame` keep their colours (the eleven they draw in code stand under `# hud:` in the palette),
+  as they did through the vibrant plan until its own step. A dustier frame is a later phase's, if
+  the user wants one.
+- **The ten grass details are renamed with their pictures** (`hairline`, `forked_crack`, `dry_tuft`,
+  `sprout`, `straw`, `dead_tuft`, `dust_specks`, `crack_net`, `pebbles`, `bolt`). The weights
+  changed with them (cracks 2 and 1, tufts and straw 3, the sprout 1), and, since a cell's detail
+  is picked by name order, **which cell shows which detail changed on every map.** For show only.
+- **The water is the old water made murky by script,** not a new tile: its four moving frames are
+  kept. The marsh is the old marsh half withered. PixelLab's marsh and water tiles (W5 10 to 13)
+  are spares.
+- **The light:** the haze by day; dawn a little dustier (`[1.0, 0.82, 0.68]`); dusk eased
+  (`[1.0, 0.80, 0.64]`, it was `[1.0, 0.76, 0.58]`: N1's stills eased it, as the ground is warm
+  already); the violet hour and the night a little less blue, so the dry ground
+  doesn't turn purple. **The grade** by day is halved (`data/rules/screen.json`, 07:30 and 17:00:
+  `[0.018, 0.006, -0.015]`, it was `[0.035, 0.012, -0.030]`): with the haze and the warm ground the
+  full shift read as orange, not dust. Its dawn, dusk and night shifts are as they were.
+- **The burst of cut grass is straw-coloured** (`Burst`'s `leaves`), as what is cut is dry.
+- **The title picture went through the remap** with everything else and its window kept dark; a new
+  title picture is N3's.
+- **Left for their phases** (remapped with the palette and otherwise untouched): houses, insides,
+  walls, props, lamp posts, signs (N3); the people and the monsters (N5).

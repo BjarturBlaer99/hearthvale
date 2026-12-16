@@ -1065,6 +1065,26 @@ run headless; see CLAUDE.md for the command and gotchas.
   - a red tint while raging
   - a glow over its eye while gazing
 
+- **The dust look (the wasteland pivot's N2, 2026-12-16; `docs/progress/N2-plan.md`; a working choice):**
+  - **The master palette was remapped as one,** its 187 colours each to a dustier twin in its own place
+    (OKLab: chroma x0.60, the darks lifted, a warm cast in the middle tones), and every PNG but
+    `ui/art/ui_parts.png` through it. After them stand 62 colours under `# wasteland:` (the dry ground, the old
+    road, the murky water, the marsh, what grows, the hero) and 11 under `# hud:` (what the HUD draws in code,
+    as it was): 260. `tests/art/wasteland_palette_test.gd` holds the blocks, the dry ground, the murky water,
+    the green of what grows and the hero's grey and blue.
+  - **The ground is dry earth at every height** (atlas rows 0 and 8), still one tile brought by a ratio for each
+    rise (`GreyboxTiles.GROUND_COLORS`); the path is an old road (`PATH_COLOR`); the water is low and
+    grey-green (`WaterSurface`'s glint, foam and swell with it). The code and the data still say "grass" and
+    "path": only the pictures changed. No tile moved in the atlas, no map was re-baked.
+  - **The ground details' first ten frames** are cracks, dry tufts, straw, dust, pebbles, a bolt and one green
+    sprout, renamed with their pictures in `GroundDetails.FRAMES`, `art/sheets.json` and
+    `data/rules/ground_detail.json`. A cell's detail is picked by name order, so which cell shows which detail
+    changed with the names; for show only.
+  - **Colours in code moved with the art:** `GROUND_COLORS`, `STAIRS_COLOR`, `PATH_COLOR`, the water's three,
+    `FarmPlot.RIM`, `Enemy.WISP_COLOR`, `TitlePicture.SKY_TOP`, `BuildingArt.TWINE` and `PEG`, and the burst of
+    cut grass (`Burst`'s `leaves`, now straw). `PixelGrade.INK`, the lights, the shadows and everything the HUD
+    draws stayed.
+
 ## 15. Ambient life
 - `Critter` (`gameplay/ambient/`), spawned from markers. It never occupies a cell, never fights and is never saved.
   - **Chickens** walk: `CritterMotion.WALKER` over a `GridBody` by the terrain rules, so never into solid or
@@ -1077,7 +1097,11 @@ run headless; see CLAUDE.md for the command and gotchas.
 ## 16. Time
 - **The day's rules are data** (`data/rules/time.json`, schema `docs/data/rules.schema.json`): when a day starts
   (06:00) and ends (02:00), how many real seconds an hour takes (42, so a day is 14 minutes), when lamps are lit,
-  when it is night, and the colour of the light at times of the day.
+  when it is night, and the colour of the light at times of the day. **Since the wasteland pivot's N2
+  (2026-12-16) the light by day is a pale warm haze,** `[1.0, 0.965, 0.90]` at 07:30 and 17:00 (it was plain
+  white, the vibrant plan's "Daylight only"; a working choice: those two `"color"` lines back to
+  `[1.0, 1.0, 1.0]` turn it off), dusk is eased and the night a little less blue; the screen's grade by day
+  (`data/rules/screen.json`) is half what it was. For show only, as before.
 - **`DayClock`** (`core/time/`, pure) reads them. A time is a number of minutes since the midnight the day began
   on, so the small hours carry on past 1440 and a day's times only go up. It moves a time on (`advance()`, which
   stops at the day's end), and answers `is_over()`, `light_at()` (between two of the rules' times the light is

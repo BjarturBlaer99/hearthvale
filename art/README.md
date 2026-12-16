@@ -10,10 +10,15 @@ art/
   README.md           this how-to
   sheets.json         every art PNG: size, frames in order, rows, flash row, pivot (tests read it)
   palettes/
-    hearthvale.gpl    the master palette: 175 colours from PixelLab's art (PixelLab art plan, P4,
-                      phases A to E, then the cat hero's 7), each phase's after a comment line, all brightened as one on
-                      2026-11-29 (the vibrant plan); the colours there never change, a new one goes
-                      at the end
+    hearthvale.gpl    the master palette: 260 colours. The first 187 are PixelLab's art (PixelLab
+                      art plan, P4, phases A to E, the cat hero's 7, the lava's 12), each phase's
+                      after a comment line, all brightened as one on 2026-11-29 (the vibrant plan)
+                      and all made dustier as one on 2026-12-16 (the wasteland pivot's N2, look B
+                      "dust", a working choice); then 62 after "# wasteland:" (the dry ground, the
+                      old road, the murky water, the marsh, what grows kept green, the hero) and
+                      11 after "# hud:" (what the HUD draws in code, kept as it was). The colours
+                      there never change but by such a remap of them all; a new one goes at the
+                      end of the wasteland's block, before "# hud:"
     <sheet>.gpl       each sheet's own colours, exactly
   pixellab/           PixelLab's raw output, the style pictures and every call (prompts.md)
   aseprite/           your .aseprite files, named after their PNG (player_sheet.aseprite)
@@ -71,13 +76,14 @@ art/
 | UI: the rest | the hearts, bars, slots and the dial's hand are drawn in code, in the master palette's colours (hearts, energy bar, item bar slots, the boxes' rule and wood) and the dial's; the fonts are made in code | | |
 
 **Ground details** (`world/tiles/ground_details.png`, the warm-ground plan, step 3) are small
-still touches drawn on the ground under everything else: clover and flowers on grass, pebbles on
-the path, cracks and moss in the dungeons, grit in the quarry. Which cell gets one is a fixed rule
+still touches drawn on the ground under everything else: cracks, dry tufts, straw and the odd
+green sprout on the dry earth (clover and flowers on grass until the wasteland pivot's N2,
+2026-12-16), pebbles on the old road, cracks and moss in the dungeons, grit in the quarry. Which cell gets one is a fixed rule
 of the game (`GroundDetails`), and how many and which kinds each ground gets are numbers in
 `data/rules/ground_detail.json`, so the sheet only says what each looks like. **To swap in your
 own sheet** (PixelLab or any other): keep it 416x16, 26 frames of 16x16 on a clear background, in
-the order of `sheets.json` (frame 0 clover, 1 clover_b, ... 25 marsh_sprig; the first ten are
-grass, then six for the path, four for stone, three for the quarry, three for the marsh). Keep
+the order of `sheets.json` (frame 0 hairline, 1 forked_crack, ... 25 marsh_sprig; the first ten are
+the dry earth's (the ground the rules call "grass"), then six for the path, four for stone, three for the quarry, three for the marsh). Keep
 each detail small and quiet (48 pixels at most), off the cell's outer row of pixels, in the colours
 of the ground it lies on (the atlas's own: `art/palettes/greybox_tiles.gpl`), with nothing red, no
 mushroom, berry, coin or stone the size of a rock, and no tuft as tall as the grass the sword cuts:
@@ -113,7 +119,11 @@ tools in his hands (F), and the title picture and the UI's parts (G). Every call
 settings and what each picture came from is in `art/pixellab/prompts.md`; the raw output and the
 style pictures are under `art/pixellab/`. A new piece is made the same way: PixelLab with the
 style pictures (the wanderer, the approved people, the items sheet), no palette in the call, then
-brought onto `hearthvale.gpl` by the fitting script. The Ninja Adventure pack the farm look used
+brought onto `hearthvale.gpl` by the fitting script. **Since the wasteland pivot's N2
+(2026-12-16) a new piece goes through the dust remap first** (as PixelLab draws it: lifted, then
+dusted, then snapped to the palette as it stands), unless it is something that grows or the hero,
+which are remapped gently so they stay clear of the dust; the numbers are in
+`docs/progress/N2-plan.md` ("As built") and the script with the session's notes. The Ninja Adventure pack the farm look used
 (2026-11-25/26) was taken out of the working tree in phase G; it is in git history.
 
 ## Asking an AI tool

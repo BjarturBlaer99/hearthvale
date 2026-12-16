@@ -214,6 +214,53 @@ made by an AI may not be protected by copyright at all.
 - **The hero's backpack (2026-12-04, `docs/progress/hero-backpack-plan.md`):** `player_sheet.png`,
   its row above. 22 generations (K1 to K5; K1 and K3 not used). No colour added to the master
   palette; `player_sheet.gpl` written again (23 colours, the straps' two browns among them).
+- **The dust look (the wasteland pivot's N2, 2026-12-16, `docs/progress/N2-plan.md`): look B of
+  N1's stills, a working choice, not the user's approval.** 10 generations (W5,
+  `art/pixellab/prompts.md` "Wasteland N2"); the rest N1's pieces (W1, W4) and recolour by a
+  script kept with the session's notes (`wasteland-n2-scripts/n2_build.py`). Every row above is
+  as it says, and then:
+  - **The palette, remapped as one a second time:** every one of the 187 colours of
+    `hearthvale.gpl` was taken to a dustier twin, one-to-one and in its order (OKLab: chroma x0.60,
+    the darks lifted by 0.035 of what is above them, a warm cast in the middle tones: +0.010 on
+    the red-green axis and +0.030 on the blue-yellow at mid lightness, none at black or white;
+    a colour that fell outside the screen's range was made less rich, never clipped), and **every
+    PNG above but `ui/art/ui_parts.png`** remapped through it (colours outside the palette, the
+    title's painting among them, by the same change). Each sheet's own `.gpl` was written again.
+    This sets aside "the colours already there never change" as the vibrant plan did, here as a
+    working choice.
+  - **62 colours added after a `# wasteland:` line** (249): the dry ground and its fringe's lip
+    (4), the old road (4), the murky water (2), the drying marsh (5), dead scrub (1), what grows
+    kept green (26) and the hero kept clear of the dust (20). **11 more after a `# hud:` line**
+    (260): the palette's colours as they were before the remap that the HUD draws in code (the
+    hearts, the energy bar, the item bar's slots), kept so the HUD did not change.
+  - **`world/tiles/greybox_tiles.png`:** the ground at every height (rows 0 and 8) is N1's W1
+    tile 14, dry earth in three colours (plain `dbae76`); the path (row 2) is W5 tile 0, an old
+    road of packed grey-brown earth and flat stones (plain `9c8468`); the tree, rock and fence of
+    row 3 stand on the new ground; the three flowers and the tuft (row 6) are N1's W4 21, 23, 22
+    and 2 (a dead bush, tall dry grass, a thorn bush, a withered tuft); the water (row 3's and
+    row 11's four frames) is the old water made low and murky by script, its movement kept; the
+    marsh's ground, reeds, cattails and moss (rows 23 and 24) half withered and the lily pads
+    withered, by script. **The vegetable patch (row 6) was remapped gently and is still green.**
+    Everything else in the atlas (houses, walls, floors, props, the quarry, the lava) only went
+    through the palette's remap: N3's to redraw.
+  - **`world/tiles/ground_edges.png`:** the fringe (rows 0 to 7) refilled with the new ground's
+    pixels, its marks one darker lip; the bank and the lava's rim through the remap (the bank's
+    four colours are now `6f3a1f`, `9d6236`, `7f5733`, `f1eadc`); no shape changed.
+  - **`world/tiles/ground_details.png`:** frames 0 to 9 are N1's W4 pieces 3, 43, 0, 48, 1, 40,
+    7, 4, 5 and 8, **renamed with their pictures** (`hairline`, `forked_crack`, `dry_tuft`,
+    `sprout`, `straw`, `dead_tuft`, `dust_specks`, `crack_net`, `pebbles`, `bolt`), each snapped
+    to the ground's own colours, the two cracks brought 35% toward the ground; the sprout is
+    green. Frames 10 to 15 (the path's) recoloured toward the new road; the rest through the remap.
+  - **Kept green (remapped gently: chroma x0.86, a third of the lift and the cast):**
+    `gameplay/art/crops.png`, `world/tiles/scenery.png` (the trees saplings grow into), the hedge,
+    the three flower beds and the saplings of `placed.png`.
+  - **Withered by script:** the tall grass, the cut grass, the weeds and the bush of
+    `breakables.png`.
+  - **`gameplay/player/player_sheet.png`:** remapped gently, as what grows is, so the grey cat and
+    his blue cape stay clear of the dust; no pixel moved.
+  - **`ui/title/backdrop.png`:** through the remap with everything else (a dusty dusk; the keep's
+    window kept its old dark); a new title picture is N3's.
+  - **Not touched:** `ui/art/ui_parts.png` and what the HUD draws in code.
 
 ## Music
 
