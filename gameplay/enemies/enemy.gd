@@ -22,7 +22,7 @@ const RISE_TIME: float = 0.8
 ## A Bogwisp's own light: how far it glows, its colour, and how see-through it is while it
 ## has no body. The colour matches its picture (PixelLab's marsh wisp, its pale core, `e5fdff`).
 const WISP_GLOW: float = 20.0
-const WISP_COLOR: Color = Color("e5fdff")
+const WISP_COLOR: Color = Color("eefbfa")
 const WISP_UNLIT: float = 0.62
 ## Where a Bogwisp hangs, above the spot on the ground it is over.
 const WISP_AT: Vector2 = Vector2(0, -10)

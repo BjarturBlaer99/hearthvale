@@ -78,7 +78,7 @@ func _assert_recoloured(image: Image, plain: int, tier: int, size: Vector2i, wha
 			if was.a <= 0.5 or now.is_equal_approx(was):
 				continue
 			changed += 1
-			assert_float(was.s).override_failure_message("%s (%d, %d): only the plain one's grey iron changes" % [what, x, y]).is_less(0.3)
+			assert_float(was.s).override_failure_message("%s (%d, %d): only the plain one's iron changes (a warm grey since the dust look)" % [what, x, y]).is_less(0.5)
 			assert_float(now.r).override_failure_message("%s (%d, %d): the ember metal is red to orange" % [what, x, y]).is_greater(now.b)
 	assert_int(changed).override_failure_message("%s: its iron is in the ember metal" % what).is_greater(least)
 

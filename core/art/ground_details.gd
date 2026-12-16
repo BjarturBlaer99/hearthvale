@@ -1,13 +1,14 @@
 class_name GroundDetails
 extends RefCounted
 ## Small still details on the ground (the warm-ground plan, step 3; docs/progress/
-## warm-ground-plan.md §3): clover, flowers, pebbles and worn spots on grass and paths, cracks,
-## moss and grit in the quarry and the dungeons. Pure: for a cell, its tile and what is around
+## warm-ground-plan.md §3; dried out by the wasteland pivot's N2, docs/progress/N2-plan.md): cracks,
+## dry tufts, straw, pebbles and the odd green sprout on the dry earth (the ground the rules still
+## call "grass"), pebbles and ruts on the old road, cracks, moss and grit in the quarry and the dungeons. Pure: for a cell, its tile and what is around
 ## it, which detail goes there, or none. The rules are data (data/rules/ground_detail.json):
 ##   { "places": ["outdoor", "dungeon"],
-##     "grounds": { "grass": { "chance": 0.2, "details": { "clover": 3, ... },
+##     "grounds": { "grass": { "chance": 0.2, "details": { "hairline": 2, ... },
 ##                             "drifts": { "size": 4, "share": 0.3, "chance": 0.4,
-##                                         "details": ["sunlit", "shaded"] } }, ... },
+##                                         "details": ["dust_specks", "crack_net"] } }, ... },
 ##     "unmirrored": ["pebbles", ...] }
 ## - Which cell gets which detail is a fixed hash of the cell: the same cell shows the same
 ##   detail at every load, in every game, and no map holds them.
@@ -32,8 +33,8 @@ const GROUNDS: Array[StringName] = [GRASS, PATH, FLOOR, LEDGE, CAVE, MARSH]
 const GRASS_HEIGHTS: int = 3
 ## The frames of world/tiles/ground_details.png in order (art/sheets.json names them too).
 const FRAMES: Dictionary = {
-	&"clover": 0, &"clover_b": 1, &"daisies": 2, &"buttercups": 3, &"blades": 4, &"blades_b": 5,
-	&"sunlit": 6, &"shaded": 7, &"pebbles": 8, &"worn": 9,
+	&"hairline": 0, &"forked_crack": 1, &"dry_tuft": 2, &"sprout": 3, &"straw": 4, &"dead_tuft": 5,
+	&"dust_specks": 6, &"crack_net": 7, &"pebbles": 8, &"bolt": 9,
 	&"path_pebbles": 10, &"ruts": 11, &"path_sprig": 12, &"sandy": 13, &"flat_stone": 14, &"specks": 15,
 	&"crack": 16, &"moss": 17, &"dust": 18, &"ledge_crack": 19,
 	&"grit": 20, &"crumbs": 21, &"cave_crack": 22,

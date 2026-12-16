@@ -1037,3 +1037,41 @@ x1.30; **not** snapped to the master palette, which is N2's work):
   picture of `world/tiles`, `gameplay/art` and `gameplay/player` remapped as one.
 - Not used: W1 0, 1, 4 to 6, 8 to 13, 15; W2 4 to 9, 11, 14, 15; W3 1, 2, 4, 8, 11, 12; most of W4.
   They are there for N2 and N3 to draw on.
+
+## Wasteland N2 (2026-12-16; `docs/progress/N2-plan.md`): the ground and the sky
+
+Look B of N1, "dust" (a working choice, not the user's approval), put into the game. One call; the
+rest of what changed was N1's pieces and recolour by script. Raw output under
+`art/pixellab/wasteland-n2/` (`W5/tile_0.png` to `tile_15.png` and a `sheet.png`; the style tiles
+sent are in `style/`). The balance before: 1,319. After: **1,309** (10 spent; 50 spent in the pivot
+so far; the month refills on 2026-12-28).
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| W5 | `create_tiles_pro`, style mode | "1). an old road of hard packed earth, plain grey-brown, very quiet and even, three small flat grey stones pressed into it, filling the whole tile edge to edge 2). an old cart road of packed earth, plain dull brown, almost flat colour with a few faint specks and one flat stone, filling the whole tile 3). a worn road of pale grey trodden dust, very plain, a few tiny pebbles, filling the whole tile 4). an old road of packed grey-brown earth with a few flat worn paving stones half buried in it, mostly plain earth, filling the whole tile 5). a road of fine grey gravel pressed flat, very quiet even grain, filling the whole tile 6). an old road of hard dark clay, plain, with two short thin cracks, filling the whole tile 7). plain dry earth, pale warm tan, almost flat colour with very faint specks, very quiet, filling the whole tile 8). dry dusty ground, plain sandy tan with a fine even grain of tiny specks, filling the whole tile 9). dry pale earth with three very faint thin hairline cracks, quiet and plain, filling the whole tile 10). wind-swept pale dust with faint soft ripples, plain warm tan, filling the whole tile 11). drying marsh mud, dull olive brown, plain and quiet, a few flecks of dead moss, filling the whole tile 12). dried cracked mud of an old fen, dark grey-brown, faint fine cracks, a little dull green moss, filling the whole tile 13). low murky pond water, dull grey-green, still, a few short pale ripples, filling the whole tile 14). shallow muddy water, dull brown-green, quiet, a few pale ripple dashes, filling the whole tile 15). dry earth of an old abandoned field with faint shallow furrows, plain tan, filling the whole tile 16). plain dry ground strewn with a few tiny grey stones and grit, warm tan, quiet, filling the whole tile" | `tile_type` square_topdown, `outline_mode` segmentation, six style tiles sent as uploads (`style/n1_dry_earth.png`, N1's W1 tile 14; `n1_grey_earth.png`, W1 tile 2; the game's `path.png`, `quarry_earth.png`, `water.png` and `marsh.png`), no palette | 10 | `bed4d15b-4873-4c89-b734-f58d93cc31c7`, 16 tiles of 16 px (`W5/tile_0.png` is the first description). All usable. 0 a grey-brown packed road with three flat stones (232 of its 256 pixels one colour), 1 a brown road, 2 pale grey dust, 3 paving in earth, 4 gravel, 5 dark clay, 6 pale tan and flat, 7 tan in two colours, 8 pale earth with faint hairline cracks, 9 wind ripples, 10 olive-brown marsh mud, 11 cracked fen mud, 12 murky grey-green water, 13 muddy brown-green water, 14 furrows, 15 tan with grit |
+
+**What became what in the game** (by the scratchpad's `n2_build.py`, kept with the session's notes;
+each PixelLab piece first lifted in OKLab, lightness to the power 1/1.10 and chroma x1.30, then
+brought through the same dust remap as the palette, then onto the palette):
+- **The ground at heights 0 to 7** (atlas rows 0 and 8, and the ground under the tree, the rock and
+  the fence in row 3): N1's **W1 tile 14** (plain ochre with specks), cut to three colours and
+  shifted to the plain colour `dbae76`; each rise is the same tile brought by one ratio, as before.
+- **The old road** (row 2, one picture at every height as the path was): **W5 tile 0**, cut to four
+  colours; its plain colour `9c8468`. N1's stills used W1 7 (ruts), whose streaks stood upright on a
+  road running east to west and whose plain colour was too little of the tile for the tests.
+- **The fringe** (`ground_edges.png` rows 0 to 7): refilled with the new ground's pixels by script,
+  its marks one darker lip (`c2975f` at height 0); shapes untouched.
+- **The ground's details, frames 0 to 9:** N1's W4 3 (`hairline`), 43 (`forked_crack`), 0
+  (`dry_tuft`), 48 (`sprout`, kept green), 1 (`straw`), 40 (`dead_tuft`), 7 (`dust_specks`), 4
+  (`crack_net`), 5 (`pebbles`), 8 (`bolt`); each snapped to colours the ground's own pictures have,
+  and the two cracks brought 35% toward the ground's colour so they read as cracks, not twigs.
+  Frames 10 to 15 (the path's) are the old pictures recoloured toward the new road.
+- **The three flowers and the tuft** (row 6, columns 0 to 3): N1's W4 21 (a dead bush), 23 (tall dry
+  grass), 22 (a thorn bush) and 2 (a withered tuft). Their tile names (`flowers_red` and so on) are
+  the maps' and did not change.
+- **By recolour only, no PixelLab:** the water (the old tiles made murky, their movement kept), the
+  marsh's ground, reeds, cattails and moss (half withered), the lily pads, tall grass, weeds and
+  bush (withered), and every other picture through the palette's remap.
+- **Not used:** W5 1 to 15. Tiles 10 to 13 (marsh mud and murky water) were drawn as spares; the
+  recoloured old tiles kept the marsh's look and the water's four moving frames, which one new tile
+  could not.

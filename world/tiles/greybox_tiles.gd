@@ -4,9 +4,10 @@ extends RefCounted
 ## tools and the area scripts so atlas coordinates live in one place.
 ##
 ## Atlas rows (16 px tiles, 8 columns):
-##   0 ground by height 0-7: grass that turns to rock as it rises
+##   0 ground by height 0-7: dry earth that turns to rock as it rises (it was grass until the
+##     wasteland pivot's N2, 2026-12-16; the code and the data still call this ground "grass")
 ##   1 stairs by height 0-7: stone steps (a ramp: walk up or down one level)
-##   2 dirt path by height 0-7
+##   2 the old road by height 0-7 (a dirt path until N2): packed grey-brown earth and flat stones
 ##   3 solid things outdoors: tree, rock, wall, red roof, blue roof, water, fence, stone
 ##   4 walkable floors at height 0: door (in a house wall), wooden floor, rug, doormat, dungeon
 ##     floor, stairway (down into a dungeon, or up out of it), and a pit (plain, and with the
@@ -16,7 +17,7 @@ extends RefCounted
 ##     yellow, blue), a grass tuft, pebbles, mushrooms, a vegetable patch, lily pads
 ##   7 details of solid things, chosen by build_maps.gd: roof ridge and eaves (red and blue),
 ##     a wall with a window
-##   8 solid ground by height 0-7: looks like grass, can't be entered; trees, rocks, fences and
+##   8 solid ground by height 0-7: looks like row 0, can't be entered; trees, rocks, fences and
 ##     the well stand on it
 ##   9 props for the Decor layer (see-through): tree, rock, fence, and the well's four quarters
 ##  10 raised dungeon floor ("ledge") by height 0-7: flagstones for platforms and walkways
@@ -302,22 +303,22 @@ const DATA_RAMP: String = "ramp"
 const DATA_SOLID: String = "solid"
 
 ## The ground's colour at each height: the plain colour of its tile, which is most of it (the
-## PixelLab art plan, phase D: PixelLab's quiet grass, its tufts left to the ground details). Its
-## green in the meadow, a little lighter on each rise; above them, where no map goes, it turns
-## olive, then sand and pale stone. Each height's tile is the meadow's with every colour brought
+## PixelLab art plan, phase D: a quiet grain, the tufts left to the ground details). Since the
+## wasteland pivot's N2 (2026-12-16) it is dry earth: sandy in the valley, a little paler on each
+## rise; above them, where no map goes, it turns to sand and pale stone. Each height's tile is the meadow's with every colour brought
 ## by the same ratio, which GroundDetail.tint_of() gives the details on a rise.
 const GROUND_COLORS: Array[Color] = [
-	Color("8bc74c"),
-	Color("9cd54e"),
-	Color("afe056"),
-	Color("cad45f"),
-	Color("dec47b"),
-	Color("ebcc90"),
-	Color("f6d7a6"),
-	Color("fde4b9"),
+	Color("dbae76"),
+	Color("e4b77f"),
+	Color("eec087"),
+	Color("ebc69a"),
+	Color("dec58f"),
+	Color("e8cea1"),
+	Color("f2d9b5"),
+	Color("f9e6c7"),
 ]
-const STAIRS_COLOR: Color = Color("9f9183")
-const PATH_COLOR: Color = Color("dea05e")
+const STAIRS_COLOR: Color = Color("a9937a")
+const PATH_COLOR: Color = Color("9c8468")
 
 
 ## Atlas coordinates for a kind of tile: "ground", "stairs" or "path" at `height`, or a

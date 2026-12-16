@@ -151,7 +151,8 @@ func test_the_title_shows_a_painted_evening_with_the_keeps_window_lit() -> void:
 	for x: int in TitlePicture.SIZE.x:
 		same_sky += 1 if PixelGrade.same(image.get_pixel(x, 0), PixelGrade.warm(TitlePicture.SKY_TOP)) else 0
 	assert_int(same_sky).override_failure_message("the sky above the picture is the sky at its top (but for a star or two)").is_greater(TitlePicture.SIZE.x - 12)
-	assert_bool(top.b > top.r and top.get_luminance() < 0.2).override_failure_message("night at the top").is_true()
+	# Under 0.25 since the wasteland pivot's N2: the dust remap lifts the darks a little (it was 0.2).
+	assert_bool(top.b > top.r and top.get_luminance() < 0.25).override_failure_message("night at the top").is_true()
 	assert_bool(low_sky.r > low_sky.b and low_sky.get_luminance() > 0.4).override_failure_message("the last light low in the sky: %s" % low_sky).is_true()
 	assert_bool(foot.g > foot.r and foot.g > foot.b).override_failure_message("grass at the foot").is_true()
 	for corner: Vector2i in [Vector2i.ZERO, TitlePicture.SIZE - Vector2i.ONE, Vector2i(0, TitlePicture.SIZE.y - 1)]:

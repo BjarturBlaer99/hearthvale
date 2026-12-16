@@ -60,11 +60,14 @@ func test_the_light_follows_the_hour() -> void:
 	var late_dusk: Color = _clock.light_at(_clock.in_day("19:45"))
 	var night: Color = _clock.light_at(_clock.in_day("23:00"))
 	var small_hours: Color = _clock.light_at(_clock.in_day("02:00"))
-	# By day plain white light, so the pictures show their own colours (the vibrant plan, V-4
-	# "Daylight only", 2026-11-29; it was a faint gold, the warm-ground plan's Q2).
-	assert_that(noon).override_failure_message("white by day: %s" % noon).is_equal(Color.WHITE)
-	assert_that(_clock.light_at(_clock.in_day("07:30"))).override_failure_message("white from 07:30").is_equal(Color.WHITE)
-	assert_that(_clock.light_at(_clock.in_day("17:00"))).override_failure_message("white until 17:00").is_equal(Color.WHITE)
+	# By day a pale warm haze (the wasteland pivot's N2, look B "dust": a working choice that sets
+	# aside the vibrant plan's "Daylight only", plain white by day, until the user says otherwise.
+	# To turn it off, the 07:30 and 17:00 lines of data/rules/time.json go back to [1.0, 1.0, 1.0]).
+	var haze: Color = Color(1.0, 0.965, 0.90)
+	assert_bool(noon.is_equal_approx(haze)).override_failure_message("a pale warm haze by day: %s" % noon).is_true()
+	assert_bool(_clock.light_at(_clock.in_day("07:30")).is_equal_approx(haze)).override_failure_message("the haze from 07:30").is_true()
+	assert_bool(_clock.light_at(_clock.in_day("17:00")).is_equal_approx(haze)).override_failure_message("the haze until 17:00").is_true()
+	assert_bool(noon.r >= noon.g and noon.g > noon.b and noon.b >= 0.85).override_failure_message("pale: the pictures still show their own colours").is_true()
 	assert_bool(dawn.r > dawn.g and dawn.g > dawn.b).override_failure_message("peach at dawn: %s" % dawn).is_true()
 	assert_bool(dusk.r > dusk.g and dusk.g > dusk.b and dusk.b < dawn.b).override_failure_message("orange at dusk, deeper than dawn: %s" % dusk).is_true()
 	assert_bool(late_dusk.b > late_dusk.g and late_dusk.r > late_dusk.g).override_failure_message("then violet: %s" % late_dusk).is_true()

@@ -4,8 +4,8 @@
 	"grounds": {
 		"grass": {
 			"chance": 0.2,
-			"details": { "clover": 3, "clover_b": 1, "daisies": 2, "buttercups": 2, "blades": 3, "blades_b": 2, "pebbles": 1, "worn": 1 },
-			"drifts": { "size": 4, "share": 0.3, "chance": 0.4, "details": ["sunlit", "shaded"] }
+			"details": { "hairline": 2, "forked_crack": 1, "dry_tuft": 3, "sprout": 1, "straw": 3, "dead_tuft": 3, "pebbles": 2, "bolt": 1 },
+			"drifts": { "size": 4, "share": 0.3, "chance": 0.4, "details": ["dust_specks", "crack_net"] }
 		},
 		"path": {
 			"chance": 0.3,

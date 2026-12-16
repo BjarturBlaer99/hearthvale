@@ -8,16 +8,17 @@ extends Node2D
 ## HeightShading draws it over this), so the foam here laps on from where that picture ends. Since
 ## the polish plan's step D the picture is as deep as PixelLab's own bank on each side (BANK on a
 ## north bank, BANK_SIDE on the west and east, BANK_SOUTH on a south bank), and so is the foam's
-## start: a thin south bank no longer stands behind a wide band of foam. The colours are the water's own (the PixelLab art plan, phase D): its light
-## ripple for the glints, the bank's foam, and a deeper blue for the swell.
+## start: a thin south bank no longer stands behind a wide band of foam. The colours are the water's own (the PixelLab art plan, phase D; murky since the
+## wasteland pivot's N2, 2026-12-16, when the water turned low and grey-green): its light ripple for
+## the glints, the bank's foam, and a deeper tone for the swell.
 
 const CODE: String = """
 shader_type canvas_item;
 uniform sampler2D cells : filter_nearest, repeat_disable;
 uniform vec2 map_cells = vec2(1.0);
-uniform vec4 glint : source_color = vec4(0.710, 0.890, 0.965, 0.9);
-uniform vec4 foam : source_color = vec4(0.937, 0.918, 0.855, 0.9);
-uniform vec4 deep : source_color = vec4(0.278, 0.549, 0.808, 0.35);
+uniform vec4 glint : source_color = vec4(0.643, 0.659, 0.573, 0.9);
+uniform vec4 foam : source_color = vec4(0.945, 0.918, 0.863, 0.9);
+uniform vec4 deep : source_color = vec4(0.400, 0.420, 0.361, 0.35);
 uniform float bank = 4.0;
 uniform float bank_side = 3.0;
 uniform float bank_south = 1.0;

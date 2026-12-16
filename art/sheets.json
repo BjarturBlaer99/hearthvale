@@ -327,7 +327,7 @@
 			"what": "small still details on the ground: grass, path, dungeon floor, ledge, the quarry's earth, the marsh (the warm-ground plan, step 3)",
 			"kind": "strip",
 			"frame": [16, 16],
-			"frames": ["clover", "clover_b", "daisies", "buttercups", "blades", "blades_b", "sunlit", "shaded", "pebbles", "worn", "path_pebbles", "ruts", "path_sprig", "sandy", "flat_stone", "specks", "crack", "moss", "dust", "ledge_crack", "grit", "crumbs", "cave_crack", "marsh_moss", "damp", "marsh_sprig"],
+			"frames": ["hairline", "forked_crack", "dry_tuft", "sprout", "straw", "dead_tuft", "dust_specks", "crack_net", "pebbles", "bolt", "path_pebbles", "ruts", "path_sprig", "sandy", "flat_stone", "specks", "crack", "moss", "dust", "ledge_crack", "grit", "crumbs", "cave_crack", "marsh_moss", "damp", "marsh_sprig"],
 			"flash_row": false,
 			"pivot": [0, 0],
 			"pivot_is": "the cell's top-left: each detail covers its cell, on a clear background, drawn over the ground and under everything else",

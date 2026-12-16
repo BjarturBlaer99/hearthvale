@@ -14,8 +14,8 @@ const T: float = float(GreyboxTiles.TILE_SIZE)
 ## The shadow a tall thing casts on the ground (HeightShading's numbers).
 const CAST: float = HeightShading.CAST
 ## A site's string, and its peg (a corner of three by three: the post, its light and shade).
-const TWINE: Color = Color("efda98")
-const PEG: Array[String] = ["794a1a", "794a1a", "795930", "794a1a", "b37b40", "74532c", "795930", "74532c", "7b5c33"]
+const TWINE: Color = Color("eddbac")
+const PEG: Array[String] = ["7c5122", "7c5122", "7f5e32", "7c5122", "b2824d", "7a582e", "7f5e32", "7a582e", "826035"]
 
 static var _atlas: Texture2D
 static var _relief: Texture2D
