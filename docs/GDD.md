@@ -435,7 +435,12 @@ he took up the sword, and that the hero's farm was his.
 **Weary but hopeful.** The world ended a long time ago, and this is about making a small place good again. Not
 grim for its own sake, and not jokes in the ruins.
 
-**The look *(N1 to N3, N5)*:** the valley after the engines stopped, in the same modern pixel art. Rusted iron
+**The ground and the sky (N2, built 2026-12-16; a working choice, not yet picked by the user's eye):** the
+valley floor is dry tan earth, the roads packed grey-brown earth, the water low and grey-green; the tended
+field and what he plants are the only rich green. The day is hazy and warm, dusk eased, the night a little
+less blue.
+
+**The look *(N3, N5)*:** the valley after the engines stopped, in the same modern pixel art. Rusted iron
 hulks half sunk in dry ground, dead lamp lines, houses patched from plate and timber, the holdout's few lit
 windows; the dungeons as old works. Whether the colours stay vibrant or turn dustier is chosen by the user
 from N1's stills. What follows is the look as it is built today, which stands until those phases repaint it:

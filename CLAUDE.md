@@ -41,7 +41,20 @@ green, a commit, pictures and a stop for the user's review; **a phase begins onl
   (`docs/progress/wasteland/N1/`, `docs/progress/N1-plan.md`); nothing in the game changed. **Look B,
   "dust", is the working choice** (every picture remapped as one to a dustier palette, a pale warm
   haze at noon, an eased dusk), not picked by the user's eye. 40 generations spent; 1,319 of 2,000
-  left. **N2 to N11 are not built.**
+  left.
+- **N2 is built (2026-12-16, commits df4cc2b and baa20ee; `docs/progress/N2-plan.md`):** the dust
+  look is in the game on every screen: dry tan earth at every height, the roads packed grey-brown
+  earth, the water low and grey-green, the flowers dead scrub, the grass's ten ground details cracks,
+  dry tufts, straw, dust, pebbles, a bolt and one green sprout. Crops, the vegetable patch, grown
+  saplings, hedges and flower beds stay green; the HUD is untouched. No collision, map, rule, timing
+  or save changed. Seen in capture shots (`docs/progress/wasteland/N2/`), not played by hand. **Still
+  a working choice, and two of the user's earlier words are set aside by it, each theirs to turn
+  back:** "Daylight only" (by day the light is a pale warm haze: the `"07:30"` and `"17:00"` lines
+  of `data/rules/time.json`'s `"light"`, back to white to turn it off) and "the colours already there
+  never change" (the whole palette and every picture remapped as one; the way back is in the plan's
+  "As built"). Houses, props, people, monsters and the title are still the cosy pictures in dusty
+  colours until N3 and N5. 50 generations of the pivot's 500 spent; 1,309 of 2,000 left. **N3 to N11
+  are not built.**
 - **The user's four choices (2026-12-16):** C1 the view stays top-down; C2 what is built is reworked
   into the wasteland (the systems stay; the world, the story, the people and the art change step by
   step); C3 a hand-made world with wide zones to dig, gather and build in, not a generated world; C4
@@ -348,7 +361,15 @@ in `docs/DECISIONS.md` are superseded.
   right by script or by hand (P14) and `docs/ASSETS.md` says so. **The master palette**
   (`hearthvale.gpl`) is 187 colours: phase A's 48, then B's 24, C's 32, D's 32, E's 32, the cat
   hero's 7 and the Ember Hollow's lava 12 (after a `# lava:` line), each after a comment line; **the colours already there never change** (but for the vibrant plan,
-  which brightened them all at the user's word), a phase adds after them. The
+  which brightened them all at the user's word, and the wasteland pivot's N2, which remapped them
+  all dustier as a working choice), a phase adds after them. **Since N2 (2026-12-16) the palette is
+  260 colours:** the 187 remapped one-to-one, then 62 under `# wasteland:` and 11 kept as they were
+  under `# hud:`; a later phase adds a block of its own before `# hud:` and names it in
+  `tests/art/wasteland_palette_test.gd`'s `BLOCKS`. **A new picture is lifted, dusted and snapped
+  onto it** (`onto_dust.py`, with the N2 session's notes); what grows and the hero go through the
+  gentle remap. The day's light is a pale warm haze, not plain white, and the grade's day shift is
+  half what it was. The ground's colours in code (`GROUND_COLORS`, `PATH_COLOR`, the water's) are the
+  dry ones, and where this file says "grass" below, the picture is dry earth. The
   tests hold the sheets of `gameplay/art/`, the whole atlas (but the marker rows and the grass at
   heights 1 to 7, the meadow's tile in another tone), `relief.png`, the trees and the ground details
   to it. **Each villager is a figure of their own** on `villager.png` (24 frames: eight figures,

@@ -341,7 +341,7 @@ approved.
 |---|---|---|---|
 | **N0** ✅ | Housekeeping: the cosy game kept on `cosy-version`; `CLAUDE.md`, the GDD and this roadmap rewritten. Done 2026-12-16 | small | none |
 | **N1** ✅ | *Built 2026-12-16 (0762efb): Look B, "dust", the working choice, not picked by the user's eye.* The look, in stills: two or three looks of one village screen and one field screen for "the engines stopped", the vibrant and a dustier palette both shown. The user chooses by eye. Nothing in the game changes | small | none |
-| **N2** | The ground and the sky: the chosen look in the game (ground, edges, water, ground details, the palette if remapped, the hour's light and the grade). No collision, map or rule changes | medium | none |
+| **N2** ✅ | *Built 2026-12-16 (df4cc2b, baa20ee): the dust look on every screen, a working choice; seen in capture shots, not played by hand.* The ground and the sky: the chosen look in the game (ground, edges, water, ground details, the palette if remapped, the hour's light and the grade). No collision, map or rule changes | medium | none |
 | **N3** | Ruins: houses, insides, walls and props repainted in place; the homestead's overgrowth as rubble and scrub; the title; the areas' names and the signs' words | medium | none |
 | **N4** | Thirst and scarcity: the flask and the thirst bar, things to search in the ruins that exist, the shops' daily limits, the empty-stomach rule. Every number put to the user. The new game's own save place | medium | **v7** |
 | **N5** | People and monsters: the eight re-dressed, the seven monsters redrawn on their own frames with new names, more that appear at night | medium | none |
