@@ -607,7 +607,53 @@ const SHOTS: Array = [
 	["340_tip_the_shovel", &"south_field", Vector2i(6, 3), Vector2.DOWN, 0, "tip:the_shovel"],
 	["341_help_your_land_and_the_shovel", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:building"],
 	["342_dug_earth_at_dusk", &"south_field", Vector2i(14, 8), Vector2.LEFT, 0, "n6:dusk"],
+	# The wasteland pivot's N7: zones, part two. Build mode out in the wilds with a green ghost
+	# and a red one and the reason in words, a walled camp with a door, the field chest open,
+	# the watch fire by night and its boiling, a camp on dug earth, the Old Wood with all a map
+	# holds and the words for it, a kit refused off his own land, the village still refused,
+	# the workbench's "Place" tab, the tip, the help's line, and walled into one cell with the
+	# hand on a wall ("n7:<what>", set up by _set_up_n7 and played by _act_on_n7).
+	["343_build_mode_in_the_wilds_a_green_ghost", &"south_field", Vector2i(12, 7), Vector2.DOWN, 0, "n7:ghost"],
+	["344_a_red_ghost_on_ground_kept_clear", &"south_field", Vector2i(12, 7), Vector2.DOWN, 0, "n7:red"],
+	["345_a_walled_camp_with_a_door", &"south_field", Vector2i(12, 11), Vector2.UP, 0, "n7:camp"],
+	["346_the_field_chest_open", &"south_field", Vector2i(11, 7), Vector2.UP, 0, "n7:chest"],
+	["347_the_watch_fire_by_night", &"south_field", Vector2i(12, 7), Vector2.RIGHT, 0, "n7:night"],
+	["348_the_fire_boils_ditch_water", &"south_field", Vector2i(12, 7), Vector2.RIGHT, 0, "n7:boil"],
+	["349_a_camp_on_dug_earth", &"south_field", Vector2i(12, 11), Vector2.UP, 0, "n7:dug"],
+	["350_all_a_map_holds_in_the_old_wood", &"old_wood", Vector2i(19, 7), Vector2.DOWN, 0, "n7:crowd"],
+	["351_the_old_wood_holds_all_it_can", &"old_wood", Vector2i(19, 7), Vector2.DOWN, 0, "n7:limit"],
+	["352_a_building_wants_his_own_land", &"south_field", Vector2i(12, 7), Vector2.DOWN, 0, "n7:kit"],
+	["353_the_village_is_not_built_on", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n7:village"],
+	["354_the_workbench_place_tab_with_the_camp", &"home", Vector2i(9, 4), Vector2.UP, 0, "n7:bench"],
+	["355_tip_the_camp", &"south_field", Vector2i(6, 3), Vector2.DOWN, 0, "tip:the_camp"],
+	["356_help_building_in_the_wilds", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:building"],
+	["357_walled_in_the_hand_on_a_wall", &"south_field", Vector2i(12, 7), Vector2.DOWN, 0, "n7:walled"],
+	["358_the_camp_at_dusk", &"south_field", Vector2i(12, 11), Vector2.UP, 0, "n7:dusk"],
 ]
+## The camp of the "n7:" shots, on the south field's zone (columns 10 to 14, rows 5 to 9):
+## [item, the cells it is set down in]. Clay walls north, west and south with a plank door in
+## the south wall, plate walls east; inside a field chest and a watch fire, and a dirt path
+## through the door.
+const N7_CAMP: Array = [
+	[&"clay_wall", [Vector2i(10, 5), Vector2i(11, 5), Vector2i(12, 5), Vector2i(13, 5), Vector2i(14, 5), Vector2i(10, 6), Vector2i(10, 7),
+		Vector2i(10, 8), Vector2i(10, 9), Vector2i(11, 9), Vector2i(13, 9)]],
+	[&"plate_wall", [Vector2i(14, 6), Vector2i(14, 7), Vector2i(14, 8), Vector2i(14, 9)]],
+	[&"plank_door", [Vector2i(12, 9)]],
+	[&"field_chest", [Vector2i(11, 6)]],
+	[&"watch_fire", [Vector2i(13, 7)]],
+	[&"dirt_path", [Vector2i(12, 8), Vector2i(12, 9), Vector2i(12, 10)]],
+]
+## The same camp half built, for the ghost's shots: the south wall is still to do.
+const N7_HALF: Array = [
+	[&"clay_wall", [Vector2i(10, 5), Vector2i(11, 5), Vector2i(12, 5), Vector2i(13, 5), Vector2i(14, 5), Vector2i(10, 6), Vector2i(10, 7),
+		Vector2i(10, 8), Vector2i(10, 9), Vector2i(11, 9)]],
+	[&"plate_wall", [Vector2i(14, 6), Vector2i(14, 7), Vector2i(14, 8)]],
+	[&"plank_door", [Vector2i(12, 9)]],
+]
+## What lies in the camp's chest for its shot.
+const N7_CHEST: Array = [[&"scrap", 14], [&"clay", 22], [&"wood", 30], [&"stone", 18], [&"sweet_water", 4], [&"bread", 3], [&"wire", 5]]
+## What fills a zone with things (the same helper the measure and the playtest use).
+const CAMP_FILL: String = "res://tools/camp_fill.gd"
 ## The cells dug before the "n6:dug" shot's area loads: a patch in the south field's zone.
 const N6_DUG: Array[Vector2i] = [
 	Vector2i(10, 6), Vector2i(11, 6), Vector2i(12, 6), Vector2i(13, 6), Vector2i(15, 6), Vector2i(10, 7), Vector2i(11, 7),
@@ -629,6 +675,7 @@ const TIP_MOMENTS: Dictionary = {
 	"thirsty": {"thirst": 28.0},
 	"searching": {},
 	"the_shovel": {"after": [[&"shovel", 1]]},
+	"the_camp": {"before": [[&"clay_wall", 6], [&"watch_fire", 1]], "seen": [&"the_shovel"]},
 }
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -829,6 +876,8 @@ func _capture() -> void:
 			_set_up_n4(game_state, str(shot[5]).trim_prefix("n4:"))
 		if str(shot[5]).begins_with("n6:"):
 			_set_up_n6(game_state, str(shot[5]).trim_prefix("n6:"))
+		if str(shot[5]).begins_with("n7:"):
+			_set_up_n7(game_state, str(shot[5]).trim_prefix("n7:"))
 		var scene: Node = (load(WorldPaths.scene_for(shot[1])) as PackedScene).instantiate()
 		root.add_child(scene)
 		var player: Node = scene.get(&"player")
@@ -1386,6 +1435,8 @@ func _capture() -> void:
 			await _act_on_n4(scene, game_state, str(shot[5]).trim_prefix("n4:"))
 		elif str(shot[5]).begins_with("n6:"):
 			await _act_on_n6(scene, game_state, str(shot[5]).trim_prefix("n6:"))
+		elif str(shot[5]).begins_with("n7:"):
+			await _act_on_n7(scene, game_state, str(shot[5]).trim_prefix("n7:"))
 		if shot[5] != "walk":
 			_save(out_dir, shot[0])
 		paused = false
@@ -1522,6 +1573,124 @@ func _act_on_n6(scene: Node, game_state: Node, what: String) -> void:
 			for line: int in (bench.call(&"entries") as Array).size() - 1:
 				bench.call(&"move_cursor", 1)
 			await _frames(3)
+		_:
+			await _frames(3)
+
+
+## What an "n7:" shot (zones, part two: build) needs before its area loads: the camp, whole or
+## half built, things to build with, and for some the hour or the makings of the camp's five.
+func _set_up_n7(game_state: Node, what: String) -> void:
+	var clock: RefCounted = game_state.call(&"day_clock")
+	match what:
+		"village":
+			game_state.call(&"add_item", &"clay_wall", 4)
+			return
+		"bench":
+			for item: Array in [[&"clay", 8], [&"stone", 12], [&"wood", 16], [&"scrap", 6], [&"fibre", 4]]:
+				game_state.call(&"add_item", item[0], item[1])
+			return
+		"crowd", "limit":
+			game_state.call(&"add_item", &"clay_wall", 6)
+			return
+	# The rubble that stands on the camp's ground is cleared first, as he would.
+	game_state.call(&"clear_debris", &"south_field", Vector2i(11, 5))
+	if what == "dug":
+		for cell: Vector2i in N6_DUG:
+			game_state.call(&"dig", &"south_field", cell)
+	if what == "walled":
+		for cell: Vector2i in [Vector2i(12, 6), Vector2i(11, 7), Vector2i(13, 7), Vector2i(12, 8), Vector2i(11, 6), Vector2i(13, 6), Vector2i(11, 8), Vector2i(13, 8)]:
+			game_state.call(&"add_item", &"clay_wall", 1)
+			game_state.call(&"set_down", &"south_field", cell, &"clay_wall")
+		return
+	for row: Array in (N7_HALF if what in ["ghost", "red", "kit"] else N7_CAMP):
+		for cell: Vector2i in row[1]:
+			game_state.call(&"add_item", row[0], 1)
+			game_state.call(&"set_down", &"south_field", cell, row[0])
+	for item: Array in [[&"clay_wall", 9], [&"plate_wall", 4], [&"plank_door", 1], [&"field_chest", 1], [&"watch_fire", 1], [&"dirt_path", 6]]:
+		game_state.call(&"add_item", item[0], item[1])
+	match what:
+		"kit":
+			game_state.call(&"add_item", &"coop_kit", 1)
+		"chest":
+			var key: StringName = game_state.call(&"chest_key", &"south_field", Vector2i(11, 6))
+			for item: Array in N7_CHEST:
+				game_state.call(&"add_item", item[0], item[1])
+				game_state.call(&"store_put", item[0], key)
+			for item: Array in [[&"scrap", 3], [&"ditch_water", 2]]:
+				game_state.call(&"add_item", item[0], item[1])
+		"boil":
+			game_state.call(&"add_item", &"ditch_water", 3)
+		"night":
+			game_state.call(&"set_time", float(clock.call(&"in_day", "22:00")))
+		"dusk":
+			game_state.call(&"set_time", float(clock.call(&"in_day", "18:45")))
+
+
+## What an "n7:" shot does once its area has stood a moment.
+func _act_on_n7(scene: Node, game_state: Node, what: String) -> void:
+	var build: Node = scene.get(&"build")
+	match what:
+		"ghost", "red", "kit", "walled":
+			scene.call(&"open_build")
+			var want: StringName = {"ghost": &"clay_wall", "red": &"clay_wall", "kit": &"coop_kit", "walled": &"hand"}[what]
+			for tries: int in 40:
+				if build.get(&"chosen") == want:
+					break
+				build.call(&"step", 1)
+			# Green in the gap of the south wall; red on open ground the zone leaves out; a kit
+			# anywhere; the hand on the wall south of him.
+			build.call(&"point_at", {"ghost": Vector2i(13, 9), "red": Vector2i(8, 7), "kit": Vector2i(12, 7), "walled": Vector2i(12, 8)}[what])
+			await _frames(4)
+		"chest", "boil":
+			scene.call(&"interact")
+			await _frames(4)
+		"village":
+			scene.call(&"open_build")
+			await _frames(4)
+		"bench":
+			scene.call(&"open_craft")
+			var bench: Node = scene.get(&"hud").get(&"craft_menu")
+			bench.call(&"show_tab", "place")
+			for line: int in (bench.call(&"entries") as Array).size() - 1:
+				bench.call(&"move_cursor", 1)
+			await _frames(3)
+		"crowd", "limit":
+			# One short of all the map holds, then the last: each set down as play sets it.
+			var most: int = int(game_state.call(&"most_things", &"old_wood"))
+			var filled: int = (load(CAMP_FILL) as GDScript).call(&"fill", game_state, scene, most)
+			print("tools/capture: %d things set down in the Old Wood (it holds %d)." % [filled, most])
+			await _frames(4)
+			if what == "limit":
+				# Stood by a cell whose only fault is that the map is full: the zone's nearest
+				# such cell with open ground two cells south of it.
+				var wall: Dictionary = root.get_node("DataRegistry").call(&"get_item", &"clay_wall")
+				var grid: RefCounted = scene.get(&"grid")
+				var size: Vector2i = grid.get(&"size")
+				var from: Vector2i = scene.get(&"player").get(&"motor").get(&"cell")
+				var best: Vector2i = from
+				var nearest: int = 9999
+				for y: int in size.y - 2:
+					for x: int in size.x:
+						var at: Vector2i = Vector2i(x, y)
+						var stand: Vector2i = at + Vector2i(0, 2)
+						var far: int = absi(x - from.x) + absi(y - from.y)
+						if far < nearest and Placement.why_not(wall, build.call(&"site_at", at)) == Placement.FULL_WORDS \
+								and not grid.call(&"is_solid", stand) and not scene.get(&"terrain").call(&"is_occupied", stand):
+							best = at
+							nearest = far
+				var player: Node2D = scene.get(&"player")
+				player.get(&"motor").call(&"place", best + Vector2i(0, 2))
+				player.call(&"sync_from_motor")
+				player.call(&"face", Vector2.UP)
+				await _frames(6)
+				scene.call(&"open_build")
+				for tries: int in 40:
+					if build.get(&"chosen") == &"clay_wall":
+						break
+					build.call(&"step", 1)
+				build.call(&"point_at", best)
+				print("tools/capture: the full map's words at %s: %s" % [best, build.call(&"why_not")])
+				await _frames(4)
 		_:
 			await _frames(3)
 

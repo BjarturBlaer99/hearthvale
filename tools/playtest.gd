@@ -21,6 +21,8 @@ const PLAYTEST_SLOT: int = 900
 const FULL: String = "full"
 const FULL_SLOT: int = 901
 const TITLE_SCENE: String = "res://ui/title_screen.tscn"
+## What fills a zone with things for a scenario that says "fill" (N7).
+const CAMP_FILL: String = "res://tools/camp_fill.gd"
 const ENEMY_SCENE: String = "res://gameplay/enemies/enemy.tscn"
 const LOG_DIR: String = "user://playtests"
 ## Add this word to print every key pressed and what the words on screen were (to chase input bugs).
@@ -77,6 +79,27 @@ const SCENARIOS: Dictionary = {
 		"cell": Vector2i(19, 7),
 		"items": [[&"wooden_sword", 1]],
 		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
+	},
+	# The Old Wood with 499 things set down across its zone, one short of all a map holds (the
+	# wasteland pivot, N7; the measure sets the five hundredth down and takes it up):
+	# 360 standing (fences, hedges, gates, benches, twenty lamp posts) and paths for the rest,
+	# for the measure (`tools/perf.gd -- <dir> old_wood_500`) and a walk through a crowded map.
+	"crowd": {
+		"area": &"old_wood",
+		"cell": Vector2i(19, 7),
+		"items": [[&"wooden_sword", 1], [&"fence", 6]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
+		"fill": 499,
+	},
+	# The same, with the costliest things: 120 watch fires, 20 lamp posts and 20 field chests
+	# among walls and doors (`tools/perf.gd -- <dir> old_wood_fires`).
+	"fires": {
+		"area": &"old_wood",
+		"cell": Vector2i(19, 7),
+		"items": [[&"wooden_sword", 1], [&"clay_wall", 6]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
+		"fill": 499,
+		"lit": true,
 	},
 	# By the chapel's door on the day the Warden fell: the bars are down until he has slept (his
 	# farmhouse is out the lane's west end, on his own land).
@@ -361,6 +384,32 @@ const SCENARIOS: Dictionary = {
 		"items": [[&"wooden_sword", 1], [&"shovel", 1], [&"axe", 1], [&"pickaxe", 1], [&"bread", 3], [&"scrap", 4], [&"wood", 2], [&"coin", 20]],
 		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe"],
 	},
+	# The wasteland pivot's N7, building in the zones: the south field by a half-made camp on
+	# its zone (clay walls north and west, plate walls east, a field chest with things in it and
+	# a watch fire inside), with walls, a door, paths and a lamp post to finish it, the makings
+	# of more at a workbench, a shovel, ditch water to boil at the fire, and the three tools.
+	# B opens build mode; a right click opens the chest and uses the fire. `-- camp 21:00` for
+	# the fire by night.
+	"camp": {
+		"area": &"south_field",
+		"cell": Vector2i(12, 11),
+		"items": [[&"wooden_sword", 1], [&"shovel", 1], [&"axe", 1], [&"pickaxe", 1], [&"bread", 3], [&"clay_wall", 12], [&"plate_wall", 6],
+			[&"plank_door", 2], [&"field_chest", 1], [&"watch_fire", 1], [&"dirt_path", 10], [&"lamp_post", 1], [&"fence", 6], [&"gate", 1],
+			[&"ditch_water", 4], [&"clay", 8], [&"scrap", 6], [&"wood", 10], [&"stone", 8], [&"fibre", 4], [&"coin", 20]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe"],
+		"camp": {
+			"area": &"south_field",
+			"cleared": [Vector2i(11, 5)],
+			"standing": [
+				[&"clay_wall", [Vector2i(10, 5), Vector2i(11, 5), Vector2i(12, 5), Vector2i(13, 5), Vector2i(14, 5), Vector2i(10, 6), Vector2i(10, 7),
+					Vector2i(10, 8), Vector2i(10, 9), Vector2i(11, 9)]],
+				[&"plate_wall", [Vector2i(14, 6), Vector2i(14, 7), Vector2i(14, 8)]],
+				[&"field_chest", [Vector2i(11, 6)]],
+				[&"watch_fire", [Vector2i(13, 7)]],
+			],
+			"chest": [Vector2i(11, 6), [[&"scrap", 8], [&"clay", 12], [&"wood", 20], [&"fibre", 6]]],
+		},
+	},
 }
 
 
@@ -461,6 +510,28 @@ func _start() -> void:
 	# Mornings set up above took a little of the thirst bar each: a scenario starts with it full,
 	# or as thirsty as it says, and having eaten.
 	game_state.call(&"set_thirst", float(scenario.get("thirst", 100.0)))
+	# A camp begun in a zone (N7): its ground cleared, its things set down through GameState as
+	# play sets them, and things put in its chest.
+	var camp: Dictionary = scenario.get("camp", {})
+	if not camp.is_empty():
+		for cell: Vector2i in camp.get("cleared", []):
+			game_state.call(&"clear_debris", camp["area"], cell)
+		for row: Array in camp.get("standing", []):
+			for cell: Vector2i in row[1]:
+				game_state.call(&"add_item", row[0], 1)
+				game_state.call(&"set_down", camp["area"], cell, row[0])
+		var chest: Array = camp.get("chest", [])
+		if chest.size() == 2:
+			var key: StringName = game_state.call(&"chest_key", camp["area"], chest[0])
+			# Only what the chest is to hold goes in: what he carries of the same thing is
+			# set aside while its stack is put away (store_put moves the whole stack).
+			for stack: Array in chest[1]:
+				var carried: int = game_state.call(&"item_count", stack[0])
+				game_state.call(&"add_item", stack[0], stack[1] - carried)
+				game_state.call(&"store_put", stack[0], key)
+				game_state.call(&"add_item", stack[0], carried)
+		var land: RefCounted = game_state.call(&"land_of", camp["area"])
+		print("tools/playtest: a camp of %d things stands on its zone; B opens build mode." % int(land.call(&"placed_count")))
 	game_state.set(&"ate_today", true)
 	for arg: String in args.slice(1):
 		if arg.begins_with("thirst=") and arg.trim_prefix("thirst=").is_valid_float():
@@ -481,6 +552,17 @@ func _start() -> void:
 			print("tools/playtest: starting with every skill at level %d." % level)
 	game_state.call(&"update_player", scenario["area"], scenario["cell"])
 	var scene_path: String = "res://world/areas/%s/%s.tscn" % [scenario["area"], scenario["area"]]
+	if scenario.has("fill"):
+		# A zone filled with things (N7): the area is loaded once to ask where each may stand,
+		# then loaded again as he would find it.
+		change_scene_to_file(scene_path)
+		await process_frame
+		await process_frame
+		var filled: int = (load(CAMP_FILL) as GDScript).call(&"fill", game_state, current_scene, int(scenario["fill"]), bool(scenario.get("lit", false)))
+		print("tools/playtest: %d things set down across the zone." % filled)
+		game_state.call(&"update_player", scenario["area"], scenario["cell"])
+		change_scene_to_file(scene_path)
+		return
 	if not scenario.has("enemies") and not scenario.has("without"):
 		change_scene_to_file(scene_path)
 		return
