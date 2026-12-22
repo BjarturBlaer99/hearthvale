@@ -322,6 +322,13 @@ res://
 - **Brains** (`core/enemies/`, pure):
   - `EnemyBrain` is a state machine (idle, wander, chase, attack, hurt, dead) moving a `GridBody`, with one
     subclass per behaviour id. `EnemyBrains.create()` picks it:
+    - **Shown names since the wasteland pivot's N5 (2026-12-22; ids, files, flags, node and class names
+      stay):** `slime` is the Tamper, `bat` the Lampmoth, `goblin_archer` the Breaker, `bogwisp` the
+      Straylight, `cragboar` the Ram Engine, `iron_warden` the Iron Vigil, `crypt_shade` the Crypt Pall
+      (and the item `wisp_ember` the Stray Ember). Their pictures were redrawn on the same frames
+      (`docs/progress/N5-plan.md`, "As built"); no number, drop or behaviour changed. This document
+      goes on calling each by its id's name. `Boss.EYE_AT` (where the Vigil's gaze glows: draw only)
+      moved to its lamp glass, (0, -17) from its feet.
     - `hopper` (slime): hops, lunges when close
     - `archer` (goblin): keeps its distance, lines up, draws (the tell), shoots
     - `flier` (bat): rests, zigzags at the hero, swoops; flies over heights
@@ -1161,6 +1168,18 @@ run headless; see CLAUDE.md for the command and gotchas.
   frame. Houses and dungeons keep their own ambient colour.
   - Tile lights in `Ambience.LIT_AT_DUSK` (street lamps) carry `at_dusk`, and `Ambience.shining()` leaves them
     out unless lamps are lit. A fire or a candle burns at any hour.
+  - **Dead lamps (the wasteland pivot's N5):** `data/rules/lamps.json` (`{ "lit": ["village"] }`, the
+    `lamps` rule set, read by `LampRules`, `core/time/`, pure: `burn_in(area_id)`, `problems()`) names
+    the areas whose lamp posts still burn. In any other area `AreaController._add_ambience()` calls
+    `Ambience.darken_lamps(decor)` before the tile lights are found: every `prop_lamp` tile of the
+    Decor layer becomes `prop_lamp_dead` (`GreyboxTiles.LAMP_LIT`, `LAMP_DEAD`; atlas cell (7, 9)),
+    which is in neither `TILE_LIGHTS` nor `LIT_AT_DUSK`, so it gives no light, pool or glow at any
+    hour. `AreaController.dead_lamps` counts them and `lamps_burn_here()` asks the rule. The scene
+    itself still holds `prop_lamp` (the map lays the `lamp` prop): a map is relit by adding its id
+    to the list. The post's cell is solid either way. Six are laid, two on each of the South Field
+    ((22, 10), (25, 16)), the North Fields ((19, 23), (13, 8)) and the Old Wood ((17, 9), (12, 18)).
+    Lamp posts set down on the homestead, hearths, candles, torches and the marsh lanterns are no
+    part of this rule. For show only.
   - Once the night dims the picture each lamp gets a pool, warmer and weaker than indoors (`NIGHT_POOL_TINT`,
     `NIGHT_POOL`). The hero has no pool of his own outdoors.
 - **The day's end:** at 02:00 `AreaController.end_the_day()` starts the next day, sends the hero to the entry
@@ -1260,6 +1279,18 @@ run headless; see CLAUDE.md for the command and gotchas.
   once: a monster met by day stays a day monster at nightfall, and the other way round. Dungeons have no
   night. Damage, knockback, hit boxes and timings are the data's own.
   - A night monster is drawn unshaded in `Enemy.NIGHT_TINT`, so it shows in the dark. For show only.
+    Since the wasteland pivot's N5 that is whatever is met out of doors at night and is not a light
+    of its own (`Enemy.shows_in_the_dark()`): the strengthened day monsters and the night's own
+    (`"appears": "night"`), never a Straylight (`behaviour: "wisp"`), which is seen as the rules
+    of light say.
+  - **The night's own monsters (N5):** `night_moth` (shown "Lampmoth", a `flier`) and
+    `night_breaker` (shown "Breaker", an `archer`) are entries of `data/enemies` that say
+    `"appears": "night"`, drawn with the day kind's sheet (`Enemy` picks the sheet by behaviour).
+    Their numbers are what `NightRules.strengthen()` makes of the day kind, written out, since a
+    monster of the night is never strengthened again. Three stand on each of the South Field, the
+    North Fields and the Old Wood (the nodes `NightMothA`, `NightMothB`, `NightBreaker`, with no
+    `clear_flag`): they lie low by day and rise at 20:00, as §26 tells of the Straylight.
+    `AreaController.enemies()` lists them at every hour; one lying low has no brain.
 - **Lit windows:** `WindowGlow` (`world/areas/`) is made at load from the window tiles of the Height layer
   (`GLASS`: each window tile and where its glass is). It draws a warm pane over each, unshaded so the night
   doesn't dim it, over the walls and under everything that stands in front of them. `_update_light()` lights

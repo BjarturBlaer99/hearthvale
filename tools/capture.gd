@@ -561,6 +561,33 @@ const SHOTS: Array = [
 	["302_tip_the_flask", &"home", Vector2i(4, 6), Vector2.DOWN, 0, "tip:the_flask"],
 	["303_tip_thirsty", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tip:thirsty"],
 	["304_tip_searching", &"village", Vector2i(6, 15), Vector2.UP, 0, "tip:searching"],
+	# The wasteland pivot's N5: the eight people re-dressed, the seven monsters redrawn under their
+	# new names, the three countryside maps by night with the night's own monsters, and the lamp
+	# posts dead outside the holdout.
+	["305_bram_in_the_holdouts_clothes", &"elder_house", Vector2i(6, 5), Vector2.UP, 0, ""],
+	["306_tilda_at_her_counter", &"shop", Vector2i(7, 4), Vector2.LEFT, 0, ""],
+	["307_wenna_at_her_loom", &"weaver_house", Vector2i(5, 4), Vector2.RIGHT, 0, ""],
+	["308_pip_in_the_village", &"village", Vector2i(29, 25), Vector2.LEFT, 0, ""],
+	["309_guard_rolf_on_the_north_rise", &"village", Vector2i(35, 6), Vector2.UP, 0, ""],
+	["310_farmer_oda_by_the_stall", &"village", Vector2i(15, 32), Vector2.UP, 0, ""],
+	["311_shepherd_edda_in_the_fields", &"north_fields", Vector2i(25, 22), Vector2.UP, 0, ""],
+	["312_old_henrik_on_the_boards", &"willowmere", Vector2i(18, 14), Vector2.UP, 0, ""],
+	["313_tampers_in_the_south_field", &"south_field", Vector2i(15, 12), Vector2.LEFT, 0, ""],
+	["314_lampmoths_by_the_ruin", &"south_field", Vector2i(24, 22), Vector2.RIGHT, 0, ""],
+	["315_a_breaker_on_the_plateau", &"south_field", Vector2i(31, 13), Vector2.UP, 0, ""],
+	["316_straylights_by_the_lantern", &"quarry_8", Vector2i(8, 4), Vector2.LEFT, 0, "lantern"],
+	["317_a_ram_engine_winding_up", &"quarry_5", Vector2i(12, 6), Vector2.RIGHT, 0, "charger:windup:0.35"],
+	["318_a_ram_engine_rushing", &"quarry_5", Vector2i(12, 6), Vector2.RIGHT, 0, "charger:windup:0.86"],
+	["319_a_ram_engine_dazed_against_a_rock", &"quarry_5", Vector2i(7, 6), Vector2.RIGHT, 0, "charger:wall:1.4"],
+	["320_the_iron_vigil_wakes", &"keep", Vector2i(22, 20), Vector2.UP, 0, ""],
+	["321_the_iron_vigils_lamp_lit", &"keep", Vector2i(22, 20), Vector2.UP, 0, "gaze"],
+	["322_the_crypt_pall_haunts", &"crypt", Vector2i(22, 19), Vector2.UP, 0, "haunt"],
+	["323_the_crypt_pall_bound", &"crypt", Vector2i(22, 19), Vector2.UP, 0, "braziers"],
+	["324_the_south_field_by_night", &"south_field", Vector2i(23, 13), Vector2.UP, 0, "time:22:00"],
+	["325_the_north_fields_by_night", &"north_fields", Vector2i(20, 21), Vector2.LEFT, 0, "time:22:00"],
+	["326_the_old_wood_by_night", &"old_wood", Vector2i(18, 12), Vector2.UP, 0, "time:22:00"],
+	["327_a_dead_lamp_post_by_day", &"south_field", Vector2i(23, 10), Vector2.LEFT, 0, ""],
+	["328_hearthvales_lamps_still_burn", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "time:22:00"],
 ]
 ## What a tip's shot (262 to 271) sets up for its moment: the hour, his energy, what he carries
 ## before the area loads, and what he takes once it has (the first thing for the hand goes in it).

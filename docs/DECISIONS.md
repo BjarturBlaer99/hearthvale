@@ -2684,3 +2684,48 @@ built", in one table.
   on it): no canteen brand, no purified or irradiated water, no caps, no junk-as-money, no
   loot boxes with a lock-picking screen, no terminals; searching is one right click and a line of
   words.
+
+## The wasteland pivot, N5: people and monsters (2026-12-22; `docs/progress/N5-plan.md`)
+Built on the user's words "finish all milestones" and "finish the game". **Every line here is a
+working choice, not the user's approval, and theirs to change.** The numbers and the cells are in
+the plan's "As built".
+- **The seven monsters keep their ids, frames, numbers, drops and behaviour, and are shown anew:**
+  the Slime is the **Tamper** (a road-pounding engine: an iron pot on one sprung foot), the Bat the
+  **Lampmoth**, the Goblin Archer the **Breaker** (one of the people who break up dead engines
+  for parts: hooded, face wrapped, a short bow), the Bogwisp the **Straylight** (a light loose
+  from the old lamp lines), the Cragboar the **Ram Engine** (a low quarry engine with a ram plate;
+  it rolls on wheels, as PixelLab drew it), the Iron Warden the **Iron Vigil** (the one watch
+  engine that still keeps its watch: the dead watch engines' lamp drum on struts, no arms, head or
+  face), the Crypt Shade the **Crypt Pall** (the engines' black smoke, gathered under the chapel).
+  The item Wisp Ember is the **Stray Ember**.
+- **Three old names failed the check against the games the user named** and are why this was not
+  left for N10: "slime" and "goblin archer" are those games' creatures by name and look, and "the
+  Warden" a famous monster of one. The new ones were each checked (the plan's section 6): no
+  ghouls, raiders, radioactive things, zombies, skeletons, creepers, mutants, robots with faces
+  or walking armour.
+- **Words that named a monster changed the name only;** the sentence stays, flags and ids stay.
+  One journal line also lost the word "there" to fit the quest log's 150 letters. The tale itself
+  (Aldric, the chapel, the keep) is N10's to rewrite.
+- **The eight people are the same eight, re-dressed** in patched, layered, darker clothes; each
+  keeps what told them apart. No word of theirs changed.
+- **Harder nights are more monsters, not stronger ones:** two kinds that are out only by night,
+  the Lampmoth and the Breaker of the night (`night_moth`, `night_breaker`), with the numbers the
+  night's rule already gives the day kinds; two moths and one Breaker on each of the South Field,
+  the North Fields and the Old Wood, by the dead lamp posts and the dead engines. Never in the
+  village or on the homestead. `data/rules/night.json` is unchanged: the numbers are N11's.
+- **None of the nine counts for the bounty,** and none stays beaten: they are back each night.
+- **Whatever is met out of doors at night shows in the dark** (the night's tint), the night's own
+  too; a Straylight never, since it is seen as the rules of light say.
+- **Lamps burn where data says** (`data/rules/lamps.json`, `"lit": ["village"]`): only Hearthvale
+  had lamp posts, so six were laid on the three countryside maps, two a map by the old road, and
+  they are dead. A map is relit by adding its id to the list (N10). The homestead's lamp posts are
+  the player's own and burn wherever he sets them; hearths, candles, torches and the marsh
+  lanterns are as they were. For show only.
+- **The dead lamp post is the lit post's own picture with its glass dark,** made by script, so it
+  is plainly the same post.
+- **No drop and no item icon changed:** drops are N11's numbers, scrap has no use until N6, and the
+  cosiest icons are cosy by name too (N10, N11).
+- **`Boss.EYE_AT` moved to the Vigil's lamp glass** ((0, -17) from its feet): where its gaze glows,
+  draw only.
+- **Art:** 90 generations, one call of 10 wasted (the people drawn at 16 px, not their 24). Nine
+  colours joined the palette under `# creatures:` (276).

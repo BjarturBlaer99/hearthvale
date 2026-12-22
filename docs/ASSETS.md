@@ -311,6 +311,42 @@ made by an AI may not be protected by copyright at all.
   - **Drawn in code:** the thirst bar and its drop; a searchable's glint and its duller tint once
     searched.
   - **Not touched:** every other picture.
+- **People and monsters (the wasteland pivot's N5, 2026-12-22, `docs/progress/N5-plan.md`): a
+  working choice, not the user's approval.** 90 generations: six calls of 64 candidates (M1 the
+  small creatures at 16 px, V1 the people at 16 px, **the wrong size and not used**, M2 at 24 px,
+  M3 the Vigil and the Pall at 40 px, V2 the people at 24 px, M4 the Ram Engine at 32 px), six
+  characters made from a picked candidate each (the five people who walk, and the Breaker) and
+  their clips (`art/pixellab/prompts.md` "Wasteland N5", which says which candidate became which
+  frame and every edit by script); fitted by scripts kept with the session's notes
+  (`wasteland-n5-scripts/n5_build.py`, `n5_people.py`, `n5_lib.py`). Raw output in
+  `art/pixellab/wasteland-n5/`. **Each row above names the picture as it was until N5; since N5:**
+  - **`gameplay/art/slime.png`** is the Tamper (M1 1 and 11; the wide frame squashed by script).
+  - **`gameplay/art/bat.png`** is the Lampmoth (M1 21 and 13; the up frame's wings sheared up by
+    script).
+  - **`gameplay/art/wisp.png`** is the Straylight (M1 61, 62 and 36, remapped gently so it stays
+    blue). `Enemy.WISP_COLOR` is still a colour of its core.
+  - **`gameplay/art/goblin.png`** is the Breaker (a `create_character` v3 from M2 1: its south,
+    north and west; M2 15 and a frame of its draw clip for the bow drawn; narrowed to the 16 px
+    frame by script).
+  - **`gameplay/art/cragboar.png`** is the Ram Engine (M4 54, 48, 56, 57, 0, 28, 17, 36 and 60; the
+    steps and wind-ups of its front and back are the stand bobbed and sunk a row by script, its
+    lamp brightened). Its side is 22 to 26 px long.
+  - **`gameplay/art/warden.png`** is the Iron Vigil (M3 0, 25, 20 and 30).
+  - **`gameplay/art/shade.png`** is the Crypt Pall (M3 40, 43 and 60).
+  - **`gameplay/art/villager.png`**: the same eight people in the holdout's clothes (V2 0, 11, 22,
+    27, 34, 46, 48 and 60; breathing and blinking by script, as phase A's were; Pip three rows
+    shorter by script).
+  - **`gameplay/art/villager_walk.png`**: the five who walk, each a `create_character` v3 from
+    their new front and its `animate_character` walk south, north and west (one clip each of Pip's
+    and Rolf's drawn twice).
+  - **`world/tiles/greybox_tiles.png`**, atlas cell (7, 9), new: the dead lamp post, made by script
+    from the lit post's own tile (no PixelLab).
+  - **The master palette:** nine colours (the Straylight's five blues, two mauves of a dress on
+    `villager.png`, two dark blues of the walkers' clothes) after a `# creatures:` line (276). `slime.gpl`, `bat.gpl`,
+    `wisp.gpl`, `goblin.gpl`, `warden.gpl`, `shade.gpl` and `villager.gpl` written again.
+  - **Drawn in code, as before:** the Vigil's gaze (`Boss.EYE_AT`, moved to its lamp glass), the
+    Ram Engine's "!", shake, sparks and clink, a Straylight's rise and fade.
+  - **Not touched:** every other picture; the item icons (the Stray Ember keeps the wisp ember's).
 
 ## Music
 
