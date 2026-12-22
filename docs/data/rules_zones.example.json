@@ -1,7 +1,8 @@
 {
 	"id": "zones",
-	"areas": ["south_field", "north_fields", "old_wood"],
+	"areas": ["south_field", "north_fields", "old_wood", "ploughlands"],
 	"most_things": 500,
+	"most_by_area": { "ploughlands": 1000 },
 	"rocks": {
 		"rock": { "blows": 2, "gives": "stone", "count": 2 }
 	},

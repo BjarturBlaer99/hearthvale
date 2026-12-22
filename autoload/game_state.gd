@@ -1058,9 +1058,10 @@ func set_down(area: StringName, cell: Vector2i, item_id: StringName) -> bool:
 
 
 ## The most things that may be set down on `area`, lying and standing together (N7): a zone
-## map's limit (data/rules/zones.json, "most_things"), or 0 for no limit (his own land, as ever).
+## map's limit (data/rules/zones.json: "most_things", or the map's own number in "most_by_area",
+## N8), or 0 for no limit (his own land, as ever).
 func most_things(area: StringName) -> int:
-	return zone_rules().most_things() if zone_rules().has_zone(area) and not homestead_rules().is_land(area) else 0
+	return zone_rules().most_things(area) if zone_rules().has_zone(area) and not homestead_rules().is_land(area) else 0
 
 
 ## Whether `area` holds all the things it may (most_things): nothing more can be set down there

@@ -42,6 +42,8 @@ extends SceneTree
 ## The Homestead (2026-11-17, tests/world/homestead_test.gd): the hero's farm west of the village,
 ## at the end of the lane: the road in, the farmhouse and the path to its door, a pond, and the
 ## land's overgrowth as markers.
+## The Ploughlands (the wasteland pivot's N8, 2026-12-22, tests/world/ploughlands_test.gd): one
+## wide map east of the village (80 by 45), its road in from Hearthvale's south-east corner.
 
 ## Each area: scene, size in cells, blocks, and optionally the base kind (default grass).
 ## Block = [x, y, width, height, terrain height, kind]; kind is "ground", "stairs", "path" (at
@@ -156,6 +158,10 @@ const MAPS: Dictionary = {
 			# sells hens, sheep and cows. The plan's one more small re-bake of the village
 			# (tests/world/homestead_test.gd holds its six cells).
 			[16, 30, 3, 2, 0, "stall"],
+			# The road east to the Ploughlands (the wasteland pivot, N8): off the south road and
+			# along rows 32 and 33 to the map's edge, over open ground south of the pond and of
+			# the east meadow's stairs (tests/world/ploughlands_test.gd holds its cells).
+			[26, 32, 22, 2, 0, "path"],
 		],
 		"spawns": [
 			# Tall grass (three tufts round the heart piece in the west edge's corner hide it: with the
@@ -1094,6 +1100,152 @@ const MAPS: Dictionary = {
 			".##########.t.###b####.....###...##...#.",
 			".##########...########.....#r#.t.######.",
 			"........................................",
+		],
+	},
+	# The Ploughlands (the wasteland pivot, N8; docs/progress/N8-plan.md, tests/world/ploughlands_test.gd):
+	# one wide map east of the village, where the great ploughing engines stopped. Its road comes in
+	# from Hearthvale on the west edge and ends before the Great Plough; tracks leave it for the far
+	# steading, the Sump, the Lookout, the breaking yard and the dry tower. Half of it is zone.
+	"ploughlands": {
+		"scene": "res://world/areas/ploughlands/ploughlands.tscn",
+		"size": Vector2i(80, 45),
+		"blocks": [
+			# The old road, two cells wide: in from the west, south, east along the low ground, north
+			# again and east to its end before the Great Plough.
+			[0, 21, 30, 2, 0, "path"],
+			[28, 21, 2, 8, 0, "path"],
+			[28, 27, 26, 2, 0, "path"],
+			[52, 21, 2, 8, 0, "path"],
+			[52, 21, 10, 2, 0, "path"],
+			# Tracks, one cell wide: to the far steading, the Lookout, the Sump, the breaking yard and
+			# the dry tower.
+			[8, 8, 1, 13, 0, "path"],
+			[43, 15, 1, 12, 0, "path"],
+			[16, 23, 1, 13, 0, "path"],
+			[14, 35, 3, 1, 0, "path"],
+			[40, 29, 1, 5, 0, "path"],
+			[60, 23, 1, 14, 0, "path"],
+			[60, 36, 7, 1, 0, "path"],
+			# The Cut, a long ditch in two reaches, and the Sump, a pond.
+			[24, 2, 20, 2, 0, "water"],
+			[42, 3, 18, 2, 0, "water"],
+			[6, 33, 8, 6, 0, "water"],
+			[8, 32, 4, 1, 0, "water"],
+			[7, 39, 5, 1, 0, "water"],
+			# The Lookout: one step up, stairs on its south side.
+			[39, 8, 9, 6, 1, "ground"],
+			[43, 14, 2, 1, 1, "stairs"],
+			# The waystation (roofless stone, open to the south, a stub of an inner wall) and the far
+			# steading (two fallen huts and what is left of its fence).
+			[14, 13, 9, 1, 0, "stone"],
+			[14, 13, 1, 7, 0, "stone"],
+			[22, 13, 1, 7, 0, "stone"],
+			[18, 14, 1, 2, 0, "stone"],
+			[3, 3, 4, 3, 0, "ruin"],
+			[10, 2, 4, 3, 0, "ruin"],
+			[10, 7, 4, 1, 0, "fence"],
+			[14, 5, 1, 3, 0, "fence"],
+			[2, 8, 4, 1, 0, "fence"],
+			# Dead lamp posts along the road (LampRules: only the village's burn); the Watch Line, five
+			# dead watch engines down the east edge, and one on the Lookout; crates, casks and timber.
+			[4, 20, 1, 1, 0, "lamp"],
+			[12, 20, 1, 1, 0, "lamp"],
+			[25, 20, 1, 1, 0, "lamp"],
+			[30, 25, 1, 1, 0, "lamp"],
+			[38, 26, 1, 1, 0, "lamp"],
+			[48, 26, 1, 1, 0, "lamp"],
+			[51, 24, 1, 1, 0, "lamp"],
+			[58, 20, 1, 1, 0, "lamp"],
+			[77, 5, 1, 1, 0, "standing_stone"],
+			[77, 14, 1, 1, 0, "standing_stone"],
+			[77, 23, 1, 1, 0, "standing_stone"],
+			[77, 32, 1, 1, 0, "standing_stone"],
+			[77, 41, 1, 1, 0, "standing_stone"],
+			[41, 9, 1, 1, 1, "standing_stone"],
+			[7, 4, 1, 1, 0, "crate"],
+			[14, 4, 1, 1, 0, "keg"],
+			[3, 7, 1, 1, 0, "logs"],
+			[46, 41, 1, 1, 0, "crate"],
+			[34, 34, 1, 1, 0, "keg"],
+			[72, 35, 1, 1, 0, "crate"],
+			# The ground under the great hulks (HulkArt.FOOTPRINT; the scene's Hulk nodes draw them): the
+			# Great Plough, the digging wheel, the great gear, the split boiler, the crane, the water
+			# tower, the tank and the boiler by the steading track.
+			[63, 21, 8, 2, 0, "solid_ground"],
+			[36, 37, 3, 1, 0, "solid_ground"],
+			[43, 36, 2, 1, 0, "solid_ground"],
+			[41, 40, 2, 1, 0, "solid_ground"],
+			[35, 40, 2, 1, 0, "solid_ground"],
+			[68, 36, 2, 1, 0, "solid_ground"],
+			[71, 38, 2, 1, 0, "solid_ground"],
+			[10, 15, 2, 1, 0, "solid_ground"],
+		],
+		"spawns": [
+			# Two cracked pots in the waystation.
+			[15, 18, 1, 1, "pot"],
+			[21, 18, 1, 1, "pot"],
+		],
+		"decor": [
+			# Holes in the fallen huts' roofs.
+			[5, 3, 1, 1, "ruin_hole"],
+			[12, 2, 1, 1, "ruin_hole"],
+		],
+		"scatter": {"seed": 53, "kinds": [["tuft", 5], ["pebbles", 2], ["mushroom", 1]]},
+		# The zone, as N6's maps have it: "#" a cell of the zone; "w" dead scrub, "b" thorn and "r"
+		# rubble stand on zone cells and are cleared for good; "t" is old timber, outside the zone,
+		# back after its days. "." is kept clear: the road, the tracks and their verges, the way in,
+		# the yards, the water's banks, the Lookout, everything that stands and the cells round it.
+		# The sketch was laid out with a one-off script that checks N6's rules and the promise
+		# (the zone walled up cuts off nothing); it is fixed text now, changed by hand like any map.
+		"legend": {},
+		"marks": {"w": "weeds", "b": "bush", "r": "rock", "t": "timber"},
+		"zone": "#wbr",
+		"sketch": [
+			"................................................................................",
+			"................#######..........t...........................####.t.###########.",
+			"................#b#####......................................####...###########.",
+			"................#######......................................#################w.",
+			"................#######........................................########b####....",
+			"................#########################......................#############....",
+			"................############b############........####b######...#############....",
+			"................######################...........##############################.",
+			"................######################...........###############r##############.",
+			"................#####w################...........############################...",
+			"...####....###########################...........############################.t.",
+			"...####....###########################...........##########b#################...",
+			".t.####....##...........##############...........############################...",
+			"...####....#r...........##############...........###########################....",
+			".######.................b#############...........###########################....",
+			".######.................##################....##############################....",
+			".######.................##################...#w################################.",
+			".######.................##########r#######...####################r#############.",
+			".######.................##################...####...###...###...........r######.",
+			"...........................###############...####...###.................#######.",
+			"...............................###########...####.......................#######.",
+			"...............................###########...#####w.....................#######.",
+			"...............................###########...######.....................####....",
+			"...............................####r######...#####......................####....",
+			"....##########r...###...........##########...#####............##############....",
+			"....###########...#######.......#####...##...##........####...######r##########.",
+			"....###########...#########............................####....##############w#.",
+			"....###########...#########............................#w##....##############...",
+			".########b#####...#########............................####....##############...",
+			".##############...w########............................####...##########w####...",
+			"...############...######b##############........#####w######...###############...",
+			".t.####......##...###############w#####....################...##############....",
+			"...#b.............#####################....################...######r#######....",
+			".####.............###############...###.......#############...##############....",
+			".####.............###############..............############...###.........#####.",
+			".####.............###############..............############...............#####.",
+			".####.............#########r######.............############...............##w...",
+			".####............#################.............############...............###.t.",
+			".####............#################.............#r################.........###...",
+			".##w#..........###################.............##################.........###...",
+			".#####.......#####################..............################w.........##....",
+			".##########..#####################..............######w##############...####....",
+			".##########...###############...#############...######...###################....",
+			".##########.t.####r######w###.t.##w#######w##...######.t.###########w#######....",
+			"................................................................................",
 		],
 	},
 	# The Old Quarry's entrance hall: the way out, the lift, the first ladder down, two rocks to try a pickaxe on.

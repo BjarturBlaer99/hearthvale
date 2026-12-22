@@ -533,6 +533,11 @@
             "default": 0,
             "description": "N7: the most things that may be set down on one zone map, lying and standing together; 0 is no limit. At the limit build mode says \"This ground holds all it can. Take something up first.\" and the hand still moves things. His own land has no limit."
           },
+          "most_by_area": {
+            "type": "object",
+            "description": "N8: a map's own limit in place of most_things (a map with a zone, then its number; 0 is no limit). The Ploughlands, four times the old zones' size, has one.",
+            "additionalProperties": { "type": "integer", "minimum": 0 }
+          },
           "rocks": {
             "type": "object",
             "required": ["rock"],

@@ -91,7 +91,7 @@
 			"id": "the_camp",
 			"order": 15,
 			"words": "{build} builds out here too, on open ground:\nwalls, a door, a chest, a fire to boil water.",
-			"when": { "area": ["south_field", "north_fields", "old_wood"], "carrying": "placeable" }
+			"when": { "area": ["south_field", "north_fields", "old_wood", "ploughlands"], "carrying": "placeable" }
 		}
 	]
 }

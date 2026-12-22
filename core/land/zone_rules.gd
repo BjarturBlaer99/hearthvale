@@ -14,12 +14,15 @@ extends RefCounted
 ## Where the zone lies on a map is not here: that is the map's own mask (Zone).
 ## Since N7 `most_things` (left out, or 0: no limit) is the most things that may be set down on
 ## one zone map, lying and standing together: build mode says so in words when a map is full.
+## Since N8 a map may have a limit of its own: `most_by_area` names the map and its number
+## ({ "ploughlands": 1000 }), and a map it does not name keeps `most_things`.
 
 var _areas: Array[StringName] = []
 ## The zones' rocks, read by the class that reads the homestead's.
 var rocks: HomesteadRules = HomesteadRules.new()
 var _dig: Array = []
 var _most_things: int = 0
+var _most_by_area: Dictionary[StringName, int] = {}
 
 
 func _init(rules: Dictionary = {}) -> void:
@@ -34,6 +37,12 @@ func _init(rules: Dictionary = {}) -> void:
 		_dig = dig
 	var most: Variant = rules.get("most_things", 0)
 	_most_things = maxi(int(most), 0) if typeof(most) == TYPE_INT or typeof(most) == TYPE_FLOAT else 0
+	var by_area: Variant = rules.get("most_by_area")
+	if typeof(by_area) == TYPE_DICTIONARY:
+		for area: Variant in (by_area as Dictionary):
+			var own: Variant = by_area[area]
+			if typeof(own) == TYPE_INT or typeof(own) == TYPE_FLOAT:
+				_most_by_area[StringName(str(area))] = maxi(int(own), 0)
 
 
 ## The maps with a zone, in the order the data lists them.
@@ -46,9 +55,10 @@ func has_zone(area: StringName) -> bool:
 	return _areas.has(area)
 
 
-## The most things that may be set down on one zone map (N7), or 0 for no limit.
-func most_things() -> int:
-	return _most_things
+## The most things that may be set down on one zone map (N7), or 0 for no limit: the map's own
+## number where the rules give `area` one (N8), else the one number for every map.
+func most_things(area: StringName = &"") -> int:
+	return int(_most_by_area.get(area, _most_things))
 
 
 ## What a dug cell may give: the weighted table.
@@ -80,6 +90,16 @@ static func problems(rules: Dictionary, item_of: Callable, is_area: Callable) ->
 			out.append(problem)
 	if rules.has("most_things") and not Scavenge._is_whole(rules["most_things"], 0):
 		out.append("'most_things' must be a whole number, 0 (no limit) or more.")
+	if rules.has("most_by_area"):
+		var by_area: Variant = rules["most_by_area"]
+		if typeof(by_area) != TYPE_DICTIONARY:
+			out.append("'most_by_area' must be an object: a map with a zone, then its own limit.")
+		else:
+			for area: Variant in (by_area as Dictionary):
+				if typeof(areas) != TYPE_ARRAY or not (areas as Array).has(area):
+					out.append("'most_by_area' names '%s', which is no map with a zone." % area)
+				if not Scavenge._is_whole(by_area[area], 0):
+					out.append("the limit of '%s' in 'most_by_area' must be a whole number, 0 (no limit) or more." % area)
 	var dig: Variant = rules.get("dig")
 	if typeof(dig) != TYPE_ARRAY or (dig as Array).is_empty():
 		out.append("'dig' must list what a dug cell may give.")
