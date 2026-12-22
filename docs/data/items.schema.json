@@ -61,7 +61,7 @@
                 }
               },
               "building": { "type": "string", "description": "A kit: the id of the building it sets down (data/buildings). Each building has one kit." },
-              "tool": { "enum": ["hoe", "water", "pick", "chop"], "description": "'pick' is the pickaxe, which strikes the rock the hero faces (data/rules/mine.json says how many blows each kind takes). 'chop' is the axe, which strikes the breakable he faces if its 'breaks_on' names the axe (wood). A tool: 'hoe' tills bare soil; 'water' is the watering can, which waters tilled soil and names what it holds as its 'ammo' (that item's max_stack is how many pours it holds). 'cooldown' is how long one use takes (s)." }
+              "tool": { "enum": ["hoe", "water", "pick", "chop", "dig"], "description": "'dig' is the shovel (N6): it takes the top off the cell he faces on a map with a zone (Digging.decide), for good. 'pick' is the pickaxe, which strikes the rock the hero faces (data/rules/mine.json says how many blows each kind takes). 'chop' is the axe, which strikes the breakable he faces if its 'breaks_on' names the axe (wood). A tool: 'hoe' tills bare soil; 'water' is the watering can, which waters tilled soil and names what it holds as its 'ammo' (that item's max_stack is how many pours it holds). 'cooldown' is how long one use takes (s)." }
             }
           }
         }

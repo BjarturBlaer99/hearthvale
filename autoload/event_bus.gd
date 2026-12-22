@@ -103,6 +103,10 @@ signal furnace_changed
 ## Something on the hero's land was cleared for good (GameState.clear_debris; the Homestead).
 signal homestead_changed
 
+## Something on a map with a zone was cleared for good or dug (GameState.clear_debris, dig; the
+## wasteland pivot, N6). The hero's own land tells homestead_changed instead.
+signal land_changed(area: StringName)
+
 ## A morning finished a building on the hero's land: a site set down the day before stands, or
 ## (`big`) an upgrade bought the day before is done (GameState.start_next_day).
 signal building_finished(building_id: StringName, big: bool)

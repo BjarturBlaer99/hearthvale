@@ -8,7 +8,8 @@ extends Node2D
 ##   or a farm building's room).
 ## - It is put together as the area loads, and again on the hero's land when the homestead or
 ##   the plot changes (EventBus.homestead_changed, farm_changed): a detail goes from a cell that
-##   gets something on it and comes back when it is cleared.
+##   gets something on it and comes back when it is cleared. On a map with a zone (N6) it is put
+##   together again when the land there changes (EventBus.land_changed): dug earth has none.
 ## - While something lies to be picked up, or the build ghost is over a cell, the detail there
 ##   isn't drawn.
 ## Drawn once into the node's canvas item and redrawn only on a change: nothing per frame.
@@ -56,6 +57,9 @@ func setup() -> void:
 	if GameState.homestead_rules().is_land(_area.area_id):
 		EventBus.homestead_changed.connect(_changed)
 		EventBus.farm_changed.connect(_changed)
+	# A map with a zone (N6): a detail goes from a cell he digs.
+	if GameState.zone_rules().has_zone(_area.area_id):
+		EventBus.land_changed.connect(_changed.unbind(1))
 	if _area.build != null:
 		_area.build.ghost_moved.connect(_on_ghost_moved)
 	rebuild()
@@ -147,6 +151,11 @@ static func things_held(area: AreaController) -> Dictionary:
 		if GameState.is_debris_cleared(area.area_id, cell) and (child is Rock or child is Breakable):
 			continue
 		held[cell] = true
+	# Dug earth (N6) holds its cell: nothing grows on it.
+	var ground: Land = GameState.land_of(area.area_id)
+	if ground != null:
+		for cell: Vector2i in ground.dug_cells():
+			held[cell] = true
 	if GameState.homestead_rules().is_land(area.area_id):
 		var land: Homestead = GameState.homestead()
 		for layer: StringName in Placement.LAYERS:

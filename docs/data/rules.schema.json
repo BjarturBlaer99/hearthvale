@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "rules.schema.json",
   "title": "Rules file (data/rules/<id>.json, one set of rules per file)",
-  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) 'attacks' (the sword's four attacks, read by AttackRules) and 'shield' (the shield's block, read by BlockRules) and 'music' (which track of xDeviruchi's pack each tune plays, read by MusicTracks) and 'screen' (the look laid over the screen of an area, read by ScreenLook; the shaders plan) and 'thirst' (the thirst bar and the flask, read by ThirstRules; the wasteland pivot's N4).",
+  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) 'attacks' (the sword's four attacks, read by AttackRules) and 'shield' (the shield's block, read by BlockRules) and 'music' (which track of xDeviruchi's pack each tune plays, read by MusicTracks) and 'screen' (the look laid over the screen of an area, read by ScreenLook; the shaders plan) and 'thirst' (the thirst bar and the flask, read by ThirstRules; the wasteland pivot's N4) and 'zones' (which maps have a zone, the rubble that stands there and what a dug cell may give, read by ZoneRules; N6).",
   "type": "object",
   "required": ["id"],
   "properties": {
-    "id": { "enum": ["time", "energy", "hours", "night", "farm", "skills", "friendship", "mine", "crafting", "homestead", "dungeon", "ground_detail", "attacks", "shield", "music", "screen", "thirst"], "description": "Which rules these are." }
+    "id": { "enum": ["time", "energy", "hours", "night", "farm", "skills", "friendship", "mine", "crafting", "homestead", "dungeon", "ground_detail", "attacks", "shield", "music", "screen", "thirst", "lamps", "zones"], "description": "Which rules these are." }
   },
   "allOf": [
     {
@@ -46,7 +46,7 @@
           "maximum": { "type": "number", "exclusiveMinimum": 0, "description": "A full bar." },
           "costs": {
             "type": "object",
-            "required": ["sprint_per_second", "swing", "shot", "hoe", "water", "mine", "chop", "heavy", "spin", "lunge", "block"],
+            "required": ["sprint_per_second", "swing", "shot", "hoe", "water", "mine", "chop", "heavy", "spin", "lunge", "block", "dig"],
             "description": "What things cost. Anything not named here is free.",
             "properties": {
               "sprint_per_second": { "type": "number", "minimum": 0, "description": "Each second the hero runs." },
@@ -59,7 +59,8 @@
               "heavy": { "type": "number", "minimum": 0, "description": "The sword's heavy blow (attacks.json)." },
               "spin": { "type": "number", "minimum": 0, "description": "The sword's spin (attacks.json)." },
               "lunge": { "type": "number", "minimum": 0, "description": "The sword's lunge (attacks.json)." },
-              "block": { "type": "number", "minimum": 0, "description": "A blow stopped on the shield (shield.json)." }
+              "block": { "type": "number", "minimum": 0, "description": "A blow stopped on the shield (shield.json)." },
+              "dig": { "type": "number", "minimum": 0, "description": "A use of the shovel that digs a cell of a zone (N6). No skill makes it cheaper." }
             }
           },
           "low": {
@@ -514,9 +515,52 @@
           }
         }
       }
+    },
+    {
+      "if": { "properties": { "id": { "const": "zones" } } },
+      "then": {
+        "required": ["areas", "rocks", "dig"],
+        "properties": {
+          "areas": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true,
+            "description": "The maps with a zone (areas' ids). Each keeps a land of its own in the save (\"land\": { \"<area>\": ... }): what he cleared for good and what he dug. Where the zone lies on a map is the map's own mask (the baker's \"zone\", AreaController.zone_rows)."
+          },
+          "rocks": {
+            "type": "object",
+            "required": ["rock"],
+            "description": "The kinds of rock that stand on the zone maps (rubble), read as the homestead's are: gone for good once broken.",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["blows", "gives"],
+              "properties": {
+                "blows": { "type": "integer", "minimum": 1 },
+                "wants": { "type": "string" },
+                "gives": { "type": "string" },
+                "count": { "type": "integer", "minimum": 1, "default": 1 }
+              }
+            }
+          },
+          "dig": {
+            "type": "array",
+            "minItems": 1,
+            "description": "What a dug cell may give: a weighted table, drawn from once for a cell, from the save's own number and the place (Digging.roll). An entry with no 'item' is earth and nothing else.",
+            "items": {
+              "type": "object",
+              "required": ["weight"],
+              "properties": {
+                "item": { "type": "string", "minLength": 1, "description": "An item id. Left out: nothing comes up." },
+                "count": { "description": "How many: a number, or [least, most].", "oneOf": [ { "type": "integer", "minimum": 1 }, { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } } ] },
+                "weight": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            }
+          }
+        }
+      }
     }
   ],
-  "$comment": "One entry of allOf for each id: time, energy, hours, night, farm, skills, mine, friendship, crafting, homestead, ground_detail, attacks, shield, music, screen, thirst.",
+  "$comment": "One entry of allOf for each id: time, energy, hours, night, farm, skills, mine, friendship, crafting, homestead, ground_detail, attacks, shield, music, screen, thirst, zones.",
   "$defs": {
     "time_of_day": { "type": "string", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$", "description": "A time on a 24-hour clock, like \"06:00\"." },
     "span": {

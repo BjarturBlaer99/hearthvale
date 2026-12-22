@@ -64,6 +64,10 @@ extends SceneTree
 ## A sketch may have a "legend" of its own (the Homestead's has): each character it names lays
 ## [kind, height] in its cell, and every other character leaves the map's base showing. Its
 ## "marks" then say which characters are spawn markers (character -> marker kind).
+## A map may have a "zone" (the wasteland pivot, N6: the three countryside maps): the characters
+## of its sketch that are cells of its zone, where the ground can be changed. The baker writes
+## them into the scene as the area's `zone_rows` (Zone reads them); such a sketch has an empty
+## "legend", so it lays no tile and only marks cells. Nothing is scattered on a marked cell.
 ## A map may name its "wall" and "face" (the Ember Hollow's basalt): the wall kind that shows
 ## its face where floor lies south of it, and that face (default the quarry's cave wall).
 ## Optional looks, on the Decor layer (never read for movement):
@@ -686,6 +690,47 @@ const MAPS: Dictionary = {
 			[34, 6, 4, 1, "rails"],
 		],
 		"scatter": {"seed": 13, "kinds": [["tuft", 8], ["flowers_red", 1], ["flowers_yellow", 2], ["flowers_blue", 1], ["pebbles", 1]]},
+		# N6, the zone (docs/progress/N6-plan.md): a sketch that lays no tile ("legend" is empty).
+		# "#" is a cell of the zone, where the ground can be dug; "w" dead scrub, "b" thorn and "r"
+		# rubble stand on zone cells and are cleared for good; "t" is old timber, outside the zone,
+		# back after its days. "." is kept clear: roads and their verges, the ways in, everything
+		# that stands and the cells round it, and the ways between them (tests/world/zones_test.gd
+		# holds that the zone, walled up, cuts off nothing).
+		"legend": {},
+		"marks": {"w": "weeds", "b": "bush", "r": "rock", "t": "timber"},
+		"zone": "#wbr",
+		"sketch": [
+			"........................................",
+			".###.####...####......####...#####b.....",
+			".###.#r##.t.####......##w#...######.....",
+			".###...##...#........#####...######.....",
+			".###...#####r........#####...######.....",
+			".###...######........########w#####.....",
+			".#######w##..........###...######b......",
+			".w#########........#####...###..........",
+			".########..........####.................",
+			"........................................",
+			"........................................",
+			"........................................",
+			"................................t.......",
+			"...........##...........................",
+			"...........##...........................",
+			"...........##...........................",
+			"...........##...........................",
+			"........................................",
+			"........................................",
+			"........................................",
+			"........................................",
+			".##............#w.......................",
+			".##...........###.......................",
+			".##...........###...................###.",
+			".##.............##..................###.",
+			".#..............#r..................###.",
+			".#......................#######.........",
+			".#...#####r###..........###w###b###.t...",
+			".#############..........###########.....",
+			"........................................",
+		],
 	},
 	"old_wood": {
 		"scene": "res://world/areas/old_wood/old_wood.tscn",
@@ -747,6 +792,47 @@ const MAPS: Dictionary = {
 			[35, 15, 1, 1, "flowers_blue"],
 		],
 		"scatter": {"seed": 17, "kinds": [["tuft", 10], ["mushroom", 4], ["pebbles", 2], ["flowers_blue", 1]]},
+		# N6, the zone (docs/progress/N6-plan.md): a sketch that lays no tile ("legend" is empty).
+		# "#" is a cell of the zone, where the ground can be dug; "w" dead scrub, "b" thorn and "r"
+		# rubble stand on zone cells and are cleared for good; "t" is old timber, outside the zone,
+		# back after its days. "." is kept clear: roads and their verges, the ways in, everything
+		# that stands and the cells round it, and the ways between them (tests/world/zones_test.gd
+		# holds that the zone, walled up, cuts off nothing).
+		"legend": {},
+		"marks": {"w": "weeds", "b": "bush", "r": "rock", "t": "timber"},
+		"zone": "#wbr",
+		"sketch": [
+			"........................................",
+			".w###.###......................########.",
+			".####.###......................######b#.",
+			".##...###......................########.",
+			".##.t.###.......................#######.",
+			".##...###.......................#w#####.",
+			".#########......................##...##.",
+			".#########..................######.t.##.",
+			".#########..................######...##.",
+			".#b##...#######.........................",
+			".####...#######.........................",
+			".####...................................",
+			".########...............................",
+			".########............###................",
+			".#...###.............###...##...........",
+			".#...........##r#############...........",
+			".#...........##############r#...........",
+			".##...........#######w#######...........",
+			".#w............#####....####...##...###.",
+			".##............#####....####...##...###.",
+			".##............#####......##...##...###.",
+			".######...................#######...###.",
+			".########.....................#########.",
+			".######w#.......................#######.",
+			".##b#####.......................#######.",
+			".##...##########........#####...#######.",
+			".##...##########......###...###########.",
+			".##...##########......##r.t.###########.",
+			".##...##w#######......###...#######r###.",
+			"........................................",
+		],
 	},
 	# Willowmere (2026-11-17, tests/world/willowmere_test.gd): a marsh east of Hearthvale, the
 	# size of the North Fields. Water is the base and blocks, and so do the deep reeds; the
@@ -970,6 +1056,45 @@ const MAPS: Dictionary = {
 			[9, 19, 1, 1, "lily"],
 		],
 		"scatter": {"seed": 11, "kinds": [["tuft", 9], ["flowers_red", 1], ["flowers_yellow", 1], ["flowers_blue", 1], ["mushroom", 1], ["pebbles", 2]]},
+		# N6, the zone (docs/progress/N6-plan.md): a sketch that lays no tile ("legend" is empty).
+		# "#" is a cell of the zone, where the ground can be dug; "w" dead scrub, "b" thorn and "r"
+		# rubble stand on zone cells and are cleared for good; "t" is old timber, outside the zone,
+		# back after its days. "." is kept clear: roads and their verges, the ways in, everything
+		# that stands and the cells round it, and the ways between them (tests/world/zones_test.gd
+		# holds that the zone, walled up, cuts off nothing).
+		"legend": {},
+		"marks": {"w": "weeds", "b": "bush", "r": "rock", "t": "timber"},
+		"zone": "#wbr",
+		"sketch": [
+			"........................................",
+			".###w#######............................",
+			".#####...###............................",
+			".#####...###.t.##.......................",
+			".#####...###...##.......................",
+			".##......##w#####.......................",
+			".##.......#######.......................",
+			".##.......#####.........................",
+			".######...#####.........................",
+			".....##...#####.........................",
+			".....##.....#####.......................",
+			".....####......##.......................",
+			".######w#......##.......................",
+			".r...###.......##................###....",
+			".#...######....##................#r#....",
+			".#...######....##................###....",
+			".###...........##................##.....",
+			".###........###########.................",
+			".##b........####...####.................",
+			".###........b###...w######...........##.",
+			".#.................#######...........w#.",
+			".#..............###...##w#...........##.",
+			".#..............###...####...........##.",
+			".#r.............###...........###.....#.",
+			".######.........######.......#####....#.",
+			".##########.t.###b####.....###...##...#.",
+			".##########...########.....#r#.t.######.",
+			"........................................",
+		],
 	},
 	# The Old Quarry's entrance hall: the way out, the lift, the first ladder down, two rocks to try a pickaxe on.
 	"quarry": {
@@ -1312,6 +1437,8 @@ func _bake(map: Dictionary) -> Error:
 	if decor_error != OK:
 		root.free()
 		return decor_error
+	if map.has("zone"):
+		root.set(&"zone_rows", _zone_rows(map))
 	var out: PackedScene = PackedScene.new()
 	var error: Error = out.pack(root)
 	if error == OK:
@@ -1348,6 +1475,19 @@ func _sketch_blocks(map: Dictionary) -> Array:
 				continue
 			var laid: Array = SKETCH_KINDS.get(row[x], [SKETCH_FLOOR, 0])
 			out.append([x, y, 1, 1, laid[1], laid[0]])
+	return out
+
+
+## The rows a map's "zone" stands for (N6): a row of text for each row of its sketch, Zone.IN
+## for each character its "zone" names and Zone.OUT for any other (Zone.from_rows reads them).
+func _zone_rows(map: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var zone: String = str(map.get("zone", ""))
+	for row: String in (map.get("sketch", []) as Array):
+		var line: String = ""
+		for x: int in row.length():
+			line += Zone.IN if zone.contains(row[x]) else Zone.OUT
+		out.append(line)
 	return out
 
 
@@ -1478,6 +1618,9 @@ func _decorate(root: Node, height_layer: TileMapLayer, map: Dictionary, props: D
 	if scatter.is_empty():
 		return OK
 	var avoid: Dictionary = _busy_cells(root)
+	# Nothing is scattered where a sketch's mark will stand (N6: scrub, thorn, rubble, timber).
+	for block: Array in _sketch_spawns(map):
+		avoid[Vector2i(block[0], block[1])] = true
 	var seed_value: int = int(scatter.get("seed", 1))
 	for cell: Vector2i in height_layer.get_used_cells():
 		var under: Vector2i = height_layer.get_cell_atlas_coords(cell)

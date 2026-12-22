@@ -19,6 +19,9 @@ extends Node2D
 ## The axe strikes it with `strike()`, at the stroke's blow, and a better axe's blow counts for
 ## more of its hits; the sword only knocks on it (a dull sound, and `knocked` tells the area,
 ## which says why once a visit). A bomb still breaks it.
+## Since the wasteland pivot's N6 "returns" may be a number of days (old timber: 4): cut, it is
+## back that many mornings on, the day kept in the same flag (BreakableReturns). And "never"
+## holds on the maps with a zone too (dead scrub, thorn), each map's own Land keeping the cell.
 
 ## A blow of the sword knocked on it, and it wants an axe.
 signal knocked
@@ -79,7 +82,7 @@ func _ready() -> void:
 	hits_left = maxi(int(data.get("hits", 1)), 1)
 	# One that comes back only in the morning, and was broken today, is gone already; and so
 	# is one that never comes back, once it has been cleared.
-	broken = (is_daily() and cut_today()) or (is_for_good() and GameState.is_debris_cleared(area_id, cell()))
+	broken = (keeps_day() and cut_today()) or (is_for_good() and GameState.is_debris_cleared(area_id, cell()))
 	hurt_box = HurtBox.new()
 	hurt_box.team = &"enemy"
 	hurt_box.radius = 6.0
@@ -119,19 +122,32 @@ func is_daily() -> bool:
 
 
 ## Whether, once cleared, it never comes back (its data's "returns": "never"): the overgrowth
-## of the hero's land.
+## of the hero's land, and the dead scrub and thorn of the maps with a zone.
 func is_for_good() -> bool:
 	return str(data.get("returns", "")) == NEVER
 
 
-## The flag a daily one keeps the day it was broken in: "cut/<area>/<x>,<y>".
+## How many mornings after it is cut it is back (BreakableReturns.days): 0 on every visit, 1
+## for a daily one, its data's number (old timber), or -1 for one gone for good.
+func days_away() -> int:
+	return BreakableReturns.days(data)
+
+
+## Whether it waits for a morning to come back (daily, or after its days): the flag keeps the
+## day it was cut.
+func keeps_day() -> bool:
+	return BreakableReturns.keeps_day(data)
+
+
+## The flag one that waits for a morning keeps the day it was broken in: "cut/<area>/<x>,<y>".
 func cut_flag() -> StringName:
 	return StringName("cut/%s/%d,%d" % [area_id, cell().x, cell().y])
 
 
-## Broken today: there is nothing here until tomorrow.
+## Cut, and not back yet: there is nothing here until its morning comes (tomorrow's, for a
+## daily one).
 func cut_today() -> bool:
-	return int(GameState.get_flag(cut_flag(), 0)) >= GameState.day
+	return BreakableReturns.is_gone(data, int(GameState.get_flag(cut_flag(), 0)), GameState.day)
 
 
 ## Whether a blow of `kind` only knocks on it: the sword on wood, which wants an axe.
@@ -208,7 +224,7 @@ func smash() -> Node2D:
 func _give_way() -> void:
 	broken = true
 	hurt_box.enabled = false
-	if is_daily():
+	if keeps_day():
 		GameState.set_flag(cut_flag(), GameState.day)
 	elif is_for_good():
 		GameState.clear_debris(area_id, cell())

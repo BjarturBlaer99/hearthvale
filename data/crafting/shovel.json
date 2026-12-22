@@ -1,0 +1,22 @@
+{
+	"id": "shovel",
+	"station": "workbench",
+	"order": 21,
+	"needs": [
+		{
+			"item": "scrap",
+			"count": 4
+		},
+		{
+			"item": "wood",
+			"count": 2
+		}
+	],
+	"makes": {
+		"item": "shovel",
+		"count": 1
+	},
+	"unlock": {
+		"found": "scrap"
+	}
+}

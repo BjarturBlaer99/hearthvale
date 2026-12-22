@@ -6,9 +6,9 @@ extends RefCounted
 ## most, one lying (a path, a floor, a flower bed) and one standing (a fence, a gate, a lamp
 ## post, a sapling), each an item's id, and for a sapling the mornings it has seen. Cells are
 ## the map's own. It knows nothing of what an item is: Placement says what fits where.
-## Until N4 these three layers were the Homestead's own, and the homestead is still the only map
-## with a Land (GameState.homestead().land); N6 gives one to each map with a zone, and adds the
-## cells he has dug. The save keeps each under "land": { "<area>": to_dict() }.
+## Until N4 these three layers were the Homestead's own (GameState.homestead().land). Since N6
+## each map with a zone has a Land too (GameState.land_of), and a fourth layer: the cells he has
+## dug with the shovel, for good. The save keeps each under "land": { "<area>": to_dict() }.
 
 ## The cells cleared for good: key ("x,y", as Farm keeps its cells) -> true.
 var _cleared: Dictionary = {}
@@ -16,6 +16,8 @@ var _cleared: Dictionary = {}
 var _lying: Dictionary = {}
 ## What stands in a cell: key -> { "item": id (String), "age": mornings seen (a sapling's) }.
 var _standing: Dictionary = {}
+## The cells dug with the shovel, for good (N6): key -> true.
+var _dug: Dictionary = {}
 
 
 ## Whether what stood in `cell` has been cleared.
@@ -41,6 +43,34 @@ func cleared_count() -> int:
 func cleared_cells() -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for cell_key: String in _cleared:
+		out.append(Farm.cell_of(cell_key))
+	out.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	return out
+
+
+## Whether `cell` has been dug.
+func is_dug(cell: Vector2i) -> bool:
+	return _dug.has(Farm.key(cell))
+
+
+## `cell` is dug, for good. Returns whether that is news: false for a cell dug already, or one
+## that is no cell at all.
+func dig(cell: Vector2i) -> bool:
+	if cell.x < 0 or cell.y < 0 or is_dug(cell):
+		return false
+	_dug[Farm.key(cell)] = true
+	return true
+
+
+## How many cells have been dug.
+func dug_count() -> int:
+	return _dug.size()
+
+
+## The cells dug, row by row.
+func dug_cells() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for cell_key: String in _dug:
 		out.append(Farm.cell_of(cell_key))
 	out.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
 	return out
@@ -138,7 +168,8 @@ func grow(mornings: Dictionary) -> bool:
 
 
 ## What a save keeps of it: "cleared" always, "lying" and "standing" only when something is
-## set down (so a land with nothing set down reads { "cleared": [...] }).
+## set down, and "dug" only when a cell is dug (so a land with nothing set down or dug reads
+## { "cleared": [...] }, as it did before N6).
 func to_dict() -> Dictionary:
 	var cleared: Array = []
 	for cell: Vector2i in cleared_cells():
@@ -157,6 +188,11 @@ func to_dict() -> Dictionary:
 		standing[Farm.key(thing["cell"])] = entry
 	if not standing.is_empty():
 		out["standing"] = standing
+	var dug: Array = []
+	for cell: Vector2i in dug_cells():
+		dug.append(Farm.key(cell))
+	if not dug.is_empty():
+		out["dug"] = dug
 	return out
 
 
@@ -169,8 +205,15 @@ func load_saved(saved: Variant, layer_of: Callable = Callable()) -> void:
 	_cleared.clear()
 	_lying.clear()
 	_standing.clear()
+	_dug.clear()
 	if typeof(saved) != TYPE_DICTIONARY:
 		return
+	# Dug cells (N6): a save from before them has none.
+	var dug: Variant = (saved as Dictionary).get("dug")
+	if typeof(dug) == TYPE_ARRAY:
+		for cell_key: Variant in (dug as Array):
+			if typeof(cell_key) == TYPE_STRING:
+				dig(Farm.cell_of(str(cell_key)))
 	var cleared: Variant = (saved as Dictionary).get("cleared")
 	if typeof(cleared) == TYPE_ARRAY:
 		for cell_key: Variant in (cleared as Array):
@@ -194,7 +237,7 @@ func load_saved(saved: Variant, layer_of: Callable = Callable()) -> void:
 
 ## Whether nothing has been done to this land.
 func is_untouched() -> bool:
-	return _cleared.is_empty() and _lying.is_empty() and _standing.is_empty()
+	return _cleared.is_empty() and _lying.is_empty() and _standing.is_empty() and _dug.is_empty()
 
 
 ## Whether `item_id` belongs on `layer`, by `layer_of` (anything does, if there is none to ask).

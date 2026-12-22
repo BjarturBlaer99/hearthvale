@@ -126,6 +126,10 @@ const NIGHT_POOL: float = 0.78
 ## area (the mine's floors: its entrance hall). Empty: at this area's own entrance.
 @export var fall_area: StringName
 @export var fall_entry: StringName
+## The map's zone (the wasteland pivot, N6): a row of text for each row of cells, Zone.IN for a
+## cell where the ground can be changed. Written by the map baker from the map's sketch
+## (tools/greybox/build_maps.gd, "zone"); empty on a map with no zone.
+@export var zone_rows: PackedStringArray = []
 
 var grid: HeightGrid
 var terrain: TerrainQuery
@@ -166,6 +170,10 @@ var plot: FarmPlot
 ## stands, and the mode he sets it down in. Null anywhere else.
 var placed: PlacedThings
 var build: BuildMode
+## The cells of this map where the ground can be changed (N6): empty on a map with no zone.
+var zone: Zone = Zone.new()
+## The earth he has dug here, drawn over the ground (N6). Null on a map with no zone.
+var dug: DugEarth
 ## The buildings of the hero's land (the Homestead, phase 3): null anywhere else.
 var buildings: PlacedBuildings
 ## The animals here (the Homestead, phase 4): on his land those out in their pastures, in a
@@ -277,6 +285,7 @@ func _ready() -> void:
 	terrain = TerrainQuery.new(grid)
 	for pit: Vector2i in HeightGridBuilder.pit_cells(height_layer):
 		terrain.set_pit(pit)
+	zone = Zone.from_rows(zone_rows)
 	spawn_markers()
 	roll_rocks()
 	for child: Node in interactables.get_children():
@@ -332,6 +341,7 @@ func _ready() -> void:
 	update_room(true)
 	_add_ambience()
 	_add_building()
+	_add_dug_earth()
 	_add_ground_detail()
 	_add_animals()
 	_add_shadow_batch()
@@ -533,7 +543,7 @@ func roll_rocks() -> int:
 	var standing: Array[Rock] = rocks()
 	if standing.is_empty():
 		return 0
-	if GameState.homestead_rules().is_land(area_id):
+	if GameState.rock_rules(area_id) != null:
 		return _stand_land_rocks(standing)
 	var cells: Array[Vector2i] = []
 	for rock: Rock in standing:
@@ -568,10 +578,11 @@ func _open_rock_cells(cells: Array[Vector2i]) -> Array[Vector2i]:
 	return MineRolls.open_cells(grid, cells, PlayerMotor.cell_of(marker.position))
 
 
-## The rocks of the hero's land (the Homestead): each is the kind its marker said, with that
-## kind's blows, and one cleared on any day before is gone for good. Returns how many stand.
+## The rocks of the hero's land (the Homestead) and of a map with a zone (N6: rubble): each is
+## the kind its marker said, with that kind's blows, and one cleared on any day before is gone
+## for good. Returns how many stand.
 func _stand_land_rocks(standing: Array[Rock]) -> int:
-	var rules: HomesteadRules = GameState.homestead_rules()
+	var rules: HomesteadRules = GameState.rock_rules(area_id)
 	var whole: int = 0
 	for rock: Rock in standing:
 		var kind: StringName = rules.rock_kind(rock.kind)
@@ -583,11 +594,12 @@ func _stand_land_rocks(standing: Array[Rock]) -> int:
 	return whole
 
 
-## What stands on the hero's land to be cleared (the Homestead): its whole weeds, bushes,
-## logs, stumps, rocks and boulders. Nothing, anywhere else.
+## What stands on the hero's land to be cleared for good (the Homestead): its whole weeds,
+## bushes, logs, stumps, rocks and boulders; and on a map with a zone (N6) its dead scrub, thorn
+## and rubble. Nothing, anywhere else.
 func debris() -> Array[Node2D]:
 	var out: Array[Node2D] = []
-	if not GameState.homestead_rules().is_land(area_id):
+	if not GameState.has_land(area_id):
 		return out
 	for child: Node in interactables.get_children():
 		if child is Rock and not (child as Rock).broken:
@@ -608,8 +620,8 @@ func debris_at(cell: Vector2i) -> Node2D:
 ## Whether `rock` wants a better pickaxe than `pick`: a boulder of the hero's land, or a rock
 ## of the mine that wants one (Ember Ore, the lava cavern plan's L9).
 func _is_too_hard(rock: Rock, pick: Dictionary) -> bool:
-	var rules: HomesteadRules = GameState.homestead_rules()
-	if rules.is_land(area_id):
+	var rules: HomesteadRules = GameState.rock_rules(area_id)
+	if rules != null:
 		return rules.is_too_hard(rock.kind, pick, DataRegistry.get_item(rules.wants(rock.kind)))
 	var mine: MineRules = GameState.mine_rules()
 	return mine.is_too_hard(rock.kind, pick, DataRegistry.get_item(mine.wants(rock.kind)))
@@ -704,7 +716,7 @@ func _on_knocked() -> void:
 ## It leaves what it held lying in its cell, and a rock of ore may leave one more (the chance
 ## his Mining gives, rolled by `roll_extra_ore`).
 func _on_rock_broken(rock: Rock) -> void:
-	if GameState.homestead_rules().is_land(area_id):
+	if GameState.rock_rules(area_id) != null:
 		_on_land_rock_broken(rock)
 		return
 	var rules: MineRules = GameState.mine_rules()
@@ -716,10 +728,11 @@ func _on_rock_broken(rock: Rock) -> void:
 	_leave_lying(rules.gives(rock.kind), 2 if extra else 1, rock.position)
 
 
-## A rock of the hero's land gave way (the Homestead): it is gone for good, and what its kind
-## leaves lies in its cell. Plain stone is no more practice at mining here than in the quarry.
+## A rock of the hero's land gave way (the Homestead), or rubble on a map with a zone (N6): it is
+## gone for good, and what its kind leaves lies in its cell. Plain stone is no more practice at
+## mining here than in the quarry.
 func _on_land_rock_broken(rock: Rock) -> void:
-	var rules: HomesteadRules = GameState.homestead_rules()
+	var rules: HomesteadRules = GameState.rock_rules(area_id)
 	GameState.clear_debris(area_id, rock.cell())
 	GameState.practise(Skills.MINING, Skills.ROCK)
 	at_the_blow(func() -> void: EventBus.sound.emit(&"rock_break"))
@@ -1299,12 +1312,14 @@ func use_hand() -> bool:
 
 
 ## Whether the hero faces what the tool or seed `item` is for: a rock for the pickaxe, wood
-## for the axe, his plot or water for the rest.
+## for the axe, ground that can be dug for the shovel, his plot or water for the rest.
 func faces_work(item: Dictionary) -> bool:
 	if ToolUse.kind_of(item) == ToolUse.PICK:
 		return rock_in_front() != null
 	if ToolUse.kind_of(item) == ToolUse.CHOP:
 		return wood_in_front() != null
+	if ToolUse.kind_of(item) == ToolUse.DIG:
+		return dig_use(player.front_cell())["does"] == Digging.DIG
 	return faces_farm_work()
 
 
@@ -1376,6 +1391,18 @@ func _add_building() -> void:
 	move_child(build, hud.get_index())
 	build.setup(self)
 	build.closed.connect(_on_item_menu_closed)
+
+
+## On a map with a zone (N6): the earth he has dug there is drawn, just over the ground and its
+## shading, under everyone who walks on it. (Any other area has none.)
+func _add_dug_earth() -> void:
+	if zone.is_empty() or not GameState.zone_rules().has_zone(area_id):
+		return
+	dug = DugEarth.new()
+	dug.name = "DugEarth"
+	add_child(dug)
+	move_child(dug, _shading.get_index() + 1)
+	dug.setup(self)
 
 
 ## The shadows of the grass, the pots, the overgrowth and the rocks, drawn together by one node
@@ -1546,6 +1573,8 @@ func _use_tool(item: Dictionary) -> bool:
 		return _swing_pick(item)
 	if ToolUse.kind_of(item) == ToolUse.CHOP:
 		return _swing_axe(item)
+	if ToolUse.kind_of(item) == ToolUse.DIG:
+		return _dig(item)
 	var front: Vector2i = player.front_cell()
 	var holds: Dictionary = DataRegistry.get_item(StringName(Inventory.ammo_for(item)))
 	var held: StringName = StringName(str(holds.get("id", "")))
@@ -1615,6 +1644,69 @@ func _use_tool(item: Dictionary) -> bool:
 				Burst.spawn(interactables, GridBody.cell_center(front), &"dust", 0.6)
 				EventBus.sound.emit(&"plant"))
 	_show_stroke(item, ToolStroke.of_use(use["does"]), Vector2(front) * GridBody.TILE)
+	player.sync_from_motor()
+	return true
+
+
+## What `cell` is to the shovel (N6): Digging.SOLID for what is no ground to stand on (water, a
+## wall, a ledge, stairs, off the map) and for a cell something fills that can't be cleared (a
+## sign, a chest, a heap, a person); Digging.ROAD for a road or a path; else Digging.GROUND.
+func dig_ground(cell: Vector2i) -> StringName:
+	if not grid.in_bounds(cell) or grid.is_solid(cell) or grid.is_ramp(cell) or terrain.is_pit(cell):
+		return Digging.SOLID
+	if terrain.is_occupied(cell) and not _clearable_at(cell):
+		return Digging.SOLID
+	if height_layer.get_cell_atlas_coords(cell).y == GreyboxTiles.ROW_PATH:
+		return Digging.ROAD
+	return Digging.GROUND
+
+
+## What a use of the shovel on `cell` would do (Digging.decide): { "does", "says" }.
+func dig_use(cell: Vector2i) -> Dictionary:
+	return Digging.decide(_clearable_at(cell), not zone.is_empty(), dig_ground(cell), zone.has(cell), GameState.is_dug(area_id, cell))
+
+
+## Whether something that a blow clears stands whole in `cell`: a breakable or a rock.
+func _clearable_at(cell: Vector2i) -> bool:
+	for child: Node in interactables.get_children():
+		if child is Rock and not (child as Rock).broken and (child as Rock).cell() == cell:
+			return true
+		if child is Breakable and (child as Breakable).occupies() and (child as Breakable).cell() == cell:
+			return true
+	return false
+
+
+## Digs with the shovel on the item button (the wasteland pivot, N6): the top comes off the cell
+## the hero faces, if it is a cell of this map's zone with nothing on it. It is dug for good
+## (GameState.dig), stays flat ground, and can't be dug again. A use costs energy; what the
+## cell gives (GameState.dig_find: the same in this save whenever it is dug) lies there as an
+## ItemDrop, to be walked onto, so a full pack loses nothing. Says why and costs nothing where
+## it can't be done. No skill rises. Returns whether he dug.
+func _dig(item: Dictionary) -> bool:
+	var front: Vector2i = player.front_cell()
+	var use: Dictionary = dig_use(front)
+	if use["does"] == Digging.NOTHING:
+		EventBus.sound.emit(&"nope")
+		hud.show_message(str(use["says"]))
+		return false
+	if not player.motor.attack(player.facing_direction(), ToolUse.time_of(item), ToolStroke.BLOW):
+		return false
+	_blow_waits = true
+	GameState.spend_energy(GameState.energy_cost(EnergyRules.DIG))
+	# Dug now, shown when the shovel comes down.
+	if dug != null:
+		dug.hold(front)
+	GameState.dig(area_id, front)
+	var found: Dictionary = GameState.dig_find(area_id, front)
+	if not found.is_empty():
+		_leave_lying(StringName(str(found["item"])), int(found["count"]), Vector2(front) * GridBody.TILE)
+		hud.show_message(Digging.FOUND_WORDS % GameState.found_words([found]))
+	at_the_blow(func() -> void:
+		if dug != null:
+			dug.let_go()
+		Burst.spawn(interactables, GridBody.cell_center(front), &"clods")
+		EventBus.sound.emit(&"hoe"))
+	_show_stroke(item, ToolStroke.HOE, Vector2(front) * GridBody.TILE)
 	player.sync_from_motor()
 	return true
 

@@ -104,6 +104,8 @@
     { "id": "ditch_water", "name": "Ditch Water", "type": "drink", "icon": "ditch_water", "stackable": true, "max_stack": 4, "stats": { "foul": true } },
     { "id": "scrap", "name": "Scrap", "type": "material", "icon": "scrap", "stackable": true, "max_stack": 100 },
     { "id": "wire", "name": "Engine Wire", "type": "material", "icon": "wire", "stackable": true, "max_stack": 60 },
-    { "id": "glass", "name": "Lamp Glass", "type": "material", "icon": "glass", "stackable": true, "max_stack": 60 }
+    { "id": "glass", "name": "Lamp Glass", "type": "material", "icon": "glass", "stackable": true, "max_stack": 60 },
+    { "id": "shovel", "name": "Shovel", "type": "tool", "icon": "shovel", "stats": { "tool": "dig", "cooldown": 0.4 } },
+    { "id": "clay", "name": "Clay", "type": "material", "icon": "clay", "stackable": true, "max_stack": 100 }
   ]
 }

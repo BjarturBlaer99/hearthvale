@@ -115,6 +115,11 @@ var _store: Store
 ## His homestead (2026-11-17): what he has cleared from the land for good. Saved.
 var _homestead: Homestead
 var _homestead_rules: HomesteadRules
+## What he has done to the ground of each map with a zone (the wasteland pivot, N6): what he
+## has cleared for good, and what he has dug. Made when first asked for. Saved, each under
+## "land": { "<area>": ... }, once something has been done there.
+var _lands: Dictionary[StringName, Land] = {}
+var _zone_rules: ZoneRules
 ## The land as it is before he does anything to it (LandSurvey), read once a run.
 var _land_map: LandMap
 ## What the morning has to say (the Homestead: a building finished), until an area says it.
@@ -900,20 +905,101 @@ func homestead_rules() -> HomesteadRules:
 	return _homestead_rules
 
 
-## Whether what stood at `cell` of `area` has been cleared for good. Only his land keeps such
-## a thing: anywhere else nothing is ever cleared for good.
+## The zones' rules (data/rules/zones.json; N6): which maps have a zone, their rocks, and what
+## a dug cell may give.
+func zone_rules() -> ZoneRules:
+	if _zone_rules == null:
+		_zone_rules = ZoneRules.new(DataRegistry.get_rules(DataRegistry.RULES_ZONES))
+	return _zone_rules
+
+
+## Whether `area` is a map whose ground he can change for good: his own land, or a map with a
+## zone (N6). "Is this his own land?" is still homestead_rules().is_land(area): buildings,
+## animals and, until N7, everything that is set down belong there alone.
+func has_land(area: StringName) -> bool:
+	return homestead_rules().is_land(area) or zone_rules().has_zone(area)
+
+
+## What he has done to the ground of `area`: his own land's (the homestead's), a zone map's, or
+## null for a map that keeps nothing (the village, the marsh, the quarry, a dungeon).
+func land_of(area: StringName) -> Land:
+	if homestead_rules().is_land(area):
+		return homestead().land
+	if not zone_rules().has_zone(area):
+		return null
+	if not _lands.has(area):
+		_lands[area] = Land.new()
+	return _lands[area]
+
+
+## The rules of the rocks that stand on the ground of `area` and are gone for good once broken:
+## the homestead's on his own land, the zones' on a zone map, or null (the mine's rocks are
+## rolled each day: MineRules).
+func rock_rules(area: StringName) -> HomesteadRules:
+	if homestead_rules().is_land(area):
+		return homestead_rules()
+	return zone_rules().rocks if zone_rules().has_zone(area) else null
+
+
+## Whether what stood at `cell` of `area` has been cleared for good. Only his land and the
+## maps with a zone keep such a thing: anywhere else nothing is ever cleared for good.
 func is_debris_cleared(area: StringName, cell: Vector2i) -> bool:
-	return homestead_rules().is_land(area) and homestead().is_cleared(cell)
+	var land: Land = land_of(area)
+	return land != null and land.is_cleared(cell)
 
 
-## What stood at `cell` of `area` (weeds, a bush, a log, a stump, a rock, a boulder) is
-## cleared, for good: no morning brings it back. Returns whether that is news; it never is
-## off his land, or for a cell cleared already.
+## What stood at `cell` of `area` (weeds, a bush, a log, a stump, a rock, a boulder; on a zone
+## map dead scrub, thorn, rubble) is cleared, for good: no morning brings it back. Returns
+## whether that is news; it never is on a map that keeps no land, or for a cell cleared
+## already. His own land tells EventBus.homestead_changed, a zone map EventBus.land_changed.
 func clear_debris(area: StringName, cell: Vector2i) -> bool:
-	if not homestead_rules().is_land(area) or not homestead().clear(cell):
+	var land: Land = land_of(area)
+	if land == null or not land.clear(cell):
 		return false
-	EventBus.homestead_changed.emit()
+	_land_changed(area)
 	return true
+
+
+## Whether `cell` of `area` has been dug with the shovel (N6).
+func is_dug(area: StringName, cell: Vector2i) -> bool:
+	var land: Land = land_of(area)
+	return land != null and land.is_dug(cell)
+
+
+## `cell` of `area` is dug with the shovel, for good (N6): it stays flat ground, and it can't be
+## dug again. Whether the cell is in the map's zone is the area's to ask first (Digging.decide);
+## here it is refused only off the zone maps, and for a cell dug already. Returns whether it
+## was dug.
+func dig(area: StringName, cell: Vector2i) -> bool:
+	if not zone_rules().has_zone(area) or not land_of(area).dig(cell):
+		return false
+	_land_changed(area)
+	return true
+
+
+## What digging `cell` of `area` brings up in this save: { "item", "count" }, or {} for earth
+## and nothing else. Rolled from the save's own number and the place (Digging.roll), so it is
+## the same whenever it is asked.
+func dig_find(area: StringName, cell: Vector2i) -> Dictionary:
+	return Digging.roll(mine().number, Digging.place(area, cell), zone_rules().dig_table())
+
+
+func _land_changed(area: StringName) -> void:
+	if homestead_rules().is_land(area):
+		EventBus.homestead_changed.emit()
+	else:
+		EventBus.land_changed.emit(area)
+
+
+## What the save keeps under "land": his own land's cells always, and a zone map's once
+## something has been done there (so a save with nothing done on the zones reads as it did
+## before N6).
+func _lands_saved() -> Dictionary:
+	var out: Dictionary = {String(homestead_rules().area): homestead().land.to_dict()}
+	for area: StringName in zone_rules().areas():
+		if _lands.has(area) and not _lands[area].is_untouched():
+			out[String(area)] = _lands[area].to_dict()
+	return out
 
 
 ## Sets one `item_id` (a placeable he carries) down in `cell` of `area`: it leaves the pack
@@ -1750,6 +1836,7 @@ func clear() -> void:
 	_room_furnaces.clear()
 	_room_stores.clear()
 	_homestead = null
+	_lands.clear()
 	morning_news.clear()
 	found.clear()
 	flags.clear()
@@ -1797,7 +1884,7 @@ func to_dict() -> Dictionary:
 		"farm": farm().to_dict(),
 		"mine": mine().to_dict(),
 		"home": {"furnace": furnace().to_dict(), "chest": store().to_list()},
-		"land": {String(homestead_rules().area): homestead().land.to_dict()},
+		"land": _lands_saved(),
 		"homestead": _homestead_saved(),
 		"found": _found_list(),
 		"skills": _json_safe(skill_points),
@@ -1925,6 +2012,12 @@ func from_dict(data: Dictionary) -> void:
 	homestead().load_saved(saved_home, func(item_id: String) -> StringName: return Placement.layer_of(DataRegistry.get_item(StringName(item_id))),
 		func(building: String) -> bool: return DataRegistry.has_entry(&"buildings", StringName(building)),
 		func(kind: String) -> bool: return DataRegistry.has_entry(&"animals", StringName(kind)))
+	# The zone maps' lands (N6): each read where the save has one; a save from before them has
+	# done nothing there.
+	for area: StringName in zone_rules().areas():
+		var saved_zone: Variant = _dictionary(data.get("land")).get(String(area))
+		if typeof(saved_zone) == TYPE_DICTIONARY and not homestead_rules().is_land(area):
+			land_of(area).load_saved(saved_zone, func(item_id: String) -> StringName: return Placement.layer_of(DataRegistry.get_item(StringName(item_id))))
 	_load_rooms(_dictionary(data.get("homestead")))
 	# The silo holds so much hay and no more, whatever a save says.
 	homestead().hay = mini(homestead().hay, _most_hay())

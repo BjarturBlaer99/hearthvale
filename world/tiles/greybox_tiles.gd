@@ -227,14 +227,15 @@ const PROP_DECOR_KINDS: Array[String] = ["bucket", "laundry"]
 const MARKER_KINDS: Array[String] = ["grass", "pot", "chicken", "butterfly", "firefly", "rock", "branch", "stump"]
 ## The markers of what stands on the hero's land to be cleared (the Homestead), in atlas order
 ## on a row of their own: the first row of markers is full.
-const LAND_MARKER_KINDS: Array[String] = ["weeds", "bush", "log", "farm_stump", "boulder", "great_boulder", "meadow_grass"]
+## The row's last cell is the old timber of the maps with a zone (the wasteland pivot, N6).
+const LAND_MARKER_KINDS: Array[String] = ["weeds", "bush", "log", "farm_stump", "boulder", "great_boulder", "meadow_grass", "timber"]
 ## The marker a rock of the quarry grows from (the area makes a Rock of it), and a plain rock
 ## of the hero's land.
 const ROCK_MARKER: String = "rock"
 ## Every marker the area makes a Rock of: the land's boulders say their kind by their marker.
 const ROCK_MARKERS: Array[String] = ["rock", "boulder", "great_boulder"]
 ## Markers that become breakables (the rest become critters).
-const BREAKABLE_MARKERS: Array[String] = ["grass", "pot", "branch", "stump", "weeds", "bush", "log", "farm_stump", "meadow_grass"]
+const BREAKABLE_MARKERS: Array[String] = ["grass", "pot", "branch", "stump", "weeds", "bush", "log", "farm_stump", "meadow_grass", "timber"]
 ## Water's animation: frames, and how long each shows (seconds).
 const WATER_FRAMES: int = 4
 const WATER_FRAME_TIME: float = 0.4

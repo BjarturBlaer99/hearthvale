@@ -80,6 +80,12 @@
 			"order": 13,
 			"words": "A glint marks something the old world left.\nFace it and use {interact} to search it.",
 			"when": { "near": "searchable" }
+		},
+		{
+			"id": "the_shovel",
+			"order": 14,
+			"words": "Face open ground in the wilds; {use_hand} digs.\nDug earth stays dug, and may hold something.",
+			"when": { "holding": "shovel" }
 		}
 	]
 }

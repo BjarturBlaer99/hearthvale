@@ -31,6 +31,8 @@ const FRAMES: Dictionary = {
 	&"ember_ore": 81, &"ember_bar": 82, &"ember_pickaxe": 83, &"ember_hoe": 84, &"ember_watering_can": 85,
 	# The wasteland pivot's N4: the flask and its two waters, and what a search turns up.
 	&"flask": 86, &"sweet_water": 87, &"ditch_water": 88, &"scrap": 89, &"wire": 90, &"glass": 91,
+	# N6: the shovel, and the clay a dug cell may give.
+	&"shovel": 92, &"clay": 93,
 }
 
 

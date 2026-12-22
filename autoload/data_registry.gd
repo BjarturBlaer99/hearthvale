@@ -95,7 +95,8 @@ const RULES_MUSIC: StringName = &"music"
 const RULES_SCREEN: StringName = &"screen"
 const RULES_THIRST: StringName = &"thirst"
 const RULES_LAMPS: StringName = &"lamps"
-const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL, RULES_ATTACKS, RULES_SHIELD, RULES_MUSIC, RULES_SCREEN, RULES_THIRST, RULES_LAMPS]
+const RULES_ZONES: StringName = &"zones"
+const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL, RULES_ATTACKS, RULES_SHIELD, RULES_MUSIC, RULES_SCREEN, RULES_THIRST, RULES_LAMPS, RULES_ZONES]
 
 ## Enemy behaviour ids (EnemyBrains makes one brain per id) and drop-table entry types.
 const ENEMY_BEHAVIOURS: Array[String] = ["hopper", "archer", "flier", "warden", "shade", "wisp", "charger"]
@@ -108,8 +109,6 @@ const WEAK_POINTS: Array[String] = ["sword", "arrow", "bomb"]
 const BREAKS_ON: Array[String] = ["sword", "arrow", "bomb", "axe"]
 ## The bursts a breakable can throw up (Burst kinds).
 const BREAK_BURSTS: Array[String] = ["leaves", "shards", "dust", "spark", "sparkle", "splinters"]
-## What a breakable's "returns" may say (Breakable.RETURNS): back the next morning, or never.
-const BREAKABLE_RETURNS: Array[String] = ["daily", "never"]
 
 ## Condition type -> required fields (docs/data/CONDITIONS_AND_EFFECTS.md).
 const CONDITION_FIELDS: Dictionary = {
@@ -722,6 +721,9 @@ func _check_rules(rules: Dictionary) -> void:
 			problems = ThirstRules.problems(rules)
 		RULES_LAMPS:
 			problems = LampRules.problems(rules, func(place: String) -> bool: return ResourceLoader.exists(WorldPaths.scene_for(StringName(place))))
+		RULES_ZONES:
+			problems = ZoneRules.problems(rules, func(item_id: String) -> Dictionary: return _collections[&"items"].get(StringName(item_id), {}),
+				func(place: String) -> bool: return ResourceLoader.exists(WorldPaths.scene_for(StringName(place))))
 	for problem: String in problems:
 		errors.append("%s: rules '%s': %s" % [path, id, problem])
 
@@ -740,8 +742,8 @@ func _check_breakable(breakable: Dictionary) -> void:
 	var hits: Variant = breakable.get("hits", 1)
 	if (typeof(hits) != TYPE_INT and typeof(hits) != TYPE_FLOAT) or float(hits) != floorf(float(hits)) or int(hits) < 1:
 		errors.append("%s: %s 'hits' must be a whole number of 1 or more." % [path, label])
-	if breakable.has("returns") and not BREAKABLE_RETURNS.has(str(breakable["returns"])):
-		errors.append("%s: %s 'returns' must be 'daily' or 'never' (left out, it is back on every visit)." % [path, label])
+	if breakable.has("returns") and not BreakableReturns.is_valid(breakable["returns"]):
+		errors.append("%s: %s 'returns' must be 'daily', 'never' or a whole number of days, 2 or more (left out, it is back on every visit)." % [path, label])
 	_check_drops(path, label, breakable)
 
 

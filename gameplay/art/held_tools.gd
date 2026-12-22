@@ -5,7 +5,8 @@ extends RefCounted
 ## and is "<item>_<facing>_<pose>": the plain hoe, pickaxe and can, then the sprinkler, then
 ## the copper and iron ones, then the axes added after them (icons-axe-bar plan, step A1), plain,
 ## copper and iron, then the metals added later (the lava cavern plan's Ember tools, step 2):
-## the hoe, the pickaxe and the can in each. A test checks the order against art/sheets.json.
+## the hoe, the pickaxe and the can in each, then the shovel (the wasteland pivot, N6). A test
+## checks the order against art/sheets.json.
 ## The pictures are PixelLab's since the PixelLab art plan's phase F (2026-11-28): phase C's
 ## icons and the tools it drew upright, laid at the hero's hands for each pose by script.
 
@@ -31,6 +32,11 @@ const ADDED: Array = [
 ]
 ## The metals added after the axes, each its hoe, pickaxe and can at the sheet's end.
 const LATER_METALS: Array[String] = ["ember"]
+## The tools drawn after those, plain only, at the sheet's end: the shovel (the wasteland
+## pivot, N6), raised and struck as the hoe is.
+const LATER: Array = [
+	["shovel", [ToolStroke.RAISE, ToolStroke.STRIKE]],
+]
 ## Each item that is held: [the drawn tool, its metal ("" for plain)].
 const ITEMS: Dictionary = {
 	&"hoe": ["hoe", ""], &"copper_hoe": ["hoe", "copper"], &"iron_hoe": ["hoe", "iron"],
@@ -41,6 +47,7 @@ const ITEMS: Dictionary = {
 	&"axe": ["axe", ""], &"copper_axe": ["axe", "copper"], &"iron_axe": ["axe", "iron"],
 	&"ember_hoe": ["hoe", "ember"], &"ember_pickaxe": ["pickaxe", "ember"],
 	&"ember_watering_can": ["watering_can", "ember"],
+	&"shovel": ["shovel", ""],
 }
 
 static var _frames: Dictionary = {}
@@ -66,6 +73,8 @@ static func frame_names() -> Array[String]:
 			if METALLED.has(str(base[0])):
 				for frame_name: String in _names_of(str(base[0]), base[1]):
 					out.append("%s_%s" % [metal, frame_name])
+	for base: Array in LATER:
+		out.append_array(_names_of(str(base[0]), base[1]))
 	return out
 
 
