@@ -106,3 +106,24 @@ func _problems(rules: Dictionary) -> PackedStringArray:
 	return ZoneRules.problems(rules,
 		func(id: String) -> Dictionary: return DataRegistry.get_item(StringName(id)),
 		func(area: String) -> bool: return ["south_field", "north_fields", "old_wood", "village"].has(area))
+
+
+func test_a_map_holds_so_many_things() -> void:
+	# N7: the most things set down on one zone map, lying and standing together.
+	assert_int(ZoneRules.new(_rules()).most_things()).override_failure_message("rules that say nothing set no limit").is_equal(0)
+	var rules: Dictionary = _rules()
+	rules["most_things"] = 120
+	assert_int(ZoneRules.new(rules).most_things()).is_equal(120)
+	assert_array(Array(_problems(rules))).is_empty()
+	rules["most_things"] = -3
+	assert_int(ZoneRules.new(rules).most_things()).override_failure_message("never below none").is_equal(0)
+	assert_array(Array(_problems(rules))).contains(["'most_things' must be a whole number, 0 (no limit) or more."])
+	rules["most_things"] = "lots"
+	assert_int(ZoneRules.new(rules).most_things()).is_equal(0)
+	assert_array(Array(_problems(rules))).contains(["'most_things' must be a whole number, 0 (no limit) or more."])
+	rules["most_things"] = 2.5
+	assert_array(Array(_problems(rules))).contains(["'most_things' must be a whole number, 0 (no limit) or more."])
+	# The game's own: five hundred, the number the measure was made at.
+	assert_int(GameState.zone_rules().most_things()).is_equal(500)
+	assert_int(GameState.most_things(&"old_wood")).is_equal(500)
+	assert_int(GameState.most_things(&"homestead")).override_failure_message("his own land has no limit").is_equal(0)

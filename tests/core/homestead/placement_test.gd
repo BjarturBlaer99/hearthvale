@@ -15,7 +15,7 @@ const STONE: Dictionary = {"id": "stone", "name": "Stone", "type": "material", "
 
 
 func test_the_words_are_the_plans() -> void:
-	assert_str(Placement.NOT_LAND_WORDS).is_equal("You can only build on your own land.")
+	assert_str(Placement.NOT_LAND_WORDS).is_equal("You can only build on your own land or out in the wilds.")
 	assert_str(Placement.NO_GROUND_WORDS).is_equal("Nothing can stand there.")
 	assert_str(Placement.ROAD_WORDS).is_equal("That is the road.")
 	assert_str(Placement.DOORSTEP_WORDS).is_equal("That is a doorstep.")
@@ -164,17 +164,18 @@ func test_a_placeable_that_cant_be_used_is_reported() -> void:
 	])
 	var lying: Dictionary = {"id": "x", "type": "placeable", "icon": "x", "stackable": true, "stats": {"layer": "lying", "blocks": true, "joins": true}}
 	assert_array(Array(Placement.problems(lying, trees))).contains_exactly([
-		"'blocks' is for a standing thing: a lying one never blocks, joins, shines or grows.",
-		"'joins' is for a standing thing: a lying one never blocks, joins, shines or grows.",
+		"'blocks' is for a standing thing: a lying one never blocks, joins, shines, grows or is used.",
+		"'joins' is for a standing thing: a lying one never blocks, joins, shines, grows or is used.",
 	])
 	var odd: Dictionary = {"id": "x", "type": "placeable", "icon": "x", "stackable": true, "stats": {"layer": "standing", "blocks": "no", "joins": 1}}
-	assert_array(Array(Placement.problems(odd, trees))).contains_exactly(["'blocks' must be true or false.", "'joins' must be true or false."])
+	assert_array(Array(Placement.problems(odd, trees))).contains_exactly([
+		"'blocks' must be true or false.", "'joins' must be true or false, or the name of the group it joins (\"wall\")."])
 	# The registry reports them, with the file and the item.
 	var registry: Node = auto_free(DataRegistryScript.new())
 	var errors: String = "\n".join(registry.load_all("res://tests/fixtures/bad_placeables"))
 	assert_str(errors).contains("item 'floating_rug': a placeable's stats need 'layer': 'lying' or 'standing'.")
 	assert_str(errors).contains("item 'loose_post': a placeable must stack (it is counted on the build bar).")
-	assert_str(errors).contains("item 'glow_mat': 'light' is for a standing thing: a lying one never blocks, joins, shines or grows.")
+	assert_str(errors).contains("item 'glow_mat': 'light' is for a standing thing: a lying one never blocks, joins, shines, grows or is used.")
 	assert_str(errors).contains("item 'dark_lamp': 'light' needs a 'radius' above 0.")
 	assert_str(errors).contains("item 'quick_sprig': 'grows' needs 'mornings', a whole number of 3 or more (a picture a stage).")
 	assert_str(errors).contains("item 'quick_sprig': 'grows' names an unknown tree 'beanstalk'.")
@@ -215,14 +216,14 @@ func test_a_path_or_a_floor_covers_its_cell_and_a_flower_bed_does_not() -> void:
 
 
 func test_a_lamp_post_says_where_its_light_is_and_how_far_it_reaches() -> void:
-	assert_dict(Placement.light_of(LAMP)).is_equal({"at": Vector2(8, 3), "radius": 22.0, "strength": 0.3})
+	assert_dict(Placement.light_of(LAMP)).is_equal({"at": Vector2(8, 3), "radius": 22.0, "strength": 0.3, "always": false, "flickers": false, "fire": false})
 	assert_dict(Placement.light_of(FENCE)).override_failure_message("a fence gives none").is_empty()
 	assert_dict(Placement.light_of(PATH)).is_empty()
 	assert_dict(Placement.light_of({})).is_empty()
 	# Without a place for it the light is in the middle of its cell; without a strength, 0.3.
 	var plain: Dictionary = LAMP.duplicate(true)
 	plain["stats"]["light"] = {"radius": 30}
-	assert_dict(Placement.light_of(plain)).is_equal({"at": Vector2(8, 8), "radius": 30.0, "strength": 0.3})
+	assert_dict(Placement.light_of(plain)).is_equal({"at": Vector2(8, 8), "radius": 30.0, "strength": 0.3, "always": false, "flickers": false, "fire": false})
 	assert_bool(Placement.blocks(LAMP)).override_failure_message("a lamp post stands and blocks").is_true()
 	assert_array(Array(Placement.problems(LAMP, []))).is_empty()
 	plain["stats"]["light"] = {"radius": 30, "at": [8]}

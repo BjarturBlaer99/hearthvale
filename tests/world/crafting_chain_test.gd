@@ -169,6 +169,10 @@ func test_all_that_the_list_is_made_of_comes_from_the_mine_the_fields_or_the_ben
 	for kind: Dictionary in DataRegistry.entries(&"searchables"):
 		for line: Dictionary in kind.get("table", []):
 			given[str(line["item"])] = "searching: %s" % kind["id"]
+	# ...and what the shovel turns up in a zone (N6: clay above all, which N7's walls are made of).
+	for line: Dictionary in GameState.zone_rules().dig_table():
+		if line.has("item"):
+			given[str(line["item"])] = "digging"
 	# ...and what the animals give (the Homestead, phase 4).
 	for kind: Dictionary in DataRegistry.entries(&"animals"):
 		given[str(kind["gives"])] = "the %s" % kind["id"]

@@ -28,6 +28,8 @@ const PLACEABLES: Array = [
 	[&"flower_bed_blue", "Blue Flower Bed", &"lying", false], [&"oak_sapling", "Oak Sapling", &"standing", true],
 	[&"cherry_sapling", "Cherry Sapling", &"standing", true],
 ]
+## The camp's five (the wasteland pivot, N7), after the fifteen: tests/world/camp_test.gd has them.
+const CAMP: Array[StringName] = [&"watch_fire", &"clay_wall", &"plank_door", &"plate_wall", &"field_chest"]
 ## What the workbench makes on its "Place" tab, in the list's order: [id, what it needs, how many it makes].
 const MADE: Array = [
 	[&"dirt_path", {"stone": 1}, 4], [&"stone_path", {"stone": 2}, 4], [&"wood_path", {"wood": 1}, 4],
@@ -75,7 +77,8 @@ func test_the_fifteen_placeables_are_data_from_the_bench_and_from_tilda() -> voi
 	for item: Dictionary in DataRegistry.entries(&"items"):
 		if Placement.is_placeable(item):
 			known.append(StringName(str(item["id"])))
-	assert_array(known).override_failure_message("the plan's fifteen, and no others").contains_exactly_in_any_order(PLACEABLES.map(func(row: Array) -> StringName: return row[0]))
+	assert_array(known).override_failure_message("the plan's fifteen, the camp's five, and no others").contains_exactly_in_any_order(
+		PLACEABLES.map(func(row: Array) -> StringName: return row[0]) + Array(CAMP))
 	for row: Array in PLACEABLES:
 		var item: Dictionary = DataRegistry.get_item(row[0])
 		assert_str(str(item["name"])).is_equal(row[1])
@@ -103,7 +106,8 @@ func test_the_fifteen_placeables_are_data_from_the_bench_and_from_tilda() -> voi
 	assert_dict(GameState.growing_things()).is_equal({"oak_sapling": 4, "cherry_sapling": 6})
 	# Nine are made at the workbench, for the plan's costs, on its "Place" tab and in its order.
 	var place: Array[Dictionary] = Crafting.of_tab(Crafting.of_station(DataRegistry.entries(&"crafting"), Crafting.WORKBENCH), Crafting.TAB_PLACE)
-	assert_array(place.map(func(recipe: Dictionary) -> StringName: return StringName(str(recipe["id"])))).is_equal(MADE.map(func(row: Array) -> StringName: return row[0]))
+	assert_array(place.map(func(recipe: Dictionary) -> StringName: return StringName(str(recipe["id"])))).override_failure_message(
+		"the nine, then the camp's five").is_equal(MADE.map(func(row: Array) -> StringName: return row[0]) + Array(CAMP))
 	for index: int in MADE.size():
 		var recipe: Dictionary = place[index]
 		var needs: Dictionary = {}
@@ -144,7 +148,7 @@ func test_the_hedge_the_bench_and_the_lamp_post_block_and_floors_and_flower_beds
 		var at: Vector2i = Vector2i(x, 12)
 		assert_bool(_put(farm, id, at)).override_failure_message(String(id)).is_true()
 		assert_bool(farm.terrain.is_occupied(at)).override_failure_message("%s fills its cell at once" % id).is_true()
-		assert_that(farm.placed.standing_node(at).item_id).is_equal(id)
+		assert_that(farm.placed.stands_at(at)).is_equal(id)
 		assert_that(farm.terrain.check_move(at + Vector2i.DOWN, at).kind).is_equal(MoveResult.Kind.BLOCKED)
 		x += 1
 	x = 31
@@ -157,11 +161,11 @@ func test_the_hedge_the_bench_and_the_lamp_post_block_and_floors_and_flower_beds
 		x += 1
 	# Only a fence and a gate run on to each other: a fence beside a hedge is a post alone.
 	assert_bool(_put(farm, &"fence", Vector2i(30, 12))).is_true()
-	assert_that(farm.placed.standing_node(Vector2i(31, 12)).item_id).is_equal(&"hedge")
-	assert_int(farm.placed.standing_node(Vector2i(30, 12)).joined()).override_failure_message("no rail toward a hedge").is_equal(0)
-	assert_int(farm.placed.standing_node(Vector2i(31, 12)).joined()).override_failure_message("and a hedge joins nothing").is_equal(0)
+	assert_that(farm.placed.stands_at(Vector2i(31, 12))).is_equal(&"hedge")
+	assert_int(farm.placed.joined_at(Vector2i(30, 12))).override_failure_message("no rail toward a hedge").is_equal(0)
+	assert_int(farm.placed.joined_at(Vector2i(31, 12))).override_failure_message("and a hedge joins nothing").is_equal(0)
 	assert_bool(_put(farm, &"gate", Vector2i(29, 12))).is_true()
-	assert_int(farm.placed.standing_node(Vector2i(30, 12)).joined()).override_failure_message("a rail toward the gate west of it").is_equal(PlacedArt.WEST)
+	assert_int(farm.placed.joined_at(Vector2i(30, 12))).override_failure_message("a rail toward the gate west of it").is_equal(PlacedArt.WEST)
 	farm.build.close()
 	# He walks the row of floors and flower beds from end to end.
 	_walk(farm, Vector2.RIGHT, 80)
@@ -229,7 +233,8 @@ func test_a_lamp_post_is_lit_from_dusk_to_dawn() -> void:
 	assert_bool(_glows_at(farm, YARD)).override_failure_message("no lamp, no light").is_false()
 	# A fence gives none at any hour.
 	assert_bool(_put(farm, &"fence", YARD)).is_true()
-	assert_dict(farm.placed.standing_node(YARD).glow_now()).is_empty()
+	assert_object(farm.placed.standing_node(YARD)).override_failure_message("a fence has no node, and so no light").is_null()
+	assert_bool(Placement.shines(DataRegistry.get_item(&"fence"), true)).is_false()
 
 
 func test_a_sapling_grows_by_the_morning_into_a_tree() -> void:
@@ -425,7 +430,7 @@ func test_the_hand_lifts_a_thing_and_sets_it_down_elsewhere() -> void:
 	assert_bool(farm.terrain.is_occupied(from)).override_failure_message("its old cell is free at once").is_false()
 	assert_bool(farm.terrain.is_occupied(to)).override_failure_message("and its new one filled").is_true()
 	assert_object(farm.placed.standing_node(from)).is_null()
-	assert_object(farm.placed.standing_node(to)).is_not_null()
+	assert_that(farm.placed.stands_at(to)).is_equal(&"fence")
 	assert_int(GameState.item_count(&"fence")).override_failure_message("nothing went through the pack").is_equal(198)
 	assert_int(_changes).is_equal(1)
 	assert_array(_heard).contains_exactly([&"set_down"])
@@ -508,7 +513,7 @@ func test_the_hand_moves_a_sapling_with_its_mornings_and_a_tree_as_a_tree() -> v
 	assert_bool(GameState.move_placed(&"homestead", Vector2i(1, 1), Vector2i(35, 12), Placement.STANDING)).override_failure_message("nothing there to move").is_false()
 
 
-func test_the_workbench_has_three_tabs_and_place_lists_the_nine() -> void:
+func test_the_workbench_has_three_tabs_and_place_lists_the_nine_and_the_fire() -> void:
 	GameState.add_item(&"wood", 5)
 	GameState.add_item(&"stone", 2)
 	var home: AreaController = _load(HOME)
@@ -524,7 +529,10 @@ func test_the_workbench_has_three_tabs_and_place_lists_the_nine() -> void:
 	assert_str(menu.tab).is_equal(Crafting.TAB_PLACE)
 	assert_str(menu.tabs_text()).is_equal(" Make   [Place]   Build ")
 	assert_array(_heard).contains_exactly([&"menu_move"])
-	assert_array(menu.entries().map(func(recipe: Dictionary) -> StringName: return StringName(str(recipe["id"])))).is_equal(MADE.map(func(row: Array) -> StringName: return row[0]))
+	# The watch fire is known from the first day too (N7); the walls, the door and the chest
+	# wait for clay and scrap to be found.
+	assert_array(menu.entries().map(func(recipe: Dictionary) -> StringName: return StringName(str(recipe["id"])))).is_equal(
+		MADE.map(func(row: Array) -> StringName: return row[0]) + [&"watch_fire"])
 	assert_array(Array(menu.shown_lines())).is_equal([
 		"> Dirt Path x4", "  Stone Path x4", "  Wood Path x4", "  Wooden Flooring x4", "  Stone Flooring x4", "  Fence x2",
 	])
@@ -670,7 +678,7 @@ func test_a_yard_is_made_fenced_gated_paved_and_lit_taken_up_and_there_after_a_s
 	assert_int(SaveSystem.load_from_slot(TEST_SLOT)).is_equal(OK)
 	farm = _load(FARM)
 	assert_int(GameState.homestead().placed_count()).is_equal(22)
-	assert_int(farm.placed.standing_nodes().size()).is_equal(15)
+	assert_int(farm.placed.standing_count()).is_equal(15)
 	assert_bool(_glows_at(farm, Vector2i(35, 11))).override_failure_message("still lit after the load: it is night").is_true()
 	# Taken up again, every piece is back in the pack and the land is as it was.
 	farm.open_build()
@@ -682,7 +690,7 @@ func test_a_yard_is_made_fenced_gated_paved_and_lit_taken_up_and_there_after_a_s
 			while GameState.homestead().standing_at(Vector2i(x, y)) != &"" or GameState.homestead().lying_at(Vector2i(x, y)) != &"":
 				assert_bool(farm.build.take_up()).is_true()
 	assert_int(GameState.homestead().placed_count()).is_equal(0)
-	assert_int(farm.placed.standing_nodes().size()).is_equal(0)
+	assert_int(farm.placed.standing_count()).is_equal(0)
 	for item: Array in [[&"fence", 12], [&"gate", 1], [&"stone_flooring", 8], [&"lamp_post", 1], [&"hedge", 1]]:
 		assert_int(GameState.item_count(item[0])).override_failure_message(String(item[0])).is_equal(item[1])
 	for x: int in range(32, 37):

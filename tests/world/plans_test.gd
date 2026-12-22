@@ -339,7 +339,7 @@ func test_a_tuft_does_not_grow_where_something_is_set_down() -> void:
 	assert_bool(farm.terrain.is_occupied(Vector2i(4, 3))).override_failure_message("the path is walked on").is_false()
 	assert_bool(farm.terrain.is_occupied(Vector2i(6, 3))).override_failure_message("the fence fills its cell").is_true()
 	assert_bool(farm.terrain.is_occupied(Vector2i(9, 3))).override_failure_message("so does the sapling").is_true()
-	assert_object(farm.placed.standing_node(Vector2i(6, 3))).is_not_null()
+	assert_that(farm.placed.stands_at(Vector2i(6, 3))).is_equal(&"fence")
 	# Taken up again, the tuft is back on the next visit.
 	GameState.take_up(&"homestead", Vector2i(6, 3), Placement.STANDING)
 	farm = _load(FARM)

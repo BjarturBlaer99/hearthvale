@@ -18,10 +18,12 @@ const TEST_SETTINGS: String = "user://test_tips_settings.cfg"
 const SCREEN: Vector2 = Vector2(640.0, 360.0)
 const FRAME: float = 1.0 / 60.0
 ## The ten tips, in their order, as the step settled them, the three of the wasteland
-## pivot's N4 after them (the flask, thirst and searching), and N6's: the shovel.
+## pivot's N4 after them (the flask, thirst and searching), N6's (the shovel) and N7's (the
+## camp).
 const IDS: Array[String] = [
 	"farm_lies_west", "in_the_farmhouse", "the_hoe", "seeds", "the_can", "the_sword", "tired",
 	"night", "build_mode", "the_quarry", "the_flask", "thirsty", "searching", "the_shovel",
+	"the_camp",
 ]
 
 var _area: Node
@@ -95,6 +97,7 @@ func test_each_tip_is_the_one_its_moment_brings() -> void:
 		"thirsty": {"thirst": 29.0},
 		"searching": {"near": ["searchable"]},
 		"the_shovel": {"holding": DataRegistry.get_item(&"shovel")},
+		"the_camp": {"area": &"south_field", "carrying": [DataRegistry.get_item(&"clay_wall")]},
 	}
 	var tips: Array[Dictionary] = DataRegistry.entries(&"tips")
 	var plain: Dictionary = _context({})
