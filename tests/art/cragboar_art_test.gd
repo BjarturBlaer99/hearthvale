@@ -1,8 +1,11 @@
 extends GdUnitTestSuite
-## The Cragboar's strip (the quarry charger plan's step 2, 2026-12-01): PixelLab's stone boar,
-## fitted by `art/pixellab/quarry-charger/fit/fit_cragboar.py`. Every frame has a picture drawn in
-## the master palette, stands with its lowest row on the pivot's row 23 and fits its 32 px frame;
-## the side frames are long and low (they face left, as `side` is PixelLab's west); the flash row is each frame's shape in white.
+## The charger's strip (`cragboar.png`). Since the wasteland pivot's N5 (2026-12-22) it shows the
+## Ram Engine, PixelLab's small quarry engine on wheels, fitted by the N5 session's `n5_build.py`
+## (until then the stone boar of the quarry charger plan's step 2). Every frame has a picture drawn
+## in the master palette, stands with its lowest row on the pivot's row 23 and fits its 32 px frame;
+## the side frames are longer and lower than the front (they face left, as `side` is PixelLab's
+## west; the engine's side is 22 to 26 px long where the boar's was 30); the flash row is each
+## frame's shape in white.
 
 const ArtSheets: GDScript = preload("res://tests/support/art_sheets.gd")
 
@@ -43,8 +46,8 @@ func test_the_side_frames_are_longer_than_the_front() -> void:
 	var front: Rect2i = _box(image, frames.find("front"))
 	for name: String in ["side", "side_step", "side_windup", "side_rush"]:
 		var box: Rect2i = _box(image, frames.find(name))
-		assert_int(box.size.x).override_failure_message("%s: long" % name).is_greater(front.size.x + 6)
-		assert_int(box.size.y).override_failure_message("%s: low" % name).is_less_equal(front.size.y + 1)
+		assert_int(box.size.x).override_failure_message("%s: longer than the front" % name).is_greater(front.size.x + 1)
+		assert_int(box.size.y).override_failure_message("%s: lower than the front" % name).is_less(front.size.y)
 
 
 func test_the_flash_row_is_each_frames_shape_in_white() -> void:

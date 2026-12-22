@@ -160,6 +160,9 @@ func test_crowns_fade_for_enemies_and_pickups_but_not_for_grass() -> void:
 	var grass: int = 0
 	for child: Node in fields.interactables.get_children():
 		if child is Enemy:
+			# One that lies low until night (N5) is not there to hide.
+			if (child as Enemy).lying_low:
+				continue
 			enemies += 1
 			assert_bool(points.has((child as Node2D).position)).override_failure_message("an enemy is watched").is_true()
 		elif child is Breakable:

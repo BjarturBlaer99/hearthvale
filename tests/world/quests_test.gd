@@ -146,11 +146,11 @@ func test_the_slime_bounty_from_rolf_to_the_south_field_and_back() -> void:
 		assert_that(Quests.runner.stage(&"slime_bounty")).override_failure_message("not until all three are beaten").is_equal(&"hunt")
 		slimes[i].hurt_box.receive(Hit.new(99, Vector2.ZERO, Vector2.ZERO, &"sword"))
 	assert_that(Quests.runner.stage(&"slime_bounty")).is_equal(&"report")
-	assert_str(field.hud.notice_text()).is_equal("Quest updated: Slimes in the South Field")
+	assert_str(field.hud.notice_text()).is_equal("Quest updated: Tampers in the South Field")
 
 	village = _load(VILLAGE)
 	_talk(village, "GuardRolf")
-	_say(village, "The slimes are dealt with.")
+	_say(village, "The tampers are dealt with.")
 	assert_that(Quests.runner.status(&"slime_bounty")).is_equal(QuestState.COMPLETE)
 	assert_int(GameState.item_count(&"coin")).is_equal(40)
 	assert_int(GameState.item_count(&"arrow")).is_equal(10)
@@ -182,12 +182,12 @@ Take the hoe")
 	menu.choose(PauseMenu.QUESTS)
 	assert_bool(quest_log.is_open()).is_true()
 	assert_array(Array(quest_log.shown_lines())).override_failure_message("active first, then finished").is_equal([
-		"> A Place of Your Own", "  Slimes in the South Field", "  The Lost Shuttle", "  Eggs for Tilda", "  Back",
+		"> A Place of Your Own", "  Tampers in the South Field", "  The Lost Shuttle", "  Eggs for Tilda", "  Back",
 	])
 	assert_array(quest_log.greyed_lines()).override_failure_message("the finished quest is greyed, not marked \"(done)\"").is_equal([false, false, false, true, false])
 	quest_log.move_cursor(1)
 	assert_str(quest_log.shown_detail()).contains("
-Beat all three slimes in the South Field")
+Beat all three tampers in the South Field")
 	quest_log.move_cursor(1)
 	assert_str(quest_log.shown_detail()).contains("You have the shuttle").contains("
 Bring the shuttle to Wenna")

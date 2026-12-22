@@ -13,7 +13,7 @@ const T: int = GreyboxTiles.TILE_SIZE
 ## and how many colours each holds. The first six are the colours remapped as one by N2.
 const BLOCKS: Array = [
 	["PixelLab", 48], ["phase B", 24], ["phase C", 32], ["phase D", 32], ["phase E", 32],
-	["cat hero", 7], ["lava", 12], ["wasteland", 62], ["ruins", 1], ["scavenge", 6], ["hud", 11],
+	["cat hero", 7], ["lava", 12], ["wasteland", 62], ["ruins", 1], ["scavenge", 6], ["creatures", 9], ["hud", 11],
 ]
 ## What the HUD draws in code (the hearts, the energy bar, the item bar's slots) kept its colours
 ## through the remap: they stand under "# hud:" as they were before it.
@@ -31,7 +31,7 @@ func test_the_palette_keeps_its_blocks_and_adds_two() -> void:
 		for hex: String in block["colours"]:
 			assert_bool(seen.has(hex)).override_failure_message("%s stands once" % hex).is_false()
 			seen[hex] = true
-	assert_int(seen.size()).is_equal(267)
+	assert_int(seen.size()).is_equal(276)
 	var kept: Array = blocks[BLOCKS.size() - 1]["colours"]
 	assert_int(kept.size()).is_equal(HUD_KEPT.size())
 	for hex: String in HUD_KEPT:

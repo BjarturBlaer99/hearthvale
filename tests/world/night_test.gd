@@ -191,6 +191,9 @@ func test_monsters_met_outdoors_at_night_are_tougher() -> void:
 	_at("22:00")
 	for enemy: Enemy in field.enemies():
 		var by_day: Dictionary = DataRegistry.get_enemy(enemy.enemy_id)
+		# The night's own (N5) lie low by day and are never strengthened: wasteland_nights_test.gd.
+		if NightRules.is_of_the_night(by_day):
+			continue
 		assert_bool(enemy.night).override_failure_message("%s was met by day" % enemy.name).is_false()
 		assert_int(enemy.brain.max_health).is_equal(int(by_day["health"]))
 		assert_float(enemy.brain.speed).is_equal(float(by_day["speed"]))
@@ -202,6 +205,10 @@ func test_monsters_met_outdoors_at_night_are_tougher() -> void:
 	for enemy: Enemy in field.enemies():
 		var by_day: Dictionary = DataRegistry.get_enemy(enemy.enemy_id)
 		assert_bool(enemy.night).override_failure_message("%s is met at night" % enemy.name).is_true()
+		assert_that(enemy.modulate).is_equal(Enemy.NIGHT_TINT)
+		if NightRules.is_of_the_night(by_day):
+			assert_int(enemy.brain.max_health).override_failure_message("%s: the night's own are as their data says" % enemy.name).is_equal(int(by_day["health"]))
+			continue
 		assert_int(enemy.brain.max_health).override_failure_message("%s's health" % enemy.name).is_equal(ceili(float(by_day["health"]) * 1.5))
 		assert_int(enemy.brain.health).is_equal(enemy.brain.max_health)
 		assert_float(enemy.brain.speed).is_equal_approx(float(by_day["speed"]) * 1.15, 0.001)

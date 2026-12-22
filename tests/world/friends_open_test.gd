@@ -311,7 +311,7 @@ func test_the_quest_log_shows_five_quests_at_a_time_and_scrolls() -> void:
 		"  A Place of Your Own", "  A Roof for the Flock", "  Black for the Loom", "  Eggs for Tilda", "> Lights on the Marsh",
 	])
 	assert_str(quest_log.corner_text()).is_equal("^ 6/14 v")
-	assert_str(quest_log.shown_detail()).contains("wisp embers")
+	assert_str(quest_log.shown_detail()).contains("stray embers")
 	quest_log.move_cursor(1)
 	assert_str(quest_log.shown_lines()[4]).is_equal("> Market Day")
 	assert_str(quest_log.shown_detail()).contains("six eggs")

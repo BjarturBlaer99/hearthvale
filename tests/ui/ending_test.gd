@@ -40,7 +40,7 @@ func test_the_crypts_closing_words_lead_to_the_ending_screen_once() -> void:
 	crypt.player.sync_from_motor()
 	assert_int(crypt.collect_pickups()).is_equal(1)
 	assert_bool(crypt.is_talking()).is_true()
-	assert_str(crypt.hud.dialogue.shown_text()).contains("Shade is gone")
+	assert_str(crypt.hud.dialogue.shown_text()).contains("Pall is gone")
 	crypt.hud.dialogue.confirm()
 	assert_str(crypt.hud.dialogue.shown_text()).contains("Aldric").contains("Hearthvale sleeps")
 	assert_array(travelled).override_failure_message("not before the last words are read").is_empty()

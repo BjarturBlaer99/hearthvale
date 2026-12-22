@@ -42,7 +42,7 @@ func after_test() -> void:
 
 func test_the_cragboar_is_data_and_stands_on_floors_4_to_6() -> void:
 	var data: Dictionary = DataRegistry.get_enemy(&"cragboar")
-	assert_str(str(data["name"])).is_equal("Cragboar")
+	assert_str(str(data["name"])).is_equal("Ram Engine")
 	assert_str(str(data["behaviour"])).is_equal("charger")
 	assert_int(int(data["health"])).is_equal(6)
 	assert_float(float(data["speed"])).is_equal(26.0)

@@ -293,7 +293,7 @@ func test_the_quest_runs_to_the_end_of_the_story() -> void:
 	stages.append(Quests.runner.stage(QUEST))
 	assert_array(stages).is_equal([&"settle", &"plant", &"bram", &"keep", &"rest", &"crypt", &"done"])
 	assert_that(Quests.runner.status(QUEST)).is_equal(QuestState.COMPLETE)
-	assert_str(Quests.runner.journal(QUEST)).contains("The Shade is gone")
+	assert_str(Quests.runner.journal(QUEST)).contains("The Pall is gone")
 	assert_that((_announced.back() as Array)[1]).is_equal(&"completed")
 	# Every stage has words that fit the quest log's box, with its things to do under them: laid
 	# out by the log's own label, they end above its line of help. (Until the Homestead this

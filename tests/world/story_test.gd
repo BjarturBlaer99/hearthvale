@@ -13,8 +13,8 @@ const CRYPT: String = "res://world/areas/crypt/crypt.tscn"
 const NORTH_FIELDS: String = "res://world/areas/north_fields/north_fields.tscn"
 ## [area scene, the inscription's node, its conversation, words it must hold]
 const INSCRIPTIONS: Array = [
-	[VILLAGE, "ChapelPlaque", &"sign_chapel", ["ALDRIC", "SHADE", "Warden"]],
-	[KEEP, "WardenPlaque", &"sign_keep_warden", ["WARDEN", "CHAPEL", "barred"]],
+	[VILLAGE, "ChapelPlaque", &"sign_chapel", ["ALDRIC", "PALL", "Vigil"]],
+	[KEEP, "WardenPlaque", &"sign_keep_warden", ["VIGIL", "CHAPEL", "barred"]],
 	[KEEP, "RoundsPlaque", &"sign_keep_rounds", ["ROUNDS", "north-east, south-west, north-west, south-east", "start again"]],
 	[CRYPT, "NarthexInscription", &"sign_crypt_narthex", ["Four flames", "No blade"]],
 	[CRYPT, "TrenchInscription", &"sign_crypt_trench", ["FALLEN IN", "stone"]],
@@ -44,13 +44,13 @@ func test_elder_bram_speaks_to_each_point_in_the_game() -> void:
 	GameState.set_flag(StoryGates.FIRST_CROP, true)
 	var before: PackedStringArray = _options(&"elder_bram")
 	assert_bool(Array(before).has("What lights?")).is_true()
-	assert_bool(Array(before).has("The keep is quiet. The Warden fell.")).is_false()
-	assert_bool(Array(before).has("The Shade is gone.")).is_false()
+	assert_bool(Array(before).has("The keep is quiet. The Vigil fell.")).is_false()
+	assert_bool(Array(before).has("The Pall is gone.")).is_false()
 	GameState.set_flag(&"keep_warden_beaten", true)
 	var after_keep: PackedStringArray = _options(&"elder_bram")
-	assert_array(Array(after_keep)).override_failure_message("after the keep: the tale, and nothing stale").is_equal(["The keep is quiet. The Warden fell.", "Goodbye."])
+	assert_array(Array(after_keep)).override_failure_message("after the keep: the tale, and nothing stale").is_equal(["The keep is quiet. The Vigil fell.", "Goodbye."])
 	GameState.set_flag(&"crypt_shade_beaten", true)
-	assert_array(Array(_options(&"elder_bram"))).override_failure_message("at the end: thanks").is_equal(["The Shade is gone.", "Goodbye."])
+	assert_array(Array(_options(&"elder_bram"))).override_failure_message("at the end: thanks").is_equal(["The Pall is gone.", "Goodbye."])
 
 
 func test_brams_tale_ties_the_keep_to_the_crypt_and_says_what_to_do() -> void:
@@ -58,7 +58,7 @@ func test_brams_tale_ties_the_keep_to_the_crypt_and_says_what_to_do() -> void:
 	var runner: DialogueRunner = DialogueRunner.new(DataRegistry.get_dialogue(&"elder_bram"), GameState)
 	runner.start()
 	assert_bool(runner.choose(0)).is_true()
-	assert_str(runner.text()).contains("Aldric").contains("Shade").contains("chapel").contains("Warden")
+	assert_str(runner.text()).contains("Aldric").contains("Pall").contains("chapel").contains("Vigil")
 	assert_bool(runner.choose(0)).is_true()
 	assert_str(runner.text()).contains("light").contains("sword")
 	GameState.set_flag(&"crypt_shade_beaten", true)

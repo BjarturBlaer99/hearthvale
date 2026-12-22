@@ -227,7 +227,7 @@ func test_ember_tea_is_at_the_hearth_only_once_he_has_taught_it() -> void:
 	GameState.set_flag(&"embers_given", true)
 	assert_bool(GameState.knows_recipe(&"ember_tea")).is_true()
 	_cook(home)
-	_say(home, "Ember Tea (1 Wisp Ember, 2 Marsh Berries)")
+	_say(home, "Ember Tea (1 Stray Ember, 2 Marsh Berries)")
 	assert_int(GameState.item_count(&"ember_tea")).is_equal(1)
 	assert_int(GameState.item_count(&"wisp_ember")).is_equal(0)
 	assert_int(GameState.item_count(&"marsh_berries")).is_equal(0)

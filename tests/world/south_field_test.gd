@@ -50,6 +50,9 @@ func test_every_enemy_is_set_up_from_its_data() -> void:
 	for enemy: Enemy in field.enemies():
 		var data: Dictionary = DataRegistry.get_enemy(enemy.enemy_id)
 		assert_dict(data).override_failure_message("%s names enemy '%s'" % [enemy.name, enemy.enemy_id]).is_not_empty()
+		# The night's own (N5) lie low by day, not set up: tests/world/wasteland_nights_test.gd.
+		if enemy.lying_low:
+			continue
 		assert_object(enemy.brain).is_not_null()
 		assert_int(enemy.brain.health).is_equal(int(data["health"]))
 		assert_float(enemy.brain.speed).is_equal(float(data["speed"]))
@@ -137,11 +140,11 @@ func test_no_enemy_climbs_a_cliff_hops_down_a_ledge_or_enters_a_solid_tile() -> 
 	field.player.motor.place(Vector2i(31, 13))
 	field.player.sync_from_motor()
 	var levels: Dictionary = {}
-	for enemy: Enemy in field.enemies():
+	for enemy: Enemy in _by_day(field):
 		levels[enemy] = enemy.body.level
 	var grid: HeightGrid = field.grid
 	for i: int in roundi(12.0 / FRAME):
-		for enemy: Enemy in field.enemies():
+		for enemy: Enemy in _by_day(field):
 			enemy.step(FRAME)
 			var cell: Vector2i = enemy.body.cell
 			assert_bool(grid.in_bounds(cell) and not grid.is_solid(cell)).override_failure_message("%s at %s" % [enemy.name, cell]).is_true()
@@ -154,6 +157,15 @@ func test_no_enemy_climbs_a_cliff_hops_down_a_ledge_or_enters_a_solid_tile() -> 
 func _field() -> AreaController:
 	_area = Steps.load_area(FIELD, _area)
 	return _area
+
+
+## The field's monsters that are out by day: the night's own (N5) lie low, not set up.
+func _by_day(area: AreaController) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for enemy: Enemy in area.enemies():
+		if not enemy.lying_low:
+			out.append(enemy)
+	return out
 
 
 ## Swings at `enemy` (moved to an open cell, with the hero below it facing up) until it falls.
