@@ -440,11 +440,21 @@ valley floor is dry tan earth, the roads packed grey-brown earth, the water low 
 field and what he plants are the only rich green. The day is hazy and warm, dusk eased, the night a little
 less blue.
 
-**The look *(N3, N5)*:** the valley after the engines stopped, in the same modern pixel art. Rusted iron
-hulks half sunk in dry ground, dead lamp lines, houses patched from plate and timber, the holdout's few lit
-windows; the dungeons as old works. Whether the colours stay vibrant or turn dustier is chosen by the user
-from N1's stills. What follows is the look as it is built today, which stands until those phases repaint it:
-a storybook countryside. Green meadows, half-timbered houses
+**Ruins (N3, built 2026-12-22; a working choice, seen in capture shots, not played by hand):** the holdout
+is patched, not fallen: people live in it. Its roofs are worn, with a rusted plate and a nailed board, its
+stone cracked, its windows half boarded and still lit at night, its doors banded. The rooms are poor and
+scavenged: worn boards, sacking, rough furniture. Out of doors a patched well, an iron cask, rags on the line
+and the market stall under a tarpaulin. **The standing stones are dead watch engines** (a dark lamp drum on a
+braced iron tripod, the setting's first engine), and small bits of rusted iron lie in the ground. The
+homestead's overgrowth is dead scrub, thorn, old timber and pale rubble. The title shows dusk over the dry
+valley, a great dead engine half sunk, the keep, and one small tree in blossom, with the line "The engines
+stopped. One hearth still burns." The homestead is still called "Your farm" (its name waits for N10).
+
+**The look *(N5 and later)*:** the valley after the engines stopped, in the same modern pixel art. Great
+hulks and scrap heaps on the maps and dead lamp lines come with N5, N6 and N8; the people, the monsters and
+the items' icons are still the cosy game's until N4 and N5; the dungeons become old works in N10. What
+follows is the older description, true only where those phases have not yet repainted:
+a storybook countryside. Half-timbered houses
 under thatch, red clay tiles or blue slate, with smoking chimneys, and a stone chapel; darker, colder dungeons.
 - Many shades per material and soft saturation; shadows lean violet and lights lean warm.
 - Outlines only where a shape needs one, in a dark shade of the thing itself *(P1; today everything is outlined)*.

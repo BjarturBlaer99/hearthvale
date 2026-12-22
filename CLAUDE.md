@@ -53,8 +53,31 @@ green, a commit, pictures and a stop for the user's review; **a phase begins onl
   of `data/rules/time.json`'s `"light"`, back to white to turn it off) and "the colours already there
   never change" (the whole palette and every picture remapped as one; the way back is in the plan's
   "As built"). Houses, props, people, monsters and the title are still the cosy pictures in dusty
-  colours until N3 and N5. 50 generations of the pivot's 500 spent; 1,309 of 2,000 left. **N3 to N11
-  are not built.**
+  colours until N3 and N5. 50 generations of the pivot's 500 spent; 1,309 of 2,000 left.
+- **"finish the game" (the user's word, 2026-12-22):** the same word again; the phases go on one after
+  another, each in a session of its own, with working choices and no questions.
+- **N3 is built (2026-12-22, commits 04c9327 and 48e384d; `docs/progress/N3-plan.md`):** ruins on
+  every screen, by picture only. 117 atlas cells repainted in place: worn roofs with a rusted plate
+  and a nailed board, cracked stone, half-boarded windows (the glass where `WindowGlow` lights it; a
+  test holds it), banded doors, dirty plaster; the rooms' floor, rug, mat and furniture, each in the
+  cell of what it replaced; the crate, the cask, the bale, the well, the silo, the lamp post (still
+  lit), the market stall under a tarpaulin. **The five standing stones are dead watch engines:**
+  `Scenery` takes each `prop_stone` tile off the Decor layer and stands
+  `world/tiles/watch_engine.png` (48x48, its foot at (24, 45)) on that cell (`Scenery.engines`); the
+  cell is solid as it always was, and `Scenery.by_cell` stays empty. The Decor layer's red mushrooms
+  are bits of rusted iron. The homestead's overgrowth (`breakables.png`, `rocks.png` frames 8 to 10)
+  is dead scrub, thorn, old timber and pale rubble. **The title** is a new picture (a great dead
+  engine half sunk, the keep, one small tree in blossom: `TitlePicture.CHERRY_FEET` is one foot) and
+  its line is "The engines stopped. One hearth still burns."; the music's credit stays. Two road
+  signs reworded (`sign_welcome`, `sign_north_fields`). **The palette is 261 colours** (`# ruins:`,
+  one colour, before `# hud:`), and **`art/sheets.json` lists 34 PNGs** (the 33, then
+  `watch_engine.png`). No collision, reachability, timing, rule, number, map or save changed; 1,729
+  tests pass. Seen in capture shots (`docs/progress/wasteland/N3/`), not played by hand. Not done:
+  the homestead is still "Your farm" (N10); dead lamps (N5); great hulks, scrap heaps and roof
+  patches one by one (N6, N8). People, monsters and item icons are still the cosy game's. 140 of
+  the pivot's 500 generations spent; 1,219 of 2,000 left (refilled 2026-12-28). **A PixelLab job
+  that says it failed is looked for in the gallery before it is sent again** (one was charged
+  twice). **N4 to N11 are not built.**
 - **The user's four choices (2026-12-16):** C1 the view stays top-down; C2 what is built is reworked
   into the wasteland (the systems stay; the world, the story, the people and the art change step by
   step); C3 a hand-made world with wide zones to dig, gather and build in, not a generated world; C4
