@@ -349,6 +349,18 @@ const SCENARIOS: Dictionary = {
 		"items": [[&"wooden_sword", 1], [&"hoe", 1], [&"watering_can", 1], [&"axe", 1], [&"bread", 2], [&"coin", 20]],
 		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe"],
 	},
+	# Digging and gathering (the wasteland pivot, N6): in the south field's north-west corner, on
+	# the open ground of its zone, with the shovel, the sword, the axe and the pickaxe. A left
+	# click with the shovel in hand digs the cell he faces (three energy; dug earth stays dug, and
+	# what comes up lies there). Dead scrub and thorn fall to the sword, rubble to the pickaxe,
+	# all for good; old timber (east, by the road) to the axe, back after four mornings. The
+	# road, its verge and the ground round anything that stands are kept clear and can't be dug.
+	"dig": {
+		"area": &"south_field",
+		"cell": Vector2i(6, 4),
+		"items": [[&"wooden_sword", 1], [&"shovel", 1], [&"axe", 1], [&"pickaxe", 1], [&"bread", 3], [&"scrap", 4], [&"wood", 2], [&"coin", 20]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe"],
+	},
 }
 
 

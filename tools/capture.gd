@@ -588,6 +588,30 @@ const SHOTS: Array = [
 	["326_the_old_wood_by_night", &"old_wood", Vector2i(18, 12), Vector2.UP, 0, "time:22:00"],
 	["327_a_dead_lamp_post_by_day", &"south_field", Vector2i(23, 10), Vector2.LEFT, 0, ""],
 	["328_hearthvales_lamps_still_burn", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "time:22:00"],
+	# The wasteland pivot's N6: zones, part one. The three countryside maps with dead scrub, thorn
+	# and rubble standing on their zones, a scrap heap and old timber, the shovel in his hands,
+	# dug earth, what a dug cell gave, two refusals, the workbench's line, the tip and the help
+	# ("n6:<what>", set up by _set_up_n6 and played by _act_on_n6). The zone itself is never
+	# shown on the screen: tools/zone_picture.gd tints it for the documents.
+	["329_the_south_field_scrub_and_rubble", &"south_field", Vector2i(5, 15), Vector2.DOWN, 0, ""],
+	["330_the_north_fields_heap_and_thorn", &"north_fields", Vector2i(27, 5), Vector2.UP, 0, ""],
+	["331_the_old_wood_rubble_and_scrub", &"old_wood", Vector2i(20, 18), Vector2.UP, 0, ""],
+	["332_a_scrap_heap_and_old_timber", &"south_field", Vector2i(18, 25), Vector2.RIGHT, 0, ""],
+	["333_the_shovel_in_his_hands", &"south_field", Vector2i(12, 8), Vector2.UP, 0, "n6:stroke"],
+	["334_dug_earth_by_day", &"south_field", Vector2i(14, 8), Vector2.LEFT, 0, "n6:dug"],
+	["335_what_a_dug_cell_gave", &"south_field", Vector2i(13, 7), Vector2.UP, 0, "n6:found"],
+	["336_the_road_is_not_dug", &"south_field", Vector2i(17, 5), Vector2.RIGHT, 0, "n6:refuse"],
+	["337_ground_kept_clear", &"south_field", Vector2i(16, 5), Vector2.RIGHT, 0, "n6:refuse"],
+	["338_clear_this_first", &"south_field", Vector2i(10, 5), Vector2.RIGHT, 0, "n6:refuse"],
+	["339_the_workbench_makes_a_shovel", &"home", Vector2i(9, 4), Vector2.UP, 0, "n6:craft"],
+	["340_tip_the_shovel", &"south_field", Vector2i(6, 3), Vector2.DOWN, 0, "tip:the_shovel"],
+	["341_help_your_land_and_the_shovel", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:building"],
+	["342_dug_earth_at_dusk", &"south_field", Vector2i(14, 8), Vector2.LEFT, 0, "n6:dusk"],
+]
+## The cells dug before the "n6:dug" shot's area loads: a patch in the south field's zone.
+const N6_DUG: Array[Vector2i] = [
+	Vector2i(10, 6), Vector2i(11, 6), Vector2i(12, 6), Vector2i(13, 6), Vector2i(15, 6), Vector2i(10, 7), Vector2i(11, 7),
+	Vector2i(12, 7), Vector2i(13, 7), Vector2i(11, 8), Vector2i(12, 8), Vector2i(13, 8), Vector2i(12, 9), Vector2i(13, 10),
 ]
 ## What a tip's shot (262 to 271) sets up for its moment: the hour, his energy, what he carries
 ## before the area loads, and what he takes once it has (the first thing for the hand goes in it).
@@ -604,6 +628,7 @@ const TIP_MOMENTS: Dictionary = {
 	"the_flask": {"after": [[&"flask", 1]], "seen": [&"in_the_farmhouse"]},
 	"thirsty": {"thirst": 28.0},
 	"searching": {},
+	"the_shovel": {"after": [[&"shovel", 1]]},
 }
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -802,6 +827,8 @@ func _capture() -> void:
 			_set_up_favour(game_state, str(shot[5]))
 		if str(shot[5]).begins_with("n4:"):
 			_set_up_n4(game_state, str(shot[5]).trim_prefix("n4:"))
+		if str(shot[5]).begins_with("n6:"):
+			_set_up_n6(game_state, str(shot[5]).trim_prefix("n6:"))
 		var scene: Node = (load(WorldPaths.scene_for(shot[1])) as PackedScene).instantiate()
 		root.add_child(scene)
 		var player: Node = scene.get(&"player")
@@ -1357,6 +1384,8 @@ func _capture() -> void:
 			await _frames(4)
 		elif str(shot[5]).begins_with("n4:"):
 			await _act_on_n4(scene, game_state, str(shot[5]).trim_prefix("n4:"))
+		elif str(shot[5]).begins_with("n6:"):
+			await _act_on_n6(scene, game_state, str(shot[5]).trim_prefix("n6:"))
 		if shot[5] != "walk":
 			_save(out_dir, shot[0])
 		paused = false
@@ -1437,6 +1466,64 @@ func _act_on_n4(scene: Node, game_state: Node, what: String) -> void:
 			await _frames(110)
 		_:
 			await _frames(2)
+
+
+## What an "n6:" shot (zones, part one: gather and dig) needs before its area loads: the shovel
+## in hand, and for some a patch of dug earth or the makings of a shovel.
+func _set_up_n6(game_state: Node, what: String) -> void:
+	if what == "craft":
+		for item: Array in [[&"scrap", 6], [&"wood", 9], [&"stone", 4]]:
+			game_state.call(&"add_item", item[0], item[1])
+		return
+	game_state.call(&"add_item", &"shovel", 1)
+	game_state.call(&"equip", &"shovel")
+	if what == "dug" or what == "dusk":
+		for cell: Vector2i in N6_DUG:
+			game_state.call(&"dig", &"south_field", cell)
+	if what == "dusk":
+		game_state.call(&"set_time", float((game_state.call(&"day_clock") as RefCounted).call(&"in_day", "18:45")))
+
+
+## What an "n6:" shot does once its area has stood a moment.
+func _act_on_n6(scene: Node, game_state: Node, what: String) -> void:
+	match what:
+		"stroke":
+			# The shovel raised over the cell he faces.
+			scene.call(&"use_item")
+			await _frames(7)
+		"refuse":
+			scene.call(&"use_item")
+			await _frames(6)
+		"found":
+			# The first cell of the zone near him that holds clay, dug from the cell to its right
+			# (from below, his head would hide it).
+			var zone: RefCounted = scene.get(&"zone")
+			var terrain: RefCounted = scene.get(&"terrain")
+			var player: Node = scene.get(&"player")
+			var here: Vector2i = player.get(&"motor").get(&"cell")
+			for cell: Vector2i in zone.call(&"cells"):
+				var found: Dictionary = game_state.call(&"dig_find", &"south_field", cell)
+				if found.is_empty() or str(found["item"]) != "clay" or absi(cell.x - here.x) > 3 or absi(cell.y - here.y) > 3:
+					continue
+				if terrain.call(&"is_occupied", cell) or terrain.call(&"is_occupied", cell + Vector2i.RIGHT) or not zone.call(&"has", cell + Vector2i.RIGHT):
+					continue
+				player.get(&"motor").call(&"place", cell + Vector2i.RIGHT)
+				player.call(&"face", Vector2.LEFT)
+				player.call(&"sync_from_motor")
+				await _frames(2)
+				scene.call(&"use_item")
+				break
+			# By the clock, not frames (a fast screen draws many more a second): the stroke done,
+			# the earth dug and what came up lying on it.
+			await create_timer(0.8).timeout
+		"craft":
+			scene.call(&"open_craft")
+			var bench: Node = scene.get(&"hud").get(&"craft_menu")
+			for line: int in (bench.call(&"entries") as Array).size() - 1:
+				bench.call(&"move_cursor", 1)
+			await _frames(3)
+		_:
+			await _frames(3)
 
 
 ## What a "b:" shot needs before its area loads: ground cleared, materials, the buildings set
