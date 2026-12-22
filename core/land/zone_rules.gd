@@ -12,11 +12,14 @@ extends RefCounted
 ## pickaxe it wants). `dig` is what a dug cell may give, a weighted table as a search's is
 ## (Scavenge): an entry with no `item` is earth and nothing else.
 ## Where the zone lies on a map is not here: that is the map's own mask (Zone).
+## Since N7 `most_things` (left out, or 0: no limit) is the most things that may be set down on
+## one zone map, lying and standing together: build mode says so in words when a map is full.
 
 var _areas: Array[StringName] = []
 ## The zones' rocks, read by the class that reads the homestead's.
 var rocks: HomesteadRules = HomesteadRules.new()
 var _dig: Array = []
+var _most_things: int = 0
 
 
 func _init(rules: Dictionary = {}) -> void:
@@ -29,6 +32,8 @@ func _init(rules: Dictionary = {}) -> void:
 	var dig: Variant = rules.get("dig")
 	if typeof(dig) == TYPE_ARRAY:
 		_dig = dig
+	var most: Variant = rules.get("most_things", 0)
+	_most_things = maxi(int(most), 0) if typeof(most) == TYPE_INT or typeof(most) == TYPE_FLOAT else 0
 
 
 ## The maps with a zone, in the order the data lists them.
@@ -39,6 +44,11 @@ func areas() -> Array[StringName]:
 ## Whether `area` is a map with a zone.
 func has_zone(area: StringName) -> bool:
 	return _areas.has(area)
+
+
+## The most things that may be set down on one zone map (N7), or 0 for no limit.
+func most_things() -> int:
+	return _most_things
 
 
 ## What a dug cell may give: the weighted table.
@@ -68,6 +78,8 @@ static func problems(rules: Dictionary, item_of: Callable, is_area: Callable) ->
 	else:
 		for problem: String in HomesteadRules.problems({"area": "zones", "rocks": rocks_data}, item_of):
 			out.append(problem)
+	if rules.has("most_things") and not Scavenge._is_whole(rules["most_things"], 0):
+		out.append("'most_things' must be a whole number, 0 (no limit) or more.")
 	var dig: Variant = rules.get("dig")
 	if typeof(dig) != TYPE_ARRAY or (dig as Array).is_empty():
 		out.append("'dig' must list what a dug cell may give.")

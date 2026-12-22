@@ -106,6 +106,11 @@
     { "id": "wire", "name": "Engine Wire", "type": "material", "icon": "wire", "stackable": true, "max_stack": 60 },
     { "id": "glass", "name": "Lamp Glass", "type": "material", "icon": "glass", "stackable": true, "max_stack": 60 },
     { "id": "shovel", "name": "Shovel", "type": "tool", "icon": "shovel", "stats": { "tool": "dig", "cooldown": 0.4 } },
-    { "id": "clay", "name": "Clay", "type": "material", "icon": "clay", "stackable": true, "max_stack": 100 }
+    { "id": "clay", "name": "Clay", "type": "material", "icon": "clay", "stackable": true, "max_stack": 100 },
+    { "id": "clay_wall", "name": "Clay Wall", "type": "placeable", "icon": "clay_wall", "stackable": true, "max_stack": 198, "stats": { "layer": "standing", "joins": "wall" } },
+    { "id": "plate_wall", "name": "Plate Wall", "type": "placeable", "icon": "plate_wall", "stackable": true, "max_stack": 198, "stats": { "layer": "standing", "joins": "wall" } },
+    { "id": "plank_door", "name": "Plank Door", "type": "placeable", "icon": "plank_door", "stackable": true, "max_stack": 40, "stats": { "layer": "standing", "joins": "wall", "blocks": false } },
+    { "id": "field_chest", "name": "Field Chest", "type": "placeable", "icon": "field_chest", "stackable": true, "max_stack": 20, "stats": { "layer": "standing", "use": "store", "slots": 12 } },
+    { "id": "watch_fire", "name": "Watch Fire", "type": "placeable", "icon": "watch_fire", "stackable": true, "max_stack": 20, "stats": { "layer": "standing", "use": "boil", "light": { "at": [8, 9], "radius": 30, "strength": 0.34, "always": true, "flickers": true, "fire": true } } }
   ]
 }

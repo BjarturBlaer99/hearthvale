@@ -20,7 +20,7 @@
           "max_stack": { "type": "integer", "minimum": 1 },
           "stats": {
             "type": "object",
-            "description": "What the item does, by its type. A placeable's: 'layer', and for a standing one 'blocks', 'joins', 'light' and 'grows'. Weapon stats: damage is in enemy health points; ranged weapons name their ammo item id and arrow speed (px/s); bombs have a fuse (s) and blast radius (px); a lantern's radius is how far its light reaches (px).",
+            "description": "What the item does, by its type. A placeable's: 'layer', and for a standing one 'blocks', 'joins', 'light', 'grows', 'use' and 'slots'. Weapon stats: damage is in enemy health points; ranged weapons name their ammo item id and arrow speed (px/s); bombs have a fuse (s) and blast radius (px); a lantern's radius is how far its light reaches (px).",
             "properties": {
               "damage": { "type": "number", "minimum": 0 },
               "knockback": { "type": "number", "minimum": 0 },
@@ -40,15 +40,20 @@
               "layer": { "enum": ["lying", "standing"], "description": "A placeable: 'lying' (a path, a floor, a flower bed: flat, walked over, never in the way) or 'standing' (a fence, a gate, a hedge, a lamp post, a bench, a sapling). A cell of the land holds one of each at most." },
               "fills": { "type": "boolean", "default": false, "description": "A lying placeable: its picture covers its cell edge to edge (a path, a floor), so it is drawn with a rim where none lies beside it. A flower bed, which has its own edge, leaves it out." },
               "blocks": { "type": "boolean", "default": true, "description": "A standing placeable: whether it fills its cell. A gate says false: the hero walks through it, and it still counts as fence." },
-              "joins": { "type": "boolean", "default": false, "description": "A standing placeable: it runs on to its neighbours that join too (a fence's rails; its frames '<icon>_e', '<icon>_n' and '<icon>_s' are the rails, and a '<icon>_v' is how it stands in a run going north and south)." },
+              "joins": { "type": ["boolean", "string"], "default": false, "description": "A standing placeable: it runs on to its neighbours that join in the same group. true is the group 'fence' (a fence's rails; its frames '<icon>_e', '<icon>_n' and '<icon>_s' are the rails, and a '<icon>_v' or '<icon>_ns' is how it stands in a run going north and south); a name is a group of its own (N7: 'wall', a wall and a door; a wall's joins are painted over its block: '<icon>_over_e', '<icon>_over_n', and '<icon>_s' where a wall stands south)." },
+              "use": { "enum": ["store", "boil"], "description": "A standing placeable (N7): what a right click in play does with the one he faces. 'store' opens it as a chest that keeps things where it stands (the save keeps them by map and cell; it is taken up or moved only when empty). 'boil' opens the plain recipes (data/recipes: those that say \"plain\": true), as a hearth lists them all." },
+              "slots": { "type": "integer", "minimum": 1, "description": "A placeable with 'use': 'store': how many stacks it holds (the Field Chest: 12)." },
               "light": {
                 "type": "object",
-                "description": "A standing placeable: it shines from dusk to dawn, steadily (a lamp post). Its frame '<icon>_lit' shows it burning.",
+                "description": "A standing placeable: it shines from dusk to dawn, steadily (a lamp post). Its frame '<icon>_lit' shows it burning. A fire (N7) says 'always', 'flickers' and 'fire'.",
                 "required": ["radius"],
                 "properties": {
                   "at": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" }, "description": "Where the light is in its cell, in pixels: [x, y]." },
                   "radius": { "type": "number", "exclusiveMinimum": 0, "description": "How far its glow reaches (px)." },
-                  "strength": { "type": "number", "minimum": 0, "default": 0.3 }
+                  "strength": { "type": "number", "minimum": 0, "default": 0.3 },
+                  "always": { "type": "boolean", "default": false, "description": "It shines at every hour, not only from dusk to dawn (a fire)." },
+                  "flickers": { "type": "boolean", "default": false, "description": "Its light breathes as a torch's does (only the light: its picture is one frame, and nothing rises from it)." },
+                  "fire": { "type": "boolean", "default": false, "description": "Its light is a flame's colour, not a lamp's." }
                 }
               },
               "grows": {

@@ -18,6 +18,54 @@ var _lying: Dictionary = {}
 var _standing: Dictionary = {}
 ## The cells dug with the shovel, for good (N6): key -> true.
 var _dug: Dictionary = {}
+## The cells something was set down in or taken up from, in the order it happened (N7), so
+## those who draw the land look only at what is new to them (touched_since) and not at every
+## cell: with five hundred things set down, looking at them all was a hitch at every one more.
+## It is no part of a save: a land just loaded has an empty one, and everyone looks at it whole.
+var _journal: Array[Vector2i] = []
+## How many touches came before the journal's first.
+var _journal_from: int = 0
+
+## The most touches the journal keeps: someone who looked longer ago than that looks at the
+## whole land again.
+const JOURNAL_MOST: int = 256
+
+
+## How many times a cell has been touched so far: what someone who has just looked keeps, to
+## ask touched_since() the next time.
+func serial() -> int:
+	return _journal_from + _journal.size()
+
+
+## Whether the journal still knows everything touched since `seen` (a serial() kept earlier).
+## False after a load or a morning's growth, and for a look too long ago: look at it all.
+func knows_since(seen: int) -> bool:
+	return seen >= _journal_from and seen <= serial()
+
+
+## The cells touched since `seen`, in order, each once ([] if knows_since(seen) is false).
+func touched_since(seen: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if not knows_since(seen):
+		return out
+	for i: int in range(seen - _journal_from, _journal.size()):
+		if not out.has(_journal[i]):
+			out.append(_journal[i])
+	return out
+
+
+func _touch(cell: Vector2i) -> void:
+	_journal.append(cell)
+	if _journal.size() > JOURNAL_MOST:
+		var dropped: int = _journal.size() - JOURNAL_MOST / 2
+		_journal = _journal.slice(dropped)
+		_journal_from += dropped
+
+
+## Everything may have changed (a load, a morning): nobody's earlier look counts.
+func _forget() -> void:
+	_journal_from = serial() + 1
+	_journal.clear()
 
 
 ## Whether what stood in `cell` has been cleared.
@@ -106,6 +154,7 @@ func set_down(cell: Vector2i, layer: StringName, item_id: StringName, age: int =
 		_lying[Farm.key(cell)] = String(item_id)
 	else:
 		_standing[Farm.key(cell)] = {"item": String(item_id), "age": maxi(age, 0)}
+	_touch(cell)
 	return true
 
 
@@ -118,6 +167,7 @@ func take_up(cell: Vector2i, layer: StringName) -> StringName:
 		_lying.erase(Farm.key(cell))
 	else:
 		_standing.erase(Farm.key(cell))
+	_touch(cell)
 	return item_id
 
 
@@ -147,6 +197,15 @@ func placed(layer: StringName) -> Array[Dictionary]:
 	return out
 
 
+## The cells with something on `layer`, in no order (N7: quicker than placed(), which sorts).
+func cells_on(layer: StringName) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var source: Dictionary = _lying if layer == Placement.LYING else (_standing if layer == Placement.STANDING else {})
+	for cell_key: String in source:
+		out.append(Farm.cell_of(cell_key))
+	return out
+
+
 ## How many things are set down, lying and standing together.
 func placed_count() -> int:
 	return _lying.size() + _standing.size()
@@ -164,6 +223,8 @@ func grow(mornings: Dictionary) -> bool:
 		if int(thing.get("age", 0)) < full:
 			thing["age"] = int(thing.get("age", 0)) + 1
 			grew = true
+	if grew:
+		_forget()
 	return grew
 
 
@@ -206,6 +267,7 @@ func load_saved(saved: Variant, layer_of: Callable = Callable()) -> void:
 	_lying.clear()
 	_standing.clear()
 	_dug.clear()
+	_forget()
 	if typeof(saved) != TYPE_DICTIONARY:
 		return
 	# Dug cells (N6): a save from before them has none.

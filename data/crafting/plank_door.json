@@ -1,0 +1,23 @@
+{
+	"id": "plank_door",
+	"station": "workbench",
+	"tab": "place",
+	"order": 12,
+	"needs": [
+		{
+			"item": "wood",
+			"count": 3
+		},
+		{
+			"item": "scrap",
+			"count": 1
+		}
+	],
+	"makes": {
+		"item": "plank_door",
+		"count": 1
+	},
+	"unlock": {
+		"found": "clay"
+	}
+}

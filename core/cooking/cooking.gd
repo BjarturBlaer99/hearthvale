@@ -17,6 +17,10 @@ const ASK: String = "ask"
 const LACKING: String = "lacking"
 const ASK_WORDS: String = "The hearth is warm. What will you cook?"
 const NOTHING_WORDS: String = "There is nothing you know how to cook."
+## What a fire he has set down asks (N7: it boils water and cooks no dish), and what it says
+## with nothing to boil at it.
+const FIRE_ASK_WORDS: String = "The fire burns low and steady. What will you boil?"
+const FIRE_NOTHING_WORDS: String = "There is nothing you know how to boil."
 const LACKING_WORDS: String = "You haven't the makings of that, or the room to carry it."
 const COOKED_WORDS: String = "You make %s."
 const MORE_WORDS: String = "Cook something else."
@@ -85,9 +89,20 @@ static func needs_text(recipe: Dictionary, names: Dictionary) -> String:
 	return ", ".join(parts)
 
 
+## Those of `recipes` that are plain work (boiling water): what a fire out of doors does (N7).
+static func plain(recipes: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for recipe: Variant in recipes:
+		if typeof(recipe) == TYPE_DICTIONARY and is_plain(recipe):
+			out.append(recipe)
+	return out
+
+
 ## The hearth's conversation for `recipes` (data entries, in the order given). `items` maps
-## item ids to their data entries (for names and how many can be carried).
-static func dialogue(recipes: Array, items: Dictionary) -> Dictionary:
+## item ids to their data entries (for names and how many can be carried). `ask` and `nothing`
+## are what it says with something to make and with nothing (the hearth's own unless given: a
+## fire's, N7).
+static func dialogue(recipes: Array, items: Dictionary, ask: String = ASK_WORDS, nothing: String = NOTHING_WORDS) -> Dictionary:
 	var names: Dictionary = {}
 	for id: Variant in items:
 		names[str(id)] = str((items[id] as Dictionary).get("name", id))
@@ -114,7 +129,7 @@ static func dialogue(recipes: Array, items: Dictionary) -> Dictionary:
 		answers.append({"text": words, "conditions": [{"type": "not", "condition": {"type": "all", "of": able}}], "next": LACKING})
 		nodes[cooked] = {"speaker": "", "text": COOKED_WORDS % str(names.get(dish, dish)).to_lower(), "options": _after()}
 	answers.append({"text": LEAVE_WORDS, "next": null})
-	nodes[ASK] = {"speaker": "", "text": ASK_WORDS if not recipes.is_empty() else NOTHING_WORDS, "options": answers}
+	nodes[ASK] = {"speaker": "", "text": ask if not recipes.is_empty() else nothing, "options": answers}
 	nodes[LACKING] = {"speaker": "", "text": LACKING_WORDS, "options": _after()}
 	return {"id": "hearth", "start": ASK, "nodes": nodes}
 

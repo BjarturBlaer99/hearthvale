@@ -1,6 +1,7 @@
 {
 	"id": "zones",
 	"areas": ["south_field", "north_fields", "old_wood"],
+	"most_things": 500,
 	"rocks": {
 		"rock": { "blows": 2, "gives": "stone", "count": 2 }
 	},

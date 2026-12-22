@@ -21,6 +21,10 @@ const PIECES_PER_HEART: int = 4
 const COIN: StringName = &"coin"
 ## What the tally counts: every crop picked from the plot.
 const CROPS_PICKED: StringName = &"crops_picked"
+## How the key of a chest that stands on the land begins (N7: chest_key): "land/<area>/<x>,<y>".
+const LAND_CHEST: String = "land/"
+## What a chest's lists are headed when it has no name of its own.
+const STORAGE_CHEST_NAME: String = "Storage Chest"
 
 ## Heart containers the hero has (0 until a game starts).
 var hearts_max: int = 0
@@ -840,11 +844,34 @@ func furnace_dialogue(key: StringName = &"") -> Dictionary:
 func store(key: StringName = &"") -> Store:
 	if key != &"":
 		if not _room_stores.has(key):
-			_room_stores[key] = Store.new(int(crafting_rules().get("chest_slots", 24)))
+			_room_stores[key] = Store.new(_slots_of_chest(key))
 		return _room_stores[key]
 	if _store == null:
 		_store = Store.new(int(crafting_rules().get("chest_slots", 24)))
 	return _store
+
+
+## What the chest of `key` is called over its lists: a chest that stands on the land (N7,
+## chest_key) by its item's name, any other "Storage Chest".
+func chest_name(key: StringName) -> String:
+	var parts: PackedStringArray = String(key).split("/")
+	var land: Land = land_of(StringName(parts[1])) if String(key).begins_with(LAND_CHEST) and parts.size() == 3 else null
+	var item: Dictionary = DataRegistry.get_item(land.standing_at(Farm.cell_of(parts[2]))) if land != null else {}
+	return str(item.get("name", STORAGE_CHEST_NAME))
+
+
+## How many stacks the chest of `key` holds: a chest that stands on the land (N7, chest_key) as
+## many as its item says (Placement.slots_of), any other the crafting rules' "chest_slots".
+func _slots_of_chest(key: StringName) -> int:
+	var usual: int = int(crafting_rules().get("chest_slots", 24))
+	var parts: PackedStringArray = String(key).split("/")
+	if not String(key).begins_with(LAND_CHEST) or parts.size() != 3:
+		return usual
+	var land: Land = land_of(StringName(parts[1]))
+	if land == null:
+		return usual
+	var slots: int = Placement.slots_of(DataRegistry.get_item(land.standing_at(Farm.cell_of(parts[2]))))
+	return slots if slots > 0 else usual
 
 
 ## What he carries that the chest keeps, in the pack's order: [{ "id", "count" }]. What a
@@ -999,31 +1026,74 @@ func _lands_saved() -> Dictionary:
 	for area: StringName in zone_rules().areas():
 		if _lands.has(area) and not _lands[area].is_untouched():
 			out[String(area)] = _lands[area].to_dict()
+	# The chests that stand on the land (N7), by map and cell, each written only when it holds
+	# something: "chests": { "x,y": [stacks] }.
+	for key: StringName in _room_stores:
+		var parts: PackedStringArray = String(key).split("/")
+		if not String(key).begins_with(LAND_CHEST) or parts.size() != 3 or _room_stores[key].used_slots() <= 0 or not out.has(parts[1]):
+			continue
+		if not (out[parts[1]] as Dictionary).has("chests"):
+			out[parts[1]]["chests"] = {}
+		out[parts[1]]["chests"][parts[2]] = _room_stores[key].to_list()
 	return out
 
 
 ## Sets one `item_id` (a placeable he carries) down in `cell` of `area`: it leaves the pack
-## and lies or stands there, as its data says (Placement). Whether it fits the ground is the
-## area's to ask first (Placement.why_not: build mode does); here it is refused only off his
-## land, for what he hasn't got or can't be set down, and where a thing of its layer is
-## already. Returns whether it was set down.
+## and lies or stands there, as its data says (Placement). Since N7 `area` may be his own land
+## or a map with a zone. Whether it fits the ground (and, on a zone map, whether the cell is in
+## the zone) is the area's to ask first (Placement.why_not: build mode does); here it is refused
+## only on a map that keeps no land, for what he hasn't got or can't be set down, where a thing
+## of its layer is already, and on a map that holds all it can (most_things). Returns whether it
+## was set down.
 func set_down(area: StringName, cell: Vector2i, item_id: StringName) -> bool:
 	var layer: StringName = Placement.layer_of(DataRegistry.get_item(item_id))
-	if not homestead_rules().is_land(area) or layer == &"" or item_count(item_id) <= 0:
+	var land: Land = land_of(area)
+	if land == null or layer == &"" or item_count(item_id) <= 0 or is_land_full(area):
 		return false
-	if not homestead().set_down(cell, layer, item_id):
+	if not land.set_down(cell, layer, item_id):
 		return false
 	add_item(item_id, -1)
-	EventBus.homestead_changed.emit()
+	_land_changed(area)
 	return true
 
 
+## The most things that may be set down on `area`, lying and standing together (N7): a zone
+## map's limit (data/rules/zones.json, "most_things"), or 0 for no limit (his own land, as ever).
+func most_things(area: StringName) -> int:
+	return zone_rules().most_things() if zone_rules().has_zone(area) and not homestead_rules().is_land(area) else 0
+
+
+## Whether `area` holds all the things it may (most_things): nothing more can be set down there
+## until something is taken up. Never, on his own land.
+func is_land_full(area: StringName) -> bool:
+	var most: int = most_things(area)
+	var land: Land = land_of(area)
+	return most > 0 and land != null and land.placed_count() >= most
+
+
+## The key of the chest that stands in `cell` of `area` (N7: a Field Chest keeps its things
+## where it stands), for store(), store_put(), store_take() and StoreMenu.open().
+static func chest_key(area: StringName, cell: Vector2i) -> StringName:
+	return StringName("%s%s/%s" % [LAND_CHEST, area, Farm.key(cell)])
+
+
+## Whether a chest stands in `cell` of `area` with something in it (N7): it can't be taken up
+## or lifted until it is emptied.
+func chest_holds(area: StringName, cell: Vector2i) -> bool:
+	var key: StringName = chest_key(area, cell)
+	return _room_stores.has(key) and _room_stores[key].used_slots() > 0
+
+
 ## Why what is on `layer` (Placement.LYING or STANDING) in `cell` of `area` can't be taken up,
-## in Placement's words: nothing is there, or the pack has no room for it. "" if it can.
+## in Placement's words: nothing is there, it is a chest with things in it, or the pack has no
+## room for it. "" if it can.
 func why_not_take_up(area: StringName, cell: Vector2i, layer: StringName) -> String:
-	var item_id: StringName = homestead().thing_at(cell, layer) if homestead_rules().is_land(area) else &""
+	var land: Land = land_of(area)
+	var item_id: StringName = land.thing_at(cell, layer) if land != null else &""
 	if item_id == &"":
 		return Placement.NOTHING_WORDS
+	if layer == Placement.STANDING and chest_holds(area, cell):
+		return Placement.CHEST_HOLDS_WORDS
 	if not has_room_for(item_id):
 		return Placement.NO_ROOM_WORDS % str(DataRegistry.get_item(item_id).get("name", item_id))
 	return ""
@@ -1031,25 +1101,27 @@ func why_not_take_up(area: StringName, cell: Vector2i, layer: StringName) -> Str
 
 ## Takes up what is on `layer` in `cell` of `area` and puts its item back in the pack (a grown
 ## tree gives back its sapling: it is the sapling's item that stands there). A full pack
-## refuses, and the thing stays where it is. Returns the item taken up, or &"" if none was.
+## refuses, and so does a chest with things in it: the thing stays where it is. Returns the
+## item taken up, or &"" if none was.
 func take_up(area: StringName, cell: Vector2i, layer: StringName) -> StringName:
 	if not why_not_take_up(area, cell, layer).is_empty():
 		return &""
-	var item_id: StringName = homestead().take_up(cell, layer)
+	var item_id: StringName = land_of(area).take_up(cell, layer)
 	add_item(item_id, 1)
-	EventBus.homestead_changed.emit()
+	_land_changed(area)
 	return item_id
 
 
 ## Moves what is on `layer` in cell `from` of `area` to cell `to`, as it is (the hand of build
 ## mode: a sapling keeps its mornings, and a grown tree stays a tree). Nothing goes through
 ## the pack, so a full one is no hindrance. Whether it fits the ground at `to` is the area's to
-## ask first (Placement.why_not). Returns whether it moved: never off his land, with nothing
-## to move, or onto a thing of its layer.
+## ask first (Placement.why_not). Returns whether it moved: never on a map that keeps no land,
+## with nothing to move, onto a thing of its layer, or a chest with things in it (N7).
 func move_placed(area: StringName, from: Vector2i, to: Vector2i, layer: StringName) -> bool:
-	if not homestead_rules().is_land(area) or not homestead().move(from, to, layer):
+	var land: Land = land_of(area)
+	if land == null or (layer == Placement.STANDING and chest_holds(area, from)) or not land.move(from, to, layer):
 		return false
-	EventBus.homestead_changed.emit()
+	_land_changed(area)
 	return true
 
 
@@ -1457,6 +1529,10 @@ func start_next_day() -> void:
 	# A sapling on his land is a morning older (the Homestead): no water needed. A site set
 	# down yesterday stands this morning, and an upgrade bought yesterday is finished.
 	var grew: bool = homestead().grow(growing_things())
+	# ...and on a map with a zone, where he may plant one since N7.
+	for zone_area: StringName in _lands:
+		if _lands[zone_area].grow(growing_things()):
+			EventBus.land_changed.emit(zone_area)
 	# The herd is fed (pasture, then hay) and comes nearer its eggs, fleeces and pails.
 	_herd_morning()
 	var finished: Array[Dictionary] = homestead().finished_on(day)
@@ -2019,6 +2095,7 @@ func from_dict(data: Dictionary) -> void:
 		if typeof(saved_zone) == TYPE_DICTIONARY and not homestead_rules().is_land(area):
 			land_of(area).load_saved(saved_zone, func(item_id: String) -> StringName: return Placement.layer_of(DataRegistry.get_item(StringName(item_id))))
 	_load_rooms(_dictionary(data.get("homestead")))
+	_load_land_chests(_dictionary(data.get("land")))
 	# The silo holds so much hay and no more, whatever a save says.
 	homestead().hay = mini(homestead().hay, _most_hay())
 	# A save from before phase 5 has its buildings and none of their flags.
@@ -2088,7 +2165,8 @@ func _homestead_saved() -> Dictionary:
 		out["furnaces"] = furnaces
 	var chests: Dictionary = {}
 	for key: StringName in _room_stores:
-		if _room_stores[key].used_slots() > 0:
+		# A chest that stands on the land (N7) is kept with its land, not here.
+		if _room_stores[key].used_slots() > 0 and not String(key).begins_with(LAND_CHEST):
 			chests[String(key)] = _room_stores[key].to_list()
 	if not chests.is_empty():
 		out["chests"] = chests
@@ -2104,6 +2182,23 @@ func _load_rooms(saved: Dictionary) -> void:
 	var chests: Dictionary = _dictionary(saved.get("chests"))
 	for key: Variant in chests:
 		store(StringName(str(key))).load_saved(chests[key], func(item_id: String) -> int: return Inventory.capacity(DataRegistry.get_item(StringName(item_id))))
+
+
+## Takes up the chests that stand on the land from a saved `land` section (N7; none in a save
+## from before them): each area's "chests" by cell. One in a cell where no chest stands (no
+## standing thing whose use is to store) is left out.
+func _load_land_chests(saved: Dictionary) -> void:
+	for area_key: Variant in saved:
+		var area: StringName = StringName(str(area_key))
+		var land: Land = land_of(area)
+		var chests: Dictionary = _dictionary(_dictionary(saved[area_key]).get("chests"))
+		if land == null:
+			continue
+		for cell_key: Variant in chests:
+			var cell: Vector2i = Farm.cell_of(str(cell_key))
+			if Placement.use_of(DataRegistry.get_item(land.standing_at(cell))) != Placement.USE_STORE:
+				continue
+			store(chest_key(area, cell)).load_saved(chests[cell_key], func(item_id: String) -> int: return Inventory.capacity(DataRegistry.get_item(StringName(item_id))))
 
 
 ## The ids of what he has found, in order, for a save.

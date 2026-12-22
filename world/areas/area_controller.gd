@@ -56,6 +56,8 @@ const NO_ROOM_FOR_WORDS: String = "You have no room for the %s."
 ## The sprinkler as an item, and what facing one on the plot offers.
 const SPRINKLER_ITEM: StringName = &"sprinkler"
 const SPRINKLER_PROMPT: String = "Take up the sprinkler"
+## What he is asked at a thing he has set down that has a use (N7), by its use.
+const PLACED_PROMPTS: Dictionary = {Placement.USE_STORE: "Open the chest", Placement.USE_BOIL: "Use the fire"}
 ## Said the first time the lift can reach the floor he has come to.
 const LIFT_OPEN_WORDS: String = "The lift can reach this floor now."
 ## What a fall says: here, and when it carries him to another area (the mine's hall).
@@ -902,6 +904,8 @@ func interact() -> bool:
 	if animal != null:
 		_pet(animal)
 		return true
+	if use_placed():
+		return true
 	var usable: Node2D = usable_in_front()
 	if usable != null:
 		var hay: int = GameState.item_count(&"hay")
@@ -992,6 +996,31 @@ func _pet(animal: Animal) -> void:
 	player.reach()
 	if not had:
 		HeartPop.spawn(animal, Vector2(0, float(Animal.HEAD_TOP.get(animal.kind_id, -14)) - 2.0))
+
+
+## What a right click does with the thing he has set down in the cell he faces (N7):
+## Placement.USE_STORE at a chest, USE_BOIL at a fire, &"" at anything else or nothing.
+func placed_use_in_front() -> StringName:
+	var land: Land = GameState.land_of(area_id) if placed != null else null
+	if land == null:
+		return &""
+	return Placement.use_of(DataRegistry.get_item(land.standing_at(player.front_cell())))
+
+
+## Uses the thing he has set down in the cell he faces (N7): a chest opens its two lists, kept
+## by this map and that cell; a fire opens the hearth's conversation with the plain recipes
+## only (it boils water, and cooks no dish). Returns whether there was such a thing.
+func use_placed() -> bool:
+	match placed_use_in_front():
+		Placement.USE_STORE:
+			return open_store(GameState.chest_key(area_id, player.front_cell()))
+		Placement.USE_BOIL:
+			var items: Dictionary = {}
+			for item: Dictionary in DataRegistry.entries(&"items"):
+				items[str(item["id"])] = item
+			return _open_conversation(Cooking.dialogue(Cooking.plain(GameState.known_recipes()), items,
+				Cooking.FIRE_ASK_WORDS, Cooking.FIRE_NOTHING_WORDS), "the fire's")
+	return false
 
 
 ## The animal the hero faces (the Homestead, phase 4), or null.
@@ -1353,9 +1382,9 @@ func is_building() -> bool:
 	return build != null and build.is_open()
 
 
-## Opens build mode (B; the Homestead, phase 2): only on his own land, and only when he is
-## free to act. He stands still while it is open, and the clock with him. Anywhere else he is
-## told why not. Returns whether anything came of the key.
+## Opens build mode (B; the Homestead, phase 2): on his own land and, since N7, on a map with a
+## zone, and only when he is free to act. He stands still while it is open, and the clock with
+## him. Anywhere else he is told why not. Returns whether anything came of the key.
 func open_build() -> bool:
 	if _busy() or not player.controls_enabled:
 		return false
@@ -1369,10 +1398,11 @@ func open_build() -> bool:
 	return true
 
 
-## On the hero's land: what he has set down there is shown, lying and standing, and his
-## buildings, and build mode is ready. (Any other area has none of them.)
+## On the hero's land, and since N7 on a map with a zone: what he has set down there is shown,
+## lying and standing, and build mode is ready; on his own land his buildings too. (Any other
+## area has none of them.)
 func _add_building() -> void:
-	if not GameState.homestead_rules().is_land(area_id):
+	if not GameState.has_land(area_id) or (zone.is_empty() and not GameState.homestead_rules().is_land(area_id)):
 		return
 	_clear_grass_under_things()
 	placed = PlacedThings.new()
@@ -1380,11 +1410,13 @@ func _add_building() -> void:
 	# Just over the ground and its shading, under everyone who walks on it.
 	move_child(placed, _shading.get_index() + 1)
 	placed.setup(self)
-	buildings = PlacedBuildings.new()
-	add_child(buildings)
-	# Over what lies on the ground (a path under a building is covered), under everyone.
-	move_child(buildings, placed.get_index() + 1)
-	buildings.setup(self)
+	if GameState.homestead_rules().is_land(area_id):
+		buildings = PlacedBuildings.new()
+		add_child(buildings)
+		# Over what lies on the ground (a path under a building is covered), under everyone.
+		move_child(buildings, placed.get_index() + 1)
+		buildings.setup(self)
+	_step_out_of_what_is_built()
 	build = BuildMode.new()
 	add_child(build)
 	# Before the HUD, so the ghost is drawn under it.
@@ -1436,16 +1468,43 @@ func _add_animals() -> void:
 ## The meadow's tall grass doesn't grow where something is set down or a building stands (the
 ## Homestead, phase 3; a save from phase 2 may have something on a tuft's cell): such a tuft is
 ## taken away as the land loads, its cell left to what stands there. Taken up again, the tuft
-## is back on the next visit.
+## is back on the next visit. Since N7 the same holds on a map with a zone for everything that
+## comes back (a branch, a stump, old timber, grass, a pot): it never comes back onto what he
+## built, and is there again on the first visit after the cell is free.
 func _clear_grass_under_things() -> void:
-	var home: Homestead = GameState.homestead()
+	var home: Land = GameState.land_of(area_id)
 	for child: Node in interactables.get_children():
-		if not (child is Breakable and (child as Breakable).is_daily()):
+		if not (child is Breakable and not (child as Breakable).is_for_good()):
 			continue
 		var cell: Vector2i = (child as Breakable).cell()
 		if home.lying_at(cell) != &"" or home.standing_at(cell) != &"" or GameState.building_covering(area_id, cell) != &"":
 			terrain.set_occupied(cell, false)
 			child.free()
+
+
+## A last lock (N7): build mode never stands a thing where he is, but should the area load with
+## something built in his cell (a save from elsewhere), he is put on the nearest cell he can
+## stand on. Returns whether he was moved.
+func _step_out_of_what_is_built() -> bool:
+	var here: Vector2i = player.motor.cell
+	if not terrain.is_occupied(here) or placed == null or not placed.blocks_at(here):
+		return false
+	var seen: Dictionary[Vector2i, bool] = {here: true}
+	var queue: Array[Vector2i] = [here]
+	while not queue.is_empty():
+		var at: Vector2i = queue.pop_front()
+		if at != here and not grid.is_solid(at) and not terrain.is_occupied(at) and not terrain.is_pit(at) and not grid.is_ramp(at):
+			player.motor.place(at)
+			player.sync_from_motor()
+			_entrance_cell = at
+			_safe_cell = at
+			return true
+		for way: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+			var next: Vector2i = at + way
+			if grid.in_bounds(next) and not seen.has(next):
+				seen[next] = true
+				queue.append(next)
+	return false
 
 
 ## A morning came while he is here: what it finished on his land is said.
@@ -1663,7 +1722,14 @@ func dig_ground(cell: Vector2i) -> StringName:
 
 ## What a use of the shovel on `cell` would do (Digging.decide): { "does", "says" }.
 func dig_use(cell: Vector2i) -> Dictionary:
-	return Digging.decide(_clearable_at(cell), not zone.is_empty(), dig_ground(cell), zone.has(cell), GameState.is_dug(area_id, cell))
+	return Digging.decide(_clearable_at(cell) or _built_at(cell), not zone.is_empty(), dig_ground(cell), zone.has(cell), GameState.is_dug(area_id, cell))
+
+
+## Whether something he has set down lies or stands in `cell` (N7): the ground under it isn't
+## dug until it is taken up.
+func _built_at(cell: Vector2i) -> bool:
+	var land: Land = GameState.land_of(area_id)
+	return land != null and (land.lying_at(cell) != &"" or land.standing_at(cell) != &"")
 
 
 ## Whether something that a blow clears stands whole in `cell`: a breakable or a rock.
@@ -3036,6 +3102,10 @@ func _follow_hud() -> void:
 	var animal: Animal = animal_in_front()
 	if animal != null:
 		hud.set_prompt(MenuInput.prompt(animal.prompt()))
+		return
+	var placed_use: StringName = placed_use_in_front()
+	if placed_use != &"":
+		hud.set_prompt(MenuInput.prompt(str(PLACED_PROMPTS[placed_use])))
 		return
 	var usable: Node2D = usable_in_front()
 	var text: String = str(usable.call(&"prompt")) if usable != null else ""

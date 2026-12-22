@@ -1,0 +1,23 @@
+{
+	"id": "field_chest",
+	"station": "workbench",
+	"tab": "place",
+	"order": 14,
+	"needs": [
+		{
+			"item": "wood",
+			"count": 6
+		},
+		{
+			"item": "scrap",
+			"count": 2
+		}
+	],
+	"makes": {
+		"item": "field_chest",
+		"count": 1
+	},
+	"unlock": {
+		"found": "scrap"
+	}
+}

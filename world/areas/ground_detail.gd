@@ -145,7 +145,8 @@ static func layer_held(area: AreaController) -> Dictionary:
 static func things_held(area: AreaController) -> Dictionary:
 	var held: Dictionary = {}
 	for child: Node in area.interactables.get_children():
-		if not child is Node2D or child.is_queued_for_deletion() or _walks(child):
+		# A row of what he has set down (N7) is no thing in a cell: the land says where those are.
+		if not child is Node2D or child is PlacedRow or child.is_queued_for_deletion() or _walks(child):
 			continue
 		var cell: Vector2i = cell_of(child as Node2D)
 		if GameState.is_debris_cleared(area.area_id, cell) and (child is Rock or child is Breakable):
@@ -156,11 +157,13 @@ static func things_held(area: AreaController) -> Dictionary:
 	if ground != null:
 		for cell: Vector2i in ground.dug_cells():
 			held[cell] = true
+	# What he has set down, lying or standing: on his own land and, since N7, in a zone.
+	if ground != null:
+		for layer: StringName in Placement.LAYERS:
+			for cell: Vector2i in ground.cells_on(layer):
+				held[cell] = true
 	if GameState.homestead_rules().is_land(area.area_id):
 		var land: Homestead = GameState.homestead()
-		for layer: StringName in Placement.LAYERS:
-			for thing: Dictionary in land.placed(layer):
-				held[thing["cell"]] = true
 		for id: StringName in land.building_ids():
 			for cell: Vector2i in Buildings.cells_of(DataRegistry.get_building(id), land.building_at(id)):
 				held[cell] = true

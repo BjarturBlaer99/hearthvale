@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "rules.schema.json",
   "title": "Rules file (data/rules/<id>.json, one set of rules per file)",
-  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) 'attacks' (the sword's four attacks, read by AttackRules) and 'shield' (the shield's block, read by BlockRules) and 'music' (which track of xDeviruchi's pack each tune plays, read by MusicTracks) and 'screen' (the look laid over the screen of an area, read by ScreenLook; the shaders plan) and 'thirst' (the thirst bar and the flask, read by ThirstRules; the wasteland pivot's N4) and 'zones' (which maps have a zone, the rubble that stands there and what a dug cell may give, read by ZoneRules; N6).",
+  "description": "The numbers a system runs on, so tuning needs no code (GDD §6). The file's id says which rules it holds. Known ids: 'time' (the day's clock, read by DayClock), 'energy' (the hero's energy, read by EnergyRules), 'hours' (when places are open and villagers are out, read by Hours), 'night' (what the night does to monsters, read by NightRules), 'farm' (the hero's plot, read by Farm), 'skills' (the hero's skills, read by Skills), 'friendship' (what talk and gifts are worth, read by Friendship), 'mine' (the Old Quarry, read by MineRules), 'crafting' (the furnace, the chest and the home's furnishings, checked by Crafting) 'homestead' (which map is the hero's land and the rocks that stand on it, read by HomesteadRules), 'dungeon' (what each dungeon does to the monsters in it, read by DungeonRules) 'ground_detail' (the small still details drawn on the ground, read by GroundDetails) 'attacks' (the sword's four attacks, read by AttackRules) and 'shield' (the shield's block, read by BlockRules) and 'music' (which track of xDeviruchi's pack each tune plays, read by MusicTracks) and 'screen' (the look laid over the screen of an area, read by ScreenLook; the shaders plan) and 'thirst' (the thirst bar and the flask, read by ThirstRules; the wasteland pivot's N4) and 'zones' (which maps have a zone, the rubble that stands there, what a dug cell may give and how many things one map holds, read by ZoneRules; N6 and N7).",
   "type": "object",
   "required": ["id"],
   "properties": {
@@ -525,7 +525,13 @@
             "type": "array",
             "items": { "type": "string", "minLength": 1 },
             "uniqueItems": true,
-            "description": "The maps with a zone (areas' ids). Each keeps a land of its own in the save (\"land\": { \"<area>\": ... }): what he cleared for good and what he dug. Where the zone lies on a map is the map's own mask (the baker's \"zone\", AreaController.zone_rows)."
+            "description": "The maps with a zone (areas' ids). Each keeps a land of its own in the save (\"land\": { \"<area>\": ... }): what he cleared for good, what he dug and (N7) what he has set down there. Where the zone lies on a map is the map's own mask (the baker's \"zone\", AreaController.zone_rows)."
+          },
+          "most_things": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "N7: the most things that may be set down on one zone map, lying and standing together; 0 is no limit. At the limit build mode says \"This ground holds all it can. Take something up first.\" and the hand still moves things. His own land has no limit."
           },
           "rocks": {
             "type": "object",

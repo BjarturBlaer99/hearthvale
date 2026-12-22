@@ -214,28 +214,68 @@ func cell_under(event: InputEventMouse) -> Vector2i:
 ## no ground to stand on, as the farmhouse's aren't, and the cell before its door is a
 ## doorstep; `except` names a building that is not counted (the one being moved).
 func site_at(at: Vector2i, except: StringName = &"") -> Dictionary:
-	var home: Homestead = GameState.homestead()
+	var home: Land = land()
 	var on_map: bool = area.grid.in_bounds(at)
 	var covering: StringName = GameState.building_covering(area.area_id, at)
 	var before_door: StringName = GameState.doorstep_of(area.area_id, at)
 	return Placement.site(
-		GameState.homestead_rules().is_land(area.area_id),
-		on_map and not area.grid.is_solid(at) and (covering == &"" or covering == except),
+		GameState.has_land(area.area_id),
+		on_map and not area.grid.is_solid(at) and (covering == &"" or covering == except) and not stands_at(at),
 		on_map and is_road(at),
 		on_map and (is_doorstep(at) or (before_door != &"" and before_door != except)),
 		area.plot != null and area.plot.covers(at),
 		area.debris_at(at) != null or grass_at(at),
 		home.lying_at(at),
 		home.standing_at(at),
-		area.player.motor.cell == at or (area.animals != null and area.animals.stands_in(at)),
-		lies_at(at))
+		someone_at(at),
+		lies_at(at),
+		is_his_to_build_on(at),
+		GameState.is_land_full(area.area_id) and lifted.is_empty())
 
 
-## Whether the meadow's tall grass stands uncut in `at` (the Homestead, phase 3): it is cleared
-## first, as debris is.
+## The land built on here: his own, or (N7) this map's.
+func land() -> Land:
+	return GameState.land_of(area.area_id)
+
+
+## Whether `at` is his to build on (N7): any cell of his own land; on a map with a zone, a cell
+## of the zone.
+func is_his_to_build_on(at: Vector2i) -> bool:
+	return GameState.homestead_rules().is_land(area.area_id) or area.zone.has(at)
+
+
+## Whether the hero or any creature is in `at`: an animal of his, a person, a monster, a
+## critter. Nothing is stood on top of one.
+func someone_at(at: Vector2i) -> bool:
+	if area.player.motor.cell == at or (area.animals != null and area.animals.stands_in(at)):
+		return true
+	for child: Node in area.interactables.get_children():
+		if (child is Enemy or child is Villager or child is Critter) and (child as Node2D).visible \
+				and PlayerMotor.cell_of((child as Node2D).position + Vector2(0.5, 0.5)) == at:
+			return true
+	return false
+
+
+## Whether something of the map's own stands in `at` that is neither his nor to be cleared (N7:
+## a sign, a heap to search, a chest, a stone): nothing can be set down there.
+func stands_at(at: Vector2i) -> bool:
+	if not area.terrain.is_occupied(at) or land().standing_at(at) != &"" or area.debris_at(at) != null:
+		return false
+	# A building's cells, and a site's, are said by the building (site_at's `except`).
+	if GameState.building_covering(area.area_id, at) != &"":
+		return false
+	for child: Node in area.interactables.get_children():
+		if (child is Breakable or child is Rock) and child.call(&"cell") == at:
+			return false
+	return true
+
+
+## Whether something that comes back stands whole in `at`: the meadow's tall grass on his land
+## (the Homestead, phase 3), and on a map with a zone (N7) a branch, a stump, old timber, grass
+## or a pot. It is cleared first, as debris is.
 func grass_at(at: Vector2i) -> bool:
 	for child: Node in area.interactables.get_children():
-		if child is Breakable and (child as Breakable).is_daily() and not (child as Breakable).broken and (child as Breakable).cell() == at:
+		if child is Breakable and not (child as Breakable).is_for_good() and not (child as Breakable).broken and (child as Breakable).cell() == at:
 			return true
 	return false
 
@@ -303,6 +343,9 @@ func why_not() -> String:
 	var building: Dictionary = building_in_hand()
 	if not building.is_empty():
 		var moving: StringName = lifted.get("building", &"")
+		# A building wants his own land (N7): a kit shows red everywhere else.
+		if not GameState.homestead_rules().is_land(area.area_id):
+			return Buildings.OWN_LAND_WORDS
 		return Buildings.why_not_at(building, building_origin(), func(at: Vector2i) -> Dictionary: return site_at(at, moving))
 	return Placement.why_not(item, site_at(cell))
 
@@ -314,12 +357,12 @@ func fits() -> bool:
 
 ## The layer of what a click takes at `at`: what stands there, else what lies there.
 func layer_to_take(at: Vector2i) -> StringName:
-	return Placement.STANDING if GameState.homestead().standing_at(at) != &"" else Placement.LYING
+	return Placement.STANDING if land().standing_at(at) != &"" else Placement.LYING
 
 
 ## The id of what a click would take at `at` (to lift it, or to take it up), or &"".
 func thing_under(at: Vector2i) -> StringName:
-	return GameState.homestead().thing_at(at, layer_to_take(at))
+	return land().thing_at(at, layer_to_take(at))
 
 
 ## The line of words under the ghost: why the thing doesn't fit, or what it is and how many
@@ -388,9 +431,14 @@ func _use_hand() -> bool:
 		return _move_building()
 	if lifted.is_empty():
 		var layer: StringName = layer_to_take(cell)
-		var under: StringName = GameState.homestead().thing_at(cell, layer)
+		var under: StringName = land().thing_at(cell, layer)
 		if under == &"":
 			EventBus.sound.emit(&"nope")
+			return false
+		# A chest with things in it stays where it is (N7).
+		if layer == Placement.STANDING and GameState.chest_holds(area.area_id, cell):
+			EventBus.sound.emit(&"nope")
+			area.hud.show_message(Placement.CHEST_HOLDS_WORDS)
 			return false
 		lifted = {"cell": cell, "layer": layer, "item": under}
 		EventBus.sound.emit(&"take_up")
@@ -623,8 +671,8 @@ func _draw_ghost() -> void:
 	var origin: Vector2 = Vector2(cell) * size
 	_ghost.draw_rect(Rect2(origin, Vector2(size, size)), Color(colour, WASH_ALPHA))
 	if not item.is_empty():
-		var age: int = GameState.homestead().age_at(lifted["cell"]) if not lifted.is_empty() else 0
-		PlacedArt.draw_thing(_ghost, item, age, origin, PlacedThing.joined_at(cell, item), Color(colour.lerp(Color.WHITE, 0.45), PICTURE_ALPHA))
+		var age: int = land().age_at(lifted["cell"]) if not lifted.is_empty() else 0
+		PlacedArt.draw_thing(_ghost, item, age, origin, PlacedThing.joined_at(land(), cell, item), Color(colour.lerp(Color.WHITE, 0.45), PICTURE_ALPHA))
 	_draw_outline(origin, Color(colour, EDGE_ALPHA))
 
 

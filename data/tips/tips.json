@@ -86,6 +86,12 @@
 			"order": 14,
 			"words": "Face open ground in the wilds; {use_hand} digs.\nDug earth stays dug, and may hold something.",
 			"when": { "holding": "shovel" }
+		},
+		{
+			"id": "the_camp",
+			"order": 15,
+			"words": "{build} builds out here too, on open ground:\nwalls, a door, a chest, a fire to boil water.",
+			"when": { "area": ["south_field", "north_fields", "old_wood"], "carrying": "placeable" }
 		}
 	]
 }

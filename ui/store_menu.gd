@@ -31,6 +31,7 @@ var selected: int = 0
 ## The first entry shown of each list.
 var tops: Dictionary = {PACK: 0, CHEST: 0}
 
+@onready var _title: Label = $Panel/Title
 @onready var _pack_title: Label = $Panel/PackTitle
 @onready var _chest_title: Label = $Panel/ChestTitle
 @onready var _pack: Label = $Panel/PackList
@@ -52,6 +53,8 @@ func open(chest: StringName = &"") -> void:
 	selected = 0
 	tops = {PACK: 0, CHEST: 0}
 	_note.text = ""
+	# A chest that stands out on the land is headed by its own name (N7).
+	_title.text = GameState.chest_name(key)
 	show()
 	_refresh()
 
@@ -129,6 +132,11 @@ func shown_icons(which: StringName = side) -> Array[StringName]:
 
 func note_text() -> String:
 	return _note.text
+
+
+## The heading: the chest's own name.
+func heading() -> String:
+	return _title.text
 
 
 func chest_title() -> String:
