@@ -450,9 +450,10 @@ homestead's overgrowth is dead scrub, thorn, old timber and pale rubble. The tit
 valley, a great dead engine half sunk, the keep, and one small tree in blossom, with the line "The engines
 stopped. One hearth still burns." The homestead is still called "Your farm" (its name waits for N10).
 
-**The look *(N5 and later)*:** the valley after the engines stopped, in the same modern pixel art. Great
-hulks and scrap heaps on the maps and dead lamp lines come with N5, N6 and N8; the people, the monsters and
-the items' icons are still the cosy game's until N4 and N5; the dungeons become old works in N10. What
+**The look *(N6 and later)*:** the valley after the engines stopped, in the same modern pixel art. The
+people and the monsters are the wasteland's since N5, and dead lamp posts stand by the countryside's roads;
+great hulks and more scrap heaps on the maps come with N6 and N8; most item icons are still the cosy game's;
+the dungeons become old works in N10. What
 follows is the older description, true only where those phases have not yet repainted:
 a storybook countryside. Half-timbered houses
 under thatch, red clay tiles or blue slate, with smoking chimneys, and a stone chapel; darker, colder dungeons.
@@ -726,8 +727,20 @@ save's number, the day and the place. A heap is worth another look after three m
 searched once. They give Scrap, Engine Wire and Lamp Glass (which nothing uses until N6, N7 and N9) beside
 food, arrows and chits.
 
-**Harsher nights *(N5)*.** More that appears only at night in the wastes, so being out after dark is a
-choice. The eight people are re-dressed and the seven monsters redrawn and renamed.
+**Harsher nights (N5, built 2026-12-22; every name and number a working choice, the user's to change).**
+More appears only at night in the wastes, so being out after dark is a choice: from 20:00 until morning two
+Lampmoths and one Breaker of the night are out on each of the South Field, the North Fields and the Old Wood
+(never in the village or on the homestead), no stronger than the night already makes the day's kinds, back
+each night, and no part of the bounty. Two lamp posts by the road on each of those maps are dead at every
+hour; only Hearthvale's burn (`data/rules/lamps.json`). The eight people are the same eight in patched,
+darker, layered clothes. The seven monsters are redrawn on their own frames and shown under new names, with
+no id, number or behaviour changed: the slime is the **Tamper** (a dented iron pot on one sprung foot), the
+bat the **Lampmoth** (a soot-grey moth), the goblin archer the **Breaker** (a hooded figure with a wrapped
+face and a short bow), the Bogwisp the **Straylight** (a thin blue-white flame; its ember is the Stray
+Ember), the Cragboar the **Ram Engine** (a low riveted engine with a ram plate and a lamp), the Iron Warden
+the **Iron Vigil** (the dead watch engines' lamp drum, on struts), and the Crypt Shade the **Crypt Pall** (a
+hanging clot of soot with two pale lights). Where this document still says the old names below, the screen
+shows the new ones. The tale's words are still the cosy game's with the names swapped until N10.
 
 **Zones *(N6, N7)*.** Wide stretches of the three countryside maps where he can gather (scrap heaps, rubble,
 timber), dig (a shovel takes the top off a cell and leaves dug earth for good: no pits or layers) and build
