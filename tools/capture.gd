@@ -533,6 +533,34 @@ const SHOTS: Array = [
 	["282_screen_the_ember_hollow", &"quarry_10", Vector2i(10, 6), Vector2.LEFT, 0, ""],
 	["283_screen_the_crypt_by_its_torches", &"crypt", Vector2i(22, 38), Vector2.UP, 0, ""],
 	["284_screen_wisps_by_the_lantern", &"quarry_8", Vector2i(8, 4), Vector2.LEFT, 0, "lantern"],
+	# Thirst and scarcity (the wasteland pivot, N4; "n4:<what>", set up by _set_up_n4 and played by
+	# _act_on_n4). The thirst bar under the energy bar, at the village's well with the flask; a
+	# drink there; thirsty; the flask where it lies in the farmhouse; pond water for the flask;
+	# boiling it at the hearth; the Tab menu's Food list with both waters.
+	["285_the_thirst_bar_at_the_well", &"village", Vector2i(17, 19), Vector2.RIGHT, 0, "n4:bar"],
+	["286_a_drink_at_the_well", &"village", Vector2i(17, 19), Vector2.RIGHT, 0, "n4:well"],
+	["287_thirsty", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n4:thirsty"],
+	["288_the_flask_in_the_farmhouse", &"home", Vector2i(4, 6), Vector2.DOWN, 0, "n4:flask"],
+	["289_pond_water_for_the_flask", &"village", Vector2i(27, 27), Vector2.RIGHT, 0, "n4:pond"],
+	["290_boiling_it_at_the_hearth", &"home", Vector2i(5, 2), Vector2.UP, 0, "n4:boil"],
+	["291_water_in_the_food_list", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n4:food"],
+	# Searching: the old trunk in the locked cottage's yard, faced and then searched; its scrap
+	# heap; a husk in the South Field; the fallen hut in Willowmere; the trunk in the ruin's cellar.
+	["292_a_trunk_to_search", &"village", Vector2i(4, 13), Vector2.RIGHT, 0, "n4:prompt"],
+	["293_the_trunk_searched", &"village", Vector2i(4, 13), Vector2.RIGHT, 0, "n4:search"],
+	["294_the_scrap_heap_by_the_cottage", &"village", Vector2i(12, 11), Vector2.DOWN, 0, "n4:prompt"],
+	["295_a_husk_in_the_south_field", &"south_field", Vector2i(18, 8), Vector2.LEFT, 0, "n4:prompt"],
+	["296_the_fallen_hut_in_willowmere", &"willowmere", Vector2i(17, 13), Vector2.UP, 0, "n4:prompt"],
+	["297_a_trunk_in_the_ruins_cellar", &"ruin_cellar", Vector2i(2, 23), Vector2.LEFT, 0, "n4:prompt"],
+	# Lean shops: Tilda's list with what is left today, the bread sold out. The morning after a
+	# day without food. The title with a save of the new game. The help page and the three tips.
+	["298_tildas_shelves_sold_out", &"shop", Vector2i(5, 4), Vector2.UP, 0, "n4:sold_out"],
+	["299_a_morning_after_no_food", &"home", Vector2i(2, 3), Vector2.LEFT, 0, "n4:hungry"],
+	["300_the_title_with_a_new_save", &"title", Vector2i.ZERO, Vector2.DOWN, 0, "saved"],
+	["301_help_water_food_and_searching", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:water"],
+	["302_tip_the_flask", &"home", Vector2i(4, 6), Vector2.DOWN, 0, "tip:the_flask"],
+	["303_tip_thirsty", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tip:thirsty"],
+	["304_tip_searching", &"village", Vector2i(6, 15), Vector2.UP, 0, "tip:searching"],
 ]
 ## What a tip's shot (262 to 271) sets up for its moment: the hour, his energy, what he carries
 ## before the area loads, and what he takes once it has (the first thing for the hand goes in it).
@@ -544,6 +572,11 @@ const TIP_MOMENTS: Dictionary = {
 	"seeds": {"after": [[&"turnip_seeds", 5]]},
 	"the_can": {"after": [[&"watering_can", 1], [&"water", 4]]},
 	"the_sword": {"after": [[&"wooden_sword", 1]]},
+	# N4's three: the flask just taken (the farmhouse's own tip is seen by then), thirsty, and
+	# within three cells of the old trunk in the cottage's yard.
+	"the_flask": {"after": [[&"flask", 1]], "seen": [&"in_the_farmhouse"]},
+	"thirsty": {"thirst": 28.0},
+	"searching": {},
 }
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -656,6 +689,10 @@ func _capture() -> void:
 				game_state.call(&"set_time", float(clock.call(&"in_day", str(moment["time"]))))
 			if moment.has("energy"):
 				game_state.call(&"set_energy", float(moment["energy"]))
+			if moment.has("thirst"):
+				game_state.call(&"set_thirst", float(moment["thirst"]))
+			for other: StringName in moment.get("seen", []):
+				tips_seen.append(other)
 			for item: Array in moment.get("before", []):
 				game_state.call(&"add_item", item[0], item[1])
 		if shot[5] == "sunk":
@@ -712,13 +749,21 @@ func _capture() -> void:
 				game_state.call(&"update_player", &"village", Vector2i(23, 20))
 				game_state.call(&"set_flag", &"game_finished", true)
 				saves.call(&"save_game")
+			if shot[5] == "saved":
+				# A save of the new game (N4), three days in: the title offers it, and only it.
+				saves.set(&"current_slot", CAPTURE_SLOT)
+				for day: int in 2:
+					game_state.call(&"start_next_day")
+				game_state.call(&"add_play_time", 1930.0)
+				game_state.call(&"update_player", &"homestead", Vector2i(28, 12))
+				saves.call(&"save_game")
 			var title: Node = (load("res://ui/title_screen.tscn") as PackedScene).instantiate()
 			root.add_child(title)
 			await _frames(30)
 			_save(out_dir, shot[0])
 			title.queue_free()
 			await _frames(2)
-			if shot[5] == "finished" or shot[5] == "fresh":
+			if shot[5] in ["finished", "fresh", "saved"]:
 				saves.call(&"erase_slot", CAPTURE_SLOT)
 				saves.set(&"current_slot", own_slot)
 			continue
@@ -728,6 +773,8 @@ func _capture() -> void:
 			_set_up_animals(game_state, str(shot[5]))
 		if str(shot[5]).begins_with("f:"):
 			_set_up_favour(game_state, str(shot[5]))
+		if str(shot[5]).begins_with("n4:"):
+			_set_up_n4(game_state, str(shot[5]).trim_prefix("n4:"))
 		var scene: Node = (load(WorldPaths.scene_for(shot[1])) as PackedScene).instantiate()
 		root.add_child(scene)
 		var player: Node = scene.get(&"player")
@@ -1281,12 +1328,88 @@ func _capture() -> void:
 		elif tip_id != "":
 			# The area's look for the moment, and the box laid out.
 			await _frames(4)
+		elif str(shot[5]).begins_with("n4:"):
+			await _act_on_n4(scene, game_state, str(shot[5]).trim_prefix("n4:"))
 		if shot[5] != "walk":
 			_save(out_dir, shot[0])
 		paused = false
 		scene.queue_free()
 		await _frames(2)
 	quit()
+
+
+## What an "n4:" shot (thirst and scarcity, the wasteland pivot's N4) needs before its area
+## loads: the flask and what is in it, how thirsty he is, and what else he carries.
+func _set_up_n4(game_state: Node, what: String) -> void:
+	if what != "flask":
+		game_state.call(&"add_item", &"flask", 1)
+		game_state.call(&"set_flag", &"took_flask", true)
+	match what:
+		"bar", "well":
+			game_state.call(&"add_item", &"sweet_water", 1)
+			game_state.call(&"set_thirst", 58.0)
+		"thirsty":
+			game_state.call(&"add_item", &"sweet_water", 1)
+			game_state.call(&"set_thirst", 31.0)
+		"pond":
+			game_state.call(&"set_thirst", 72.0)
+		"boil":
+			game_state.call(&"add_item", &"ditch_water", 3)
+			game_state.call(&"add_item", &"sweet_water", 1)
+			game_state.call(&"set_thirst", 44.0)
+		"food":
+			for item: Array in [[&"sweet_water", 2], [&"ditch_water", 2], [&"bread", 2], [&"wild_berries", 3], [&"vegetable_stew", 1]]:
+				game_state.call(&"add_item", item[0], item[1])
+			game_state.call(&"set_thirst", 52.0)
+			game_state.call(&"set_energy", 140.0)
+		"sold_out":
+			game_state.call(&"add_item", &"coin", 60)
+		"hungry":
+			game_state.call(&"set_energy", 40.0)
+			game_state.call(&"set_thirst", 66.0)
+			game_state.call(&"set_time", float((game_state.call(&"day_clock") as RefCounted).call(&"in_day", "22:00")))
+
+
+## What an "n4:" shot does once its area has stood a moment.
+func _act_on_n4(scene: Node, game_state: Node, what: String) -> void:
+	match what:
+		"well", "pond":
+			scene.call(&"interact")
+			await _frames(6)
+		"thirsty":
+			# Crossing the line: the bar turns, and he is told.
+			game_state.call(&"set_thirst", 24.0)
+			await _frames(4)
+		"boil":
+			scene.call(&"interact")
+			scene.get(&"hud").get(&"dialogue").call(&"move_cursor", 1)
+			await _frames(2)
+		"food":
+			scene.call(&"open_item_menu")
+			await _frames(2)
+		"search":
+			scene.call(&"interact")
+			await _frames(8)
+		"sold_out":
+			scene.call(&"open_shop", &"tilda", &"buy")
+			var counter: Node = scene.get(&"hud").get(&"shop_menu")
+			counter.call(&"confirm")
+			counter.call(&"move_cursor", 2)
+			counter.call(&"confirm")
+			counter.call(&"confirm")
+			counter.call(&"confirm")
+			await _frames(2)
+		"hungry":
+			# A night in bed with nothing eaten, on a slot of its own, caught at the morning's words.
+			var saves: Node = root.get_node("SaveSystem")
+			var own_slot: int = saves.get(&"current_slot")
+			saves.set(&"current_slot", CAPTURE_SLOT)
+			game_state.call(&"sleep")
+			saves.call(&"erase_slot", CAPTURE_SLOT)
+			saves.set(&"current_slot", own_slot)
+			await _frames(110)
+		_:
+			await _frames(2)
 
 
 ## What a "b:" shot needs before its area loads: ground cleared, materials, the buildings set

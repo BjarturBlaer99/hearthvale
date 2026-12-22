@@ -28,7 +28,8 @@ const KEYS: String = "keys"
 
 ## Each scenario: the area and cell to start in, items to hold, and flags to set. An hour
 ## after the scenario's name starts it at that time of day, energy=<n> with that much energy,
-## and skills=<level> with every skill at that level: -- village 19:30 energy=12 skills=3
+## skills=<level> with every skill at that level, and thirst=<n> with that much of the thirst
+## bar (100 is full): -- village 19:30 energy=12 skills=3 thirst=20
 ## A scenario's "flags" came true long ago (no day is kept for them); its "today" flags came
 ## true this very day, for what waits a day on them (the crypt's bars). "day" is the day it is
 ## (the plot wakes that many mornings), "friends" the points of friendship with villagers, and
@@ -328,6 +329,26 @@ const SCENARIOS: Dictionary = {
 		"flags": [&"took_wooden_sword", &"planted_first_crop", &"promised_elder_keep", &"keep_gate_open", &"keep_warden_beaten",
 			&"dungeon/crypt/big_key", &"dungeon/crypt/door/boss_door"],
 	},
+	# Thirst (the wasteland pivot, N4): in Hearthvale west of its well, thirsty, with a flask of
+	# pond water and a little food. A right click at the well drinks and fills the flask; R drinks
+	# from it; the pond is east of the square, and the hearth to boil at is in the farmhouse.
+	"thirst": {
+		"area": &"village",
+		"cell": Vector2i(17, 19),
+		"thirst": 24.0,
+		"water": [[&"ditch_water", 2]],
+		"items": [[&"wooden_sword", 1], [&"hoe", 1], [&"watering_can", 1], [&"axe", 1], [&"bread", 2], [&"wild_berries", 3], [&"coin", 20]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe"],
+	},
+	# Searching (N4): in Hearthvale before the locked cottage, whose yard has an old trunk and a
+	# scrap heap along its wall. A right click searches; the heap is worth another look after
+	# three mornings.
+	"search": {
+		"area": &"village",
+		"cell": Vector2i(6, 15),
+		"items": [[&"wooden_sword", 1], [&"hoe", 1], [&"watering_can", 1], [&"axe", 1], [&"bread", 2], [&"coin", 20]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe"],
+	},
 }
 
 
@@ -367,6 +388,12 @@ func _start() -> void:
 	game_state.call(&"new_game")
 	for item: Array in scenario["items"]:
 		game_state.call(&"add_item", item[0], item[1])
+	# Every scenario carries the flask (the wasteland pivot, N4), full of sweet water unless the
+	# scenario says what is in it, and starts as thirsty as it says (else not at all).
+	game_state.call(&"add_item", &"flask", 1)
+	game_state.call(&"set_flag", &"took_flask", true)
+	for water: Array in scenario.get("water", [[&"sweet_water", 4]]):
+		game_state.call(&"add_item", water[0], water[1])
 	for day: int in int(scenario.get("day", 1)) - 1:
 		game_state.call(&"start_next_day")
 	var friends: Dictionary = scenario.get("friends", {})
@@ -419,8 +446,15 @@ func _start() -> void:
 	for skill: StringName in levels:
 		var rules: Skills = game_state.call(&"skills")
 		(game_state.get(&"skill_points") as Dictionary)[skill] = rules.thresholds[clampi(int(levels[skill]), 1, rules.top_level()) - 1]
+	# Mornings set up above took a little of the thirst bar each: a scenario starts with it full,
+	# or as thirsty as it says, and having eaten.
+	game_state.call(&"set_thirst", float(scenario.get("thirst", 100.0)))
+	game_state.set(&"ate_today", true)
 	for arg: String in args.slice(1):
-		if DayClock.parse(arg) >= 0:
+		if arg.begins_with("thirst=") and arg.trim_prefix("thirst=").is_valid_float():
+			game_state.call(&"set_thirst", float(arg.trim_prefix("thirst=")))
+			print("tools/playtest: starting with %s of the thirst bar." % arg.trim_prefix("thirst="))
+		elif DayClock.parse(arg) >= 0:
 			game_state.call(&"set_time", float((game_state.call(&"day_clock") as DayClock).in_day(arg)))
 			print("tools/playtest: starting at %s." % arg)
 		elif arg.begins_with("energy=") and arg.trim_prefix("energy=").is_valid_float():

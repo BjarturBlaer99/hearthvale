@@ -238,7 +238,7 @@ func _the_ember_day(hearts: int) -> void:
 func _day_1() -> void:
 	_plan("the plot and a first look at the quarry")
 	await _travel_to(&"home")
-	for thing: String in ["TurnipSeeds", "Hoe", "WateringCan", "Axe"]:
+	for thing: String in ["TurnipSeeds", "Hoe", "WateringCan", "Axe", "Flask"]:
 		await _pick_up(thing)
 	_shot("d1_01_tools_taken")
 	await _travel_to(PLOT_AREA)
@@ -2025,6 +2025,58 @@ func _keep_fit(needed: float) -> bool:
 	return float(_gs.get(&"energy")) >= needed
 
 
+## How full the thirst bar is (N4).
+func _thirst() -> float:
+	return float(_gs.get(&"thirst"))
+
+
+## A drink from the flask (R) while he is thirsty enough for a whole one and carries sweet
+## water: at most three in a row.
+func _drink_if_thirsty() -> void:
+	for sip: int in 3:
+		if _thirst() > 60.0 or _count(&"sweet_water") <= 0 or _busy():
+			return
+		var was: float = _thirst()
+		await _tap(KEY_R)
+		await _wait(8)
+		if _thirst() <= was:
+			return
+		_cur["drinks"] = int(_cur.get("drinks", 0)) + 1
+
+
+## In Hearthvale: to the well for a drink and a full flask (a right click), if the flask is
+## under half or he is thirsty. Once a visit to the village at the most.
+var _well_frame: int = -100000
+func _visit_the_well() -> void:
+	if _count(&"flask") <= 0 and _thirst() > 60.0:
+		return
+	if _count(&"sweet_water") >= 2 and _thirst() > 60.0:
+		return
+	if _frame - _well_frame < 60 * 40 or _busy() or not _day_is_on():
+		return
+	_well_frame = _frame
+	var well: Array[Vector2i] = [Vector2i(18, 19), Vector2i(19, 19), Vector2i(18, 20), Vector2i(19, 20)]
+	var spots: Array[Vector2i] = []
+	for cell: Vector2i in well:
+		for side: Vector2i in SIDES:
+			spots.append(cell + side)
+	var was: String = _ctx
+	_ctx = "walk"
+	if await _walk_to_any(spots):
+		for side: Vector2i in SIDES:
+			if well.has(_cell() + side):
+				await _face(side)
+				break
+		if StringName(_area().call(&"water_in_front")) == &"clean":
+			await _click(MOUSE_BUTTON_RIGHT)
+			await _wait(30)
+			_cur["well_visits"] = int(_cur.get("well_visits", 0)) + 1
+			_note("at the well: '%s' (thirst %.0f, sweet water %d)" % [_hud().call(&"message_text"), _thirst(), _count(&"sweet_water")])
+	else:
+		_note("!! no way to the well")
+	_ctx = was
+
+
 func _eat() -> bool:
 	var food: StringName = &""
 	for item: StringName in FOODS:
@@ -2073,6 +2125,13 @@ func _go_to_bed() -> void:
 		await _until(func() -> bool: return not _day_is_on(), 60 * 900)
 		await _wait(120)
 		return
+	# A day with nothing eaten gives back less of the bar in the night (N4): a bite before bed,
+	# if he carries food and has the room for it, and a drink.
+	await _drink_if_thirsty()
+	if not bool(_gs.get(&"ate_today")) and _has_food():
+		await _eat()
+	_cur["ate"] = bool(_gs.get(&"ate_today"))
+	_cur["thirst_left"] = snappedf(_thirst(), 0.1)
 	_cur["bed_time"] = _clock()
 	_cur["energy_left"] = snappedf(float(_gs.get(&"energy")), 0.1)
 	_ctx = "sleep"
@@ -2091,6 +2150,11 @@ func _travel_to(target: StringName) -> bool:
 			return false
 		await _until(func() -> bool: return _in_area(), 300)
 		var here: StringName = _area_id()
+		# Thirst (the wasteland pivot, N4): a drink from the flask on the way, and in Hearthvale
+		# a stop at the well when the flask or the hero is running dry.
+		await _drink_if_thirsty()
+		if here == &"village":
+			await _visit_the_well()
 		if here == target:
 			return true
 		var next: StringName = _next_hop(here, target)
@@ -2705,9 +2769,10 @@ func _end_day() -> void:
 	for key: String in (_cur["energy_by"] as Dictionary).keys():
 		(_cur["energy_by"] as Dictionary)[key] = snappedf(float((_cur["energy_by"] as Dictionary)[key]), 0.1)
 	_days.append(_cur)
-	_note("=== DAY %d ends (%s in bed): energy spent %.1f, eaten %.1f; coins %d -> %d; %.0f s played" % [
+	_note("=== DAY %d ends (%s in bed): energy spent %.1f, eaten %.1f; coins %d -> %d; %.0f s played; thirst left %s, drinks %d, ate %s" % [
 		int(_cur["day"]), _cur.get("bed_time", "no bed"), float(_cur["energy_spent"]), float(_cur["energy_eaten"]),
-		int(_cur["coins_at_dawn"]), int(_cur["coins_at_dusk"]), float(_cur["seconds"])])
+		int(_cur["coins_at_dawn"]), int(_cur["coins_at_dusk"]), float(_cur["seconds"]),
+		_cur.get("thirst_left", "?"), int(_cur.get("drinks", 0)), _cur.get("ate", "?")])
 
 
 func _skills() -> Dictionary:
