@@ -2560,3 +2560,49 @@ is a working choice taken by the phase, not the user's approval, and theirs to c
   title picture is N3's.
 - **Left for their phases** (remapped with the palette and otherwise untouched): houses, insides,
   walls, props, lamp posts, signs (N3); the people and the monsters (N5).
+
+## The wasteland pivot, N3: ruins (2026-12-22; `docs/progress/N3-plan.md`)
+Built on the user's word "finish all milestones" (2026-12-16) and "finish the game" (2026-12-22),
+with no review between phases. **Every entry here is a working choice taken by the phase, not the
+user's approval, and theirs to change.** Pictures and a few shown words only: no collision,
+reachability, timing, hit, rule, number or save changed, and no map was baked again.
+
+- **The village is patched, not fallen.** Hearthvale is the last holdout and people live in its
+  houses, so the roofs are mended with plate and board, the windows half boarded with the glass
+  still lit at night, the doors banded. Fallen houses belong to the ruins out in the valley (N6, N8).
+- **Nothing new blocks a cell.** The great hulks of N1's stills (a digging drum, a sunk plough, a
+  lamp line) are wider than the single solid cells the maps have, so they are in the title picture
+  only, and wait for N6 and N8, where maps are baked anyway.
+- **The five standing stones are dead watch engines:** a dark hooded lamp drum on a braced tripod
+  of iron, with no arms, head or face, nearly twice the hero's height. It is the setting's first
+  engine. It stands on the stone's own cell, which was solid already; nothing else changed for it.
+  At the hero's height it read as a lamp stand, so it is taller than the plan said.
+- **The Decor layer's red mushrooms are small bits of rusted iron,** walked over as the mushrooms
+  were; nothing to pick up. The forage mushrooms are not touched.
+- **The lamp posts still burn.** One rule lights every lamp from dusk to dawn, and which lamp is
+  dead is a matter of each map: N5's harder nights are the place to decide it.
+- **Scrap heaps are not drawn on the land.** The homestead's rubble still gives stone and its old
+  timber wood; a heap that gave stone would lie. Heaps that give scrap come in N6.
+- **No area's shown name changed.** The plan proposed "Your claim" for the homestead; it stays
+  "Your farm", because the tips, the help, the main quest, "Your farmhouse" and the villagers all
+  say "farm", and those words are N10's and N11's to change together. Hearthvale keeps its name
+  (decision 6); the North Fields, the South Field and the Old Wood are old names a dead land keeps.
+- **Only two signs and one line were re-worded:** the village's welcome sign ("The last hearth in
+  the valley."), the North Fields' sign ("Unsown since the engines stopped.") and the line under
+  the title's name (**"The engines stopped. One hearth still burns."**). The dungeons' and the
+  chapel's inscriptions, the conversations, quests, items, help and tips wait for N10 and N11.
+- **The title has one small tree in blossom** among the patched houses, the hopeful thing on a
+  weary picture, and the petals that drift over the title leave from it. Its colours are its own
+  (lifted and dusted as the rest, not snapped to the palette), as the old title's were.
+- **What the coop and the barn hold, the chimneys, the cross, the fences, the marsh's props, the
+  ruin's stone, and what he sets down or makes (`placed.png`, `crafted.png`) keep their pictures:**
+  after N2's dust they already sat in the scene, and what he makes new may be the tidiest thing in
+  the world.
+- **Each roof kind is patched in the same two places** on every house, since a roof is nine tiles;
+  patches laid house by house would mean painting the maps' Decor layers.
+- **New pieces snap only to palette colours that are not green,** so wood and stone never land on
+  olive; one colour was too far from any and stands under `# ruins:` (the palette is 261).
+- **Every new thing was checked against the games the user named** (the plan's section 3): no
+  corrugated shacks, road signs, cars, warning signs, drums of waste, craters, gas masks, glowing
+  things, guns or shelters; the engine is a lamp on a tripod, not a robot or a suit of armour; the
+  title names no war.

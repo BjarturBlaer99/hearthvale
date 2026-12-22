@@ -1084,6 +1084,25 @@ run headless; see CLAUDE.md for the command and gotchas.
     `FarmPlot.RIM`, `Enemy.WISP_COLOR`, `TitlePicture.SKY_TOP`, `BuildingArt.TWINE` and `PEG`, and the burst of
     cut grass (`Burst`'s `leaves`, now straw). `PixelGrade.INK`, the lights, the shadows and everything the HUD
     draws stayed.
+- **Ruins (the wasteland pivot's N3, 2026-12-22; `docs/progress/N3-plan.md`; a working choice):** pictures and
+  a few shown words only.
+  - **The houses, the rooms' floor and furniture, the outdoor props, the well, the silo and the market stall**
+    are repainted in their own atlas places (117 cells), and the timber room's plaster in `relief.png`. The
+    three window tiles keep their glass exactly where `WindowGlow.BUILDING_GLASS` lights it
+    (`tests/art/ruins_art_test.gd`). The Decor layer's `mushroom` tile is a bit of rusted iron; the names in
+    `GreyboxTiles` (`keg`, `hay`, `logs`, `mushroom`) are as they were.
+  - **The standing stones are dead watch engines.** `Scenery.build()` takes each `prop_stone` tile off the Decor
+    layer and stands `world/tiles/watch_engine.png` (48x48, its foot at `SceneryAtlas.ENGINE_FOOT`, (24, 45)) on
+    that cell, kept in `Scenery.engines` (not in `by_cell`: it is no tree, never fades and never moves). The
+    cell is solid by the Height layer, as it was. Five stand, on four maps.
+  - **The homestead's overgrowth** (`breakables.png`'s pot, branch, stump, weeds, bush and log; `rocks.png`
+    frames 8 to 10) is dry scrub, old timber and rubble, in the same frames.
+  - **The title** is a new `ui/title/backdrop.png` (PixelLab's, no longer `make_title.gd`'s since phase G):
+    `TitlePicture.SKY_TOP` moved with it and `CHERRY_FEET` is the one tree in blossom; the window, the stars
+    and the horizon are where they were. The line under the name is "The engines stopped. One hearth still
+    burns."
+  - **The master palette is 261 colours:** one under `# ruins:`, before `# hud:`. `art/sheets.json` lists 34
+    PNGs (the watch engine after the scenery).
 
 ## 15. Ambient life
 - `Critter` (`gameplay/ambient/`), spawned from markers. It never occupies a cell, never fights and is never saved.
