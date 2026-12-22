@@ -1,0 +1,312 @@
+{
+	"ate": false,
+	"bar": [
+		"@sword",
+		"hoe",
+		"watering_can",
+		"axe",
+		"pickaxe",
+		"shovel"
+	],
+	"day": 2,
+	"energy": 201.0,
+	"equipped": "hoe",
+	"farm": {
+		"cells": {}
+	},
+	"flag_days": {},
+	"flags": {
+		"cut/north_fields/10,2": 1,
+		"quest/a_place_of_your_own/entered": "settle"
+	},
+	"found": [
+		"axe",
+		"bench",
+		"bread",
+		"clay",
+		"clay_wall",
+		"coin",
+		"dirt_path",
+		"fence",
+		"fibre",
+		"field_chest",
+		"flask",
+		"gate",
+		"glass",
+		"hoe",
+		"lamp_post",
+		"oak_sapling",
+		"pickaxe",
+		"plank_door",
+		"plate_wall",
+		"scrap",
+		"shovel",
+		"stone",
+		"sweet_water",
+		"watch_fire",
+		"watering_can",
+		"wire",
+		"wood",
+		"wooden_sword"
+	],
+	"friends": {},
+	"game": "wasteland",
+	"health": 6,
+	"heart_pieces": 0,
+	"hearts_max": 3,
+	"home": {
+		"chest": [],
+		"furnace": {}
+	},
+	"homestead": {},
+	"inventory": [
+		{
+			"count": 1,
+			"id": "wooden_sword"
+		},
+		{
+			"count": 1,
+			"id": "hoe"
+		},
+		{
+			"count": 1,
+			"id": "watering_can"
+		},
+		{
+			"count": 1,
+			"id": "axe"
+		},
+		{
+			"count": 1,
+			"id": "pickaxe"
+		},
+		{
+			"count": 1,
+			"id": "flask"
+		},
+		{
+			"count": 1,
+			"id": "shovel"
+		},
+		{
+			"count": 2,
+			"id": "sweet_water"
+		},
+		{
+			"count": 233,
+			"id": "coin"
+		},
+		{
+			"count": 3,
+			"id": "wire"
+		},
+		{
+			"count": 17,
+			"id": "clay"
+		},
+		{
+			"count": 44,
+			"id": "wood"
+		},
+		{
+			"count": 51,
+			"id": "stone"
+		},
+		{
+			"count": 20,
+			"id": "fibre"
+		},
+		{
+			"count": 3,
+			"id": "bread"
+		},
+		{
+			"count": 2,
+			"id": "dirt_path"
+		},
+		{
+			"count": 3,
+			"id": "fence"
+		},
+		{
+			"count": 1,
+			"id": "lamp_post"
+		},
+		{
+			"count": 1,
+			"id": "oak_sapling"
+		},
+		{
+			"count": 5,
+			"id": "clay_wall"
+		},
+		{
+			"count": 3,
+			"id": "plate_wall"
+		},
+		{
+			"count": 1,
+			"id": "plank_door"
+		},
+		{
+			"count": 1,
+			"id": "field_chest"
+		},
+		{
+			"count": 1,
+			"id": "watch_fire"
+		},
+		{
+			"count": 3,
+			"id": "scrap"
+		},
+		{
+			"count": 1,
+			"id": "glass"
+		}
+	],
+	"land": {
+		"homestead": {
+			"cleared": [
+				"3,4",
+				"36,5",
+				"7,17"
+			],
+			"lying": {
+				"32,12": "dirt_path",
+				"33,12": "dirt_path",
+				"34,12": "dirt_path"
+			},
+			"standing": {
+				"32,10": {
+					"item": "fence"
+				},
+				"33,10": {
+					"item": "gate"
+				},
+				"34,13": {
+					"item": "clay_wall"
+				}
+			}
+		},
+		"north_fields": {
+			"cleared": [],
+			"standing": {
+				"2,2": {
+					"item": "bench"
+				}
+			}
+		},
+		"old_wood": {
+			"cleared": [
+				"1,1"
+			],
+			"dug": [
+				"2,2"
+			],
+			"standing": {
+				"33,1": {
+					"item": "plate_wall"
+				},
+				"33,3": {
+					"item": "lamp_post"
+				},
+				"34,1": {
+					"item": "plate_wall"
+				},
+				"35,1": {
+					"item": "plate_wall"
+				},
+				"35,3": {
+					"age": 1,
+					"item": "oak_sapling"
+				}
+			}
+		},
+		"south_field": {
+			"chests": {
+				"11,7": [
+					{
+						"count": 14,
+						"id": "scrap"
+					},
+					{
+						"count": 2,
+						"id": "glass"
+					}
+				]
+			},
+			"cleared": [
+				"4,1",
+				"11,5"
+			],
+			"dug": [
+				"12,8",
+				"13,8",
+				"13,9"
+			],
+			"lying": {
+				"13,8": "dirt_path"
+			},
+			"standing": {
+				"10,6": {
+					"item": "clay_wall"
+				},
+				"10,7": {
+					"item": "clay_wall"
+				},
+				"10,8": {
+					"item": "clay_wall"
+				},
+				"11,6": {
+					"item": "clay_wall"
+				},
+				"11,7": {
+					"item": "field_chest"
+				},
+				"12,6": {
+					"item": "clay_wall"
+				},
+				"12,8": {
+					"item": "watch_fire"
+				},
+				"13,6": {
+					"item": "plank_door"
+				},
+				"14,6": {
+					"item": "clay_wall"
+				}
+			}
+		}
+	},
+	"mine": {
+		"broken": {},
+		"day": 2,
+		"number": 808080
+	},
+	"minute": 360.0,
+	"play_time": 0.0,
+	"player": {
+		"area": "village",
+		"cell": [
+			30,
+			32
+		]
+	},
+	"quests": {
+		"a_place_of_your_own": "settle"
+	},
+	"searched": {
+		"north_fields/30,14": 1
+	},
+	"shops": {
+		"bought": {},
+		"day": 2
+	},
+	"skills": {},
+	"tally": {},
+	"thirst": 71.5,
+	"tips_seen": [],
+	"tracked": "",
+	"version": 7
+}

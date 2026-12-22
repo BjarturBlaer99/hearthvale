@@ -41,7 +41,7 @@ func test_rules_with_nothing_in_them_have_no_zone() -> void:
 
 func test_the_games_own_rules() -> void:
 	var rules: ZoneRules = GameState.zone_rules()
-	assert_array(rules.areas()).is_equal([&"south_field", &"north_fields", &"old_wood"])
+	assert_array(rules.areas()).override_failure_message("the three countryside maps, then the Ploughlands (N8)").is_equal([&"south_field", &"north_fields", &"old_wood", &"ploughlands"])
 	assert_int(rules.rocks.blows(&"rock")).is_equal(2)
 	assert_that(rules.rocks.gives(&"rock")).is_equal(&"stone")
 	assert_int(rules.rocks.count(&"rock")).override_failure_message("rubble gives two stone").is_equal(2)
@@ -127,3 +127,57 @@ func test_a_map_holds_so_many_things() -> void:
 	assert_int(GameState.zone_rules().most_things()).is_equal(500)
 	assert_int(GameState.most_things(&"old_wood")).is_equal(500)
 	assert_int(GameState.most_things(&"homestead")).override_failure_message("his own land has no limit").is_equal(0)
+
+
+func test_a_map_may_have_a_limit_of_its_own() -> void:
+	# N8: a wider map holds more. "most_by_area" names the map and its number; a map it does not
+	# name keeps the one number.
+	var rules: Dictionary = _rules()
+	rules["most_things"] = 120
+	rules["most_by_area"] = {"north_fields": 300}
+	var read: ZoneRules = ZoneRules.new(rules)
+	assert_int(read.most_things()).override_failure_message("asked of no map: the one number").is_equal(120)
+	assert_int(read.most_things(&"south_field")).is_equal(120)
+	assert_int(read.most_things(&"north_fields")).override_failure_message("the map's own").is_equal(300)
+	assert_array(Array(_problems(rules))).is_empty()
+	# With no number for every map, only the named map has a limit.
+	rules.erase("most_things")
+	read = ZoneRules.new(rules)
+	assert_int(read.most_things(&"north_fields")).is_equal(300)
+	assert_int(read.most_things(&"south_field")).override_failure_message("no limit").is_equal(0)
+	assert_array(Array(_problems(rules))).is_empty()
+	# A map's own number may be smaller than the others', and 0 lifts the limit there.
+	rules["most_things"] = 120
+	rules["most_by_area"] = {"north_fields": 40, "south_field": 0}
+	read = ZoneRules.new(rules)
+	assert_int(read.most_things(&"north_fields")).is_equal(40)
+	assert_int(read.most_things(&"south_field")).override_failure_message("0: no limit on that map").is_equal(0)
+	assert_array(Array(_problems(rules))).is_empty()
+	# What is wrong is said, and never read as a limit below none.
+	rules["most_by_area"] = {"north_fields": -4}
+	assert_int(ZoneRules.new(rules).most_things(&"north_fields")).override_failure_message("never below none").is_equal(0)
+	assert_array(Array(_problems(rules))).contains(["the limit of 'north_fields' in 'most_by_area' must be a whole number, 0 (no limit) or more."])
+	rules["most_by_area"] = {"north_fields": "many"}
+	assert_int(ZoneRules.new(rules).most_things(&"north_fields")).override_failure_message("words are no number: the one number holds").is_equal(120)
+	assert_array(Array(_problems(rules))).contains(["the limit of 'north_fields' in 'most_by_area' must be a whole number, 0 (no limit) or more."])
+	rules["most_by_area"] = {"north_fields": 2.5}
+	assert_array(Array(_problems(rules))).contains(["the limit of 'north_fields' in 'most_by_area' must be a whole number, 0 (no limit) or more."])
+	rules["most_by_area"] = {"village": 50}
+	assert_array(Array(_problems(rules))).override_failure_message("a map with no zone has no limit to set").contains(["'most_by_area' names 'village', which is no map with a zone."])
+	rules["most_by_area"] = [300]
+	assert_int(ZoneRules.new(rules).most_things(&"north_fields")).is_equal(120)
+	assert_array(Array(_problems(rules))).contains(["'most_by_area' must be an object: a map with a zone, then its own limit."])
+
+
+func test_the_ploughlands_hold_a_thousand_and_the_old_maps_five_hundred() -> void:
+	# The game's own (N8): the number the Ploughlands were measured at.
+	var rules: ZoneRules = GameState.zone_rules()
+	assert_int(rules.most_things(&"ploughlands")).is_equal(1000)
+	assert_int(GameState.most_things(&"ploughlands")).is_equal(1000)
+	for old_map: StringName in [&"south_field", &"north_fields", &"old_wood"]:
+		assert_int(GameState.most_things(old_map)).override_failure_message("%s keeps its five hundred" % old_map).is_equal(500)
+	assert_int(rules.most_things()).is_equal(500)
+	assert_int(GameState.most_things(&"village")).override_failure_message("a map with no zone holds nothing, and has no limit to speak of").is_equal(0)
+	assert_array(Array(ZoneRules.problems(JSON.parse_string(FileAccess.get_file_as_string("res://data/rules/zones.json")),
+		func(id: String) -> Dictionary: return DataRegistry.get_item(StringName(id)),
+		func(area: String) -> bool: return ResourceLoader.exists(WorldPaths.scene_for(StringName(area)))))).is_empty()

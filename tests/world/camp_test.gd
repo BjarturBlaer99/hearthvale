@@ -880,7 +880,7 @@ func test_saplings_grow_in_a_zone_as_on_his_land() -> void:
 
 func test_a_map_holds_only_so_many_things_and_says_so() -> void:
 	var most: int = GameState.most_things(AREA)
-	assert_int(most).is_equal(GameState.zone_rules().most_things())
+	assert_int(most).is_equal(GameState.zone_rules().most_things(AREA))
 	assert_int(GameState.most_things(&"homestead")).override_failure_message("his own land has no limit, as ever").is_equal(0)
 	assert_int(GameState.most_things(&"village")).is_equal(0)
 	assert_bool(GameState.is_land_full(&"homestead")).is_false()
@@ -931,7 +931,7 @@ func test_the_tip_and_the_help_speak_of_building_in_the_wilds() -> void:
 	for zone_map: StringName in GameState.zone_rules().areas():
 		context["area"] = zone_map
 		assert_bool(Tips.holds(tip, context)).override_failure_message("on every map with a zone: %s" % zone_map).is_true()
-	assert_int(GameState.zone_rules().areas().size()).is_equal(3)
+	assert_int(GameState.zone_rules().areas().size()).override_failure_message("the three countryside maps and the Ploughlands (N8)").is_equal(4)
 	for elsewhere: StringName in [&"village", &"homestead", &"willowmere"]:
 		context["area"] = elsewhere
 		assert_bool(Tips.holds(tip, context)).override_failure_message("not in %s" % elsewhere).is_false()

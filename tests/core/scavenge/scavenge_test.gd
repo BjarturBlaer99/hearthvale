@@ -86,13 +86,13 @@ func test_counts_are_a_number_or_least_and_most() -> void:
 
 func test_every_kind_in_the_game_can_be_used() -> void:
 	var kinds: Array = DataRegistry.entries(&"searchables")
-	assert_int(kinds.size()).is_equal(4)
+	assert_int(kinds.size()).is_equal(5)
 	var ids: Array[String] = []
 	for kind: Dictionary in kinds:
 		ids.append(str(kind["id"]))
 		assert_array(Scavenge.problems(kind, func(id: String) -> Dictionary: return DataRegistry.get_item(StringName(id)))).override_failure_message("%s: %s" % [kind["id"], Scavenge.problems(kind, func(id: String) -> Dictionary: return DataRegistry.get_item(StringName(id)))]).is_empty()
 	ids.sort()
-	assert_array(ids).is_equal(["heap", "husk", "hut", "trunk"])
+	assert_array(ids).is_equal(["heap", "hulk", "husk", "hut", "trunk"])
 	# Only a scrap heap fills again (the plan: heaps after some days, the rest never).
 	assert_int(Scavenge.returns(DataRegistry.get_searchable(&"heap"))).is_equal(3)
 	for id: StringName in [&"trunk", &"husk", &"hut"]:

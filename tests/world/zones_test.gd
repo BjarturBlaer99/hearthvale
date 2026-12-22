@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## The zones of the three countryside maps (the wasteland pivot, N6): where each lies, what it
+## The zones of the three countryside maps (the wasteland pivot, N6) and of the Ploughlands
+## (N8): where each lies, what it
 ## keeps clear, and the promise it keeps. Were every cell of a zone walled up, nothing outside it
 ## would be cut off: each way in still reaches every other, and every person, chest, sign,
 ## thing to search, forage spot, door and heart piece is still reached. N7, which lets him
@@ -10,6 +11,8 @@ const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 ## Each map with a zone: its scene, its size, how many cells its zone has, and what stands
 ## there in a new game (dead scrub, thorn and rubble on zone cells; old timber outside it).
+## A map may say its own "on_zone" (else ON_A_ZONE), how many "ways" in it has at the least
+## (else two), and that its zone has no strip one cell wide ("squares": the Ploughlands).
 const MAPS: Dictionary = {
 	&"south_field": {"scene": "res://world/areas/south_field/south_field.tscn", "size": Vector2i(40, 28), "cells": 295,
 		"heaps": [Vector2i(23, 25), Vector2i(4, 6), Vector2i(37, 14)], "timber": [Vector2i(13, 3), Vector2i(12, 25), Vector2i(31, 26)],
@@ -22,6 +25,19 @@ const MAPS: Dictionary = {
 		"heaps": [Vector2i(6, 10), Vector2i(34, 20), Vector2i(4, 26)], "timber": [Vector2i(4, 4), Vector2i(35, 7), Vector2i(26, 27)],
 		"needs": ["SouthRoad", "KeepGate", "KeepChain", "ShrineWall", "HeartPiece", "MushroomsA", "MushroomsB", "MushroomsC", "MushroomsD",
 			"SearchTrunk", "SearchHusk", "SearchHeap", "SearchHeapB", "SearchHeapC"]},
+	# N8's wide map: more of everything, one way in, and counts of its own.
+	&"ploughlands": {"scene": "res://world/areas/ploughlands/ploughlands.tscn", "size": Vector2i(80, 45), "cells": 1847,
+		"heaps": [Vector2i(39, 36), Vector2i(45, 39), Vector2i(26, 24), Vector2i(2, 26), Vector2i(50, 19), Vector2i(78, 28)],
+		"timber": [
+			Vector2i(1, 12), Vector2i(1, 31), Vector2i(12, 43), Vector2i(30, 43), Vector2i(33, 1), Vector2i(55, 43),
+			Vector2i(66, 1), Vector2i(78, 10), Vector2i(78, 37)],
+		"on_zone": {&"weeds": 18, &"bush": 9, &"rock": 12}, "ways": 1, "squares": true,
+		"needs": [
+			"WestRoad", "RoadSign", "SearchTrunk", "SearchTrunkB", "SearchTrunkC", "SearchTrunkD", "SearchTrunkE",
+			"SearchHusk", "SearchHuskB", "SearchHuskC", "SearchHuskD", "SearchHut", "SearchHutB", "SearchHeap", "SearchHeapB",
+			"SearchHeapC", "SearchHeapD", "SearchHeapE", "SearchHeapF", "SearchHulk", "SearchHulkB", "SearchHulkC",
+			"SearchHulkD", "SearchHulkE", "GreatPlough", "DiggingWheel", "GreatGear", "SplitBoiler", "Crane", "WaterTower",
+			"Tank", "StackBoiler"]},
 }
 const ON_A_ZONE: Dictionary = {&"weeds": 6, &"bush": 3, &"rock": 4}
 ## The maps that have no zone: nothing of N6 is on them.
@@ -47,7 +63,7 @@ func after_test() -> void:
 	GameState.clear()
 
 
-func test_the_rules_name_the_three_maps() -> void:
+func test_the_rules_name_the_four_maps() -> void:
 	assert_array(GameState.zone_rules().areas()).is_equal(MAPS.keys())
 
 
@@ -63,6 +79,20 @@ func test_old_wood_has_its_zone() -> void:
 	_check_the_zone(&"old_wood")
 
 
+func test_the_ploughlands_have_their_zone() -> void:
+	_check_the_zone(&"ploughlands")
+
+
+func test_the_ploughlands_zone_is_half_the_map_and_more_than_the_old_three() -> void:
+	var others: int = 0
+	for id: StringName in MAPS:
+		if id != &"ploughlands":
+			others += int(MAPS[id]["cells"])
+	var cells: int = int(MAPS[&"ploughlands"]["cells"])
+	assert_int(cells).is_greater(others)
+	assert_int(cells * 2).override_failure_message("half the map's 3,600 cells").is_greater(80 * 45)
+
+
 func test_south_fields_zone_walled_up_cuts_off_nothing() -> void:
 	_check_the_promise(&"south_field")
 
@@ -73,6 +103,10 @@ func test_north_fields_zone_walled_up_cuts_off_nothing() -> void:
 
 func test_old_woods_zone_walled_up_cuts_off_nothing() -> void:
 	_check_the_promise(&"old_wood")
+
+
+func test_the_ploughlands_zone_walled_up_cuts_off_nothing() -> void:
+	_check_the_promise(&"ploughlands")
 
 
 func test_the_other_maps_have_no_zone() -> void:
@@ -118,6 +152,13 @@ func _check_the_zone(id: StringName) -> void:
 			if zone.has(cell + side):
 				beside_it += 1
 		assert_int(beside_it).override_failure_message("%s: %s has zone cells beside it" % [id, cell]).is_greater_equal(2)
+		# No strip one cell wide (the Ploughlands): the cell is a corner of a square of four.
+		if bool(map.get("squares", false)):
+			var squared: bool = false
+			for corner: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i.ZERO]:
+				squared = squared or (zone.has(cell + corner) and zone.has(cell + corner + Vector2i.RIGHT)
+					and zone.has(cell + corner + Vector2i.DOWN) and zone.has(cell + corner + Vector2i.ONE))
+			assert_bool(squared).override_failure_message("%s: %s is no strip one cell wide" % [id, cell]).is_true()
 	# The ways in and the cells before them.
 	for entry: Node in area.get_node(^"Entries").get_children():
 		_is_clear_round(id, zone, GridBody.cell_of((entry as Node2D).position), 2, "the way in %s" % entry.name)
@@ -156,8 +197,12 @@ func _check_the_zone(id: StringName) -> void:
 			_is_clear_round(id, zone, cell, 1, String(child.name))
 			if child is Searchable and (child as Searchable).kind == &"heap":
 				heaps.append(cell)
-	assert_dict(on_zone).override_failure_message("%s: dead scrub, thorn and rubble on the zone" % id).is_equal(ON_A_ZONE)
-	assert_int(area.debris().size()).is_equal(13)
+	var wanted: Dictionary = map.get("on_zone", ON_A_ZONE)
+	assert_dict(on_zone).override_failure_message("%s: dead scrub, thorn and rubble on the zone" % id).is_equal(wanted)
+	var standing: int = 0
+	for kind: StringName in wanted:
+		standing += int(wanted[kind])
+	assert_int(area.debris().size()).is_equal(standing)
 	assert_array(timber).override_failure_message("%s: old timber" % id).contains_exactly_in_any_order(map["timber"])
 	assert_array(heaps).override_failure_message("%s: scrap heaps" % id).contains_exactly_in_any_order(map["heaps"])
 	assert_bool(GameState.land_of(id).is_untouched()).override_failure_message("a new game has done nothing here").is_true()
@@ -197,7 +242,7 @@ func _check_the_promise(id: StringName) -> void:
 	var entries: Array[Vector2i] = []
 	for entry: Node in area.get_node(^"Entries").get_children():
 		entries.append(GridBody.cell_of((entry as Node2D).position))
-	assert_int(entries.size()).is_greater_equal(2)
+	assert_int(entries.size()).is_greater_equal(int(MAPS[id].get("ways", 2)))
 	assert_int(needed.size()).override_failure_message("%s has things to reach" % id).is_greater(10)
 	# The things the story, a quest or a day needs are on that list at all.
 	var names: Array = needed.map(func(thing: Array) -> String: return thing[0])
