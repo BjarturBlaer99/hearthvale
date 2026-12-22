@@ -54,3 +54,47 @@ func test_it_goes_to_a_dictionary_and_back() -> void:
 	assert_bool(bare.is_untouched()).is_true()
 	bare.load_saved({"cleared": "nonsense", "lying": 4})
 	assert_bool(bare.is_untouched()).override_failure_message("a save that makes no sense is an untouched land").is_true()
+
+
+func test_a_cell_dug_stays_dug_and_is_dug_once() -> void:
+	# N6: the fourth layer, the cells dug with the shovel.
+	var land: Land = Land.new()
+	assert_bool(land.is_dug(Vector2i(4, 7))).is_false()
+	assert_bool(land.dig(Vector2i(4, 7))).is_true()
+	assert_bool(land.dig(Vector2i(4, 7))).override_failure_message("dug once").is_false()
+	assert_bool(land.dig(Vector2i(-1, 3))).override_failure_message("no cell at all").is_false()
+	assert_bool(land.is_dug(Vector2i(4, 7))).is_true()
+	assert_bool(land.is_dug(Vector2i(7, 4))).is_false()
+	assert_int(land.dug_count()).is_equal(1)
+	assert_bool(land.is_untouched()).override_failure_message("a dug land is touched").is_false()
+	# Dug is not cleared, and cleared is not dug.
+	assert_bool(land.is_cleared(Vector2i(4, 7))).is_false()
+	land.clear(Vector2i(9, 9))
+	assert_bool(land.is_dug(Vector2i(9, 9))).is_false()
+	land.dig(Vector2i(2, 1))
+	land.dig(Vector2i(30, 1))
+	assert_array(land.dug_cells()).override_failure_message("row by row").is_equal([Vector2i(2, 1), Vector2i(30, 1), Vector2i(4, 7)])
+
+
+func test_dug_cells_go_to_a_dictionary_and_back_and_an_older_save_has_none() -> void:
+	var land: Land = Land.new()
+	land.clear(Vector2i(5, 9))
+	assert_bool(land.to_dict().has("dug")).override_failure_message("nothing dug: the save reads as it did before N6").is_false()
+	land.dig(Vector2i(12, 3))
+	land.dig(Vector2i(3, 2))
+	var saved: Dictionary = land.to_dict()
+	assert_array(saved["dug"]).is_equal(["3,2", "12,3"])
+	assert_array(saved["cleared"]).is_equal(["5,9"])
+	var again: Land = Land.new()
+	again.load_saved(JSON.parse_string(JSON.stringify(saved)))
+	assert_dict(again.to_dict()).is_equal(saved)
+	assert_bool(again.is_dug(Vector2i(12, 3))).is_true()
+	assert_bool(again.is_cleared(Vector2i(5, 9))).is_true()
+	# Loading over a dug land forgets what was dug; a save from before N6 has no dug cells.
+	again.load_saved({"cleared": ["5,9"]})
+	assert_int(again.dug_count()).is_equal(0)
+	assert_bool(again.is_cleared(Vector2i(5, 9))).is_true()
+	again.load_saved({"cleared": [], "dug": "nonsense"})
+	assert_bool(again.is_untouched()).is_true()
+	again.load_saved({"dug": ["4,4", 7, "4,4"]})
+	assert_int(again.dug_count()).override_failure_message("only cells, each once").is_equal(1)

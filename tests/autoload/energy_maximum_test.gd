@@ -50,7 +50,7 @@ func test_only_the_top_changed() -> void:
 	var costs: Dictionary = {
 		EnergyRules.SPRINT: 0.25, EnergyRules.SWING: 0.5, EnergyRules.SHOT: 0.5, EnergyRules.HOE: 2.0,
 		EnergyRules.WATER: 1.0, EnergyRules.MINE: 2.0, EnergyRules.CHOP: 0.5, EnergyRules.HEAVY: 1.0,
-		EnergyRules.SPIN: 2.0, EnergyRules.LUNGE: 1.5, EnergyRules.BLOCK: 2.0,
+		EnergyRules.SPIN: 2.0, EnergyRules.LUNGE: 1.5, EnergyRules.BLOCK: 2.0, EnergyRules.DIG: 3.0,
 	}
 	assert_int(costs.size()).is_equal(EnergyRules.COSTS.size())
 	for action: String in costs:

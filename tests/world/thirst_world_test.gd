@@ -19,7 +19,8 @@ const FLASK_CELL: Vector2i = Vector2i(3, 7)
 const WELL: Vector2i = Vector2i(18, 19)
 const BY_WELL: Vector2i = Vector2i(17, 19)
 const BY_POND: Vector2i = Vector2i(27, 27)
-## Every thing to search: its map, its node, its kind and its cell.
+## Every thing to search: its map, its node, its kind and its cell. (Eighteen as N4 laid them;
+## the wasteland pivot's N6 added two scrap heaps on each of the three countryside maps.)
 const PLACED: Array = [
 	[&"ruin_cellar", "SearchTrunk", &"trunk", Vector2i(1, 23)], [&"ruin_cellar", "SearchHeap", &"heap", Vector2i(13, 23)],
 	[&"ruin_cellar", "SearchTrunkHall", &"trunk", Vector2i(13, 12)],
@@ -28,10 +29,13 @@ const PLACED: Array = [
 	[&"village", "SearchTrunk", &"trunk", Vector2i(5, 13)], [&"village", "SearchHeap", &"heap", Vector2i(12, 12)],
 	[&"south_field", "SearchHusk", &"husk", Vector2i(17, 8)], [&"south_field", "SearchTrunk", &"trunk", Vector2i(28, 19)],
 	[&"south_field", "SearchHeap", &"heap", Vector2i(23, 25)],
+	[&"south_field", "SearchHeapB", &"heap", Vector2i(4, 6)], [&"south_field", "SearchHeapC", &"heap", Vector2i(37, 14)],
 	[&"north_fields", "SearchTrunk", &"trunk", Vector2i(3, 19)], [&"north_fields", "SearchHusk", &"husk", Vector2i(25, 9)],
 	[&"north_fields", "SearchHeap", &"heap", Vector2i(30, 14)],
+	[&"north_fields", "SearchHeapB", &"heap", Vector2i(27, 3)], [&"north_fields", "SearchHeapC", &"heap", Vector2i(15, 27)],
 	[&"old_wood", "SearchTrunk", &"trunk", Vector2i(14, 4)], [&"old_wood", "SearchHusk", &"husk", Vector2i(23, 11)],
 	[&"old_wood", "SearchHeap", &"heap", Vector2i(6, 10)],
+	[&"old_wood", "SearchHeapB", &"heap", Vector2i(34, 20)], [&"old_wood", "SearchHeapC", &"heap", Vector2i(4, 26)],
 ]
 
 var _area: Node
@@ -267,7 +271,7 @@ func test_a_night_without_food_is_said_in_the_morning() -> void:
 # --- Searching ---------------------------------------------------------------------
 
 func test_eighteen_things_to_search_stand_on_seven_maps() -> void:
-	assert_int(PLACED.size()).is_equal(18)
+	assert_int(PLACED.size()).override_failure_message("N4's eighteen and N6's six heaps").is_equal(24)
 	var by_area: Dictionary = {}
 	for row: Array in PLACED:
 		if not by_area.has(row[0]):
