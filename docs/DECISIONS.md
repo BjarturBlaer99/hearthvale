@@ -2772,3 +2772,65 @@ game", **not the user's approval, and theirs to change.**
 - **His own land is not dug:** the field is the hoe's, and the homestead has no zone.
 - **Art:** one call of 10 generations (the shovel, clay, two tiles of dug earth, the shovel
   upright). No colour joined the palette (still 276).
+
+## The wasteland pivot, N7: zones, part two (2026-12-22; `docs/progress/N7-plan.md`)
+Every one a working choice taken on the user's words "finish all milestones" and "finish the
+game", **not the user's approval, and theirs to change.**
+- **B opens build mode on the three zone maps** as on his own land, and nowhere else. A thing is
+  set down only on a cell of the zone; open ground the zone leaves out says the shovel's words,
+  "This ground is kept clear."
+- **The refusal anywhere else is reworded only as far as it became untrue:** "You can only build
+  on your own land or out in the wilds." ("The wilds" is N6's word in the shovel's tip.)
+- **All fifteen of the homestead's placeables may be set down in a zone:** no reason was found
+  against any. A lamp post he made burns there; a sapling grows there.
+- **Buildings, kits, sites, the herd and pastures stay on his own land:** "A building wants your
+  own land."
+- **Five new things, as data and pictures:** the Clay Wall, the Plate Wall, the Plank Door, the
+  Field Chest and the Watch Fire. Each is one flat piece in one cell, as a fence is. **No roofs,
+  nothing stacked, no height.**
+- **Two kinds of wall.** The Plate Wall differs from the Clay Wall only in its look and its
+  makings: its pictures came from the same call, so it was kept. Neither is "sturdier" in play:
+  nothing wears and nothing breaks what he builds.
+- **Walls join walls and doors, never fences** (`"joins": "wall"`); fences and gates join each
+  other as before.
+- **A door never blocks him, or anyone:** it is a gate that looks like a door. No lock, no key.
+- **The Field Chest keeps 12 stacks, by map and cell,** opened with a right click in the game's
+  own chest lists; it never holds coins, keys, quest things, kits, the flask or water. **It is
+  taken up or moved only when empty.**
+- **The Watch Fire burns at every hour** (a lamp post from dusk to dawn), its light breathing as
+  the game's torches do and no more; one picture, nothing rising. **It boils Ditch Water** (the
+  hearth's plain recipe, and only that: no dish is cooked out of doors).
+- **The costs** (the plan's table): Watch Fire 4 Stone, 3 Wood, 2 Fibre; Clay Wall 2 Clay and 1
+  Stone for two; Plank Door 3 Wood and 1 Scrap; Plate Wall 2 Scrap and 1 Wood for two; Field Chest
+  6 Wood and 2 Scrap. The fire is known from the first day; the clay wall and the door once Clay
+  is found; the plate wall and the chest once Scrap is found.
+- **Clay's use is the Clay Wall; Scrap's are the Plate Wall, the door and the chest.** Engine
+  Wire and Lamp Glass get no use here (N9's).
+- **Stacks:** walls 198, the door 40, the chest and the fire 20.
+- **What stands blocks at once; dug earth is built on; nothing is set down on scrub, rubble,
+  timber, a thing lying to be picked up, a creature or the hero.** A sword's blow and what flies
+  pass over a wall as over a fence: it is a thing in the way, not a wall of the map.
+- **The shovel does not dig under what he has set down** ("Clear this first."): it is taken up
+  first. (Found by a test; the other way round, building on dug earth, is allowed.)
+- **What comes back never comes back onto what he built:** it waits until the cell is free.
+- **Nothing locks him in:** build mode opens wherever he stands and takes a wall up; the hand
+  moves one when the pack is full; 02:00 takes him home; no way in is a zone cell; and an area
+  that loads with something built in his cell puts him on the nearest free one.
+- **Monsters may be walled in or out,** and no monster's behaviour changes: none breaks or raids
+  (the pivot's "not in"). What a monster drops behind a wall lies there until he takes it.
+- **Drawing:** plain things by row and every shadow by one node; a node only for what gives
+  light, grows or is used. For show nothing was meant to change: a thing's shadow is drawn
+  before the things of every row, where it was drawn just before its own thing, and a shadow
+  lies inside its own cell.
+- **A map holds 500 things, lying and standing together** (`zones.json`'s `"most_things"`): the
+  number the measure was made at: enough to wall or to pave the whole of the largest zone (430
+  cells) once, not both. At the limit build mode says "This ground holds all it can. Take something up
+  first." and the hand still moves things. **His own land has no limit,** as before.
+- **The save is still version 7:** a zone map's `land` gains `lying`, `standing` and `chests`,
+  each written only when there is something.
+- **A field chest's lists are headed "Field Chest"** (the farmhouse's and the shed's stay
+  "Storage Chest").
+- **The help's building page was reworded to fit its box** with the wilds in it; one tip,
+  `the_camp`.
+- **Art:** one call of 10 generations (64 candidates; five used). Two colours joined the palette
+  (`# camp:`; 278).

@@ -1960,8 +1960,9 @@ buildings, under "Buildings" below. **Phase 4 is built** (2026-11-19): animals, 
     item_id)`, `take_up(area, cell, layer)` and `move_placed(area, from, to, layer)`**
     (`why_not_take_up()` says why not: nothing there, or no room). The first two move the item
     between the pack and the land; a move goes through no pack and keeps a sapling's mornings. All
-    three refuse anywhere but his land and emit `EventBus.homestead_changed`. None asks whether the
-    ground fits: that is `Placement`'s, and build mode asks it first.
+    three refuse on a map that keeps no land and emit `EventBus.homestead_changed` (since N7 they
+    work on a zone map's land too and emit `EventBus.land_changed(area)` there: section 33). None
+    asks whether the ground fits: that is `Placement`'s, and build mode asks it first.
   - **A lamp post** (`PlacedThing.is_lit()`, `glow_now()`) is lit while the day's lamps are
     (`DayClock.lamps_lit`: 18:30 to 06:30): it draws `<frame>_lit`, and the area adds its glow to
     `glows_now()` with the village lamps' numbers, never flickering. Each is two engine lights (a
@@ -1974,18 +1975,19 @@ buildings, under "Buildings" below. **Phase 4 is built** (2026-11-19): animals, 
     (the code that stands the map's trees, so it sorts and fades as they do), and fells it
     (`Scenery.fell()`) when the sapling's item is taken up or moved away. The item that stands there
     is still the sapling's, so taking it up gives a sapling back.
-  - **`PlacedThings`** (`world/areas/placed_things.gd`), a node of the homestead's area, keeps the
-    area in step with that on every `homestead_changed`: it draws the lying things flat, just over
-    the ground's shading and under everyone; makes a `PlacedThing` (`gameplay/interactables/`) in
-    `Interactables` for each standing thing, sorted by depth with the hero; and fills the cell of each
-    that blocks (`TerrainQuery.set_occupied`), freeing it when the thing is gone. Nothing else in the
-    area changes.
+  - **`PlacedThings`** (`world/areas/placed_things.gd`), a node of the homestead's area (and since
+    N7 of each zone map's), keeps the area in step with that on every `homestead_changed`: it draws
+    the lying things flat, just over the ground's shading and under everyone; shows each standing
+    thing, sorted by depth with the hero; and fills the cell of each that blocks
+    (`TerrainQuery.set_occupied`), freeing it when the thing is gone. Nothing else in the area
+    changes. **Since N7 it draws by row, and only a thing that gives light, grows or is used has a
+    `PlacedThing` node** (section 33, "Drawing").
   - **`PlacedArt`** draws a thing: its frame, and for one that joins, a rail toward each neighbour
     that joins too (`<frame>_n`, `<frame>_e`, mirrored for the west, `<frame>_s`); a `<frame>_v` is
     how it stands in a run going north and south (the gate). It mirrors in place itself (it did so
     while `SpriteSheet.draw()` put a mirrored frame a frame's width to the right; that is fixed).
   - **Build mode** is `BuildMode` (`world/areas/build_mode.gd`), a node of the area that only the
-    homestead has. `AreaController.open_build()` opens it on the action `build` (B; a pad's left
+    homestead has (and since N7 each zone map: section 33). `AreaController.open_build()` opens it on the action `build` (B; a pad's left
     stick), when he is free to act; any other area says `Placement.NOT_LAND_WORDS`. Open, it counts
     as a menu (`is_in_menu()`): the hero stands still, the clock stops, the item bar is out of sight.
     - It reads its own input before the area does. The mouse's motion and clicks are turned into a
@@ -2327,8 +2329,9 @@ Building in the zones is N7's and nothing of it is here.
 - **Changed to ask `land_of` / `has_land` / `rock_rules`:** `is_debris_cleared()`,
   `clear_debris()`, `AreaController.debris()`, `debris_at()`, `roll_rocks()`, `_is_too_hard()`,
   `_on_rock_broken()`, `Breakable` (through `clear_debris`), `GroundDetail`, saving and loading.
-  **Left on his own land alone, for N7 to open:** `set_down()`, `take_up()`, `move_placed()`,
-  build mode and the build bar (`_add_building()`, `open_build()`, `BuildMode`), `PlacedThings`.
+  **Left on his own land alone by N6, and opened by N7 (section 33):** `set_down()`, `take_up()`,
+  `move_placed()`, build mode and the build bar (`_add_building()`, `open_build()`, `BuildMode`),
+  `PlacedThings`.
   **His own land only, for good:** buildings, sites, kits, the herd, pastures, `land_map()`.
 - **Signals:** a change to his own land emits `EventBus.homestead_changed`, as before; a change to
   a zone map's land emits `EventBus.land_changed(area)`.
@@ -2381,3 +2384,113 @@ Building in the zones is N7's and nothing of it is here.
 - **Tests:** `tests/core/land/` (`zone_test.gd`, `zone_rules_test.gd`, `digging_test.gd`,
   `breakable_returns_test.gd`, `land_test.gd`), `tests/autoload/zones_save_test.gd`,
   `tests/world/zones_test.gd`, `tests/world/gathering_test.gd`, `tests/world/digging_test.gd`.
+
+## 33. Zones: building
+The wasteland pivot's N7 (2026-12-22; `docs/progress/N7-plan.md`). Every number is a working choice.
+A new map is N8's and nothing of it is here.
+
+### Build mode on a zone map
+- **`AreaController._add_building()`** makes `placed` (`PlacedThings`) and `build` (`BuildMode`) on
+  every map that keeps a land and has a zone, as on his own land; `buildings` (`PlacedBuildings`)
+  and `animals` stay his own land's. `open_build()` asks `GameState.has_land(area_id)`; any other
+  area says `Placement.NOT_LAND_WORDS` ("You can only build on your own land or out in the wilds.").
+- **`BuildMode.land()`** is `GameState.land_of(area.area_id)`: every question build mode asked of
+  `GameState.homestead()` it asks of that. `site_at(cell)` hands `Placement.site()` two more
+  facts: `zone` (`is_his_to_build_on()`: any cell of his own land, a zone cell elsewhere) and
+  `full` (`GameState.is_land_full(area)`, and nothing lifted: the hand still moves at the limit).
+- **`Placement.why_not()`'s order** (pure, `core/homestead/placement.gd`): no land, not a
+  placeable, no ground, the road, a doorstep, the field, **off the zone** (`KEPT_CLEAR_WORDS`, the
+  shovel's "This ground is kept clear."), debris ("Clear this first."), the layer taken, a left
+  item, someone standing there, **the map full** (`FULL_WORDS`).
+- **What build mode looks at that it did not:** `stands_at()` (a cell the terrain says is filled by
+  something that is not his, not debris and not a building: a sign, a heap, a searchable; such a
+  cell is no ground: "Nothing can stand there."); `someone_at()` (the hero, an animal, and any
+  monster, villager or critter that can be seen: a night monster lying low is not seen and stands
+  outside every zone); `grass_at()` asks any breakable that is not gone for good, so old timber
+  and a branch are cleared first as the meadow's grass is.
+- **A kit off his own land** is refused over every cell with `Buildings.OWN_LAND_WORDS` ("A
+  building wants your own land."), asked before the building's own reasons.
+- **`GameState.set_down()`, `take_up()`, `move_placed()`, `why_not_take_up()`** work on
+  `land_of(area)`; `_land_changed(area)` emits `homestead_changed` on his land and
+  `land_changed(area)` elsewhere. `start_next_day()` grows what grows on every land.
+- **The limit:** `data/rules/zones.json`'s `"most_things"` (500; 0 is none), read by
+  `ZoneRules.most_things()`; `GameState.most_things(area)` (0 on his own land),
+  `is_land_full(area)` (`Land.placed_count()`, lying and standing together). `set_down()` refuses
+  at the limit as build mode does.
+
+### The camp's five (data)
+- **Items of type `placeable`** (`data/items/items.json`): `clay_wall`, `plate_wall`, `plank_door`,
+  `field_chest`, `watch_fire`; their recipes are `data/crafting/<id>.json` on the workbench's
+  "Place" tab (orders 10 to 14). A new one is data and a frame.
+- **New stats** (`docs/data/items.schema.json`; `Placement.problems()` checks them):
+  - `joins` may be a group's name (`"wall"`): `Placement.join_group()`, `joins_with(a, b)`. `true`
+    is the fences' group (`Placement.FENCES`). `PlacedThing.joined_at(land, cell, item)` joins only
+    neighbours of the same group.
+  - `use`: `"store"` (with `slots`) or `"boil"`: `Placement.use_of()`, `slots_of()`. A thing with a
+    use fills its cell and doesn't grow.
+  - `light` may say `always` (it shines at every hour), `flickers` (its light breathes as a
+    torch's) and `fire` (a flame's colour): `Placement.shines(item, lamps_lit)`,
+    `PlacedThing.is_lit()`, `glow_now()`.
+- **`Placement.is_plain(item)`:** a standing thing with no light, no growing and no use. Plain
+  things are drawn by row; the others keep a node.
+- **A right click in play** (`AreaController.interact()` -> `use_placed()`): facing a thing with
+  a use (`placed_use_in_front()`, read from the land, not from a node), `store` opens `StoreMenu`
+  on `GameState.chest_key(area, cell)` and `boil` opens `Cooking.dialogue()` with
+  `Cooking.plain(known_recipes())` and the fire's own words. The prompt is
+  `AreaController.PLACED_PROMPTS`. Nothing is set down or taken up in play.
+- **A field chest's store** is `GameState.store(chest_key(area, cell))`, a key of the form
+  `land/<area>/<x>,<y>`; it has the item's `slots` (12), not the crafting rules' 24.
+  `chest_holds(area, cell)`; `why_not_take_up()` and `move_placed()` refuse a chest that holds
+  anything (`Placement.CHEST_HOLDS_WORDS`), and build mode's hand says the same. Its lists are headed by its own name
+  (`GameState.chest_name(key)`, `StoreMenu.heading()`: "Field Chest"; the farmhouse's and the
+  shed's stay "Storage Chest").
+- **The shovel** refuses a cell where something he set down lies or stands
+  (`AreaController._built_at()`: "Clear this first."); taken up, the ground is dug like any other.
+- **What comes back:** a breakable that returns is left out as the map loads while something lies
+  or stands in its cell (`_add_building()`'s pass over `Interactables`), and is back on the first
+  visit after the cell is free.
+- **`_step_out_of_what_is_built()`**, as the area loads: a hero whose cell is filled by something
+  built is put on the nearest cell that is free ground, breadth first.
+
+### Drawing
+- **`PlacedThings`** keeps what it shows cell by cell (`_shown`, `_ages`, `_lying`) and reads the
+  land's **journal**: `Land.serial()`, `knows_since(seen)`, `touched_since(seen)` (the cells set
+  down, taken up or moved since; 256 changes kept, and a load or a morning's growth forgets them,
+  which makes the next `sync()` look at every cell). One thing set down is the work of its cell
+  and the three rows round it.
+- **A row of plain standing things is one node:** `PlacedRow` (`world/areas/placed_row.gd`), a
+  child of `Interactables` named `PlacedRow_<y>` at `(0, y * 16)`, so it sorts by depth among
+  those who walk exactly as the things' own nodes did. It draws each thing's pieces
+  (`PlacedArt.pieces()`), joined to its neighbours. A row with nothing plain has no node.
+- **Every shadow is one node:** `PlacedShadows` (`world/areas/placed_shadows.gd`), a child of the
+  area at y 0 (drawn after all that lies on the ground and before everything standing in the
+  second row of cells or lower), drawing each soft shadow as triangles in one call. A thing in the map's first row draws its own
+  (`PlacedRow.own_shadows`, `PlacedThing.shadow_carried` false), as every thing did.
+- **A `PlacedThing` node** only for what gives light, grows or is used (lamp posts, saplings,
+  chests, fires): `standing_node(cell)` is null for a wall or a fence. **A test asks the layer
+  itself:** `placed.stands_at(cell)`, `lies_at(cell)`, `joined_at(cell)`, `pieces_at(cell)`,
+  `blocks_at(cell)`, `standing_count()`, `row_node(y)`, `lying_row_node(y)`, `rims()`,
+  `shadows.shadow_count()`, `shadows.count_in_row(y)`.
+- **What lies** is a `PlacedRow` for each row with any, children of `PlacedThings` (under
+  everyone), and one more for every path's rim.
+- **`GroundDetail`** reads `Land.cells_on(layer)` and skips `PlacedRow` nodes (a row's node stands
+  at column 0 and is no thing in that cell).
+- **Lights:** a lit thing adds its glow to `glows_now()`; `AreaLighting` shows the widest
+  `MAX_LIGHTS` (14) and the rest show their burning picture and the screen's glow only.
+
+### The save (still version 7)
+- `land.<area>` for a zone map has `lying` and `standing` as his own land's always had, and
+  **`chests`: `{ "x,y": [ { "id", "count" } ] }`**, written only for a chest that holds something
+  (`GameState._lands_saved()`), read by `_load_land_chests()` after the lands: a chest's things
+  where no chest stands are left out. A field chest is never written under `homestead.chests`.
+- Fixture: `tests/fixtures/saves/v7_before_building_in_the_zones.json`, written by the game at
+  commit 918a0d1.
+
+### Tools and tests
+- `tools/camp_fill.gd` (fills a zone through `GameState`, asking build mode's own check of every
+  cell); `tools/perf.gd` spots `old_wood_500`, `old_wood_500_night`, `old_wood_fires` (a
+  scenario's `"fill"` and `"lit"`), which also time one thing set down and taken up;
+  `tools/playtest.gd -- camp`, `-- crowd`, `-- fires`; `tools/capture.gd` shots 343 to 358.
+- Tests: `tests/core/homestead/camp_placement_test.gd`, `tests/core/land/land_journal_test.gd`,
+  `tests/core/land/zone_rules_test.gd`, `tests/autoload/camp_save_test.gd`,
+  `tests/world/camp_test.gd`, `tests/world/placed_rows_test.gd`, `tests/art/camp_art_test.gd`.
