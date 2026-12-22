@@ -347,6 +347,28 @@ made by an AI may not be protected by copyright at all.
   - **Drawn in code, as before:** the Vigil's gaze (`Boss.EYE_AT`, moved to its lamp glass), the
     Ram Engine's "!", shake, sparks and clink, a Straylight's rise and fade.
   - **Not touched:** every other picture; the item icons (the Stray Ember keeps the wisp ember's).
+- **Zones, part one (the wasteland pivot's N6, 2026-12-22, `docs/progress/N6-plan.md`): a working
+  choice, not the user's approval.** 10 generations (Z1: 64 small things at 16 px, N4's eight style
+  pictures; `art/pixellab/prompts.md` "Wasteland N6", which says which candidate became which
+  frame and every edit by script); fitted by a script kept with the session's notes
+  (`wasteland-n6-scripts/n6_build.py`). Raw output in `art/pixellab/wasteland-n6/`. Every row above
+  is as it says, and then:
+  - **`gameplay/art/items.png`** (94 frames now): two icons at its end, after N4's six: the Shovel
+    (Z1 56) and Clay (Z1 1). The flash row made for the two.
+  - **`gameplay/art/soil.png`** (6 frames now): dug earth at its end, `dug` (Z1 10) and `dug_b`
+    (Z1 13), each made to fill its cell by script.
+  - **`gameplay/art/held_tools.png`** (99 frames now): the shovel's six at its end, after the Ember
+    tools (Z1 25 upright, turned over by script where it is raised; Z1 56 for the side), each laid
+    where the plain hoe lies in the same pose. The flash row made for the six.
+  - **`world/tiles/greybox_tiles.png`**, atlas cell (7, 27), new: the marker of old timber, painted
+    by script (no PixelLab); a marker is never seen in play.
+  - **The master palette: unchanged** (276): every new pixel snapped onto a colour already there.
+    `items.gpl`, `soil.gpl` and `held_tools.gpl` written again.
+  - **No new picture:** dead scrub, thorn, rubble and old timber are the homestead's weeds, bush,
+    pale rubble (`rocks.png` frame 8) and fallen log, as N3 drew them; the six new scrap heaps are
+    N4's heap.
+  - **Drawn in code:** dug earth's thin rim (`DugEarth.RIM`, the dug tiles' own darkest brown).
+  - **Not touched:** every other picture.
 
 ## Music
 

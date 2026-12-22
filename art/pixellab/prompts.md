@@ -1284,3 +1284,49 @@ blue; **hand edits, all by script, in bold**):
   its Ram Engines; M3's other Vigils and Palls; V2's other 56 people; M4's other 51; the east
   rotations of the six characters (the game mirrors west); the first `walk` clips of Pip's north
   (ear-like tufts of hair) and Rolf's west (no spear).
+
+## Wasteland N6 (2026-12-22; `docs/progress/N6-plan.md`): zones, part one
+
+The shovel's icon, the clay, two tiles of dug earth and the shovel upright for his hands (working
+choices, not the user's approval). One call, fitted by script. Raw output under
+`art/pixellab/wasteland-n6/Z1/` (the 64 candidates as `frame_00.png` to `frame_63.png`, and a
+`sheet.png` of them all). The eight style pictures were N4's (`art/pixellab/wasteland-n4/style/`).
+The words given to PixelLab name no place, person or project. The balance before: 1,119. After:
+**1,109** (10 spent; 250 spent in the pivot so far; the month refills on 2026-12-28). The object
+(`8bbac1c1-db95-4ada-8b67-447a360743d3`) is still marked "review" on PixelLab: nothing was selected
+or dismissed there. N4's paid-for spares (two shovels at I1 54 and 55) were looked at first: the
+shovel's icon here is the new call's, which suits the upright one beside it.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| Z1 | `create_1_direction_object`, 64 candidates at 16 px | "small item icon or prop of a dusty survival RPG long after its great engines stopped, scavenged and mended, tiny weathered survival RPG sprite, top-down three-quarter view, chunky readable shape, dark outline, warm earthy colours, light from the top left" Each candidate its own thing: 0) item icon, a lump of wet grey-brown potter's clay, rounded, with a thumb dent 1) item icon, a rounded lump of red-brown clay dug from the ground 2) item icon, two lumps of pale grey clay, one on the other 3) item icon, a block of ochre clay cut with a spade, slightly shiny 4) item icon, a ball of dull orange-brown clay with a fingerprint 5) item icon, a clod of sticky grey clay with a flat cut side 6) item icon, a heap of three small clay lumps, warm brown 7) item icon, a thick slab of raw clay, tan and grey 8) ground tile seen from straight above, a full square of freshly dug dark brown earth, turned clods, no grass, flat, fills the whole square 9) ground tile seen from straight above, a full square of dug-over dry earth with spade marks, darker than dust, flat, fills the whole square 10) ground tile seen from straight above, a full square of loose turned soil with small stones, flat, fills the whole square 11) ground tile seen from straight above, a full square of dark crumbly dug earth with a few pale pebbles, flat, fills the whole square 12) ground tile seen from straight above, a full square of rough brown dug dirt with short spade cuts, flat, fills the whole square 13) ground tile seen from straight above, a full square of churned up earth, warm dark brown, lumpy, flat, fills the whole square 14) ground tile seen from straight above, a full square of dug ground, dry clods of grey-brown earth, flat, fills the whole square 15) ground tile seen from straight above, a full square of bare turned earth with a root end and a pebble, flat, fills the whole square 16) ground tile seen from straight above, a full square of shallow scraped earth, darker brown than dry dust, even texture, fills the whole square 17) ground tile seen from straight above, a full square of dug soil in soft clumps, even dark umber, fills the whole square 18) ground tile seen from straight above, a full square of spaded earth, two tones of brown, speckled, fills the whole square 19) ground tile seen from straight above, a full square of dark loam turned over, tiny highlights on the clods, fills the whole square 20) a flat patch of freshly dug dark earth on the ground, round-cornered, seen from above, low, no hole 21) a flat patch of turned brown soil with clods at its edge, seen from above, low, no hole 22) a flat square patch of dug dry dirt with a darker rim, seen from above 23) a flat patch of scraped bare earth with spade marks, seen from above 24) a digging shovel standing perfectly upright, blade down at the bottom and wooden handle straight up, worn iron blade, vertical 25) a spade held upright, vertical wooden shaft with a D handle on top and a grey iron blade at the bottom 26) a short digging shovel, perfectly vertical, pointed iron blade at the bottom, wooden handle up 27) a rusty spade, vertical, square blade at the bottom, straight wooden handle up 28) a digging shovel standing upright, handle at the top, round-pointed grey blade at the bottom, vertical 29) a shovel upside down, vertical, grey iron blade at the top and wooden handle down 30) a spade upside down, vertical, square iron blade at the top, handle pointing down 31) a digging shovel lying exactly horizontal, blade to the right, wooden handle to the left 32) a low pile of pale broken stone rubble and brick bits, grey and tan, on the ground 33) a small heap of broken masonry, pale stone blocks and dust 34) a heap of grey rubble with a broken stone block on top 35) a low mound of pale stone chips and two cracked blocks 36) a pile of broken wall stones, sandy grey, with a rusty bolt 37) a small pile of rubble, pale stones and a bent iron bar sticking out 38) a heap of crumbled stone and mortar, light grey and tan 39) a pile of three broken pale stone blocks and gravel 40) a low heap of rubble and broken tiles, dusty 41) a small pile of pale rubble with a cracked slab leaning on it 42) a stack of old weathered grey timber beams, three short beams, lying on the ground 43) a pile of old sawn planks and a beam, grey-brown weathered wood, lying flat 44) two old squared timber beams lying crossed, dry and cracked, grey-brown 45) a short stack of old wooden beams with rusty nails, weathered 46) a heap of broken grey planks and a fallen beam 47) an old fallen roof beam, thick, squared, cracked, lying on the ground with a plank across it 48) three old fence posts and a plank lying in a pile, sun-bleached wood 49) a stack of old sleepers, dark weathered wood, neatly piled 50) a fallen timber frame piece, two beams joined at a corner, grey old wood 51) a pile of old dry timber, squared beams with iron brackets 52) a small heap of rusty iron scrap, plates and a pipe 53) a small heap of rusted scrap metal with a gear wheel 54) a low heap of rust flakes and bent plates 55) a small pile of scrap iron with a coil of wire 56) item icon, a short-handled digging shovel with a worn grey iron blade, diagonal 57) item icon, a spade with a wooden D handle and a grey iron blade, diagonal 58) item icon, a small trenching shovel, pointed iron blade, short wooden handle, diagonal 59) item icon, a rusty shovel head on a new wooden handle, diagonal 60) item icon, a rough clay brick, sun-dried, tan 61) item icon, two sun-dried mud bricks stacked 62) item icon, a bundle of dry roots tied with twine 63) item icon, a handful of dark earth in a little heap | 16x16, view top-down, no palette, the eight style pictures | 10 | 64 candidates in `Z1/` |
+
+**What became what in the game** (by `n6_build.py`, kept with the session's notes in
+`wasteland-n6-scripts/`; it reads every picture as N5 left it, from commit 7203acf, so it can be run
+again; each PixelLab piece lifted and dusted as N2's were, then snapped to the nearest palette colour
+within 0.040 in OKLab; **no colour was farther, so the palette has no new block and is still 276
+colours**):
+- **`items.png` frames 92 and 93, after N4's six:** the Shovel **Z1 56** (a short-handled digging
+  shovel, blade at the lower left) and Clay **Z1 1** (a rounded lump of red-brown clay). The white
+  flash row was made for those frames.
+- **`soil.png` frames 4 and 5, after the field's four:** dug earth, `dug` **Z1 10** and `dug_b`
+  **Z1 13** (each a full square of turned earth; **the few clear pixels at a candidate's corners
+  were given the colour of the nearest painted one**, so the tile fills its cell). `DugEarth` lays
+  one or the other by the cell's place and draws a rim one pixel wide in the earth's own darkest
+  brown (`362314`, a palette colour) where no dug earth lies beside it.
+- **`held_tools.png` frames 93 to 98, after the Ember tools:** the shovel in his hands, six frames
+  in the hoe's order (down, up and side, each raised and struck). Down and up are the upright
+  shovel **Z1 25** (blade down for the strike facing down, **turned over by script** for the three
+  where it is raised or points away); side is the icon **Z1 56** (**turned half round by script**
+  for the raise). **Each is laid with its middle on the middle of the plain hoe's picture in the
+  same pose**, so it sits at his paws as the hoe does. The flash row was made for the six.
+- **`greybox_tiles.png`, atlas cell (7, 27), the marker of old timber: no PixelLab,** a grey-brown
+  square with two rows of dots in the style of the row's other markers, painted by script. A
+  marker is never seen in play (the area clears it as it loads).
+- **No new picture, by choice:** dead scrub, thorn and old timber are the homestead's weeds, bush
+  and log (`breakables.png`, already dead scrub, thorn and old timber since N3); rubble is the
+  pale rubble of `rocks.png` frame 8; the three new scrap heaps are N4's heap.
+- **Not used:** Z1's other 59 (seven more lumps of clay, ten more dug tiles and four flat patches,
+  six more upright shovels and one lying, ten heaps of pale rubble, ten piles of old timber, four
+  small scrap heaps, three more shovel icons, two clay bricks, a bundle of roots and a handful of
+  earth: spares for N7 and N8, where rubble, timber and brick may want pictures of their own).
