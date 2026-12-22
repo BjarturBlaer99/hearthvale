@@ -150,6 +150,8 @@ var lighting: AreaLighting
 var screen_effects: ScreenEffects
 ## The glows of the tiles that give light (lamp posts, hearths, candles): they never move.
 var tile_glows: Array = []
+## How many lamp posts of this area stand dead (N5: Ambience.darken_lamps).
+var dead_lamps: int = 0
 ## The trees, standing up from the ground and sorted by depth with everyone else (P1c).
 var scenery: Scenery
 ## Walls with a front face and a top (P1d), or null in an area with no such walls.
@@ -1942,6 +1944,12 @@ func holding_lights() -> Array:
 	return out
 
 
+## Whether this area's lamp posts still burn from dusk to dawn (LampRules, data/rules/lamps.json:
+## the wasteland pivot's N5). Where they don't, each is shown dead and gives no light.
+func lamps_burn_here() -> bool:
+	return LampRules.new(DataRegistry.get_rules(DataRegistry.RULES_LAMPS)).burn_in(area_id)
+
+
 ## Whether this area's marsh lanterns have been lit (its `lanterns_flag` is set).
 func lanterns_are_lit() -> bool:
 	return lanterns_flag != &"" and GameState.get_flag(lanterns_flag) == true
@@ -2206,6 +2214,10 @@ func _add_ambience() -> void:
 		if child is FarmPlot:
 			plot = child as FarmPlot
 			plot.clear_ground(decor)
+	# Lamp posts are dead wherever the lamps' rule doesn't name the area (N5): their dark picture,
+	# and no light. For show only.
+	if not lamps_burn_here():
+		dead_lamps = Ambience.darken_lamps(decor)
 	# Lantern posts whose flag is set burn (Willowmere, once Henrik has his embers).
 	if lanterns_are_lit():
 		Ambience.light_lanterns(decor)

@@ -645,6 +645,10 @@ const MAPS: Dictionary = {
 			[3, 26, 1, 1, 0, "logs"],
 			[24, 9, 1, 1, 0, "standing_stone"],
 			[30, 23, 1, 1, 0, "stump"],
+			# N5: two lamp posts of the old road. The valley's lamps are dead out here (LampRules):
+			# the area shows them dark and gives them no light.
+			[19, 23, 1, 1, 0, "lamp"],
+			[13, 8, 1, 1, 0, "lamp"],
 			# The Old Quarry (2026-11-17): an outcrop of rock on the east edge (it stood in the tree
 			# line until the vibrant plan's V2), with the mine's mouth cut through it.
 			[38, 5, 2, 3, 0, "quarry_rock"],
@@ -716,6 +720,9 @@ const MAPS: Dictionary = {
 			[22, 24, 1, 1, 0, "stump"],
 			[30, 24, 1, 1, 0, "logs"],
 			[26, 11, 1, 1, 0, "standing_stone"],
+			# N5: two dead lamp posts on the road to the keep (LampRules).
+			[17, 9, 1, 1, 0, "lamp"],
+			[12, 18, 1, 1, 0, "lamp"],
 		],
 		"spawns": [
 			# Wood (2026-11-17): three fallen branches and an old stump on the forecourt.
@@ -938,6 +945,9 @@ const MAPS: Dictionary = {
 			[36, 24, 1, 1, 0, "stump"],
 			[16, 8, 1, 1, 0, "standing_stone"],
 			[12, 13, 1, 1, 0, "standing_stone"],
+			# N5: two dead lamp posts by the road to the ruin (LampRules).
+			[22, 10, 1, 1, 0, "lamp"],
+			[25, 16, 1, 1, 0, "lamp"],
 		],
 		"spawns": [
 			# Wood (2026-11-17): three fallen branches and two old stumps about the field.

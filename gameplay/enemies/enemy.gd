@@ -91,6 +91,9 @@ func setup(terrain_query: TerrainQuery, hero: Node2D, rng: RandomNumberGenerator
 	# (One that is only there by night is not made tougher by it: its numbers are its night's.)
 	if night and not NightRules.is_of_the_night(data):
 		data = NightRules.new(DataRegistry.get_rules(DataRegistry.RULES_NIGHT)).strengthen(data)
+	# Whatever is met at night shows in the dark (N5: the night's own monsters too). A stray light
+	# is its own light, and is seen as the rules of light say.
+	if shows_in_the_dark():
 		var unshaded: CanvasItemMaterial = CanvasItemMaterial.new()
 		unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 		material = unshaded
@@ -124,6 +127,12 @@ func setup(terrain_query: TerrainQuery, hero: Node2D, rng: RandomNumberGenerator
 
 func is_dead() -> bool:
 	return brain != null and brain.is_dead()
+
+
+## Whether it is drawn in the night's tint whatever the hour's light: met out of doors at night,
+## and not a light of its own (`behaviour` "wisp").
+func shows_in_the_dark() -> bool:
+	return night and str(data.get("behaviour", "")) != "wisp"
 
 
 ## Whether this enemy is only there by night (its data's "appears").

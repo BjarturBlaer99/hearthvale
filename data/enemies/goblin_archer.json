@@ -1,6 +1,6 @@
 {
   "id": "goblin_archer",
-  "name": "Goblin Archer",
+  "name": "Breaker",
   "behaviour": "archer",
   "health": 4,
   "speed": 32,

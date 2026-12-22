@@ -92,7 +92,7 @@
           "next": "bounty"
         },
         {
-          "text": "About those slimes...",
+          "text": "About those tampers...",
           "conditions": [
             {
               "type": "quest_stage",
@@ -103,7 +103,7 @@
           "next": "bounty_hint"
         },
         {
-          "text": "The slimes are dealt with.",
+          "text": "The tampers are dealt with.",
           "conditions": [
             {
               "type": "quest_stage",
@@ -170,7 +170,7 @@
     },
     "more": {
       "speaker": "rolf",
-      "text": "Mind the goblins on the high ground. And if you find pieces of a heart out there, they say four make a whole one.",
+      "text": "Mind the breakers on the high ground. And if you find pieces of a heart out there, they say four make a whole one.",
       "options": [
         {
           "text": "Goodbye.",
@@ -180,7 +180,7 @@
     },
     "bounty": {
       "speaker": "rolf",
-      "text": "There is. Slimes have got into the South Field again, three of them. Beat all three and I'll pay a fair bounty.",
+      "text": "There is. Tampers have got into the South Field again, three of them. Beat all three and I'll pay a fair bounty.",
       "options": [
         {
           "text": "I'll do it.",

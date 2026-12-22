@@ -152,7 +152,7 @@
           "next": "kept"
         },
         {
-          "text": "The keep is quiet. The Warden fell.",
+          "text": "The keep is quiet. The Vigil fell.",
           "conditions": [
             {
               "type": "flag",
@@ -168,7 +168,7 @@
           "next": "tale"
         },
         {
-          "text": "The Shade is gone.",
+          "text": "The Pall is gone.",
           "conditions": [
             {
               "type": "flag",
@@ -242,7 +242,7 @@
     },
     "tale": {
       "speaker": "bram",
-      "text": "Then the old tale is true, and I sent you to break a lock. Long ago Sir Aldric bound a Shade under our chapel, and set the Warden to watch it. With the Warden fallen, the bars will not hold past dawn.",
+      "text": "Then the old tale is true, and I sent you to break a lock. Long ago Sir Aldric bound a Pall under our chapel, and set the Vigil to watch it. With the Vigil fallen, the bars will not hold past dawn.",
       "options": [
         {
           "text": "What now?",

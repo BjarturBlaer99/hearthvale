@@ -1,6 +1,6 @@
 {
   "id": "slime",
-  "name": "Slime",
+  "name": "Tamper",
   "behaviour": "hopper",
   "health": 2,
   "speed": 44,

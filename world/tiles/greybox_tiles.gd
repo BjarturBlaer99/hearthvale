@@ -287,7 +287,11 @@ const DETAIL_KINDS: Array[String] = ["roof_top", "roof_eave", "roof_blue_top", "
 const DETAIL_HEIGHTS: Array[int] = [3, 3, 3, 3, 3]
 
 ## Props drawn on the Decor layer over solid ground (so they sit on grass of any height).
-const PROP_KINDS: Array[String] = ["prop_tree", "prop_rock", "prop_fence", "well_nw", "well_ne", "well_sw", "well_se"]
+## The last is a lamp post that no longer burns (N5): the area puts it in the place of a map's
+## "prop_lamp" wherever the lamps are dead (LampRules, Ambience.darken_lamps).
+const PROP_KINDS: Array[String] = ["prop_tree", "prop_rock", "prop_fence", "well_nw", "well_ne", "well_sw", "well_se", "prop_lamp_dead"]
+const LAMP_LIT: String = "prop_lamp"
+const LAMP_DEAD: String = "prop_lamp_dead"
 ## Map kinds that become solid ground plus a prop: block kind -> prop (or the "well" 2x2).
 const PROP_BLOCKS: Dictionary = {
 	"tree": "prop_tree", "cherry": "prop_cherry", "rock": "prop_rock", "fence": "prop_fence", "well": "well",

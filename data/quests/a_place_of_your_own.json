@@ -153,7 +153,7 @@
       ]
     },
     "rest": {
-      "journal": "The Iron Warden has fallen, and something stirs under the chapel. Its bars will lift at dawn. Go home and sleep.",
+      "journal": "The Iron Vigil has fallen, and something stirs under the chapel. Its bars will lift at dawn. Go home and sleep.",
       "objectives": [
         {
           "id": "sleep",
@@ -208,7 +208,7 @@
       ]
     },
     "done": {
-      "journal": "The Shade is gone. Hearthvale sleeps easy, and the farm is yours.",
+      "journal": "The Pall is gone. Hearthvale sleeps easy, and the farm is yours.",
       "on_enter": [
         {
           "type": "complete_quest"

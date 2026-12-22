@@ -94,7 +94,8 @@ const RULES_SHIELD: StringName = &"shield"
 const RULES_MUSIC: StringName = &"music"
 const RULES_SCREEN: StringName = &"screen"
 const RULES_THIRST: StringName = &"thirst"
-const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL, RULES_ATTACKS, RULES_SHIELD, RULES_MUSIC, RULES_SCREEN, RULES_THIRST]
+const RULES_LAMPS: StringName = &"lamps"
+const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL, RULES_ATTACKS, RULES_SHIELD, RULES_MUSIC, RULES_SCREEN, RULES_THIRST, RULES_LAMPS]
 
 ## Enemy behaviour ids (EnemyBrains makes one brain per id) and drop-table entry types.
 const ENEMY_BEHAVIOURS: Array[String] = ["hopper", "archer", "flier", "warden", "shade", "wisp", "charger"]
@@ -719,6 +720,8 @@ func _check_rules(rules: Dictionary) -> void:
 			problems = ScreenLook.problems(rules)
 		RULES_THIRST:
 			problems = ThirstRules.problems(rules)
+		RULES_LAMPS:
+			problems = LampRules.problems(rules, func(place: String) -> bool: return ResourceLoader.exists(WorldPaths.scene_for(StringName(place))))
 	for problem: String in problems:
 		errors.append("%s: rules '%s': %s" % [path, id, problem])
 

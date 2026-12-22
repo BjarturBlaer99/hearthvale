@@ -4,7 +4,7 @@
   "nodes": {
     "still": {
       "speaker": "",
-      "text": "You got a Heart Container! Your hearts grow, and fill.\nThe Shade is gone, and the crypt under the chapel lies still.",
+      "text": "You got a Heart Container! Your hearts grow, and fill.\nThe Pall is gone, and the crypt under the chapel lies still.",
       "options": [
         {
           "text": "Go on.",
