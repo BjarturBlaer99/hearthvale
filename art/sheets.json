@@ -314,6 +314,15 @@
 			"names": "SceneryAtlas.KINDS"
 		},
 		{
+			"path": "res://world/tiles/watch_engine.png",
+			"what": "the dead watch engine that stands where a map has a standing stone (the wasteland pivot's N3)",
+			"kind": "picture",
+			"size": [48, 48],
+			"pivot": [24.0, 45.0],
+			"pivot_is": "where its struts meet the ground, as a tree's foot (SceneryAtlas.ENGINE_FOOT); Scenery stands it on the stone's cell",
+			"names": "SceneryAtlas.ENGINE_TEXTURE_PATH"
+		},
+		{
 			"path": "res://world/tiles/relief.png",
 			"what": "wall faces and tops, the pillar, roof ridges",
 			"kind": "atlas",

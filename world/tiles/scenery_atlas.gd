@@ -25,6 +25,14 @@ const FROM_DECOR: Dictionary = {
 	"prop_cherry": "cherry",
 	"prop_willow": "willow",
 }
+## The dead watch engine (the wasteland pivot's N3): a hooded lamp on three long struts of
+## iron, long dark, taller than its cell. Scenery stands one on every standing stone of a map
+## (the Decor tile ENGINE_TILE), as it stands a tree: the hero walks behind it, and the cell
+## blocks as the stone did. One picture of its own, its foot where a tree's is.
+const ENGINE_TEXTURE_PATH: String = "res://world/tiles/watch_engine.png"
+const ENGINE_TILE: String = "prop_stone"
+const ENGINE_SIZE: Vector2i = Vector2i(48, 48)
+const ENGINE_FOOT: Vector2 = Vector2(24, 45)
 ## Pictures of the same tree, picked by cell so a grove isn't one tree repeated.
 const VARIANTS: Dictionary = {"cherry": ["cherry", "cherry_b"], "willow": ["willow", "willow_b"]}
 

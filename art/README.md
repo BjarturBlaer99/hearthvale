@@ -10,15 +10,16 @@ art/
   README.md           this how-to
   sheets.json         every art PNG: size, frames in order, rows, flash row, pivot (tests read it)
   palettes/
-    hearthvale.gpl    the master palette: 260 colours. The first 187 are PixelLab's art (PixelLab
+    hearthvale.gpl    the master palette: 261 colours. The first 187 are PixelLab's art (PixelLab
                       art plan, P4, phases A to E, the cat hero's 7, the lava's 12), each phase's
                       after a comment line, all brightened as one on 2026-11-29 (the vibrant plan)
                       and all made dustier as one on 2026-12-16 (the wasteland pivot's N2, look B
                       "dust", a working choice); then 62 after "# wasteland:" (the dry ground, the
-                      old road, the murky water, the marsh, what grows kept green, the hero) and
+                      old road, the murky water, the marsh, what grows kept green, the hero), 1
+                      after "# ruins:" (the wasteland pivot's N3, 2026-12-22) and
                       11 after "# hud:" (what the HUD draws in code, kept as it was). The colours
-                      there never change but by such a remap of them all; a new one goes at the
-                      end of the wasteland's block, before "# hud:"
+                      there never change but by such a remap of them all; a new one goes in a
+                      block of its phase's own, before "# hud:"
     <sheet>.gpl       each sheet's own colours, exactly
   pixellab/           PixelLab's raw output, the style pictures and every call (prompts.md)
   aseprite/           your .aseprite files, named after their PNG (player_sheet.aseprite)

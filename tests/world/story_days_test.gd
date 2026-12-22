@@ -358,7 +358,7 @@ func test_the_title_speaks_of_the_farm_the_field_and_the_keep() -> void:
 	var title: TitleScreen = (load(TITLE) as PackedScene).instantiate()
 	get_tree().root.add_child(title)
 	_area = title
-	assert_str((title.get_node(^"Subtitle") as Label).text).is_equal("An old farm, a field gone wild, and lights over the old keep.")
+	assert_str((title.get_node(^"Subtitle") as Label).text).is_equal("The engines stopped. One hearth still burns.")
 
 
 ## Picks the answer that reads `text` in the open conversation.
