@@ -2287,7 +2287,7 @@ Building in the zones is N7's and nothing of it is here.
 ### Zones
 - **A zone is the cells of one map where the ground can be changed:** dug in N6, built on from N7.
   Three maps have one: `south_field`, `north_fields`, `old_wood` (`data/rules/zones.json`'s
-  `"areas"`). It is never shown or named on the screen.
+  `"areas"`), and since N8 a fourth, `ploughlands` (§34). It is never shown or named on the screen.
 - **`Zone`** (`core/land/zone.gd`, pure): a mask. `Zone.from_rows(rows)` reads rows of text, a row
   for each row of cells and a letter for each cell (`Zone.IN`, "#", for a zone cell; anything else
   is not); `has(cell)`, `is_empty()`, `count()`, `cells()`, `size()`; `rows_of(cells, size)` writes
@@ -2413,8 +2413,9 @@ A new map is N8's and nothing of it is here.
 - **`GameState.set_down()`, `take_up()`, `move_placed()`, `why_not_take_up()`** work on
   `land_of(area)`; `_land_changed(area)` emits `homestead_changed` on his land and
   `land_changed(area)` elsewhere. `start_next_day()` grows what grows on every land.
-- **The limit:** `data/rules/zones.json`'s `"most_things"` (500; 0 is none), read by
-  `ZoneRules.most_things()`; `GameState.most_things(area)` (0 on his own land),
+- **The limit:** `data/rules/zones.json`'s `"most_things"` (500; 0 is none), or a map's own
+  number in `"most_by_area"` (the Ploughlands' 1,000 since N8, §34), read by
+  `ZoneRules.most_things(area)`; `GameState.most_things(area)` (0 on his own land),
   `is_land_full(area)` (`Land.placed_count()`, lying and standing together). `set_down()` refuses
   at the limit as build mode does.
 
@@ -2494,3 +2495,68 @@ A new map is N8's and nothing of it is here.
 - Tests: `tests/core/homestead/camp_placement_test.gd`, `tests/core/land/land_journal_test.gd`,
   `tests/core/land/zone_rules_test.gd`, `tests/autoload/camp_save_test.gd`,
   `tests/world/camp_test.gd`, `tests/world/placed_rows_test.gd`, `tests/art/camp_art_test.gd`.
+
+## 34. The Ploughlands: one wide map
+The wasteland pivot's N8 (2026-12-22; `docs/progress/N8-plan.md`). Every number is a working choice.
+
+### The map
+- **The area `ploughlands`** ("The Ploughlands", `world/areas/ploughlands/ploughlands.tscn`),
+  80 by 45 cells: the one map bigger than a screen and a half each way. Outdoors, with daylight,
+  the hours' monsters and the night's rules like the countryside maps; `music` is `countryside`
+  and it names no `night_music`, so the game's `night` plays after dark.
+- **It joins the village.** The village's road east is the block `[26, 32, 22, 2, 0, "path"]` in
+  `tools/greybox/build_maps.gd`; `EastRoad` (an `AreaExit` at (47, 32), two cells tall) leads to
+  `ploughlands` / `west_road`, and the map's `WestRoad` at (0, 21), two tall, leads to `village`
+  / `east_road` ((46, 32), facing west). A `Signpost` stands at each end (`EastSign` at (27, 31)
+  in the village, `RoadSign` at (3, 20) on the map). It is the map's only way in.
+- **It is a zone map** (§32, §33): fourth in `zones.json`'s `"areas"`, with a `"sketch"`,
+  `"marks"` and `"zone"` in the baker like the other three, and a land of its own in the save
+  (`land.ploughlands`), written only once something is done there. Its zone is 1,847 cells. The
+  zone's rules are N6's, and one more held by `tests/world/zones_test.gd` for this map alone: no
+  strip of zone one cell wide (every zone cell is in a 2 by 2 block of zone cells).
+- **Its nodes are in the scene:** the exit, the sign, 22 `Searchable`s, 17 `Enemy`s (the six
+  that come by night are the `night_moth` and `night_breaker` of N5, which lie low by day) and 8
+  `Hulk`s. The map's `rock`, `weeds`, `bush`, timber and pot markers are baked from its sketch.
+- **Nothing of it is generated:** the sketch in `build_maps.gd` is fixed text. (It was laid out
+  by a one-off script kept with the session's notes, `wasteland-n8-scripts/n8_map.py`.)
+
+### A limit of its own
+- **`zones.json`'s `"most_by_area"`** (optional): a map's own limit of things set down, by its
+  id; `{ "ploughlands": 1000 }`. `ZoneRules.most_things(area)` gives a map's own number if it has
+  one, else `"most_things"` (500); with no area it gives `"most_things"`. `GameState.most_things(area)`
+  passes the map (still 0 on his own land), and `is_land_full(area)` and build mode read it as
+  before. `ZoneRules.problems()` reports a `"most_by_area"` that is no object, a number that is
+  no whole number of 0 or more, and a map named there that has no zone.
+
+### Great hulks
+- **`Hulk`** (`world/areas/hulk.gd`): a `Node2D` in an area's `Interactables` that draws one
+  still picture taller and wider than a cell. Its `look` names the picture; its `position` is
+  the top-left corner of the bottom-left cell it stands on (`cell()`), and `cells()` is its
+  footprint. It is sorted by depth with the hero, who walks behind it. **It only shows:** the
+  cells under it are solid because the map says so (a `solid_ground` block of the baker's: the
+  ground's own picture on a cell nobody walks), and nothing
+  in play reads a `Hulk`. It keeps its texture in a member (a texture loaded in `_draw()` and
+  held nowhere is let go before it is drawn).
+- **`HulkArt`** (`world/tiles/hulk_art.gd`, pure): `FRAMES` (seven looks on
+  `world/tiles/hulks.png`, 48 by 48 each, standing on row 46), `PLOUGH` (`great_plough`, the
+  picture `world/tiles/great_plough.png`, 128 by 72), `FOOTPRINT` (cells wide and deep, from
+  the bottom-left cell upward), `looks()`, `is_look()`, `texture_path()`, `region()`,
+  `footprint()`, `draw_offset()` (the picture centred over its footprint, its foot on the
+  bottom of its lowest cell) and `cells(look, at)`.
+- **The kind `hulk`** (`data/searchables/hulk.json`) is data like the other four: `look` is "",
+  so it has no picture of its own and is searched on a solid cell, as a fallen hut is. A
+  `Searchable` of this kind stands on a cell of a hulk's footprint that he can face from open
+  ground.
+
+### Tools and tests
+- `tools/playtest.gd -- ploughlands` (by the west gate with a camp's makings), `-- plough_full`
+  and `-- plough_fires` (filled by `tools/camp_fill.gd`, which repeats its standing lists for a
+  limit over 500). `tools/perf.gd` spots `ploughlands`, `ploughlands_night`, `ploughlands_full`,
+  `ploughlands_full_night`, `ploughlands_fires`; **a scenario's `"cross": [from, to]`** has perf
+  place the hero along a line between two cells and report the frame times as "the camera
+  crossing the map". `tools/capture.gd` shots 359 to 380. `tools/zone_picture.gd -- <dir>
+  ploughlands plain` writes the map plain (`map_ploughlands.png`) and with its zone tinted.
+- Tests: `tests/world/ploughlands_test.gd`, `tests/art/hulks_art_test.gd`,
+  `tests/autoload/wide_map_save_test.gd` (the fixture `v7_before_the_wide_map.json`), and the
+  fourth map in `tests/world/zones_test.gd`, `tests/core/land/zone_rules_test.gd` and
+  `tests/world/camp_test.gd`.

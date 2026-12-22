@@ -2834,3 +2834,54 @@ game", **not the user's approval, and theirs to change.**
   `the_camp`.
 - **Art:** one call of 10 generations (64 candidates; five used). Two colours joined the palette
   (`# camp:`; 278).
+
+## The wasteland pivot, N8: one wide map (2026-12-22; `docs/progress/N8-plan.md`)
+Built on the user's words "finish all milestones" and "finish the game". **Every line is a working
+choice, not the user's approval, and theirs to change.**
+- **The map is `ploughlands`, "The Ploughlands":** where the great ploughing engines stopped,
+  east of the village. ("The Fallows" was dropped as too near the name of one of the games the
+  user named.) One map, no insides, no dungeon.
+- **It joins Hearthvale at the village's south-east corner** by a new stretch of road along rows
+  32 and 33, over open ground where nothing stood. Every other edge of every old map either cut
+  zone cells, met something standing or ran in sight of a Breaker. **The village was baked
+  again** for those 44 cells of road; nothing in it moved.
+- **One way in.** No quest, favour or part of the story needs the map.
+- **80 by 45 cells, and kept at that size** though it loads in a fifth of a second (an old map
+  in a tenth): it is the phase's "about four screens".
+- **Half the map is zone (1,847 cells, 51 %), not "almost all".** N6's rules were kept whole (a
+  zone cell has plain level ground on all eight sides and nothing near it), and the road, the
+  yards, the water and the rise take the rest. **A rule of this map's own:** no strip of zone
+  one cell wide.
+- **What stands there:** the old road and five tracks; the west gate; eight dead lamp posts; a
+  roofless waystation; a far steading with two fallen huts; the Cut (a ditch) and the Sump (a
+  pond); the Lookout (the one rise); the Watch Line (five dead watch engines down the east
+  edge, a sixth on the Lookout); the Great Plough at the road's end; a breaking yard; a dry
+  water tower. The places' names are in documents only: nothing on the screen says them.
+- **Great hulks are a new kind of thing to search (`hulk`, data only):** 4 picks, never back,
+  the husk's table made richer in scrap and wire. Five on the map. No new item.
+- **A hulk's picture is a node that only shows** (`Hulk`); the map makes its cells solid.
+- **Seven hulks are N3's spare pictures, used as they came; one PixelLab call (10 generations)
+  made the Great Plough.** Nothing with tyres, a motor car's shape or a warning sign was used.
+- **No furrow tile:** the ground is the dry earth of every map.
+- **To search: 22** (5 trunks, 4 husks, 6 heaps, 2 huts, 5 hulks).
+- **Monsters: 11 by day** (6 Tampers, 3 Lampmoths, 2 Breakers) **and 6 more by night** (4 night
+  moths, 2 night breakers), all kinds the game had, all off the zone, none by the way in. No
+  Ram Engine there.
+- **On the zone 39 things to clear for good** (18 dead scrub, 9 thorn, 12 rubble); **off it** 9
+  old timber and 2 pots, which come back. Their places were scattered once by a seeded one-off
+  script and are fixed text in the baker since.
+- **Not there:** people, forage, critters, chests, pickups, heart pieces, doors, a well.
+- **Half the old maps' scatter** of ground details: a barer place.
+- **The tunes are `countryside` and the game's `night`** (a tune of its own is N11's).
+- **The map holds 1,000 things** (`zones.json`'s `"most_by_area"`); the old maps keep 500.
+  Measured at 500, 1,000 and 1,500: a frame is 3.7 ms at 1,000 by night and 5.0 at 1,500, and
+  the plan's line was 4. **The plan's other line, a thing set down under 5 ms, is not held at
+  any fill on this map** (about 6.5 ms, twice an old map's, because its rows are twice as
+  wide); the limit was set by the frame's line alone and the drawing was left as N7 made it.
+- **The signs' words:** "THE PLOUGHLANDS. The great ploughs stopped in their furrows. East: the
+  road's end. West: Hearthvale." and "East: the Ploughlands. Nobody farms them now. Mind the
+  road after dark."
+- **The save is still version 7:** `land.ploughlands`, as every zone map's.
+- **The tip `the_camp` shows on the Ploughlands too;** no other help or tip changed.
+- **Tools:** the playtest scenarios `ploughlands`, `plough_full` and `plough_fires`; five perf
+  spots and the measure of the camera crossing a map; capture shots 359 to 380.
