@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 ## through every step. What the loaded save looks like in the world is
 ## tests/world/home_move_test.gd's.
 
+const SavedLand: GDScript = preload("res://tests/support/saved_land.gd")
 const TEST_SLOT: int = 954
 const OLD_SAVES: String = "res://tests/fixtures/saves"
 const V5: String = "v5_in_the_old_cottage.json"
@@ -26,11 +27,11 @@ func after_test() -> void:
 
 
 func test_a_new_game_has_a_homestead_with_nothing_cleared() -> void:
-	assert_int(GameState.SAVE_VERSION).is_equal(6)
+	assert_int(GameState.SAVE_VERSION).is_equal(7)
 	GameState.new_game()
 	assert_int(GameState.homestead().cleared_count()).is_equal(0)
-	assert_dict(GameState.to_dict()["homestead"]).is_equal({"cleared": []})
-	assert_int(int(GameState.to_dict()["version"])).is_equal(6)
+	assert_dict(SavedLand.whole(GameState.to_dict())).is_equal({"cleared": []})
+	assert_int(int(GameState.to_dict()["version"])).is_equal(7)
 	# The field is four times the old plot, and a new game starts in the village's square.
 	assert_that(GameState.farm().size).is_equal(Vector2i(12, 6))
 	assert_that(WorldPaths.START_AREA).is_equal(&"village")
@@ -47,8 +48,8 @@ func test_the_homestead_goes_through_a_save_and_back() -> void:
 	GameState.update_player(&"homestead", Vector2i(28, 16))
 	assert_int(SaveSystem.save_to_slot(TEST_SLOT)).is_equal(OK)
 	var on_disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.slot_path(TEST_SLOT)))
-	assert_int(int(on_disk["version"])).is_equal(6)
-	assert_dict(on_disk["homestead"]).is_equal({"cleared": ["5,9", "28,17", "29,17", "23,20"]})
+	assert_int(int(on_disk["version"])).is_equal(7)
+	assert_dict(SavedLand.whole(on_disk)).is_equal({"cleared": ["5,9", "28,17", "29,17", "23,20"]})
 	assert_dict(on_disk["farm"]).override_failure_message("soil beyond the old plot is kept: the field is the plot").is_equal({"cells": {"6,0": {"watered": false}, "11,5": {"watered": true}}})
 	var before: String = JSON.stringify(GameState.to_dict(), "", true)
 	GameState.clear()
@@ -70,8 +71,9 @@ func test_the_homestead_goes_through_a_save_and_back() -> void:
 	# A save with no homestead in it at all still loads: an overgrown one.
 	var bare: Dictionary = JSON.parse_string(before)
 	bare.erase("homestead")
+	bare.erase("land")
 	GameState.from_dict(bare)
-	assert_dict(GameState.to_dict()["homestead"]).is_equal({"cleared": []})
+	assert_dict(SavedLand.whole(GameState.to_dict())).is_equal({"cleared": []})
 
 
 func test_a_version_5_save_loads_with_all_it_had_and_nothing_moved() -> void:
@@ -83,12 +85,14 @@ func test_a_version_5_save_loads_with_all_it_had_and_nothing_moved() -> void:
 
 	# The step by itself: it adds the homestead, overgrown, and touches nothing else.
 	var migrated: Dictionary = SaveSystem.migrate(old, 5)
-	assert_int(int(migrated["version"])).is_equal(6)
-	assert_dict(migrated["homestead"]).is_equal({"cleared": []})
+	assert_int(int(migrated["version"])).is_equal(7)
+	assert_dict(SavedLand.whole(migrated)).is_equal({"cleared": []})
 	for part: String in old:
 		if part != "version":
 			assert_that(migrated[part]).override_failure_message("%s is left alone" % part).is_equal(old[part])
-	assert_int(migrated.size()).override_failure_message("one new section, and no other").is_equal(old.size() + 1)
+	# Version 6 added the homestead; version 7 (the wasteland pivot, N4) the new game's mark, "ate",
+	# "searched", "shops" and "land", where the homestead's cells are kept.
+	assert_int(migrated.size()).override_failure_message("the homestead, the five parts of version 7, and no other").is_equal(old.size() + 6)
 	assert_bool(old.has("homestead")).override_failure_message("the old data is left alone").is_false()
 
 	# Loaded, as it would lie on disk.
@@ -169,8 +173,8 @@ func test_a_version_5_save_loads_with_all_it_had_and_nothing_moved() -> void:
 	# Saved again, it is a save of today's version, and loads back the same.
 	assert_int(SaveSystem.save_to_slot(TEST_SLOT)).is_equal(OK)
 	var again: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.slot_path(TEST_SLOT)))
-	assert_int(int(again["version"])).is_equal(6)
-	assert_dict(again["homestead"]).is_equal({"cleared": []})
+	assert_int(int(again["version"])).is_equal(7)
+	assert_dict(SavedLand.whole(again)).is_equal({"cleared": []})
 	var before: String = JSON.stringify(GameState.to_dict(), "", true)
 	assert_int(SaveSystem.load_from_slot(TEST_SLOT)).is_equal(OK)
 	assert_str(JSON.stringify(GameState.to_dict(), "", true)).is_equal(before)
@@ -180,8 +184,8 @@ func test_versions_1_to_4_still_load_and_come_out_with_a_homestead() -> void:
 	for file: String in ["v1_playtest.json", "v1_finished.json", "v2_third_day.json", "v3_in_the_keep.json", "v4_before_the_mine.json"]:
 		var old: Dictionary = _old_save(file)
 		var migrated: Dictionary = SaveSystem.migrate(old, int(old["version"]))
-		assert_int(int(migrated["version"])).override_failure_message(file).is_equal(6)
-		assert_dict(migrated["homestead"]).override_failure_message(file).is_equal({"cleared": []})
+		assert_int(int(migrated["version"])).override_failure_message(file).is_equal(7)
+		assert_dict(SavedLand.whole(migrated)).override_failure_message(file).is_equal({"cleared": []})
 		assert_bool(migrated.has("mine") and migrated.has("home") and migrated.has("farm") and migrated.has("flag_days")).override_failure_message("%s went through every step" % file).is_true()
 		assert_bool(old.has("homestead")).override_failure_message("the old data is left alone").is_false()
 		assert_int(_load_old(file)).override_failure_message(file).is_equal(OK)
@@ -238,8 +242,8 @@ func test_what_is_set_down_goes_through_a_save_and_back() -> void:
 	GameState.update_player(&"homestead", Vector2i(30, 13))
 	assert_int(SaveSystem.save_to_slot(TEST_SLOT)).is_equal(OK)
 	var on_disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.slot_path(TEST_SLOT)))
-	assert_int(int(on_disk["version"])).override_failure_message("no new version: the new fields are read with defaults").is_equal(6)
-	assert_dict(on_disk["homestead"]).is_equal({
+	assert_int(int(on_disk["version"])).override_failure_message("the new fields were read with defaults; version 7 came with the wasteland pivot (N4)").is_equal(7)
+	assert_dict(SavedLand.whole(on_disk)).is_equal({
 		"cleared": ["5,9"],
 		"lying": {"33,12": "stone_path"},
 		"standing": {"32,12": {"item": "fence"}, "33,12": {"item": "gate"}},
@@ -258,7 +262,7 @@ func test_what_is_set_down_goes_through_a_save_and_back() -> void:
 	assert_int(GameState.item_count(&"gate")).is_equal(1)
 	GameState.new_game()
 	assert_int(GameState.homestead().placed_count()).is_equal(0)
-	assert_dict(GameState.to_dict()["homestead"]).is_equal({"cleared": []})
+	assert_dict(SavedLand.whole(GameState.to_dict())).is_equal({"cleared": []})
 
 
 func test_a_version_6_save_from_before_things_could_be_set_down_still_loads() -> void:
@@ -267,7 +271,7 @@ func test_a_version_6_save_from_before_things_could_be_set_down_still_loads() ->
 	GameState.homestead().clear(Vector2i(28, 17))
 	GameState.update_player(&"homestead", Vector2i(28, 16))
 	var early: Dictionary = GameState.to_dict()
-	assert_dict(early["homestead"]).override_failure_message("with nothing set down, the homestead is saved as phase 1 saved it").is_equal({"cleared": ["28,17"]})
+	assert_dict(SavedLand.whole(early)).override_failure_message("with nothing set down, the homestead is saved as phase 1 saved it").is_equal({"cleared": ["28,17"]})
 	_write(TEST_SLOT, early)
 	GameState.clear()
 	assert_int(SaveSystem.load_from_slot(TEST_SLOT)).is_equal(OK)
@@ -317,4 +321,4 @@ func test_a_save_from_phase_2_loads_with_its_yard_and_no_buildings() -> void:
 	var again: Dictionary = GameState.to_dict()
 	assert_bool((again["homestead"] as Dictionary).has("buildings")).is_false()
 	assert_bool((again["homestead"] as Dictionary).has("hay")).is_false()
-	assert_dict(JSON.parse_string(JSON.stringify(again["homestead"]))).is_equal(old["homestead"])
+	assert_dict(JSON.parse_string(JSON.stringify(SavedLand.whole(again)))).is_equal(old["homestead"])

@@ -27,7 +27,11 @@ func test_user_folder_is_kept_where_the_saves_are() -> void:
 	var appdata: String = OS.get_environment("APPDATA").replace("\\", "/")
 	assert_str(OS.get_user_data_dir()).is_equal(appdata.path_join(OLD_FOLDER))
 	assert_str(ProjectSettings.globalize_path(SaveSystem.slot_path(SaveSystem.GAME_SLOT))) \
-			.is_equal(appdata.path_join(OLD_FOLDER).path_join("saves/slot_1.json"))
+			.is_equal(appdata.path_join(OLD_FOLDER).path_join("saves/wasteland/slot_1.json"))
+	# The new game's saves are in a folder of their own inside it (the wasteland pivot's N4); the
+	# cosy game's save lies beside that folder, where it always was, and is never touched
+	# (tests/autoload/wasteland_save_test.gd).
+	assert_str(ProjectSettings.globalize_path(SaveSystem.COSY_DIR)).is_equal(appdata.path_join(OLD_FOLDER).path_join("saves"))
 
 
 func test_the_village_keeps_its_name() -> void:

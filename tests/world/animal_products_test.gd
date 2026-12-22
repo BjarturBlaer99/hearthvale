@@ -114,7 +114,7 @@ func test_tilda_buys_the_products_and_cloth_is_worth_more_than_its_wool() -> voi
 	var shop: AreaController = _load(SHOP)
 	assert_bool(shop.open_shop(&"tilda", Shop.SELL)).is_true()
 	var counter: ShopMenu = shop.hud.shop_menu
-	assert_array(Array(counter.shown_lines())).is_equal(["> Egg x2: 8 coins each", "  Milk x2: 30 coins each", "  Wool x2: 40 coins each", "  Cloth x2: 100 coins each"])
+	assert_array(Array(counter.shown_lines())).is_equal(["> Egg x2: 8 chits each", "  Milk x2: 30 chits each", "  Wool x2: 40 chits each", "  Cloth x2: 100 chits each"])
 	counter.move_cursor(3)
 	assert_bool(counter.confirm()).is_true()
 	assert_int(GameState.item_count(GameState.COIN)).is_equal(100)

@@ -17,10 +17,11 @@ const TEST_SLOT: int = 941
 const TEST_SETTINGS: String = "user://test_tips_settings.cfg"
 const SCREEN: Vector2 = Vector2(640.0, 360.0)
 const FRAME: float = 1.0 / 60.0
-## The ten tips, in their order, as the step settled them.
+## The ten tips, in their order, as the step settled them, and the three of the wasteland
+## pivot's N4 after them: the flask, thirst and searching.
 const IDS: Array[String] = [
 	"farm_lies_west", "in_the_farmhouse", "the_hoe", "seeds", "the_can", "the_sword", "tired",
-	"night", "build_mode", "the_quarry",
+	"night", "build_mode", "the_quarry", "the_flask", "thirsty", "searching",
 ]
 
 var _area: Node
@@ -90,6 +91,9 @@ func test_each_tip_is_the_one_its_moment_brings() -> void:
 		"night": {"minute": float(GameState.day_clock().in_day("20:00"))},
 		"build_mode": {"area": &"homestead", "carrying": [hoe, DataRegistry.get_item(&"well_kit")]},
 		"the_quarry": {"area": &"quarry", "outdoors": false},
+		"the_flask": {"carrying": [DataRegistry.get_item(&"flask")]},
+		"thirsty": {"thirst": 29.0},
+		"searching": {"near": ["searchable"]},
 	}
 	var tips: Array[Dictionary] = DataRegistry.entries(&"tips")
 	var plain: Dictionary = _context({})
@@ -281,7 +285,7 @@ func test_a_new_game_has_seen_none_and_the_list_survives_a_save() -> void:
 	GameState.see_tip(&"the_hoe")
 	var saved: Dictionary = GameState.to_dict()
 	assert_array(saved["tips_seen"]).is_equal(["the_hoe", "seeds"])
-	assert_int(int(saved["version"])).override_failure_message("still version 6").is_equal(6)
+	assert_int(int(saved["version"])).override_failure_message("version 7 since the wasteland pivot (N4)").is_equal(7)
 	var through_json: Dictionary = JSON.parse_string(JSON.stringify(saved))
 	GameState.clear()
 	assert_array(Array(GameState.tips_seen)).is_empty()

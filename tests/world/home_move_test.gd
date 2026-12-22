@@ -134,6 +134,7 @@ func test_sleeping_in_the_farmhouse_wakes_him_there_and_the_save_opens_there() -
 	var by_bed: Vector2i = bed.cell() + Vector2i.RIGHT
 	home.player.motor.place(by_bed)
 	home.player.face(Vector2.LEFT)
+	GameState.ate_today = true
 	GameState.set_time(float(GameState.day_clock().in_day("21:00")))
 	assert_bool(home.interact()).is_true()
 	home.hud.dialogue.confirm()

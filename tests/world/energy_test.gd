@@ -158,7 +158,7 @@ func test_out_of_energy_he_collapses_and_wakes_at_home_poorer() -> void:
 	assert_int(GameState.day).override_failure_message("the next morning").is_equal(2)
 	assert_float(GameState.minute).is_equal(float(GameState.day_clock().starts))
 	assert_float(GameState.energy).override_failure_message("half his energy").is_equal(_rules.wake_energy())
-	assert_int(GameState.item_count(&"coin")).override_failure_message("a tenth of his coins gone").is_equal(50)
+	assert_int(GameState.item_count(&"coin")).override_failure_message("a tenth of his chits gone").is_equal(50)
 	assert_int(GameState.health).override_failure_message("hearts are untouched").is_equal(hearts)
 	assert_str(GameState.arrival_notice).is_equal(AreaController.COLLAPSED_WORDS + AreaController.COINS_LOST_WORDS % 5)
 	assert_bool(SaveSystem.has_slot(TEST_SLOT)).override_failure_message("saved").is_true()
@@ -185,8 +185,8 @@ func test_it_can_happen_in_a_dungeon_and_what_was_done_there_stays_done() -> voi
 	assert_array(travelled).is_equal([WorldPaths.scene_for(WorldPaths.HOME_AREA)])
 	assert_int(GameState.day).override_failure_message("the next morning, though no clock runs underground").is_equal(2)
 	assert_bool(GameState.get_flag(&"dungeon/keep/door/hall_door") == true).override_failure_message("the door he opened stays open").is_true()
-	assert_int(GameState.item_count(&"coin")).override_failure_message("a tenth of nine coins is none").is_equal(9)
-	assert_str(GameState.arrival_notice).override_failure_message("so nothing is said of coins").is_equal(AreaController.COLLAPSED_WORDS)
+	assert_int(GameState.item_count(&"coin")).override_failure_message("a tenth of nine chits is none").is_equal(9)
+	assert_str(GameState.arrival_notice).override_failure_message("so nothing is said of chits").is_equal(AreaController.COLLAPSED_WORDS)
 
 
 func test_staying_up_until_two_costs_what_collapsing_costs() -> void:
@@ -200,7 +200,7 @@ func test_staying_up_until_two_costs_what_collapsing_costs() -> void:
 	village._process(clock.seconds_per_hour / 60.0)
 	assert_int(travelled.size()).is_equal(1)
 	assert_float(GameState.energy).override_failure_message("half a bar, whatever he had").is_equal(_rules.wake_energy())
-	assert_int(GameState.item_count(&"coin")).override_failure_message("thirty coins at most").is_equal(370)
+	assert_int(GameState.item_count(&"coin")).override_failure_message("thirty chits at most").is_equal(370)
 	assert_str(GameState.arrival_notice).is_equal(AreaController.WOKE_LATE_WORDS + AreaController.COINS_LOST_WORDS % 30)
 
 

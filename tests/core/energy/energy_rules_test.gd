@@ -43,7 +43,7 @@ func test_collapsing_costs_half_his_energy_and_a_tenth_of_his_coins() -> void:
 	assert_float(_rules.wake_energy()).override_failure_message("half of 300").is_equal(150.0)
 	var lost: Dictionary = {0: 0, 9: 0, 10: 1, 55: 5, 299: 29, 300: 30, 301: 30, 999: 30, -4: 0}
 	for coins: int in lost:
-		assert_int(_rules.coins_lost(coins)).override_failure_message("of %d coins" % coins).is_equal(lost[coins])
+		assert_int(_rules.coins_lost(coins)).override_failure_message("of %d chits" % coins).is_equal(lost[coins])
 	assert_float(_rules.wake_energy()).override_failure_message("he wakes able to run").is_greater(_rules.no_sprint_below)
 
 

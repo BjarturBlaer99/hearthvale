@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 ## build bar, which lifts a thing and sets it down elsewhere; the workbench's two tabs, "Make"
 ## and "Place"; and Tilda's new wares. All fifteen are data.
 
+const SavedLand: GDScript = preload("res://tests/support/saved_land.gd")
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 
 const FARM: String = "res://world/areas/homestead/homestead.tscn"
@@ -114,7 +115,7 @@ func test_the_fifteen_placeables_are_data_from_the_bench_and_from_tilda() -> voi
 		assert_bool(recipe.has("unlock")).override_failure_message("known from the start").is_false()
 	# Six are bought from Tilda, with fibre five at a time, at the plan's prices; and nothing
 	# she sold before costs anything else.
-	var wares: Array[Dictionary] = Shop.wares(DataRegistry.get_shop(&"tilda"), [])
+	var wares: Array = Shop.wares(DataRegistry.get_shop(&"tilda"), []).map(func(ware: Dictionary) -> Dictionary: return {"item": ware["item"], "count": ware["count"], "price": ware["price"]})
 	assert_array(wares).is_equal([
 		{"item": "arrow", "count": 10, "price": 5}, {"item": "bomb", "count": 3, "price": 8}, {"item": "bread", "count": 1, "price": 6},
 		{"item": "pickaxe", "count": 1, "price": 25},
@@ -349,11 +350,11 @@ func test_a_saplings_age_is_saved_and_a_tree_stands_after_loading() -> void:
 	# The oak has seen four mornings and is a tree; the cherry two.
 	assert_int(farm.save_here()).is_equal(OK)
 	var on_disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.slot_path(TEST_SLOT)))
-	assert_int(int(on_disk["version"])).is_equal(6)
-	assert_dict(on_disk["homestead"]["standing"]).is_equal({
+	assert_int(int(on_disk["version"])).is_equal(7)
+	assert_dict(SavedLand.whole(on_disk)["standing"]).is_equal({
 		"33,12": {"item": "oak_sapling", "age": 4.0}, "35,12": {"item": "cherry_sapling", "age": 2.0}, "34,13": {"item": "lamp_post"},
 	})
-	assert_dict(on_disk["homestead"]["lying"]).is_equal({"34,13": "wooden_flooring"})
+	assert_dict(SavedLand.whole(on_disk)["lying"]).is_equal({"34,13": "wooden_flooring"})
 	var before: String = JSON.stringify(GameState.to_dict(), "", true)
 	GameState.clear()
 	assert_int(SaveSystem.load_from_slot(TEST_SLOT)).is_equal(OK)
@@ -594,7 +595,7 @@ func test_tilda_sells_hedges_flower_beds_saplings_and_fibre() -> void:
 	assert_array(wares.slice(0, 11)).is_equal(["arrow", "bomb", "bread", "pickaxe", "fibre", "hedge", "flower_bed_red", "flower_bed_yellow", "flower_bed_blue", "oak_sapling", "cherry_sapling"])
 	assert_int(wares.size()).override_failure_message("eleven wares and five seeds").is_equal(16)
 	counter.move_cursor(4)
-	assert_array(Array(counter.shown_lines())).is_equal(["  Arrows x10: 5 coins", "  Bombs x3: 8 coins", "  Bread: 6 coins", "  Pickaxe: 25 coins", "> Fibre x5: 6 coins"])
+	assert_array(Array(counter.shown_lines())).is_equal(["  Arrows x10: 5 chits (2 left)", "  Bombs x3: 8 chits (1 left)", "  Bread: 6 chits (2 left)", "  Pickaxe: 25 chits", "> Fibre x5: 6 chits (2 left)"])
 	assert_bool(counter.confirm()).is_true()
 	assert_int(GameState.item_count(&"fibre")).override_failure_message("five at a time").is_equal(5)
 	assert_int(GameState.item_count(&"coin")).is_equal(24)
@@ -610,7 +611,7 @@ func test_tilda_sells_hedges_flower_beds_saplings_and_fibre() -> void:
 	assert_int(GameState.item_count(&"coin")).is_equal(6)
 	# A cherry sapling is thirty: more than he has left.
 	counter.move_cursor(1)
-	assert_array(Array(counter.shown_lines())).contains(["> Cherry Sapling: 30 coins"])
+	assert_array(Array(counter.shown_lines())).contains(["> Cherry Sapling: 30 chits (1 left)"])
 	assert_bool(counter.confirm()).is_false()
 	assert_str(counter.note_text()).is_equal(Shop.NO_COINS)
 	assert_int(GameState.item_count(&"cherry_sapling")).is_equal(0)

@@ -211,7 +211,7 @@ func test_monsters_met_outdoors_at_night_are_tougher() -> void:
 		assert_int((enemy.material as CanvasItemMaterial).light_mode).override_failure_message("drawn whatever the hour's light").is_equal(CanvasItemMaterial.LIGHT_MODE_UNSHADED)
 	var slime: Enemy = field.enemies()[0]
 	assert_that(slime.enemy_id).is_equal(&"slime")
-	assert_float(float(slime.data["drops"][1]["weight"])).override_failure_message("coins twice as likely").is_equal(4.0)
+	assert_float(float(slime.data["drops"][1]["weight"])).override_failure_message("chits twice as likely").is_equal(4.0)
 	assert_float(float(DataRegistry.get_enemy(&"slime")["drops"][1]["weight"])).override_failure_message("the data is left alone").is_equal(2.0)
 	# They stay as they were met until he leaves.
 	GameState.start_next_day()

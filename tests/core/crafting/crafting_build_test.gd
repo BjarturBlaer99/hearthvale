@@ -18,7 +18,7 @@ const SHED_FURNACE: Dictionary = {
 	"id": "shed_furnace", "name": "Shed Furnace", "order": 14,
 	"needs": [{"item": "stone", "count": 20}], "makes": {"furnishing": "furnace", "room": "shed"}, "unlock": {"built": "shed"},
 }
-const NAMES: Dictionary = {"stone": "Stone", "wood": "Wood", "copper_bar": "Copper Bar", "coin": "Coins", "well_kit": "Well Kit"}
+const NAMES: Dictionary = {"stone": "Stone", "wood": "Wood", "copper_bar": "Copper Bar", "coin": "Chits", "well_kit": "Well Kit"}
 
 var _held: Dictionary = {}
 var _built: Array = []
@@ -66,13 +66,13 @@ func test_what_a_plan_an_upgrade_and_a_rooms_furnishing_make() -> void:
 func test_a_plan_says_what_he_is_short_of_by_name() -> void:
 	_held = {"stone": 12, "wood": 10, "coin": 50}
 	assert_str(_why_not(WELL_PLAN)).is_equal(Crafting.LACKING_WORDS)
-	assert_str(Crafting.short_words(WELL_PLAN, _count, NAMES)).is_equal("You are short of 28 Stone, 1 Copper Bar and 30 Coins.")
+	assert_str(Crafting.short_words(WELL_PLAN, _count, NAMES)).is_equal("You are short of 28 Stone, 1 Copper Bar and 30 Chits.")
 	_held = {"stone": 40, "wood": 10, "copper_bar": 1, "coin": 79}
-	assert_str(Crafting.short_words(WELL_PLAN, _count, NAMES)).is_equal("You are short of 1 Coin.")
+	assert_str(Crafting.short_words(WELL_PLAN, _count, NAMES)).is_equal("You are short of 1 Chit.")
 	_held["coin"] = 80
 	assert_str(Crafting.short_words(WELL_PLAN, _count, NAMES)).is_empty()
 	assert_str(_why_not(WELL_PLAN)).is_empty()
-	assert_array(Array(Crafting.need_lines(WELL_PLAN, _count, NAMES))).is_equal(["Stone 40 of 40", "Wood 10 of 10", "Copper Bar 1 of 1", "Coins 80 of 80"])
+	assert_array(Array(Crafting.need_lines(WELL_PLAN, _count, NAMES))).is_equal(["Stone 40 of 40", "Wood 10 of 10", "Copper Bar 1 of 1", "Chits 80 of 80"])
 
 
 func test_one_of_each_what_he_has_already_is_refused() -> void:

@@ -15,7 +15,7 @@ const NOWHERE: Vector2 = Vector2(3.0, 3.0)
 ## The topics as the step settled them, in their order.
 const TITLES: Array[String] = [
 	"Controls", "Your day: energy, food and sleep", "Farming", "What you carry",
-	"Your land: building", "Fighting", "Friends and favours",
+	"Your land: building", "Fighting", "Friends and favours", "Water, food and searching",
 ]
 
 var _area: Node
@@ -101,7 +101,7 @@ func test_the_pause_menu_has_eight_lines_and_how_to_play_opens_the_page() -> voi
 	assert_array(Array(page.shown_lines())).is_equal(["> Controls", "  Your day: energy, food and sleep", "  Farming", "  What you carry", "  Your land: building"])
 	assert_array(Array(page.all_lines())).has_size(TITLES.size() + 1)
 	assert_str(page.all_lines()[-1]).is_equal("  Back")
-	assert_str(page.corner_text()).is_equal("  1/8 v")
+	assert_str(page.corner_text()).is_equal("  1/9 v")
 	assert_str(page.help_text()).is_equal("Click: read   Esc: back")
 	# Its heading and frame are held with the other boxes' in polish_test.
 
@@ -118,7 +118,7 @@ func test_the_mouse_points_at_a_topic_the_wheel_steps_and_the_list_scrolls() -> 
 		page._unhandled_input(_click_at(NOWHERE, MOUSE_BUTTON_WHEEL_DOWN))
 	assert_that(page.cursor.selected_id()).is_equal(&"fighting")
 	assert_array(Array(page.shown_lines())).is_equal(["  Your day: energy, food and sleep", "  Farming", "  What you carry", "  Your land: building", "> Fighting"])
-	assert_str(page.corner_text()).is_equal("^ 6/8 v")
+	assert_str(page.corner_text()).is_equal("^ 6/9 v")
 	assert_str(page.shown_words()).contains("heavy blow")
 	# Pointing after the scroll finds the line where it stands.
 	page._unhandled_input(_move(list, 0))
@@ -133,7 +133,7 @@ func test_the_mouse_points_at_a_topic_the_wheel_steps_and_the_list_scrolls() -> 
 	page.move_cursor(-1)
 	assert_that(page.cursor.selected_id()).is_equal(HowToPlay.BACK)
 	assert_str(page.shown_words()).is_empty()
-	assert_str(page.corner_text()).is_equal("^ 8/8  ")
+	assert_str(page.corner_text()).is_equal("^ 9/9  ")
 	page._unhandled_input(_click(list, 4))
 	assert_bool(page.is_open()).is_false()
 	var menu: PauseMenu = page.get_parent()

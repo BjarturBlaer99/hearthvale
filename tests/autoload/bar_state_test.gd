@@ -94,7 +94,7 @@ func test_a_save_keeps_the_bar_with_its_empty_slots() -> void:
 	GameState.add_item(&"bomb", -1)
 	var saved: Dictionary = GameState.to_dict()
 	assert_array(saved["bar"]).is_equal([HandBar.SWORD, "bomb", "hoe", "carrot_seeds"])
-	assert_int(int(saved["version"])).override_failure_message("the save stays version 6").is_equal(6)
+	assert_int(int(saved["version"])).override_failure_message("version 7 since the wasteland pivot (N4)").is_equal(7)
 	assert_int(SaveSystem.save_game()).is_equal(OK)
 	GameState.clear()
 	assert_array(GameState.bar).is_empty()

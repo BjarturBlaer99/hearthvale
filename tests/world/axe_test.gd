@@ -93,7 +93,7 @@ func test_an_old_save_finds_the_axe_at_home() -> void:
 		GameState.new_game()
 		_write(TEST_SLOT, JSON.parse_string(FileAccess.get_file_as_string(OLD_SAVES.path_join(file))))
 		assert_int(SaveSystem.load_from_slot(TEST_SLOT)).override_failure_message(file).is_equal(OK)
-		assert_int(GameState.SAVE_VERSION).is_equal(6)
+		assert_int(GameState.SAVE_VERSION).is_equal(7)
 		assert_int(GameState.item_count(&"axe")).override_failure_message(file + ": he had none").is_equal(0)
 		var home: AreaController = _load(HOME)
 		var axe: ItemPickup = home.interactables.get_node(^"Axe")

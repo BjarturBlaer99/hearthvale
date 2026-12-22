@@ -99,7 +99,9 @@ func test_the_shop_sells_arrows_and_bombs_for_coins() -> void:
 	assert_int(GameState.item_count(&"bomb")).is_equal(3)
 	assert_int(GameState.item_count(&"coin")).is_equal(7)
 
-	# Seven coins don't buy bombs: the list says why, and nothing changes.
+	# Seven chits don't buy a pickaxe: the list says why, and nothing changes. (The bombs are one
+	# deal a day since the wasteland pivot's N4, so it is the pickaxe that is asked for.)
+	counter.move_cursor(2)
 	assert_bool(counter.confirm()).is_false()
 	assert_str(counter.note_text()).is_equal(Shop.NO_COINS)
 	assert_int(GameState.item_count(&"bomb")).is_equal(3)
@@ -108,7 +110,7 @@ func test_the_shop_sells_arrows_and_bombs_for_coins() -> void:
 	# A full quiver: no more arrows sold, and no coins taken.
 	GameState.add_item(&"arrow", 100)
 	assert_int(GameState.item_count(&"arrow")).override_failure_message("a quiver holds 60").is_equal(60)
-	counter.move_cursor(-1)
+	counter.move_cursor(-3)
 	assert_bool(counter.confirm()).is_false()
 	assert_str(counter.note_text()).is_equal(Shop.NO_ROOM)
 	assert_int(GameState.item_count(&"coin")).is_equal(7)

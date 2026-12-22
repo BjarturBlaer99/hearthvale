@@ -51,8 +51,8 @@ func test_her_conversation_opens_her_list_and_an_animal_needs_its_building() -> 
 	var counter: ShopMenu = village.hud.shop_menu
 	_ask(village)
 	assert_bool(counter.is_open()).is_true()
-	assert_str(counter.shown_lines()[0]).is_equal("> Chicken: 60 coins")
-	assert_array(Array(counter.shown_lines())).is_equal(["> Chicken: 60 coins", "  Sheep: 180 coins", "  Cow: 240 coins"])
+	assert_str(counter.shown_lines()[0]).is_equal("> Chicken: 60 chits")
+	assert_array(Array(counter.shown_lines())).is_equal(["> Chicken: 60 chits", "  Sheep: 180 chits", "  Cow: 240 chits"])
 	assert_bool(village.is_in_menu()).is_true()
 	assert_bool(counter.confirm()).is_false()
 	assert_str(counter.note_text()).is_equal("A chicken needs a Coop on your farm.")

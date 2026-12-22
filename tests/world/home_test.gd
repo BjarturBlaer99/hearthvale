@@ -110,6 +110,9 @@ func test_sleeping_starts_the_next_day_rested_and_saves() -> void:
 	GameState.damage(3)
 	GameState.energy = 20.0
 	GameState.add_item(&"coin", 7)
+	# He has eaten today: a night without food gives back less and says so (N4;
+	# tests/world/thirst_world_test.gd).
+	GameState.ate_today = true
 	GameState.set_time(float(GameState.day_clock().in_day("21:00")))
 	assert_bool(home.interact()).is_true()
 	home.hud.dialogue.confirm()
@@ -153,7 +156,7 @@ func test_staying_up_until_two_wakes_him_by_his_bed_the_next_day() -> void:
 	assert_int(GameState.day).is_equal(2)
 	assert_float(GameState.minute).is_equal(float(clock.starts))
 	assert_int(GameState.health).override_failure_message("his hearts are as they were").is_equal(hearts)
-	assert_int(GameState.item_count(&"coin")).override_failure_message("a tenth of his twelve coins is gone (P2c; tests/world/energy_test.gd)").is_equal(11)
+	assert_int(GameState.item_count(&"coin")).override_failure_message("a tenth of his twelve chits is gone (P2c; tests/world/energy_test.gd)").is_equal(11)
 	assert_bool(SaveSystem.has_slot(TEST_SLOT)).override_failure_message("the new day is saved").is_true()
 	assert_str(GameState.arrival_notice).is_equal(AreaController.WOKE_LATE_WORDS + AreaController.COINS_LOST_WORDS % 1)
 	village._process(1.0)

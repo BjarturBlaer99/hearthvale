@@ -69,7 +69,7 @@ func test_the_give_item_effect_is_what_gives_so_a_present_is_kept_too() -> void:
 func test_a_reward_that_doesnt_fit_is_laid_at_his_feet_and_he_is_told() -> void:
 	var village: AreaController = _village_with_a_full_quiver(4)
 	_finish_the_bounty()
-	assert_int(GameState.item_count(&"coin")).override_failure_message("the coins fit").is_equal(40)
+	assert_int(GameState.item_count(&"coin")).override_failure_message("the chits fit").is_equal(40)
 	assert_int(GameState.item_count(&"arrow")).override_failure_message("four of the ten arrows fit").is_equal(QUIVER)
 	var left: LeftItem = _left(village)
 	assert_object(left).override_failure_message("the other six lie at his feet").is_not_null()

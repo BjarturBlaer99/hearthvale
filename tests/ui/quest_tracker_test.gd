@@ -262,7 +262,7 @@ func test_the_choice_is_saved_as_tracked() -> void:
 	assert_bool(GameState.track_quest(SHUTTLE)).is_true()
 	var saved: Dictionary = GameState.to_dict()
 	assert_str(str(saved["tracked"])).is_equal("lost_shuttle")
-	assert_int(int(saved["version"])).override_failure_message("still version 6").is_equal(6)
+	assert_int(int(saved["version"])).override_failure_message("version 7 since the wasteland pivot (N4)").is_equal(7)
 	var through_json: Dictionary = JSON.parse_string(JSON.stringify(saved))
 	GameState.clear()
 	assert_that(GameState.tracked_quest).is_equal(&"")

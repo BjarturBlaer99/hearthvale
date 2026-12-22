@@ -37,7 +37,7 @@ func test_coins_drop_more_often_at_night() -> void:
 		var before: Dictionary = slime["drops"][i]
 		var after: Dictionary = by_night["drops"][i]
 		if str(before.get("item", "")) != "coin":
-			assert_dict(after).override_failure_message("only coins are likelier: %s" % before).is_equal(before)
+			assert_dict(after).override_failure_message("only chits are likelier: %s" % before).is_equal(before)
 
 
 func test_the_monsters_own_data_is_left_alone() -> void:

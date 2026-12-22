@@ -9,6 +9,7 @@ extends GdUnitTestSuite
 ## Nothing is set down outside the mode. The bar's first slot is the hand, which lifts a thing
 ## and sets it down elsewhere (tests/world/placeables_test.gd has the rest of step 2b).
 
+const SavedLand: GDScript = preload("res://tests/support/saved_land.gd")
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 
 const FARM: String = "res://world/areas/homestead/homestead.tscn"
@@ -652,8 +653,8 @@ func test_what_is_set_down_is_there_after_a_save() -> void:
 	farm.build.close()
 	assert_int(farm.save_here()).is_equal(OK)
 	var on_disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.slot_path(TEST_SLOT)))
-	assert_int(int(on_disk["version"])).override_failure_message("still version 6").is_equal(6)
-	assert_dict(on_disk["homestead"]).is_equal({
+	assert_int(int(on_disk["version"])).override_failure_message("version 7 since the wasteland pivot (N4)").is_equal(7)
+	assert_dict(SavedLand.whole(on_disk)).is_equal({
 		"cleared": [],
 		"lying": {"33,12": "stone_path", "33,13": "stone_path"},
 		"standing": {"32,12": {"item": "fence"}, "33,12": {"item": "fence"}, "34,12": {"item": "fence"}, "35,12": {"item": "gate"}},
@@ -685,7 +686,7 @@ func test_what_is_set_down_is_there_after_a_save() -> void:
 		assert_bool(farm.build.take_up()).override_failure_message("%s" % cell).is_true()
 	assert_int(GameState.homestead().placed_count()).is_equal(0)
 	assert_int(farm.placed.standing_nodes().size()).is_equal(0)
-	assert_dict(GameState.to_dict()["homestead"]).override_failure_message("a yard taken up is no yard").is_equal({"cleared": []})
+	assert_dict(SavedLand.whole(GameState.to_dict())).override_failure_message("a yard taken up is no yard").is_equal({"cleared": []})
 	for item: Array in [[&"fence", 12], [&"gate", 2], [&"stone_path", 8]]:
 		assert_int(GameState.item_count(item[0])).override_failure_message(String(item[0])).is_equal(item[1])
 

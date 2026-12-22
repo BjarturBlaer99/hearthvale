@@ -27,6 +27,8 @@ func test_a_new_game_starts_with_a_full_bar_of_300() -> void:
 func test_a_nights_sleep_gives_the_whole_300() -> void:
 	GameState.new_game()
 	GameState.set_energy(12.0)
+	# He has eaten today: a night without food gives back three quarters (N4; thirst_state_test.gd).
+	GameState.ate_today = true
 	GameState.set_time(float(GameState.day_clock().in_day("23:00")))
 	GameState.sleep()
 	assert_int(GameState.day).is_equal(2)
@@ -78,4 +80,4 @@ func test_a_save_from_a_smaller_bar_loads_as_it_was() -> void:
 	GameState.set_energy(3.0)
 	assert_int(SaveSystem.load_from_slot(TEST_SLOT)).is_equal(OK)
 	assert_float(GameState.energy).is_equal(300.0)
-	assert_int(GameState.SAVE_VERSION).override_failure_message("energy is a number, not a share: no new version").is_equal(6)
+	assert_int(GameState.SAVE_VERSION).override_failure_message("energy is a number, not a share: no new version").is_equal(7)

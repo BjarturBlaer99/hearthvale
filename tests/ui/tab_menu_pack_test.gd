@@ -55,7 +55,7 @@ func test_pack_lists_every_stack_in_the_packs_order_with_its_picture() -> void:
 		lines.append(shown[menu.selected - menu.top].substr(ItemMenu.CURSOR.length()))
 		icons.append(menu.shown_icons()[menu.selected - menu.top])
 		assert_int(shown.size()).override_failure_message("five lines, never more").is_less_equal(ItemMenu.ROWS)
-	assert_array(lines.slice(0, 8)).is_equal(["Wooden Sword", "412 coins", "Bow", "Arrows x20", "Bombs x5", "Small Key x1", "Hoe", "Watering Can (Water x10)"])
+	assert_array(lines.slice(0, 8)).is_equal(["Wooden Sword", "412 chits", "Bow", "Arrows x20", "Bombs x5", "Small Key x1", "Hoe", "Watering Can (Water x10)"])
 	assert_array(lines.slice(17)).is_equal(["Fibre x12", "Hay x8", "Weaver's Shuttle"])
 	assert_array(icons).is_equal(ItemIconColumn.icons_of(expected))
 	assert_that(icons[1]).is_equal(&"coin")
@@ -185,6 +185,15 @@ func test_each_lists_words_fit_their_labels() -> void:
 		if PackList.why_not_drop(item).is_empty() and asked.length() > longest.length():
 			longest = asked
 	assert_float(MenuInput.width_of(list, longest)).override_failure_message("'%s' fits" % longest).is_less_equal(list.size.x)
+	# Every food's line fits with a full stack of it, what it quenches told too (wasteland N4).
+	for item: Dictionary in DataRegistry.entries(&"items"):
+		if not Food.is_food(item):
+			continue
+		var id: StringName = StringName(str(item["id"]))
+		GameState.add_item(id, Inventory.capacity(item))
+		var line: String = "> " + ItemMenu.describe(item)
+		assert_float(MenuInput.width_of(list, line)).override_failure_message("'%s' fits: %d of %d" % [line, int(MenuInput.width_of(list, line)), int(list.size.x)]).is_less_equal(list.size.x)
+		GameState.add_item(id, -Inventory.capacity(item))
 
 
 func _ids(entries: Array[Dictionary]) -> Array:

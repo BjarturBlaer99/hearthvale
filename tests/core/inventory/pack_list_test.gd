@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## in the pack's order, without what a tool holds, and each stack's line.
 
 const SWORD: Dictionary = {"id": "wooden_sword", "name": "Wooden Sword", "type": "weapon_melee"}
-const COIN: Dictionary = {"id": "coin", "name": "Coin", "type": "currency", "stackable": true}
+const COIN: Dictionary = {"id": "coin", "name": "Chit", "type": "currency", "stackable": true}
 const KEY: Dictionary = {"id": "small_key", "name": "Small Key", "type": "key", "stackable": true}
 const SHUTTLE: Dictionary = {"id": "weavers_shuttle", "name": "Weaver's Shuttle", "type": "quest"}
 const STONE: Dictionary = {"id": "stone", "name": "Stone", "type": "material", "stackable": true}
@@ -43,8 +43,8 @@ func test_each_line_says_the_count() -> void:
 	assert_str(PackList.line(STONE, 1)).override_failure_message("a stack says its count even of one").is_equal("Stone x1")
 	assert_str(PackList.line(SWORD, 1)).override_failure_message("one of what never stacks: the name").is_equal("Wooden Sword")
 	assert_str(PackList.line(SHUTTLE, 1)).is_equal("Weaver's Shuttle")
-	assert_str(PackList.line(COIN, 120)).is_equal("120 coins")
-	assert_str(PackList.line(COIN, 1)).is_equal("1 coin")
+	assert_str(PackList.line(COIN, 120)).is_equal("120 chits")
+	assert_str(PackList.line(COIN, 1)).is_equal("1 chit")
 	assert_str(PackList.line(CAN, 1, "Water", 10)).override_failure_message("what a tool holds is said on its line").is_equal("Watering Can (Water x10)")
 	assert_str(PackList.line(CAN, 1, "Water", 0)).is_equal("Watering Can (Water x0)")
 

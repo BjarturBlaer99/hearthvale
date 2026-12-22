@@ -15,7 +15,8 @@ func before_test() -> void:
 
 func test_tilda_sells_her_wares_then_a_seed_of_every_crop_cheapest_first() -> void:
 	assert_str(str(_tilda["name"])).is_equal("Tilda's Shop")
-	assert_array(Shop.wares(_tilda, _crops)).is_equal([
+	# What each is, how many and for how much (how many a day is test_the_shelves_hold_only_so_much_a_day's).
+	assert_array(Shop.wares(_tilda, _crops).map(func(ware: Dictionary) -> Dictionary: return {"item": ware["item"], "count": ware["count"], "price": ware["price"]})).is_equal([
 		{"item": "arrow", "count": 10, "price": 5},
 		{"item": "bomb", "count": 3, "price": 8},
 		{"item": "bread", "count": 1, "price": 6},
@@ -130,7 +131,7 @@ func test_a_deal_needs_the_coins_and_the_room() -> void:
 	assert_str(Shop.why_not_buy(arrows, 4, 0, quiver)).is_equal(Shop.NO_COINS)
 	assert_str(Shop.why_not_buy(arrows, 99, 50, quiver)).override_failure_message("fifty and ten make a full quiver").is_equal("")
 	assert_str(Shop.why_not_buy(arrows, 99, 51, quiver)).override_failure_message("all ten must fit").is_equal(Shop.NO_ROOM)
-	assert_str(Shop.why_not_buy(arrows, 0, 60, quiver)).override_failure_message("the coins are said first").is_equal(Shop.NO_COINS)
+	assert_str(Shop.why_not_buy(arrows, 0, 60, quiver)).override_failure_message("the chits are said first").is_equal(Shop.NO_COINS)
 	assert_str(Shop.why_not_buy({"item": "gift", "count": 1, "price": 0}, 0, 0, {})).override_failure_message("a free ware").is_equal("")
 	# Selling: the purse must hold the coins, and he must have one to sell.
 	var turnips: Dictionary = {"item": "turnip", "count": 3, "price": 12}
@@ -141,13 +142,13 @@ func test_a_deal_needs_the_coins_and_the_room() -> void:
 
 
 func test_the_lists_say_what_a_deal_is() -> void:
-	assert_str(Shop.coins_text(1)).is_equal("1 coin")
-	assert_str(Shop.coins_text(5)).is_equal("5 coins")
-	assert_str(Shop.coins_text(0)).is_equal("0 coins")
-	assert_str(Shop.ware_line({"item": "arrow", "count": 10, "price": 5}, "Arrows")).is_equal("Arrows x10: 5 coins")
-	assert_str(Shop.ware_line({"item": "bread", "count": 1, "price": 6}, "Bread")).is_equal("Bread: 6 coins")
-	assert_str(Shop.ware_line({"item": "nail", "count": 1, "price": 1}, "Nail")).is_equal("Nail: 1 coin")
-	assert_str(Shop.offer_line({"item": "turnip", "count": 4, "price": 12}, "Turnip")).is_equal("Turnip x4: 12 coins each")
+	assert_str(Shop.coins_text(1)).is_equal("1 chit")
+	assert_str(Shop.coins_text(5)).is_equal("5 chits")
+	assert_str(Shop.coins_text(0)).is_equal("0 chits")
+	assert_str(Shop.ware_line({"item": "arrow", "count": 10, "price": 5}, "Arrows")).is_equal("Arrows x10: 5 chits")
+	assert_str(Shop.ware_line({"item": "bread", "count": 1, "price": 6}, "Bread")).is_equal("Bread: 6 chits")
+	assert_str(Shop.ware_line({"item": "nail", "count": 1, "price": 1}, "Nail")).is_equal("Nail: 1 chit")
+	assert_str(Shop.offer_line({"item": "turnip", "count": 4, "price": 12}, "Turnip")).is_equal("Turnip x4: 12 chits each")
 	assert_array(Shop.MODES).is_equal([Shop.BUY, Shop.SELL])
 
 
@@ -204,3 +205,45 @@ func test_the_games_shop_is_sound_and_bad_ones_are_named() -> void:
 	assert_str(errors).contains("shop 'smelter': 'buys' names 'bread' twice.")
 	assert_str(errors).contains("a shop's 'mode' must be 'buy' or 'sell', not 'barter'.")
 	assert_str(errors).contains("unknown shop id 'nowhere'")
+
+
+func test_the_shelves_hold_only_so_much_a_day() -> void:
+	# Lean shops (the wasteland pivot, N4): a ware may say how many deals a day there are of it;
+	# the prices are as they were. Each number is a working choice, in data/shops/tilda.json.
+	var daily: Dictionary = {}
+	for ware: Dictionary in Shop.wares(_tilda, _crops):
+		assert_str(str(ware["shop"])).override_failure_message("a ware says whose it is").is_equal("tilda")
+		daily[str(ware["item"])] = int(ware["daily"])
+	assert_dict(daily).is_equal({
+		"arrow": 2, "bomb": 1, "bread": 2, "pickaxe": 0, "fibre": 2, "hedge": 4,
+		"flower_bed_red": 2, "flower_bed_yellow": 2, "flower_bed_blue": 2, "oak_sapling": 2, "cherry_sapling": 1,
+		"turnip_seeds": 6, "wheat_seeds": 6, "carrot_seeds": 6, "potato_seeds": 6, "pumpkin_seeds": 6,
+	})
+	var bread: Dictionary = {"item": "bread", "count": 1, "price": 6, "daily": 2}
+	var loaf: Dictionary = {"id": "bread", "type": "food", "max_stack": 20}
+	assert_int(Shop.left_today(bread, 0)).is_equal(2)
+	assert_int(Shop.left_today(bread, 1)).is_equal(1)
+	assert_int(Shop.left_today(bread, 2)).is_equal(0)
+	assert_int(Shop.left_today(bread, 7)).override_failure_message("never under nothing").is_equal(0)
+	assert_bool(Shop.is_sold_out(bread, 1)).is_false()
+	assert_bool(Shop.is_sold_out(bread, 2)).is_true()
+	assert_str(Shop.why_not_buy(bread, 50, 0, loaf, 1)).is_equal("")
+	assert_str(Shop.why_not_buy(bread, 50, 0, loaf, 2)).is_equal(Shop.SOLD_OUT)
+	assert_str(Shop.why_not_buy(bread, 0, 0, loaf, 2)).override_failure_message("sold out is said before the chits").is_equal(Shop.SOLD_OUT)
+	assert_str(Shop.why_not_buy(bread, 50, 0, loaf)).override_failure_message("asked without a count, nothing has been bought").is_equal("")
+	# A ware with no limit never runs out, and its line says nothing of it.
+	var nail: Dictionary = {"item": "nail", "count": 1, "price": 1}
+	assert_int(Shop.left_today(nail, 500)).is_equal(Shop.ENDLESS)
+	assert_bool(Shop.is_sold_out(nail, 500)).is_false()
+	assert_str(Shop.ware_line(nail, "Nail", Shop.left_today(nail, 500))).is_equal("Nail: 1 chit")
+	assert_str(Shop.ware_line(bread, "Bread", 2)).is_equal("Bread: 6 chits (2 left)")
+	assert_str(Shop.ware_line(bread, "Bread", 1)).is_equal("Bread: 6 chits (1 left)")
+	assert_str(Shop.ware_line(bread, "Bread", 0)).is_equal("Bread: sold out")
+	# Data that can't be used is named.
+	var bad: Dictionary = _tilda.duplicate(true)
+	bad["sells"][0]["daily"] = -2
+	bad["seeds_daily"] = 1.5
+	var said: String = "\n".join(Shop.problems(bad, func(id: String) -> Dictionary: return {"id": id}))
+	assert_str(said).contains("daily")
+	assert_str(said).contains("seeds_daily")
+

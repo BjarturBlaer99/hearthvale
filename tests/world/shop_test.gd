@@ -9,13 +9,14 @@ const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 const SHOP: String = "res://world/areas/shop/shop.tscn"
 const VILLAGE: String = "res://world/areas/village/village.tscn"
 const FRAME: float = 1.0 / 60.0
-## GDD §7 and §9: what each ware costs, and what each crop sells for.
+## GDD §7 and §9: what each ware costs, and what each crop sells for. Each line says how many
+## deals of it are left today (lean shops, the wasteland pivot's N4); the pickaxe has no limit.
 const BUY_LINES: Array[String] = [
-	"Arrows x10: 5 coins", "Bombs x3: 8 coins", "Bread: 6 coins", "Pickaxe: 25 coins",
+	"Arrows x10: 5 chits (2 left)", "Bombs x3: 8 chits (1 left)", "Bread: 6 chits (2 left)", "Pickaxe: 25 chits",
 	# For the homestead (phase 2).
-	"Fibre x5: 6 coins", "Hedge: 5 coins", "Red Flower Bed: 3 coins", "Yellow Flower Bed: 3 coins", "Blue Flower Bed: 3 coins",
-	"Oak Sapling: 10 coins", "Cherry Sapling: 30 coins",
-	"Turnip Seeds: 5 coins", "Wheat Seeds: 6 coins", "Carrot Seeds: 8 coins", "Seed Potatoes: 10 coins", "Pumpkin Seeds: 20 coins",
+	"Fibre x5: 6 chits (2 left)", "Hedge: 5 chits (4 left)", "Red Flower Bed: 3 chits (2 left)", "Yellow Flower Bed: 3 chits (2 left)", "Blue Flower Bed: 3 chits (2 left)",
+	"Oak Sapling: 10 chits (2 left)", "Cherry Sapling: 30 chits (1 left)",
+	"Turnip Seeds: 5 chits (6 left)", "Wheat Seeds: 6 chits (6 left)", "Carrot Seeds: 8 chits (6 left)", "Seed Potatoes: 10 chits (6 left)", "Pumpkin Seeds: 20 chits (6 left)",
 ]
 const SELLS_FOR: Dictionary = {&"turnip": 12, &"wheat": 10, &"carrot": 18, &"potato": 24, &"pumpkin": 60}
 
@@ -91,7 +92,7 @@ func test_her_list_shows_sixteen_wares_five_at_a_time() -> void:
 	assert_bool(shop.open_shop(&"tilda", Shop.BUY)).is_true()
 	var counter: ShopMenu = shop.hud.shop_menu
 	assert_str((counter.get_node(^"Panel/Title") as Label).text).is_equal("Tilda's Shop")
-	assert_str((counter.get_node(^"Panel/Coins") as Label).text).is_equal("47 coins")
+	assert_str((counter.get_node(^"Panel/Coins") as Label).text).is_equal("47 chits")
 	assert_int(counter.entries().size()).is_equal(BUY_LINES.size())
 	assert_array(Array(counter.shown_lines())).is_equal(["> " + BUY_LINES[0], "  " + BUY_LINES[1], "  " + BUY_LINES[2], "  " + BUY_LINES[3], "  " + BUY_LINES[4]])
 	assert_int(BUY_LINES.size()).is_equal(16)
@@ -123,7 +124,7 @@ func test_seeds_and_wares_are_bought_for_their_prices() -> void:
 		counter.move_cursor(1)
 	assert_int(spent).override_failure_message("one of everything: 5+8+6+25, 6+5+3+3+3+10+30 for the homestead, and 5+6+8+10+20").is_equal(153)
 	assert_str(counter.note_text()).is_equal("Bought: Pumpkin Seeds.")
-	assert_str((counter.get_node(^"Panel/Coins") as Label).text).is_equal("0 coins")
+	assert_str((counter.get_node(^"Panel/Coins") as Label).text).is_equal("0 chits")
 	# With an empty purse nothing more is sold, and nothing changes.
 	_heard.clear()
 	var before: Dictionary = GameState.to_dict()
@@ -162,18 +163,18 @@ func test_the_harvest_is_sold_one_at_a_time_for_each_crops_price() -> void:
 	shop.open_shop(&"tilda", Shop.SELL)
 	var counter: ShopMenu = shop.hud.shop_menu
 	assert_array(Array(counter.shown_lines())).override_failure_message("his harvest only: no mushrooms, no bread").is_equal([
-		"> Turnip x2: 12 coins each", "  Wheat x1: 10 coins each", "  Carrot x1: 18 coins each", "  Potato x1: 24 coins each", "  Pumpkin x1: 60 coins each"])
+		"> Turnip x2: 12 chits each", "  Wheat x1: 10 chits each", "  Carrot x1: 18 chits each", "  Potato x1: 24 chits each", "  Pumpkin x1: 60 chits each"])
 	# A turnip: twelve coins, and one fewer on its line.
 	_heard.clear()
 	assert_bool(counter.confirm()).is_true()
 	assert_int(GameState.item_count(&"turnip")).is_equal(1)
 	assert_int(GameState.item_count(&"coin")).is_equal(15)
-	assert_str(counter.note_text()).is_equal("Sold: Turnip, for 12 coins.")
-	assert_str(counter.shown_lines()[0]).is_equal("> Turnip x1: 12 coins each")
+	assert_str(counter.note_text()).is_equal("Sold: Turnip, for 12 chits.")
+	assert_str(counter.shown_lines()[0]).is_equal("> Turnip x1: 12 chits each")
 	assert_array(_heard).contains([&"coin"])
 	# The last one: its line goes, and the cursor is on what follows.
 	assert_bool(counter.confirm()).is_true()
-	assert_str(counter.shown_lines()[0]).is_equal("> Wheat x1: 10 coins each")
+	assert_str(counter.shown_lines()[0]).is_equal("> Wheat x1: 10 chits each")
 	var coins: int = 27
 	for crop: StringName in [&"wheat", &"carrot", &"potato", &"pumpkin"]:
 		assert_bool(counter.confirm()).override_failure_message("selling the %s" % crop).is_true()
@@ -197,8 +198,8 @@ func test_ore_bars_and_crystals_are_sold_beside_the_crops() -> void:
 	shop.open_shop(&"tilda", Shop.SELL)
 	var counter: ShopMenu = shop.hud.shop_menu
 	var lines: Array[String] = [
-		"Turnip x1: 12 coins each", "Copper Ore x2: 2 coins each", "Iron Ore x1: 3 coins each", "Gold Ore x1: 7 coins each",
-		"Crystal x1: 10 coins each", "Copper Bar x1: 8 coins each", "Iron Bar x1: 12 coins each", "Gold Bar x1: 25 coins each"]
+		"Turnip x1: 12 chits each", "Copper Ore x2: 2 chits each", "Iron Ore x1: 3 chits each", "Gold Ore x1: 7 chits each",
+		"Crystal x1: 10 chits each", "Copper Bar x1: 8 chits each", "Iron Bar x1: 12 chits each", "Gold Bar x1: 25 chits each"]
 	assert_int(counter.entries().size()).override_failure_message("the turnip and seven things from the quarry: no stone, coal or wood").is_equal(lines.size())
 	assert_array(Array(counter.shown_lines())).is_equal(["> " + lines[0], "  " + lines[1], "  " + lines[2], "  " + lines[3], "  " + lines[4]])
 	assert_str((counter.get_node(^"Panel/Count") as Label).text).is_equal("  1/8 v")
@@ -207,13 +208,13 @@ func test_ore_bars_and_crystals_are_sold_beside_the_crops() -> void:
 		counter.move_cursor(1)
 		assert_bool(Array(counter.shown_lines()).has("> " + lines[i])).override_failure_message("the cursor on '%s' is in view" % lines[i]).is_true()
 	counter.move_cursor(2)
-	assert_bool(Array(counter.shown_lines()).has("> Copper Ore x2: 2 coins each")).override_failure_message("past the end and round to the second line").is_true()
+	assert_bool(Array(counter.shown_lines()).has("> Copper Ore x2: 2 chits each")).override_failure_message("past the end and round to the second line").is_true()
 	# One ore: two coins, and one fewer on its line.
 	assert_bool(counter.confirm()).is_true()
 	assert_int(GameState.item_count(&"copper_ore")).is_equal(1)
 	assert_int(GameState.item_count(&"coin")).is_equal(2)
-	assert_str(counter.note_text()).is_equal("Sold: Copper Ore, for 2 coins.")
-	assert_bool(Array(counter.shown_lines()).has("> Copper Ore x1: 2 coins each")).is_true()
+	assert_str(counter.note_text()).is_equal("Sold: Copper Ore, for 2 chits.")
+	assert_bool(Array(counter.shown_lines()).has("> Copper Ore x1: 2 chits each")).is_true()
 	# Everything she buys, sold: the plan's prices.
 	counter.move_cursor(-1)
 	var sold: int = 1
@@ -238,13 +239,13 @@ func test_a_full_purse_keeps_the_ore_too() -> void:
 	var shop: AreaController = _load(SHOP)
 	shop.open_shop(&"tilda", Shop.SELL)
 	var counter: ShopMenu = shop.hud.shop_menu
-	assert_array(Array(counter.shown_lines())).is_equal(["> Copper Ore x4: 2 coins each", "  Gold Bar x1: 25 coins each"])
+	assert_array(Array(counter.shown_lines())).is_equal(["> Copper Ore x4: 2 chits each", "  Gold Bar x1: 25 chits each"])
 	counter.move_cursor(1)
 	assert_bool(counter.confirm()).override_failure_message("990 and 25 are more than a purse holds").is_false()
 	assert_str(counter.note_text()).is_equal(Shop.FULL_PURSE)
 	assert_int(GameState.item_count(&"gold_bar")).is_equal(1)
 	counter.move_cursor(-1)
-	assert_bool(counter.confirm()).override_failure_message("two coins still fit").is_true()
+	assert_bool(counter.confirm()).override_failure_message("two chits still fit").is_true()
 	assert_int(GameState.item_count(&"coin")).is_equal(992)
 
 
@@ -297,7 +298,7 @@ func test_the_keys_and_the_clicks_work_her_list() -> void:
 	# Closed, it hears nothing.
 	counter._unhandled_input(_click(MOUSE_BUTTON_LEFT))
 	assert_int(GameState.item_count(&"bread")).is_equal(2)
-	assert_int((counter.get_node(^"Panel") as PanelFrame).get_child_count()).override_failure_message("a title, the tabs, the coins, the list and its pictures, a note, a count, the help").is_equal(8)
+	assert_int((counter.get_node(^"Panel") as PanelFrame).get_child_count()).override_failure_message("a title, the tabs, the chits, the list and its pictures, a note, a count, the help").is_equal(8)
 
 
 func test_the_shop_effect_asks_for_a_shop_and_a_talk_that_names_none_opens_none() -> void:

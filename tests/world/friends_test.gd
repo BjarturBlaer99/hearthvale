@@ -68,7 +68,7 @@ func test_with_nothing_to_give_a_conversation_is_the_files_own() -> void:
 	GameState.add_item(&"coin", 30)
 	var village: AreaController = _load(VILLAGE)
 	_talk(village, "Pip")
-	assert_array(Array(village.hud.dialogue.shown_options())).override_failure_message("tools, seeds and coins are not gifts").is_equal(["Anything else?", "Goodbye."])
+	assert_array(Array(village.hud.dialogue.shown_options())).override_failure_message("tools, seeds and chits are not gifts").is_equal(["Anything else?", "Goodbye."])
 	_say(village, "Goodbye.")
 
 

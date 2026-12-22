@@ -17,7 +17,8 @@ const TOOLS: Dictionary = {&"ember_pickaxe": "pickaxe", &"ember_hoe": "hoe", &"e
 func test_the_icons_are_the_five_after_the_shield_in_their_order() -> void:
 	var frames: Array = ArtSheets.frames("items")
 	var first: int = frames.find("wooden_shield") + 1
-	assert_array(frames.slice(first)).is_equal(ICONS)
+	# (The wasteland pivot's N4 added six icons after them.)
+	assert_array(frames.slice(first, first + ICONS.size())).is_equal(ICONS)
 	for index: int in ICONS.size():
 		assert_int(int(ItemIcons.FRAMES[StringName(ICONS[index])])).is_equal(first + index)
 

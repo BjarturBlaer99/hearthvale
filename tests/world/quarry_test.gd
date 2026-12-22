@@ -538,7 +538,7 @@ func test_tilda_sells_the_pickaxe_once() -> void:
 	for entry: Dictionary in Shop.wares(DataRegistry.get_shop(&"tilda"), DataRegistry.entries(&"crops")):
 		if str(entry["item"]) == "pickaxe":
 			ware = entry
-	assert_dict(ware).is_equal({"item": "pickaxe", "count": 1, "price": 25})
+	assert_dict(ware).override_failure_message("no limit a day: he can only ever carry one").is_equal({"shop": "tilda", "item": "pickaxe", "count": 1, "price": 25, "daily": 0})
 	assert_str(GameState.buy(ware)).is_equal("")
 	assert_int(GameState.item_count(&"pickaxe")).is_equal(1)
 	assert_int(GameState.item_count(&"coin")).is_equal(35)

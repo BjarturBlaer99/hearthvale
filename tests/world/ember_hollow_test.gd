@@ -70,7 +70,7 @@ func test_an_older_save_finds_floor_nines_ladder_down() -> void:
 		GameState.new_game()
 		_write(TEST_SLOT, JSON.parse_string(FileAccess.get_file_as_string(OLD_SAVES.path_join(file))))
 		assert_int(SaveSystem.load_from_slot(TEST_SLOT)).override_failure_message(file).is_equal(OK)
-		assert_int(GameState.SAVE_VERSION).override_failure_message("no new version").is_equal(6)
+		assert_int(GameState.SAVE_VERSION).override_failure_message("no new version").is_equal(7)
 		var nine: AreaController = _floor(9)
 		assert_bool(nine.ladder_cell() == MineRolls.NO_CELL).override_failure_message(file + ": a ladder down on floor 9").is_false()
 		assert_object(nine.ladder()).override_failure_message(file + ": in sight").is_not_null()
