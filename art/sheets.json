@@ -260,7 +260,7 @@
 			"what": "placed",
 			"kind": "strip",
 			"frame": [16, 16],
-			"frames": ["dirt_path", "stone_path", "wood_path", "fence", "fence_e", "fence_n", "fence_s", "gate", "gate_v", "wooden_flooring", "stone_flooring", "hedge", "bench", "lamp_post_lit", "flower_bed_red", "oak_sapling", "oak_sapling_1", "oak_sapling_2", "hand", "lamp_post", "flower_bed_yellow", "flower_bed_blue", "cherry_sapling", "cherry_sapling_1", "cherry_sapling_2", "fence_vn", "fence_vs", "fence_corner", "gate_ns"],
+			"frames": ["dirt_path", "stone_path", "wood_path", "fence", "fence_e", "fence_n", "fence_s", "gate", "gate_v", "wooden_flooring", "stone_flooring", "hedge", "bench", "lamp_post_lit", "flower_bed_red", "oak_sapling", "oak_sapling_1", "oak_sapling_2", "hand", "lamp_post", "flower_bed_yellow", "flower_bed_blue", "cherry_sapling", "cherry_sapling_1", "cherry_sapling_2", "fence_vn", "fence_vs", "fence_corner", "gate_ns", "clay_wall", "clay_wall_over_e", "clay_wall_over_n", "clay_wall_s", "plate_wall", "plate_wall_over_e", "plate_wall_over_n", "plate_wall_s", "plank_door", "plank_door_over_e", "plank_door_ns", "field_chest", "watch_fire"],
 			"flash_row": true,
 			"pivot": [0, 0],
 			"pivot_is": "the cell's top-left",

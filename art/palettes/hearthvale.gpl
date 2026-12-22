@@ -282,6 +282,9 @@ Columns: 16
 133 196 226	85c4e2
 160 218 236	a0daec
 193 237 255	c1edff
+# camp: 2 colours added for the walls, the door, the field chest and the watch fire (wasteland N7, 2026-12-22), what they draw far from the 265 above
+ 77  26   2	4d1a02
+239 137  36	ef8924
 # hud: 11 colours of the palette as it was before the wasteland's remap, kept as they were for what the HUD draws in code (the hearts, the energy bar, the item bar's slots)
  84 201  60	54c93c
 254 230 178	fee6b2

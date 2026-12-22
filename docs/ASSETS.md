@@ -364,6 +364,25 @@ made by an AI may not be protected by copyright at all.
     by script (no PixelLab); a marker is never seen in play.
   - **The master palette: unchanged** (276): every new pixel snapped onto a colour already there.
     `items.gpl`, `soil.gpl` and `held_tools.gpl` written again.
+- **Zones, part two (the wasteland pivot's N7, 2026-12-22, `docs/progress/N7-plan.md`): a working
+  choice, not the user's approval.** 10 generations (C1: 64 small things at 16 px, N4's eight style
+  pictures; `art/pixellab/prompts.md` "Wasteland N7", which says which candidate became which
+  frame and every edit by script); fitted by a script kept with the session's notes
+  (`wasteland-n7-scripts/n7_build.py`). Raw output in `art/pixellab/wasteland-n7/`. Every row above
+  is as it says, and then:
+  - **`gameplay/art/placed.png`** (42 frames now): thirteen at its end, after the 29 (none moved):
+    the Clay Wall (C1 0) and the Plate Wall (C1 17), four frames each, built by script from the
+    candidate's rows (the block, its join east, its join north, its top where a wall stands
+    south); the Plank Door (C1 20), three (the door, its posts carried to a wall, and the door
+    seen from above in a run north and south, drawn by script from the door's colours); the Field
+    Chest (C1 31); the Watch Fire (C1 39), one picture. The flash row made for the thirteen.
+  - **The master palette: 278 colours.** Two joined it under `# camp:`, before `# hud:`: `4d1a02`
+    (charred brown) and `ef8924` (the flame's orange). `placed.gpl` written again.
+  - **Drawn in code, as before:** the soft shadow under each thing (since N7 by one node for all:
+    `PlacedShadows`), the fire's light (`AreaLighting`, breathing as the game's torches do) and
+    the glow round its flame (`ScreenEffects`).
+  - **No new picture, by choice:** no icon in `items.png` (a placeable's frame is its icon); the
+    chest's lists and the fire's conversation are the game's own boxes.
   - **No new picture:** dead scrub, thorn, rubble and old timber are the homestead's weeds, bush,
     pale rubble (`rocks.png` frame 8) and fallen log, as N3 drew them; the six new scrap heaps are
     N4's heap.
