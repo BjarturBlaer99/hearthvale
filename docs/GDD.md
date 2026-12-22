@@ -703,19 +703,28 @@ engines that still walk and the people who strip what is left. Weapons are blade
 thrown and bombs: no firearms. Names for the engines, the money and the places come with the phases that
 show them, each checked against the rule that nothing is another game's.
 
-**Thirst *(N4)*.** A flask that fills where the watering can does, and a short bar under the energy bar that
-runs down with the day and with work. Thirsty, he tires faster; thirst never costs hearts. Foul water is
-boiled at the hearth.
+*The four parts below are built (N4, 2026-12-22); every number in them is a working choice, not yet
+settled by the user, and none has been played by hand.*
 
-**Food that is needed *(N4)*.** One rule: a day with nothing eaten, and sleep gives back only part of his
-energy.
+**Thirst (N4, built).** A flask (it lies in the farmhouse, and holds four drinks) and a short blue bar under
+the energy bar that runs down with the day, with work and a little in a night. Under 30 of 100 he is thirsty
+and everything that costs energy costs a quarter more; empty, half more. Thirst never costs hearts, never
+ends a day and never kills. A well gives Sweet Water, drunk at the well or from the flask (R); a pond, a
+stream or the marsh gives Ditch Water, which is never drunk until the hearth boils it, one for one. Milk,
+the teas, the soup and the stews quench a little.
 
-**Scarce supplies *(N4)*.** Fewer wares at the shops, each with a daily limit; one kind of money, renamed as
-the setting's own. No barter.
+**Food that is needed (N4, built).** One rule: after a day with nothing eaten, sleep gives back three
+quarters of his energy. A drink is not food.
 
-**Searching ruins *(N4)*.** Crates, cupboards and wrecks searched with a right click, each giving a roll from
-its own table, known from the save's number, the day and the place. Some come back after some days, some
-never.
+**Scarce supplies (N4, built).** Tilda has only so much of each ware a day ("2 left", "sold out"), full again
+each morning; no price changed. The one kind of money is the **chit**, a stamped brass token the engine
+yards paid a day's work with. No barter.
+
+**Searching ruins (N4, built).** Eighteen things on seven maps (old trunks, scrap heaps, engine husks and
+Willowmere's fallen hut) searched with a right click, each giving a roll from its own table, known from the
+save's number, the day and the place. A heap is worth another look after three mornings; the rest are
+searched once. They give Scrap, Engine Wire and Lamp Glass (which nothing uses until N6, N7 and N9) beside
+food, arrows and chits.
 
 **Harsher nights *(N5)*.** More that appears only at night in the wastes, so being out after dark is a
 choice. The eight people are re-dressed and the seven monsters redrawn and renamed.
