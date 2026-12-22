@@ -53,7 +53,7 @@
       ]
     },
     "done": {
-      "journal": "Wenna has her shuttle back, and paid you 30 coins.",
+      "journal": "Wenna has her shuttle back, and paid you 30 chits.",
       "on_enter": [
         {
           "type": "take_item",

@@ -239,7 +239,7 @@
     },
     "bounty_done": {
       "speaker": "rolf",
-      "text": "Ha! Knew you had it in you. Forty coins, and arrows from the guard store.",
+      "text": "Ha! Knew you had it in you. Forty chits, and arrows from the guard store.",
       "options": [
         {
           "text": "Goodbye.",
@@ -279,7 +279,7 @@
     },
     "present": {
       "speaker": "rolf",
-      "text": "A watchman doesn't forget a friend. Thirty coins from the watch's purse, and well spent.",
+      "text": "A watchman doesn't forget a friend. Thirty chits from the watch's purse, and well spent.",
       "on_enter": [
         {
           "type": "give_item",
@@ -342,7 +342,7 @@
     },
     "favour_done": {
       "speaker": "rolf",
-      "text": "That'll see the watch through the week. Arrows from the guard store, and coin for your trouble.",
+      "text": "That'll see the watch through the week. Arrows from the guard store, and chit for your trouble.",
       "options": [
         {
           "text": "Goodbye.",

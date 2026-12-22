@@ -233,7 +233,7 @@
     },
     "present": {
       "speaker": "wenna",
-      "text": "This is for you: a little put by from the chapel cloth. Twenty-five coins. No, take it.",
+      "text": "This is for you: a little put by from the chapel cloth. Twenty-five chits. No, take it.",
       "on_enter": [
         {
           "type": "give_item",
@@ -312,7 +312,7 @@
     },
     "favour_done": {
       "speaker": "wenna",
-      "text": "Black as a crow's wing, it'll be. Here: thirty coins, and two cups of my blossom tea.",
+      "text": "Black as a crow's wing, it'll be. Here: thirty chits, and two cups of my blossom tea.",
       "options": [
         {
           "text": "Goodbye.",

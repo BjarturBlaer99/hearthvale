@@ -1152,3 +1152,43 @@ farther and stands in the palette's new block, `# ruins:`):
   sign, an unlit lantern post: spares for N4 and N5); R3's other 62 (scrap heaps, a boiler, a great
   gear, carts, a water tower: spares for N6 and N8); R4's other stalls and engines, its two lamp-line
   poles and its digging wheel; R5's other title picture (`R5/title_not_used.png`: a larger wheel, more dead trees, a keep fallen further); N1's W3.
+
+## Wasteland N4 (2026-12-22; `docs/progress/N4-plan.md`): thirst and scarcity
+
+Six item icons and the new look of the coin, the "chit" (a working choice, not the user's approval).
+One call, fitted by script. Raw output
+under `art/pixellab/wasteland-n4/` (`I1/` with a `sheet.png` of its 64 candidates, and the eight
+style pictures in `style/`: the game's own icons of the bomb, the lantern, the berry jam, stone, the
+copper bar, the iron bar, the milk and the can's water, frames 3, 12, 36, 46, 53, 54, 69 and 21 of
+`items.png` as N2 left them). The words given to PixelLab name no place, person or project. The
+balance before: 1,219. After: **1,209** (10 spent; 150 spent in the pivot so far; the month
+refills on 2026-12-28). The object is still marked "review" on PixelLab: nothing was selected or
+dismissed there.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| I1 | `create_1_direction_object`, 64 candidates at 16 px | "small item icon or prop of a dusty survival RPG long after its great engines stopped, scavenged and mended, tiny weathered survival RPG sprite, top-down three-quarter view, chunky readable shape, dark outline, warm earthy colours, light from the top left" Each candidate its own thing: 0) item icon, a traveller's round tin water flask with a cork stopper and a brown leather strap, dented 1) item icon, a dented grey tin canteen with a cork and a leather shoulder strap, seen from the front 2) item icon, a round leather-covered water flask with a brass cap and a strap 3) item icon, a small flat tin flask with a cork stopper, scratched, upright 4) item icon, an old water canteen of dull grey metal wrapped in brown cloth, cork on top 5) item icon, a gourd-shaped tin water bottle with a cork and a cord 6) item icon, a round pewter flask with a cork, a leather strap looped at its neck 7) item icon, a water flask of patched leather with a wooden stopper 8) item icon, a tin cup full of clear blue drinking water, a white shine on the water 9) item icon, a small dented tin mug of clean bright blue water seen from above at an angle 10) item icon, a clear bright blue water droplet with a white shine, clean water 11) item icon, a small glass jar of clear blue water with a cork 12) item icon, a tin cup of clean pale blue water, steam-free, simple 13) item icon, a wooden cup of clear blue water with a highlight 14) item icon, two bright clean blue water drops with white shine 15) item icon, a tin cup full of murky green-brown pond water with bits floating 16) item icon, a small dented tin mug of dirty olive-brown ditch water 17) item icon, a murky olive-green water droplet with a brown tinge, dirty water 18) item icon, a small glass jar of cloudy green-brown swamp water with a cork 19) item icon, a tin cup of muddy brown water with a green scum 20) item icon, a wooden cup of dark murky green water 21) item icon, two dull green-brown dirty water drops 22) item icon, a small pile of rusty iron scrap: a bent plate, a bolt and a broken gear tooth 23) item icon, a handful of rusted iron bits, a bent plate and two bolts 24) item icon, a bent rusty iron plate with rivets and a small cog beside it 25) item icon, a little heap of rust-brown metal scraps and a broken gear 26) item icon, a torn square of rusty riveted iron plate 27) item icon, a broken rusty gear wheel, half of it, with a bolt 28) item icon, rusty nails, a bolt and a bent strip of iron in a small pile 29) item icon, a chunk of rusted iron machine part with a pipe stub 30) item icon, a neat coil of old copper wire, orange-brown, tied with a twist 31) item icon, a small spool of dull copper wire, wound on a wooden reel 32) item icon, a looped coil of thin dark iron wire with copper glints 33) item icon, a round coil of orange copper wire with one loose end 34) item icon, a bundle of old wire coiled in a ring, copper and grey 35) item icon, a wooden reel wound with copper wire, seen from the side 36) item icon, a tangle of copper wire rolled into a ring 37) item icon, a small clear glass lamp chimney, a glass tube bulging in the middle, pale blue-white glass with a shine 38) item icon, a round glass lantern globe, clear pale glass with a white highlight, a small crack 39) item icon, a pane of pale blue-white glass with a chipped corner and a shine 40) item icon, a clear glass lamp cover, bell shaped, pale and shiny 41) item icon, two shards of pale blue-white glass with white glints 42) item icon, a small clear glass bulb from an old lamp with a brass collar 43) item icon, a glass lantern chimney, tall clear glass with a highlight 44) an old wooden travelling trunk with rusty iron bands and a patched lid, closed, front view 45) an old wooden trunk with iron bands, its lid open and empty inside, front view 46) a wooden crate mended with a rusty iron plate, lid nailed shut, a faded mark on the side 47) a wooden crate with its lid off, empty, straw inside 48) a small heap of rusty iron scrap, plates, pipes and a broken gear wheel 49) a small heap of rusted scrap metal with a bent pipe sticking up 50) a low picked-over heap of a few rust flakes and a bent plate 51) the rusted shell of a small dead machine, a riveted iron drum split open, half sunk in dry earth 52) a rusted iron engine block with a broken flywheel, dead and half buried 53) the empty rusted hull of a small digging engine, riveted plates, one side torn open 54) a short-handled digging shovel with a worn iron blade, item icon 55) a rusty iron spade with a wooden handle, diagonal, item icon 56) item icon, a small brass token stamped with a cog, a round worker's tally token 57) item icon, a round stamped brass chit with a square hole in the middle 58) item icon, a square brass token with clipped corners stamped with a small gear 59) item icon, a dull brass disc token with a stamped number and a notch 60) item icon, a strip of dried meat on a stick 61) item icon, a tin of preserved beans with a faded label, dented 62) item icon, a roll of grey bandage cloth 63) item icon, a small oil can with a thin spout, rusty | view top-down; eight style pictures (above); no palette | 10 | object `d7ac41b7-0394-4383-a88a-2100853ff566`; `wasteland-n4/I1/frame_00.png` to `frame_63.png` |
+
+**What became what in the game** (by `n4_build.py`, kept with the session's notes in
+`wasteland-n4-scripts/`; it reads every picture as N3 left it, from commit 5c48da1, so it can be run
+again; each PixelLab piece lifted and dusted as N2's were, then snapped to the nearest palette colour
+within 0.040 in OKLab; six blues and pale glass colours were farther and stand in the palette's new
+block, `# scavenge:`):
+- **`items.png` frames 86 to 91, after the Ember five:** the Flask **I1 6** (a round pewter flask
+  with a cork), Sweet Water **I1 8** (a tin cup of clear blue water; remapped gently, so it stays
+  blue), Ditch Water **I1 16** (a mug of olive-brown water), Scrap **I1 26** (a torn riveted
+  plate), Engine Wire **I1 33** (a coil of copper wire), Lamp Glass **I1 40** (a bell-shaped glass
+  cover). The white flash row was made again for those frames.
+- **`items.png` frame 6, the coin, in its place:** the chit **I1 58** (a square brass token with
+  clipped corners, stamped with a small gear). Every list that shows coins shows it.
+- **`gameplay/art/searchables.png`** (new: five frames of 16x16 and their flash row, each filling
+  its one cell and standing on its frame's last row, `Searchable.DRAW_AT`): the old trunk **I1 44**
+  and the same open and empty **I1 45**, the scrap heap **I1 49** and the same picked over
+  **I1 50**, the engine husk **I1 51** (stray specks beside a candidate taken out by script).
+  A first fitting used N3's paid-for spares at 32 px (R3 34, 12 and 14): in the capture shots
+  they stood as big as the well beside the hero, so they are not in the game.
+- **By code only:** the thirst bar and its drop (`ui/thirst_bar.gd`), a searchable's glint while it
+  is worth searching and its duller tint once searched (`Searchable`).
+- **Not used:** I1's other 52 (seven more flasks, cups and drops of both waters, more scrap, wire
+  and glass, two crates at 16 px, a small heap and two husks at 16 px, two shovels for N6, three more tokens, dried meat, a tin of beans, a bandage roll and an oil can:
+  spares for N5, N6 and N9).

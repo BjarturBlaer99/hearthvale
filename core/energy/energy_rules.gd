@@ -13,6 +13,7 @@ const DEFAULTS: Dictionary = {
 	"low": {"below": 25.0, "move": 0.85, "cooldown": 1.3},
 	"no_sprint_below": 10.0,
 	"collapse": {"wake_share": 0.5, "coins_lost_share": 0.1, "coins_lost_most": 30},
+	"sleep": {"unfed_share": 0.75},
 }
 ## The costs the game asks for: running a second, a swing of the sword, a shot of the bow.
 const SPRINT: String = "sprint_per_second"
@@ -49,6 +50,9 @@ var no_sprint_below: float
 var wake_share: float
 var coins_lost_share: float
 var coins_lost_most: int
+## Food that is needed (the wasteland pivot, N4): the share of a full bar a night's sleep gives
+## back when he ate nothing that day. Fed, he wakes with a full bar.
+var unfed_share: float
 
 var _costs: Dictionary = {}
 
@@ -65,6 +69,7 @@ func _init(rules: Dictionary = {}) -> void:
 	wake_share = float(collapse["wake_share"])
 	coins_lost_share = float(collapse["coins_lost_share"])
 	coins_lost_most = int(collapse["coins_lost_most"])
+	unfed_share = clampf(float(_part(rules, "sleep")["unfed_share"]), 0.0, 1.0)
 
 
 ## What `action` costs (SPRINT is by the second). Something the rules don't name is free.
@@ -105,6 +110,12 @@ func cooldown_factor(energy: float) -> float:
 ## The energy he wakes with after collapsing.
 func wake_energy() -> float:
 	return maximum * wake_share
+
+
+## The energy he wakes with after a night in his bed: a full bar if he `ate` that day, else the
+## rules' share of one (N4).
+func slept_energy(ate: bool) -> float:
+	return maximum if ate else maximum * unfed_share
 
 
 ## How many of `coins` he loses by collapsing: a share of them, rounded down, and no more than
@@ -148,6 +159,12 @@ static func problems(rules: Dictionary) -> PackedStringArray:
 			out.append("'collapse' 'wake_share' must be above 0, or he would wake only to collapse again.")
 		if not _is_number((collapse as Dictionary).get("coins_lost_most")) or float(collapse["coins_lost_most"]) < 0.0:
 			out.append("'collapse' needs 'coins_lost_most', a number of 0 or more.")
+	# "sleep" may be left out (a full bar every morning); given, its share must be usable.
+	if rules.has("sleep"):
+		var slept: Variant = rules["sleep"]
+		if typeof(slept) != TYPE_DICTIONARY or not _is_number((slept as Dictionary).get("unfed_share")) \
+				or float(slept["unfed_share"]) <= 0.0 or float(slept["unfed_share"]) > 1.0:
+			out.append("'sleep' needs 'unfed_share', the share of a full bar a night gives one who ate nothing (above 0, at most 1).")
 	return out
 
 

@@ -48,7 +48,7 @@
       ]
     },
     "done": {
-      "journal": "Pip had his pie and told his secret: the old shrine in the Old Wood has a crack in its west wall, and a bomb would open it. He gave you his pot money, fifteen coins.",
+      "journal": "Pip had his pie and told his secret: the old shrine in the Old Wood has a crack in its west wall, and a bomb would open it. He gave you his pot money, fifteen chits.",
       "on_enter": [
         {
           "type": "give_item",

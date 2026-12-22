@@ -106,7 +106,7 @@
 			"what": "items",
 			"kind": "strip",
 			"frame": [16, 16],
-			"frames": ["sword", "bow", "arrows", "bomb", "bomb_dim", "key", "coin", "heart", "heart_container", "heart_piece", "gem", "shuttle", "lantern", "iron_sword", "berries", "mushroom", "bread", "blossom", "tea", "hoe", "watering_can", "water", "turnip", "carrot", "wheat", "potato", "pumpkin", "turnip_seeds", "carrot_seeds", "wheat_seeds", "potato_seeds", "pumpkin_seeds", "roast_turnip", "soup", "stew", "pie", "jam", "cake", "shepherds_pie", "cattail_root", "marsh_berries", "bog_mushroom", "marsh_stew", "wisp_ember", "ember_tea", "pickaxe", "stone", "copper_ore", "coal", "iron_ore", "gold_ore", "crystal", "wood", "copper_bar", "iron_bar", "gold_bar", "sprinkler", "miners_lantern", "copper_pickaxe", "iron_pickaxe", "copper_hoe", "iron_hoe", "copper_watering_can", "iron_watering_can", "fibre", "hay", "kit", "egg", "wool", "milk", "cloth", "fried_egg", "omelette", "custard", "hen", "sheep", "cow", "axe", "copper_axe", "iron_axe", "wooden_shield", "ember_ore", "ember_bar", "ember_pickaxe", "ember_hoe", "ember_watering_can"],
+			"frames": ["sword", "bow", "arrows", "bomb", "bomb_dim", "key", "coin", "heart", "heart_container", "heart_piece", "gem", "shuttle", "lantern", "iron_sword", "berries", "mushroom", "bread", "blossom", "tea", "hoe", "watering_can", "water", "turnip", "carrot", "wheat", "potato", "pumpkin", "turnip_seeds", "carrot_seeds", "wheat_seeds", "potato_seeds", "pumpkin_seeds", "roast_turnip", "soup", "stew", "pie", "jam", "cake", "shepherds_pie", "cattail_root", "marsh_berries", "bog_mushroom", "marsh_stew", "wisp_ember", "ember_tea", "pickaxe", "stone", "copper_ore", "coal", "iron_ore", "gold_ore", "crystal", "wood", "copper_bar", "iron_bar", "gold_bar", "sprinkler", "miners_lantern", "copper_pickaxe", "iron_pickaxe", "copper_hoe", "iron_hoe", "copper_watering_can", "iron_watering_can", "fibre", "hay", "kit", "egg", "wool", "milk", "cloth", "fried_egg", "omelette", "custard", "hen", "sheep", "cow", "axe", "copper_axe", "iron_axe", "wooden_shield", "ember_ore", "ember_bar", "ember_pickaxe", "ember_hoe", "ember_watering_can", "flask", "sweet_water", "ditch_water", "scrap", "wire", "glass"],
 			"flash_row": true,
 			"pivot": [0, 0],
 			"pivot_is": "the cell's top-left",
@@ -321,6 +321,17 @@
 			"pivot": [24.0, 45.0],
 			"pivot_is": "where its struts meet the ground, as a tree's foot (SceneryAtlas.ENGINE_FOOT); Scenery stands it on the stone's cell",
 			"names": "SceneryAtlas.ENGINE_TEXTURE_PATH"
+		},
+		{
+			"path": "res://gameplay/art/searchables.png",
+			"what": "the things to search: the old trunk and the same open and empty, the scrap heap and the same picked over, and the engine husk (the wasteland pivot's N4)",
+			"kind": "strip",
+			"frame": [16, 16],
+			"frames": ["trunk", "trunk_open", "heap", "heap_low", "husk"],
+			"flash_row": true,
+			"pivot": [0, 0],
+			"pivot_is": "its cell's top-left: a frame fills its one cell, standing on the frame's last row (Searchable.DRAW_AT)",
+			"names": "Searchable.FRAMES, Searchable.SEARCHED_FRAMES"
 		},
 		{
 			"path": "res://world/tiles/relief.png",

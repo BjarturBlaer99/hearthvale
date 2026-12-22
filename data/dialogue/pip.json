@@ -39,7 +39,7 @@
   "nodes": {
     "hello": {
       "speaker": "pip",
-      "text": "You can smash pots, you know. Mum says not to. Tilda's always got coins in hers, though.",
+      "text": "You can smash pots, you know. Mum says not to. Tilda's always got chits in hers, though.",
       "options": [
         {
           "text": "Here's your pie.",
@@ -102,7 +102,7 @@
     },
     "present": {
       "speaker": "pip",
-      "text": "I've been saving these for someone nice. Ten whole coins! Don't tell Mum.",
+      "text": "I've been saving these for someone nice. Ten whole chits! Don't tell Mum.",
       "on_enter": [
         {
           "type": "give_item",

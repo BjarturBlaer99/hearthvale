@@ -272,7 +272,7 @@
     },
     "present": {
       "speaker": "bram",
-      "text": "The village keeps a little by for those who look after it. Forty coins, and my thanks with them.",
+      "text": "The village keeps a little by for those who look after it. Forty chits, and my thanks with them.",
       "on_enter": [
         {
           "type": "give_item",

@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://gameplay/interactables/area_exit.gd" id="6_exit"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/enemy.tscn" id="7_enemy"]
 [ext_resource type="Script" path="res://gameplay/interactables/forage_spot.gd" id="p2d_forage"]
+[ext_resource type="Script" path="res://gameplay/interactables/searchable.gd" id="n4_search"]
 
 [node name="SouthField" type="Node2D" unique_id=1148323330]
 script = ExtResource("1_area")
@@ -95,3 +96,18 @@ position = Vector2(312, 56)
 [node name="Player" parent="." unique_id=1185408984 instance=ExtResource("4_player")]
 
 [node name="HUD" parent="." unique_id=1596961257 instance=ExtResource("5_hud")]
+
+[node name="SearchHusk" type="Node2D" parent="Interactables"]
+position = Vector2(272, 128)
+script = ExtResource("n4_search")
+kind = &"husk"
+
+[node name="SearchTrunk" type="Node2D" parent="Interactables"]
+position = Vector2(448, 304)
+script = ExtResource("n4_search")
+kind = &"trunk"
+
+[node name="SearchHeap" type="Node2D" parent="Interactables"]
+position = Vector2(368, 400)
+script = ExtResource("n4_search")
+kind = &"heap"

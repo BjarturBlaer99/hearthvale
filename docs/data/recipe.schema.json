@@ -7,6 +7,7 @@
   "required": ["id", "makes", "needs"],
   "properties": {
     "id": { "type": "string", "minLength": 1 },
+    "plain": { "type": "boolean", "default": false, "description": "Not a dish (the wasteland pivot, N4: boiling Ditch Water into Sweet Water): making it is no practice at cooking, and what it makes gives a better cook no more." },
     "taught": { "type": "boolean", "default": false, "description": "Not known from the start: the hearth lists it only once the effect teach_recipe has taught it (a villager's conversation)." },
     "makes": {
       "type": "object",

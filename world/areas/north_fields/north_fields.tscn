@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://gameplay/interactables/item_pickup.gd" id="q13_pickup"]
 [ext_resource type="Script" path="res://gameplay/interactables/heart_piece.gd" id="v12_piece"]
 [ext_resource type="Script" path="res://gameplay/interactables/villager.gd" id="v12_villager"]
+[ext_resource type="Script" path="res://gameplay/interactables/searchable.gd" id="n4_search"]
 
 [node name="NorthFields" type="Node2D" unique_id=1752124464]
 script = ExtResource("1_area")
@@ -145,3 +146,18 @@ position = Vector2(328, 440)
 [node name="Player" parent="." unique_id=787908735 instance=ExtResource("4_player")]
 
 [node name="HUD" parent="." unique_id=400189047 instance=ExtResource("5_hud")]
+
+[node name="SearchTrunk" type="Node2D" parent="Interactables"]
+position = Vector2(48, 304)
+script = ExtResource("n4_search")
+kind = &"trunk"
+
+[node name="SearchHusk" type="Node2D" parent="Interactables"]
+position = Vector2(400, 144)
+script = ExtResource("n4_search")
+kind = &"husk"
+
+[node name="SearchHeap" type="Node2D" parent="Interactables"]
+position = Vector2(480, 224)
+script = ExtResource("n4_search")
+kind = &"heap"

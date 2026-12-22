@@ -1,0 +1,8 @@
+{
+	"id": "boiled_water",
+	"plain": true,
+	"makes": { "item": "sweet_water", "count": 1 },
+	"needs": [
+		{ "item": "ditch_water", "count": 1 }
+	]
+}

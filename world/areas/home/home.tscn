@@ -119,3 +119,9 @@ position = Vector2(88, 120)
 [node name="Player" parent="." unique_id=1276695144 instance=ExtResource("4_player")]
 
 [node name="HUD" parent="." unique_id=797072901 instance=ExtResource("5_hud")]
+
+[node name="Flask" type="Node2D" parent="Interactables"]
+position = Vector2(48, 112)
+script = ExtResource("p3_pickup")
+item_id = &"flask"
+taken_flag = &"took_flask"

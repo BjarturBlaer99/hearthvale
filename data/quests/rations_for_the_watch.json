@@ -48,7 +48,7 @@
       ]
     },
     "done": {
-      "journal": "The watch has its rations. Guard Rolf gave you ten arrows and twenty coins.",
+      "journal": "The watch has its rations. Guard Rolf gave you ten arrows and twenty chits.",
       "on_enter": [
         {
           "type": "give_item",

@@ -117,7 +117,7 @@
     },
     "present": {
       "speaker": "edda",
-      "text": "I've no coin to give, but I've seed wheat from the top field. Four pinches, the best I have.",
+      "text": "I've no chit to give, but I've seed wheat from the top field. Four pinches, the best I have.",
       "on_enter": [
         {
           "type": "give_item",
@@ -196,7 +196,7 @@
     },
     "favour_done": {
       "speaker": "edda",
-      "text": "Good iron, this. The flock will thank you. Here: fifty coins, and a pie from my own oven.",
+      "text": "Good iron, this. The flock will thank you. Here: fifty chits, and a pie from my own oven.",
       "options": [
         {
           "text": "Goodbye.",

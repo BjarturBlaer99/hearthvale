@@ -1,0 +1,6 @@
+{
+	"id": "water",
+	"title": "Water, food and searching",
+	"order": 8,
+	"text": "The blue bar is your thirst. The day and your work run it down, and thirsty, everything costs more energy. Thirst never costs a heart.\n{interact} at a well drinks and fills your flask; {drink} drinks from it. Pond and marsh water is foul: boil it at your hearth.\nEat every day, or a night's sleep gives back less. Shops sell only so much a day.\nA glint marks something to search: {interact}. A scrap heap fills again in a few days."
+}

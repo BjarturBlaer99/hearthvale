@@ -1,0 +1,17 @@
+{
+	"id": "trunk",
+	"name": "old trunk",
+	"picks": 2,
+	"returns": 0,
+	"look": "trunk",
+	"table": [
+		{ "item": "bread", "count": 1, "weight": 3 },
+		{ "item": "arrow", "count": 5, "weight": 2 },
+		{ "item": "coin", "count": [3, 8], "weight": 3 },
+		{ "item": "scrap", "count": [1, 2], "weight": 4 },
+		{ "item": "fibre", "count": [2, 3], "weight": 2 },
+		{ "item": "bomb", "count": 1, "weight": 1 },
+		{ "item": "glass", "count": 1, "weight": 1 },
+		{ "item": "turnip_seeds", "count": [1, 2], "weight": 1 }
+	]
+}

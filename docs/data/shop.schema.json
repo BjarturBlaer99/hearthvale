@@ -45,6 +45,11 @@
             "type": "string",
             "minLength": 1,
             "description": "A kind of animal from data/animals, sold one at a time (no 'item' or 'count')."
+          },
+          "daily": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Lean shops (the wasteland pivot, N4): how many deals of this ware there are in a day. Left out, it never runs out. The shelf is full again each morning; the list says how many are left (\"(2 left)\") and \"sold out\" at none, when a deal is refused before the price is asked. What was bought today is kept in the save's \"shops\"."
           }
         },
         "oneOf": [
@@ -81,6 +86,11 @@
       "type": "boolean",
       "default": false,
       "description": "Also sells a seed of every crop at the crop's seed_price, cheapest first."
+    },
+    "seeds_daily": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "With sells_seeds: how many deals a day there are of each crop's seed (N4). Left out, seeds never run out."
     },
     "buys_crops": {
       "type": "boolean",

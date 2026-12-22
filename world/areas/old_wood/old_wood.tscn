@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://gameplay/dungeons/dungeon_door.gd" id="10_door"]
 [ext_resource type="Script" path="res://gameplay/interactables/heart_piece.gd" id="11_piece"]
 [ext_resource type="Script" path="res://gameplay/interactables/forage_spot.gd" id="p2d_forage"]
+[ext_resource type="Script" path="res://gameplay/interactables/searchable.gd" id="n4_search"]
 
 [node name="OldWood" type="Node2D" unique_id=1789553448]
 script = ExtResource("1_area")
@@ -142,3 +143,18 @@ position = Vector2(296, 440)
 [node name="Player" parent="." unique_id=595726525 instance=ExtResource("4_player")]
 
 [node name="HUD" parent="." unique_id=1073402166 instance=ExtResource("5_hud")]
+
+[node name="SearchTrunk" type="Node2D" parent="Interactables"]
+position = Vector2(224, 64)
+script = ExtResource("n4_search")
+kind = &"trunk"
+
+[node name="SearchHusk" type="Node2D" parent="Interactables"]
+position = Vector2(368, 176)
+script = ExtResource("n4_search")
+kind = &"husk"
+
+[node name="SearchHeap" type="Node2D" parent="Interactables"]
+position = Vector2(96, 160)
+script = ExtResource("n4_search")
+kind = &"heap"

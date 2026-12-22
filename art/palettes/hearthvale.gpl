@@ -265,6 +265,13 @@ Columns: 16
 194 151  95	c2975f
 # ruins: 1 colour added for the patched houses, the scavenged props and the dead watch engine (wasteland N3, 2026-12-22), what they draw far from the 249 above
  36  30  25	241e19
+# scavenge: 6 colours added for the flask, the two waters, scrap, wire, glass, the chit and the things to search (wasteland N4, 2026-12-22), what they draw far from the 250 above
+ 25 114 179	1972b3
+ 62 160 214	3ea0d6
+ 59 174 220	3baedc
+168 198 200	a8c6c8
+111 222 250	6fdefa
+187 210 214	bbd2d6
 # hud: 11 colours of the palette as it was before the wasteland's remap, kept as they were for what the HUD draws in code (the hearts, the energy bar, the item bar's slots)
  84 201  60	54c93c
 254 230 178	fee6b2

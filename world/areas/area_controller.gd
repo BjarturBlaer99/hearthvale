@@ -31,9 +31,17 @@ const DAY_FLASH: float = 1.4
 ## What is said on waking: after a night in bed, after staying up until the day ran out, and
 ## after collapsing; and what is added when coins were lost on the way.
 const SLEPT_WORDS: String = "You wake rested. The game is saved."
+## What a night on an empty stomach is told with (the wasteland pivot, N4).
+const SLEPT_HUNGRY_WORDS: String = "You went to bed hungry, and wake less than rested. The game is saved."
+## What he is asked at water (N4).
+const WELL_PROMPT: String = "Drink"
+const WELL_FLASK_PROMPT: String = "Drink and fill the flask"
+const DITCH_PROMPT: String = "Fill the flask"
+## How many cells off a thing may be and still be "near" for a tip.
+const NEAR_CELLS: int = 3
 const WOKE_LATE_WORDS: String = "You stayed up too late, and woke in your own bed."
 const COLLAPSED_WORDS: String = "You collapsed, and woke in your own bed."
-const COINS_LOST_WORDS: String = " You lost %d coins on the way."
+const COINS_LOST_WORDS: String = " You lost %d chits on the way."
 ## The bar's number keys, in the order of its slots.
 const SLOT_ACTIONS: Array[StringName] = [&"slot_1", &"slot_2", &"slot_3", &"slot_4", &"slot_5", &"slot_6", &"slot_7", &"slot_8", &"slot_9"]
 ## The prompts for a crop the hero faces, and what is said when he has picked one, cleared a
@@ -198,6 +206,8 @@ var _collapsing: bool = false
 var _collapse_left: float = 0.0
 ## The hero's energy at the last change, to tell when he crosses into being tired.
 var _energy_was: float = 0.0
+## The thirst bar as it last was, to tell him when he crosses a line (N4).
+var _thirst_was: float = 0.0
 var _hours: Hours
 ## The shop a conversation asked for ({ "shop": id, "mode": Shop.BUY or Shop.SELL }): its list
 ## opens when the conversation closes.
@@ -270,6 +280,9 @@ func _ready() -> void:
 	for child: Node in interactables.get_children():
 		if child.has_method(&"set_dungeon"):
 			child.call(&"set_dungeon", flag_scope())
+		# A thing to search keeps what it gave by its place: the area and its cell (N4).
+		if child.has_method(&"set_area"):
+			child.call(&"set_area", area_id)
 		if child.has_method(&"set_terrain"):
 			child.call(&"set_terrain", terrain, rng)
 		if child is Breakable:
@@ -369,6 +382,11 @@ func _ready() -> void:
 	hud.show_energy(true)
 	hud.set_energy(GameState.energy, GameState.max_energy(), GameState.energy_rules().low_below)
 	_energy_was = GameState.energy
+	# Thirst (N4): the short bar under the energy, told when it moves a whole point.
+	EventBus.thirst_changed.connect(_on_thirst_changed)
+	hud.show_thirst(true)
+	hud.set_thirst(GameState.thirst, GameState.max_thirst(), GameState.thirst_rules().thirsty_below)
+	_thirst_was = GameState.thirst
 	# Arriving with something to be told (he woke here after the day ran out): say it once.
 	if not GameState.arrival_notice.is_empty():
 		EventBus.sound.emit(&"morning")
@@ -787,6 +805,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		used = open_pause_menu()
 	elif event.is_action_pressed(&"build"):
 		used = open_build()
+	elif event.is_action_pressed(&"drink"):
+		used = drink()
 	elif event.is_action_pressed(&"slot_next"):
 		used = step_hand(1)
 	elif event.is_action_pressed(&"slot_previous"):
@@ -880,15 +900,70 @@ func interact() -> bool:
 			# A chest that opened (not one too full to empty): what was in it is held up.
 			if usable is Chest and (usable as Chest).opened():
 				player.hold_up(ItemIcons.name_for((usable as Chest).item_id))
+			# A search that found something (N4): the first of it is held up.
+			if usable is Searchable and not (usable as Searchable).last_found.is_empty():
+				player.hold_up(ItemIcons.name_for(StringName(str((usable as Searchable).last_found[0]["item"]))))
+				(usable as Searchable).last_found = []
 			return true
 	if _take_up_sprinkler():
 		return true
 	if _tend_crop():
 		return true
+	if use_water():
+		return true
 	if shut_door_in_front() != null:
 		_say_shut(shut_door_in_front())
 		return true
 	return false
+
+
+## The water the hero faces (N4): ThirstRules.CLEAN at a well (the village's, or his own once
+## built), FOUL at any other water (a pond, a stream, the marsh), &"" at none. Lava is no water.
+func water_in_front() -> StringName:
+	var front: Vector2i = player.front_cell()
+	if not is_water_source(front):
+		return &""
+	return ThirstRules.FOUL if ground_at(front) == "water" else ThirstRules.CLEAN
+
+
+## What he is asked at the water he faces: nothing where a right click would do nothing new.
+func water_prompt() -> String:
+	var kind: StringName = water_in_front()
+	if kind == ThirstRules.CLEAN:
+		return WELL_FLASK_PROMPT if GameState.has_flask() else WELL_PROMPT
+	if kind == ThirstRules.FOUL and GameState.has_flask() \
+			and GameState.thirst_rules().room(GameState.item_count(GameState.SWEET_WATER), GameState.item_count(GameState.DITCH_WATER)) > 0:
+		return DITCH_PROMPT
+	return ""
+
+
+## Interact at water (N4): at a well he drinks his fill and fills the flask; at other water the
+## flask takes Ditch Water, to boil at the hearth. Returns whether he faced water.
+func use_water() -> bool:
+	var kind: StringName = water_in_front()
+	if kind == &"":
+		return false
+	var done: Dictionary = GameState.use_water(kind)
+	hud.show_message(str(done["words"]))
+	if bool(done["done"]):
+		EventBus.sound.emit(&"drink" if kind == ThirstRules.CLEAN else &"fill")
+		player.reach()
+		Burst.spawn(interactables, GridBody.cell_center(player.front_cell()), &"drops")
+	else:
+		EventBus.sound.emit(&"nope")
+	return true
+
+
+## The drink key (N4): one Sweet Water from the flask. Not while talking, in a menu or down.
+## Returns whether he drank.
+func drink() -> bool:
+	if _busy():
+		return false
+	var words: String = GameState.drink()
+	var drank: bool = words == ThirstRules.DRANK_WORDS
+	EventBus.sound.emit(&"drink" if drank else &"nope")
+	hud.show_message(words)
+	return drank
 
 
 ## Pets `animal` (the Homestead, phase 4) and shows it (tool polish, D7 and D8): what it had
@@ -907,6 +982,20 @@ func _pet(animal: Animal) -> void:
 ## The animal the hero faces (the Homestead, phase 4), or null.
 func animal_in_front() -> Animal:
 	return animals.animal_at(player.front_cell()) if animals != null else null
+
+
+## The kinds of thing within NEAR_CELLS of the hero that a tip may speak of (Tips' `near`):
+## "searchable" while something not yet searched is close by.
+func things_near() -> Array[String]:
+	var out: Array[String] = []
+	var here: Vector2i = player.motor.cell
+	for child: Node in interactables.get_children():
+		if child is Searchable and not (child as Searchable).is_searched():
+			var away: Vector2i = ((child as Searchable).cell() - here).abs()
+			if maxi(away.x, away.y) <= NEAR_CELLS:
+				out.append("searchable")
+				break
+	return out
 
 
 ## The door or chest in the cell the hero faces (anything with use() and prompt()), or null.
@@ -1794,15 +1883,29 @@ func _on_energy_changed(current: float, maximum: float) -> void:
 	_energy_was = current
 
 
+## The thirst bar moved (N4): the HUD shows it, and he is told as he crosses a line.
+func _on_thirst_changed(current: float, maximum: float) -> void:
+	var rules: ThirstRules = GameState.thirst_rules()
+	hud.set_thirst(current, maximum, rules.thirsty_below)
+	if not rules.is_parched(_thirst_was) and rules.is_parched(current):
+		hud.show_message(ThirstRules.PARCHED_WORDS)
+	elif not rules.is_thirsty(_thirst_was) and rules.is_thirsty(current) and not rules.is_parched(current):
+		hud.show_message(ThirstRules.THIRSTY_WORDS)
+	if floori(current) != floori(_thirst_was):
+		_tips_due = true
+	_thirst_was = current
+
+
 ## The hero slept in his bed (GameState.sleep, from the bed's conversation): the morning comes
-## up out of the dark, and the game is saved.
+## up out of the dark, and the game is saved. One who ate nothing the day before is told why he
+## is only part rested (N4).
 func _on_slept(_day: int) -> void:
 	keep_what_lies()
 	GameState.update_player(area_id, player.motor.cell)
 	SaveSystem.save_game()
 	EventBus.sound.emit(&"morning")
 	hud.flash(DAY_FLASH)
-	hud.show_message(SLEPT_WORDS)
+	hud.show_message(SLEPT_HUNGRY_WORDS if GameState.slept_hungry else SLEPT_WORDS)
 
 
 ## Whether it is night out of doors here and now: monsters are tougher, and the night tune
@@ -2631,11 +2734,15 @@ func _say_leaving(words: String) -> void:
 func _on_item_chosen(item_id: StringName) -> void:
 	var item: Dictionary = DataRegistry.get_item(item_id)
 	if GameState.eat(item_id):
-		EventBus.sound.emit(&"eat")
+		EventBus.sound.emit(&"drink" if Food.is_drink(item) else &"eat")
 		hud.show_message(ATE_WORDS % [str(item.get("name", item_id)), Food.gives_text(item, GameState.food_energy(item_id))])
 	else:
 		EventBus.sound.emit(&"nope")
-		hud.show_message(NOT_HUNGRY_WORDS)
+		# Water (N4): foul water wants boiling, and clean water wants a thirst.
+		if Food.is_foul(item):
+			hud.show_message(ThirstRules.FOUL_WORDS)
+		else:
+			hud.show_message(ThirstRules.NOT_THIRSTY_WORDS if Food.is_drink(item) else NOT_HUNGRY_WORDS)
 
 
 ## Drops the whole stack of `item_id` at the hero's feet (the Tab menu's Pack, after a yes):
@@ -2778,6 +2885,8 @@ func tip_context() -> Dictionary:
 		"holding": entries[in_hand] if in_hand >= 0 and in_hand < entries.size() else {},
 		"carrying": held_items(),
 		"energy": GameState.energy,
+		"thirst": GameState.thirst,
+		"near": things_near(),
 		"minute": GameState.minute,
 		"day_starts": GameState.day_clock().starts,
 		"outdoors": has_daylight(),
@@ -2830,4 +2939,6 @@ func _follow_hud() -> void:
 		text = SPRINKLER_PROMPT
 	if text.is_empty():
 		text = crop_prompt()
+	if text.is_empty():
+		text = water_prompt()
 	hud.set_prompt(MenuInput.prompt(text) if not text.is_empty() else "")

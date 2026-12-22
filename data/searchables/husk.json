@@ -1,0 +1,14 @@
+{
+	"id": "husk",
+	"name": "engine husk",
+	"picks": 3,
+	"returns": 0,
+	"look": "husk",
+	"table": [
+		{ "item": "scrap", "count": [2, 4], "weight": 5 },
+		{ "item": "wire", "count": [1, 2], "weight": 3 },
+		{ "item": "glass", "count": [1, 2], "weight": 2 },
+		{ "item": "coal", "count": 1, "weight": 1 },
+		{ "item": "copper_ore", "count": [1, 2], "weight": 1 }
+	]
+}

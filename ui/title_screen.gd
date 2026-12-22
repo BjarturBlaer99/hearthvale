@@ -100,11 +100,13 @@ func scene_at(path: String) -> PackedScene:
 
 
 ## Keeps the scene of the area a save (its `summary`) was made in, read now: naming it on the
-## "Continue" line reads it, and kept, going into it needs no second read.
+## "Continue" line reads it, and kept, going into it needs no second read. Through scene_at():
+## if that scene is the one being read on a thread, the thread's read is taken, since a plain
+## read of a scene a thread is still reading can wait for ever.
 func _keep_area_of(summary: Dictionary) -> void:
 	var path: String = WorldPaths.scene_for(StringName(str(summary.get("area", ""))))
 	if summary.has("area") and not _kept.has(path) and ResourceLoader.exists(path):
-		_kept[path] = load(path) as PackedScene
+		_kept[path] = scene_at(path)
 
 
 ## Rebuilds the menu: Continue can be chosen when there's a save, or the backup of one (a save

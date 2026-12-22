@@ -48,7 +48,7 @@
       ]
     },
     "done": {
-      "journal": "Oda is glad your hens have a roof. He gave you sixty coins and five hay to start them on.",
+      "journal": "Oda is glad your hens have a roof. He gave you sixty chits and five hay to start them on.",
       "on_enter": [
         {
           "type": "give_item",

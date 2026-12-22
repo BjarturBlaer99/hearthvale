@@ -29,6 +29,8 @@ const FRAMES: Dictionary = {
 	&"axe": 77, &"copper_axe": 78, &"iron_axe": 79,
 	&"wooden_shield": 80,
 	&"ember_ore": 81, &"ember_bar": 82, &"ember_pickaxe": 83, &"ember_hoe": 84, &"ember_watering_can": 85,
+	# The wasteland pivot's N4: the flask and its two waters, and what a search turns up.
+	&"flask": 86, &"sweet_water": 87, &"ditch_water": 88, &"scrap": 89, &"wire": 90, &"glass": 91,
 }
 
 

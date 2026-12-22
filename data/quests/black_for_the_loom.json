@@ -48,7 +48,7 @@
       ]
     },
     "done": {
-      "journal": "Wenna has her black dye. She gave you thirty coins and two cups of cherry blossom tea.",
+      "journal": "Wenna has her black dye. She gave you thirty chits and two cups of cherry blossom tea.",
       "on_enter": [
         {
           "type": "give_item",

@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://gameplay/interactables/forage_spot.gd" id="p2d_forage"]
 [ext_resource type="Script" path="res://gameplay/interactables/heart_piece.gd" id="v12_piece"]
 [ext_resource type="Script" path="res://gameplay/interactables/villager.gd" id="v12_villager"]
+[ext_resource type="Script" path="res://gameplay/interactables/searchable.gd" id="n4_search"]
 
 [node name="Village" type="Node2D" unique_id=1908186768]
 script = ExtResource("1_area")
@@ -242,3 +243,13 @@ position = Vector2(376, 328)
 [node name="Player" parent="." unique_id=1549237910 instance=ExtResource("4_player")]
 
 [node name="HUD" parent="." unique_id=1161944102 instance=ExtResource("5_hud")]
+
+[node name="SearchTrunk" type="Node2D" parent="Interactables"]
+position = Vector2(80, 208)
+script = ExtResource("n4_search")
+kind = &"trunk"
+
+[node name="SearchHeap" type="Node2D" parent="Interactables"]
+position = Vector2(192, 192)
+script = ExtResource("n4_search")
+kind = &"heap"

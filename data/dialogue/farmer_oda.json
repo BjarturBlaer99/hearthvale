@@ -347,7 +347,7 @@
     },
     "roof_go": {
       "speaker": "oda",
-      "text": "Good lad. Wood, stone and fibre, and a few coins. Tell me when it stands.",
+      "text": "Good lad. Wood, stone and fibre, and a few chits. Tell me when it stands.",
       "options": [
         {
           "text": "Goodbye.",
@@ -367,7 +367,7 @@
     },
     "roof_done": {
       "speaker": "oda",
-      "text": "A coop of your own! Here: sixty coins, and five hay to start your hens on.",
+      "text": "A coop of your own! Here: sixty chits, and five hay to start your hens on.",
       "options": [
         {
           "text": "Goodbye.",

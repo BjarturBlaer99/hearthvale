@@ -31,6 +31,8 @@ func _initialize() -> void:
 	# The shield (attacks-shield-bow plan, step C): held to block, F or a pad's left trigger. The
 	# mouse's two buttons stay as they were.
 	_action("block", [_key(KEY_F), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])
+	# The flask (the wasteland pivot, N4): R, or a pad's right trigger, drinks one Sweet Water.
+	_action("drink", [_key(KEY_R), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
 	_action("item_menu", [_key(KEY_TAB), _key(KEY_I), _button(JOY_BUTTON_BACK)])
 	_action("pause", [_key(KEY_ESCAPE), _key(KEY_P), _button(JOY_BUTTON_START)])
 	# Build mode (the Homestead, phase 2): B, or a click of a pad's left stick. On his own land

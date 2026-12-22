@@ -24,6 +24,7 @@ const SFX: Array[String] = [
 	"set_down", "take_up", "built",
 	"cluck", "bleat", "low",
 	"charger_paw", "charger_rush", "charger_crash",
+	"drink", "search",
 ]
 
 ## Each song: tempo, bars (4/4; every track must last bars x 8 eighths), and its tracks.
@@ -366,6 +367,21 @@ static func effect(id: String) -> PackedFloat32Array:
 				Synth.tone(&"sine", 280, 480, 0.08, 0.22, 0.01, 0.04), Synth.silence(0.03),
 				Synth.tone(&"sine", 340, 600, 0.08, 0.22, 0.01, 0.04), Synth.silence(0.03),
 				Synth.tone(&"sine", 420, 760, 0.11, 0.22, 0.01, 0.07),
+			])
+		"drink":
+			# A drink of water (the wasteland pivot, N4): two falling swallows and a small breath.
+			return Synth.join([
+				Synth.tone(&"sine", 520, 330, 0.08, 0.22, 0.008, 0.04), Synth.silence(0.06),
+				Synth.tone(&"sine", 480, 300, 0.09, 0.22, 0.008, 0.05), Synth.silence(0.07),
+				Synth.tone(&"noise", 1500, 2400, 0.10, 0.07, 0.03, 0.06, 0.5, 91),
+			])
+		"search":
+			# Something searched (N4): a rummage among old things, a lid's knock and a small find.
+			return Synth.join([
+				Synth.tone(&"noise", 900, 1800, 0.07, 0.17, 0.004, 0.04, 0.5, 92), Synth.silence(0.03),
+				Synth.tone(&"noise", 1500, 700, 0.08, 0.17, 0.004, 0.05, 0.5, 93), Synth.silence(0.03),
+				Synth.mix(Synth.tone(&"square", 210, 150, 0.05, 0.20, 0.001, 0.04, 0.5), Synth.tone(&"noise", 1100, 500, 0.05, 0.14, 0.001, 0.04, 0.5, 94)), Synth.silence(0.04),
+				Synth.tone(&"sine", 988, 1319, 0.14, 0.16, 0.004, 0.11),
 			])
 		"plant":
 			# A seed pressed into the soil: two soft pats.

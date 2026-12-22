@@ -285,7 +285,8 @@ func _physics_process(delta: float) -> void:
 	_follow_attacks(delta)
 	_block_hit_left = maxf(0.0, _block_hit_left - delta)
 	if motor.sprinting and motor.position != before and motor.state_name == PlayerMotor.GROUND:
-		GameState.spend_energy(energy.cost(EnergyRules.SPRINT) * delta)
+		# Thirsty, a run costs more, as all work does (the wasteland pivot, N4).
+		GameState.spend_energy(energy.cost(EnergyRules.SPRINT) * GameState.thirst_factor() * delta)
 	_kick_up_dust(motor.position != before, delta)
 	var was_in_the_air: bool = _hop_left > 0.0
 	_hop_left = maxf(0.0, _hop_left - delta)

@@ -62,6 +62,24 @@
 			"order": 10,
 			"words": "Rocks below want a pickaxe; Tilda sells one.\nEach floor's ladder down is in sight.",
 			"when": { "area": "quarry" }
+		},
+		{
+			"id": "the_flask",
+			"order": 11,
+			"words": "{interact} at a well drinks and fills your flask.\n{drink} drinks from it. Pond water wants boiling.",
+			"when": { "carrying": "flask" }
+		},
+		{
+			"id": "thirsty",
+			"order": 12,
+			"words": "You are thirsty: all work costs more energy.\n{drink} drinks from your flask; wells refill it.",
+			"when": { "thirst_below": 30 }
+		},
+		{
+			"id": "searching",
+			"order": 13,
+			"words": "A glint marks something the old world left.\nFace it and use {interact} to search it.",
+			"when": { "near": "searchable" }
 		}
 	]
 }

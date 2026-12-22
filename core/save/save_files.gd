@@ -9,6 +9,33 @@ extends RefCounted
 ##   slot_1.backup.json   the save before the last
 ## SaveSystem does the writing and the reading; this says where, and whether what was read is a
 ## save this game can use.
+##
+## Since the wasteland pivot (N4, 2026-12-22) the game's saves are in a folder of their own
+## inside the save folder (GAME_FOLDER), and the cosy game's save, which lies directly in the
+## save folder, is kept apart: nothing writes, moves or removes a file there (is_kept_apart).
+
+## The folder, inside the save folder, that holds the new game's saves.
+const GAME_FOLDER: String = "wasteland"
+## What a save of the new game says it is (its "game").
+const GAME_MARK: String = "wasteland"
+
+
+## The folder the new game's saves are in, given the save folder (`saves`).
+static func game_dir(saves: String) -> String:
+	return saves.path_join(GAME_FOLDER)
+
+
+## Whether `path` is a file kept apart: one that lies directly in `kept_dir` (the cosy game's
+## save, its backup, a save of it half written). A file in a folder inside `kept_dir` is not.
+## Paths are compared as written, but for case and for "." and ".." steps.
+static func is_kept_apart(path: String, kept_dir: String) -> bool:
+	if kept_dir.strip_edges().is_empty():
+		return false
+	return _plain(path.get_base_dir()) == _plain(kept_dir)
+
+
+static func _plain(dir: String) -> String:
+	return dir.replace("\\", "/").simplify_path().trim_suffix("/").to_lower()
 
 
 ## The file a save is written to before it is put in the place of `path`.

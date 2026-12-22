@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://gameplay/dungeons/dungeon_door.gd" id="7_door"]
 [ext_resource type="Script" path="res://gameplay/dungeons/chest.gd" id="8_chest"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/enemy.tscn" id="9_enemy"]
+[ext_resource type="Script" path="res://gameplay/interactables/searchable.gd" id="n4_search"]
 
 [node name="RuinCellar" type="Node2D" unique_id=1137941511]
 script = ExtResource("1_area")
@@ -113,3 +114,18 @@ position = Vector2(120, 504)
 [node name="Player" parent="." unique_id=1051912561 instance=ExtResource("4_player")]
 
 [node name="HUD" parent="." unique_id=2090446073 instance=ExtResource("5_hud")]
+
+[node name="SearchTrunk" type="Node2D" parent="Interactables"]
+position = Vector2(16, 368)
+script = ExtResource("n4_search")
+kind = &"trunk"
+
+[node name="SearchHeap" type="Node2D" parent="Interactables"]
+position = Vector2(208, 368)
+script = ExtResource("n4_search")
+kind = &"heap"
+
+[node name="SearchTrunkHall" type="Node2D" parent="Interactables"]
+position = Vector2(208, 192)
+script = ExtResource("n4_search")
+kind = &"trunk"

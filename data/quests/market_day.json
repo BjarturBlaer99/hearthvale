@@ -48,7 +48,7 @@
       ]
     },
     "done": {
-      "journal": "Tilda has her eggs for market day. She gave you fifty coins and two carrot cakes.",
+      "journal": "Tilda has her eggs for market day. She gave you fifty chits and two carrot cakes.",
       "on_enter": [
         {
           "type": "give_item",

@@ -10,6 +10,8 @@ extends RefCounted
 ## says so if he hasn't. Cooking a dish is practice at cooking (P4b: the `practise` effect).
 ## A recipe marked `"taught": true` is not known from the start: someone teaches it (P4d: the
 ## `teach_recipe` effect), which sets its flag, and the hearth lists only what he knows.
+## A recipe marked `"plain": true` (the wasteland pivot, N4: boiling water) is no dish: making
+## it is no practice at cooking, and a better cook gets nothing more from it.
 
 const ASK: String = "ask"
 const LACKING: String = "lacking"
@@ -57,10 +59,18 @@ static func known(recipes: Array, flags: Dictionary) -> Array[Dictionary]:
 	return out
 
 
-## Whether `item_id` is a dish: something one of `recipes` makes.
+## Whether `recipe` is plain work at the hearth (boiling water), not a dish.
+static func is_plain(recipe: Dictionary) -> bool:
+	var marked: Variant = recipe.get("plain", false)
+	return typeof(marked) == TYPE_BOOL and marked
+
+
+## Whether `item_id` is a dish: something one of `recipes` makes (a plain recipe's isn't).
 static func is_dish(recipes: Array, item_id: String) -> bool:
 	for recipe: Variant in recipes:
 		var makes: Variant = (recipe as Dictionary).get("makes") if typeof(recipe) == TYPE_DICTIONARY else null
+		if typeof(recipe) == TYPE_DICTIONARY and is_plain(recipe):
+			continue
 		if typeof(makes) == TYPE_DICTIONARY and str((makes as Dictionary).get("item", "")) == item_id:
 			return true
 	return false
@@ -97,7 +107,8 @@ static func dialogue(recipes: Array, items: Dictionary) -> Dictionary:
 		if most < Inventory.UNLIMITED:
 			able.append({"type": "not", "condition": {"type": "has_item", "item": dish, "count": most - made + 1}})
 		effects.append({"type": "give_item", "item": dish, "count": made})
-		effects.append({"type": "practise", "skill": String(Skills.COOKING), "deed": String(Skills.DISH)})
+		if not is_plain(recipe):
+			effects.append({"type": "practise", "skill": String(Skills.COOKING), "deed": String(Skills.DISH)})
 		var cooked: String = "cooked_%s" % str(recipe["id"])
 		answers.append({"text": words, "conditions": able, "effects": effects, "next": cooked})
 		answers.append({"text": words, "conditions": [{"type": "not", "condition": {"type": "all", "of": able}}], "next": LACKING})
@@ -122,6 +133,8 @@ static func problems(recipe: Dictionary, known: Callable) -> PackedStringArray:
 			out.append("'makes' 'count' must be 1 or more.")
 	if recipe.has("taught") and typeof(recipe["taught"]) != TYPE_BOOL:
 		out.append("'taught' must be true or false.")
+	if recipe.has("plain") and typeof(recipe["plain"]) != TYPE_BOOL:
+		out.append("'plain' must be true or false.")
 	var needs: Variant = recipe.get("needs")
 	if typeof(needs) != TYPE_ARRAY or (needs as Array).is_empty():
 		out.append("'needs' must list one thing or more that the recipe uses.")

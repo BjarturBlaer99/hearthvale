@@ -53,7 +53,7 @@
       ]
     },
     "done": {
-      "journal": "Rolf paid the bounty: 40 coins and a bundle of arrows.",
+      "journal": "Rolf paid the bounty: 40 chits and a bundle of arrows.",
       "on_enter": [
         {
           "type": "give_item",

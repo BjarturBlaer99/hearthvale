@@ -48,7 +48,7 @@
       ]
     },
     "done": {
-      "journal": "Shepherd Edda has the iron for her new shears. She gave you fifty coins and a shepherd's pie.",
+      "journal": "Shepherd Edda has the iron for her new shears. She gave you fifty chits and a shepherd's pie.",
       "on_enter": [
         {
           "type": "give_item",

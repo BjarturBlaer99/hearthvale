@@ -49,6 +49,13 @@ signal energy_changed(current: float, maximum: float)
 ## The day's clock reached a new minute (`minute` counts from the midnight the day began on).
 signal time_changed(day: int, minute: int)
 
+## The hero's thirst changed by a whole point or more (the wasteland pivot, N4): the bar is
+## full when he has drunk.
+signal thirst_changed(current: float, maximum: float)
+
+## A place was searched (N4): `place` is Scavenge.place()'s name for it.
+signal place_searched(place: String)
+
 ## A new day began.
 signal day_started(day: int)
 
