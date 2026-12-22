@@ -21,7 +21,7 @@
 			"frames": ["rest", "wide", "hop"],
 			"flash_row": true,
 			"pivot": [8, 15],
-			"pivot_is": "a slime's feet; PixelLab's slime (PixelLab art plan, phase B)",
+			"pivot_is": "its foot; the Tamper since the wasteland pivot's N5 (a dented iron pot on one sprung foot; until then PixelLab's slime, phase B)",
 			"names": "Enemy.SLIME_FRAMES"
 		},
 		{
@@ -32,7 +32,7 @@
 			"frames": ["a", "b", "flare"],
 			"flash_row": true,
 			"pivot": [8, 18],
-			"pivot_is": "below its middle: it floats; PixelLab's marsh wisp (phase B)",
+			"pivot_is": "below its middle: it floats; the Straylight since the wasteland pivot's N5 (until then PixelLab's marsh wisp, phase B)",
 			"names": "Enemy.WISP_FRAMES"
 		},
 		{
@@ -43,7 +43,7 @@
 			"frames": ["rest", "up", "down"],
 			"flash_row": true,
 			"pivot": [8, 8],
-			"pivot_is": "its middle: it flies; PixelLab's bat (phase B)",
+			"pivot_is": "its middle: it flies; the Lampmoth since the wasteland pivot's N5 (until then PixelLab's bat, phase B)",
 			"names": "Enemy.BAT_FRAMES"
 		},
 		{
@@ -54,7 +54,7 @@
 			"frames": ["front", "front_draw", "back", "side", "side_draw"],
 			"flash_row": true,
 			"pivot": [8, 23],
-			"pivot_is": "its feet; the side frames face left; PixelLab's goblin archer (phase B)",
+			"pivot_is": "its feet; the side frames face left; the Breaker since the wasteland pivot's N5 (until then PixelLab's goblin archer, phase B)",
 			"names": "Enemy.GOBLIN_FRAMES"
 		},
 		{
@@ -65,7 +65,7 @@
 			"frames": ["front", "front_step", "front_windup", "front_rush", "back", "back_step", "back_windup", "back_rush", "side", "side_step", "side_windup", "side_rush", "dazed"],
 			"flash_row": true,
 			"pivot": [16, 23],
-			"pivot_is": "its feet, its lowest row on row 23, centred; the side frames face left; PixelLab's stone boar (quarry charger plan, step 2): 32 wide, as its side is 30 px long",
+			"pivot_is": "its feet, its lowest row on row 23, centred; the side frames face left; the Ram Engine since the wasteland pivot's N5, its side 22 to 26 px long (until then PixelLab's stone boar, quarry charger plan, step 2, its side 30 px long)",
 			"names": "Enemy.CRAGBOAR_FRAMES"
 		},
 		{
@@ -76,7 +76,7 @@
 			"frames": ["stand", "step", "gaze", "stunned"],
 			"flash_row": true,
 			"pivot": [16, 39],
-			"pivot_is": "its feet; PixelLab's Iron Warden (phase B)",
+			"pivot_is": "its feet; the Iron Vigil since the wasteland pivot's N5, a lamp drum on struts (until then PixelLab's Iron Warden, phase B)",
 			"names": "Boss.FRAMES"
 		},
 		{
@@ -87,7 +87,7 @@
 			"frames": ["bram", "bram_breathe", "bram_blink", "tilda", "tilda_breathe", "tilda_blink", "wenna", "wenna_breathe", "wenna_blink", "pip", "pip_breathe", "pip_blink", "rolf", "rolf_breathe", "rolf_blink", "oda", "oda_breathe", "oda_blink", "edda", "edda_breathe", "edda_blink", "henrik", "henrik_breathe", "henrik_blink"],
 			"flash_row": true,
 			"pivot": [8, 31],
-			"pivot_is": "feet on the last row, in their cell; PixelLab's short people (PixelLab art plan, phase A), one figure of 16x16 for each of the eight villagers at the foot of the frame",
+			"pivot_is": "feet on the last row, in their cell; PixelLab's short people (PixelLab art plan, phase A; re-dressed in the wasteland pivot's N5), one figure of 16x16 for each of the eight villagers at the foot of the frame",
 			"names": "Villager.FRAMES"
 		},
 		{
@@ -252,7 +252,7 @@
 			"frames": ["drift_a", "drift_b", "bound"],
 			"flash_row": true,
 			"pivot": [16, 42],
-			"pivot_is": "below its frame: it floats; PixelLab's Crypt Shade (phase B)",
+			"pivot_is": "below its frame: it floats; the Crypt Pall since the wasteland pivot's N5 (until then PixelLab's Crypt Shade, phase B)",
 			"names": "ShadeBoss.FRAMES"
 		},
 		{

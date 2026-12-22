@@ -1,0 +1,69 @@
+{
+  "group_id": "b3cc213d-ed68-4055-9012-d3b9d5191edd",
+  "states": [
+    {
+      "character": {
+        "id": "ae8d5a97-6f3b-4d2e-afdd-b5861ed78e0b",
+        "name": "Idle",
+        "prompt": "a village watchman, a dented iron helmet, brown beard, a faded blue tabard over a padded brown coat, one shoulder plate of old rusty iron, holding a tall wooden spear upright in one hand, the spear always held and seen from every side. tiny weathered survival RPG sprite, top-down three-quarter view, chunky readable shape, dark outline, warm earthy colours, light from the top left",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 4,
+        "view": "low top-down",
+        "created_at": "2026-12-22T18:02:07.868195+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "west": "Idle/rotations/west.png",
+          "east": "Idle/rotations/east.png",
+          "north": "Idle/rotations/north.png"
+        },
+        "animations": {
+          "walk": {
+            "south": [
+              "Idle/animations/walk/south/frame_000.png",
+              "Idle/animations/walk/south/frame_001.png",
+              "Idle/animations/walk/south/frame_002.png",
+              "Idle/animations/walk/south/frame_003.png",
+              "Idle/animations/walk/south/frame_004.png",
+              "Idle/animations/walk/south/frame_005.png"
+            ],
+            "west": [
+              "Idle/animations/walk/west/frame_000.png",
+              "Idle/animations/walk/west/frame_001.png",
+              "Idle/animations/walk/west/frame_002.png",
+              "Idle/animations/walk/west/frame_003.png",
+              "Idle/animations/walk/west/frame_004.png",
+              "Idle/animations/walk/west/frame_005.png"
+            ],
+            "north": [
+              "Idle/animations/walk/north/frame_000.png",
+              "Idle/animations/walk/north/frame_001.png",
+              "Idle/animations/walk/north/frame_002.png",
+              "Idle/animations/walk/north/frame_003.png",
+              "Idle/animations/walk/north/frame_004.png",
+              "Idle/animations/walk/north/frame_005.png"
+            ]
+          },
+          "walk2": {
+            "west": [
+              "Idle/animations/walk2/west/frame_000.png",
+              "Idle/animations/walk2/west/frame_001.png",
+              "Idle/animations/walk2/west/frame_002.png",
+              "Idle/animations/walk2/west/frame_003.png",
+              "Idle/animations/walk2/west/frame_004.png",
+              "Idle/animations/walk2/west/frame_005.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T18:08:12.955665"
+}

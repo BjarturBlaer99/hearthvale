@@ -272,6 +272,16 @@ Columns: 16
 168 198 200	a8c6c8
 111 222 250	6fdefa
 187 210 214	bbd2d6
+# creatures: 9 colours added for the seven monsters redrawn and the eight people re-dressed (wasteland N5, 2026-12-22), what they draw far from the 256 above
+ 46  50  79	2e324f
+ 48  55  99	303763
+142 108 133	8e6c85
+104 157 180	689db4
+176 136 161	b088a1
+117 178 202	75b2ca
+133 196 226	85c4e2
+160 218 236	a0daec
+193 237 255	c1edff
 # hud: 11 colours of the palette as it was before the wasteland's remap, kept as they were for what the HUD draws in code (the hearts, the energy bar, the item bar's slots)
  84 201  60	54c93c
 254 230 178	fee6b2
