@@ -742,10 +742,25 @@ the **Iron Vigil** (the dead watch engines' lamp drum, on struts), and the Crypt
 hanging clot of soot with two pale lights). Where this document still says the old names below, the screen
 shows the new ones. The tale's words are still the cosy game's with the names swapped until N10.
 
-**Zones *(N6, N7)*.** Wide stretches of the three countryside maps where he can gather (scrap heaps, rubble,
-timber), dig (a shovel takes the top off a cell and leaves dug earth for good: no pits or layers) and build
-(walls, a door, a chest, a fire) in build mode, as on his own land. Nothing built may lock him in or out.
-Dug earth and what he clears never come back; scrap heaps and timber do after some days.
+**Zones (gathering and digging: N6, built 2026-12-22; building there: *(N7)*).** Wide stretches of the three
+countryside maps where he can gather, dig and, from N7, build (walls, a door, a chest, a fire) in build mode,
+as on his own land. Nothing built may lock him in or out. Dug earth and what he clears never come back; old
+timber does after some days. **As built in N6, every number and place a working choice, the user's to
+change:** the South Field, the North Fields and the Old Wood each have a zone (295, 243 and 430 cells of open
+waste ground, never shown on the screen), kept off the roads, the ways in and out, water, walls, people,
+chests, signs, the things to search, the dead lamp posts, the vegetable patch and the quarry's rails; a test
+holds for each map that the whole zone walled up cuts off no cell outside it. On each map stand six dead
+scrub and three thorn (the sword clears them, for good), four pale rubble (two blows of any pickaxe, 2 stone,
+for good), three old timber (three blows of the axe, 3 wood, back after four mornings) and three scrap heaps
+to search (one from N4, two more). **The Shovel** is made at the workbench from 4 Scrap and 2 Wood once Scrap
+has been found, and is held on the item bar: a left click takes the top off the zone cell he faces for 3
+energy and leaves **dug earth**, flat, dark, walked on, kept for good and never dug twice. What comes up is
+rolled once for that cell from the save's own number and lies there to be walked onto: nothing a little under
+half the time, else Clay (a new material with no use until N7), stone, scrap, fibre, a few chits, and now and
+then wire, glass, copper ore or coal; never seeds. Where he may not dig he is told why in a few words ("That
+is the road.", "This ground is kept clear.", "This ground is dug already.", "Clear this first.") and nothing
+is spent. No pits, mounds, heights or layers. His own land, the village, the marsh, the quarry and the
+dungeons have no zone, and the shovel does nothing there.
 
 **One wide map *(N8, on the user's word)*.** A new stretch of the wastes about four screens big, almost all
 zone, with ruins to search.
