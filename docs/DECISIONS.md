@@ -2729,3 +2729,46 @@ the plan's "As built".
   draw only.
 - **Art:** 90 generations, one call of 10 wasted (the people drawn at 16 px, not their 24). Nine
   colours joined the palette under `# creatures:` (276).
+
+## The wasteland pivot, N6: zones, part one (2026-12-22; `docs/progress/N6-plan.md`)
+Every one a working choice taken on the user's words "finish all milestones" and "finish the
+game", **not the user's approval, and theirs to change.**
+- **Three maps have a zone:** the South Field, the North Fields and the Old Wood (decision 17).
+  Not the village, the marsh, the quarry, a dungeon, or his own land, which keeps its own rules.
+- **A zone is a mask in the map's sketch,** never shown or named on the screen: no border, no
+  claim, no map screen. A hand can redraw it; a test says whether it still holds.
+- **The promise is the strong one:** walled up, a zone cuts off no cell outside it. (The task
+  asked that each way in reach every other and every needed thing; cutting off nothing at all
+  gives that and needs no list of what is needed.) N7 may build on any zone cell without a
+  further check of the way through.
+- **A zone keeps clear** the roads and a verge beside them, the ways in and two cells round them,
+  everything that stands and the cells round it, every bank, cliff foot, stair and the map's edge.
+  So no zone cell ever touches a wall or water, and he can always walk round what stands.
+- **The zones are about a quarter to a third of each map** (295, 243 and 430 cells of 1,120,
+  1,200 and 1,200), in patches. The North Fields' is the smallest: its middle is road, pasture
+  and the shepherd's walk.
+- **Scrub, thorn and rubble are the homestead's kinds** (`weeds`, `bush`, the rock `rock`), which
+  N3 had already drawn as the wasteland's: no new rule and no new picture. **Rubble gives 2 stone**
+  on a zone (a rock of his own land still gives 1).
+- **Old timber is the one new kind,** back after 4 mornings: a breakable's `"returns"` may now be
+  a number of days. The homestead's log (gone for good) and the countryside's branch and stump
+  (back each morning) are as they were.
+- **Scrap heaps are N4's searchable,** two more a map, not a thing to break: the game had a scrap
+  heap already, searched by hand and filled again after three mornings.
+- **Sparse:** 6 dead scrub, 3 thorn, 4 rubble, 3 old timber and 2 more heaps a map.
+- **One plain shovel, no tiers,** made at the workbench from 4 Scrap and 2 Wood once Scrap is
+  found: scrap's first use. Not found lying, not sold.
+- **Digging is flat** (decision 16): the top off the one cell he faces. The cell stays level
+  ground he walks on, is dug for good, and can't be dug twice. No pit, mound, height or layer;
+  the mouse points at nothing.
+- **Digging costs 3 energy** (the hoe's 2, the pickaxe's 2), eased by no skill, and is practice
+  at nothing: no new skill.
+- **What comes up is rolled once a cell** from the save's own number and the place: 46 in 100
+  nothing but earth, 20 clay (1 or 2), 12 a stone, 8 scrap, 5 fibre, 4 chits (1 to 3), 2 wire, 1
+  glass, 1 copper ore, 1 coal. It lies in the cell to be walked onto, so a full pack loses nothing.
+- **Clay is the one new material,** with no use until N7. Earth itself is no item.
+- **The save is still version 7:** `land.<area>` for a zone map, written only once something is
+  done there; `dug` read with a default.
+- **His own land is not dug:** the field is the hoe's, and the homestead has no zone.
+- **Art:** one call of 10 generations (the shovel, clay, two tiles of dug earth, the shovel
+  upright). No colour joined the palette (still 276).

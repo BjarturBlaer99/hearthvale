@@ -2277,3 +2277,107 @@ The wasteland pivot's N4 (2026-12-22; `docs/progress/N4-plan.md`). Every number 
   `tests/autoload/wasteland_save_test.gd` (version 7, the migration, the cosy save never touched),
   `tests/world/thirst_world_test.gd`, `tests/ui/thirst_bar_test.gd`, and the daily limits in
   `tests/core/shop/shop_test.gd` and `tests/world/food_test.gd`.
+
+## 32. Zones: gathering and digging
+The wasteland pivot's N6 (2026-12-22; `docs/progress/N6-plan.md`). Every number is a working choice.
+Building in the zones is N7's and nothing of it is here.
+
+### Zones
+- **A zone is the cells of one map where the ground can be changed:** dug in N6, built on from N7.
+  Three maps have one: `south_field`, `north_fields`, `old_wood` (`data/rules/zones.json`'s
+  `"areas"`). It is never shown or named on the screen.
+- **`Zone`** (`core/land/zone.gd`, pure): a mask. `Zone.from_rows(rows)` reads rows of text, a row
+  for each row of cells and a letter for each cell (`Zone.IN`, "#", for a zone cell; anything else
+  is not); `has(cell)`, `is_empty()`, `count()`, `cells()`, `size()`; `rows_of(cells, size)` writes
+  them.
+- **Where it comes from:** each zone map in `tools/greybox/build_maps.gd` has a `"sketch"` that lays
+  no tile (its `"legend"` is empty), its `"marks"` (`w` dead scrub, `b` thorn, `r` rubble, `t` old
+  timber) and a `"zone"`: the sketch's letters that are zone cells (`"#wbr"`). The baker writes the
+  mask into the scene as `AreaController.zone_rows` (`_zone_rows()`), and the area reads it as it
+  loads: `area.zone`. A map with no rows has an empty zone. Nothing is scattered on a marked cell.
+  **A hand can change a zone** by changing the sketch and re-baking that map
+  (`build_maps.gd -- south_field`); `tests/world/zones_test.gd` then says whether it still holds.
+- **What a zone leaves out** (worked out once by a script kept with the session's notes,
+  `wasteland-n6-scripts/zone_mask.gd`, then kept in the sketch): everything that is not level open
+  ground at height 0; every cell with anything but level open ground on any of its eight sides (so
+  never the map's edge, a bank, a cliff's foot, stairs, a wall, a prop or a dead lamp post); roads
+  and a verge of one cell along them; every way in and out and the cells within two of it; every
+  thing in the scene and the cells round it (a walking villager's reach and one more); the old
+  spawn markers' cells and those round them; the vegetable patch and the quarry's rails (flat
+  pictures of the Decor layer on open ground); ground he can't walk to without opening something
+  (the Old Wood's walled shrine); corridors a cell wide, cut until the promise holds; and ragged
+  ends (a zone cell has two zone cells beside it; no patch is under eight cells).
+- **The promise** (`tests/world/zones_test.gd`, a test for each map): were every cell of the zone a
+  wall, **no cell outside the zone would be cut off.** So each way in still reaches every other,
+  and every person, sign, chest, thing to search, forage spot, pickup, heart piece and door, every
+  stair and every bank is reached as before. The floods use the game's own rule for a step
+  (`TerrainQuery.check_move`) and count what he can clear or open as open (scrub, rubble, timber,
+  grass, the keep's chain, the shrine's cracked wall). **N7 leans on this:** whatever he builds
+  on zone cells, nothing can be walled in.
+
+### The land of each zone map
+- **`Land`** (`core/land/land.gd`) has a fourth layer, `dug`: `is_dug()`, `dig()`, `dug_cells()`,
+  `dug_count()`; saved as `"dug": ["x,y", ...]` only when there is one.
+- **`GameState.land_of(area)`** is the homestead's land for his own land, a zone map's own `Land`
+  (made when first asked), or null for a map that keeps nothing. `has_land(area)` is "can the
+  ground here be changed for good" (his land or a zone map); **`homestead_rules().is_land(area)`
+  is still "his own land"**; one cell is `area.zone.has(cell)`. `rock_rules(area)` is the
+  `HomesteadRules` for the rocks that are gone for good there: the homestead's, the zones'
+  (`ZoneRules.rocks`), or null (the mine rolls its own).
+- **Changed to ask `land_of` / `has_land` / `rock_rules`:** `is_debris_cleared()`,
+  `clear_debris()`, `AreaController.debris()`, `debris_at()`, `roll_rocks()`, `_is_too_hard()`,
+  `_on_rock_broken()`, `Breakable` (through `clear_debris`), `GroundDetail`, saving and loading.
+  **Left on his own land alone, for N7 to open:** `set_down()`, `take_up()`, `move_placed()`,
+  build mode and the build bar (`_add_building()`, `open_build()`, `BuildMode`), `PlacedThings`.
+  **His own land only, for good:** buildings, sites, kits, the herd, pastures, `land_map()`.
+- **Signals:** a change to his own land emits `EventBus.homestead_changed`, as before; a change to
+  a zone map's land emits `EventBus.land_changed(area)`.
+- **The save is still version 7.** `"land"` gains `"<area>"` for a zone map only once something is
+  cleared or dug there, so a save with nothing done reads as before N6. The fixture
+  `tests/fixtures/saves/v7_before_the_zones.json` was written by the game as it stood before N6.
+
+### Gathering
+- **By data, from baked markers:** dead scrub and thorn are the breakables `weeds` and `bush`
+  (`"returns": "never"`), rubble a `Rock` of the zones' kind `rock` (`zones.json`'s `"rocks"`: 2
+  blows, 2 stone), old timber the breakable `timber` (`data/breakables/timber.json`: the axe, 3
+  blows, 3 wood). The timber's marker is the last cell of the atlas's land marker row
+  (`GreyboxTiles.LAND_MARKER_KINDS`, (7, 27)).
+- **A breakable's `"returns"` may be a whole number of days,** 2 or more (`BreakableReturns`,
+  `core/land/`, pure: `days()`, `keeps_day()`, `is_gone()`, `is_valid()`): cut on day d, it is back
+  on the morning of day d + n. The flag `cut/<area>/<x>,<y>` keeps the day, as for a daily one.
+  Old timber waits 4.
+- **Scrap heaps** are N4's `Searchable` of kind `heap`, two more on each zone map (`SearchHeapB`,
+  `SearchHeapC`), searched and filled again by N4's rule.
+- Scrub, thorn and rubble stand on zone cells (cleared, the cell can be dug); timber and heaps
+  stand outside the zone, as everything that comes back does.
+
+### Digging
+- **The shovel** (`shovel`, a tool whose `stats.tool` is `dig`: `ToolUse.DIG`), on the item bar.
+  Made at the workbench (`data/crafting/shovel.json`: 4 Scrap, 2 Wood, known once Scrap is found).
+- **`Digging`** (`core/land/digging.gd`, pure): `decide(standing, has_zone, ground, in_zone, dug)`
+  says `{ "does": DIG or NOTHING, "says" }`, asked in that order; `roll(number, where, table)`
+  draws once from the zones' table for a place (`place(area, cell)`: "dig/<area>/x,y"), seeded as
+  a search is (`Scavenge.seed_for(number, 0, where)`), so a save finds the same thing in the same
+  cell whenever it is asked; `empty_share(table)`.
+- **In the area:** `AreaController.dig_ground(cell)` says what a cell is (`SOLID`, `ROAD`,
+  `GROUND`), `dig_use(cell)` what a use would do, and `_dig(item)` does it: a stroke of work,
+  `energy.json`'s `dig` (3; no skill eases it), `GameState.dig(area, cell)`, and what
+  `GameState.dig_find(area, cell)` gives left lying in the cell as an `ItemDrop` (so a full pack
+  loses nothing; `keep_what_lies()` keeps it through leaving and saving). `faces_work()` is true
+  for the shovel when the cell he faces can be dug, so the left click digs there and is the
+  sword's elsewhere.
+- **`DugEarth`** (`world/areas/dug_earth.gd`, `area.dug`; null on a map with no zone) draws each
+  dug cell over the ground, after the shading: `soil.png` frames `dug` and `dug_b` by the cell's
+  place (`frame_for()`), and a rim a pixel wide where no dug earth lies beside it (`rim_sides()`).
+  It holds a cell as it was until the stroke's blow (`hold()`, `let_go()`), takes the Decor
+  layer's tuft off a dug cell, and `GroundDetail` lays no detail there. **Dug earth is a flat
+  picture: it blocks nothing, changes no height, and nothing in play reads it but
+  `GameState.is_dug()`.**
+- **Rules as data:** `data/rules/zones.json` (the `zones` rule set of
+  `docs/data/rules.schema.json`), read by `ZoneRules` (`core/land/zone_rules.gd`, pure: `areas()`,
+  `has_zone()`, `rocks`, `dig_table()`, `problems()`); `GameState.zone_rules()`.
+- **Tools:** `tools/playtest.gd -- dig`; `tools/capture.gd` shots 329 to 342;
+  `tools/zone_picture.gd` (each zone map whole, its zone tinted, for the documents).
+- **Tests:** `tests/core/land/` (`zone_test.gd`, `zone_rules_test.gd`, `digging_test.gd`,
+  `breakable_returns_test.gd`, `land_test.gd`), `tests/autoload/zones_save_test.gd`,
+  `tests/world/zones_test.gd`, `tests/world/gathering_test.gd`, `tests/world/digging_test.gd`.
