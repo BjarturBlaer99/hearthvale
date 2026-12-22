@@ -742,8 +742,8 @@ the **Iron Vigil** (the dead watch engines' lamp drum, on struts), and the Crypt
 hanging clot of soot with two pale lights). Where this document still says the old names below, the screen
 shows the new ones. The tale's words are still the cosy game's with the names swapped until N10.
 
-**Zones (gathering and digging: N6, built 2026-12-22; building there: *(N7)*).** Wide stretches of the three
-countryside maps where he can gather, dig and, from N7, build (walls, a door, a chest, a fire) in build mode,
+**Zones (gathering and digging: N6; building there: N7; both built 2026-12-22).** Wide stretches of the three
+countryside maps where he can gather, dig and build (walls, a door, a chest, a fire) in build mode,
 as on his own land. Nothing built may lock him in or out. Dug earth and what he clears never come back; old
 timber does after some days. **As built in N6, every number and place a working choice, the user's to
 change:** the South Field, the North Fields and the Old Wood each have a zone (295, 243 and 430 cells of open
@@ -756,11 +756,40 @@ to search (one from N4, two more). **The Shovel** is made at the workbench from 
 has been found, and is held on the item bar: a left click takes the top off the zone cell he faces for 3
 energy and leaves **dug earth**, flat, dark, walked on, kept for good and never dug twice. What comes up is
 rolled once for that cell from the save's own number and lies there to be walked onto: nothing a little under
-half the time, else Clay (a new material with no use until N7), stone, scrap, fibre, a few chits, and now and
+half the time, else Clay (for N7's walls), stone, scrap, fibre, a few chits, and now and
 then wire, glass, copper ore or coal; never seeds. Where he may not dig he is told why in a few words ("That
 is the road.", "This ground is kept clear.", "This ground is dug already.", "Clear this first.") and nothing
 is spent. No pits, mounds, heights or layers. His own land, the village, the marsh, the quarry and the
 dungeons have no zone, and the shovel does nothing there.
+
+**Building in the zones (N7, built 2026-12-22; `docs/progress/N7-plan.md`, "As built"; every number and
+name a working choice, the user's to change).** B opens build mode on the South Field, the North Fields and
+the Old Wood as on his own land; a thing is set down only on a cell of the zone (elsewhere on those maps the
+ghost is red: "This ground is kept clear."), and anywhere else B says "You can only build on your own land or
+out in the wilds." Everything the farm's build bar had (paths, floors, flower beds, fences, gates, hedges,
+benches, lamp posts, saplings) can be set down there; **buildings, their kits, the animals and their pastures
+stay on his own land** ("A building wants your own land."). Five new things are made at the workbench's
+"Place" tab and can be set down on his own land too:
+
+| Thing | Made from | Makes | Known | What it does |
+|---|---|---|---|---|
+| Watch Fire | 4 Stone, 3 Wood, 2 Fibre | 1 | from the first day | burns at every hour with a steady, breathing light and nothing rising; a right click boils Ditch Water into Sweet Water; it cooks no dish |
+| Clay Wall | 2 Clay, 1 Stone | 2 | once Clay is found | fills its cell at once; joins walls and doors, never fences |
+| Plank Door | 3 Wood, 1 Scrap | 1 | once Clay is found | stands in a run of wall and never blocks anyone |
+| Plate Wall | 2 Scrap, 1 Wood | 2 | once Scrap is found | as the Clay Wall, in another look |
+| Field Chest | 6 Wood, 2 Scrap | 1 | once Scrap is found | keeps 12 stacks where it stands, through leaving the map and a save; taken up or moved only when empty |
+
+No roofs, nothing stacked, no bed: he can't sleep in a camp, and 02:00 still takes him home. Dug earth is
+built on, and the shovel does not dig under what is set down. Nothing is set down where scrub, rubble or
+timber stands, where a thing lies or someone stands, or on the map's own things; what comes back never comes
+back onto what he built. **Nothing locks him in:** walled into one cell he opens build mode where he stands
+and takes a wall up (or moves it with the hand when his pack is full), no way onto a map is a zone cell, and
+a save that stood him inside something built steps him out as it loads. Monsters that walk are stopped by
+walls and may be walled in or out; what flies, an arrow and a sword's blow pass over a wall as over a fence;
+a door lets walking monsters through; no monster breaks or raids. **A zone map holds 500 things** ("This
+ground holds all it can. Take something up first."); his own land has no limit. With 500 things set down the
+Old Wood draws and loads about as the empty map does by day (128 draw calls against 101); by night it loads
+in 140 ms, a little over the polish plan's line. The save is still version 7. Not played by hand.
 
 **One wide map *(N8, on the user's word)*.** A new stretch of the wastes about four screens big, almost all
 zone, with ruins to search.
