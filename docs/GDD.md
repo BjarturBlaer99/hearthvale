@@ -791,8 +791,24 @@ ground holds all it can. Take something up first."); his own land has no limit. 
 Old Wood draws and loads about as the empty map does by day (128 draw calls against 101); by night it loads
 in 140 ms, a little over the polish plan's line. The save is still version 7. Not played by hand.
 
-**One wide map *(N8, on the user's word)*.** A new stretch of the wastes about four screens big, almost all
-zone, with ruins to search.
+**One wide map (N8, built 2026-12-22 on the user's "finish all milestones"; `docs/progress/N8-plan.md`, "As
+built"; every name, number and place a working choice, the user's to change).** **The Ploughlands**, a stretch
+of the wastes four screens big (80 by 45 cells), where the great ploughing engines stopped. A new road leaves
+Hearthvale's south road by the pond and runs east to the village's edge, with a sign where it turns off; the
+Ploughlands lie at its end, and it is the only way in. The old road comes in by the west gate, bends round the
+middle of the map and ends before **the Great Plough**, a dead engine eight cells long. Tracks lead to a far
+steading with two fallen huts, a roofless waystation, a rise with a dead watch engine on it, a breaking yard
+of dead ironwork, a dry water tower and a pond; a long ditch lies along the north, and five dead watch engines
+stand in a line down the east edge. Its eight lamp posts are dead. **Half the map is zone** (1,847 cells,
+nearly twice the three old maps together; the plan's "almost all zone" is not met, since the road, the yards,
+the water and the rise take the rest), and digging, clearing and building work there as on the old maps; **it
+holds 1,000 things** where an old map holds 500. **Twenty-two things to search:** five trunks, four husks,
+six scrap heaps, two fallen huts and **five great hulks**, a new kind searched once and never again, each
+giving four finds of scrap, wire, glass, coal and ore. The ditch and the pond fill the can and the flask with
+Ditch Water; there is no well. By day six Tampers, three Lampmoths and two Breakers stand at places of their
+own, none by the way in; by night four night moths and two night breakers more. Nobody lives there, nothing
+grows to gather, and no quest sends him there (N10 may). It loads in about a fifth of a second and a thing set
+down costs about 6.5 ms, both twice an old map's. The save is still version 7. Not played by hand.
 
 **Scavenged weapons *(N9)*.** Two melee and one ranged, found and made from scrap at the workbench.
 
