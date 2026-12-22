@@ -410,6 +410,42 @@ const SCENARIOS: Dictionary = {
 			"chest": [Vector2i(11, 6), [[&"scrap", 8], [&"clay", 12], [&"wood", 20], [&"fibre", 6]]],
 		},
 	},
+	# The Ploughlands (the wasteland pivot, N8): on the old road just inside its west gate, by the
+	# sign, with what a camp needs (walls, a door, a chest, a fire, paths, a lamp post), a shovel,
+	# the three tools, a bow, water and food. The road runs east to the Great Plough; tracks leave
+	# it for the far steading (north), the Sump (south), the Lookout, the breaking yard and the
+	# dry tower. `-- ploughlands 21:00` for its night.
+	"ploughlands": {
+		"area": &"ploughlands",
+		"cell": Vector2i(3, 21),
+		"items": [[&"wooden_sword", 1], [&"shovel", 1], [&"axe", 1], [&"pickaxe", 1], [&"bow", 1], [&"arrow", 20], [&"bread", 4],
+			[&"clay_wall", 16], [&"plate_wall", 8], [&"plank_door", 2], [&"field_chest", 1], [&"watch_fire", 1], [&"dirt_path", 12],
+			[&"lamp_post", 1], [&"fence", 8], [&"gate", 1], [&"sweet_water", 2], [&"ditch_water", 2], [&"clay", 8], [&"scrap", 6],
+			[&"wood", 10], [&"stone", 8], [&"fibre", 4], [&"coin", 20]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe"],
+		"cross": [Vector2i(2, 3), Vector2i(77, 41)],
+	},
+	# The same map holding one thing short of all it may (the measure sets the last down and
+	# takes it up): fences, hedges, gates, benches and lamp posts, and paths for the rest
+	# (`tools/perf.gd -- <dir> ploughlands_full`), and the same with the costliest things, fires
+	# among walls (`ploughlands_fires`).
+	"plough_full": {
+		"area": &"ploughlands",
+		"cell": Vector2i(3, 21),
+		"items": [[&"wooden_sword", 1], [&"fence", 6]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe"],
+		"fill": 999,
+		"cross": [Vector2i(2, 3), Vector2i(77, 41)],
+	},
+	"plough_fires": {
+		"area": &"ploughlands",
+		"cell": Vector2i(3, 21),
+		"items": [[&"wooden_sword", 1], [&"clay_wall", 6]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe"],
+		"fill": 999,
+		"lit": true,
+		"cross": [Vector2i(2, 3), Vector2i(77, 41)],
+	},
 }
 
 

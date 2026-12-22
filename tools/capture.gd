@@ -629,7 +629,49 @@ const SHOTS: Array = [
 	["356_help_building_in_the_wilds", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:building"],
 	["357_walled_in_the_hand_on_a_wall", &"south_field", Vector2i(12, 7), Vector2.DOWN, 0, "n7:walled"],
 	["358_the_camp_at_dusk", &"south_field", Vector2i(12, 11), Vector2.UP, 0, "n7:dusk"],
+	# The wasteland pivot's N8: the Ploughlands, one wide map east of the village. The way in
+	# from both sides (the village's new road east and its sign, the road's end, the west gate
+	# and its sign), the map's landmarks by day, the old road and the Great Plough by night, a
+	# hulk searched, its zone dug and built on, and the words when it holds all it can
+	# ("n8:<what>", set up by _set_up_n8 and played by _act_on_n8).
+	["359_the_villages_road_east_and_its_sign", &"village", Vector2i(28, 32), Vector2.UP, 0, ""],
+	["360_the_roads_end_in_the_village", &"village", Vector2i(45, 32), Vector2.RIGHT, 0, ""],
+	["361_the_ploughlands_west_gate", &"ploughlands", Vector2i(2, 21), Vector2.RIGHT, 0, ""],
+	["362_the_sign_at_the_gate", &"ploughlands", Vector2i(3, 21), Vector2.UP, 0, "n8:sign"],
+	["363_the_lamp_line_on_the_old_road", &"ploughlands", Vector2i(12, 21), Vector2.RIGHT, 0, ""],
+	["364_the_waystation", &"ploughlands", Vector2i(18, 18), Vector2.UP, 0, ""],
+	["365_the_far_steading", &"ploughlands", Vector2i(8, 6), Vector2.UP, 0, ""],
+	["366_the_cut", &"ploughlands", Vector2i(34, 5), Vector2.UP, 0, ""],
+	["367_on_the_lookout", &"ploughlands", Vector2i(43, 12), Vector2.DOWN, 0, ""],
+	["368_the_watch_line", &"ploughlands", Vector2i(75, 28), Vector2.RIGHT, 0, ""],
+	["369_the_great_plough", &"ploughlands", Vector2i(66, 24), Vector2.UP, 0, ""],
+	["370_searching_the_great_plough", &"ploughlands", Vector2i(62, 22), Vector2.RIGHT, 0, "n8:search"],
+	["371_the_breaking_yard", &"ploughlands", Vector2i(40, 39), Vector2.UP, 0, ""],
+	["372_the_dry_tower", &"ploughlands", Vector2i(69, 38), Vector2.UP, 0, ""],
+	["373_the_sump", &"ploughlands", Vector2i(5, 35), Vector2.RIGHT, 0, ""],
+	["374_the_old_road_by_night", &"ploughlands", Vector2i(33, 27), Vector2.RIGHT, 0, "time:22:00"],
+	["375_the_great_plough_by_night", &"ploughlands", Vector2i(66, 24), Vector2.UP, 0, "time:22:00"],
+	["376_digging_the_ploughlands", &"ploughlands", Vector2i(11, 26), Vector2.RIGHT, 0, "n8:dug"],
+	["377_a_camp_on_the_ploughlands", &"ploughlands", Vector2i(8, 29), Vector2.UP, 0, "n8:camp"],
+	["378_the_camp_by_night", &"ploughlands", Vector2i(8, 29), Vector2.UP, 0, "n8:night"],
+	["379_build_mode_on_the_ploughlands", &"ploughlands", Vector2i(8, 26), Vector2.DOWN, 0, "n8:ghost"],
+	["380_the_ploughlands_hold_all_they_can", &"ploughlands", Vector2i(3, 21), Vector2.DOWN, 0, "n8:limit"],
 ]
+## The camp of the "n8:" shots, on the Ploughlands' zone south of the old road by the west gate
+## (columns 6 to 10, rows 24 to 27): clay walls north, west and south with a plank door in the
+## south wall, plate walls east; inside a field chest and a watch fire, and a dirt path through
+## the door.
+const N8_CAMP: Array = [
+	[&"clay_wall", [Vector2i(6, 24), Vector2i(7, 24), Vector2i(8, 24), Vector2i(9, 24), Vector2i(10, 24), Vector2i(6, 25), Vector2i(6, 26),
+		Vector2i(6, 27), Vector2i(7, 27), Vector2i(9, 27)]],
+	[&"plate_wall", [Vector2i(10, 25), Vector2i(10, 26), Vector2i(10, 27)]],
+	[&"plank_door", [Vector2i(8, 27)]],
+	[&"field_chest", [Vector2i(7, 25)]],
+	[&"watch_fire", [Vector2i(9, 25)]],
+	[&"dirt_path", [Vector2i(8, 26), Vector2i(8, 27), Vector2i(8, 28)]],
+]
+## The cells dug before the "n8:dug" shot's area loads.
+const N8_DUG: Array[Vector2i] = [Vector2i(12, 25), Vector2i(13, 25), Vector2i(13, 26), Vector2i(12, 27)]
 ## The camp of the "n7:" shots, on the south field's zone (columns 10 to 14, rows 5 to 9):
 ## [item, the cells it is set down in]. Clay walls north, west and south with a plank door in
 ## the south wall, plate walls east; inside a field chest and a watch fire, and a dirt path
@@ -878,6 +920,8 @@ func _capture() -> void:
 			_set_up_n6(game_state, str(shot[5]).trim_prefix("n6:"))
 		if str(shot[5]).begins_with("n7:"):
 			_set_up_n7(game_state, str(shot[5]).trim_prefix("n7:"))
+		if str(shot[5]).begins_with("n8:"):
+			_set_up_n8(game_state, str(shot[5]).trim_prefix("n8:"))
 		var scene: Node = (load(WorldPaths.scene_for(shot[1])) as PackedScene).instantiate()
 		root.add_child(scene)
 		var player: Node = scene.get(&"player")
@@ -1437,6 +1481,8 @@ func _capture() -> void:
 			await _act_on_n6(scene, game_state, str(shot[5]).trim_prefix("n6:"))
 		elif str(shot[5]).begins_with("n7:"):
 			await _act_on_n7(scene, game_state, str(shot[5]).trim_prefix("n7:"))
+		elif str(shot[5]).begins_with("n8:"):
+			await _act_on_n8(scene, game_state, str(shot[5]).trim_prefix("n8:"))
 		if shot[5] != "walk":
 			_save(out_dir, shot[0])
 		paused = false
@@ -1691,6 +1737,91 @@ func _act_on_n7(scene: Node, game_state: Node, what: String) -> void:
 				build.call(&"point_at", best)
 				print("tools/capture: the full map's words at %s: %s" % [best, build.call(&"why_not")])
 				await _frames(4)
+		_:
+			await _frames(3)
+
+
+## What an "n8:" shot (the Ploughlands) needs before its area loads: the shovel and dug earth,
+## or the camp, whole or wanting one wall, and for one the hour.
+func _set_up_n8(game_state: Node, what: String) -> void:
+	var clock: RefCounted = game_state.call(&"day_clock")
+	match what:
+		"sign", "search":
+			return
+		"limit":
+			game_state.call(&"add_item", &"clay_wall", 6)
+			return
+		"dug":
+			game_state.call(&"add_item", &"shovel", 1)
+			game_state.call(&"equip", &"shovel")
+			for cell: Vector2i in N8_DUG:
+				game_state.call(&"dig", &"ploughlands", cell)
+			return
+	for row: Array in N8_CAMP:
+		for cell: Vector2i in row[1]:
+			if what == "ghost" and cell == Vector2i(9, 27):
+				continue
+			game_state.call(&"add_item", row[0], 1)
+			game_state.call(&"set_down", &"ploughlands", cell, row[0])
+	for item: Array in [[&"clay_wall", 9], [&"plate_wall", 4], [&"plank_door", 1], [&"dirt_path", 6]]:
+		game_state.call(&"add_item", item[0], item[1])
+	if what == "night":
+		game_state.call(&"set_time", float(clock.call(&"in_day", "22:00")))
+
+
+## What an "n8:" shot does once its area has stood a moment.
+func _act_on_n8(scene: Node, game_state: Node, what: String) -> void:
+	var build: Node = scene.get(&"build")
+	match what:
+		"sign", "search":
+			scene.call(&"interact")
+			await _frames(4)
+		"dug":
+			scene.call(&"use_item")
+			await create_timer(0.8).timeout
+		"ghost":
+			scene.call(&"open_build")
+			for tries: int in 40:
+				if build.get(&"chosen") == &"clay_wall":
+					break
+				build.call(&"step", 1)
+			build.call(&"point_at", Vector2i(9, 27))
+			await _frames(4)
+		"limit":
+			# All the map holds, each set down as play sets it; then build mode at a cell whose
+			# only fault is that the map is full.
+			var most: int = int(game_state.call(&"most_things", &"ploughlands"))
+			var filled: int = (load(CAMP_FILL) as GDScript).call(&"fill", game_state, scene, most)
+			print("tools/capture: %d things set down on the Ploughlands (they hold %d)." % [filled, most])
+			await _frames(4)
+			var wall: Dictionary = root.get_node("DataRegistry").call(&"get_item", &"clay_wall")
+			var grid: RefCounted = scene.get(&"grid")
+			var size: Vector2i = grid.get(&"size")
+			var from: Vector2i = scene.get(&"player").get(&"motor").get(&"cell")
+			var best: Vector2i = from
+			var nearest: int = 9999
+			for y: int in size.y - 2:
+				for x: int in size.x:
+					var at: Vector2i = Vector2i(x, y)
+					var stand: Vector2i = at + Vector2i(0, 2)
+					var far: int = absi(x - from.x) + absi(y - from.y)
+					if far < nearest and Placement.why_not(wall, build.call(&"site_at", at)) == Placement.FULL_WORDS \
+							and not grid.call(&"is_solid", stand) and not scene.get(&"terrain").call(&"is_occupied", stand):
+						best = at
+						nearest = far
+			var player: Node2D = scene.get(&"player")
+			player.get(&"motor").call(&"place", best + Vector2i(0, 2))
+			player.call(&"sync_from_motor")
+			player.call(&"face", Vector2.UP)
+			await _frames(6)
+			scene.call(&"open_build")
+			for tries: int in 40:
+				if build.get(&"chosen") == &"clay_wall":
+					break
+				build.call(&"step", 1)
+			build.call(&"point_at", best)
+			print("tools/capture: the full map's words at %s: %s" % [best, build.call(&"why_not")])
+			await _frames(4)
 		_:
 			await _frames(3)
 

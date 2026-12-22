@@ -38,10 +38,13 @@ static func fill(game_state: Node, area: Node, most: int = 500, lit: bool = fals
 				free.append(at)
 	# The kinds are dealt out across the zone, not in blocks: the list is walked seven places at
 	# a time, so lamp posts, benches, gates, hedges and fences stand mixed.
+	# A map that holds more than five hundred (N8: the Ploughlands) gets the lists as many times
+	# over, so the share of standing things to paths stays what it is at five hundred.
 	var kinds: Array[StringName] = []
-	for part: Array in (STANDING_LIT if lit else STANDING):
-		for i: int in int(part[1]):
-			kinds.append(part[0])
+	for time: int in maxi(1, ceili(float(most) / 500.0)):
+		for part: Array in (STANDING_LIT if lit else STANDING):
+			for i: int in int(part[1]):
+				kinds.append(part[0])
 	var done: int = 0
 	var standing: int = mini(mini(kinds.size(), free.size()), most)
 	for i: int in standing:

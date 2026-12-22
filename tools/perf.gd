@@ -33,6 +33,11 @@ const SPOTS: Array = [
 	["old_wood_500", "crowd", "12:00"],
 	["old_wood_500_night", "crowd", "22:00"],
 	["old_wood_fires", "fires", "22:00"],
+	["ploughlands", "ploughlands", "12:00"],
+	["ploughlands_night", "ploughlands", "22:00"],
+	["ploughlands_full", "plough_full", "12:00"],
+	["ploughlands_full_night", "plough_full", "22:00"],
+	["ploughlands_fires", "plough_fires", "22:00"],
 	["quarry_deep", "deep", "12:00"],
 	["keep", "keep", ""],
 	["crypt", "crypt", ""],
@@ -395,6 +400,8 @@ func _measure_spot(spot_name: String, scenario: Dictionary, hour: String) -> voi
 		entry["walking_redraws_per_frame"] = _draws_per_frame(WALK)
 	var picture: Image = root.get_texture().get_image()
 	picture.save_png(_out_dir.path_join("%s.png" % spot_name))
+	if scenario.has("cross"):
+		entry["crossing"] = await _cross(area, scenario["cross"][0], scenario["cross"][1])
 	if not _quick:
 		entry["ablations"] = await _ablate(area, float(entry["standing"]["frame_ms_median"]))
 	entry["frame_parts"] = _frame_parts(area)
@@ -407,6 +414,9 @@ func _measure_spot(spot_name: String, scenario: Dictionary, hour: String) -> voi
 	_line("  standing: %s" % _summary(entry["standing"]))
 	if entry.has("walking"):
 		_line("  walking:  %s" % _summary(entry["walking"]))
+	if entry.has("crossing"):
+		_line("  the camera crossing the map: frame %.3f ms median (p95 %.3f, worst %.2f)" % [entry["crossing"]["frame_ms_median"],
+			entry["crossing"]["frame_ms_p95"], entry["crossing"]["frame_ms_max"]])
 	_line("  redraws per frame, standing: %s" % JSON.stringify(entry["redraws_per_frame"]))
 	_line("  its _ready again, in parts (ms): %s" % JSON.stringify(entry["ready_parts"]))
 	_line("  the area's _process, in parts (ms a frame): %s" % JSON.stringify(entry["frame_parts"]))
@@ -416,6 +426,30 @@ func _measure_spot(spot_name: String, scenario: Dictionary, hour: String) -> voi
 		for part: Dictionary in parts.slice(0, 12):
 			_line("  without %-40s saves %6.3f ms (median %.3f; scripts %.3f, drawing %.3f), draw calls %d" % [part["what"], part["saves_ms"],
 				part["frame_ms_median"], part["scripts_ms_median"], part["drawing_ms_median"], part["draw_calls"]])
+
+
+## The camera taken across the map (N8: a scenario's "cross", from one cell to another): the
+## hero is put a little further along the line each frame, far faster than he walks, so every
+## part of the map scrolls through the window; each frame's time. He is put back afterwards.
+func _cross(area: Node, from: Vector2i, to: Vector2i) -> Dictionary:
+	var player: Node = area.get(&"player")
+	var motor: RefCounted = player.get(&"motor")
+	var home: Vector2i = motor.get(&"cell")
+	var deltas: Array[float] = []
+	var last: int = Time.get_ticks_usec()
+	for i: int in WALK:
+		var along: float = float(i) / float(WALK - 1)
+		motor.call(&"place", Vector2i((Vector2(from) + Vector2(to - from) * along).round()))
+		player.call(&"sync_from_motor")
+		await process_frame
+		var now: int = Time.get_ticks_usec()
+		deltas.append((now - last) / 1000.0)
+		last = now
+	deltas.remove_at(0)
+	motor.call(&"place", home)
+	player.call(&"sync_from_motor")
+	await process_frame
+	return {"frames": WALK, "frame_ms_median": _quantile(deltas, 0.5), "frame_ms_p95": _quantile(deltas, 0.95), "frame_ms_max": deltas.max()}
 
 
 ## Frames drawn as fast as they go: the frame time between pictures, the engine's monitors.

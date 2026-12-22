@@ -4,7 +4,9 @@ extends SceneTree
 ## is how a reader sees where the ground can be dug (and, from N7, built on).
 ## Needs a window:
 ##   godot --path . -s res://tools/zone_picture.gd -- <output_dir>
-## It writes zone_<area>.png for each map in data/rules/zones.json. It saves nothing and plays
+## It writes zone_<area>.png for each map in data/rules/zones.json, or only for the maps named
+## after the folder; with the word "plain" it also writes map_<area>.png, the same picture with
+## no tint (N8: the whole of the Ploughlands). It saves nothing and plays
 ## nothing. A -s script compiles before the autoloads exist, so GameState is looked up at
 ## runtime and the area is never named by its class.
 
@@ -50,7 +52,14 @@ func _start() -> void:
 	var out_dir: String = args[0]
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	var game_state: Node = root.get_node("GameState")
+	var plain: bool = args.has("plain")
+	var only: Array[StringName] = []
+	for i: int in range(1, args.size()):
+		if args[i] != "plain":
+			only.append(StringName(args[i]))
 	for area_id: StringName in (game_state.call(&"zone_rules") as RefCounted).call(&"areas"):
+		if not only.is_empty() and not only.has(area_id):
+			continue
 		game_state.call(&"clear")
 		game_state.call(&"new_game")
 		(game_state.call(&"mine") as RefCounted).set(&"number", 1)
@@ -90,6 +99,10 @@ func _start() -> void:
 		var mist: Node = scene.get(&"mist")
 		if mist is CanvasItem:
 			(mist as CanvasItem).visible = false
+		if plain:
+			await _frames(6)
+			var whole: String = out_dir.path_join("map_%s.png" % area_id)
+			print("tools/zone_picture: %s (%s)" % [whole, error_string(root.get_texture().get_image().save_png(whole))])
 		var tint: Tint = Tint.new()
 		tint.zone = scene.get(&"zone")
 		tint.z_index = 100
