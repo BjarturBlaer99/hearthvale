@@ -2606,3 +2606,81 @@ reachability, timing, hit, rule, number or save changed, and no map was baked ag
   corrugated shacks, road signs, cars, warning signs, drums of waste, craters, gas masks, glowing
   things, guns or shelters; the engine is a lamp on a tripod, not a robot or a suit of armour; the
   title names no war.
+
+## The wasteland pivot, N4: thirst and scarcity (2026-12-22; `docs/progress/N4-plan.md`)
+Built on the user's words "finish all milestones" and "finish the game". **Every line here is a
+working choice, not the user's approval, and theirs to change.** The numbers are in the plan's "As
+built", in one table.
+- **The save is version 7 and lives in `user://saves/wasteland/`**, inside the same `user://`
+  folder (the two lines of `project.godot` that pin it are untouched). The cosy game's save,
+  `user://saves/slot_1.json` with its backup, is never written, moved or removed: `SaveSystem`
+  refuses any such act on a file lying directly in the cosy folder (`SaveFiles.is_kept_apart()`),
+  and a test holds it in a folder of its own. Every slot (1, 900, 901, 956, 957) is in the new
+  folder. The title offers only what is there. The cosy save is not copied or converted: decision
+  11 of the pivot ("the new game starts new").
+- **A save carries `"game": "wasteland"`,** and a version 6 save put in the new folder by hand
+  still loads (the migration marks it). A v6 save has eaten, has searched nothing and starts with
+  a full thirst bar.
+- **`land` is a section of its own, by map:** the homestead's cleared, lying and standing cells
+  moved to `land.homestead` (a pure `Land`, `core/land/`); buildings, hay, animals, furnaces and
+  chests stay under `homestead`. N6 and N7 add maps and a `dug` field, each read with a default,
+  so they need no new version.
+- **Thirst is a bar of 100 that only ever makes work dearer.** It never takes a heart, never ends
+  a day, never slows his walk and never kills: the pivot's decision 7 ("thirst") read as gently as
+  it can be, since nobody has played it. Thirsty work costs a quarter more energy, parched half
+  more. Sprinting's cost rises with it as every cost does.
+- **Thirst runs with the clock and with work.** Where the clock stands (the keep, the crypt, the
+  cellar, the cistern, a menu, a conversation) only work dries him.
+- **The flask lies in the farmhouse at (3, 7)**, beside the axe, the hoe, the can and the seeds:
+  everything a newcomer needs is in one row. It is carried, never on the item bar.
+- **R drinks** (the action `drink`; a pad's right trigger): a key of its own, because the item bar
+  is for what is held in the hand and the Tab menu is two key presses away from a drink.
+- **Clean water and foul water.** A well is clean: a right click drinks his fill and fills the
+  flask. A pond, a stream and the marsh are foul: the flask takes Ditch Water, which is never
+  drunk (R skips it, the Tab menu says "boil it first"), and the hearth boils it one for one. So
+  foul water never needs a sickness rule.
+- **The names are plain and ours:** "Sweet Water" and "Ditch Water" (old country words for water
+  fit to drink and water that is not), "Flask". None is a brand or a made-up word of another game.
+- **Boiling is a recipe that is no dish** (`"plain": true`): it is on the hearth's list from the
+  start, gives no practice at cooking, and a better cook gets no more from it.
+- **A drink is not food.** Only something eaten counts for the night's rest.
+- **A night with nothing eaten gives back three quarters of the bar.** A collapse and staying up
+  until 02:00 cost what they did (half a bar) and are not made worse by hunger.
+- **Searching is a node of its own** (`Searchable`), with a kind for each sort of thing
+  (`data/searchables/`). The roll is `Scavenge.roll()` from the save's own number (the mine's),
+  the day and the place, as `MineRolls` rolls: the same save finds the same things on the same
+  day, and a reload changes nothing.
+- **Four kinds:** the old trunk, the scrap heap, the engine husk and the fallen hut (part of
+  Willowmere's map, with no picture of its own). Trunks, husks and the hut are searched once in a
+  game; a heap again after three mornings. Eighteen stand on seven maps, each on open ground that
+  walls nothing in; none on the homestead (his land is his to clear) and none in the quarry (its
+  rocks are its search).
+- **A trunk, not a crate:** the game's crates are plain props that hold nothing; a thing to search
+  must not look like one. A glint marks one not yet searched, drawn in code, steady.
+- **The pictures are one cell each.** A first try used N3's larger spares (32 px): beside the hero
+  they stood as big as the well, so the 16 px candidates of this phase's own call were used. The
+  trunk stands open once searched and the heap lies low.
+- **Three new materials: Scrap, Engine Wire, Lamp Glass.** Nothing uses them until N6, N7 and N9,
+  and no shop buys them.
+- **Shops are lean by limits, never by prices** (the pivot's decision 9): a ware may say how many
+  deals a day; the count is kept by shop and item and forgotten each morning. Tilda's limits are
+  in her file; Oda's animals have none (a building's room already limits them); the pickaxe has
+  none (he can carry only one).
+- **The coin is the "chit".** A chit is a small stamped brass token the engine yards paid a day's
+  work with: a made token of payment, with a stamp, that people went on trading when the engines
+  stopped. It is not a found object used as money (no bottle tops, shells, bolts or the like), and
+  the word is plain English for a voucher. The id stays `coin`.
+- **No villager says why the shelves are thin, and no quest, tip or line was rewritten** beyond
+  "coin" to "chit": the words are N10's and N11's.
+- **Help and tips:** an eighth topic, "Water, food and searching"; three tips (the flask on taking
+  it, thirsty, and something to search within three cells). A save without the tips list has seen
+  them all, as before.
+- **The Tab menu's box is 60 px wider** so a dish's line can say what it quenches as well.
+- **`tools/play_days.gd` takes the flask, drinks, stops at the well and eats before bed;** it does
+  not boil.
+- **Art:** one PixelLab call (10 generations): the flask, both waters, scrap, wire, glass, the
+  chit and the things to search. Six colours joined the palette under `# scavenge:` (267).
+- **Every new name and thing was checked against the games the user named** (the plan's section
+  on it): no canteen brand, no purified or irradiated water, no caps, no junk-as-money, no
+  loot boxes with a lock-picking screen, no terminals; searching is one right click and a line of
+  words.

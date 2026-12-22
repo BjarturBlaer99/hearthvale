@@ -583,6 +583,16 @@ though the game is called Tabbyhollow (2026-12-04): `project.godot` sets
 the folder the old name gave it (`tests/ui/game_name_test.gd`). Never change that name: the player's
 saves, backups, settings and playtest slots would seem to vanish.
 
+**Two games share that folder (the wasteland pivot, N4, 2026-12-22):** the new game's saves are in
+`user://saves/wasteland/` (`SaveSystem.SAVE_DIR`; every slot: 1, 900, 901, 956, 957), and the cosy
+game's stay in `user://saves/` (`SaveSystem.COSY_DIR`), where the game on the branch `cosy-version`
+reads them. **Nothing in the new game writes, moves or removes a file lying directly in the cosy
+folder:** every write, copy, move and removal in `SaveSystem` asks `_kept_apart(path)`
+(`SaveFiles.is_kept_apart()`, pure: the file's folder is the cosy folder itself) and refuses with an
+error. `save_dir` and `cosy_dir` are vars a test points at folders of its own
+(`tests/autoload/wasteland_save_test.gd`, which never names the real file). The title lists only
+`save_dir`.
+
 ```json
 { "version": 4, "hearts_max": 3, "health": 5, "heart_pieces": 0, "play_time": 754.25,
   "day": 3, "minute": 870.5, "energy": 100.0,
@@ -645,6 +655,22 @@ a cell, until the area places them. Bump `version` on breaking changes and add a
   `SaveSystem._v5_to_v6()` gives an older save an overgrown homestead and moves nothing: the home is the
   same area and the plot's cells are the field's clear corner. A test loads a real version 5 save made
   inside the old cottage (`tests/fixtures/saves/v5_in_the_old_cottage.json`).
+- **Version 7** (the wasteland pivot, N4, 2026-12-22; §31) added:
+  - `game`: `"wasteland"` (`SaveFiles.GAME_MARK`), the mark of the new game;
+  - `thirst` (a number; missing, a full bar), `ate` (whether he has eaten today; missing, true);
+  - `searched`: a place (`"<area>/<x>,<y>"`, `Scavenge.place()`) to the day it was searched;
+  - `shops`: `{ "day": 4, "bought": { "tilda": { "bread": 2 } } }`, what was bought today (§21); a
+    count from another day is forgotten as it loads;
+  - `land`: `{ "homestead": { "cleared": [...], "lying": {...}, "standing": {...} } }`, the ground
+    of each map he changes, by map (`Land`, `core/land/`, pure). **The homestead's cleared, lying
+    and standing cells moved here from `homestead`,** which keeps `buildings`, `hay`, `animals`,
+    `furnaces` and `chests`. A later phase adds a map (`land.<area>`) or a field (`dug`), each read
+    with a default: no new version.
+  - `SaveSystem._v6_to_v7()` marks an older save, moves the three layers, and gives it a full
+    thirst bar, a day already eaten in, nothing searched and full shelves. Tests load two real
+    version 6 saves (`v6_a_yard_on_the_farm.json`, `v6_buildings_before_animals.json`).
+  - A test that reads the land's cells from a save's dictionary goes through
+    `tests/support/saved_land.gd` (`SavedLand.whole()`), which gives them back in the old shape.
 
 ## 10. Testing
 Every class in `core/` has gdUnit4 tests. Areas get layout tests (reachability from the spawn with the real
@@ -1175,6 +1201,12 @@ run headless; see CLAUDE.md for the command and gotchas.
   (`end_the_day()`) goes the same way, so it costs the same.
 - **The HUD:** the area shows the `EnergyBar` and keeps it to `energy_changed`; a line of words says when he
   crosses into being tired or too tired to run.
+- **Since N4 (§31):** `energy_cost()` and sprinting's cost are multiplied by `GameState.thirst_factor()`,
+  and every point of energy spent dries him a little. **A night's sleep fills the bar only if he ate
+  that day** (`GameState.ate_today`, set by `eat()` of anything that is not a drink; saved as `ate`):
+  otherwise `EnergyRules.slept_energy()` gives `sleep.unfed_share` of it (0.75), `GameState.slept_hungry`
+  is true and the farmhouse says `AreaController.SLEPT_HUNGRY_WORDS`. A collapse and the day running
+  out are as they were.
 
 ## 18. Food and cooking
 - **Food is an item type** (`food`), whose `stats` say the `energy` it gives and the `hearts` it mends (0.5 is
@@ -1201,6 +1233,11 @@ run headless; see CLAUDE.md for the command and gotchas.
   conversation).
 - **Meals from crops** (P3c) are five more recipes and four more food items: no code. The hearth's
   conversation lists six dishes, so a conversation's answers scroll (§12).
+- **Drinks and what quenches (N4, §31):** an item of type `drink` (Sweet Water, Ditch Water) is listed
+  with the food and drunk as food is eaten, but is no meal. Any food or drink may say `thirst` in its
+  `stats` (`Food.thirst_of()`; `gives_text()` adds "+15 water"); one that says `foul` is never eaten
+  or drunk ("boil it first"). **A recipe marked `"plain": true`** is no dish: it gives no practice at
+  cooking and a better cook gets no more from it (`Cooking`); `boiled_water` is the one there is.
 
 ## 19. Hours and night
 - **Hours are data** (`data/rules/hours.json`): `places` (a place's id, when its door is open, and the words
@@ -1330,6 +1367,15 @@ run headless; see CLAUDE.md for the command and gotchas.
   says she buys what he grows and what he digs out of the quarry.
 - **Tools:** `tools/playtest.gd -- market` starts at her counter with coins and a harvest; `tools/capture.gd`
   has the actions `shop_buy`, `shop_sell`, `shop_ore` (her list with a pack from the quarry) and `meals`.
+- **Lean shelves (N4):** a ware of `sells` may say `daily` (how many deals a day; 0 or missing is no
+  limit), and a shop `seeds_daily` (the same for each seed). `Shop.wares()` gives each ware its
+  `shop` and `daily`; `left_today(ware, bought)` is what is left (`Shop.ENDLESS`, -1, with no limit),
+  `is_sold_out()`, and `why_not_buy(..., bought)` answers `Shop.SOLD_OUT` ("Sold out until
+  tomorrow.") before any other reason. `ware_line()` words a line: "Bread: 6 chits (2 left)",
+  "Bread: sold out". `GameState.buy()` counts a deal by shop and item (`bought_today()`,
+  `left_today()`); `start_next_day()` forgets the counts; the save keeps them with their day
+  (`shops`). Tilda's limits are in `data/shops/tilda.json`; Oda has none. **The coin is shown as
+  "Chit"** (the item's `name`; the id is `coin`), so every line says "chits".
 
 ## 22. The story over days
 P4a (`docs/progress/P4-plan.md`). The story is still data; what is new is three small things data may say, a
@@ -2120,3 +2166,83 @@ buildings, under "Buildings" below. **Phase 4 is built** (2026-11-19): animals, 
   overgrowth), `tests/world/homestead_tune_test.gd` (the tunes), `tests/autoload/homestead_save_test.gd`,
   and `tests/core/homestead/` (`Homestead`, `HomesteadRules`). The suites that worked the village's plot work the
   field's clear corner (`PLOT = Vector2i(22, 17)`).
+
+## 31. Thirst and searching
+The wasteland pivot's N4 (2026-12-22; `docs/progress/N4-plan.md`). Every number is a working choice.
+
+### Thirst
+- **The rules are data** (`data/rules/thirst.json`, the `thirst` rule set of
+  `docs/data/rules.schema.json`): `maximum`, `per_hour`, `per_energy`, `night`, `thirsty` (`below`,
+  `cost`), `parched` (`cost`) and `flask` (how many drinks it holds).
+- **`ThirstRules`** (`core/thirst/`, pure) reads them: `after_time()`, `after_work()`,
+  `after_night()`, `after_drink()` (each kept between nothing and a full bar by `kept()`),
+  `is_thirsty()`, `is_parched()`, `wants_drink()`, `cost_factor()`, and the flask's sums: `room()`
+  and `filled(kind, sweet, ditch)`. `problems()` checks a set of rules at load. It holds the words
+  said (`DRANK_WORDS`, `WELL_*`, `DITCH_*`, `FOUL_WORDS`, `THIRSTY_WORDS`, `PARCHED_WORDS`).
+- **`GameState`** holds `thirst` (saved since version 7). `set_thirst()` keeps it in its bounds and
+  emits `EventBus.thirst_changed` when it has moved a whole point. The clock moving on
+  (`advance_time()`; setting the hour outright dries nothing) takes `per_hour`; `spend_energy()` takes `per_energy` for each
+  point spent; `start_next_day()` takes `night`. `thirst_factor()` is what work costs more
+  (`energy_cost()` and sprinting multiply by it). **Nothing here touches hearts, speed or timing,
+  and no thirst ends a day.**
+- **The flask** (`flask`, type `flask`: carried, never on the item bar; the pickup `Flask` in
+  `home.tscn` at (3, 7), flag `took_flask`) holds `flask` drinks, Sweet Water and Ditch Water
+  together (both of type `drink`, each stacking to that many). `GameState.has_flask()`.
+- **Water in the world:** `AreaController.water_in_front()` is `ThirstRules.CLEAN` for a well (the
+  map's well prop, or a standing building that `fills_can`), `FOUL` for a water cell, else empty;
+  `water_prompt()` words it ("Drink", "Drink and fill the flask", "Fill the flask") and
+  `use_water()` does it through `GameState.use_water(kind)`: at a well he drinks his fill and the
+  flask is filled with Sweet Water; at foul water the flask takes Ditch Water and he drinks
+  nothing. It is a right click, tried after everything else he could be interacting with; the can
+  is still filled by the can's own use.
+- **Drinking:** the action `drink` (R; a pad's right trigger; `tools/setup_input_map.gd`) calls
+  `AreaController.drink()`: `GameState.drink()` takes one Sweet Water, or says why not (not
+  thirsty, nothing fit to drink, only foul water). The Tab menu's Food list shows both waters;
+  choosing Sweet Water drinks it, and Ditch Water is refused with `FOUL_WORDS`.
+- **Boiling** is the recipe `boiled_water` (§18): 1 Ditch Water makes 1 Sweet Water, at the hearth.
+- **The HUD:** `ThirstBar` (`ui/thirst_bar.gd`, drawn in code) under the energy bar in the corner
+  box, 40 by 3, blue, and the energy bar's red under the rules' `thirsty.below`. The area says
+  `THIRSTY_WORDS` and `PARCHED_WORDS` once as he crosses each line. The controls hint ends
+  "R: drink".
+
+### Searching
+- **A kind of thing to search is a file in `data/searchables/`**
+  (`docs/data/searchable.schema.json`): `name` (as it is said: "old trunk"), `look` (a frame of
+  `gameplay/art/searchables.png`, or "" for something that is part of the map), `picks` (how many
+  rolls), `returns` (mornings until it can be searched again; 0 is never) and `table` (entries of
+  `item`, `count` or `[least, most]`, and `weight`). The four: `trunk`, `heap`, `husk`, `hut`.
+  **A new kind is data, and a frame if it has a look of its own.**
+- **`Scavenge`** (`core/scavenge/`, pure): `place(area, cell)` names a place; `roll(number, day,
+  where, kind)` picks from the table with a generator seeded by `seed_for()` (the save's own number,
+  `GameState.mine().number`, the day and the place, as `MineRolls` seeds a floor), joining picks of
+  the same item; `is_searched()` and `days_left()` read the day it was searched against `returns`;
+  `found_text()` words what was found; `problems()` is run by the registry on every kind.
+- **`GameState.search(area, cell, kind)`** rolls, hands each thing over through `give_item()` (so
+  what a full pack can't take lies at his feet as a `LeftItem`), keeps the day in `searched`, emits
+  `EventBus.place_searched`, and returns what was found. `is_searched()` asks.
+- **`Searchable`** (`gameplay/interactables/searchable.gd`) is the node, in an area's
+  `Interactables`, at its cell's top-left, with `kind`. `prompt()` is "Search the old trunk" or ""
+  when there is nothing to find; `use()` searches and returns the words; `shown_frame()` is its
+  picture now (a trunk stands open and a heap lies low once searched; a husk is dimmed). One with
+  a picture fills its cell (`occupies()`: the area marks the cell occupied as it loads); one
+  without (the hut) adds no collision. One not yet searched shows a small steady glint, drawn in
+  code. The area finds it with what he faces, says the words, plays `search` and holds up the
+  first thing found.
+- **Where they are** (eighteen): Hearthvale's old cottage yard (a trunk and a heap), the North
+  Fields, the South Field and the Old Wood (trunks, heaps and husks), Willowmere (heaps and the
+  fallen hut), the ruin's cellar and the cistern (a trunk each). Each stands on open ground with
+  no Decor tile under it, in no way in, with a cell to search it from, and the open cells round
+  it still reach one another (`tests/world/thirst_world_test.gd` checks all eighteen). None is on
+  the homestead or in the quarry.
+- **Tips and help:** a tip may say `thirst_below` and `near` (a kind of thing within
+  `AreaController.NEAR_CELLS` of him; `things_near()` lists `"searchable"`), and its `area` may be
+  a list (`Tips`, `docs/data/tip.schema.json`). The topic `data/help/water.json`.
+- **Tools:** `tools/playtest.gd` gives every scenario the flask and four Sweet Water, takes
+  `thirst=<n>`, and has `thirst` (the village's well, thirsty, two Ditch Water) and `search` (by
+  the cottage's trunk and heap); `tools/capture.gd` shots 285 to 304; `tools/play_days.gd` takes
+  the flask, drinks on the way, stops at the village's well and eats before bed.
+- **Tests:** `tests/core/thirst/thirst_rules_test.gd`, `tests/core/scavenge/scavenge_test.gd`,
+  `tests/core/land/land_test.gd`, `tests/autoload/thirst_state_test.gd`,
+  `tests/autoload/wasteland_save_test.gd` (version 7, the migration, the cosy save never touched),
+  `tests/world/thirst_world_test.gd`, `tests/ui/thirst_bar_test.gd`, and the daily limits in
+  `tests/core/shop/shop_test.gd` and `tests/world/food_test.gd`.
