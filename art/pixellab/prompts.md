@@ -1379,3 +1379,42 @@ charred brown, and `ef8924`, the flame's orange. The palette is 278 colours**):
   ones, eight wall tops seen from above, a plank wall, a timber wall, a woven wall, a rubble wall,
   two walls with a slit or an end and a plate wall with a brace: spares for N8 and N10, where a settlement may want a
   second door, a wall of planks or a cold fire ring).
+
+## Wasteland N8 (2026-12-22; `docs/progress/N8-plan.md`): the Ploughlands
+
+The great hulks that stand on the wide new map (working choices, not the user's approval). **Seven
+of the eight are spares already paid for**: N3's raw candidates were looked at first
+(`art/pixellab/wasteland-n3/R3/`, 64 candidates at 32 px, and `R4/`, 16 at 48 px), and seven pieces of dead ironwork among
+them stand as they are, so no call was made for them. **One call** was made for the map's landmark,
+the Great Plough, which is eight cells wide and was in no spare. Raw output under
+`art/pixellab/wasteland-n8/P1/` (`frame_00.png` to `frame_03.png`, and a `sheet.png` of the four);
+the style picture is `art/pixellab/wasteland-n8/style/s128_ironwork.png` (eight of N3's raw pieces,
+R4 13, R3 14, R3 13, R4 09, R3 12, R3 58, R3 25 and R3 31, pasted at their own scale on a clear
+128 by 128 canvas, since a 128 px style picture sets the size of what comes back). The words given
+to PixelLab name no place, person or project. The balance before: 1,099. After: **1,089** (10
+spent; 270 spent in the pivot so far; the month refills on 2026-12-28). The object
+(`d2861cad-e5fa-49d4-8188-bd4936508036`, job `280366ed-1689-4b03-89d1-729f9b3db293`) is still marked
+"review" on PixelLab: nothing was selected or dismissed there.
+
+| # | Tool, mode | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| P1 | `create_1_direction_object`, 4 candidates at 128 px | "one single huge dead ploughing engine half sunk in dry earth, long dead and rusted, as wide as the canvas, seen from its long side, tiny weathered survival RPG sprite, top-down three-quarter view, chunky readable shape, dark outline, warm earthy colours, light from the top left" Each candidate its own thing: 0) "one single huge dead ploughing engine as wide as the canvas, seen from its long side: a long low hull of rusted riveted iron plate on great spoked iron wheels half sunk in dry earth, a row of five huge curved plough blades along its lower side dug into the ground, a short broken smokestack at one end, no windows, no person" 1) "one single great rusted plough of the old engines as wide as the canvas, seen from its long side: a long heavy iron beam carried on two huge spoked iron wheels, a row of big curved plough shares hanging under it and buried in the dry earth, a boxy riveted boiler at one end with a bent stack, long dead, half buried" 2) "one single enormous dead field engine as wide as the canvas, seen from its long side: a long rusted iron body like a boiler on its side with riveted bands, three huge iron wheels sunk to their hubs in dry earth, a gang of great curved plough blades at the back, a broken chimney, dust and rust, no person" 3) "one single long dead iron ploughing machine as wide as the canvas, seen from its long side, tilted and half sunk in dry cracked earth: riveted rusty plates, one huge toothed wheel at the front, a row of great hooked plough blades along its side, a fallen smokestack lying beside it, no windows, no person" | view top-down, no palette, one style picture (`s128_ironwork.png`, uploaded) | 10 | object `d2861cad-e5fa-49d4-8188-bd4936508036`, four candidates |
+
+**What became what in the game** (by `n8_build.py`, kept with the session's notes in
+`wasteland-n8-scripts/`; it reads the palette as N7 left it, from commit c12234c, so it can be run
+again; each piece lifted and dusted as N2's were, then snapped to the nearest palette colour that
+is not a green, within 0.040 in OKLab, as N3's ironwork was; **no colour was farther, so the
+palette did not change: still 278 colours**):
+- **`world/tiles/hulks.png`, a new sheet, seven frames of 48 by 48** (`HulkArt.FRAMES`), each a
+  candidate of N3's at its own size (32 px from R3, 48 px from R4), cut to what is drawn, its
+  lowest pixels on row 46 of its frame, centred:
+  `digging_wheel` (N3 R4 13), `great_gear` (R3 13), `split_boiler` (R3 14), `crane` (R3 31),
+  `water_tower` (R3 24), `tank` (R3 36), `stack_boiler` (R3 25). **One hand edit by script:** the
+  water tower's tank held blue water (`667a89` and two pale glints); it is painted as an empty dark
+  tank (`241e19`, `362314`), since the valley's water is low and this tower is dry.
+- **`world/tiles/great_plough.png`, a new picture, 128 by 72:** P1's candidate 0, cut to its
+  painted box and stood with its lowest pixels on row 70.
+- **Not used:** P1's 1, 2 and 3 (a plough on two wheels, a boiler on three wheels, and a plough
+  tilted and half sunk, which is kept as a spare for a second great wreck in N10). Of N3's spares
+  nothing with tyres, a motor car's shape or a warning sign was used: those would read as another
+  game's wasteland.
