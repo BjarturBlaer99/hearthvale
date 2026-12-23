@@ -4,7 +4,8 @@ extends GdUnitTestSuite
 ## its rise; the way in and back from both sides; the great hulks that stand on it and are
 ## searched; what else is there to search; its monsters by day and by night; its dead lamp
 ## posts and dead watch engines; its tune; digging and a camp there; and that it has no
-## villagers, forage or chests of the story's.
+## forage or chests of the story's. Since N10 two gleaners camp in its waystation (the two
+## Lampmoths that roosted there moved to the north bank of the Cut): tests/world/new_story_test.gd.
 
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 
@@ -53,7 +54,7 @@ const TO_SEARCH: Array = [
 const BY_DAY: Array = [
 	["SlimeA", &"slime", Vector2i(6, 7)], ["SlimeB", &"slime", Vector2i(12, 6)], ["SlimeC", &"slime", Vector2i(40, 38)],
 	["SlimeD", &"slime", Vector2i(37, 35)], ["SlimeE", &"slime", Vector2i(15, 37)], ["SlimeF", &"slime", Vector2i(61, 5)],
-	["BatA", &"bat", Vector2i(16, 17)], ["BatB", &"bat", Vector2i(20, 17)], ["BatC", &"bat", Vector2i(70, 40)],
+	["BatA", &"bat", Vector2i(27, 1)], ["BatB", &"bat", Vector2i(39, 1)], ["BatC", &"bat", Vector2i(70, 40)],
 	["GoblinArcherA", &"goblin_archer", Vector2i(43, 11)], ["GoblinArcherB", &"goblin_archer", Vector2i(67, 38)],
 ]
 const BY_NIGHT: Array = [
@@ -594,10 +595,11 @@ func test_each_is_taken_once_goes_in_its_slot_and_never_lies_there_again() -> vo
 
 # --- Nobody lives here ------------------------------------------------------------------
 
-func test_it_has_no_villagers_forage_chests_or_creatures_of_the_cosy_game() -> void:
+func test_it_has_no_forage_chests_or_creatures_of_the_cosy_game_and_only_the_gleaners_live_here() -> void:
 	var land: AreaController = _arrive()
 	for child: Node in land.interactables.get_children():
-		assert_bool(child is Villager).override_failure_message("%s: nobody lives here" % child.name).is_false()
+		if child is Villager:
+			assert_bool(["GleanerMaud", "Nell"].has(String(child.name))).override_failure_message("%s: only the two gleaners camp here" % child.name).is_true()
 		assert_bool(child is ForageSpot).override_failure_message("%s: nothing grows to gather" % child.name).is_false()
 		assert_bool(child is Chest).override_failure_message("%s: no chest" % child.name).is_false()
 		assert_bool(child is Critter).override_failure_message("%s: no creatures" % child.name).is_false()
@@ -607,12 +609,13 @@ func test_it_has_no_villagers_forage_chests_or_creatures_of_the_cosy_game() -> v
 			assert_bool(LYING.any(func(row: Array) -> bool: return str(row[0]) == String(child.name))).override_failure_message("%s: only the scavenged weapons lie here" % child.name).is_true()
 	assert_object(land.plot).override_failure_message("no plot to farm").is_null()
 	assert_object(land.animals).is_null()
-	# No quest, no conversation but its sign's, and no shop names this map.
+	# Since N10 the story sends him here (the main quest's "road" step, and Oda's eggs), and the
+	# gleaners speak of it; no quest asks for anything the map alone holds but a meeting.
+	var named: Array = []
 	for quest: Dictionary in DataRegistry.entries(&"quests"):
-		assert_bool(JSON.stringify(quest).contains("ploughlands")).override_failure_message("the story never needs this map (%s)" % quest["id"]).is_false()
-	for talk: Dictionary in DataRegistry.entries(&"dialogue"):
-		if str(talk["id"]) not in ["sign_ploughlands", "sign_east_road"]:
-			assert_bool(JSON.stringify(talk).to_lower().contains("ploughlands")).override_failure_message("only the two signs name it (%s)" % talk["id"]).is_false()
+		if JSON.stringify(quest).to_lower().contains("ploughlands"):
+			named.append(str(quest["id"]))
+	assert_array(named).override_failure_message("the quests that name this map").is_equal(["a_place_of_your_own", "eggs_for_tilda"])
 
 
 func test_its_scrub_thorn_rubble_and_timber() -> void:

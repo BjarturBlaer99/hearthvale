@@ -51,3 +51,13 @@ static func to_the_loose(area: AreaController) -> void:
 	while motor.is_attacking() and (motor.state as PlayerAttackState).progress() < (motor.state as PlayerAttackState).blow:
 		motor.step(Vector2.ZERO, 1.0 / 60.0)
 	area.player.sync_from_motor()
+
+
+## Brings a game past the main quest's guide (the wasteland pivot's N10: sweet water, scrap,
+## clay, a watch fire and the gleaners' camp), as a hero who has done those five things. The
+## story's own flags (a first crop in, Bram's promise, the Vigil's fall) then move the journal
+## as they always did. Call it after GameState.new_game().
+static func past_the_guide() -> void:
+	for item: StringName in [&"sweet_water", &"scrap", &"clay", &"watch_fire"]:
+		GameState.found[item] = true
+	GameState.set_flag(&"met_gleaners", true)

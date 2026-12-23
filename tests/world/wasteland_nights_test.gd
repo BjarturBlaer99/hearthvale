@@ -311,7 +311,7 @@ func test_the_words_that_named_them_name_them_anew() -> void:
 	assert_str(FileAccess.get_file_as_string("res://data/dialogue/old_henrik.json")).contains("Straylights, we called them.")
 	assert_str(FileAccess.get_file_as_string("res://data/dialogue/sign_chapel.json")).contains("BOUND THE PALL WITH LIGHT.")
 	assert_str(FileAccess.get_file_as_string("res://data/dialogue/sign_keep_warden.json")).contains("THE VIGIL WAKES")
-	assert_str(FileAccess.get_file_as_string("res://data/dialogue/ending_keep.json")).contains("The Iron Vigil lies still")
+	assert_str(FileAccess.get_file_as_string("res://data/dialogue/ending_keep.json")).contains("The Iron Vigil's lamp goes dark")
 	assert_str(FileAccess.get_file_as_string("res://data/dialogue/ending_crypt.json")).contains("The Pall is gone")
 
 

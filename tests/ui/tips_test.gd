@@ -111,6 +111,7 @@ func test_each_tip_is_the_one_its_moment_brings() -> void:
 		context["seen"] = IDS.duplicate()
 		assert_dict(Tips.next(tips, context)).override_failure_message("%s never twice" % id).is_empty()
 	# The first is for a new player only: once the farmhouse is reached, the village says nothing.
+	GameState.set_flag(&"took_flask", true)
 	GameState.set_flag(&"took_hoe", true)
 	GameState.set_flag(&"took_watering_can", true)
 	GameState.set_flag(&"took_first_seeds", true)

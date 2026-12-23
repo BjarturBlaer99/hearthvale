@@ -201,7 +201,7 @@ func test_a_site_stands_the_next_morning_through_a_save() -> void:
 	assert_array(_finished).is_equal([[&"well", false]])
 	assert_bool(GameState.is_built(&"well")).is_true()
 	assert_array(_heard).contains([&"built"])
-	assert_array(Array(farm.hud.notice_lines())).contains(["The Well stands on your farm."])
+	assert_array(Array(farm.hud.notice_lines())).contains(["The Well stands on your steading."])
 	assert_array(Array(GameState.morning_news)).override_failure_message("said once").is_empty()
 	# A morning that comes while he is away is said where he next arrives.
 	GameState.add_item(&"silo_kit")
@@ -209,10 +209,10 @@ func test_a_site_stands_the_next_morning_through_a_save() -> void:
 	farm.free()
 	_area = null
 	GameState.start_next_day()
-	assert_array(Array(GameState.morning_news)).is_equal(["The Silo stands on your farm."])
+	assert_array(Array(GameState.morning_news)).is_equal(["The Silo stands on your steading."])
 	_heard.clear()
 	farm = _load(HOME)
-	assert_array(Array(farm.hud.notice_lines())).contains(["The Silo stands on your farm."])
+	assert_array(Array(farm.hud.notice_lines())).contains(["The Silo stands on your steading."])
 	assert_array(_heard).contains([&"built"])
 	assert_array(Array(GameState.morning_news)).is_empty()
 	# Through a save and back, both stand.

@@ -10,6 +10,8 @@ const AREAS_WITH_VILLAGERS: Array[String] = [
 	"res://world/areas/village/village.tscn", "res://world/areas/elder_house/elder_house.tscn",
 	"res://world/areas/north_fields/north_fields.tscn", "res://world/areas/shop/shop.tscn",
 	"res://world/areas/weaver_house/weaver_house.tscn", "res://world/areas/willowmere/willowmere.tscn",
+	# The wasteland pivot's N10: the two gleaners in the Ploughlands, the liftkeeper in the quarry.
+	"res://world/areas/ploughlands/ploughlands.tscn", "res://world/areas/quarry/quarry.tscn",
 ]
 const STEP: float = 1.0 / 30.0
 
@@ -83,7 +85,7 @@ func test_each_villager_is_a_figure_of_their_own() -> void:
 				assert_bool(Villager.FIGURES.has(villager.figure)).override_failure_message("%s names a figure of the sheet" % villager.name).is_true()
 				assert_bool(figures.has(villager.figure)).override_failure_message("%s shares a figure with %s" % [villager.name, figures.get(villager.figure, "")]).is_false()
 				figures[villager.figure] = villager.name
-	assert_int(figures.size()).override_failure_message("all eight villagers, eight faces").is_equal(Villager.FIGURES.size())
+	assert_int(figures.size()).override_failure_message("all eleven villagers, eleven faces").is_equal(Villager.FIGURES.size())
 
 
 func test_a_villager_with_an_unknown_figure_shows_the_first() -> void:

@@ -50,16 +50,16 @@ func test_a_new_game_has_the_main_quest_in_its_log_and_says_so() -> void:
 	assert_that(Quests.runner.status(QUEST)).is_equal(QuestState.ACTIVE)
 	assert_that(Quests.runner.stage(QUEST)).is_equal(&"settle")
 	assert_array(_announced).is_equal([[QUEST, &"started"]])
-	assert_str(village.hud.notice_text()).override_failure_message("the news shows at the top of the screen").is_equal("New quest: A Place of Your Own")
+	assert_str(village.hud.notice_text()).override_failure_message("the news shows at the top of the screen").is_equal("New quest: One Hearth More")
 	assert_int(Quests.runner.active_count()).override_failure_message("and no other quest").is_equal(1)
 	village.open_pause_menu()
 	village.hud.pause_menu.choose(PauseMenu.QUESTS)
 	var quest_log: QuestLog = village.hud.pause_menu.quest_log
-	assert_array(Array(quest_log.shown_lines())).is_equal(["> A Place of Your Own", "  Back"])
-	assert_str(quest_log.shown_detail()).contains("The old farmstead is yours now").contains("Follow the lane west out of Hearthvale").contains("farmhouse")
+	assert_array(Array(quest_log.shown_lines())).is_equal(["> One Hearth More", "  Back"])
+	assert_str(quest_log.shown_detail()).contains("Elder Bram has given you the steading west of Hearthvale, empty since the engines stopped").contains("follow the lane past the last cottage").contains("farmhouse")
 	assert_str(quest_log.shown_detail()).contains("
-Take the hoe").contains("
-Take the watering can").contains("
+Take the flask").contains("
+Take the hoe and the watering can").contains("
 Take the seeds")
 	assert_array(quest_log.shown_ticks()).override_failure_message("three boxes, none ticked").is_equal([false, false, false])
 	quest_log.close()
@@ -82,7 +82,12 @@ func test_the_quest_follows_the_hero_through_his_first_day() -> void:
 	for found: String in ["Hoe", "WateringCan"]:
 		home.player.motor.place((home.interactables.get_node(NodePath(found)) as ItemPickup).cell())
 		assert_bool(home.interact()).override_failure_message("picking up the %s" % found).is_true()
-	assert_that(Quests.runner.stage(QUEST)).override_failure_message("two of three taken").is_equal(&"settle")
+	assert_that(Quests.runner.stage(QUEST)).override_failure_message("the tools taken: one of three done").is_equal(&"settle")
+	assert_array(Quests.runner.objectives(QUEST).map(func(o: Dictionary) -> bool: return o["done"])).is_equal([false, true, false])
+	# The flask counts since N10: thirst is the first thing the new game teaches.
+	home.player.motor.place((home.interactables.get_node(^"Flask") as ItemPickup).cell())
+	assert_bool(home.interact()).override_failure_message("picking up the flask").is_true()
+	assert_that(Quests.runner.stage(QUEST)).is_equal(&"settle")
 	assert_array(Quests.runner.objectives(QUEST).map(func(o: Dictionary) -> bool: return o["done"])).is_equal([true, true, false])
 	home.player.motor.place((home.interactables.get_node(^"TurnipSeeds") as ItemPickup).cell())
 	assert_bool(home.interact()).is_true()
@@ -93,33 +98,40 @@ func test_the_quest_follows_the_hero_through_his_first_day() -> void:
 	GameState.till_soil(Vector2i(0, 0))
 	assert_that(Quests.runner.stage(QUEST)).is_equal(&"plant")
 	assert_bool(GameState.plant_crop(Vector2i(0, 0), &"turnip")).is_true()
+	# A seed in: the journal goes on to teach the wasteland (water, searching, the shovel, a
+	# fire, the road east), each step done by what he finds. Bram waits at the end of it.
+	assert_that(Quests.runner.stage(QUEST)).is_equal(&"water")
+	assert_str(Quests.runner.journal(QUEST)).contains("Your seed wants water each morning").contains("the can fills at the pond").contains("well in the middle of Hearthvale")
+	Steps.past_the_guide()
 	assert_that(Quests.runner.stage(QUEST)).is_equal(&"bram")
-	assert_str(Quests.runner.journal(QUEST)).contains("Elder Bram").contains("blue-roofed").contains("Water it each morning").contains("the can fills at the pond")
+	assert_str(Quests.runner.journal(QUEST)).contains("Elder Bram").contains("slate-roofed")
 
 	# Elder Bram: refusing leaves the quest where it is; the promise moves it on.
 	var house: AreaController = _load(ELDER_HOUSE)
 	var box: DialogueBox = house.hud.dialogue
 	Steps.stand_before(house, "Bram")
 	house.interact()
-	_say(house, "What lights?")
+	_say(house, "What lamp?")
 	_say(house, "Not me.")
 	_say(house, "Goodbye.")
 	assert_that(Quests.runner.stage(QUEST)).is_equal(&"bram")
 	house.interact()
-	_say(house, "What lights?")
-	_say(house, "I'll keep watch.")
+	_say(house, "What lamp?")
+	_say(house, "I'll go.")
 	assert_str(box.shown_text()).contains("chain taken off the keep's gate").contains("wooden sword")
 	_say(house, "Goodbye.")
 	assert_that(Quests.runner.stage(QUEST)).is_equal(&"keep")
 	assert_str(Quests.runner.journal(QUEST)).contains("training yard").contains("Old Wood")
-	assert_array(_announced.map(func(news: Array) -> StringName: return news[1])).is_equal([&"started", &"updated", &"updated", &"updated"])
+	# Begun, then eight stages entered: plant, water, the guide's four more and Bram at once, keep.
+	assert_array(_announced.map(func(news: Array) -> StringName: return news[1])).is_equal([&"started", &"updated", &"updated", &"updated", &"updated",
+		&"updated", &"updated", &"updated", &"updated"])
 
 
 func test_a_seed_planted_before_the_tools_are_all_taken_still_moves_the_quest_on() -> void:
 	_load(VILLAGE)
 	GameState.till_soil(Vector2i(2, 1))
 	GameState.plant_crop(Vector2i(2, 1), &"carrot")
-	assert_that(Quests.runner.stage(QUEST)).override_failure_message("the can can wait: he has settled in").is_equal(&"bram")
+	assert_that(Quests.runner.stage(QUEST)).override_failure_message("the can can wait: he has settled in").is_equal(&"water")
 
 
 func test_elder_bram_welcomes_a_newcomer_and_speaks_of_the_keep_only_after_the_first_crop() -> void:
@@ -130,12 +142,12 @@ func test_elder_bram_welcomes_a_newcomer_and_speaks_of_the_keep_only_after_the_f
 	assert_bool(house.interact()).is_true()
 	assert_str(box.shown_name()).is_equal("Elder Bram")
 	assert_str(box.shown_text()).is_equal(str(nodes["welcome"]["text"]))
-	assert_str(box.shown_text()).contains("Welcome to Hearthvale").contains("the old farmstead was left to").contains("out the west lane").contains("the soil is good")
+	assert_str(box.shown_text()).contains("the empty steading").contains("Hearthvale has too few hands").contains("out the west lane").contains("the house stands")
 	assert_array(Array(box.shown_options())).is_equal(["What should I do first?", "Goodbye."])
 	_say(house, "What should I do first?")
-	assert_str(box.shown_text()).contains("tools by your door").contains("seed").contains("Tilda").contains("first crop")
+	assert_str(box.shown_text()).contains("what lies by your door").contains("a flask").contains("seed").contains("Tilda").contains("something is in the ground")
 	for words: String in [str(nodes["welcome"]["text"]), str(nodes["settle"]["text"])]:
-		assert_bool(words.contains("keep") or words.contains("lights")).override_failure_message("not a word of the keep yet: %s" % words).is_false()
+		assert_bool(words.contains("keep") or words.contains("lamp") or words.contains("engine")).override_failure_message("not a word of the keep yet: %s" % words).is_false()
 	_say(house, "Goodbye.")
 	assert_bool(box.is_open()).is_false()
 	assert_bool(GameState.get_flag(StoryGates.KEEP_GATE) == true or GameState.get_flag(&"promised_elder_keep") == true).is_false()
@@ -145,15 +157,15 @@ func test_elder_bram_welcomes_a_newcomer_and_speaks_of_the_keep_only_after_the_f
 	GameState.plant_crop(Vector2i(0, 0), &"turnip")
 	house.interact()
 	assert_str(box.shown_text()).is_equal(str(nodes["greet"]["text"]))
-	assert_array(Array(box.shown_options())).is_equal(["What lights?", "Goodbye."])
-	_say(house, "What lights?")
-	_say(house, "I'll keep watch.")
+	assert_array(Array(box.shown_options())).is_equal(["What lamp?", "Goodbye."])
+	_say(house, "What lamp?")
+	_say(house, "I'll go.")
 	assert_bool(GameState.get_flag(&"promised_elder_keep") == true).is_true()
 	assert_bool(GameState.get_flag(StoryGates.KEEP_GATE) == true).override_failure_message("his word unchains the gate").is_true()
 	_say(house, "Goodbye.")
 	house.interact()
-	assert_array(Array(box.shown_options())).is_equal(["I'm keeping watch, as I promised.", "Goodbye."])
-	_say(house, "I'm keeping watch, as I promised.")
+	assert_array(Array(box.shown_options())).is_equal(["I'm going north, as I promised.", "Goodbye."])
+	_say(house, "I'm going north, as I promised.")
 	assert_str(box.shown_text()).contains("unchained")
 
 
@@ -225,6 +237,7 @@ func test_a_chained_gate_with_no_words_of_its_own_still_says_it_is_chained() -> 
 
 
 func test_the_crypts_bars_stay_down_the_day_the_warden_falls_and_lift_at_dawn() -> void:
+	Steps.past_the_guide()
 	for flag: StringName in [StoryGates.FIRST_CROP, StoryGates.KEEP_GATE]:
 		GameState.set_flag(flag, true)
 	GameState.go_to(&"village", &"crypt_door")
@@ -274,11 +287,19 @@ func test_collapsing_brings_the_dawn_too() -> void:
 func test_the_quest_runs_to_the_end_of_the_story() -> void:
 	_load(VILLAGE)
 	var stages: Array[StringName] = [Quests.runner.stage(QUEST)]
-	for flag: StringName in [&"took_hoe", &"took_watering_can", &"took_first_seeds"]:
+	for flag: StringName in [&"took_flask", &"took_hoe", &"took_watering_can", &"took_first_seeds"]:
 		GameState.set_flag(flag, true)
 	stages.append(Quests.runner.stage(QUEST))
 	GameState.till_soil(Vector2i(0, 0))
 	GameState.plant_crop(Vector2i(0, 0), &"turnip")
+	stages.append(Quests.runner.stage(QUEST))
+	# The guide (N10), each step done by a thing found: sweet water, scrap, clay, a watch fire,
+	# and the gleaners met.
+	for found: StringName in [&"sweet_water", &"scrap", &"clay", &"watch_fire"]:
+		GameState.add_item(&"flask" if found == &"sweet_water" else found)
+		GameState.add_item(found)
+		stages.append(Quests.runner.stage(QUEST))
+	GameState.set_flag(&"met_gleaners", true)
 	stages.append(Quests.runner.stage(QUEST))
 	GameState.set_flag(StoryGates.KEEP_GATE, true)
 	stages.append(Quests.runner.stage(QUEST))
@@ -291,7 +312,7 @@ func test_the_quest_runs_to_the_end_of_the_story() -> void:
 	assert_that(Quests.runner.status(QUEST)).is_equal(QuestState.ACTIVE)
 	GameState.set_flag(&"crypt_shade_beaten", true)
 	stages.append(Quests.runner.stage(QUEST))
-	assert_array(stages).is_equal([&"settle", &"plant", &"bram", &"keep", &"rest", &"crypt", &"done"])
+	assert_array(stages).is_equal([&"settle", &"plant", &"water", &"search", &"dig", &"camp", &"road", &"bram", &"keep", &"rest", &"crypt", &"done"])
 	assert_that(Quests.runner.status(QUEST)).is_equal(QuestState.COMPLETE)
 	assert_str(Quests.runner.journal(QUEST)).contains("The Pall is gone")
 	assert_that((_announced.back() as Array)[1]).is_equal(&"completed")
@@ -328,10 +349,12 @@ func test_a_game_saved_before_the_gates_is_past_them() -> void:
 	EventBus.sound.connect(on_sound)
 	var wood: AreaController = _load(WOOD)
 	EventBus.sound.disconnect(on_sound)
-	assert_int(_announced.size()).override_failure_message("every stage it ran through is announced").is_equal(4)
-	assert_int(chimes.size()).override_failure_message("but it chimes once, not four times at once").is_equal(1)
+	assert_int(_announced.size()).override_failure_message("every stage it ran through is announced").is_equal(3)
+	assert_int(chimes.size()).override_failure_message("but it chimes once, not three times at once").is_equal(1)
 	assert_bool((wood.interactables.get_node(^"KeepChain") as DungeonDoor).is_open()).override_failure_message("the gate he came through is not chained behind him").is_true()
-	assert_that(Quests.runner.stage(QUEST)).override_failure_message("the main quest catches up to where he is").is_equal(&"keep")
+	# Since N10 the journal of so old a save begins at the guide's first step (he has never
+	# filled a flask); the gate, the keep and the crypt go by their flags, as they did.
+	assert_that(Quests.runner.stage(QUEST)).override_failure_message("the main quest catches up as far as the guide").is_equal(&"water")
 	assert_that(Quests.runner.stage(&"lost_shuttle")).override_failure_message("his other quest is as it was").is_equal(&"find")
 	assert_str(Steps.walk_until_travel(wood, Vector2.UP)).is_equal("res://world/areas/keep/keep.tscn")
 	# Elder Bram does not treat him as a newcomer.
@@ -339,7 +362,7 @@ func test_a_game_saved_before_the_gates_is_past_them() -> void:
 	Steps.stand_before(house, "Bram")
 	house.interact()
 	# (He carries turnips and bread, so there is something to give: P4c.)
-	assert_array(Array(house.hud.dialogue.shown_options())).is_equal(["What lights?", Friendship.GIVE_WORDS, "Goodbye."])
+	assert_array(Array(house.hud.dialogue.shown_options())).is_equal(["What lamp?", Friendship.GIVE_WORDS, "Goodbye."])
 	_say(house, "Goodbye.")
 	# Had the Warden fallen in that save, the bars would be up and the quest in the crypt.
 	var fallen: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OLD_SAVE))

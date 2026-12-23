@@ -55,7 +55,7 @@ func test_her_conversation_opens_her_list_and_an_animal_needs_its_building() -> 
 	assert_array(Array(counter.shown_lines())).is_equal(["> Chicken: 60 chits", "  Sheep: 180 chits", "  Cow: 240 chits"])
 	assert_bool(village.is_in_menu()).is_true()
 	assert_bool(counter.confirm()).is_false()
-	assert_str(counter.note_text()).is_equal("A chicken needs a Coop on your farm.")
+	assert_str(counter.note_text()).is_equal("A chicken needs a Coop on your steading.")
 	assert_int(GameState.item_count(GameState.COIN)).is_equal(200)
 	counter.close()
 	# With a coop standing on the farm, the hen is bought and is in it.
@@ -76,7 +76,7 @@ func test_her_conversation_opens_her_list_and_an_animal_needs_its_building() -> 
 	# A cow wants a barn.
 	counter.move_cursor(2)
 	assert_bool(counter.confirm()).is_false()
-	assert_str(counter.note_text()).is_equal("A cow needs a Barn on your farm.")
+	assert_str(counter.note_text()).is_equal("A cow needs a Barn on your steading.")
 
 
 func _ask(village: AreaController) -> void:

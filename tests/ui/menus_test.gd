@@ -247,7 +247,7 @@ func test_enter_answers_a_conversation_and_the_attack_key_doesnt() -> void:
 	box._unhandled_input(_key(KEY_SPACE))
 	assert_str(box.shown_text()).override_failure_message("Space swings the sword: it doesn't skip words").contains("Pall is gone")
 	box._unhandled_input(_key(KEY_ENTER))
-	assert_str(box.shown_text()).override_failure_message("Enter answers").contains("Hearthvale sleeps")
+	assert_str(box.shown_text()).override_failure_message("Enter answers").contains("the lamps on the roads")
 	box._unhandled_input(_key(KEY_SPACE))
 	assert_bool(box.is_open()).is_true()
 	# The last answer ends the game's scene: the box is out of the tree before the press is handled.

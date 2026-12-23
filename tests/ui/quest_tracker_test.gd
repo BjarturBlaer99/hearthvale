@@ -58,8 +58,8 @@ func test_a_new_game_shows_the_main_quest_under_the_corner_box() -> void:
 	var village: AreaController = await _load(VILLAGE)
 	var hud: AreaHud = village.hud
 	assert_bool(hud.tracker_shown()).is_true()
-	assert_str(hud.tracker.shown_title()).is_equal("A Place of Your Own")
-	assert_array(Array(hud.tracker.shown_objectives())).is_equal(["Take the hoe", "Take the watering can", "Take the seeds"])
+	assert_str(hud.tracker.shown_title()).is_equal("One Hearth More")
+	assert_array(Array(hud.tracker.shown_objectives())).is_equal(["Take the flask", "Take the hoe and the watering can", "Take the seeds"])
 	assert_array(hud.tracker.shown_ticks()).is_equal([false, false, false])
 	var corner: Rect2 = hud.get_node(^"Panel").get_global_rect()
 	var box: Rect2 = hud.tracker.get_global_rect()
@@ -73,10 +73,17 @@ func test_a_new_game_shows_the_main_quest_under_the_corner_box() -> void:
 
 func test_an_objective_done_is_ticked_at_the_next_look() -> void:
 	var village: AreaController = await _load(VILLAGE)
+	GameState.set_flag(&"took_flask", true)
+	village._process(FRAME)
+	assert_array(village.hud.tracker.shown_ticks()).is_equal([true, false, false])
+	# The hoe alone is half of the second thing to do: both tools tick it.
 	GameState.set_flag(&"took_hoe", true)
 	village._process(FRAME)
 	assert_array(village.hud.tracker.shown_ticks()).is_equal([true, false, false])
-	assert_str(village.hud.tracker.shown_title()).is_equal("A Place of Your Own")
+	GameState.set_flag(&"took_watering_can", true)
+	village._process(FRAME)
+	assert_array(village.hud.tracker.shown_ticks()).is_equal([true, true, false])
+	assert_str(village.hud.tracker.shown_title()).is_equal("One Hearth More")
 
 
 func test_it_is_worked_out_on_a_change_and_not_every_frame() -> void:
@@ -175,7 +182,7 @@ func test_the_quest_log_tracks_with_two_clicks() -> void:
 	var village: AreaController = await _load(VILLAGE)
 	var quest_log: QuestLog = _open_log(village)
 	var list: Label = quest_log.get_node(^"Panel/List")
-	assert_array(Array(quest_log.shown_lines())).is_equal(["> A Place of Your Own", "  The Lost Shuttle", "  Back"])
+	assert_array(Array(quest_log.shown_lines())).is_equal(["> One Hearth More", "  The Lost Shuttle", "  Back"])
 	assert_that(quest_log.pennant_quest()).override_failure_message("the main quest is on the screen").is_equal(MAIN)
 	_sounds.clear()
 	quest_log._unhandled_input(_click(list, 1))
@@ -218,10 +225,10 @@ func test_enter_tracks_the_quest_highlighted_but_never_a_finished_one() -> void:
 	assert_that(Quests.runner.status(EGGS)).is_equal(QuestState.COMPLETE)
 	var village: AreaController = await _load(VILLAGE)
 	var quest_log: QuestLog = _open_log(village)
-	assert_array(Array(quest_log.shown_lines())).is_equal(["> A Place of Your Own", "  The Lost Shuttle", "  Eggs for Tilda", "  Back"])
+	assert_array(Array(quest_log.shown_lines())).is_equal(["> One Hearth More", "  The Lost Shuttle", "  Eggs for the Waystation", "  Back"])
 	assert_array(quest_log.greyed_lines()).override_failure_message("the finished quest is greyed").is_equal([false, false, true, false])
 	var done: Label = quest_log.get_node(^"Panel/Done")
-	assert_str(done.text).is_equal("\n\n  Eggs for Tilda\n")
+	assert_str(done.text).is_equal("\n\n  Eggs for the Waystation\n")
 	quest_log.move_cursor(1)
 	quest_log.confirm()
 	assert_that(GameState.tracked_quest).is_equal(SHUTTLE)
@@ -288,7 +295,7 @@ func test_a_version_6_save_from_before_loads_with_the_main_quest_on_the_screen()
 	GameState.from_dict(old)
 	assert_that(GameState.tracked_quest).is_equal(&"")
 	assert_that(Quests.tracked_id()).is_equal(MAIN)
-	assert_str(str(Quests.tracked_entry()["title"])).is_equal("A Place of Your Own")
+	assert_str(str(Quests.tracked_entry()["title"])).is_equal("One Hearth More")
 
 
 # --- Helpers ---------------------------------------------------------------

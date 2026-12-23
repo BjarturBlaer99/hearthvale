@@ -137,9 +137,9 @@ func test_pip_tells_his_secret_and_bram_more_of_aldrics_tale() -> void:
 	var house: AreaController = _load(ELDER_HOUSE)
 	_talk(house, "Bram")
 	_say(house, "Your supper, Elder.")
-	assert_str(house.hud.dialogue.shown_text()).contains("Aldric").contains("farmed")
+	assert_str(house.hud.dialogue.shown_text()).contains("Aldric was the last of the wrights").contains("worked a field by hand")
 	_say(house, "Go on.")
-	assert_str(house.hud.dialogue.shown_text()).contains("the farm you keep was his").contains("keeper")
+	assert_str(house.hud.dialogue.shown_text()).contains("the steading you hold was his").contains("keeper")
 	_end(house)
 	assert_int(GameState.item_count(&"coin")).override_failure_message("fifteen from Pip and thirty from Bram").is_equal(45)
 
@@ -249,7 +249,7 @@ func test_elder_brams_welcome_still_comes_first() -> void:
 	GameState.add_friendship(&"elder_bram", 16)
 	var house: AreaController = _load(ELDER_HOUSE)
 	_talk(house, "Bram")
-	assert_str(house.hud.dialogue.shown_text()).override_failure_message("a newcomer is welcomed before anything else").contains("Welcome to Hearthvale")
+	assert_str(house.hud.dialogue.shown_text()).override_failure_message("a newcomer is welcomed before anything else").contains("the empty steading")
 	assert_int(GameState.item_count(&"coin")).is_equal(0)
 	_end(house)
 	GameState.set_flag(StoryGates.FIRST_CROP, true)
@@ -259,7 +259,7 @@ func test_elder_brams_welcome_still_comes_first() -> void:
 	_talk(house, "Bram")
 	assert_array(Array(house.hud.dialogue.shown_options())).override_failure_message("then his favour").is_equal(["I'll cook you one.", "Not just now."])
 	_say(house, "Not just now.")
-	assert_bool(Array(house.hud.dialogue.shown_options()).has("What lights?")).override_failure_message("and the story is still to hand").is_true()
+	assert_bool(Array(house.hud.dialogue.shown_options()).has("What lamp?")).override_failure_message("and the story is still to hand").is_true()
 	_end(house)
 
 
@@ -301,27 +301,28 @@ func test_the_quest_log_shows_five_quests_at_a_time_and_scrolls() -> void:
 	var quest_log: QuestLog = village.hud.pause_menu.quest_log
 	assert_int(quest_log.all_lines().size()).override_failure_message("thirteen quests (Henrik's since Willowmere, Wenna's and Edda's favours since the quarry, Tilda's and Oda's since the Homestead's phase 5) and Back").is_equal(14)
 	assert_array(Array(quest_log.shown_lines())).is_equal([
-		"> A Pie for Pip", "  A Place of Your Own", "  A Roof for the Flock", "  Black for the Loom", "  Eggs for Tilda",
+		"> A Pie for Pip", "  A Roof for the Flock", "  Black for the Loom", "  Eggs for the Waystation", "  Lights on the Marsh",
 	])
 	assert_str(quest_log.corner_text()).is_equal("  1/14 v")
 	quest_log.move_cursor(4)
-	assert_str(quest_log.shown_lines()[4]).override_failure_message("still in view").is_equal("> Eggs for Tilda")
-	quest_log.move_cursor(1)
-	assert_array(Array(quest_log.shown_lines())).override_failure_message("the list moves up a line").is_equal([
-		"  A Place of Your Own", "  A Roof for the Flock", "  Black for the Loom", "  Eggs for Tilda", "> Lights on the Marsh",
-	])
-	assert_str(quest_log.corner_text()).is_equal("^ 6/14 v")
+	assert_str(quest_log.shown_lines()[4]).override_failure_message("still in view").is_equal("> Lights on the Marsh")
 	assert_str(quest_log.shown_detail()).contains("stray embers")
 	quest_log.move_cursor(1)
-	assert_str(quest_log.shown_lines()[4]).is_equal("> Market Day")
-	assert_str(quest_log.shown_detail()).contains("six eggs")
-	quest_log.move_cursor(1)
-	assert_str(quest_log.shown_lines()[4]).is_equal("> New Shears")
+	assert_array(Array(quest_log.shown_lines())).override_failure_message("the list moves up a line").is_equal([
+		"  A Roof for the Flock", "  Black for the Loom", "  Eggs for the Waystation", "  Lights on the Marsh", "> New Shears",
+	])
+	assert_str(quest_log.corner_text()).is_equal("^ 6/14 v")
 	assert_str(quest_log.shown_detail()).contains("iron bars")
+	quest_log.move_cursor(1)
+	assert_str(quest_log.shown_lines()[4]).override_failure_message("the main quest, by its title among the rest").is_equal("> One Hearth More")
+	assert_str(quest_log.shown_detail()).contains(Quests.runner.journal(&"a_place_of_your_own"))
 	quest_log.move_cursor(2)
 	assert_str(quest_log.shown_lines()[4]).is_equal("> Seed Stock")
 	assert_str(quest_log.shown_detail()).contains("wheat")
 	quest_log.move_cursor(4)
+	assert_str(quest_log.shown_lines()[4]).is_equal("> Trade Day")
+	assert_str(quest_log.shown_detail()).contains("six eggs")
+	quest_log.move_cursor(1)
 	assert_str(quest_log.shown_lines()[4]).is_equal("> Back")
 	assert_str(quest_log.corner_text()).is_equal("^ 14/14  ")
 	quest_log.move_cursor(1)
@@ -336,13 +337,13 @@ func test_the_ending_counts_the_days_the_crops_and_the_friends() -> void:
 	GameState.add_tally(GameState.CROPS_PICKED, 31)
 	for friend: Array in [[&"pip", 12], [&"wenna", 20], [&"elder_bram", 13], [&"tilda", 11], [&"guard_rolf", 4]]:
 		GameState.add_friendship(friend[0], friend[1])
-	assert_array(Array(EndingScreen.summary_lines()).slice(3)).is_equal(["Days   7", "Crops grown   31", "Friends   3 of 8"])
+	assert_array(Array(EndingScreen.summary_lines()).slice(3)).is_equal(["Days   7", "Crops grown   31", "Friends   3 of 11"])
 	var screen: EndingScreen = (load(ENDING) as PackedScene).instantiate()
 	get_tree().root.add_child(screen)
 	_area = screen
 	screen.travel = func(_path: String) -> void: pass
 	assert_int(screen.shown_stats().split("\n").size()).override_failure_message("six lines").is_equal(6)
-	assert_str(screen.shown_stats()).contains("Days   7").contains("Crops grown   31").contains("Friends   3 of 8")
+	assert_str(screen.shown_stats()).contains("Days   7").contains("Crops grown   31").contains("Friends   3 of 11")
 	var stats: Label = screen.get_node(^"Stats")
 	var menu: Control = screen.get_node(^"Menu")
 	assert_float(stats.position.y + stats.size.y).override_failure_message("the six lines end above the menu's box").is_less_equal(menu.position.y)

@@ -16,6 +16,10 @@ const LIKES: Dictionary = {
 	"shepherd_edda": ["mushroom_soup", "carrot"],
 	# Willowmere (docs/progress/willowmere-plan.md).
 	"old_henrik": ["marsh_stew", "bread"],
+	# The wasteland pivot's N10: the two gleaners and the liftkeeper.
+	"gleaner_maud": ["bread", "fried_egg"],
+	"nell": ["berry_jam", "wild_berries"],
+	"liftkeeper_hod": ["mushroom_soup", "roast_turnip"],
 }
 const TALK: Dictionary = {
 	"id": "pip", "start": "hello",
@@ -73,9 +77,9 @@ func test_what_can_be_given_is_listed_in_the_packs_own_order() -> void:
 	assert_array(Friendship.new().giftable_held(stacks, DataRegistry.entries(&"items"))).override_failure_message("no rules: nothing can be given").is_empty()
 
 
-func test_the_eight_villagers_like_what_the_plans_say() -> void:
+func test_the_eleven_villagers_like_what_the_plans_say() -> void:
 	var villagers: Array = DataRegistry.entries(&"villagers")
-	assert_int(villagers.size()).is_equal(8)
+	assert_int(villagers.size()).is_equal(11)
 	var theirs: Array = []
 	for villager: Dictionary in villagers:
 		var id: String = str(villager["id"])

@@ -42,7 +42,7 @@ func test_the_crypts_closing_words_lead_to_the_ending_screen_once() -> void:
 	assert_bool(crypt.is_talking()).is_true()
 	assert_str(crypt.hud.dialogue.shown_text()).contains("Pall is gone")
 	crypt.hud.dialogue.confirm()
-	assert_str(crypt.hud.dialogue.shown_text()).contains("Aldric").contains("Hearthvale sleeps")
+	assert_str(crypt.hud.dialogue.shown_text()).contains("Aldric the wright").contains("the lamps on the roads will hold a flame")
 	assert_array(travelled).override_failure_message("not before the last words are read").is_empty()
 	crypt.hud.dialogue.confirm()
 	assert_bool(crypt.is_talking()).is_false()

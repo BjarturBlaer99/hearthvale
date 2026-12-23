@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
 const DataRegistryScript: GDScript = preload("res://autoload/data_registry.gd")
 
+const PLOUGHLANDS: String = "res://world/areas/ploughlands/ploughlands.tscn"
 const VILLAGE: String = "res://world/areas/village/village.tscn"
 const WEAVER: String = "res://world/areas/weaver_house/weaver_house.tscn"
 const SHOP: String = "res://world/areas/shop/shop.tscn"
@@ -65,7 +66,7 @@ func test_the_lost_shuttle_from_wenna_to_the_stream_and_back() -> void:
 	_say(weaver, "I'll look for it.")
 	assert_that(Quests.runner.stage(&"lost_shuttle")).is_equal(&"find")
 	# The game has only just begun: its own quest's news is still up, and this joins it.
-	assert_array(Array(weaver.hud.notice_lines())).is_equal(["New quest: A Place of Your Own", "New quest: The Lost Shuttle"])
+	assert_array(Array(weaver.hud.notice_lines())).is_equal(["New quest: One Hearth More", "New quest: The Lost Shuttle"])
 	_say(weaver, "Goodbye.")
 	_talk(weaver, "Wenna")
 	assert_array(Array(weaver.hud.dialogue.shown_options())).override_failure_message("offered once").is_equal(["About your shuttle...", "Goodbye."])
@@ -104,29 +105,35 @@ func test_a_shuttle_found_before_asking_can_be_handed_straight_over() -> void:
 	assert_int(GameState.item_count(&"coin")).is_equal(30)
 
 
-func test_eggs_for_tilda_from_oda_to_the_shop_and_back() -> void:
+func test_eggs_for_the_waystation_from_oda_to_maud_and_back() -> void:
 	var village: AreaController = _load(VILLAGE)
 	_talk(village, "FarmerOda")
 	_say(village, "Need a hand with anything?")
 	_say(village, "I'll take it.")
 	assert_int(GameState.item_count(&"egg_basket")).override_failure_message("Oda hands over the basket").is_equal(1)
-	assert_str(str(Array(village.hud.notice_lines()).back())).override_failure_message("the latest news is the last line").is_equal("New quest: Eggs for Tilda")
+	assert_str(str(Array(village.hud.notice_lines()).back())).override_failure_message("the latest news is the last line").is_equal("New quest: Eggs for the Waystation")
 
+	# Since N10 the basket goes to Gleaner Maud, at the old waystation in the Ploughlands (the
+	# quest keeps its id and its flags). Tilda takes none.
 	var shop: AreaController = _load(SHOP)
 	_talk(shop, "Tilda")
-	assert_str(shop.hud.dialogue.shown_options()[0]).is_equal("Eggs from Farmer Oda.")
-	_say(shop, "Eggs from Farmer Oda.")
+	assert_bool(Array(shop.hud.dialogue.shown_options()).has("Eggs from Farmer Oda.")).override_failure_message("not Tilda's any more").is_false()
+	GameState.go_to(&"ploughlands", &"west_road")
+	var land: AreaController = _load(PLOUGHLANDS)
+	_talk(land, "GleanerMaud")
+	assert_str(land.hud.dialogue.shown_options()[0]).is_equal("Eggs from Farmer Oda.")
+	_say(land, "Eggs from Farmer Oda.")
 	assert_int(GameState.item_count(&"egg_basket")).is_equal(0)
 	assert_that(Quests.runner.stage(&"eggs_for_tilda")).is_equal(&"tell_oda")
-	_say(shop, "Something else.")
-	assert_bool(Array(shop.hud.dialogue.shown_options()).has("Eggs from Farmer Oda.")).override_failure_message("delivered once").is_false()
+	_say(land, "Something else.")
+	assert_bool(Array(land.hud.dialogue.shown_options()).has("Eggs from Farmer Oda.")).override_failure_message("delivered once").is_false()
 
 	village = _load(VILLAGE)
 	_talk(village, "FarmerOda")
-	_say(village, "Tilda has her eggs.")
+	_say(village, "Maud has her eggs.")
 	assert_that(Quests.runner.status(&"eggs_for_tilda")).is_equal(QuestState.COMPLETE)
 	assert_int(GameState.item_count(&"bomb")).override_failure_message("the reward").is_equal(5)
-	assert_str(village.hud.notice_text()).is_equal("Quest complete: Eggs for Tilda")
+	assert_str(village.hud.notice_text()).is_equal("Quest complete: Eggs for the Waystation")
 
 
 func test_the_slime_bounty_from_rolf_to_the_south_field_and_back() -> void:
@@ -163,9 +170,9 @@ func test_the_quest_log_shows_where_each_quest_stands() -> void:
 	menu.choose(PauseMenu.QUESTS)
 	var quest_log: QuestLog = menu.quest_log
 	# A game just begun has the main quest, and nothing else (P4a).
-	assert_array(Array(quest_log.shown_lines())).is_equal(["> A Place of Your Own", "  Back"])
-	assert_str(quest_log.shown_detail()).contains("The old farmstead is yours now").contains("
-Take the hoe")
+	assert_array(Array(quest_log.shown_lines())).is_equal(["> One Hearth More", "  Back"])
+	assert_str(quest_log.shown_detail()).contains("Elder Bram has given you the steading west of Hearthvale").contains("
+Take the flask")
 	assert_bool(quest_log.shown_detail().contains("[")).override_failure_message("drawn boxes, not \"[ ]\"").is_false()
 	assert_array(quest_log.shown_ticks()).is_equal([false, false, false])
 	assert_str(quest_log.help_text()).is_equal("Click: read   Click again: show on screen   Esc: back")
@@ -182,7 +189,7 @@ Take the hoe")
 	menu.choose(PauseMenu.QUESTS)
 	assert_bool(quest_log.is_open()).is_true()
 	assert_array(Array(quest_log.shown_lines())).override_failure_message("active first, then finished").is_equal([
-		"> A Place of Your Own", "  Tampers in the South Field", "  The Lost Shuttle", "  Eggs for Tilda", "  Back",
+		"> One Hearth More", "  Tampers in the South Field", "  The Lost Shuttle", "  Eggs for the Waystation", "  Back",
 	])
 	assert_array(quest_log.greyed_lines()).override_failure_message("the finished quest is greyed, not marked \"(done)\"").is_equal([false, false, false, true, false])
 	quest_log.move_cursor(1)

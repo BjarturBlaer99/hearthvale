@@ -108,7 +108,7 @@ func test_the_pause_menu_and_its_pages_follow_the_pointer() -> void:
 	var log: QuestLog = menu.quest_log
 	assert_bool(log.is_open()).is_true()
 	var quests: Label = log.get_node(^"Panel/List")
-	assert_array(Array(log.all_lines())).is_equal(["> A Place of Your Own", "  Back"])
+	assert_array(Array(log.all_lines())).is_equal(["> One Hearth More", "  Back"])
 	log._unhandled_input(_move(quests, 1))
 	assert_that(log.cursor.selected_id()).is_equal(QuestLog.BACK)
 	log._unhandled_input(_click(quests, 0))

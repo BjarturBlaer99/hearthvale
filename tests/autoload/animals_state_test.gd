@@ -57,11 +57,11 @@ func test_odas_stall_sells_the_three_animals() -> void:
 func test_buying_is_refused_without_a_building_or_with_it_full_and_a_bought_one_is_in_it() -> void:
 	GameState.add_item(GameState.COIN, 999)
 	var hen: Dictionary = {"item": "", "animal": "chicken", "count": 1, "price": 60}
-	assert_str(GameState.buy(hen)).is_equal("A chicken needs a Coop on your farm.")
+	assert_str(GameState.buy(hen)).is_equal("A chicken needs a Coop on your steading.")
 	assert_int(GameState.item_count(GameState.COIN)).override_failure_message("nothing paid").is_equal(999)
 	# A site is no coop yet.
 	_set_down(&"coop", COOP_AT)
-	assert_str(GameState.buy(hen)).is_equal("A chicken needs a Coop on your farm.")
+	assert_str(GameState.buy(hen)).is_equal("A chicken needs a Coop on your steading.")
 	GameState.start_next_day()
 	assert_str(GameState.buy(hen)).is_empty()
 	assert_int(GameState.item_count(GameState.COIN)).is_equal(939)
@@ -72,7 +72,7 @@ func test_buying_is_refused_without_a_building_or_with_it_full_and_a_bought_one_
 	assert_str(GameState.buy(hen)).is_equal("Your Coop has no room for another.")
 	assert_int(GameState.animals_in(&"coop").size()).is_equal(4)
 	# A sheep wants the barn, not the coop.
-	assert_str(GameState.buy({"item": "", "animal": "sheep", "count": 1, "price": 180})).is_equal("A sheep needs a Barn on your farm.")
+	assert_str(GameState.buy({"item": "", "animal": "sheep", "count": 1, "price": 180})).is_equal("A sheep needs a Barn on your steading.")
 	# The Big Coop holds eight, from the morning after it is bought.
 	assert_bool(GameState.homestead().upgrade(&"coop", GameState.day)).is_true()
 	assert_str(GameState.buy(hen)).override_failure_message("not finished until the morning").is_equal("Your Coop has no room for another.")

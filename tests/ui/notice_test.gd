@@ -17,6 +17,8 @@ func before_test() -> void:
 	GameState.new_game()
 	GameState.set_time(float(GameState.day_clock().in_day("12:00")))
 	SaveSystem.current_slot = TEST_SLOT
+	# Past the main quest's guide (N10), a first crop in and Bram's promise given: at "keep".
+	Steps.past_the_guide()
 	GameState.set_flag(StoryGates.FIRST_CROP, true)
 	GameState.set_flag(StoryGates.KEEP_GATE, true)
 	Quests.refresh()
@@ -70,7 +72,7 @@ func test_the_wardens_fall_tells_of_the_skill_and_of_the_quest() -> void:
 	GameState.set_flag(StoryGates.WARDEN_BEATEN, true)
 	assert_int(GameState.skill_level(Skills.COMBAT)).is_equal(2)
 	assert_that(Quests.runner.stage(&"a_place_of_your_own")).is_equal(&"rest")
-	assert_array(Array(village.hud.notice_lines())).override_failure_message("neither line took the other's place").is_equal(["Combat rose to level 2.", "Quest updated: A Place of Your Own"])
+	assert_array(Array(village.hud.notice_lines())).override_failure_message("neither line took the other's place").is_equal(["Combat rose to level 2.", "Quest updated: One Hearth More"])
 
 
 func test_a_talk_that_gains_a_mark_and_a_lesson_tells_of_both() -> void:

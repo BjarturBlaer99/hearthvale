@@ -48,7 +48,7 @@ func test_tildas_conversation_opens_her_list() -> void:
 	assert_bool(shop.interact()).is_true()
 	var box: DialogueBox = shop.hud.dialogue
 	assert_array(Array(box.shown_options())).is_equal(["Let me see what you sell.", "I have things to sell.", "Just looking."])
-	assert_str(box.shown_text()).override_failure_message("she says what she has, and that she buys").contains("Seeds").contains("buy what you grow").contains("dig out of the quarry")
+	assert_str(box.shown_text()).override_failure_message("she says what she has, and that she buys").contains("Seed, bread, arrows and bombs").contains("buy what you grow").contains("dig out of the quarry")
 	assert_bool(counter.is_open()).override_failure_message("not while she is still talking").is_false()
 	box.confirm()
 	assert_bool(shop.is_talking()).is_false()
@@ -79,11 +79,12 @@ func test_tildas_conversation_opens_her_list() -> void:
 	box.confirm()
 	assert_bool(counter.is_open() or shop.is_talking()).is_false()
 	assert_bool(shop.player.controls_enabled).is_true()
-	# The eggs she is owed are still asked for in her conversation.
+	# Oda's eggs are Gleaner Maud's since N10: Tilda's conversation asks for none.
 	GameState.set_quest_stage(&"eggs_for_tilda", &"deliver")
 	GameState.add_item(&"egg_basket")
 	assert_bool(shop.interact()).is_true()
-	assert_str(box.shown_options()[0]).is_equal("Eggs from Farmer Oda.")
+	assert_bool(Array(box.shown_options()).has("Eggs from Farmer Oda.")).is_false()
+	assert_str(box.shown_options()[0]).is_equal("Let me see what you sell.")
 
 
 func test_her_list_shows_sixteen_wares_five_at_a_time() -> void:
