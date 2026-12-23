@@ -14,8 +14,9 @@ const TEST_SLOT: int = 943
 const NOWHERE: Vector2 = Vector2(3.0, 3.0)
 ## The topics as the step settled them, in their order.
 const TITLES: Array[String] = [
-	"Controls", "Your day: energy, food and sleep", "Farming", "What you carry",
-	"Your land: building", "Fighting", "Friends and favours", "Water, food and searching",
+	"Controls", "Your first days", "Water and thirst", "Energy, food and sleep",
+	"Searching and digging", "Building", "Your field", "What you carry", "Fighting",
+	"People and favours",
 ]
 
 var _area: Node
@@ -59,6 +60,21 @@ func test_every_brace_names_a_key_of_the_input_map_and_is_filled_in() -> void:
 		assert_bool(filled.contains("{") or filled.contains("}")).override_failure_message("%s: every brace filled in" % topic["id"]).is_false()
 
 
+func test_the_words_are_the_wastelands_and_no_other_games() -> void:
+	# What the cosy game said, and what another game's players would know as its own.
+	var gone: PackedStringArray = ["your farm", "coin", "cosy", "perk", "stimpak", "rad ", "vault", "raider", "caps"]
+	var all: Array[Dictionary] = DataRegistry.entries(&"help")
+	all.append_array(DataRegistry.entries(&"tips"))
+	for entry: Dictionary in all:
+		var words: String = (str(entry.get("title", "")) + " " + str(entry.get("text", "")) + " " + str(entry.get("words", ""))).to_lower().replace("your farmhouse", "")
+		for word: String in gone:
+			assert_bool(words.contains(word)).override_failure_message("'%s' says '%s'" % [entry["id"], word]).is_false()
+
+
+func test_a_new_player_is_told_which_way_home_is() -> void:
+	assert_str(str(DataRegistry.get_help(&"first_days")["text"])).contains("steading lies west").contains("past the last cottage").contains("One Hearth More")
+
+
 func test_every_topic_fits_the_box() -> void:
 	# Laid out by the page's own label, each topic's words end above its line of help (as
 	# story_days_test measures the quest's stages against the quest log).
@@ -78,8 +94,8 @@ func test_the_controls_name_the_keys_the_game_has() -> void:
 	var page: HowToPlay = _open_page()
 	assert_that(page.cursor.selected_id()).is_equal(&"controls")
 	var words: String = page.shown_words()
-	for key: String in ["WASD: walk", "Shift: sprint", "Left click: use what is in hand", "Space: sword",
-			"Right click: talk, take, open", "Q: tool or item", "F: shield up", "Tab: food and pack",
+	for key: String in ["WASD: walk", "Shift: sprint", "Left click: use what is in hand", "Space: blade",
+			"Right click: talk, take, open, search", "Q: tool or item", "F: shield up", "R: drink", "Tab: food and pack",
 			"B: build mode", "Wheel or 1-9: choose what is in hand", "Esc: the menu"]:
 		assert_str(words).contains(key)
 
@@ -98,10 +114,10 @@ func test_the_pause_menu_has_eight_lines_and_how_to_play_opens_the_page() -> voi
 	assert_bool(get_tree().paused).is_true()
 	assert_bool(page.can_process()).override_failure_message("it works while paused").is_true()
 	# Five topics show, the list scrolls past them, and the corner says where he is.
-	assert_array(Array(page.shown_lines())).is_equal(["> Controls", "  Your day: energy, food and sleep", "  Farming", "  What you carry", "  Your land: building"])
+	assert_array(Array(page.shown_lines())).is_equal(["> Controls", "  Your first days", "  Water and thirst", "  Energy, food and sleep", "  Searching and digging"])
 	assert_array(Array(page.all_lines())).has_size(TITLES.size() + 1)
 	assert_str(page.all_lines()[-1]).is_equal("  Back")
-	assert_str(page.corner_text()).is_equal("  1/9 v")
+	assert_str(page.corner_text()).is_equal("  1/11 v")
 	assert_str(page.help_text()).is_equal("Click: read   Esc: back")
 	# Its heading and frame are held with the other boxes' in polish_test.
 
@@ -111,29 +127,29 @@ func test_the_mouse_points_at_a_topic_the_wheel_steps_and_the_list_scrolls() -> 
 	var list: Label = page.get_node(^"Panel/List")
 	# Pointing at a topic reads it.
 	page._unhandled_input(_move(list, 2))
-	assert_that(page.cursor.selected_id()).is_equal(&"farming")
-	assert_str(page.shown_words()).contains("Till the soil with the hoe")
+	assert_that(page.cursor.selected_id()).is_equal(&"water")
+	assert_str(page.shown_words()).contains("fills your flask with sweet water")
 	# The wheel steps a topic a notch, past the fifth: the list scrolls.
 	for notch: int in 3:
 		page._unhandled_input(_click_at(NOWHERE, MOUSE_BUTTON_WHEEL_DOWN))
-	assert_that(page.cursor.selected_id()).is_equal(&"fighting")
-	assert_array(Array(page.shown_lines())).is_equal(["  Your day: energy, food and sleep", "  Farming", "  What you carry", "  Your land: building", "> Fighting"])
-	assert_str(page.corner_text()).is_equal("^ 6/9 v")
-	assert_str(page.shown_words()).contains("heavy blow")
+	assert_that(page.cursor.selected_id()).is_equal(&"building")
+	assert_array(Array(page.shown_lines())).is_equal(["  Your first days", "  Water and thirst", "  Energy, food and sleep", "  Searching and digging", "> Building"])
+	assert_str(page.corner_text()).is_equal("^ 6/11 v")
+	assert_str(page.shown_words()).contains("Watch Fire")
 	# Pointing after the scroll finds the line where it stands.
 	page._unhandled_input(_move(list, 0))
-	assert_that(page.cursor.selected_id()).is_equal(&"your_day")
-	assert_str(page.shown_words()).contains("06:00 to 02:00")
+	assert_that(page.cursor.selected_id()).is_equal(&"first_days")
+	assert_str(page.shown_words()).contains("west of Hearthvale")
 	# A click on a topic reads it and stays.
 	page._unhandled_input(_click(list, 1))
-	assert_that(page.cursor.selected_id()).is_equal(&"farming")
+	assert_that(page.cursor.selected_id()).is_equal(&"water")
 	assert_bool(page.is_open()).is_true()
 	# Up from the first wraps to Back, which shows no words; a click on it goes back.
 	page.cursor.select(0)
 	page.move_cursor(-1)
 	assert_that(page.cursor.selected_id()).is_equal(HowToPlay.BACK)
 	assert_str(page.shown_words()).is_empty()
-	assert_str(page.corner_text()).is_equal("^ 9/9  ")
+	assert_str(page.corner_text()).is_equal("^ 11/11  ")
 	page._unhandled_input(_click(list, 4))
 	assert_bool(page.is_open()).is_false()
 	var menu: PauseMenu = page.get_parent()

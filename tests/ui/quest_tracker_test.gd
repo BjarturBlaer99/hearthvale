@@ -59,7 +59,7 @@ func test_a_new_game_shows_the_main_quest_under_the_corner_box() -> void:
 	var hud: AreaHud = village.hud
 	assert_bool(hud.tracker_shown()).is_true()
 	assert_str(hud.tracker.shown_title()).is_equal("One Hearth More")
-	assert_array(Array(hud.tracker.shown_objectives())).is_equal(["Take the flask", "Take the hoe and the watering can", "Take the seeds"])
+	assert_array(Array(hud.tracker.shown_objectives())).is_equal(["Take the flask in your farmhouse, west", "Take the hoe and the watering can", "Take the seeds"])
 	assert_array(hud.tracker.shown_ticks()).is_equal([false, false, false])
 	var corner: Rect2 = hud.get_node(^"Panel").get_global_rect()
 	var box: Rect2 = hud.tracker.get_global_rect()
@@ -68,6 +68,8 @@ func test_a_new_game_shows_the_main_quest_under_the_corner_box() -> void:
 	assert_float(box.size.x).is_less_equal(AreaHud.BOX_MAX + 2.0 * QuestTracker.PAD)
 	var high: float = float((hud.tracker.get_child(0) as Label).get_line_height())
 	assert_float(box.size.y).override_failure_message("four lines").is_equal(2.0 * QuestTracker.PAD + 4.0 * high + 3.0 * QuestTracker.LINE_GAP)
+	# The step that says which way to go is said whole: nothing is cut to "...".
+	assert_str(hud.tracker.shown_objectives()[0]).contains("west")
 	_assert_whole(box)
 
 

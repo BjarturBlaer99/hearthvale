@@ -17,14 +17,16 @@ const TEST_SLOT: int = 941
 const TEST_SETTINGS: String = "user://test_tips_settings.cfg"
 const SCREEN: Vector2 = Vector2(640.0, 360.0)
 const FRAME: float = 1.0 / 60.0
-## The ten tips, in their order, as the step settled them, the three of the wasteland
-## pivot's N4 after them (the flask, thirst and searching), N6's (the shovel) and N7's (the
-## camp).
+## The tips in their order: the UI plan's ten, the pivot's N4, N6 and N7 (the flask to the
+## camp), and N11's four: the way home for one who went the wrong way, the gleaners, a blade
+## made of scrap and the Spring Bow.
 const IDS: Array[String] = [
-	"farm_lies_west", "in_the_farmhouse", "the_hoe", "seeds", "the_can", "the_sword", "tired",
+	"farm_lies_west", "wrong_way", "in_the_farmhouse", "the_hoe", "seeds", "the_can", "the_sword", "tired",
 	"night", "build_mode", "the_quarry", "the_flask", "thirsty", "searching", "the_shovel",
-	"the_camp",
+	"the_camp", "the_gleaners", "scrap_blade", "the_spring_bow",
 ]
+## Where one who hasn't been home yet is told that it lies the other way.
+const WRONG_WAYS: Array[StringName] = [&"willowmere", &"north_fields", &"south_field", &"ploughlands"]
 
 var _area: Node
 
@@ -55,7 +57,7 @@ func after_test() -> void:
 
 # --- P2: the tips are data ---------------------------------------------------
 
-func test_the_ten_tips_are_data_in_their_order() -> void:
+func test_the_tips_are_data_in_their_order() -> void:
 	var tips: Array[Dictionary] = Tips.in_order(DataRegistry.entries(&"tips"))
 	assert_array(tips.map(func(tip: Dictionary) -> String: return tip["id"])).is_equal(IDS)
 	for tip: Dictionary in tips:
@@ -84,6 +86,7 @@ func test_each_tip_is_the_one_its_moment_brings() -> void:
 	var hoe: Dictionary = DataRegistry.get_item(&"hoe")
 	var moments: Dictionary = {
 		"farm_lies_west": {"area": &"village"},
+		"wrong_way": {"area": &"willowmere"},
 		"in_the_farmhouse": {"area": &"home", "outdoors": false},
 		"the_hoe": {"holding": hoe},
 		"seeds": {"holding": DataRegistry.get_item(&"turnip_seeds")},
@@ -98,10 +101,13 @@ func test_each_tip_is_the_one_its_moment_brings() -> void:
 		"searching": {"near": ["searchable"]},
 		"the_shovel": {"holding": DataRegistry.get_item(&"shovel")},
 		"the_camp": {"area": &"south_field", "carrying": [DataRegistry.get_item(&"clay_wall")]},
+		"the_gleaners": {"area": &"ploughlands"},
+		"scrap_blade": {"holding": DataRegistry.get_item(&"harrow_pike")},
+		"the_spring_bow": {"holding": DataRegistry.get_item(&"spring_bow")},
 	}
 	var tips: Array[Dictionary] = DataRegistry.entries(&"tips")
 	var plain: Dictionary = _context({})
-	plain["area"] = &"north_fields"
+	plain["area"] = &"old_wood"
 	assert_dict(Tips.next(tips, plain)).override_failure_message("an ordinary moment brings none").is_empty()
 	for id: String in IDS:
 		var context: Dictionary = _context(moments[id])
@@ -110,7 +116,9 @@ func test_each_tip_is_the_one_its_moment_brings() -> void:
 		assert_str(str(Tips.next(tips, context).get("id", ""))).override_failure_message("%s at its moment" % id).is_equal(id)
 		context["seen"] = IDS.duplicate()
 		assert_dict(Tips.next(tips, context)).override_failure_message("%s never twice" % id).is_empty()
-	# The first is for a new player only: once the farmhouse is reached, the village says nothing.
+	for area: StringName in WRONG_WAYS:
+		assert_str(str(Tips.next(tips, _context({"area": area})).get("id", ""))).override_failure_message("told in %s" % area).is_equal("wrong_way")
+	# The first two are for a new player only: once the farmhouse is reached, neither shows.
 	GameState.set_flag(&"took_flask", true)
 	GameState.set_flag(&"took_hoe", true)
 	GameState.set_flag(&"took_watering_can", true)
@@ -119,6 +127,11 @@ func test_each_tip_is_the_one_its_moment_brings() -> void:
 	var later: Dictionary = _context({"area": &"village"})
 	later["seen"] = []
 	assert_str(str(Tips.next(tips, later).get("id", ""))).is_not_equal("farm_lies_west")
+	for area: StringName in WRONG_WAYS:
+		assert_str(str(Tips.next(tips, _context({"area": area})).get("id", ""))).override_failure_message("he has been home: not in %s" % area).is_not_equal("wrong_way")
+	# And the gleaners are no news to one who has met them.
+	GameState.set_flag(&"met_gleaners", true)
+	assert_dict(Tips.next(tips, _context({"area": &"ploughlands"}))).is_empty()
 
 
 func test_the_registry_names_a_bad_tip() -> void:
@@ -141,7 +154,7 @@ func test_a_new_game_shows_the_first_tip_in_the_village_at_the_bottom_left() -> 
 	assert_bool(tip.is_showing()).is_true()
 	assert_that(tip.shown_id()).is_equal(&"farm_lies_west")
 	assert_str(tip.shown_heading()).is_equal("Tip")
-	assert_array(Array(tip.shown_lines())).is_equal(["Your farm lies west, down the lane.", "Esc opens the menu: How to play is there."])
+	assert_array(Array(tip.shown_lines())).is_equal(["Your steading lies west, down the lane.", "Esc opens the menu: How to play is there."])
 	assert_array(Array(GameState.tips_seen)).override_failure_message("seen once shown").is_equal([&"farm_lies_west"])
 	var heading: Label = tip.get_node(^"Title")
 	assert_that(heading.theme_type_variation).is_equal(&"Heading")
@@ -229,7 +242,7 @@ func test_tips_come_at_their_moments_in_the_world() -> void:
 	# All seen but the one wanted, one place at a time.
 	var farmhouse: AreaController = await _load_with_only(HOME, &"in_the_farmhouse")
 	assert_that(farmhouse.hud.tip.shown_id()).is_equal(&"in_the_farmhouse")
-	assert_str(farmhouse.hud.tip.shown_lines()[0]).is_equal("Right click takes things and talks to folk.")
+	assert_str(farmhouse.hud.tip.shown_lines()[0]).is_equal("Right click takes things and talks to people.")
 	var quarry: AreaController = await _load_with_only(QUARRY, &"the_quarry")
 	assert_that(quarry.hud.tip.shown_id()).is_equal(&"the_quarry")
 	GameState.add_item(&"fence", 4)
@@ -246,6 +259,14 @@ func test_tips_come_at_their_moments_in_the_world() -> void:
 	tired._follow_hud()
 	assert_that(tired.hud.tip.shown_id()).is_equal(&"tired")
 	assert_array(Array(tired.hud.tip.shown_lines())).is_equal(["You are tired, and slower.", "Eat something (Tab) or go to bed."])
+
+
+func test_one_who_walks_east_first_is_told_his_home_is_the_other_way() -> void:
+	var marsh: AreaController = await _load("res://world/areas/willowmere/willowmere.tscn")
+	assert_that(marsh.hud.tip.shown_id()).is_equal(&"wrong_way")
+	assert_array(Array(marsh.hud.tip.shown_lines())).is_equal(["Your steading is the other way: west of", "Hearthvale, past the last cottage."])
+	# The corner of the screen says so too, for as long as he hasn't gone.
+	assert_str("\n".join(marsh.hud.tracker.shown_objectives())).contains("farmhouse, west")
 
 
 # --- P4: the setting ------------------------------------------------------------

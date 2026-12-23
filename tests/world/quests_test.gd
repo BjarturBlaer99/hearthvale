@@ -172,7 +172,7 @@ func test_the_quest_log_shows_where_each_quest_stands() -> void:
 	# A game just begun has the main quest, and nothing else (P4a).
 	assert_array(Array(quest_log.shown_lines())).is_equal(["> One Hearth More", "  Back"])
 	assert_str(quest_log.shown_detail()).contains("Elder Bram has given you the steading west of Hearthvale").contains("
-Take the flask")
+Take the flask in your farmhouse, west")
 	assert_bool(quest_log.shown_detail().contains("[")).override_failure_message("drawn boxes, not \"[ ]\"").is_false()
 	assert_array(quest_log.shown_ticks()).is_equal([false, false, false])
 	assert_str(quest_log.help_text()).is_equal("Click: read   Click again: show on screen   Esc: back")

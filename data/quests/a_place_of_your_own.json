@@ -9,7 +9,7 @@
       "objectives": [
         {
           "id": "take_flask",
-          "text": "Take the flask",
+          "text": "Take the flask in your farmhouse, west",
           "complete_when": {
             "type": "flag",
             "flag": "took_flask",

@@ -58,7 +58,7 @@ func test_a_new_game_has_the_main_quest_in_its_log_and_says_so() -> void:
 	assert_array(Array(quest_log.shown_lines())).is_equal(["> One Hearth More", "  Back"])
 	assert_str(quest_log.shown_detail()).contains("Elder Bram has given you the steading west of Hearthvale, empty since the engines stopped").contains("follow the lane past the last cottage").contains("farmhouse")
 	assert_str(quest_log.shown_detail()).contains("
-Take the flask").contains("
+Take the flask in your farmhouse, west").contains("
 Take the hoe and the watering can").contains("
 Take the seeds")
 	assert_array(quest_log.shown_ticks()).override_failure_message("three boxes, none ticked").is_equal([false, false, false])

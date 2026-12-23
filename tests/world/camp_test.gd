@@ -922,8 +922,8 @@ func test_the_tip_and_the_help_speak_of_building_in_the_wilds() -> void:
 	for entry: Dictionary in tips:
 		if str(entry["id"]) == "the_camp":
 			tip = entry
-	assert_int(tips.size()).is_equal(15)
-	assert_int(int(tip.get("order", 0))).override_failure_message("the last of them").is_equal(15)
+	assert_int(tips.size()).is_equal(19)
+	assert_int(int(tip.get("order", 0))).override_failure_message("after the shovel's").is_equal(16)
 	GameState.add_item(&"clay_wall", 1)
 	var field: AreaController = await _field()
 	var context: Dictionary = field.tip_context()
@@ -945,9 +945,9 @@ func test_the_tip_and_the_help_speak_of_building_in_the_wilds() -> void:
 	for page: Dictionary in DataRegistry.entries(&"help"):
 		if str(page["id"]) == "building":
 			help = page
-	assert_str(str(help["text"])).contains("on your own farm and out in the wilds")
-	assert_str(str(help["text"])).contains("a fire boils water")
-	assert_str(str(help["text"])).contains("Buildings want your own land.")
+	assert_str(str(help["text"])).contains("on your steading and in the wilds")
+	assert_str(str(help["text"])).contains("a Watch Fire, which boils water")
+	assert_str(str(help["text"])).contains("for your steading alone")
 
 
 # --- Helpers -----------------------------------------------------------------------

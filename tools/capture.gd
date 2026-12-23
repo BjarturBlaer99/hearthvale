@@ -532,7 +532,7 @@ const SHOTS: Array = [
 	# Tips the first time (the UI plan's step 4, 2026-12-06): each of the ten tips in the box at the
 	# bottom left, at its moment ("tip:<id>", set up by TIP_MOMENTS), with every other tip seen. Every
 	# other shot is taken with every tip seen, so no tip covers it.
-	["262_tip_your_farm_lies_west", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tip:farm_lies_west"],
+	["262_tip_your_steading_lies_west", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tip:farm_lies_west"],
 	["263_tip_in_the_farmhouse", &"home", Vector2i(5, 6), Vector2.UP, 0, "tip:in_the_farmhouse"],
 	["264_tip_the_hoe", &"homestead", Vector2i(22, 16), Vector2.DOWN, 0, "tip:the_hoe"],
 	["265_tip_seeds", &"homestead", Vector2i(22, 19), Vector2.UP, 0, "tip:seeds"],
