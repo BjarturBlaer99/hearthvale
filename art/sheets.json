@@ -106,7 +106,7 @@
 			"what": "items",
 			"kind": "strip",
 			"frame": [16, 16],
-			"frames": ["sword", "bow", "arrows", "bomb", "bomb_dim", "key", "coin", "heart", "heart_container", "heart_piece", "gem", "shuttle", "lantern", "iron_sword", "berries", "mushroom", "bread", "blossom", "tea", "hoe", "watering_can", "water", "turnip", "carrot", "wheat", "potato", "pumpkin", "turnip_seeds", "carrot_seeds", "wheat_seeds", "potato_seeds", "pumpkin_seeds", "roast_turnip", "soup", "stew", "pie", "jam", "cake", "shepherds_pie", "cattail_root", "marsh_berries", "bog_mushroom", "marsh_stew", "wisp_ember", "ember_tea", "pickaxe", "stone", "copper_ore", "coal", "iron_ore", "gold_ore", "crystal", "wood", "copper_bar", "iron_bar", "gold_bar", "sprinkler", "miners_lantern", "copper_pickaxe", "iron_pickaxe", "copper_hoe", "iron_hoe", "copper_watering_can", "iron_watering_can", "fibre", "hay", "kit", "egg", "wool", "milk", "cloth", "fried_egg", "omelette", "custard", "hen", "sheep", "cow", "axe", "copper_axe", "iron_axe", "wooden_shield", "ember_ore", "ember_bar", "ember_pickaxe", "ember_hoe", "ember_watering_can", "flask", "sweet_water", "ditch_water", "scrap", "wire", "glass", "shovel", "clay"],
+			"frames": ["sword", "bow", "arrows", "bomb", "bomb_dim", "key", "coin", "heart", "heart_container", "heart_piece", "gem", "shuttle", "lantern", "iron_sword", "berries", "mushroom", "bread", "blossom", "tea", "hoe", "watering_can", "water", "turnip", "carrot", "wheat", "potato", "pumpkin", "turnip_seeds", "carrot_seeds", "wheat_seeds", "potato_seeds", "pumpkin_seeds", "roast_turnip", "soup", "stew", "pie", "jam", "cake", "shepherds_pie", "cattail_root", "marsh_berries", "bog_mushroom", "marsh_stew", "wisp_ember", "ember_tea", "pickaxe", "stone", "copper_ore", "coal", "iron_ore", "gold_ore", "crystal", "wood", "copper_bar", "iron_bar", "gold_bar", "sprinkler", "miners_lantern", "copper_pickaxe", "iron_pickaxe", "copper_hoe", "iron_hoe", "copper_watering_can", "iron_watering_can", "fibre", "hay", "kit", "egg", "wool", "milk", "cloth", "fried_egg", "omelette", "custard", "hen", "sheep", "cow", "axe", "copper_axe", "iron_axe", "wooden_shield", "ember_ore", "ember_bar", "ember_pickaxe", "ember_hoe", "ember_watering_can", "flask", "sweet_water", "ditch_water", "scrap", "wire", "glass", "shovel", "clay", "plough_blade", "harrow_pike", "spring_bow", "shard_arrow"],
 			"flash_row": true,
 			"pivot": [0, 0],
 			"pivot_is": "the cell's top-left",
@@ -287,6 +287,28 @@
 			"pivot": [24, 24],
 			"pivot_is": "the grip, held in his paw; never turned by the engine",
 			"names": "SwordArt.frame_of()"
+		},
+		{
+			"path": "res://gameplay/art/scrap_blades.png",
+			"what": "the scavenged blades in the hero's paw (the wasteland pivot's N9): PixelLab's Plough Blade (call W2, candidate 12) and Harrow Pike (call W1, candidate 1, its pole thinned by script), each turned by script to 32 angles as the swords are (plough_0 points right, then clockwise every 11.25 degrees) and cleaned by script; the point 18 px (the blade) and 28 px (the pike) from the grip in every frame",
+			"kind": "strip",
+			"frame": [64, 64],
+			"frames": ["plough_0", "plough_1", "plough_2", "plough_3", "plough_4", "plough_5", "plough_6", "plough_7", "plough_8", "plough_9", "plough_10", "plough_11", "plough_12", "plough_13", "plough_14", "plough_15", "plough_16", "plough_17", "plough_18", "plough_19", "plough_20", "plough_21", "plough_22", "plough_23", "plough_24", "plough_25", "plough_26", "plough_27", "plough_28", "plough_29", "plough_30", "plough_31", "pike_0", "pike_1", "pike_2", "pike_3", "pike_4", "pike_5", "pike_6", "pike_7", "pike_8", "pike_9", "pike_10", "pike_11", "pike_12", "pike_13", "pike_14", "pike_15", "pike_16", "pike_17", "pike_18", "pike_19", "pike_20", "pike_21", "pike_22", "pike_23", "pike_24", "pike_25", "pike_26", "pike_27", "pike_28", "pike_29", "pike_30", "pike_31"],
+			"flash_row": true,
+			"pivot": [32, 32],
+			"pivot_is": "the grip, held in his paw; never turned by the engine",
+			"names": "SwordArt.frame_of() (SwordArt.SCAVENGED)"
+		},
+		{
+			"path": "res://gameplay/art/held_bows.png",
+			"what": "the Spring Bow in the hero's paws (the wasteland pivot's N9): the plain bow's own pixels in his nine bow frames (columns 38 to 40 of player_sheet.png), recoloured by script to spring steel with copper wire at its ends, drawn over his frame while he shoots with it",
+			"kind": "strip",
+			"frame": [32, 32],
+			"frames": ["spring_bow_down_draw", "spring_bow_down_full", "spring_bow_down_loose", "spring_bow_up_draw", "spring_bow_up_full", "spring_bow_up_loose", "spring_bow_side_draw", "spring_bow_side_full", "spring_bow_side_loose"],
+			"flash_row": true,
+			"pivot": [16, 24],
+			"pivot_is": "the hero's feet, as his own frame (PlayerAnimator.FEET): each frame lies over his frame pixel for pixel",
+			"names": "HeldBows.frame_names()"
 		},
 		{
 			"path": "res://world/tiles/greybox_tiles.png",
