@@ -1,25 +1,33 @@
 extends SceneTree
 ## Plays ten days of Tabbyhollow in a real window, by pressing real keys and mouse buttons
-## while the game runs as it does for a player (mining and crafting, phase 3b:
-## docs/progress/mining-crafting-plan.md; taught the farm by the Homestead's phase 5b:
-## docs/progress/homestead-plan.md). It starts at the title screen, takes "New game",
-## and lives ten days: the plot, Tilda's counter, the Old Quarry, the furnace and the
-## workbench, and on the homestead the field cleared, the workbench's "Place" and "Build"
-## tabs, buildings set down in build mode, a pen fenced, hens bought from Oda and tended. It looks at the game only to decide what to press (where the rocks, the
-## monsters and the walls are, what a list shows: as a player's eyes would), and changes the
-## game's state only where its log says SETUP. What it left out is logged as SKIP.
-## What it did each day is written to <output dir>/days.json, its log to play_log.txt, and
-## pictures beside them. Its save is slot 956, emptied before and after: never the player's
-## own game.
-##   godot --path . -s res://tools/play_days.gd -- <output dir> [days=10] [speed=1] [deep] [ember] [farm] [verbose]
+## while the game runs as it does for a player. Written for the quarry (phase 3b of
+## docs/progress/mining-crafting-plan.md), taught the farm (docs/progress/homestead-plan.md,
+## phase 5b) and then the wasteland's first days (docs/progress/N11-plan.md, whose report is
+## docs/progress/wasteland-balance-report.md). It starts at the title, takes "New game" and lives:
+##   1 west for the flask, tools and seeds; the well, Tilda, the South Field: scrap, the Shovel,
+##     clay, a watch fire and two walls; 2 Oda's eggs, the gleaners and the near Ploughlands;
+##   3 Elder Bram, and the quarry from the top; 4 the steading; 5 the quarry's floors 4 to 6;
+##   6 the far Ploughlands: the scavenged weapons and the hulks; 7 the steading; 8 the three open
+##     maps with each blade in turn, and the dark by his own fire; 9 the quarry again; 10 the
+##     steading, everything sold, and a night walk under the lit lamps.
+## Every day but the last ends with the plot tended and ground dug, if the light allows. It drinks
+## when it is thirsty, eats before bed, holds the shield up to a Cragboar's rush and leaves alone
+## what three strokes don't hurt. It looks at the game only to decide what to press (where the
+## rocks, the monsters and the walls are, what a list shows: as a player's eyes would), and changes
+## the game's state only where its log says SETUP. What it left out is logged as SKIP.
+## What it did each day is written to <output dir>/days.json, its log to play_log.txt, pictures
+## beside them, and the save at each dawn to dawn_<day>.json. Its save is slot 956, emptied before
+## and after: never the player's own game.
+##   godot --path . -s res://tools/play_days.gd -- <output dir> [days=10] [speed=1] [from=<dawn_N.json>] [verbose]
+##   ... or one trial alone: [deep] [ember [hearts=3]] [farm] [blades=<item>:slash|spin]
 ## Needs a window. `speed` runs the game faster than life, for trying the script out; the
-## report's run is at 1. `deep` is a trial of the dark floors alone: a hero handed an Iron
-## Pickaxe, a sword, the Lantern, bread and the lift's stops goes straight down to floor 7.
-## `ember` (with `hearts=3` for three hearts, not five) is one deep day (the lava cavern plan's step 3): the same hero, handed the same, goes
-## down from floor 7, walks to floor 9's ladder (in sight since 2026-12-03), works the Ember Hollow
-## (floor 10) without a step onto its lava, and comes back up and home.
-## `farm` is a trial of the farm alone: a hero handed the makings of the Well, the Coop and a
-## pen clears the field, makes and sets them down, buys hens and tends them for four days.
+## report's run is at 1. `from` goes on from a kept dawn (with days= the last day to play).
+## `deep` is a trial of floors 7 to 9: a hero handed an Iron Pickaxe, a sword, the Lantern, bread
+## and the lift's stops goes straight down to floor 7. `ember` is one deep day (the lava cavern
+## plan's step 3): the same hero goes down from floor 7, works the Ember Hollow (floor 10) without
+## a step onto its lava, and comes back up and home. `farm` is a trial of the farm alone: a hero
+## handed the makings of the Well, the Coop and a pen clears the field, makes and sets them down,
+## buys hens and tends them for four days. `blades` is a night on the Ploughlands with one blade.
 ## A -s script compiles before the autoloads exist, so they are looked up at runtime, and the
 ## game's nodes are told apart by what they have, never by their classes.
 
@@ -33,21 +41,23 @@ const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vecto
 ## village.)
 const TOWARD_VILLAGE: Dictionary = {
 	&"home": &"homestead", &"homestead": &"village", &"shop": &"village", &"weaver_house": &"village", &"north_fields": &"village",
-	&"quarry": &"north_fields", &"coop": &"homestead", &"barn": &"homestead", &"shed": &"homestead",
+	&"quarry": &"north_fields", &"south_field": &"village", &"ploughlands": &"village", &"willowmere": &"village", &"elder_house": &"village",
+	&"old_wood": &"north_fields", &"coop": &"homestead", &"barn": &"homestead", &"shed": &"homestead",
 }
-## Where his plot lies: the field on the homestead. The script works its clear corner and
-## leaves the overgrown cells alone (clearing land is not taught to it yet).
+## Where his plot lies: the field on the homestead.
 const PLOT_AREA: StringName = &"homestead"
 ## What he eats when he tires, in this order.
-const FOODS: Array[StringName] = [&"bread", &"shepherds_pie", &"blossom_tea"]
+const FOODS: Array[StringName] = [&"bread", &"roast_turnip", &"shepherds_pie", &"blossom_tea", &"wild_berries", &"mushroom"]
 ## His pickaxes, the best first.
 const PICKAXES: Array[StringName] = [&"iron_pickaxe", &"copper_pickaxe", &"pickaxe"]
 ## His axes, the best first: logs and stumps want one (icons-axe-bar plan, step A2).
 const AXES: Array[StringName] = [&"iron_axe", &"copper_axe", &"axe"]
 ## What of the overgrowth is wood, which the axe cuts and the sword doesn't.
-const WOOD_DEBRIS: Array[StringName] = [&"log", &"farm_stump"]
+const WOOD_DEBRIS: Array[StringName] = [&"log", &"farm_stump", &"timber", &"branch", &"stump"]
 const HOES: Array[StringName] = [&"iron_hoe", &"copper_hoe", &"hoe"]
 const CANS: Array[StringName] = [&"iron_watering_can", &"copper_watering_can", &"watering_can"]
+## What he may strike with, in the order he takes them up.
+const BLADES: Array[StringName] = [&"iron_sword", &"wooden_sword", &"plough_blade", &"harrow_pike"]
 ## What a rock may hold besides stone.
 const ORES: Array[StringName] = [&"copper_ore", &"coal", &"iron_ore", &"gold_ore", &"crystal", &"ember_ore"]
 ## What Tilda buys of what the quarry gives, the cheapest first.
@@ -96,6 +106,11 @@ var _speed: float = 1.0
 var _lava: Dictionary = {}
 var _lava_of: StringName = &""
 var _frames_on_lava: int = 0
+## Whether his strokes are spins (the button held through the slash and let go).
+var _spinning: bool = false
+## The strokes in a row at a monster that took nothing from it, and its health at the last one.
+var _futile: Dictionary = {}
+var _health_seen: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -114,6 +129,9 @@ func _run() -> void:
 	var farm_alone: bool = false
 	var ember: bool = false
 	var hearts: int = 5
+	var first_day: int = 1
+	var from_save: String = ""
+	var blades: String = ""
 	for arg: String in args.slice(1):
 		if arg.begins_with("days="):
 			days = clampi(int(arg.trim_prefix("days=")), 1, 10)
@@ -131,6 +149,13 @@ func _run() -> void:
 		elif arg == "farm":
 			days = 0
 			farm_alone = true
+		elif arg.begins_with("from="):
+			# Begins at the dawn an earlier run kept: from=<path of its dawn_<day>.json>.
+			from_save = arg.trim_prefix("from=")
+			first_day = maxi(int(from_save.get_file().trim_prefix("dawn_").trim_suffix(".json")), 1)
+		elif arg.begins_with("blades="):
+			days = 0
+			blades = arg.trim_prefix("blades=")
 	DirAccess.make_dir_recursive_absolute(_out)
 	_gs = root.get_node("GameState")
 	_bus = root.get_node("EventBus")
@@ -157,8 +182,11 @@ func _run() -> void:
 	_note("START: slot %d, %d days, speed %s" % [SLOT, days, speed])
 	if speed != 1.0:
 		_by_hand.append("SETUP: the game ran %s times faster than life (a trial run of the script)." % speed)
-	await _new_game_from_the_title()
-	for day: int in range(1, days + 1):
+	if not from_save.is_empty():
+		_put_save(from_save)
+		_by_hand.append("SETUP: begun on day %d, from the save an earlier run kept at that dawn." % first_day)
+	await _into_the_game(from_save.is_empty())
+	for day: int in range(first_day, days + 1):
 		if int(_gs.get(&"day")) != day:
 			_note("!! it is day %s, not day %d: this day's plan is left out" % [_gs.get(&"day"), day])
 			continue
@@ -176,7 +204,10 @@ func _run() -> void:
 			10: await _day_10()
 		await _go_to_bed()
 		_end_day()
-	if days == 0 and farm_alone:
+		_keep_save(day + 1)
+	if not blades.is_empty():
+		await _the_blades_alone(blades)
+	elif days == 0 and farm_alone:
 		await _the_farm_alone()
 	elif days == 0 and ember:
 		await _the_ember_day(hearts)
@@ -231,14 +262,18 @@ func _the_ember_day(hearts: int) -> void:
 	_end_day()
 
 
-# --- The eight days -----------------------------------------------------------------------
+# --- The ten days -------------------------------------------------------------------------
 
-## A first day: the tools by the door (the axe among them), five turnips in the ground, the sword, a lost shuttle
-## for the weaver (30 coins), the Pickaxe (25), and the first rocks.
+## The wasteland's first day (N11): what glints by the lane, west to the steading, the tools and
+## the flask, five turnips in the ground, the sword and the shield, Wenna's shuttle (30 chits), a
+## Pickaxe (25), the South Field searched, and the Shovel by mid-morning. Then the South Field
+## dug until there is clay for two walls, home to the workbench, and back out to set a Watch Fire
+## and the walls down by the pond; ditch water boiled there and drunk.
 func _day_1() -> void:
-	_plan("the plot and a first look at the quarry")
+	_plan("west to the steading, the first seeds, Wenna's shuttle, a pickaxe, the South Field searched, the Shovel, a camp by the pond")
+	await _search_here()
 	await _travel_to(&"home")
-	for thing: String in ["TurnipSeeds", "Hoe", "WateringCan", "Axe", "Flask"]:
+	for thing: String in ["Flask", "TurnipSeeds", "Hoe", "WateringCan", "Axe"]:
 		await _pick_up(thing)
 	_shot("d1_01_tools_taken")
 	await _travel_to(PLOT_AREA)
@@ -246,6 +281,7 @@ func _day_1() -> void:
 	_shot("d1_02_five_turnips")
 	await _travel_to(&"village")
 	await _pick_up("WoodenSword")
+	await _pick_up("WoodenShield")
 	# The weaver's shuttle: the game's first coins.
 	_ctx = "quest"
 	await _travel_to(&"weaver_house")
@@ -255,82 +291,137 @@ func _day_1() -> void:
 		await _end_talk()
 	await _travel_to(&"north_fields")
 	await _pick_up("Shuttle")
+	await _search_here()
 	await _travel_to(&"weaver_house")
 	if await _talk_to("Wenna"):
 		await _say("I found your shuttle.")
 		await _end_talk()
 	_note("the shuttle is back with Wenna: coins %d" % _count(&"coin"))
 	await _shop([[&"pickaxe", 1]], 0, {})
-	await _mine(1, 9, true)
+	await _travel_to(&"south_field")
+	await _search_here()
+	await _cut_wood(2)
+	await _travel_to(&"home")
+	await _make_things([&"shovel"])
+	await _camp_if_none()
+	await _evening_at_home()
 
 
-## The top floors with the plain pickaxe: copper, stone, and the lift's first stop if he gets
-## that far. In the evening the furnace, if he has its makings.
+## The second day: the plot watered, Oda's eggs carried down the east road to the gleaners, a
+## gift for each of them, the camp's two trunks and what lies near the old road; then the field
+## cleared as far as his energy goes.
 func _day_2() -> void:
-	_plan("the quarry: the top floors")
-	await _tend_plot()
-	await _shop([], 3, _keep())
-	await _mine(1, 9, false)
+	_plan("Oda's eggs to the gleaners; the near end of the Ploughlands searched; the field cleared")
+	await _field_morning()
+	await _camp_if_none()
+	await _pick_berries()
+	_ctx = "quest"
+	await _travel_to(&"village")
+	if await _talk_to("FarmerOda"):
+		await _say("Need a hand with anything?")
+		await _say("I'll take it.")
+		await _end_talk()
+	await _travel_to(&"ploughlands")
+	_ctx = "quest"
+	if await _talk_to("GleanerMaud"):
+		_shot("d2_gleaner_maud")
+		await _say("Eggs from Farmer Oda.")
+		await _end_talk()
+	await _see_the_gleaners()
+	await _search_here(36)
+	await _travel_to(&"village")
+	_ctx = "quest"
+	if await _talk_to("FarmerOda"):
+		await _say("Maud has her eggs.")
+		await _end_talk()
 	await _evening_at_home()
 
 
-## The middle floors: iron and coal, and a first look at the dark below them. A copper
-## pickaxe first, if the furnace gave the bars.
+## The third day: Elder Bram and the lamp in the keep, then the quarry from the top.
 func _day_3() -> void:
-	_plan("the quarry: the middle floors, and a look at the dark below")
-	await _morning_at_home()
-	await _tend_plot()
-	await _shop([], 3, _keep())
-	await _mine(4, 9, false)
+	_plan("Elder Bram's lamp, then the quarry from the top")
+	await _field_morning()
+	_ctx = "quest"
+	await _travel_to(&"elder_house")
+	if await _talk_to("Bram"):
+		await _say("What lamp?")
+		await _say("I'll go.")
+		await _end_talk()
+	await _shop([[&"pickaxe", 1]] if _best(PICKAXES) == &"" else [], 2, _keep())
+	await _mine(1, 9, true)
 	await _evening_at_home()
 
 
-## A day on the farm: the first turnips are ripe. They are sold, the field is cleared as far
-## as his energy goes, the whole of what is clear is tilled and sown, and the Well is made and
-## set down if he has its makings.
+## The fourth day on the steading: the first turnips are ripe; the field cleared, sold, sown.
 func _day_4() -> void:
-	_plan("the farm: harvest, clear the field, sell, sow, the Well")
+	_plan("the steading: harvest, clear the field, sell, sow, the Well")
 	await _farm_day()
 
 
-## The quarry again with whatever pickaxe he has made by now: from the top down to the last
-## floor that has daylight's worth of seeing (he has no Lantern).
+## The fifth day: the quarry's middle floors, and the furnace.
 func _day_5() -> void:
-	_plan("the quarry: floors 1 to 6 with a better pickaxe")
+	_plan("the quarry's middle floors; the furnace")
 	await _morning_at_home()
-	await _tend_animals()
-	await _tend_plot()
-	await _shop([], 4, _keep())
-	await _mine(1, 6, false)
+	await _field_morning()
+	await _shop([], 2, _keep())
+	await _mine(4, 6, false)
 	await _evening_at_home()
 
 
-## A day on the farm: wood and fibre gathered for the Coop, which is made and set down with a
-## pen before its door, if the purse reaches; a better can and hoe, if there are bars to spare.
+## The sixth day: the far end of the Ploughlands, its hulks and the scavenged weapons that lie
+## there; gifts for the gleaners on the way; home after dark.
 func _day_6() -> void:
-	_plan("the farm: wood and fibre, the Coop and its pen, the plot")
-	await _farm_day(false, [&"copper_watering_can", &"copper_hoe"])
-
-
-## Hens for the coop, if it stands, then the quarry's safe floors.
-func _day_7() -> void:
-	_plan("hens from Oda, then the quarry: floors 1 to 6")
+	_plan("the far end of the Ploughlands: hulks and the weapons that lie there; home after dark")
 	await _morning_at_home()
-	await _tend_animals()
-	await _tend_plot()
-	await _shop([], 4, _keep())
-	await _buy_hens()
-	await _mine(1, 6, false)
+	await _field_morning()
+	await _shop([], 2, _keep())
+	await _pick_berries()
+	await _travel_to(&"ploughlands")
+	await _see_the_gleaners()
+	for thing: String in ["SpringBow", "ShardArrows", "HarrowPike", "PloughBlade"]:
+		if _day_is_on() and _area_id() == &"ploughlands":
+			await _pick_up(thing)
+	await _search_here()
+	await _see_the_gleaners()
 	await _evening_at_home()
 
 
-## A day on the farm: the eggs, the field, whatever building comes next.
-func _day_8() -> void:
-	_plan("the farm: animals, harvest, clear, sell, build, sow")
+## The seventh day on the steading: the harvest, the field cleared, seed, the Well.
+func _day_7() -> void:
+	_plan("the steading: harvest, clear, sell, sow, the Well")
 	await _farm_day()
 
 
-## The whole quarry late in the game: the best pickaxe he has made, a high skill, and the
+## The eighth day: the three countryside maps searched again (their heaps are full), a little
+## digging on each, and what walks there fought with each blade in turn, on into the dark.
+func _day_8() -> void:
+	_plan("the three countryside maps searched again, dug a little, fought over with each blade, into the dark")
+	await _morning_at_home()
+	await _field_morning()
+	await _shop([], 2, _keep())
+	var arms: Array[StringName] = []
+	for blade: StringName in BLADES:
+		if _count(blade) > 0:
+			arms.append(blade)
+	for land: StringName in [&"north_fields", &"old_wood", &"south_field"]:
+		if not await _travel_to(land):
+			break
+		if not arms.is_empty():
+			await _take_in_hand(arms[0])
+			arms.push_back(arms.pop_front())
+		await _hunt(50.0)
+		await _search_here()
+		await _dig({}, 10, 90.0)
+	# The dark: he waits for it by his camp, and fights what comes.
+	await _wait_until(20 * 60 + 15)
+	if _area_id() == &"south_field":
+		_shot("d8_the_south_field_after_dark")
+		await _hunt(90.0)
+		await _boil_at_the_fire()
+	await _evening_at_home()
+
+
+## The ninth day: the whole quarry late in the game, with the best pickaxe he has made and the
 ## Lantern (which the story gives him in the crypt).
 func _day_9() -> void:
 	_plan("the quarry, late: all nine floors with the Lantern")
@@ -338,23 +429,37 @@ func _day_9() -> void:
 	if _count(&"lantern") == 0 and _count(&"miners_lantern") == 0:
 		_set_up("the Lantern is put in his pack on day 9 (in the story it comes from the crypt, the last dungeon)")
 		_gs.call(&"add_item", &"lantern", 1)
-	if _count(&"iron_pickaxe") == 0:
-		_set_up("the Iron Pickaxe is put in his pack on day 9 (he had not made one: %s)" % _carrying())
-		for old: StringName in [&"copper_pickaxe", &"pickaxe"]:
-			if _count(old) > 0:
-				_gs.call(&"add_item", old, -1)
-		_gs.call(&"add_item", &"iron_pickaxe", 1)
-	await _tend_animals()
-	await _tend_plot()
-	await _shop([], 4, _keep())
+	await _field_morning()
+	await _shop([], 2, _keep())
 	await _mine(1, 9, false)
 	await _evening_at_home()
 
 
-## The last day: the animals, the harvest, and everything he has left sold at Tilda's.
+## The last day: the steading, everything he has left sold at Tilda's, and after dark one of the
+## three roads whose lamps burn again (the story's end lights them: handed over).
 func _day_10() -> void:
-	_plan("the farm, late: animals, harvest, build, sell everything, sow again")
+	_plan("the steading, late: harvest, build, sell everything; after dark a road with its lamps lit again")
 	await _farm_day(true)
+	_set_up("the story's end was handed over for the last evening (the flag that lights the roads' lamps again): the script does not solve the keep or the crypt")
+	_gs.call(&"set_flag", &"crypt_shade_beaten", true)
+	await _travel_to(&"north_fields")
+	await _wait_until(20 * 60)
+	_shot("d10_the_lamps_lit_again")
+	await _hunt(40.0)
+
+
+## What is left of a day that went quickly: the field cleared as far as his energy goes, seed for
+## what is clear, and then the South Field dug till evening.
+func _the_rest_of_the_day() -> void:
+	if not _day_is_on() or float(_gs.get(&"minute")) > 17.0 * 60.0:
+		return
+	_note("the rest of the day: %s, energy %.0f" % [_clock(), float(_gs.get(&"energy"))])
+	await _travel_to(PLOT_AREA)
+	await _clear_land(true, {}, 110.0)
+	await _shop_for_seeds()
+	await _tend_plot()
+	if float(_gs.get(&"energy")) > 90.0 and await _travel_to(&"south_field"):
+		await _dig({}, 30, 60.0)
 
 
 ## A day on the farm: the furnace and the workbench at dawn, the animals, the harvest, the
@@ -412,6 +517,340 @@ func _the_farm_alone() -> void:
 		_end_day()
 
 
+# --- The wasteland (N11): searching, digging, a camp, people --------------------------------
+
+## Where the camp goes: by the South Field's pond, whose ditch water its fire boils. He stands
+## at the first; the pond's cells are the second's.
+const CAMP_STAND: Vector2i = Vector2i(12, 18)
+const POND: Rect2i = Rect2i(5, 17, 6, 4)
+
+
+## Searches what glints in this area, the nearest first (a right click facing it), and walks onto
+## what it gave. `east` is the last column he goes to (all of them by default).
+func _search_here(east: int = 1000) -> void:
+	if not _in_area():
+		return
+	var here: StringName = _area_id()
+	var was: String = _ctx
+	var gave_up: Dictionary = {}
+	for turn: int in 30:
+		if _area_id() != here or not _day_is_on() or float(_gs.get(&"minute")) > HOME_BY:
+			break
+		var steps: Dictionary = _steps_from(_cell())
+		var next: Node2D = null
+		var fewest: int = 1 << 30
+		for thing: Node in _things():
+			if not thing.has_method(&"is_searched") or bool(thing.call(&"is_searched")) or gave_up.has(thing):
+				continue
+			var cell: Vector2i = _cell_of(thing as Node2D)
+			var near: int = _steps_to_side(steps, cell)
+			if cell.x <= east and near >= 0 and near < fewest:
+				fewest = near
+				next = thing as Node2D
+		if next == null:
+			break
+		_ctx = "search"
+		var kind: String = str(next.get(&"kind"))
+		if not await _stand_by(_cell_of(next)) or not is_instance_valid(next):
+			gave_up[next] = true
+			continue
+		await _click(MOUSE_BUTTON_RIGHT)
+		await _wait(20)
+		if _area_id() != here:
+			break
+		if not bool(next.call(&"is_searched")):
+			gave_up[next] = true
+			continue
+		var tally: Dictionary = _cur["searched"]
+		tally[kind] = int(tally.get(kind, 0)) + 1
+		_note("searched the %s at %s: '%s'" % [kind, _cell_of(next), _hud().call(&"message_text")])
+		await _gather(true)
+	_ctx = was
+
+
+## Digs with the shovel, the nearest open ground of the zone first, until he has `wanted`
+## ({item: count}; nothing in it: until `most` cells are dug), and walks onto what comes up.
+func _dig(wanted: Dictionary, most: int, reserve: float) -> void:
+	if not _in_area() or _count(&"shovel") == 0:
+		_note("no shovel: no digging")
+		return
+	var here: StringName = _area_id()
+	var was: String = _ctx
+	_ctx = "dig"
+	var dug: int = 0
+	var gave_up: Dictionary = {}
+	for turn: int in most + 20:
+		if dug >= most or _area_id() != here or not _day_is_on() or (not wanted.is_empty() and _short_of(wanted).is_empty()):
+			break
+		if float(_gs.get(&"energy")) < reserve or float(_gs.get(&"minute")) > HOME_BY - 60.0:
+			_note("digging stops: energy %.0f, %s" % [float(_gs.get(&"energy")), _clock()])
+			break
+		var steps: Dictionary = _steps_from(_cell())
+		var best: Vector2i = Vector2i(-1, -1)
+		var fewest: int = 1 << 30
+		for cell: Vector2i in steps:
+			if gave_up.has(cell) or cell == _cell() or int(steps[cell]) >= fewest or POND.grow(3).has_point(cell):
+				continue
+			if str((_area().call(&"dig_use", cell) as Dictionary).get("does", "")) == "dig":
+				fewest = int(steps[cell])
+				best = cell
+		if best == Vector2i(-1, -1):
+			break
+		gave_up[best] = true
+		if not await _stand_by(best) or not await _take_in_hand(&"shovel"):
+			continue
+		await _click(MOUSE_BUTTON_LEFT)
+		await _wait(34)
+		if _area_id() == here and bool(_gs.call(&"is_dug", here, best)):
+			dug += 1
+			await _gather(true)
+	_cur["dug"] = int(_cur["dug"]) + dug
+	_ctx = was
+	_note("dug %d cells: %s" % [dug, _carrying()])
+
+
+## Cuts the wood that lies about this map (branches, stumps, old timber), up to `most` pieces.
+func _cut_wood(most: int) -> void:
+	if _best(AXES) == &"" or not _in_area():
+		return
+	var here: StringName = _area_id()
+	var was: String = _ctx
+	_ctx = "clear"
+	var gave_up: Dictionary = {}
+	for turn: int in most:
+		if _area_id() != here or not _day_is_on():
+			break
+		var steps: Dictionary = _steps_from(_cell())
+		var next: Node2D = null
+		var fewest: int = 1 << 30
+		for thing: Node in _things():
+			if not (&"breakable_id" in thing) or not WOOD_DEBRIS.has(StringName(thing.get(&"breakable_id"))) or bool(thing.get(&"broken")) or gave_up.has(thing):
+				continue
+			var near: int = _steps_to_side(steps, _cell_of(thing as Node2D))
+			if near >= 0 and near < fewest:
+				fewest = near
+				next = thing as Node2D
+		if next == null:
+			break
+		gave_up[next] = true
+		if await _clear_one(next, 20.0):
+			await _gather(true)
+	_ctx = was
+	_note("wood cut: %s" % _materials_text())
+
+
+## What the Watch Fire and two Clay Walls still want besides the clay: stone from rubble, fibre
+## from scrub, wood from what lies about.
+func _makings_of_the_camp() -> void:
+	if _area_id() != &"south_field":
+		return
+	if _count(&"wood") < 3:
+		await _cut_wood(3)
+	await _clear_land(false, {&"stone": 5, &"fibre": 2}, 40.0, &"south_field", 12)
+
+
+## The cell of the Watch Fire he set down in this area: [cell], or nothing.
+func _find_fire() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if _in_area():
+		for thing: Node in _things():
+			if &"item_id" in thing and thing.has_method(&"blocks") and StringName(thing.get(&"item_id")) == &"watch_fire":
+				out.append(_cell_of(thing as Node2D))
+	return out
+
+
+var _camped: bool = false
+
+
+## Home to the workbench for the fire and the walls, back out to the pond, and down they go;
+## then the flask is filled from the ditch, boiled at the fire and drunk from.
+func _make_camp() -> void:
+	await _travel_to(&"home")
+	await _make_things([&"watch_fire", &"clay_wall", &"clay_wall"])
+	if _count(&"watch_fire") == 0:
+		_note("no Watch Fire yet: %s" % _materials_text())
+		return
+	await _travel_to(&"south_field")
+	if not await _open_build(CAMP_STAND, &"south_field"):
+		return
+	var spots: Array[Vector2i] = []
+	for y: int in range(CAMP_STAND.y - 3, CAMP_STAND.y + 1):
+		for x: int in range(CAMP_STAND.x + 1, CAMP_STAND.x + 5):
+			spots.append(Vector2i(x, y))
+	var build: Node = _area().get(&"build")
+	for item: StringName in [&"watch_fire", &"clay_wall", &"clay_wall"]:
+		for spot: Vector2i in spots:
+			if _count(item) > 0 and str(build.call(&"site_at", spot).get("ground", false)) == "true" and await _set_down_in_build(item, spot):
+				spots.erase(spot)
+				_camped = true
+				(_cur["set_down"] as Array).append(String(item))
+				break
+	_shot("d%d_the_camp" % _today)
+	await _close_build()
+	_note("the camp: %s set down" % [_cur["set_down"]])
+	await _boil_at_the_fire()
+
+
+## The first camp, once he has the Shovel and until it stands: clay for two walls dug from the
+## South Field, the fire's makings cleared there, and all of it made and set down.
+func _camp_if_none() -> void:
+	if _camped or _count(&"shovel") == 0 or not await _travel_to(&"south_field"):
+		return
+	await _dig({&"clay": 4}, 40, 90.0)
+	await _makings_of_the_camp()
+	await _make_camp()
+
+
+## Drinks the flask empty enough to take ditch water, fills it at the pond, and boils it.
+func _boil_at_the_fire() -> void:
+	var fire: Array[Vector2i] = _find_fire()
+	if fire.is_empty() or _count(&"flask") == 0:
+		return
+	_ctx = "boil"
+	var banks: Array[Vector2i] = []
+	for x: int in range(POND.position.x - 1, POND.end.x + 1):
+		for y: int in range(POND.position.y - 1, POND.end.y + 1):
+			if not POND.has_point(Vector2i(x, y)):
+				banks.append(Vector2i(x, y))
+	if await _walk_to_any(banks):
+		for side: Vector2i in SIDES:
+			if POND.has_point(_cell() + side):
+				await _face(side)
+				break
+		await _click(MOUSE_BUTTON_RIGHT)
+		await _wait(30)
+		_note("at the pond: '%s' (ditch water %d)" % [_hud().call(&"message_text"), _count(&"ditch_water")])
+	if _count(&"ditch_water") > 0 and await _stand_by(fire[0]):
+		await _click(MOUSE_BUTTON_RIGHT)
+		await _wait(20)
+		for cup: int in 4:
+			if _count(&"ditch_water") == 0 or not await _say("Sweet Water", false):
+				break
+			_cur["boiled"] = int(_cur.get("boiled", 0)) + 1
+			await _say("Cook something else.")
+		_shot("d%d_water_boiled" % _today)
+		await _end_talk()
+	_note("boiled %d: sweet water %d, thirst %.0f" % [int(_cur.get("boiled", 0)), _count(&"sweet_water"), _thirst()])
+	await _drink_if_thirsty()
+	_ctx = "walk"
+
+
+## The field in the morning: what is ripe is picked, and the rest sown and watered.
+func _field_morning() -> void:
+	if not await _travel_to(PLOT_AREA):
+		return
+	await _harvest()
+	await _tend_plot()
+
+
+## Berries from the South Field and the North Fields for the pack, on the way: a gift Nell likes.
+func _pick_berries() -> void:
+	await _travel_to(&"south_field")
+	_ctx = "forage"
+	await _pick_up("BerriesA")
+	_ctx = "walk"
+
+
+## Talks to Maud and to Nell, with a gift each if he has one: bread for her, berries for the other.
+func _see_the_gleaners() -> void:
+	if _area_id() != &"ploughlands":
+		return
+	_ctx = "gift"
+	for pair: Array in [["GleanerMaud", [&"bread", &"roast_turnip", &"turnip"]], ["Nell", [&"wild_berries", &"turnip"]]]:
+		await _give(pair[0], pair[1])
+	for who: String in ["gleaner_maud", "nell"]:
+		(_cur["friends"] as Dictionary)[who] = _gs.call(&"friend_marks", StringName(who))
+	_ctx = "walk"
+
+
+## Talks to `who` and gives them the first of `gifts` he carries, if they'll take one today.
+func _give(who: String, gifts: Array) -> void:
+	if not await _talk_to(who):
+		return
+	_note("%s: '%s'" % [who, _words()])
+	if not await _say("I brought you something."):
+		await _end_talk()
+		return
+	var menu: Node = _hud().get(&"gift_menu")
+	if not await _until(func() -> bool: return bool(menu.call(&"is_open")), 60):
+		return
+	for gift: StringName in gifts:
+		var index: int = -1
+		var held: Array = menu.call(&"entries")
+		for i: int in held.size():
+			if StringName(str((held[i] as Dictionary).get("id", ""))) == gift:
+				index = i
+		if index == -1:
+			continue
+		for step: int in 20:
+			if int(menu.get(&"selected")) == index:
+				break
+			await _tap(KEY_S if index > int(menu.get(&"selected")) else KEY_W)
+		await _tap(KEY_ENTER)
+		await _wait(30)
+		_note("gave %s %s" % [who, gift])
+		await _end_talk()
+		return
+	await _tap(KEY_TAB)
+	await _wait(10)
+
+
+## Stands where he is until `minute` of the day.
+func _wait_until(minute: int) -> void:
+	_release_all()
+	while _day_is_on() and _in_area() and float(_gs.get(&"minute")) < float(minute):
+		await _wait(10)
+		await _mind_monsters()
+
+
+# --- The blades, one at a time (N11's measure of the scavenged weapons) ----------------------
+
+## A fight on the Ploughlands after dark with one blade and one way of using it, handed to him:
+## `what` is "<item>:slash" or "<item>:spin". Not one of the ten days.
+func _the_blades_alone(what: String) -> void:
+	var blade: StringName = StringName(what.get_slice(":", 0))
+	_begin_day(1)
+	_set_up("a trial of the blades: %s, ten loaves, eight hearts and the hour of 20:30 were handed to him" % what)
+	for item: Array in [[blade, 1], [&"bread", 10]]:
+		_gs.call(&"add_item", item[0], item[1])
+	for container: int in 5:
+		_gs.call(&"add_heart_container")
+	_gs.call(&"set_time", 20.5 * 60.0)
+	_gs.call(&"go_to", &"ploughlands", &"")
+	change_scene_to_file("res://world/areas/ploughlands/ploughlands.tscn")
+	await _until(func() -> bool: return _area_id() == &"ploughlands", 600)
+	await _wait(60)
+	await _take_in_hand(blade)
+	_spinning = what.ends_with(":spin")
+	for target: Vector2i in [Vector2i(24, 22), Vector2i(36, 24), Vector2i(48, 22), Vector2i(60, 24)]:
+		if not _in_area() or _area_id() != &"ploughlands" or _gs.get(&"day") != 1:
+			break
+		await _walk_to(target)
+		await _hunt(45.0)
+	_spinning = false
+	_note("BLADE %s: beaten %d, touches %d, hearts lost %s, strokes %s, energy %s" % [what, _cur["beaten"], _cur["touches"], _cur["hearts_lost"], _cur.get("strokes", {}), _cur["energy_by"]])
+	_end_day()
+
+
+# --- Days begun from a kept save --------------------------------------------------------------
+
+## Keeps this dawn's save beside the pictures, so that `from=` can begin again there.
+func _keep_save(day: int) -> void:
+	var text: String = FileAccess.get_file_as_string(str(_saves.call(&"slot_path", SLOT)))
+	var file: FileAccess = FileAccess.open(_out.path_join("dawn_%d.json" % day), FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+## Puts a kept save in the script's own slot (956, never the player's).
+func _put_save(path: String) -> void:
+	var text: String = FileAccess.get_file_as_string(path)
+	DirAccess.make_dir_recursive_absolute(str(_saves.get(&"save_dir")))
+	var file: FileAccess = FileAccess.open(str(_saves.call(&"slot_path", SLOT)), FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
 # --- The farm (the Homestead, phase 5b) ---------------------------------------------------
 
 ## The buildings the script makes, in the order it wants them, and where each is set down (its
@@ -440,14 +879,14 @@ const HENS: int = 4
 ## nearest first; off it, only what gives something `wanted` still wants ({item: count}), and
 ## never the overgrowth that closes the pen. He stops when he is down to `reserve` energy and
 ## has nothing to eat (the plot still wants tilling and watering), or when it is late.
-func _clear_land(on_field: bool, wanted: Dictionary = {}, reserve: float = 40.0) -> void:
-	if not await _travel_to(&"homestead"):
+func _clear_land(on_field: bool, wanted: Dictionary = {}, reserve: float = 40.0, land: StringName = &"homestead", most: int = 200) -> void:
+	if not await _travel_to(land):
 		return
 	_ctx = "clear"
 	var gave_up: Dictionary = {}
 	var cleared: int = 0
-	for turn: int in 200:
-		if not _day_is_on() or _area_id() != &"homestead" or float(_gs.get(&"minute")) > HOME_BY - 180.0:
+	for turn: int in most:
+		if not _day_is_on() or _area_id() != land or float(_gs.get(&"minute")) > HOME_BY - 180.0:
 			break
 		if not on_field and _short_of(wanted).is_empty():
 			break
@@ -475,7 +914,7 @@ func _next_debris(on_field: Variant, wanted: Dictionary, gave_up: Dictionary) ->
 	var fewest: int = 1 << 30
 	for thing: Node2D in _area().call(&"debris"):
 		var cell: Vector2i = _cell_of(thing)
-		if gave_up.has(cell) or PEN_WALLS.has(cell) or FIELD.has_point(cell) != bool(on_field):
+		if gave_up.has(cell) or (_area_id() == PLOT_AREA and (PEN_WALLS.has(cell) or FIELD.has_point(cell) != bool(on_field))):
 			continue
 		var kind: StringName = _debris_kind(thing)
 		if not bool(on_field) and not wanted.has(DEBRIS_GIVES.get(kind, &"")):
@@ -726,9 +1165,9 @@ func _lay_pen() -> void:
 	_note("the pen: %d of %d fences and %d gate laid" % [_pen_laid(&"fence"), PEN_FENCES.size(), _pen_laid(&"gate")])
 
 
-## Walks to `stand` on the farm and opens build mode there (B).
-func _open_build(stand: Vector2i) -> bool:
-	if not await _travel_to(&"homestead"):
+## Walks to `stand` on his land (or on `land`, a map with a zone) and opens build mode there (B).
+func _open_build(stand: Vector2i, land: StringName = &"homestead") -> bool:
+	if not await _travel_to(land):
 		return false
 	_ctx = "build"
 	await _walk_to(stand)
@@ -920,9 +1359,10 @@ func _morning_at_home() -> void:
 	await _make_things()
 
 
-## Home again: the furnace is built if it can be, loaded for the night, and the workbench
+## What the day still has room for, then home again: the furnace is built if it can be, loaded for the night, and the workbench
 ## is given another look.
 func _evening_at_home() -> void:
+	await _the_rest_of_the_day()
 	await _travel_to(&"home")
 	await _make_things()
 	await _load_the_furnace()
@@ -1052,6 +1492,8 @@ func _load_the_furnace() -> void:
 	for metal: String in ["iron", "gold", "copper"]:
 		var bars: int = mini(_count(StringName(metal + "_ore")) / 3, _count(&"coal"))
 		# Iron first when it makes a tool's worth; else whatever makes the most bars.
+		if metal == "copper" and bars > 0 and _count(&"copper_pickaxe") + _count(&"iron_pickaxe") == 0 and _count(&"copper_bar") < 3:
+			bars += 100
 		if bars > most:
 			most = bars
 			best = metal
@@ -1064,7 +1506,7 @@ func _load_the_furnace() -> void:
 		var bar: String = str(_data.call(&"get_item", StringName(best + "_bar")).get("name", best))
 		if await _say(bar, false):
 			_note("the furnace is lit: '%s'" % _words())
-			_cur["smelting"] = "%s x%d" % [bar, mini(most, 5)]
+			_cur["smelting"] = "%s x%d" % [bar, mini(most % 100, 5)]
 		await _end_talk()
 	_ctx = "walk"
 
@@ -1282,7 +1724,8 @@ func _keep() -> Dictionary:
 	var copper_pick: bool = iron_pick or _count(&"copper_pickaxe") > 0
 	var sprinkler: int = maxi(2 - _sprinklers(), 0)
 	return {
-		&"copper_ore": 0 if _has_furnace() else 5,
+		&"copper_ore": (0 if copper_pick else 9) + (0 if _has_furnace() else 5),
+		&"coal": 5,
 		&"copper_bar": (0 if copper_pick else 3) + sprinkler + (1 if _wants_well() else 0),
 		&"iron_bar": (0 if iron_pick else 3) + sprinkler,
 		&"iron_ore": 0 if iron_pick else 9,
@@ -1475,6 +1918,9 @@ func _mine(first: int, last: int, hall_rocks: bool) -> void:
 			if level == 0:
 				break
 			outcome = await _floor_visit(level, level < last)
+			if outcome == "down" and int(_gs.get(&"health")) <= 2:
+				_note("one heart left: he goes no deeper today")
+				outcome = "spent"
 		if outcome == "fell":
 			falls += 1
 			_cur["falls"] = int(_cur.get("falls", 0)) + 1
@@ -1793,7 +2239,51 @@ func _is_wisp(monster: Node2D) -> bool:
 
 ## Whether the sword would bite: a Bogwisp has a body only in the light.
 func _can_be_hit(monster: Node2D) -> bool:
+	if int(_futile.get(monster.get_instance_id(), 0)) >= 3:
+		return false
+	if _is_charger(monster):
+		return bool(monster.get(&"brain").call(&"is_open"))
 	return not _is_wisp(monster) or bool(monster.get(&"brain").get(&"lit"))
+
+
+## A Cragboar (the quarry's floors 4 to 6): blows clink off it but while it skids or is dazed.
+func _is_charger(monster: Node2D) -> bool:
+	return StringName(monster.get(&"enemy_id")) == &"cragboar"
+
+
+## A Cragboar winds up or rushes: he turns to it and holds the shield up (F) until it has run
+## onto it, which dazes it, and then strikes while its hide is open. Without a shield he steps
+## out of its line.
+func _meet_charger(boar: Node2D) -> void:
+	if _count(&"wooden_shield") == 0:
+		await _dodge(boar)
+		return
+	var here: StringName = _area_id()
+	_release_all()
+	await _face(-_cardinal(boar.get(&"brain").get(&"aim")))
+	_key(KEY_F, true)
+	for frame: int in 150:
+		await physics_frame
+		if _area_id() != here or _busy() or not is_instance_valid(boar):
+			break
+		var state: StringName = boar.get(&"brain").get(&"state")
+		if state != &"windup" and state != &"rush":
+			break
+	_key(KEY_F, false)
+	for frame: int in 160:
+		if _area_id() != here or _busy() or not is_instance_valid(boar) or boar.is_queued_for_deletion() or bool(boar.call(&"is_dead")) or not bool(boar.get(&"brain").call(&"is_open")):
+			break
+		var offset: Vector2 = boar.position - _hero().position
+		if _in_reach(offset):
+			if _frame - _last_swing >= 20:
+				await _swing_at(offset)
+			else:
+				await physics_frame
+			continue
+		for way: Vector2i in KEYS:
+			_hold(way, offset.dot(Vector2(way)) > 4.0 and _free(_cell() + way))
+		await physics_frame
+	_release_all()
 
 
 func _nearest(monsters: Array) -> Node2D:
@@ -1813,6 +2303,11 @@ func _mind_monsters() -> void:
 	if monsters.is_empty():
 		return
 	for monster: Node2D in monsters:
+		if _is_charger(monster):
+			var mood: StringName = monster.get(&"brain").get(&"state")
+			if (mood == &"windup" or mood == &"rush") and monster.position.distance_to(_hero().position) <= 110.0:
+				await _meet_charger(monster)
+				return
 		if not _is_wisp(monster):
 			continue
 		var brain: RefCounted = monster.get(&"brain")
@@ -1824,7 +2319,21 @@ func _mind_monsters() -> void:
 		return
 	var foe: Node2D = _nearest(monsters.filter(func(monster: Node2D) -> bool: return _can_be_hit(monster)))
 	if foe != null and _in_reach(foe.position - _hero().position):
+		_tell_if_futile(foe)
 		await _swing_at(foe.position - _hero().position)
+
+
+## Counts the strokes at `foe` that took nothing from it (something between them stops a blow: a
+## wall, higher ground): after three he leaves it alone, as a player would.
+func _tell_if_futile(foe: Node2D) -> void:
+	var id: int = foe.get_instance_id()
+	var health: float = float(foe.get(&"brain").get(&"health"))
+	_futile[id] = int(_futile.get(id, 0)) + 1 if float(_health_seen.get(id, -1.0)) == health else 0
+	_health_seen[id] = health
+	if int(_futile[id]) == 3:
+		_cur["let_alone"] = int(_cur.get("let_alone", 0)) + 1
+		_note("lets a %s alone: three strokes took nothing (he is at %s, it at %s, %.0f px off, his blade the %s)" % [
+			foe.get(&"enemy_id"), _cell(), _cell_at(foe.position), foe.position.distance_to(_hero().position), _blade()])
 
 
 ## A Bogwisp flares or darts. Flaring, it stands still, and his own light reaches it: with a
@@ -1906,7 +2415,7 @@ func _dodge(wisp: Node2D) -> void:
 ## Whether a slash the way of `offset` (a monster's feet from his) reaches it: the slice the
 ## sword covers, centred on his paw (SwordReach, the sword plan's step 2).
 func _in_reach(offset: Vector2) -> bool:
-	return _sword_reach.hits(&"slash", Vector2(_cardinal(offset)), offset + FOE_HURT, FOE_RADIUS)
+	return _sword_reach.hits(&"slash", Vector2(_cardinal(offset)), offset + FOE_HURT, FOE_RADIUS, _blade_length())
 
 
 func _swing_at(offset: Vector2) -> void:
@@ -1919,8 +2428,14 @@ func _swing_at(offset: Vector2) -> void:
 		_hold(way, false)
 	_key(KEY_SPACE, true)
 	await physics_frame
+	if _spinning:
+		# Held through the slash and 0.6 s more, then let go: the spin.
+		await _wait(62)
 	_key(KEY_SPACE, false)
 	_last_swing = _frame
+	var strokes: Dictionary = _cur.get("strokes", {})
+	strokes[String(_blade())] = int(strokes.get(String(_blade()), 0)) + 1
+	_cur["strokes"] = strokes
 	await _wait(6)
 
 
@@ -1940,7 +2455,7 @@ func _hunt(seconds: float) -> void:
 		# A wisp's touch takes fifteen energy: he eats before he is too low to take one.
 		if not await _keep_fit(36.0 if lit else 12.0):
 			break
-		var foes: Array = _monsters().filter(func(monster: Node2D) -> bool: return _can_be_hit(monster) or (lit and _is_wisp(monster)))
+		var foes: Array = _monsters().filter(func(monster: Node2D) -> bool: return _can_be_hit(monster) or (lit and _is_wisp(monster)) or (_is_charger(monster) and int(_futile.get(monster.get_instance_id(), 0)) < 3))
 		var foe: Node2D = _nearest(foes)
 		if foe == null:
 			break
@@ -1961,9 +2476,17 @@ func _hunt(seconds: float) -> void:
 					_release_all()
 					await physics_frame
 					continue
+		if _is_charger(foe) and not _can_be_hit(foe) and offset.length() <= 90.0:
+			# It is let come: he stands and waits for its rush, the shield ready.
+			idle += 1
+			_release_all()
+			await physics_frame
+			await _mind_monsters()
+			continue
 		if _in_reach(offset):
 			idle = 0
 			if _can_be_hit(foe) and _frame - _last_swing >= SWING_EVERY:
+				_tell_if_futile(foe)
 				await _swing_at(offset)
 			else:
 				await physics_frame
@@ -1992,7 +2515,19 @@ func _hunt(seconds: float) -> void:
 
 
 func _armed() -> bool:
-	return _count(&"wooden_sword") > 0 or _count(&"iron_sword") > 0
+	return _best(BLADES) != &""
+
+
+## The blade a press of Space swings: the scavenged one in his hand, else his sword (or, with no
+## sword, whatever blade he carries).
+func _blade() -> StringName:
+	var held: StringName = StringName(_gs.get(&"equipped"))
+	return held if BLADES.has(held) and _count(held) > 0 else _best(BLADES)
+
+
+## How long that blade is, grip to point (0: the sword's own length, the attack's).
+func _blade_length() -> float:
+	return float((_data.call(&"get_item", _blade()).get("stats", {}) as Dictionary).get("length", 0.0))
 
 
 ## Whether he carries a lantern: its light gives a Bogwisp a body.
@@ -2046,6 +2581,7 @@ func _drink_if_thirsty() -> void:
 
 ## In Hearthvale: to the well for a drink and a full flask (a right click), if the flask is
 ## under half or he is thirsty. Once a visit to the village at the most.
+var _thirst_was: float = 100.0
 var _well_frame: int = -100000
 func _visit_the_well() -> void:
 	if _count(&"flask") <= 0 and _thirst() > 60.0:
@@ -2505,21 +3041,23 @@ func _best(items: Array[StringName]) -> StringName:
 
 # --- The title ---------------------------------------------------------------------------------
 
-func _new_game_from_the_title() -> void:
+## From the title into the game: "New game", or "Continue" for a day begun from a kept save.
+func _into_the_game(new_game: bool) -> void:
 	change_scene_to_file(TITLE_SCENE)
 	await _until(func() -> bool: return current_scene != null and current_scene.has_method(&"choose"), 300)
 	await _wait(60)
 	var title: Node = current_scene
 	for step: int in 6:
-		if StringName(title.get(&"cursor").call(&"selected_id")) == &"new_game":
+		if StringName(title.get(&"cursor").call(&"selected_id")) == (&"new_game" if new_game else &"continue"):
 			break
 		await _tap(KEY_S)
 	_shot("d1_00_title")
 	_note("the title: Enter on '%s'" % title.get(&"cursor").call(&"selected_id"))
 	await _tap(KEY_ENTER)
-	await _until(func() -> bool: return _area_id() == &"village", 300)
+	await _until(func() -> bool: return _in_area(), 600)
 	await _wait(60)
-	_note("a new game: %s, coins %d, hearts %s, energy %s" % [_clock(), _count(&"coin"), _gs.get(&"health"), _gs.get(&"energy")])
+	_today = int(_gs.get(&"day"))
+	_note("in the game: %s, coins %d, hearts %s, energy %s" % [_clock(), _count(&"coin"), _gs.get(&"health"), _gs.get(&"energy")])
 
 
 # --- Pressing things ---------------------------------------------------------------------------
@@ -2716,6 +3254,22 @@ func _on_physics_frame() -> void:
 	if _speed != 1.0 and is_equal_approx(Engine.time_scale, 1.0):
 		Engine.time_scale = _speed
 	_watch_lava()
+	_watch_the_day()
+
+
+## Keeps the day's count of what isn't told by a signal: how dry he gets, and where the time goes.
+func _watch_the_day() -> void:
+	if _cur.is_empty() or not _cur.has("dried") or not _day_is_on():
+		return
+	var now: float = _thirst()
+	if now < _thirst_was:
+		_cur["dried"] = float(_cur["dried"]) + _thirst_was - now
+	_thirst_was = now
+	_cur["least_thirst"] = minf(float(_cur["least_thirst"]), now)
+	if now < 30.0:
+		_cur["seconds_thirsty"] = int(_cur["seconds_thirsty"]) + 1
+	var spent: Dictionary = _cur["seconds_in"]
+	spent[String(_area_id())] = int(spent.get(String(_area_id()), 0)) + 1
 
 
 ## Counts the frames his feet stand on a cell of lava in the Ember Hollow (there should be none).
@@ -2745,7 +3299,7 @@ func _begin_day(day: int) -> void:
 		"day": day, "plan": "", "woke": _clock(), "coins_at_dawn": _count(&"coin"), "energy_at_dawn": snappedf(_energy_was, 0.1),
 		"energy_spent": 0.0, "energy_by": {}, "energy_eaten": 0.0, "flows": [], "crafted": [], "rocks": {}, "floors": [],
 		"blows": 0, "touches": 0, "beaten": 0, "falls": 0, "hearts_lost": 0, "news": [], "frames": _frame, "cleared": {}, "set_down": [],
-		"farm_at_dawn": _farm_record(),
+		"farm_at_dawn": _farm_record(), "least_thirst": 100.0, "dried": 0.0, "seconds_thirsty": 0, "searched": {}, "dug": 0, "friends": {}, "seconds_in": {},
 		"skills_at_dawn": _skills(),
 	}
 	_note("=== DAY %d begins: coins %d, energy %.0f, %s" % [day, _count(&"coin"), _energy_was, _carrying()])
@@ -2764,6 +3318,10 @@ func _end_day() -> void:
 	_cur["skills_at_dusk"] = _skills()
 	_cur["pack_at_dusk"] = _carrying()
 	_cur["farm_at_dusk"] = _farm_record()
+	_cur["story_at_dusk"] = str((_gs.get(&"quests") as Dictionary).get(&"a_place_of_your_own", (_gs.get(&"quests") as Dictionary).get("a_place_of_your_own", "")))
+	_cur["least_thirst"] = snappedf(float(_cur["least_thirst"]), 0.1)
+	_cur["dried"] = snappedf(float(_cur["dried"]), 0.1)
+	_cur["seconds_thirsty"] = snappedf(int(_cur["seconds_thirsty"]) / 60.0, 0.1)
 	_cur["energy_spent"] = snappedf(float(_cur["energy_spent"]), 0.1)
 	_cur["energy_eaten"] = snappedf(float(_cur["energy_eaten"]), 0.1)
 	for key: String in (_cur["energy_by"] as Dictionary).keys():
