@@ -136,7 +136,35 @@ const FILMS: Array = [
 	["hero_stand_down", Vector2i(34, 12), Vector2.DOWN, "shield", "stand", 1],
 	["hero_stand_up", Vector2i(34, 12), Vector2.UP, "shield", "stand", 1],
 	["hero_stand_side", Vector2i(34, 12), Vector2.LEFT, "shield", "stand", 1],
+	# The scavenged weapons (the wasteland pivot, N9). Each blade in his paws each way he faces
+	# ("facings": a slash down, up, left and right, a row of the grid each), then each of the
+	# sword's attacks with it where the sword's own films are; the Spring Bow each way, then a
+	# shot to the side, down and up (LONG_FILMS: its shot is longer than the Bow's).
+	["plough_blade_each_way", Vector2i(34, 12), Vector2.DOWN, "plough", "facings", 1],
+	["plough_blade_slash_down", Vector2i(28, 16), Vector2.DOWN, "plough", "swing", 1],
+	["plough_blade_slash_side", Vector2i(26, 18), Vector2.RIGHT, "plough", "swing", 1],
+	["plough_blade_slash_up", Vector2i(34, 13), Vector2.UP, "plough", "swing", 1],
+	["plough_blade_heavy_side", Vector2i(26, 18), Vector2.RIGHT, "plough", "heavy", 1],
+	["plough_blade_spin", Vector2i(36, 8), Vector2.DOWN, "plough", "spin", 1],
+	["plough_blade_lunge_side", Vector2i(32, 12), Vector2.RIGHT, "plough", "lunge", 1],
+	["harrow_pike_each_way", Vector2i(34, 12), Vector2.DOWN, "pike", "facings", 1],
+	["harrow_pike_slash_down", Vector2i(28, 16), Vector2.DOWN, "pike", "swing", 1],
+	["harrow_pike_slash_side", Vector2i(26, 18), Vector2.RIGHT, "pike", "swing", 1],
+	["harrow_pike_slash_up", Vector2i(34, 13), Vector2.UP, "pike", "swing", 1],
+	["harrow_pike_heavy_side", Vector2i(26, 18), Vector2.RIGHT, "pike", "heavy", 1],
+	["harrow_pike_spin", Vector2i(36, 8), Vector2.DOWN, "pike", "spin", 1],
+	["harrow_pike_lunge_side", Vector2i(32, 12), Vector2.RIGHT, "pike", "lunge", 1],
+	["spring_bow_each_way", Vector2i(34, 12), Vector2.DOWN, "spring", "facings", 1],
+	["spring_bow_side", Vector2i(33, 12), Vector2.RIGHT, "spring", "use", 1],
+	["spring_bow_down", Vector2i(34, 10), Vector2.DOWN, "spring", "use", 1],
+	["spring_bow_up", Vector2i(34, 13), Vector2.UP, "spring", "use", 1],
 ]
+## How many pictures a film of what he carries takes, where FILM_PICTURES is too few (N9: the
+## Spring Bow's shot is 0.6 s).
+const LONG_FILMS: Dictionary = {"spring": 18}
+## A "facings" film (N9): the seconds between its pictures, by what he carries, so that the six
+## pictures of a facing run from the stroke's start to its end.
+const FACING_EVERY: Dictionary = {"plough": 0.06, "pike": 0.055, "spring": 0.09}
 ## The hero's own films (the backpack plan): how many pictures each takes, and how far apart. A
 ## walk and a run hold the key of the way he faces (a run with sprint); standing holds none, its
 ## pictures far enough apart to catch a breath and a blink.
@@ -656,7 +684,34 @@ const SHOTS: Array = [
 	["378_the_camp_by_night", &"ploughlands", Vector2i(8, 29), Vector2.UP, 0, "n8:night"],
 	["379_build_mode_on_the_ploughlands", &"ploughlands", Vector2i(8, 26), Vector2.DOWN, 0, "n8:ghost"],
 	["380_the_ploughlands_hold_all_they_can", &"ploughlands", Vector2i(3, 21), Vector2.DOWN, 0, "n8:limit"],
+	# The wasteland pivot's N9: the scavenged weapons ("n9:<what>", set up by _set_up_n9 and
+	# played by _act_on_n9). In the village's training yard: the Plough Blade and the Harrow
+	# Pike struck at the dummy, the Spring Bow at full draw and its Shard Arrow in flight, the
+	# item bar with a slot for each. At home: the workbench's four lines, with all each needs
+	# and short of some. The Pack's list. In the Ploughlands: where each lies, and one taken.
+	["381_the_plough_blade_struck_at_the_dummy", &"village", Vector2i(9, 29), Vector2.RIGHT, 0, "n9:plough"],
+	["382_the_harrow_pike_struck_from_two_cells_off", &"village", Vector2i(8, 29), Vector2.RIGHT, 0, "n9:pike"],
+	["383_the_spring_bow_at_full_draw", &"village", Vector2i(6, 29), Vector2.RIGHT, 0, "n9:bow"],
+	["384_a_shard_arrow_in_flight", &"village", Vector2i(6, 29), Vector2.RIGHT, 0, "n9:arrow"],
+	["385_the_item_bar_with_a_slot_for_each", &"village", Vector2i(7, 29), Vector2.DOWN, 0, "n9:bar"],
+	["386_the_workbench_lists_the_four", &"home", Vector2i(8, 3), Vector2.RIGHT, 0, "n9:bench"],
+	["387_the_workbench_short_of_wire_for_the_pike", &"home", Vector2i(8, 3), Vector2.RIGHT, 0, "n9:short"],
+	["388_the_weapons_in_the_pack", &"village", Vector2i(7, 29), Vector2.DOWN, 0, "n9:pack"],
+	["389_the_plough_blade_by_the_great_plough", &"ploughlands", Vector2i(61, 20), Vector2.RIGHT, 0, "n9:lie"],
+	["390_the_harrow_pike_in_the_breaking_yard", &"ploughlands", Vector2i(41, 37), Vector2.RIGHT, 0, "n9:lie"],
+	["391_the_spring_bow_and_its_arrows_on_the_lookout", &"ploughlands", Vector2i(41, 11), Vector2.UP, 0, "n9:lie"],
+	["392_the_plough_blade_taken", &"ploughlands", Vector2i(62, 20), Vector2.DOWN, 0, "n9:take"],
+	["393_the_pike_in_hand_on_the_ploughlands", &"ploughlands", Vector2i(41, 37), Vector2.RIGHT, 0, "n9:pike"],
 ]
+## What the hero of an "n9:" shot carries: the three scavenged weapons beside the old ones.
+const N9_ARMS: Array = [[&"wooden_sword", 1], [&"bow", 1], [&"arrow", 12], [&"plough_blade", 1], [&"harrow_pike", 1],
+	[&"spring_bow", 1], [&"shard_arrow", 24]]
+## What the workbench's shots are made with: all the four lines need ("bench"), and too little
+## wire and iron for the pike ("short").
+const N9_STOCK: Dictionary = {
+	"bench": [[&"scrap", 15], [&"wire", 7], [&"wood", 9], [&"iron_bar", 3], [&"glass", 2]],
+	"short": [[&"scrap", 6], [&"wire", 1], [&"wood", 5], [&"glass", 3]],
+}
 ## The camp of the "n8:" shots, on the Ploughlands' zone south of the old road by the west gate
 ## (columns 6 to 10, rows 24 to 27): clay walls north, west and south with a plank door in the
 ## south wall, plate walls east; inside a field chest and a watch fire, and a dirt path through
@@ -922,6 +977,8 @@ func _capture() -> void:
 			_set_up_n7(game_state, str(shot[5]).trim_prefix("n7:"))
 		if str(shot[5]).begins_with("n8:"):
 			_set_up_n8(game_state, str(shot[5]).trim_prefix("n8:"))
+		if str(shot[5]).begins_with("n9:"):
+			_set_up_n9(game_state, str(shot[5]).trim_prefix("n9:"))
 		var scene: Node = (load(WorldPaths.scene_for(shot[1])) as PackedScene).instantiate()
 		root.add_child(scene)
 		var player: Node = scene.get(&"player")
@@ -1483,6 +1540,8 @@ func _capture() -> void:
 			await _act_on_n7(scene, game_state, str(shot[5]).trim_prefix("n7:"))
 		elif str(shot[5]).begins_with("n8:"):
 			await _act_on_n8(scene, game_state, str(shot[5]).trim_prefix("n8:"))
+		elif str(shot[5]).begins_with("n9:"):
+			await _act_on_n9(scene, game_state, str(shot[5]).trim_prefix("n9:"))
 		if shot[5] != "walk":
 			_save(out_dir, shot[0])
 		paused = false
@@ -1739,6 +1798,68 @@ func _act_on_n7(scene: Node, game_state: Node, what: String) -> void:
 				await _frames(4)
 		_:
 			await _frames(3)
+
+
+## What an "n9:" shot (the scavenged weapons) needs before its area loads: the weapons and
+## which is in hand, or only the Wooden Sword where they still lie, or the workbench's makings.
+func _set_up_n9(game_state: Node, what: String) -> void:
+	game_state.call(&"set_flag", &"took_wooden_sword", true)
+	if what in ["lie", "take"]:
+		game_state.call(&"add_item", &"wooden_sword", 1)
+		return
+	if N9_STOCK.has(what):
+		game_state.call(&"add_item", &"wooden_sword", 1)
+		for item: Array in N9_STOCK[what]:
+			game_state.call(&"add_item", item[0], item[1])
+		return
+	for item: Array in N9_ARMS:
+		game_state.call(&"add_item", item[0], item[1])
+	var in_hand: Dictionary = {"plough": &"plough_blade", "pike": &"harrow_pike", "bow": &"spring_bow", "arrow": &"spring_bow",
+		"bar": &"harrow_pike", "pack": &"plough_blade"}
+	game_state.call(&"equip", in_hand.get(what, &""))
+
+
+## What an "n9:" shot does once its area has stood a moment: a blade caught as it strikes, the
+## Spring Bow at full draw (its loose is 0.25 s in) or its arrow in the air, the workbench's
+## list at a line, the Pack, or the blade taken from where it lies.
+func _act_on_n9(scene: Node, _game_state: Node, what: String) -> void:
+	var player: Node = scene.get(&"player")
+	match what:
+		"plough", "pike":
+			await _frames(4)
+			player.call(&"swing")
+			await create_timer(0.17).timeout
+		"bow":
+			await _frames(4)
+			scene.call(&"use_item")
+			await create_timer(0.2).timeout
+		"arrow":
+			await _frames(4)
+			scene.call(&"use_item")
+			await create_timer(0.42).timeout
+		"bench", "short":
+			scene.call(&"open_craft")
+			var bench: Node = scene.get(&"hud").get(&"craft_menu")
+			# The list shows six lines: at its last, the Shard Arrows, the four new ones are in sight.
+			var wanted: String = "shard_arrows" if what == "bench" else "harrow_pike"
+			var lines: Array = bench.call(&"entries")
+			for line: int in lines.size():
+				if str((lines[line] as Dictionary).get("id", "")) == wanted:
+					bench.call(&"move_cursor", line)
+					break
+			await _frames(4)
+		"pack":
+			scene.call(&"open_item_menu")
+			var pack: Node = scene.get(&"hud").get(&"item_menu")
+			if str(pack.get(&"list")) != "pack":
+				pack.call(&"switch_list")
+			await _frames(4)
+		"take":
+			await _frames(4)
+			scene.call(&"interact")
+			await _frames(20)
+		_:
+			await _frames(6)
 
 
 ## What an "n8:" shot (the Ploughlands) needs before its area loads: the shovel and dug earth,
@@ -2114,6 +2235,9 @@ func _film(out_dir: String, names: PackedStringArray) -> void:
 			if ATTACK_FILMS.has(str(film[4])):
 				pictures.append_array(await _attack_film(player, str(film[4]), film[2]))
 				continue
+			if str(film[4]) == "facings":
+				pictures.append_array(await _facings_film(scene, player, str(film[3])))
+				continue
 			match str(film[4]):
 				"use":
 					scene.call(&"use_item")
@@ -2121,7 +2245,7 @@ func _film(out_dir: String, names: PackedStringArray) -> void:
 					player.call(&"swing")
 				"interact":
 					scene.call(&"interact")
-			for i: int in FILM_PICTURES:
+			for i: int in int(LONG_FILMS.get(str(film[3]), FILM_PICTURES)):
 				await create_timer(FILM_EVERY).timeout
 				pictures.append(_film_picture(player))
 			await create_timer(0.15).timeout
@@ -2292,6 +2416,25 @@ func _attack_film(player: Node2D, what: String, facing: Vector2) -> Array[Image]
 	return pictures
 
 
+## A blade or a bow in his paws each way he faces (N9): a slash, or a shot, down, up, left and
+## right, FILM_COLUMNS pictures of each FACING_EVERY[what] apart, so a row of the grid is a
+## facing from the stroke's start to its end.
+func _facings_film(scene: Node, player: Node2D, what: String) -> Array[Image]:
+	var pictures: Array[Image] = []
+	for facing: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+		player.call(&"face", facing)
+		await _frames(6)
+		if what == "spring":
+			scene.call(&"use_item")
+		else:
+			player.call(&"swing")
+		for i: int in FILM_COLUMNS:
+			await create_timer(float(FACING_EVERY[what])).timeout
+			pictures.append(_film_picture(player))
+		await create_timer(0.6).timeout
+	return pictures
+
+
 ## The hero walking, running or standing the way he faces (MOVE_FILMS[what]).
 func _move_film(player: Node2D, what: String, facing: Vector2) -> Array[Image]:
 	var pictures: Array[Image] = []
@@ -2338,6 +2481,17 @@ func _set_up_film(game_state: Node, what: String) -> void:
 			game_state.call(&"add_item", &"bow", 1)
 			game_state.call(&"add_item", &"arrow", 10)
 			game_state.call(&"equip", &"bow")
+		"plough", "pike":
+			# A scavenged blade in hand (N9), the Wooden Sword in his pack as in play.
+			var blade: StringName = &"plough_blade" if what == "plough" else &"harrow_pike"
+			game_state.call(&"add_item", &"wooden_sword", 1)
+			game_state.call(&"set_flag", &"took_wooden_sword", true)
+			game_state.call(&"add_item", blade, 1)
+			game_state.call(&"equip", blade)
+		"spring":
+			game_state.call(&"add_item", &"spring_bow", 1)
+			game_state.call(&"add_item", &"shard_arrow", 20)
+			game_state.call(&"equip", &"spring_bow")
 		_:
 			for item: Array in [[&"hoe", 1], [&"watering_can", 1], [&"turnip_seeds", 3], [&"sprinkler", 1]]:
 				game_state.call(&"add_item", item[0], item[1])

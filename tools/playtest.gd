@@ -446,6 +446,23 @@ const SCENARIOS: Dictionary = {
 		"lit": true,
 		"cross": [Vector2i(2, 3), Vector2i(77, 41)],
 	},
+	# The scavenged weapons (the wasteland pivot, N9): in the village's training yard, two steps
+	# west of the dummy, with the Plough Blade, the Harrow Pike and the Spring Bow with thirty
+	# Shard Arrows, each in a slot of the item bar (the wheel or a number key chooses; the left
+	# click swings or shoots what is in hand, Space swings the blade in hand, else the sword);
+	# the Wooden Sword, the Bow and its arrows to set them beside; the shield; and scrap, wire,
+	# glass, wood and iron bars, so the workbench at home shows their four lines. The three that
+	# lie in the Ploughlands are counted taken (the Shard Arrows by the watch engine still lie
+	# there).
+	"weapons": {
+		"area": &"village",
+		"cell": Vector2i(8, 29),
+		"items": [[&"wooden_sword", 1], [&"plough_blade", 1], [&"harrow_pike", 1], [&"spring_bow", 1], [&"shard_arrow", 30],
+			[&"bow", 1], [&"arrow", 20], [&"wooden_shield", 1], [&"bread", 4], [&"sweet_water", 2], [&"scrap", 15], [&"wire", 7],
+			[&"glass", 4], [&"wood", 12], [&"iron_bar", 3]],
+		"flags": [&"took_wooden_sword", &"took_wooden_shield", &"took_hoe", &"took_watering_can", &"took_first_seeds",
+			&"took_plough_blade", &"took_harrow_pike", &"took_spring_bow"],
+	},
 }
 
 
