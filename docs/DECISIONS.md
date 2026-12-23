@@ -2885,3 +2885,55 @@ choice, not the user's approval, and theirs to change.**
 - **The tip `the_camp` shows on the Ploughlands too;** no other help or tip changed.
 - **Tools:** the playtest scenarios `ploughlands`, `plough_full` and `plough_fires`; five perf
   spots and the measure of the camera crossing a map; capture shots 359 to 380.
+
+## The wasteland pivot, N9: scavenged weapons (2026-12-23; `docs/progress/N9-plan.md`)
+Built on the user's words "finish all milestones" and "finish the game". **Every line is a working
+choice, not the user's approval, and theirs to change.**
+- **Three weapons:** the Plough Blade (a short, broad, heavy blade ground from a dead plough's
+  share), the Harrow Pike (a harrow's tine bound to a pole with Engine Wire) and the Spring Bow
+  (an engine's leaf spring strung with Engine Wire), with **Shard Arrows** (arrows headed with
+  Lamp Glass) for the bow. Farm and engine ironwork turned to weapons: no firearm, nothing with
+  powder, nothing that glows or shoots light.
+- **Each is a step up one way and a step down another,** so the old ones stay worth carrying.
+  The Plough Blade: damage 4 (the Iron Sword 3), knockback 52, a slash of 0.38 s (0.30), 18 px
+  long (20), twice the energy. The Harrow Pike: damage 3, knockback 40, 0.36 s, 28 px long,
+  half as much energy again. The Spring Bow: damage 3 (the Bow 2), knockback 30, the arrow at
+  220 (180), the arrow leaving 0.25 s in (0.15), the whole shot 0.60 s (0.45).
+- **No old number changed:** no sword's, the Bow's, an attack's, a monster's or an energy
+  cost's.
+- **A weapon's length is its reach in all four attacks,** and its `effort` multiplies each
+  attack's energy. A weapon that names neither is a sword as swords were (20 px, x1).
+- **Each scavenged blade has a slot of its own on the item bar** (`"slot": "own"`); the sword's
+  slot stays "his best sword". Not "a better sword in the sword's slot": the two blades differ
+  in kind, and one slot would have the game choose by damage alone.
+- **With a blade in hand the left click, Space and the item's key all swing it,** with all four
+  attacks and the charge. With anything else in hand Space swings the sword. With no sword at
+  all, Space swings his strongest blade.
+- **The Spring Bow shoots only Shard Arrows, the Bow only Arrows.** Shard Arrows are made six
+  at a time and stack to 60; nothing sells or drops them.
+- **Made at the workbench's "Make" tab, each known once a thing is found:** the Plough Blade (6
+  Scrap, 2 Iron Bars, 1 Wood; Scrap), the Harrow Pike (4 Scrap, 3 Engine Wire, 4 Wood, 1 Iron
+  Bar; Engine Wire), the Spring Bow (5 Scrap, 4 Engine Wire, 2 Wood; Engine Wire), Shard Arrows
+  x6 (1 Lamp Glass, 1 Wood; Lamp Glass). The lines 22 to 25 of "Make", after the Shovel.
+- **One of each lies in the Ploughlands,** with twelve Shard Arrows by the bow: the Plough Blade
+  at (62, 20) by the Great Plough, the Harrow Pike at (42, 37) in the breaking yard, the Spring
+  Bow at (40, 10) and the arrows at (42, 10) on the Lookout. Each off the zone and a cell clear
+  of it, off the road, on open ground, with nothing drawn over it.
+- **Tilda sells and buys none of them; no person, quest or line names them** (N10).
+- **He carries one of each weapon,** as of every thing that does not stack.
+- **Both blades' pictures are on a sheet of their own** (`scrap_blades.png`, 64x64 frames, the
+  grip in the middle); `sword.png` is untouched.
+- **The Spring Bow is drawn over his own bow** through a shot (`held_bows.png`, made by script
+  from his own frames); no hero frame changed.
+- **A Shard Arrow in flight is the game's arrow with a wider pale head,** drawn in code.
+- **The Plough Blade's and the Pike's icons are their own pictures made small;** PixelLab's
+  icons of them were too dark. The Pike's pole was narrowed by script.
+- **Three PixelLab calls, 35 generations** (the plan said one of about ten): blades to be
+  turned to 32 angles had to be asked for at their own sizes.
+- **No colour joined the palette** (278).
+- **The save is still version 7:** items in the pack, four flags, names on the saved bar.
+- **Facing down the Pike reaches one cell, as a sword does:** the paw's place in the down
+  frames is the attacks' own and was left as it is. N11's to look at, with the Pike's spin
+  (36 px round him).
+- **Tools:** the playtest scenario `weapons` (the training yard, all three and both
+  ammunitions); capture shots 381 to 393 and eighteen films.

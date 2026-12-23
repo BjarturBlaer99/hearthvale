@@ -244,7 +244,9 @@ res://
     the cistern, placed for the bow, stay the bow's. The wall check is still from his feet, not the paw. The
     blade is a picture (`SwordSprite`, step 1); a faint sweep at the slice's edge, round the paw, shows the ground
     the swing covers. Its damage, knockback and cooldown come from the strongest `weapon_melee` item held
-    (`CombatRules.best_melee_weapon`). Hazards (brambles) are HitBoxes on the enemy team.
+    (`CombatRules.best_melee_weapon`). **Since the wasteland pivot's N9** a blade may have a slot of its own,
+    a length of its own and a picture on a sheet of its own, and what he swings is
+    `CombatRules.blade_in_hand()`: see §35. Hazards (brambles) are HitBoxes on the enemy team.
   - The hero's HurtBox takes hits through the motor (knockback and invincibility), then `GameState.damage()`.
   - At zero hearts the area waits `RESPAWN_DELAY`, then puts the hero back at its **entrance** (where they
     arrived) with full hearts.
@@ -2560,3 +2562,96 @@ The wasteland pivot's N8 (2026-12-22; `docs/progress/N8-plan.md`). Every number 
   `tests/autoload/wide_map_save_test.gd` (the fixture `v7_before_the_wide_map.json`), and the
   fourth map in `tests/world/zones_test.gd`, `tests/core/land/zone_rules_test.gd` and
   `tests/world/camp_test.gd`.
+
+## 35. Scavenged weapons
+The wasteland pivot's N9 (2026-12-23; `docs/progress/N9-plan.md`). Every number is a working choice.
+Two blades and a bow, each an item, pictures and (for a blade) a name in `SwordArt`; no new kind
+of attack, no new state of the hero, no change to the save's shape.
+
+### A weapon's own numbers
+- **A melee weapon's stats may say three more things** (`docs/data/items.schema.json`):
+  `length` (grip to point, px), `effort` (what each attack's energy is multiplied by) and
+  `"slot": "own"`. `CombatRules.weapon_stats()` carries `length` (0 when the data names none:
+  "the attack's own reach") and `effort` (1), neither below 0.
+  `CombatRules.weapon_problems(item)` says what is wrong with them in words (a `length` or
+  `effort` that is no number above 0, a `slot` that is not `own`), and `DataRegistry` reports it
+  for every `weapon_melee`.
+- **The reach is the weapon's length.** `AttackRules.stats(attack, weapon)` gives `"reach"` as
+  the weapon's `length` if it names one, else the attack's own (`attacks.json`'s `reach`, 20 for
+  all four), and `"effort"`. `SwordReach.length()`, `radius()`, `tip()` and `hits()` take a
+  `blade` length (0: the attack's own). `Sword.swing()` keeps it as `own_length` and sets its
+  radius from it, so a blade is as long in the heavy blow, the spin (its length and the paw's 8
+  px out) and the lunge as in a slash. The grips, the arcs, the times of the heavy blow, the
+  spin and the lunge, the combo's window and the charge are the attacks' own and the same with
+  every blade. A slash's time is the weapon's `cooldown`, as it was.
+- **The energy** of an attack is `GameState.energy_cost(cost) * effort`
+  (`PlayerController._start_attack()`). Combat still eases the cost before the weapon
+  multiplies it.
+
+### Which blade he swings
+- **`Inventory.has_own_slot(item)`:** a `weapon_melee` whose stats say `"slot": "own"`. Such a
+  blade is equippable (`Inventory.is_equippable()`), is no sword for the item bar's first column
+  (`HandBar.is_sword()`), and has a column by its own id, like the bow. A melee weapon without it
+  is a sword: the best one carried (by damage) holds the sword's slot, as before.
+  `CombatRules.best_melee_weapon()` passes over blades with a slot of their own.
+- **`CombatRules.blade_in_hand(stacks, items, equipped)`** (pure) is the blade he swings now:
+  the melee weapon on the item button if he carries it, else his best sword, else, with no sword
+  at all, the strongest blade with a slot of its own. `PlayerController.blade()` asks it of
+  `GameState`; `swing()`, `_start_attack()`, the charge and the charge's picture read `blade()`
+  where they read `best_sword()` (which is still "the sword's slot").
+- **The keys:** with a blade in hand the sword's key (Space), the left click and the item's key
+  all swing it (`AreaController.use_item()` swings for `Inventory.MELEE_TYPE`). With anything
+  else in hand Space swings the sword, as before. `use_hand()`'s "armed" is `blade()`, so a bow
+  out of arrows gives the click to whatever he would swing.
+
+### The pictures
+- **`SwordArt`** names a second sheet, `gameplay/art/scrap_blades.png` (`BIG_SHEET`): frames of
+  64x64 (`BIG_SIZE`) with the grip at (32, 32) (`BIG_GRIP`), 32 angles a blade, the blades in
+  `SCAVENGED`'s order (the Plough Blade, the Harrow Pike). A frame of the swords' 48x48 holds a
+  blade of 23 px at the most. `LENGTHS` is each picture's length that is not the swords' 20; a
+  test holds it to the item's `length` and to the pixels. `is_big()`, `sheet_of()`, `size_of()`,
+  `grip_of()`, `length_of()`, `frame_of()` and `region_for(picture, frame)` answer by picture
+  (the item's `icon`); `SwordSprite.show_sword()` sets its texture, offset and region from them
+  and keeps the picture's name in `shown`. **A new blade is its item, 32 frames at the end of a
+  sheet and its picture's name in `SCAVENGED` and `LENGTHS`.**
+- **The Spring Bow over his own bow.** The hero's bow is painted into his own frames
+  (`PlayerAnimator.BOW_DRAW` to `BOW_LOOSE`), which do not change. `HeldBows`
+  (`gameplay/art/held_bows.gd`) names `held_bows.png`: nine frames of his frame's size for each
+  bow in `BOWS`, three facings (down, up, side) by three poses (`BowShot.DRAW`, `FULL`, `LOOSE`),
+  each the bow's pixels alone, placed as in his own frame. A ranged weapon's stats name its
+  pictures with `"held"`. `BowOverlay` (`gameplay/player/bow_overlay.gd`), a `Sprite2D` child of
+  his own sprite, shows `HeldBows.frame_of(held, row, pose)` through a shot made with such a
+  weapon (`PlayerController._update_bow()`; `shot_with` is set by `AreaController._shoot()`),
+  mirrored as he is, and nothing at any other time. The plain Bow names no `held` and shows none.
+- **An arrow in flight** is drawn in code as before; `Arrow.ammo` is the ammunition it is, and
+  `Arrow.LOOKS` gives an ammunition of its own a head colour, a head width and a fletching
+  colour (the Shard Arrow). `AreaController._loose()` sets it.
+- **Icons:** `plough_blade`, `harrow_pike`, `spring_bow`, `shard_arrow`, frames 94 to 97 of
+  `items.png` (`ItemIcons`).
+
+### The data
+- **Items** (116): `plough_blade` and `harrow_pike` (`weapon_melee`, `slot: own`), `spring_bow`
+  (`weapon_ranged`, `ammo: shard_arrow`, `draw` 0.25, `cooldown` 0.6, `speed` 220,
+  `held: spring_bow`) and `shard_arrow` (`ammo`, stacks to 60). `BowShot`, `_shoot()` and
+  `_loose()` already read a bow's draw, cooldown, speed, damage, knockback and ammunition from
+  its item; "Out of shard arrows." is the ammunition's name.
+- **Recipes** (`data/crafting/`, the workbench's "Make" tab, orders 22 to 25, each `unlock:
+  found`): `plough_blade` (Scrap), `harrow_pike` (Engine Wire), `spring_bow` (Engine Wire),
+  `shard_arrows` (Lamp Glass; makes six). "Make" lists twenty-five with everything found.
+- **Four `ItemPickup`s in the Ploughlands' scene** (`Interactables`): `PloughBlade` at (62, 20),
+  `HarrowPike` at (42, 37), `SpringBow` at (40, 10) and `ShardArrows` (12) at (42, 10), with the
+  flags `took_plough_blade`, `took_harrow_pike`, `took_spring_bow` and `took_shard_arrows`. Each
+  lies on open ground off the zone and a cell clear of it, off the road and the tracks, with no
+  Decor tile under it and under no hulk's picture.
+- **The save is version 7, unchanged:** the weapons are items in the pack, the pickups flags,
+  and a blade's slot a name on the saved bar, where any id may stand already.
+
+### Tools and tests
+- `tools/playtest.gd -- weapons`: the training yard by the dummy, with all three and both
+  ammunitions. `tools/capture.gd`: shots 381 to 393 (`"n9:<what>"`) and the films
+  `plough_blade_*`, `harrow_pike_*` and `spring_bow_*` (a `"facings"` film is one stroke each way
+  he faces, a row of the grid each).
+- Tests: `tests/core/combat/scavenged_weapons_test.gd` (the rules), `tests/world/scavenged_weapons_test.gd`
+  (in play), `tests/art/scrap_blades_test.gd` (the sheets), `tests/autoload/weapons_save_test.gd`
+  (the fixture `v7_before_the_weapons.json`), and the four pickups in
+  `tests/world/ploughlands_test.gd`.
