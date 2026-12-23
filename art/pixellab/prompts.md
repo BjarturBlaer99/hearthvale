@@ -1469,3 +1469,35 @@ colours**):
   **W3's candidate 0** and `shard_arrow` **W3's candidate 21**.
 - **Not used:** W1's and W2's other 63 each (hooked tines, cleavers, a falchion: kept as spares
   for a third blade), and W3's other 62.
+
+## Wasteland N10 (2026-12-23; `docs/progress/N10-plan.md`): settlements and the new story
+
+Three new people for `villager.png` (working choices, not the user's approval). **One call, 10
+generations**, fitted by script. Raw output under `art/pixellab/wasteland-n10/P1/` (its 64
+candidates as `frame_00.png` to `frame_63.png` and a `sheet.png` of them all). **The spares were
+looked through first:** N5's `V2/` holds 56 unused people, but they are seven more of each of the
+same eight villagers, so any of them would be a twin of somebody the player knows; none was used.
+The style pictures are the eight villagers as N5's V2 drew them (`art/pixellab/wasteland-n5/V2/`,
+candidates 0, 11, 22, 27, 34, 46, 48 and 60, 24 px each), uploaded as they are. The words given to
+PixelLab name no place, person or project. No palette in the call. The balance before: 1,054.
+After: **1,044** (10 spent; 315 spent in the pivot so far; the month refills on 2026-12-28). The
+object is still marked "review" on PixelLab: nothing was selected or dismissed there.
+
+| Call | Tool | Words | Settings | Cost | Result |
+|---|---|---|---|---|---|
+| P1 | `create_1_direction_object`, 64 candidates at 24 px | "a person of a poor patched-up valley long after its great engines stopped, standing facing the viewer, the same size and style as the style pictures, tiny weathered survival RPG sprite, top-down three-quarter view, chunky readable shape, dark outline, warm earthy colours, light from the top left" Each candidate its own thing: 0 to 20) a weathered woman of fifty who gleans scrap, grey-streaked dark hair tied back under a faded ochre headscarf, a heavy patched canvas coat of dull brown, a coil of wire hung over one shoulder, sturdy boots, standing facing the viewer, tiny weathered survival RPG sprite, dark outline, warm earthy colours, light from the top left 21 to 41) a thin young woman with short cropped black hair and a smudge of soot on one cheek, a patched mustard-yellow jacket too big for her with rolled sleeves, dark trousers, a satchel strap across her chest, standing facing the viewer, tiny weathered survival RPG sprite, dark outline, warm earthy colours, light from the top left 42 to 63) a stooped old quarryman with a big grey moustache, a soft dark cloth cap, a coal-dusted grey jacket over a rust-red neckerchief, a coil of rope over one shoulder, standing facing the viewer, tiny weathered survival RPG sprite, dark outline, warm earthy colours, light from the top left | view top-down; eight style pictures at 24 px (N5's V2: the eight villagers); no palette | 10 | object `be0bc2c4-7365-4983-8643-c79092c8b858`, job `3d0d969b-c16e-4b63-b277-9becf045487c`: 64 candidates, `P1/` |
+
+**What became what in the game** (by `n10_people.py`, kept with the session's notes in
+`wasteland-n10-scripts/`; it reads the sheet's first 24 frames and adds nine):
+- **`gameplay/art/villager.png`, nine frames added at its end (33 frames now, 528 by 64):**
+  frames 24 to 26 **Gleaner Maud, P1's candidate 16** (the coil of wire at her side); 27 to 29
+  **Nell, P1's candidate 32**; 30 to 32 **Liftkeeper Hod, P1's candidate 53** (the rope over his
+  shoulder). Each is fitted as N5's eight were: cut to its shape (15, 14 and 15 columns wide, so
+  no column was taken out), lifted and dusted as N2's pictures were, snapped to the nearest
+  palette colour that is not the HUD's, and stood at the foot of its 16 by 32 frame. **No colour
+  was farther than 0.037 in OKLab, so the palette did not change: still 278 colours.**
+  **By script (P14):** breathing is the top eleven rows a row higher; the blink is the eyes'
+  pixels (columns 10 and 13; row 8 for Maud, rows 7 and 8 for Nell and Hod) turned to the skin
+  beside them. The white flash row is made from the shapes.
+- **Not used:** P1's other 61 (among them Maud with a wrench or a sack, Nell with a hammer, Hod
+  with a pickaxe or a lantern: kept as spares, and none with a tool was wanted).

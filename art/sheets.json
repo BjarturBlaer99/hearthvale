@@ -84,10 +84,10 @@
 			"what": "villager",
 			"kind": "strip",
 			"frame": [16, 32],
-			"frames": ["bram", "bram_breathe", "bram_blink", "tilda", "tilda_breathe", "tilda_blink", "wenna", "wenna_breathe", "wenna_blink", "pip", "pip_breathe", "pip_blink", "rolf", "rolf_breathe", "rolf_blink", "oda", "oda_breathe", "oda_blink", "edda", "edda_breathe", "edda_blink", "henrik", "henrik_breathe", "henrik_blink"],
+			"frames": ["bram", "bram_breathe", "bram_blink", "tilda", "tilda_breathe", "tilda_blink", "wenna", "wenna_breathe", "wenna_blink", "pip", "pip_breathe", "pip_blink", "rolf", "rolf_breathe", "rolf_blink", "oda", "oda_breathe", "oda_blink", "edda", "edda_breathe", "edda_blink", "henrik", "henrik_breathe", "henrik_blink", "maud", "maud_breathe", "maud_blink", "nell", "nell_breathe", "nell_blink", "hod", "hod_breathe", "hod_blink"],
 			"flash_row": true,
 			"pivot": [8, 31],
-			"pivot_is": "feet on the last row, in their cell; PixelLab's short people (PixelLab art plan, phase A; re-dressed in the wasteland pivot's N5), one figure of 16x16 for each of the eight villagers at the foot of the frame",
+			"pivot_is": "feet on the last row, in their cell; PixelLab's short people (PixelLab art plan, phase A; re-dressed in the wasteland pivot's N5), one figure for each of the eight villagers at the foot of the frame, then the three people of the wasteland pivot's N10 (Gleaner Maud, Nell, Liftkeeper Hod), fitted the same way",
 			"names": "Villager.FRAMES"
 		},
 		{
