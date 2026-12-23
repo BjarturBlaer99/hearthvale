@@ -2937,3 +2937,44 @@ choice, not the user's approval, and theirs to change.**
   (36 px round him).
 - **Tools:** the playtest scenario `weapons` (the training yard, all three and both
   ammunitions); capture shots 381 to 393 and eighteen films.
+
+## The wasteland pivot, N10: settlements and the new story (2026-12-23; `docs/progress/N10-plan.md`)
+Built on the user's words "finish all milestones" and "finish the game". **Every line is a working
+choice, not the user's approval, and theirs to change.**
+- **The story of "the engines stopped".** The valley's wrights built engines that ploughed, dug,
+  kept watch and lit the roads; one autumn they stopped in a day. Something came out of them, a
+  black soot that puts out any lamp it touches: the Pall. Aldric the wright (the cosy game's Sir
+  Aldric, now a maker) bound it under Hearthvale's chapel with four flames and set the Iron Vigil
+  in the old keep to wake if it stirred. Where the Pall's soot lies no lamp holds a flame, which
+  is why the roads' lamps are dead. No war, weapon, sickness or thing from our own world.
+- **The engines do not start again,** in the story or after it. What the hero wins back is small
+  and can be seen: lamps on the roads near home, and one more hearth in the valley.
+- **The same shape, gate for gate.** The main quest keeps its id, its seven old steps and its four
+  flags (`planted_first_crop`, `keep_gate_open`, `keep_warden_beaten`, `crypt_open`); the two
+  dungeons keep their names, rooms, puzzles, monsters and numbers and get new reasons. The shown
+  title is "One Hearth More".
+- **The guide is five new steps between the first seed and Bram** (sweet water, Scrap, a Shovel
+  and Clay, a Watch Fire, the gleaners' camp), **and never stands in the story's way:** Bram's
+  gate is still the first seed, and a Vigil fallen in a guide step leads straight to the crypt.
+  The cost: the journal can lag behind a player who hurries.
+- **A step is done when he has ever held the thing** (the new condition `found`), not while he
+  carries it. Chosen over `has_item` because a step must not come undone when the water is drunk
+  or the Scrap is spent on the very Shovel the next step asks for.
+- **Settlements, not sides.** One new settlement, the gleaners (Gleaner Maud and Nell, in the
+  Ploughlands' waystation), and one man at the quarry (Liftkeeper Hod): three people, each a
+  villager file, a conversation and a node. **A settlement's trust is its people's friendship
+  added up,** read by the `friendship` condition in one opening of Maud's conversation (two marks
+  with both). No reputation screen, number, bar or side; nothing is sold there; nobody hands
+  over a weapon (they tell where N9's lie).
+- **Ids never change.** `a_place_of_your_own`, `eggs_for_tilda`, `market_day`, `slime_bounty`,
+  `homestead`, every flag and person: only shown words changed. A save part-way through the old
+  story carries on (a fixture written by the game before the phase, and tests).
+- **The twelve favours keep what they ask and give.** One thing moved: Oda's basket of eggs goes
+  to Gleaner Maud, not Tilda, which sends the player east early and ties the two settlements. No
+  favour was moved onto Scrap, wire, glass or clay: a hungry holdout asks for food, seed, coal
+  and iron.
+- **"Your farm" is "Your steading";** the farmhouse, coop, barn and shed keep their names.
+- **After the ending the lamps on the South Field, the North Fields and the Old Wood burn**
+  (`lamps.json`'s `"relit"`). For show: the night's monsters there are as they were. The
+  Ploughlands stay dark, which leaves something for another year.
+- **Left to N11:** the help pages, the tips, tunes, the scripted ten days and every number.

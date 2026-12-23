@@ -305,3 +305,267 @@ or any shown number for a settlement; sides; companions; raids; people who walk 
 Ploughlands; a fire, tents or props at the waystation (it is N8's walls as they are); relighting the
 Ploughlands; restarting any engine; new rooms, monsters or puzzles; a number for balance; the help
 pages, the tips, tunes and the scripted ten days (N11).
+
+
+---
+
+# As built (2026-12-23)
+
+Built on the user's words "finish all milestones" and "finish the game". **Every choice here is a
+working choice, not the user's approval, and theirs to change.** Nothing of N11: no help page, tip,
+tune, price or other number for balance changed, and the ten scripted days were not played.
+
+## What changed in play
+- **A new main story, "One Hearth More"** (the quest's id is still `a_place_of_your_own`). It
+  begins by itself and is the new player's guide, in twelve steps: take the flask, the hoe, the
+  can and the seeds; plant a seed; fill the flask with sweet water at Hearthvale's well; search
+  something for Scrap; make a Shovel and dig up Clay; make a Watch Fire; walk east to the
+  gleaners' camp in the Ploughlands; hear Elder Bram out; quiet the Old Keep; sleep; end what
+  lies in the crypt; done. The seven old steps keep their names and their gates; five new ones
+  stand between the first seed and Bram.
+- **The guide never stands in the story's way.** Bram speaks of the keep as soon as a first seed
+  is in, as before; a player who goes straight to him has the gate unchained while the journal
+  is still teaching. If the Iron Vigil falls while the journal is in one of the five new steps,
+  it moves straight to "sleep" and the crypt's bars lift at dawn as they always did.
+- **A step is done when he has ever held the thing,** not while he carries it: drinking the
+  sweet water, spending the Scrap on the Shovel or setting the Watch Fire down takes no tick
+  back, and a player who already did a step before it was asked passes it at once.
+- **Three new people.** Gleaner Maud and Nell stand in the roofless waystation of the
+  Ploughlands (cells (17, 17) and (20, 17)); Liftkeeper Hod stands by the lift in the Old
+  Quarry's hall (cell (11, 3)). Each is talked to, given gifts and befriended as the eight are,
+  and is on the Friends page (eleven names; its box is 36 px taller). The gleaners are away from
+  20:00 to 06:00 like everyone out of doors; Hod is always at his lift.
+- **What their friendship opens:** Nell at two marks tells where a sprung bow lies (the Lookout:
+  N9's Spring Bow) and at four gives 2 Lamp Glass; Hod at two marks tells how a Ram Engine is
+  beaten and at four gives 3 Coal; Maud at four gives 3 Engine Wire. **With two marks with both
+  Maud and Nell** Maud says he is one of the camp's own and tells where the gleaners left a blade
+  (the Great Plough's nose: N9's Plough Blade). That is the whole of a settlement's trust: one
+  opening of one conversation. No screen, bar, number or side.
+- **Oda's basket of eggs goes to Gleaner Maud** in the Ploughlands, not to Tilda in her shop
+  (the favour is "Eggs for the Waystation" now). Tilda has no answer about the basket any more.
+  The reward (5 bombs from Oda) is as it was.
+- **The two Lampmoths that roosted in the waystation** sit on the north bank of the Cut now,
+  at (27, 1) and (39, 1).
+- **After the ending the lamps burn on three roads:** the two lamp posts on each of the South
+  Field, the North Fields and the Old Wood are lit from dusk to dawn once the Pall is gone, as
+  Hearthvale's are. The Ploughlands' eight stay dead, and the gleaners say why. For show only:
+  the night's monsters still come to those three maps.
+- **Every person's words are the new game's:** the eight people of Hearthvale (each greeting,
+  hint, lesson, favour and present, in the same places with the same gates and gifts), the
+  twelve favours' titles, journals and things to do, six of the eight plaques, the two endings
+  and the ending screen's line. Five answers the player picks changed with them: "What lamp?",
+  "I'll go.", "I'm going north, as I promised.", "Bram is sending me to the keep." and "Maud
+  has her eggs."
+- **Your farm is "Your steading"** in the corner box, on the title's "Continue" line and in two
+  refusals ("The Coop stands on your steading.", "A hen needs a coop on your steading.").
+- **Nothing else changed:** no price, reward, limit, drop, monster's number, energy or thirst
+  number, weapon, recipe, stack, map's ground or collision. The save is version 7.
+
+## The story, as it is told
+The valley was worked by engines its wrights built: ploughs as long as a barn, digging wheels,
+watch engines by every road and a lamp line along each. One autumn they all stopped in a day; the
+harvests failed and most people walked out. Hearthvale is the one hearth that never went out. What
+only the last wright knew is that something came out of the engines that day, a hanging black soot
+that puts out any lamp it touches: the Pall. Aldric the wright drew it down under the chapel, bound
+it with four flames, set the one watch engine that still answered him, the Iron Vigil, in the old
+keep, and died. Now the flames burn low and the Vigil has woken: Hearthvale sees a lamp where no
+lamp should be. The hero is a newcomer given Aldric's empty steading. He learns to live out there,
+meets the gleaners who pick the dead ploughs apart, is trusted by Bram once a seed is in dead
+ground, stills the Vigil, and ends the Pall. The engines do not start again. What he wins back is
+small and can be seen: lamps that hold a flame on the roads near home, and a second hearth in the
+valley, his own.
+
+## Every new shown name and word, checked
+Asked of each: would someone who knows Fallout, Terraria or Minecraft think it was taken from one?
+
+| New | Verdict |
+|---|---|
+| "One Hearth More", "Eggs for the Waystation", "Trade Day" (quest titles) | no |
+| the wrights; "Aldric the wright" | no. An old word for a maker; not "mechanic", "tinkerer" or "engineer" |
+| the Pall, bound with four flames | no. Soot in one crypt: it does not spread, sicken or change creatures |
+| "since the engines stopped" as how years are counted | no |
+| the lamplighters (who lie in the crypt) | no |
+| gleaners; "Gleaner Maud" | no. A harvest word; no badge, title, uniform or ground of their own |
+| Nell | no. No goggles, no wrench; she mends nothing on the screen |
+| "Liftkeeper Hod" | no |
+| the waystation, as the place people name | no |
+| "Your steading" | no |
+| "chit" for money in the new words | N4's word, kept |
+| lamps that burn again on three roads | no |
+| a camp's trust read from two friendships | no. No reputation screen, bar, number or name for it |
+
+A test reads every shown line of every quest, conversation and villager file for 45 words that
+would be another game's ("vault", "raider", "creeper", "caps", "perk", "rifle" and the like, as
+whole words) and finds none, and for nine words of the cosy story ("Sir Aldric", "watchmen",
+"Market Day", "your farm", "shopkeeper" and the like) and finds none.
+
+## Every working choice
+| What | Was | Now |
+|---|---|---|
+| The main quest's shown title | A Place of Your Own | One Hearth More |
+| The main quest's steps | 7 | 12: `water`, `search`, `dig`, `camp`, `road` are new, between `plant` and `bram` |
+| What the first step asks | the hoe, the can, the seeds | and the flask (N4's pickup by the door) |
+| `eggs_for_tilda`: its shown title | Eggs for Tilda | Eggs for the Waystation |
+| `eggs_for_tilda`: who takes the basket | Tilda, in her shop | Gleaner Maud, at the waystation |
+| `market_day`: its shown title | Market Day | Trade Day |
+| Every other favour's need and reward | | unchanged (all twelve rewards and eleven needs) |
+| Every old present, lesson and liked gift | | unchanged |
+| The homestead's shown name | Your farm | Your steading |
+| Sir Aldric | a knight | Aldric the wright, a maker |
+| Who lies in the crypt | the watchmen | the lamplighters |
+| New people | | Gleaner Maud, Nell, Liftkeeper Hod |
+| What they like (3 points, as for everyone) | | Maud: bread, fried egg. Nell: berry jam, wild berries. Hod: mushroom soup, roast turnip |
+| Their presents at four marks | | Maud 3 Engine Wire, Nell 2 Lamp Glass, Hod 3 Coal |
+| What they tell at two marks | | Nell: where the Spring Bow lies. Hod: how a Ram Engine is beaten. Maud (with Nell's two as well): where the Plough Blade lies |
+| The camp's trust | | two marks with both Maud and Nell |
+| Lampmoths in the waystation | (16, 17), (20, 17) | (27, 1), (39, 1) |
+| Lamp posts lit after the ending | Hearthvale's 3 | and 2 each on the South Field, the North Fields and the Old Wood |
+| A guide step is done | | when he has ever held the thing (a new condition, `found`) |
+| The ending screen's line | The lights over the old keep are out, and Hearthvale sleeps. | The lamps on the roads burn again, and a second hearth is lit in the valley. |
+
+## In code
+The phase is data but for two small things.
+- **A new condition, `found`** (`{"type": "found", "item": "scrap"}`): whether he has ever held
+  a thing. `ConditionEvaluator.has_found()` reads the snapshot's `"found"` (what
+  `GameState.found` has marked since crafting was built) and also what he carries now;
+  `GameState.condition_state()` hands it over; `DataRegistry` checks that it names an item; the
+  schema and `docs/data/CONDITIONS_AND_EFFECTS.md` list it. The save's shape is unchanged
+  (`found` has been in the save since crafting).
+- **Lamps lit again:** `data/rules/lamps.json` gains `"relit": { "flag": "crypt_shade_beaten",
+  "areas": ["north_fields", "south_field", "old_wood"] }`; `LampRules.burn_in(area, flag_set)`
+  answers for those areas once the flag is set, and `LampRules.problems()` reports a `relit`
+  with no flag, an unknown area, an area named twice or one already in `"lit"`.
+  `AreaController.lamps_burn_here()` asks the flag, once as the area loads.
+- Two refusals' words (`Buildings.STANDS_WORDS`, `Herd.NO_HOME_WORDS`).
+- `Villager.FIGURES` has eleven names (the art's commit).
+- `tools/playtest.gd` scenarios may set quest stages (`"quests": { id: stage }`).
+
+New flags, each read with a default: `met_gleaners`, `gleaners_trust`, `told/nell`,
+`told/liftkeeper_hod`, `present/gleaner_maud`, `present/nell`, `present/liftkeeper_hod`.
+
+## What differs from the plan
+- **The guide's steps wait on a new condition, `found`,** where the plan said "no new kind of
+  condition, no code" and `has_item`. With `has_item` a step came undone in the log when the
+  thing was used (the sweet water drunk, the four Scrap spent on the very Shovel the next step
+  asks for), and a player who had already made a Watch Fire and set it down could never pass
+  "Make a Watch Fire". `found` is what the workbench's unlocks have read since crafting.
+- **The first journal page is shorter** than the plan's: with three things to do under it the
+  plan's words were a line too long for the quest log's box. It reads "Elder Bram has given you
+  the steading west of Hearthvale, empty since the engines stopped: follow the lane past the
+  last cottage. Take what lies inside the farmhouse door."
+- **Two favours' journals are a few words shorter** than first written (`lights_on_the_marsh`
+  and `new_shears`), to keep the 150 letters the favours' tests hold them to.
+- **Two more flags** than the plan lists: `told/nell` and `told/liftkeeper_hod`, so each tells
+  their piece once and has an answer to hear it again.
+- **Six plaques changed, two kept:** the trench's and the reliquary's say nothing of the story.
+- **Only Tilda's thanks changed** among the eight ("A gift, for a trader?"): the other
+  twenty-one lines read as true in the new game as in the old.
+- **The capture shots** are 394 to 422 (twenty-nine), more than the brief's list.
+
+## What fits badly
+- **The journal can lag behind the story.** A player who goes to Bram on the first day has the
+  keep open while the log still says "Fill your flask with sweet water"; the tracker shows the
+  guide's step, not "Quiet the Old Keep", until the five steps are done or the Vigil falls.
+- **A save older than version 4** (from before the story's gates) is past the gates, but its
+  journal lands at `water` if it has not held sweet water, not at `keep`.
+- **"Make a Watch Fire" is done when it is made,** not when it is set down; and "Find some
+  Scrap" passes for a player who bought nothing and found scrap long ago. The journal says how
+  to set the fire down.
+- **The lamps on the three roads are for show.** Night's monsters still come to those maps and
+  are as strong as before; a player may expect the lit roads to be safer.
+- **The gleaners stand still** in an empty, roofless room: no fire, tent, bedroll or prop
+  (N8's walls as they are), and they vanish at 20:00 as every outdoor villager does, with no
+  word of where they sleep but Maud's "we walk in to Hearthvale before dark".
+- **Nothing is sold or asked at the waystation:** no shop, no favour. Three people with gifts
+  to give and nothing to ask is thin for a "settlement".
+- **Hod stands beside the lift,** whose own conversation is the lift's, not his: he says he
+  winds it, and the lift works with or without him.
+- **Nell's and Maud's lines after the ending** speak of the lamps near Hearthvale; nothing else
+  in the Ploughlands changes.
+- **The eight people's presents and likes are the cosy game's** (blossom tea, pumpkin pie): kept
+  on purpose, since farming and cooking stay, but a pie is rich fare for a hungry holdout.
+- **The help pages and tips still say "your farm"** in one tip and speak of the old first day
+  (N11's).
+- Nobody has played it by hand.
+
+## What still reads as it did, and why
+- The four road signs: already the new game's (N3, N8).
+- The trench's and the reliquary's plaques: plain hints, no story in them.
+- `bed.json`, the hours' words, the cottage's "stands empty", and every line built in code (the
+  hearth, the lift, the furnace, the chests, refusals): read through, none tells a story.
+- Item names and descriptions: N4's and N5's work; "Basket of Eggs" and "Weaver's Shuttle" still
+  say what they are.
+- "Your farmhouse", "Your coop", "Your barn", "Your shed": a steading has a farmhouse.
+- `data/help/` and `data/tips/`: N11's (below).
+
+## Tests
+**2,058 pass headless** (2,010 before; 48 new).
+- `tests/world/new_story_test.gd` (31): the main quest's shape; a new game walked through the
+  guide with real pickups, the well, a search, the workbench and the dig; a step already done
+  before it is asked; each guide step waits; the Vigil fallen in any guide step leads to the
+  crypt; Bram opens the keep while the guide still runs; every journal fits the log; the three
+  new people in data and on the sheet; where they stand, off the zone, on open floor; the moths'
+  new cells; the gleaners away at night and Hod always there; meeting Maud; Oda's basket to Maud
+  and none to Tilda; the camp's trust wants both; each telling and present, once; gifts; the
+  Friends page's room; an old save carried on through the real areas; the lamps dead before and
+  lit after on each of the three maps, and still dead on the Ploughlands; the gleaners' words
+  about the lamps; "Your steading"; the plaques and endings; no cosy word; no other game's word;
+  no line longer than the box.
+- `tests/core/quests/found_condition_test.gd` (6) and `tests/core/time/lamp_relit_test.gd` (5).
+- `tests/autoload/new_story_save_test.gd` (6): the fixture
+  `tests/fixtures/saves/v7_before_the_new_story.json`, written by the game as it stood before
+  this phase, loads with all it had; every old stage is still a stage and the quests' ids are
+  the thirteen; the save waits on Bram and runs to the end; a save at `plant` goes through the
+  guide; the favours half done go on under their new names.
+- Older tests in twenty-eight files were moved with the words (titles, answers, journals, eleven people,
+  "Your steading", the eggs' road, the moths' cells), and `Steps.past_the_guide()` was added to
+  the tests' helpers.
+- **Planted bugs: 132, one at a time, each put back, in scratch copies of the project** (in the
+  `found` condition, the lamps' rules and data, the main quest's every step, the gleaners' and
+  Hod's conversations and files, the three scenes, the favours and the words). **In the first
+  pass of 131 the tests caught 118. Ten got through; in one a test file could not be read; two
+  ran past the time limit.** Eight of the ten were gaps in the tests, all about Maud and Nell
+  (the marks to the point, the present before the telling, the basket on a later visit, the
+  eggs with no basket or no errand): five tests were added. The other two, as written, changed
+  nothing the player sees, and were replaced by bugs that do; one more was added. **Planted
+  again, the thirteen and the new one are all caught.** One of the new tests was itself found
+  to check nothing in its second half (a second basket at his feet was picked up in place of
+  the talk) and was put right.
+
+## PixelLab
+One call, 10 generations (the three new figures; `art/pixellab/prompts.md`, call P1). 315 of the
+pivot's 500 spent; 1,044 of 2,000 left. No colour joined the palette (278);
+`art/sheets.json` still lists 39 PNGs (`villager.png` is 528 by 64 now, 33 frames).
+
+## For the phases after (N11)
+- **The help pages** (`data/help/`, eight files) are the cosy game's first day. To reword:
+  `your_day` and `water` (the flask and thirst first, the well, searching, the shovel, a
+  camp), `farming` ("your field lies south of your farmhouse" is right; say "steading" where
+  a page says farm), `fighting` (N9's blades), `friends` (eleven people, three of them out of
+  Hearthvale), and a line that the quest log's first quest is the guide.
+- **The tips** (`data/tips/tips.json`): "Your farm lies west, down the lane." should say "Your
+  steading"; a tip the first time he meets a gleaner or the first dead lamp is worth one line;
+  N9's tip for a blade in hand.
+- **Words to measure against the story:** "coins" where a help page or a tip still says it
+  (the new words all say "chit"); "village" where a page means Hearthvale the holdout.
+- **`tools/play_days.gd`** plays the old first day (tools, seed, shop). For the ten days it
+  should follow the guide: take the flask, fill it at the well, search the South Field for
+  Scrap, make the Shovel, dig for Clay, make and set down a Watch Fire, walk to the waystation
+  and talk to Maud, then Bram. It should carry Oda's basket to Maud, give a liked gift a day
+  to Maud and Nell and write down the day the camp's trust opens, and after the ending walk
+  one of the three roads at night and write down that its lamps burn. It still runs:
+  a quick trial (`days=2 speed=4`) went through both days with the new words, on the old route
+  (no water step, no search, no gleaners). The ten days were not played.
+- **Numbers to look at:** how long the guide takes in days (Scrap wants a search, Clay a dig,
+  the fire 4 stone, 3 wood and 2 fibre: all can be done on day one or two); whether two marks
+  with both gleaners (two days of a talk and a liked gift each, or eight days of talk alone)
+  is the right price for the Plough Blade's place; the three presents (3 Wire, 2 Glass, 3 Coal); whether the gleaners
+  should sell or buy anything (a shop is prices); whether the relit roads should be safer at
+  night (`night.json`), which would be a rule and not a word.
+- **Tunes:** the Ploughlands plays its own; nothing here asked for one. The ending's tune and
+  credit are as they were.
+- **A favour from a gleaner or from Hod** is data only (a quest file and openings in their
+  conversations); thirteen quests were kept thirteen here.
+- **A fourth person** is a file in `data/villagers/`, a conversation, three frames at the end
+  of `villager.png` and a name in `Villager.FIGURES`; P1's other candidates are spares
+  (`art/pixellab/wasteland-n10/P1/`).

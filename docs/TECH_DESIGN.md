@@ -1412,7 +1412,9 @@ run headless; see CLAUDE.md for the command and gotchas.
 
 ## 22. The story over days
 P4a (`docs/progress/P4-plan.md`). The story is still data; what is new is three small things data may say, a
-kind of door, and four flags.
+kind of door, and four flags. **Since the wasteland pivot's N10 (section 36)** the main quest is shown as
+"One Hearth More" and has twelve stages (five new ones between `plant` and `bram`), the Warden is the Iron
+Vigil and the Shade the Crypt Pall; the flags, the gates and everything below about how they work stand.
 - **The flags** (`StoryGates`, `core/story/`, pure, has their names):
   - `planted_first_crop`: set by `GameState.plant_crop()` the first time a seed goes in.
   - `keep_gate_open`: set by Elder Bram's promise ("I'll keep watch."), with `promised_elder_keep`.
@@ -2655,3 +2657,51 @@ of attack, no new state of the hero, no change to the save's shape.
   (in play), `tests/art/scrap_blades_test.gd` (the sheets), `tests/autoload/weapons_save_test.gd`
   (the fixture `v7_before_the_weapons.json`), and the four pickups in
   `tests/world/ploughlands_test.gd`.
+
+## 36. Settlements and the new story
+The wasteland pivot's N10 (2026-12-23; `docs/progress/N10-plan.md`). Words, three people and two
+small pieces of logic; every choice is a working choice.
+- **The main quest** is still `data/quests/a_place_of_your_own.json` (shown "One Hearth More"),
+  twelve stages: `settle`, `plant`, `water`, `search`, `dig`, `camp`, `road`, `bram`, `keep`,
+  `rest`, `crypt`, `done`. The seven old ones keep their ids and gates (section 22). The five
+  new ones each have two transitions, in this order: `keep_warden_beaten` to `rest` (so the
+  crypt opens whatever was skipped), then the step's own (`found` sweet_water, scrap, clay,
+  watch_fire; the flag `met_gleaners`) to the next. `bram` passes at once when `keep_gate_open`
+  is already set. **Bram's own gate is `planted_first_crop`, as before:** the journal can stand
+  in a guide stage while the keep is open.
+- **The condition `found`** (`{"type": "found", "item": id}`): true when the item is in the
+  snapshot's `"found"` list or is carried now. `GameState.condition_state()` adds `"found"`
+  (the sorted ids of `GameState.found`, which `add_item()` marks whenever a count goes up);
+  `ConditionEvaluator.has_found()`; `DataRegistry.CONDITION_FIELDS` wants its `item`, and an
+  unknown item is reported like any other. The save is unchanged: `found` was saved already.
+- **A new person** is what a villager always was (section 24): a file in `data/villagers/`, a
+  conversation, a `Villager` node with a `figure` (three frames at the end of `villager.png`,
+  a name in `Villager.FIGURES`). The three: `gleaner_maud` and `nell` in `ploughlands.tscn` at
+  cells (17, 17) and (20, 17), `liftkeeper_hod` in `quarry.tscn` at (11, 3). None walks
+  (`reach` 0; they are not in `WALKERS`). Out of doors they keep the villagers' hours; the
+  quarry's hall is underground, so Hod is always there.
+- **A settlement's trust** is no system: an opening of `gleaner_maud`'s conversation with two
+  `friendship` conditions (two marks with `gleaner_maud` and with `nell`) and the flag
+  `gleaners_trust`. A third settlement would be written the same way.
+- **Flags:** `met_gleaners` (set by Maud's `meet` node, her opening while it is unset),
+  `gleaners_trust`, `told/nell`, `told/liftkeeper_hod`, `present/<id>` for each of the three.
+- **Oda's eggs** (`eggs_for_tilda`): the answer "Eggs from Farmer Oda." is in Maud's `meet` and
+  `hello` nodes (the stage `deliver`, the basket carried; it takes the basket and sets
+  `eggs_delivered`). Tilda's conversation has no such answer.
+- **Lamps lit again:** `data/rules/lamps.json`'s `"relit": {"flag", "areas"}`.
+  `LampRules.relit_flag`, `relit`, and `burn_in(area_id, flag_set)`: true where `"lit"` names
+  the area, and where `"relit"` names it once the flag is set. `AreaController.lamps_burn_here()`
+  reads the flag as the area loads, like the rest of the lamps' decision (section 19), so the
+  lamps are lit from his next visit. `LampRules.problems()` checks the new part. Nothing in
+  play reads a lamp post's light, and `NightRules` does not ask it.
+- **The Friends page** (`ui/friends_page.tscn`) is 36 px taller, for eleven rows.
+- **Tests' helper:** `Steps.past_the_guide()` (`tests/support/area_steps.gd`) marks the four
+  things found and sets `met_gleaners`: a test that wants the journal at `bram` after a first
+  seed calls it.
+- **Tools:** `tools/playtest.gd` has `gleaners` (in the Ploughlands below the waystation, with
+  gifts the two like, five points with each, Oda's eggs to deliver) and `liftkeeper` (in the
+  quarry's hall by Hod); a scenario may set quest stages (`"quests": {id: stage}`).
+  `tools/capture.gd`'s shots 394 to 422.
+- Tests: `tests/world/new_story_test.gd` (the guide, the people, the trust, the eggs, the lamps,
+  the words), `tests/core/quests/found_condition_test.gd`, `tests/core/time/lamp_relit_test.gd`,
+  `tests/autoload/new_story_save_test.gd` (the fixture `v7_before_the_new_story.json`).
