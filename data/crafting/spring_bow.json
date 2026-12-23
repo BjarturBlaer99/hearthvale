@@ -1,0 +1,26 @@
+{
+	"id": "spring_bow",
+	"station": "workbench",
+	"order": 24,
+	"needs": [
+		{
+			"item": "scrap",
+			"count": 5
+		},
+		{
+			"item": "wire",
+			"count": 4
+		},
+		{
+			"item": "wood",
+			"count": 2
+		}
+	],
+	"makes": {
+		"item": "spring_bow",
+		"count": 1
+	},
+	"unlock": {
+		"found": "wire"
+	}
+}

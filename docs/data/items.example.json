@@ -3,6 +3,7 @@
     { "id": "wooden_sword", "name": "Wooden Sword", "type": "weapon_melee", "stats": { "damage": 2, "knockback": 40, "cooldown": 0.3 } },
     { "id": "iron_sword", "name": "Iron Sword", "type": "weapon_melee", "stats": { "damage": 4, "knockback": 50, "cooldown": 0.3 } },
     { "id": "bow", "name": "Bow", "type": "weapon_ranged", "stats": { "damage": 2, "cooldown": 0.5, "ammo": "arrow" } },
+    { "id": "plough_blade", "name": "Plough Blade", "type": "weapon_melee", "stats": { "damage": 4, "knockback": 52, "cooldown": 0.38, "length": 18, "effort": 2, "slot": "own" } },
     { "id": "arrow", "name": "Arrows", "type": "ammo", "stackable": true, "max_stack": 30 },
     { "id": "bomb", "name": "Bombs", "type": "bomb", "stackable": true, "max_stack": 10, "stats": { "damage": 4 } },
     { "id": "small_key", "name": "Small Key", "type": "key", "stackable": true, "max_stack": 9 },

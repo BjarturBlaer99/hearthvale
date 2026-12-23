@@ -66,15 +66,21 @@ func _init(rules: Dictionary = {}) -> void:
 
 
 ## What `attack` is with a sword of `weapon` stats (CombatRules.weapon_stats()): { "arc"
-## (degrees), "reach" (the sword's length from the grip, px: the sword plan's step 2; where the
-## grip is, and so where the hit is centred, is SwordReach's), "damage", "knockback" (px), "time" (s), "cost" (an
-## EnergyRules cost), "lunge" (px carried), "lunge_share" (of the time spent carried) }.
+## (degrees), "reach" (the sword's length from the grip, px: the sword plan's step 2; the
+## weapon's own `length` if it names one, N9; where the grip is, and so where the hit is
+## centred, is SwordReach's), "damage", "knockback" (px), "time" (s), "cost" (an EnergyRules
+## cost), "effort" (what that cost is multiplied by: the weapon's, 1 for a sword), "lunge" (px
+## carried), "lunge_share" (of the time spent carried) }.
 func stats(attack: StringName, weapon: Dictionary) -> Dictionary:
 	var entry: Dictionary = _attacks.get(attack, _attacks[SLASH])
 	var sword_knockback: float = float(weapon.get("knockback", 0.0))
+	# A weapon that names its own length is that long in every attack (N9); a sword is as long
+	# as the attack says.
+	var blade: float = float(weapon.get("length", 0.0))
 	return {
 		"arc": float(entry.get("arc", CombatRules.SWORD_ARC_DEGREES)),
-		"reach": float(entry.get("reach", CombatRules.SWORD_LENGTH)),
+		"reach": blade if blade > 0.0 else float(entry.get("reach", CombatRules.SWORD_LENGTH)),
+		"effort": float(weapon.get("effort", 1.0)),
 		"damage": int(weapon.get("damage", 1)) + int(entry.get("damage_added", 0)),
 		"knockback": float(entry["knockback"]) if entry.has("knockback") else sword_knockback * float(entry.get("knockback_scale", 1.0)),
 		"time": float(entry["time"]) if entry.has("time") else float(weapon.get("cooldown", 0.3)),

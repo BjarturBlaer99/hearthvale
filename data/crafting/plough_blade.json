@@ -1,0 +1,26 @@
+{
+	"id": "plough_blade",
+	"station": "workbench",
+	"order": 22,
+	"needs": [
+		{
+			"item": "scrap",
+			"count": 6
+		},
+		{
+			"item": "iron_bar",
+			"count": 2
+		},
+		{
+			"item": "wood",
+			"count": 1
+		}
+	],
+	"makes": {
+		"item": "plough_blade",
+		"count": 1
+	},
+	"unlock": {
+		"found": "scrap"
+	}
+}

@@ -13,8 +13,9 @@ const SWORD_ARC_DEGREES: float = 120.0
 const LINE_STEP: float = 2.0
 ## How far into a blocking cell a line may pass and still be let by as a graze (px).
 const GRAZE: float = 3.0
-## Used when a weapon's data leaves a stat out.
-const DEFAULT_WEAPON_STATS: Dictionary = {"damage": 1, "knockback": 0.0, "cooldown": 0.3}
+## Used when a weapon's data leaves a stat out. A `length` of 0 is "the attack's own reach" (the
+## swords' 20), and `effort` is what each attack's energy is multiplied by (N9).
+const DEFAULT_WEAPON_STATS: Dictionary = {"damage": 1, "knockback": 0.0, "cooldown": 0.3, "length": 0.0, "effort": 1.0}
 
 
 static func circles_touch(a: Vector2, a_radius: float, b: Vector2, b_radius: float) -> bool:
@@ -78,26 +79,31 @@ static func push(source: Vector2, target: Vector2, distance: float, fallback: Ve
 	return away.normalized() * distance if not away.is_zero_approx() else Vector2.ZERO
 
 
-## The strongest melee weapon among held `stacks` ({ "id", "count" }, as in GameState.inventory),
-## looked up in `items` (item entries from data). Ties go to the first in `items`. Empty if none.
+## The strongest sword among held `stacks` ({ "id", "count" }, as in GameState.inventory),
+## looked up in `items` (item entries from data): the one for the sword's slot. A blade that
+## keeps a slot of its own (Inventory.has_own_slot) is no sword. Ties go to the first in `items`.
+## Empty if none.
 static func best_melee_weapon(stacks: Array, items: Array) -> Dictionary:
-	var held: Dictionary = {}
-	for stack: Variant in stacks:
-		if typeof(stack) == TYPE_DICTIONARY and int((stack as Dictionary).get("count", 0)) > 0:
-			held[str((stack as Dictionary).get("id", ""))] = true
-	var best: Dictionary = {}
-	for item: Variant in items:
-		if typeof(item) != TYPE_DICTIONARY:
-			continue
-		var entry: Dictionary = item
-		if str(entry.get("type", "")) != "weapon_melee" or not held.has(str(entry.get("id", ""))):
-			continue
-		if best.is_empty() or float(weapon_stats(entry)["damage"]) > float(weapon_stats(best)["damage"]):
-			best = entry
-	return best
+	return _best_melee(stacks, items, false)
 
 
-## A weapon item's damage, knockback and cooldown, with defaults for anything missing.
+## The blade he swings now (the wasteland pivot, N9): the melee weapon on the item button
+## (`equipped`) if he carries it, else his best sword, else, with no sword at all, the strongest
+## blade he carries. Empty if he carries no melee weapon.
+static func blade_in_hand(stacks: Array, items: Array, equipped: StringName) -> Dictionary:
+	if equipped != &"":
+		for item: Variant in items:
+			if typeof(item) == TYPE_DICTIONARY and str((item as Dictionary).get("id", "")) == String(equipped):
+				if str((item as Dictionary).get("type", "")) == Inventory.MELEE_TYPE and _holds(stacks, String(equipped)):
+					return item
+				break
+	var sword: Dictionary = _best_melee(stacks, items, false)
+	return sword if not sword.is_empty() else _best_melee(stacks, items, true)
+
+
+## A weapon item's damage, knockback and cooldown, its `length` (grip to point, px; 0 if its data
+## names none: the attack's own reach) and its `effort` (times each attack's energy), with
+## defaults for anything missing.
 static func weapon_stats(item: Dictionary) -> Dictionary:
 	var stats: Dictionary = DEFAULT_WEAPON_STATS.duplicate()
 	var given: Variant = item.get("stats", {})
@@ -108,4 +114,49 @@ static func weapon_stats(item: Dictionary) -> Dictionary:
 	stats["damage"] = int(stats["damage"])
 	stats["knockback"] = float(stats["knockback"])
 	stats["cooldown"] = float(stats["cooldown"])
+	stats["length"] = maxf(float(stats["length"]), 0.0)
+	stats["effort"] = maxf(float(stats["effort"]), 0.0)
 	return stats
+
+
+## What is wrong with a weapon item's stats, in words: nothing, if it can be used (N9).
+static func weapon_problems(item: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var stats: Variant = item.get("stats", {})
+	if typeof(stats) != TYPE_DICTIONARY:
+		return out
+	var given: Dictionary = stats
+	for key: String in ["length", "effort"]:
+		if given.has(key) and ((typeof(given[key]) != TYPE_INT and typeof(given[key]) != TYPE_FLOAT) or float(given[key]) <= 0.0):
+			out.append("a weapon's '%s' must be a number above 0 (or left out)." % key)
+	if given.has("slot") and str(given["slot"]) != Inventory.OWN_SLOT:
+		out.append("a weapon's 'slot' is '%s' (a slot of its own on the item bar) or left out." % Inventory.OWN_SLOT)
+	return out
+
+
+static func _holds(stacks: Array, id: String) -> bool:
+	for stack: Variant in stacks:
+		if typeof(stack) == TYPE_DICTIONARY and str((stack as Dictionary).get("id", "")) == id and int((stack as Dictionary).get("count", 0)) > 0:
+			return true
+	return false
+
+
+## The strongest held melee weapon: the swords (`own_slot` false) or the blades with a slot of
+## their own (true).
+static func _best_melee(stacks: Array, items: Array, own_slot: bool) -> Dictionary:
+	var held: Dictionary = {}
+	for stack: Variant in stacks:
+		if typeof(stack) == TYPE_DICTIONARY and int((stack as Dictionary).get("count", 0)) > 0:
+			held[str((stack as Dictionary).get("id", ""))] = true
+	var best: Dictionary = {}
+	for item: Variant in items:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var entry: Dictionary = item
+		if str(entry.get("type", "")) != Inventory.MELEE_TYPE or not held.has(str(entry.get("id", ""))):
+			continue
+		if Inventory.has_own_slot(entry) != own_slot:
+			continue
+		if best.is_empty() or float(weapon_stats(entry)["damage"]) > float(weapon_stats(best)["damage"]):
+			best = entry
+	return best

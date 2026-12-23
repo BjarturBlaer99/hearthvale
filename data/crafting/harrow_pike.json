@@ -1,0 +1,30 @@
+{
+	"id": "harrow_pike",
+	"station": "workbench",
+	"order": 23,
+	"needs": [
+		{
+			"item": "scrap",
+			"count": 4
+		},
+		{
+			"item": "wire",
+			"count": 3
+		},
+		{
+			"item": "wood",
+			"count": 4
+		},
+		{
+			"item": "iron_bar",
+			"count": 1
+		}
+	],
+	"makes": {
+		"item": "harrow_pike",
+		"count": 1
+	},
+	"unlock": {
+		"found": "wire"
+	}
+}

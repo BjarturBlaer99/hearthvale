@@ -5,8 +5,10 @@ extends Sprite2D
 ## (Sword.blade_pose()). For show only: it hits nothing. PlayerController shows it beside the
 ## Sword (the HitBox), and puts it behind him when the blade points up.
 
-## The frame shown, or -1 while no sword is out.
+## The frame shown (on its picture's own sheet), or -1 while no sword is out.
 var frame_index: int = -1
+## The picture shown last (ItemIcons): which blade.
+var shown: StringName = &"sword"
 
 
 func _init() -> void:
@@ -22,7 +24,11 @@ func _init() -> void:
 ## feet).
 func show_sword(picture: StringName, grip: Vector2, angle: float) -> void:
 	frame_index = SwordArt.frame_of(picture, angle)
-	region_rect = SwordArt.region_of(frame_index)
+	# Each blade's own sheet, frame and grip (the scavenged blades' frames are bigger: N9).
+	shown = picture
+	texture = SwordArt.sheet_of(picture)
+	offset = -Vector2(SwordArt.grip_of(picture))
+	region_rect = SwordArt.region_for(picture, frame_index)
 	position = grip.round()
 	visible = true
 

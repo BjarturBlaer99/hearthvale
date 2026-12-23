@@ -33,6 +33,8 @@ const FRAMES: Dictionary = {
 	&"flask": 86, &"sweet_water": 87, &"ditch_water": 88, &"scrap": 89, &"wire": 90, &"glass": 91,
 	# N6: the shovel, and the clay a dug cell may give.
 	&"shovel": 92, &"clay": 93,
+	# N9: the scavenged weapons and the Spring Bow's arrows.
+	&"plough_blade": 94, &"harrow_pike": 95, &"spring_bow": 96, &"shard_arrow": 97,
 }
 
 

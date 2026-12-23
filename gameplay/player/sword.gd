@@ -14,7 +14,8 @@ extends HitBox
 
 ## Blade colours by the weapon's picture; anything else swings WOOD. (The blade is SwordArt's
 ## picture since the sword plan's step 1: the colour is kept for whoever asks which sword.)
-const BLADES: Dictionary = {&"sword": Color(0.84, 0.66, 0.42), &"iron_sword": Color(0.86, 0.88, 0.92)}
+const BLADES: Dictionary = {&"sword": Color(0.84, 0.66, 0.42), &"iron_sword": Color(0.86, 0.88, 0.92),
+	&"plough_blade": Color(0.62, 0.50, 0.42), &"harrow_pike": Color(0.66, 0.62, 0.58)}
 const WOOD: Color = Color(0.84, 0.66, 0.42)
 const TRAIL: Color = Color(1.0, 1.0, 1.0, 0.35)
 ## The heavy blow: the blade is up over his head until this far through, then comes down.
@@ -35,6 +36,9 @@ var charged: bool = false
 var blade: Color = WOOD
 ## The weapon's picture (ItemIcons): which of SwordArt's swords is drawn.
 var picture: StringName = &"sword"
+## The blade's own length, grip to point, if the weapon names one (the stats' "reach" as
+## AttackRules gives it for a weapon with a `length`: N9); 0 for the attack's own reach.
+var own_length: float = 0.0
 ## The area's ground (the hero's controller sets it): a blow stops at a wall or a closed door,
 ## as an arrow does. Without it (a bare test) nothing stands in the way.
 var terrain: TerrainQuery
@@ -66,7 +70,9 @@ func swing(direction: Vector2, stats: Dictionary, picture: StringName = &"sword"
 	knockback = float(stats.get("knockback", 0.0))
 	arc_degrees = float(stats.get("arc", CombatRules.SWORD_ARC_DEGREES))
 	attack = kind
-	radius = reach_rules.radius(kind)
+	# The reach is the drawn blade: the weapon's own length where its data names one (N9).
+	own_length = float(stats.get("reach", 0.0)) if stats.has("reach") else 0.0
+	radius = reach_rules.radius(kind, own_length)
 	centre = reach_rules.centre(kind, direction)
 	charging = false
 	charged = false
@@ -142,10 +148,10 @@ func points_up() -> bool:
 	return facing.y < 0.0
 
 
-## The length of the blade being swung, grip to point: the picture's (SwordArt.LENGTH), as the
-## data gives it (each attack's `reach`).
+## The length of the blade being swung, grip to point: the picture's (SwordArt.length_of()), as
+## the data gives it (the weapon's own `length`, else each attack's `reach`).
 func blade_length() -> float:
-	return reach_rules.length(attack)
+	return reach_rules.length(attack, own_length)
 
 
 ## Where the blade is drawn now: `root` (the paw holding it in the body's picture shown now, from
@@ -154,7 +160,7 @@ func blade_length() -> float:
 ## is where the hit is centred, so the drawn point lies on the hit's edge.
 func blade_pose() -> Dictionary:
 	if charging and not active:
-		return {"root": reach_rules.charge_grip(facing), "along": (-facing + facing.orthogonal() * 0.6).normalized(), "length": SwordArt.LENGTH}
+		return {"root": reach_rules.charge_grip(facing), "along": (-facing + facing.orthogonal() * 0.6).normalized(), "length": SwordArt.length_of(picture)}
 	if not active:
 		return {}
 	var length: float = blade_length()
@@ -229,7 +235,7 @@ func _draw_charge() -> void:
 		return
 	var pose: Dictionary = blade_pose()
 	var along: Vector2 = pose["along"]
-	var tip: Vector2 = (pose["root"] as Vector2) + Vector2.RIGHT.rotated(SwordArt.angle_of(SwordArt.angle_index(along.angle()))) * SwordArt.LENGTH
+	var tip: Vector2 = (pose["root"] as Vector2) + Vector2.RIGHT.rotated(SwordArt.angle_of(SwordArt.angle_index(along.angle()))) * SwordArt.length_of(picture)
 	draw_line(tip + Vector2(-2.5, 0.0), tip + Vector2(2.5, 0.0), GLINT, 1.0)
 	draw_line(tip + Vector2(0.0, -2.5), tip + Vector2(0.0, 2.5), GLINT, 1.0)
 	draw_circle(tip, 1.0, GLINT)

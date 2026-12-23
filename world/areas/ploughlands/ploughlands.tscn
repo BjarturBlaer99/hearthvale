@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://gameplay/interactables/signpost.gd" id="9_sign"]
 [ext_resource type="Script" path="res://gameplay/interactables/searchable.gd" id="n4_search"]
 [ext_resource type="Script" path="res://world/areas/hulk.gd" id="n8_hulk"]
+[ext_resource type="Script" path="res://gameplay/interactables/item_pickup.gd" id="n9_pickup"]
 
 [node name="Ploughlands" type="Node2D" unique_id=207794373]
 script = ExtResource("1_area")
@@ -258,6 +259,31 @@ look = &"tank"
 position = Vector2(160, 240)
 script = ExtResource("n8_hulk")
 look = &"stack_boiler"
+
+[node name="PloughBlade" type="Node2D" parent="Interactables" unique_id=901200341]
+position = Vector2(992, 320)
+script = ExtResource("n9_pickup")
+item_id = &"plough_blade"
+taken_flag = &"took_plough_blade"
+
+[node name="HarrowPike" type="Node2D" parent="Interactables" unique_id=901200342]
+position = Vector2(672, 592)
+script = ExtResource("n9_pickup")
+item_id = &"harrow_pike"
+taken_flag = &"took_harrow_pike"
+
+[node name="SpringBow" type="Node2D" parent="Interactables" unique_id=901200343]
+position = Vector2(640, 160)
+script = ExtResource("n9_pickup")
+item_id = &"spring_bow"
+taken_flag = &"took_spring_bow"
+
+[node name="ShardArrows" type="Node2D" parent="Interactables" unique_id=901200344]
+position = Vector2(672, 160)
+script = ExtResource("n9_pickup")
+item_id = &"shard_arrow"
+count = 12
+taken_flag = &"took_shard_arrows"
 
 [node name="Entries" type="Node2D" parent="." unique_id=390085211]
 

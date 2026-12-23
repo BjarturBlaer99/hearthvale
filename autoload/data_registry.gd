@@ -470,6 +470,10 @@ func _validate_references() -> void:
 				errors.append("%s: item '%s': %s" % [item["_source"], item["id"], problem])
 		if typeof(stats) == TYPE_DICTIONARY and (stats as Dictionary).has("ammo"):
 			_check_id(item["_source"], "item '%s' ammo" % item["id"], &"items", str(stats["ammo"]))
+		# A weapon's own length, effort and slot (the wasteland pivot, N9).
+		if str(item.get("type", "")) == Inventory.MELEE_TYPE:
+			for problem: String in CombatRules.weapon_problems(item):
+				errors.append("%s: item '%s': %s" % [item["_source"], item["id"], problem])
 		if Food.is_food(item):
 			for problem: String in Food.problems(item):
 				errors.append("%s: item '%s': %s" % [item["_source"], item["id"], problem])

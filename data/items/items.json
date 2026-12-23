@@ -111,6 +111,10 @@
     { "id": "plate_wall", "name": "Plate Wall", "type": "placeable", "icon": "plate_wall", "stackable": true, "max_stack": 198, "stats": { "layer": "standing", "joins": "wall" } },
     { "id": "plank_door", "name": "Plank Door", "type": "placeable", "icon": "plank_door", "stackable": true, "max_stack": 40, "stats": { "layer": "standing", "joins": "wall", "blocks": false } },
     { "id": "field_chest", "name": "Field Chest", "type": "placeable", "icon": "field_chest", "stackable": true, "max_stack": 20, "stats": { "layer": "standing", "use": "store", "slots": 12 } },
-    { "id": "watch_fire", "name": "Watch Fire", "type": "placeable", "icon": "watch_fire", "stackable": true, "max_stack": 20, "stats": { "layer": "standing", "use": "boil", "light": { "at": [8, 9], "radius": 30, "strength": 0.34, "always": true, "flickers": true, "fire": true } } }
+    { "id": "watch_fire", "name": "Watch Fire", "type": "placeable", "icon": "watch_fire", "stackable": true, "max_stack": 20, "stats": { "layer": "standing", "use": "boil", "light": { "at": [8, 9], "radius": 30, "strength": 0.34, "always": true, "flickers": true, "fire": true } } },
+    { "id": "plough_blade", "name": "Plough Blade", "type": "weapon_melee", "icon": "plough_blade", "stats": { "damage": 4, "knockback": 52, "cooldown": 0.38, "length": 18, "effort": 2, "slot": "own" } },
+    { "id": "harrow_pike", "name": "Harrow Pike", "type": "weapon_melee", "icon": "harrow_pike", "stats": { "damage": 3, "knockback": 40, "cooldown": 0.36, "length": 28, "effort": 1.5, "slot": "own" } },
+    { "id": "spring_bow", "name": "Spring Bow", "type": "weapon_ranged", "icon": "spring_bow", "stats": { "damage": 3, "knockback": 30, "cooldown": 0.6, "draw": 0.25, "ammo": "shard_arrow", "speed": 220, "held": "spring_bow" } },
+    { "id": "shard_arrow", "name": "Shard Arrows", "type": "ammo", "icon": "shard_arrow", "stackable": true, "max_stack": 60 }
   ]
 }

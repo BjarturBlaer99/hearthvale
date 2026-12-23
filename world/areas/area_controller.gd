@@ -1316,6 +1316,9 @@ func use_item() -> bool:
 			return _shoot(item, StringName(ammo))
 		"bomb":
 			return _set_bomb(item)
+		Inventory.MELEE_TYPE:
+			# A scavenged blade on the item button (N9) is swung, as the sword is.
+			return player.swing()
 	return false
 
 
@@ -1332,7 +1335,7 @@ func use_hand() -> bool:
 	var item: Dictionary = DataRegistry.get_item(GameState.equipped)
 	if item.is_empty():
 		return player.swing()
-	var armed: bool = not PlayerController.best_sword().is_empty()
+	var armed: bool = not PlayerController.blade().is_empty()
 	if ToolUse.kind_of(item).is_empty():
 		return player.swing() if armed and GameState.is_out_of_ammo(GameState.equipped) else use_item()
 	if faces_work(item) or not armed:
@@ -1599,6 +1602,8 @@ func _shoot(bow: Dictionary, ammo: StringName) -> bool:
 	if not player.motor.attack(direction, BowShot.time_of(stats), BowShot.loose_at(stats), BowShot.KIND):
 		return false
 	_blow_waits = true
+	# Which bow is in his paws, for its picture over him (BowOverlay: N9).
+	player.shot_with = StringName(str(bow.get("id", "")))
 	at_the_blow(func() -> void: _loose(stats, ammo, direction))
 	player.sync_from_motor()
 	return true
@@ -1618,6 +1623,7 @@ func _loose(stats: Dictionary, ammo: StringName, direction: Vector2i) -> void:
 	var arrow: Arrow = Arrow.new()
 	arrow.setup(terrain, Vector2(direction), int(stats.get("damage", 2)), float(stats.get("speed", 180.0)),
 		&"hero", float(stats.get("knockback", 20.0)))
+	arrow.ammo = ammo
 	arrow.position = player.motor.position + Vector2(direction) * 8.0
 	interactables.add_child(arrow)
 	last_projectile = arrow

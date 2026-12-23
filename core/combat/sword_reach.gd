@@ -80,9 +80,10 @@ func spin_out() -> float:
 	return float(_rules.entry(AttackRules.SPIN).get("grip", {}).get("out", 0.0))
 
 
-## The sword's length from grip to point in `attack` (its `reach`).
-func length(attack: StringName) -> float:
-	return float(_rules.entry(attack).get("reach", CombatRules.SWORD_LENGTH))
+## The sword's length from grip to point in `attack` (its `reach`), or `blade` if the weapon
+## names a length of its own (above 0: the wasteland pivot's scavenged blades, N9).
+func length(attack: StringName, blade: float = 0.0) -> float:
+	return blade if blade > 0.0 else float(_rules.entry(attack).get("reach", CombatRules.SWORD_LENGTH))
 
 
 ## The attack's arc, in degrees.
@@ -95,20 +96,21 @@ func centre(attack: StringName, facing: Vector2) -> Vector2:
 	return spin_centre() if attack == AttackRules.SPIN else grip(attack, facing, STRIKE)
 
 
-## The hit's radius from centre(): the sword's length, and for the spin the paw's way out too.
-func radius(attack: StringName) -> float:
-	return length(attack) + (spin_out() if attack == AttackRules.SPIN else 0.0)
+## The hit's radius from centre(): the sword's length (`blade`, if the weapon names its own),
+## and for the spin the paw's way out too.
+func radius(attack: StringName, blade: float = 0.0) -> float:
+	return length(attack, blade) + (spin_out() if attack == AttackRules.SPIN else 0.0)
 
 
 ## Where the point is with the blade at `angle` (radians) in body frame `step`.
-func tip(attack: StringName, facing: Vector2, angle: float, step: int = STRIKE) -> Vector2:
-	return blade_grip(attack, facing, step, angle) + Vector2.RIGHT.rotated(angle) * length(attack)
+func tip(attack: StringName, facing: Vector2, angle: float, step: int = STRIKE, blade: float = 0.0) -> Vector2:
+	return blade_grip(attack, facing, step, angle) + Vector2.RIGHT.rotated(angle) * length(attack, blade)
 
 
 ## Whether a target circle at `target` (from his feet) of `target_radius` is touched by the
-## attack's slice, facing `facing`.
-func hits(attack: StringName, facing: Vector2, target: Vector2, target_radius: float) -> bool:
-	return CombatRules.in_arc(centre(attack, facing), facing.normalized(), deg_to_rad(arc(attack)), radius(attack), target, target_radius)
+## attack's slice, facing `facing`, with a blade of `blade` px (0: the attack's own reach).
+func hits(attack: StringName, facing: Vector2, target: Vector2, target_radius: float, blade: float = 0.0) -> bool:
+	return CombatRules.in_arc(centre(attack, facing), facing.normalized(), deg_to_rad(arc(attack)), radius(attack, blade), target, target_radius)
 
 
 static func _mirrored(point: Vector2, facing: Vector2) -> Vector2:

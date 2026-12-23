@@ -1,0 +1,22 @@
+{
+	"id": "shard_arrows",
+	"station": "workbench",
+	"order": 25,
+	"needs": [
+		{
+			"item": "glass",
+			"count": 1
+		},
+		{
+			"item": "wood",
+			"count": 1
+		}
+	],
+	"makes": {
+		"item": "shard_arrow",
+		"count": 6
+	},
+	"unlock": {
+		"found": "glass"
+	}
+}
