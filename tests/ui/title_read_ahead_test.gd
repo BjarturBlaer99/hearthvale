@@ -84,6 +84,7 @@ func test_another_scene_wanted_while_the_village_is_read_waits_for_that_read_fir
 	assert_str(title.reading()).is_equal(VILLAGE)
 	assert_str(title.scene_at(WOOD).resource_path).is_equal(WOOD)
 	assert_str(title.reading()).override_failure_message("the thread's read was taken first").is_empty()
+	assert_bool(title._kept.has(VILLAGE)).override_failure_message("and kept, for a new game to go into").is_true()
 	assert_str(title.scene_at(VILLAGE).resource_path).is_equal(VILLAGE)
 
 

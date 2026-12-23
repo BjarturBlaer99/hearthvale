@@ -89,6 +89,9 @@ func test_a_reed_swells_in_and_dies_away_in_tune() -> void:
 	assert_float(Synth.loudest(sound.slice(0, 200))).is_less(0.05)
 	assert_float(Synth.loudest(sound.slice(sound.size() - 200))).is_less(0.05)
 	assert_float(Synth.loudest(sound)).is_between(0.15, 0.5)
+	# Both its voices are on the note: the octave is an overtone, well under it.
+	var early: PackedFloat32Array = sound.slice(RATE * 7 / 20, RATE * 11 / 20)
+	assert_float(_strength(early, 440.0)).is_less(_strength(early, 220.0) * 0.6)
 
 
 func test_an_echo_and_a_song_go_past_the_end_into_the_beginning() -> void:
@@ -125,6 +128,13 @@ func test_wind_goes_round_without_a_seam_and_hard_strokes_are_eased_under_the_to
 	for i: int in range(1, air.size()):
 		most = maxf(most, absf(air[i] - air[i - 1]))
 	assert_float(absf(air[0] - air[air.size() - 1])).override_failure_message("the seam is a step like any other").is_less_equal(most)
+	# And no more than three times the steps on either side of it, whatever the wind.
+	for seed: int in range(1, 9):
+		air = Synth.wind(RATE * 2, 0.3, 2, seed)
+		var near: float = 0.0
+		for i: int in range(1, 60):
+			near = maxf(near, maxf(absf(air[i] - air[i - 1]), absf(air[air.size() - i] - air[air.size() - i - 1])))
+		assert_float(absf(air[0] - air[air.size() - 1])).override_failure_message("the seam of wind %d" % seed).is_less_equal(near * 3.0)
 	var eased: PackedFloat32Array = Synth.rounded(PackedFloat32Array([0.3, -0.6, 0.8, -4.0]), 0.9)
 	assert_float(eased[0]).is_equal_approx(0.3, 0.0001)
 	assert_float(eased[1]).is_equal_approx(-0.6, 0.0001)
@@ -150,3 +160,13 @@ func _pitch(sound: PackedFloat32Array, near: float) -> float:
 
 func _cents(hz: float, wanted: float) -> float:
 	return 1200.0 * log(hz / wanted) / log(2.0)
+
+
+## How strong a tone of `hz` is in `sound`.
+func _strength(sound: PackedFloat32Array, hz: float) -> float:
+	var along: float = 0.0
+	var across: float = 0.0
+	for i: int in sound.size():
+		along += sound[i] * cos(TAU * hz * i / RATE)
+		across += sound[i] * sin(TAU * hz * i / RATE)
+	return 2.0 * sqrt(along * along + across * across) / sound.size()
