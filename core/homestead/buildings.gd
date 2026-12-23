@@ -43,7 +43,7 @@ const QUARTERS: Dictionary = {
 const SITE_TILE: String = "site"
 const SITE_TIMBER: String = "site_timber"
 ## The words of a building (its name and the like).
-const STANDS_WORDS: String = "The %s stands on your farm."
+const STANDS_WORDS: String = "The %s stands on your steading."
 ## What build mode says of a kit anywhere but on his own land (N7: a map with a zone takes
 ## what is set down piece by piece, never a building).
 const OWN_LAND_WORDS: String = "A building wants your own land."

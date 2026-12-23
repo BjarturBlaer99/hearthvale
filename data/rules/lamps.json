@@ -1,4 +1,8 @@
 {
 	"id": "lamps",
-	"lit": ["village"]
+	"lit": ["village"],
+	"relit": {
+		"flag": "crypt_shade_beaten",
+		"areas": ["north_fields", "south_field", "old_wood"]
+	}
 }

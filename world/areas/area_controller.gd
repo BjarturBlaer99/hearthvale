@@ -2109,9 +2109,11 @@ func holding_lights() -> Array:
 
 
 ## Whether this area's lamp posts still burn from dusk to dawn (LampRules, data/rules/lamps.json:
-## the wasteland pivot's N5). Where they don't, each is shown dead and gives no light.
+## the wasteland pivot's N5). Where they don't, each is shown dead and gives no light. Some burn
+## again once a flag of the story is set (N10: the roads near Hearthvale, after the ending).
 func lamps_burn_here() -> bool:
-	return LampRules.new(DataRegistry.get_rules(DataRegistry.RULES_LAMPS)).burn_in(area_id)
+	var rules: LampRules = LampRules.new(DataRegistry.get_rules(DataRegistry.RULES_LAMPS))
+	return rules.burn_in(area_id, rules.relit_flag != &"" and GameState.get_flag(rules.relit_flag) == true)
 
 
 ## Whether this area's marsh lanterns have been lit (its `lanterns_flag` is set).
