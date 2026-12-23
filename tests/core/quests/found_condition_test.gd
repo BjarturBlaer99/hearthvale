@@ -51,7 +51,7 @@ func test_the_game_hands_over_what_he_has_found() -> void:
 
 
 func test_the_registry_knows_it_and_wants_its_item() -> void:
-	assert_array(DataRegistry.CONDITION_FIELDS["found"]).is_equal(["item"])
+	assert_array(DataRegistry.CONDITION_FIELDS.get("found", [])).is_equal(["item"])
 	# A fresh, un-parented registry: loading a bad fixture only fills its errors.
 	var registry: Node = auto_free((load("res://autoload/data_registry.gd") as GDScript).new())
 	var errors: PackedStringArray = registry.call(&"load_all", "res://tests/fixtures/bad_found")

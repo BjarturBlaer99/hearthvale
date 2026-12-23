@@ -441,6 +441,96 @@ func test_friendship_with_the_three_opens_a_telling_at_two_marks_and_a_present_a
 	assert_str(str(DataRegistry.get_enemy(&"cragboar")["name"])).is_equal("Ram Engine")
 
 
+func test_each_telling_and_present_waits_for_its_mark_to_the_point() -> void:
+	# One point short of the mark nothing is said or given; at the mark it is. (The camp's trust,
+	# which wants both gleaners, is said already.)
+	GameState.set_flag(&"met_gleaners", true)
+	GameState.set_flag(&"gleaners_trust", true)
+	var per_mark: int = GameState.friendship().points_per_mark
+	for row: Array in [
+		["Nell", &"nell", 2, &"told/nell"], ["Nell", &"nell", 4, &"present/nell"],
+		["LiftkeeperHod", &"liftkeeper_hod", 2, &"told/liftkeeper_hod"], ["LiftkeeperHod", &"liftkeeper_hod", 4, &"present/liftkeeper_hod"],
+		["GleanerMaud", &"gleaner_maud", 4, &"present/gleaner_maud"],
+	]:
+		var who: StringName = row[1]
+		var area: AreaController = _hall() if who == &"liftkeeper_hod" else _arrive()
+		GameState.greet(who)
+		GameState.add_friendship(who, int(row[2]) * per_mark - 1 - GameState.friend_points(who))
+		_talk(area, row[0])
+		assert_bool(GameState.get_flag(row[3])).override_failure_message("%s, a point short" % row[3]).is_false()
+		_say(area, "Goodbye.")
+		GameState.add_friendship(who, 1)
+		_talk(area, row[0])
+		assert_bool(GameState.get_flag(row[3])).override_failure_message("%s, at %d marks" % [row[3], row[2]]).is_true()
+		area.hud.dialogue.confirm()
+
+
+func test_at_four_marks_the_present_comes_before_what_was_never_told() -> void:
+	# Four marks all at once (gifts between two talks): the present first, the telling next time.
+	for row: Array in [["Nell", &"nell", _arrive], ["LiftkeeperHod", &"liftkeeper_hod", _hall]]:
+		var who: StringName = row[1]
+		GameState.add_friendship(who, 4 * GameState.friendship().points_per_mark)
+		var area: AreaController = (row[2] as Callable).call()
+		_talk(area, row[0])
+		assert_bool(GameState.get_flag(StringName("present/%s" % who))).override_failure_message("%s's present first" % who).is_true()
+		assert_bool(GameState.get_flag(StringName("told/%s" % who))).override_failure_message("%s's telling waits" % who).is_false()
+		area.hud.dialogue.confirm()
+		_talk(area, row[0])
+		assert_bool(GameState.get_flag(StringName("told/%s" % who))).override_failure_message("%s's telling next" % who).is_true()
+		area.hud.dialogue.confirm()
+
+
+func test_the_camps_trust_wants_mauds_own_two_marks_as_well_as_nells() -> void:
+	GameState.set_flag(&"met_gleaners", true)
+	var per_mark: int = GameState.friendship().points_per_mark
+	GameState.greet(&"gleaner_maud")
+	GameState.add_friendship(&"nell", 5 * per_mark)
+	GameState.add_friendship(&"gleaner_maud", 2 * per_mark - 1 - GameState.friend_points(&"gleaner_maud"))
+	var land: AreaController = _arrive()
+	_talk(land, "GleanerMaud")
+	assert_bool(GameState.get_flag(&"gleaners_trust")).override_failure_message("Nell's word alone is not enough").is_false()
+	_say(land, "Goodbye.")
+	GameState.add_friendship(&"gleaner_maud", 1)
+	_talk(land, "GleanerMaud")
+	assert_bool(GameState.get_flag(&"gleaners_trust")).is_true()
+
+
+func test_a_basket_brought_to_maud_on_a_later_visit_is_taken_too() -> void:
+	# He met her first and was sent by Oda afterwards: the other place her answer stands.
+	GameState.set_flag(&"met_gleaners", true)
+	GameState.set_quest_stage(&"eggs_for_tilda", &"deliver")
+	Quests.refresh()
+	assert_int(GameState.item_count(&"egg_basket")).is_equal(1)
+	var land: AreaController = _arrive()
+	_talk(land, "GleanerMaud")
+	assert_bool(land.hud.dialogue.shown_text().begins_with("Back again?")).is_true()
+	_say(land, "Eggs from Farmer Oda.")
+	assert_int(GameState.item_count(&"egg_basket")).override_failure_message("she takes the basket").is_equal(0)
+	assert_bool(GameState.get_flag(&"eggs_delivered")).is_true()
+	assert_that(Quests.runner.stage(&"eggs_for_tilda")).is_equal(&"tell_oda")
+
+
+func test_the_eggs_are_offered_only_with_the_basket_and_only_when_oda_asked() -> void:
+	GameState.set_flag(&"met_gleaners", true)
+	var land: AreaController = _arrive()
+	# A basket and no errand.
+	GameState.add_item(&"egg_basket")
+	_talk(land, "GleanerMaud")
+	assert_bool(Array(land.hud.dialogue.shown_options()).has("Eggs from Farmer Oda.")).override_failure_message("Oda has asked nothing").is_false()
+	_say(land, "Goodbye.")
+	# The errand and no basket. (That one is put away first: the errand gives its own, and a
+	# second would lie at his feet and be what he takes instead of talking.)
+	GameState.add_item(&"egg_basket", -1)
+	GameState.set_quest_stage(&"eggs_for_tilda", &"deliver")
+	Quests.refresh()
+	GameState.add_item(&"egg_basket", -GameState.item_count(&"egg_basket"))
+	assert_int(GameState.item_count(&"egg_basket")).is_equal(0)
+	_talk(land, "GleanerMaud")
+	assert_bool(Array(land.hud.dialogue.shown_options()).has("Eggs from Farmer Oda.")).override_failure_message("no basket in his pack").is_false()
+	_say(land, "Goodbye.")
+	assert_int(GameState.item_count(&"egg_basket")).is_equal(0)
+
+
 func test_a_gift_they_like_is_worth_more_and_each_gives_thanks_in_their_own_words() -> void:
 	GameState.set_flag(&"met_gleaners", true)
 	GameState.add_item(&"bread", 2)
