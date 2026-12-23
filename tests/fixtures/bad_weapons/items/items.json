@@ -1,0 +1,5 @@
+{ "items": [
+  { "id": "no_blade", "name": "No Blade", "type": "weapon_melee", "stats": { "damage": 1, "length": 0, "effort": -1 } },
+  { "id": "odd_slot", "name": "Odd Slot", "type": "weapon_melee", "stats": { "damage": 1, "slot": "sword" } },
+  { "id": "good_blade", "name": "Good Blade", "type": "weapon_melee", "stats": { "damage": 1, "length": 22, "effort": 1.2, "slot": "own" } }
+] }

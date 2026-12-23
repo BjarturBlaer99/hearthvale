@@ -56,8 +56,11 @@ func test_everything_on_the_list_is_made_from_what_the_mine_and_the_fields_give(
 	# tests/world/animal_products_test.gd): known once wool is found, so not here. Nor are the
 	# Ember tools, known once an Ember Bar is found (the lava cavern plan's step 2: the Ember
 	# Hollow's ore; tests/world/ember_ore_test.gd), nor the shovel, known once Scrap is found
-	# (the wasteland pivot's N6: tests/world/digging_test.gd).
-	all = all.filter(func(id: String) -> bool: return not id in ["cloth", "wool_blanket", "ember_hoe", "ember_watering_can", "ember_pickaxe", "shovel"])
+	# (the wasteland pivot's N6: tests/world/digging_test.gd), nor the scavenged weapons and their
+	# arrows, known once Scrap, Engine Wire and Lamp Glass are found (N9:
+	# tests/world/scavenged_weapons_test.gd).
+	all = all.filter(func(id: String) -> bool: return not id in ["cloth", "wool_blanket", "ember_hoe", "ember_watering_can", "ember_pickaxe", "shovel",
+		"plough_blade", "harrow_pike", "spring_bow", "shard_arrows"])
 	assert_int(all.size()).override_failure_message("thirteen, and the two axes").is_equal(15)
 
 	# Day 1. Stone and ore make the furnace; nothing of metal can be made before it has burned.

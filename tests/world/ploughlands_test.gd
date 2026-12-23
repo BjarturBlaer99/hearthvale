@@ -64,6 +64,15 @@ const LAMPS: Array[Vector2i] = [Vector2i(4, 20), Vector2i(12, 20), Vector2i(25, 
 	Vector2i(51, 24), Vector2i(58, 20)]
 ## The Watch Line down the east edge, and the one on the Lookout.
 const ENGINES: Array[Vector2i] = [Vector2i(77, 5), Vector2i(77, 14), Vector2i(77, 23), Vector2i(77, 32), Vector2i(77, 41), Vector2i(41, 9)]
+## The scavenged weapons that lie here (N9): node, item, how many, its flag, its cell.
+const LYING: Array = [
+	["PloughBlade", &"plough_blade", 1, &"took_plough_blade", Vector2i(62, 20)],
+	["HarrowPike", &"harrow_pike", 1, &"took_harrow_pike", Vector2i(42, 37)],
+	["SpringBow", &"spring_bow", 1, &"took_spring_bow", Vector2i(40, 10)],
+	["ShardArrows", &"shard_arrow", 12, &"took_shard_arrows", Vector2i(42, 10)],
+]
+## The breaking yard, where the pike lies among the hulks.
+const YARD: Rect2i = Rect2i(34, 34, 13, 8)
 ## Free ground of the zone south of the road, by the way in (columns 5 to 13, rows 25 to 27).
 const START: Vector2i = Vector2i(8, 26)
 const TEST_SLOT: int = 946
@@ -498,6 +507,91 @@ func test_six_dead_watch_engines_stand_the_watch_line_and_the_lookout() -> void:
 	assert_int(land.grid.height_at(ENGINES[5])).override_failure_message("the sixth keeps watch from the Lookout").is_equal(1)
 
 
+# --- The scavenged weapons (N9) -----------------------------------------------------------
+
+func test_three_scavenged_weapons_and_a_dozen_arrows_lie_where_the_plan_set_them() -> void:
+	var land: AreaController = _arrive()
+	var pickups: Array[Node] = land.interactables.get_children().filter(func(child: Node) -> bool: return child is ItemPickup)
+	assert_int(pickups.size()).is_equal(LYING.size())
+	var reached: Dictionary = _reachable(land, ARRIVAL)
+	var zone: Zone = land.zone
+	var paths: Dictionary = _cells_of(ROAD)
+	paths.merge(_cells_of(TRACKS))
+	var decor: TileMapLayer = land.get_node(^"Decor")
+	for row: Array in LYING:
+		var pickup: ItemPickup = land.interactables.get_node(NodePath(str(row[0])))
+		var cell: Vector2i = row[4]
+		assert_that(pickup.item_id).override_failure_message("%s" % row[0]).is_equal(row[1])
+		assert_int(pickup.count).override_failure_message("%s: how many" % row[0]).is_equal(int(row[2]))
+		assert_that(pickup.taken_flag).is_equal(row[3])
+		assert_that(pickup.cell()).override_failure_message("%s: its cell" % row[0]).is_equal(cell)
+		assert_bool(pickup.taken()).override_failure_message("a new game finds it lying").is_false()
+		assert_bool(DataRegistry.get_item(pickup.item_id).is_empty()).is_false()
+		# Open ground he walks to, off the zone and a cell clear of it, off the road and the
+		# tracks, with nothing else in its cell: it is never in the way and nothing is built on it.
+		assert_bool(land.grid.is_solid(cell)).override_failure_message("%s lies on open ground" % row[0]).is_false()
+		assert_bool(land.terrain.is_occupied(cell)).is_false()
+		assert_bool(reached.has(cell)).override_failure_message("%s is walked to from the way in" % row[0]).is_true()
+		assert_bool(paths.has(cell)).override_failure_message("%s lies off the road and the tracks" % row[0]).is_false()
+		assert_int(decor.get_cell_source_id(cell)).override_failure_message("%s: nothing drawn under it" % row[0]).is_equal(-1)
+		for dy: int in [-1, 0, 1]:
+			for dx: int in [-1, 0, 1]:
+				assert_bool(zone.has(cell + Vector2i(dx, dy))).override_failure_message("%s is a cell clear of the zone" % row[0]).is_false()
+		for child: Node in land.interactables.get_children():
+			if child != pickup and child is Node2D and not child is Enemy:
+				assert_bool(PlayerMotor.cell_of((child as Node2D).position + Vector2(0.5, 0.5)) == cell).override_failure_message("%s shares its cell with %s" % [row[0], child.name]).is_false()
+		# No hulk's picture covers it.
+		for hulk_row: Array in HULKS:
+			var hulk: Hulk = land.find_child(hulk_row[0], true, false)
+			var drawn: Rect2 = Rect2(hulk.position + HulkArt.draw_offset(hulk.look), HulkArt.region(hulk.look).size)
+			assert_bool(drawn.intersects(Rect2(pickup.position, Vector2(16, 16)))).override_failure_message("%s hides %s" % [hulk_row[0], row[0]]).is_false()
+	# Each by its landmark: the blade before the Great Plough's nose, the pike in the breaking
+	# yard, the bow and its arrows on the Lookout by the dead watch engine.
+	assert_bool(land.terrain.is_occupied(Vector2i(63, 21)) or land.grid.is_solid(Vector2i(63, 21))).override_failure_message("the Great Plough's nose is the cell south-east of the blade").is_true()
+	assert_that((land.interactables.get_node(^"PloughBlade") as ItemPickup).cell() + Vector2i(1, 1)).is_equal(Vector2i(63, 21))
+	assert_bool(land.grid.is_solid(Vector2i(62, 22))).override_failure_message("the cell to stand in to search the plough stays free").is_false()
+	assert_bool(YARD.has_point((land.interactables.get_node(^"HarrowPike") as ItemPickup).cell())).override_failure_message("the pike lies in the breaking yard").is_true()
+	for cell: Vector2i in [Vector2i(40, 10), Vector2i(42, 10)]:
+		assert_bool(RISE.has_point(cell)).is_true()
+		assert_int(land.grid.height_at(cell)).override_failure_message("up on the Lookout").is_greater(0)
+		assert_int(maxi(absi(cell.x - ENGINES[5].x), absi(cell.y - ENGINES[5].y))).override_failure_message("beside the dead watch engine").is_equal(1)
+
+
+func test_each_is_taken_once_goes_in_its_slot_and_never_lies_there_again() -> void:
+	GameState.add_item(&"wooden_sword")
+	var land: AreaController = _arrive()
+	for row: Array in LYING:
+		var pickup: ItemPickup = land.interactables.get_node(NodePath(str(row[0])))
+		land.player.motor.place(pickup.cell())
+		land.player.sync_from_motor()
+		assert_that(land.pickup_to_take()).is_equal(pickup)
+		assert_bool(land.interact()).override_failure_message("%s is taken" % row[0]).is_true()
+		assert_int(GameState.item_count(row[1])).is_equal(int(row[2]))
+		assert_bool(bool(GameState.get_flag(row[3]))).is_true()
+		assert_str(land.hud.message_text()).is_equal("You pick up the %s." % DataRegistry.get_item(row[1])["name"])
+		assert_bool(pickup.taken()).is_true()
+		assert_bool(pickup.covers(pickup.cell())).override_failure_message("nothing left to stand on").is_false()
+		for i: int in 80:
+			land.player.motor.step(Vector2.ZERO, FRAME)
+			land._process(FRAME)
+		assert_bool(land.interact() and GameState.item_count(row[1]) > int(row[2])).override_failure_message("%s is not taken twice" % row[0]).is_false()
+	var shown: Array = []
+	for entry: Dictionary in GameState.hand_entries():
+		shown.append(str(entry.get("id", "")))
+	assert_array(shown).override_failure_message("each weapon in a slot of its own, in the order taken").is_equal(["wooden_sword", "plough_blade", "harrow_pike", "spring_bow"])
+	assert_bool(GameState.is_out_of_ammo(&"spring_bow")).override_failure_message("the arrows beside it are its own").is_false()
+	# Come back another day: none of them lies there.
+	GameState.start_next_day()
+	land = _arrive()
+	for row: Array in LYING:
+		var pickup: ItemPickup = land.interactables.get_node(NodePath(str(row[0])))
+		assert_bool(pickup.taken()).override_failure_message("%s is gone for good" % row[0]).is_true()
+		land.player.motor.place(pickup.cell())
+		land.player.sync_from_motor()
+		assert_object(land.pickup_to_take()).is_null()
+	assert_int(GameState.item_count(&"shard_arrow")).is_equal(12)
+
+
 # --- Nobody lives here ------------------------------------------------------------------
 
 func test_it_has_no_villagers_forage_chests_or_creatures_of_the_cosy_game() -> void:
@@ -507,7 +601,10 @@ func test_it_has_no_villagers_forage_chests_or_creatures_of_the_cosy_game() -> v
 		assert_bool(child is ForageSpot).override_failure_message("%s: nothing grows to gather" % child.name).is_false()
 		assert_bool(child is Chest).override_failure_message("%s: no chest" % child.name).is_false()
 		assert_bool(child is Critter).override_failure_message("%s: no creatures" % child.name).is_false()
-		assert_bool(child is DungeonDoor or child is ItemPickup or child is HeartPiece).override_failure_message("%s: nothing of the story's" % child.name).is_false()
+		assert_bool(child is DungeonDoor or child is HeartPiece).override_failure_message("%s: nothing of the story's" % child.name).is_false()
+		# The only things lying here are the scavenged weapons (N9), which no quest names.
+		if child is ItemPickup:
+			assert_bool(LYING.any(func(row: Array) -> bool: return str(row[0]) == String(child.name))).override_failure_message("%s: only the scavenged weapons lie here" % child.name).is_true()
 	assert_object(land.plot).override_failure_message("no plot to farm").is_null()
 	assert_object(land.animals).is_null()
 	# No quest, no conversation but its sign's, and no shop names this map.

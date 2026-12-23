@@ -13,7 +13,7 @@ func test_the_list_names_every_art_png_in_the_game() -> void:
 	var listed: Array = []
 	for entry: Dictionary in ArtSheets.all():
 		listed.append(str(entry["path"]))
-	assert_int(listed.size()).override_failure_message("art/sheets.json is read").is_equal(37)
+	assert_int(listed.size()).override_failure_message("art/sheets.json is read").is_equal(39)
 	for dir: String in ["res://gameplay/art", "res://gameplay/player", "res://world/tiles", "res://ui/title", "res://ui/art"]:
 		for file: String in DirAccess.get_files_at(dir):
 			if file.ends_with(".png"):
@@ -53,6 +53,7 @@ func test_the_game_names_the_frames_in_the_order_they_stand() -> void:
 		for frame: StringName in used:
 			assert_int(frames.find(String(frame))).override_failure_message("%s/%s" % [file, frame]).is_equal(int(used[frame]))
 	assert_array(ArtSheets.frames("held_tools")).is_equal(Array(HeldTools.frame_names()))
+	assert_array(ArtSheets.frames("held_bows")).override_failure_message("the scavenged bows in his paws (N9)").is_equal(Array(HeldBows.frame_names()))
 	assert_array(ArtSheets.frames("scenery")).is_equal(Array(SceneryAtlas.KINDS))
 	var hero: Dictionary = ArtSheets.sheet("player_sheet")
 	assert_int((hero["frames"] as Array).size()).is_equal(PlayerAnimator.COLUMNS)
@@ -119,7 +120,8 @@ func test_no_sprite_has_half_clear_pixels() -> void:
 ## each frame has a picture. The copper and iron tools are the plain ones recoloured onto it too.
 ## Since phase F the tools in his hands (`held_tools`) are held to the same.
 ## Since the wandering villagers' W3 the villagers' walks (`villager_walk`) too.
-const SMALL_THINGS: Array[String] = ["items", "crops", "soil", "forage", "rocks", "breakables", "crafted", "placed", "crystal", "torch", "held_tools", "villager_walk"]
+## Since the wasteland pivot's N9 the scavenged blades (`scrap_blades`) and bows (`held_bows`) too.
+const SMALL_THINGS: Array[String] = ["items", "crops", "soil", "forage", "rocks", "breakables", "crafted", "placed", "crystal", "torch", "held_tools", "villager_walk", "scrap_blades", "held_bows"]
 
 
 func test_the_items_and_the_small_things_of_the_world_are_in_the_master_palette() -> void:

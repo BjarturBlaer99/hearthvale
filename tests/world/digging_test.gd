@@ -98,13 +98,20 @@ func test_the_shovel_is_made_at_the_workbench_once_scrap_is_found() -> void:
 	assert_int(GameState.item_count(&"shovel")).is_equal(1)
 	assert_int(GameState.item_count(&"scrap")).override_failure_message("four scrap").is_equal(0)
 	assert_int(GameState.item_count(&"wood")).override_failure_message("and two wood").is_equal(0)
-	# It is the last line of the Make tab, whatever else he knows: twenty-one with everything.
+	# It is the last line of the Make tab but for the scavenged weapons (N9), whatever else he
+	# knows: twenty-one with everything and the Plough Blade, which Scrap makes known with it,
+	# and twenty-five once Engine Wire and Lamp Glass are found too.
 	for id: StringName in [&"wool", &"cloth", &"copper_bar", &"iron_bar", &"ember_bar", &"coal", &"wood", &"copper_ore", &"crystal"]:
 		GameState.add_item(id)
 	for skill: StringName in [Skills.FARMING, Skills.MINING]:
 		GameState.skill_points[skill] = 999
-	assert_int(_makes().size()).is_equal(21)
-	assert_str(_makes().back()).is_equal("shovel")
+	assert_int(_makes().size()).is_equal(22)
+	assert_str(_makes()[20]).is_equal("shovel")
+	assert_str(_makes().back()).is_equal("plough_blade")
+	GameState.add_item(&"wire")
+	GameState.add_item(&"glass")
+	assert_int(_makes().size()).is_equal(25)
+	assert_array(_makes().slice(20)).is_equal(["shovel", "plough_blade", "harrow_pike", "spring_bow", "shard_arrows"])
 
 
 func test_it_digs_the_open_ground_of_the_zone() -> void:
