@@ -77,6 +77,16 @@ func test_a_save_made_in_the_village_while_it_is_being_read_takes_the_threads_re
 	assert_str(title.scene_at(VILLAGE).resource_path).is_equal(VILLAGE)
 
 
+func test_another_scene_wanted_while_the_village_is_read_waits_for_that_read_first() -> void:
+	# A plain read beside the thread's can wait for ever: the title froze so with a save that
+	# couldn't be read, as it looked up the name of the place its backup was made in.
+	var title: TitleScreen = _title()
+	assert_str(title.reading()).is_equal(VILLAGE)
+	assert_str(title.scene_at(WOOD).resource_path).is_equal(WOOD)
+	assert_str(title.reading()).override_failure_message("the thread's read was taken first").is_empty()
+	assert_str(title.scene_at(VILLAGE).resource_path).is_equal(VILLAGE)
+
+
 func test_a_scene_never_asked_for_is_read_when_wanted() -> void:
 	var title: TitleScreen = _title()
 	var scene: PackedScene = title.scene_at(WOOD)

@@ -96,7 +96,21 @@ func scene_at(path: String) -> PackedScene:
 			if read != null:
 				_kept[path] = read
 				return read
+	_finish_reading()
 	return load(path) as PackedScene
+
+
+## Waits for the scene being read on a thread, if one is, and keeps it: a plain read of any
+## other scene meanwhile can wait for ever, since the two share scripts and pictures (a save
+## that couldn't be read froze the title so, as it looked up where its backup was made).
+func _finish_reading() -> void:
+	if _reading.is_empty():
+		return
+	var path: String = _reading
+	var read: PackedScene = ResourceLoader.load_threaded_get(path) as PackedScene
+	_reading = ""
+	if read != null:
+		_kept[path] = read
 
 
 ## Keeps the scene of the area a save (its `summary`) was made in, read now: naming it on the
@@ -217,6 +231,7 @@ func _ask_to_start_over() -> void:
 	var saved: Dictionary = SaveSystem.summary()
 	if saved.is_empty():
 		saved = SaveSystem.backup_summary()
+		_finish_reading()
 	cursor.set_options([
 		MenuCursor.option(BACK, "Back"),
 		MenuCursor.option(START_OVER, "Start a new game"),
@@ -244,6 +259,8 @@ func _offer_the_backup() -> void:
 		MenuCursor.option(BACK, "Back"),
 	])
 	_list.text = "\n".join(cursor.lines())
+	# Naming where it was made reads that area.
+	_finish_reading()
 	say(OFFER_WORDS % where_and_when(earlier))
 
 
