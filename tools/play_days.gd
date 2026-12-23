@@ -2725,7 +2725,7 @@ func _leave_to(next: StringName) -> bool:
 					best = near
 					way = thing as Node2D
 	if way == null:
-		_note("!! no way from %s to %s" % [_area_id(), next])
+		_note("!! no way from %s to %s: he is at %s, facing %s, and can walk to %s" % [_area_id(), next, _cell(), _front(), steps.keys().slice(0, 12)])
 		return false
 	return await _leave_by(way)
 

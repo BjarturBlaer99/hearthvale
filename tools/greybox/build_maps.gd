@@ -59,10 +59,10 @@ extends SceneTree
 ## "solid_ground"; the marsh's is "marsh_solid").
 ## A map may be drawn as a "sketch" (the Old Quarry's are): rows of characters, a cell each,
 ## laid before its blocks. "#" is the map's base (cave wall), "~" water, "^" raised floor (a
-## ledge at height 1), "S" stairs up to it, "T" a timber prop, "o" floor with a rock marker on
-## it, "=" floor with rails on it, and anything else floor: the letters only mark where the
-## scene's own nodes stand (the way in, monsters, the lift). A cave wall with floor to its
-## south shows its face.
+## ledge at height 1), "G" the same with an archer's place on it, "S" stairs up to it, "T" a
+## timber prop, "o" floor with a rock marker on it, "=" floor with rails on it, and anything
+## else floor: the letters only mark where the scene's own nodes stand (the way in, monsters,
+## the lift). A cave wall with floor to its south shows its face.
 ## A sketch may have a "legend" of its own (the Homestead's has): each character it names lays
 ## [kind, height] in its cell, and every other character leaves the map's base showing. Its
 ## "marks" then say which characters are spawn markers (character -> marker kind).
@@ -1392,7 +1392,7 @@ const MAPS: Dictionary = {
 		"prop_ground": "cave_solid",
 		"sketch": [
 			"####################",
-			"#^^^^^g^^^####^^g^^#",
+			"#^^^^^G^^^####^^G^^#",
 			"#^^^^^^^^^####^^^^^#",
 			"##--S-----####--S--#",
 			"#<....o........o...#",
@@ -1601,7 +1601,7 @@ func _bake(map: Dictionary) -> Error:
 
 
 ## What a sketch's characters lay on the Height layer: [kind, height]. Anything else is floor.
-const SKETCH_KINDS: Dictionary = {"~": ["water", 0], "^": ["ledge", 1], "S": ["stairs", 1], "T": ["timber", 0]}
+const SKETCH_KINDS: Dictionary = {"~": ["water", 0], "^": ["ledge", 1], "G": ["ledge", 1], "S": ["stairs", 1], "T": ["timber", 0]}
 const SKETCH_BASE: String = "#"
 const SKETCH_FLOOR: String = "cave_floor"
 const SKETCH_ROCK: String = "o"
