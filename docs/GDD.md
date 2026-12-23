@@ -20,10 +20,8 @@ valley's people built great engines that dug, ploughed and kept watch. One year 
 still walk, and nobody remembers how to mend them. **Hearthvale** is the last village that held. You are a
 grey tabby cat with a pack on his back and a ruined farm to his name: you find water, search the ruins for
 what is left, keep a plot, dig and build in the wastes, make friends of the few who stayed, and go where the
-old works still stir. *(The setting on the screen: N1 to N5; the sandbox: N6 to N8; the story: N10.)*
-
-Until those phases the game on the screen is the cosy one it was reworked from: a small medieval village, a
-plot, a hearth, and the old trouble in the keep to the north.
+old works still stir. *(The setting on the screen: N1 to N5; the sandbox: N6 to N8; the story: N10; all
+built by 2026-12-23. The help, the tips, the tunes and the numbers are N11's.)*
 
 It is Tabbyhollow's own game. It takes the mechanics of its genre, not any one game's art, interface or
 characters.
@@ -367,11 +365,14 @@ Enemies sometimes drop hearts or coins.
 | Pip | A Pie for Pip: 1 pumpkin pie | 15 coins, and a secret about the Old Wood's shrine |
 | Guard Rolf | Rations for the Watch: 3 bread | 10 arrows and 20 coins |
 | Farmer Oda | Seed Stock: 5 wheat | 3 pumpkin seeds |
-| Elder Bram | The Elder's Supper: 1 vegetable stew | 30 coins, and more of Sir Aldric's tale |
+| Elder Bram | The Elder's Supper: 1 vegetable stew | 30 coins, and more of Aldric the wright's tale |
 | Wenna | teaches berry jam | |
 | Tilda | teaches carrot cake | |
 | Shepherd Edda | teaches shepherd's pie | |
 | Old Henrik | Lights on the Marsh: 3 wisp embers | the marsh lanterns lit, and ember tea |
+| Nell *(N10)* | tells where a sprung bow lies (the Spring Bow, on the Lookout) | |
+| Liftkeeper Hod *(N10)* | tells how a Ram Engine is beaten | |
+| Gleaner Maud *(N10)* | with two marks with Nell as well: tells where a blade was left (the Plough Blade) | |
 
   - **At three marks** the two who taught a recipe at two ask a favour that wants something from the
     quarry *(2026-11-17)*:
@@ -383,7 +384,7 @@ Enemies sometimes drop hearts or coins.
 
   - **At four marks** each gives a present, once: Elder Bram 40 coins, Wenna 25 coins, Tilda 3 potato seeds,
     Farmer Oda 3 carrot seeds, Pip 10 coins, Guard Rolf 30 coins, Shepherd Edda 4 wheat seeds, Old Henrik
-    3 bog mushrooms. No hearts.
+    3 bog mushrooms, Gleaner Maud 3 Engine Wire, Nell 2 Lamp Glass, Liftkeeper Hod 3 coal. No hearts.
   - A favour can be put off and is asked again at the next talk.
 
 | Villager | Likes |
@@ -396,40 +397,65 @@ Enemies sometimes drop hearts or coins.
 | Old Henrik | Marsh stew, bread |
 | Guard Rolf | Bread, mushroom soup |
 | Shepherd Edda | Mushroom soup, carrots |
+| Gleaner Maud *(N10)* | Bread, fried egg |
+| Nell *(N10)* | Berry jam, wild berries |
+| Liftkeeper Hod *(N10)* | Mushroom soup, roast turnip |
 
 ## 11. Story
-*The story below is the cosy game's, and it stays in the game until N10 replaces it. The new story is for the
-setting of §16, in the same shape (a main quest over days, favours, two dungeons, an ending after which play
-goes on), and is proposed in full to the user before N10. None of it is written yet.*
+*Built 2026-12-23 (N10; `docs/progress/N10-plan.md`, "As built"). Every name, word and choice is a working
+choice, not the user's approval, and theirs to change. The user played its start by hand, as far as the
+farmhouse's tools ("looks good and feels good"); the rest was seen in tests and capture shots only. The cosy
+game's story (Sir Aldric the knight, "A Place of Your Own") is on the branch `cosy-version`.*
 
-Something has stirred in the old keep north of Hearthvale, and Elder Bram asks the hero to quiet it.
+**What happened.** The valley was worked by engines its **wrights** built: ploughs as long as a barn, digging
+wheels, watch engines by every road and a lamp line along each. One autumn they all stopped in a day. The
+harvests failed, most people walked out, and Hearthvale is the one hearth that never went out. What only the
+last wright knew is that something came out of the engines that day, a hanging black soot that puts out any lamp
+it touches: **the Pall**. **Aldric the wright** drew it down under Hearthvale's chapel, bound it there with four
+flames, set the one watch engine that still answered him, **the Iron Vigil**, in the old keep, and died. Now the
+flames burn low and the Vigil has woken: Hearthvale sees a lamp burning where no lamp should.
 
-Long ago a knight, Sir Aldric, drove a Shade into the crypt under the village chapel and bound it with light. He
-set the Iron Warden in the keep to watch: when the dark below stirs, the Warden wakes and bars the crypt. That is
-what has happened. But the Warden is old and strikes at anyone, and beating it lifts the bars. The hero has
-broken the lock, and has to finish what Aldric began: down into the dark with a light and Aldric's own sword.
-
-It's told in a few lines: Elder Bram before and after the keep, inscriptions in the keep, by the chapel door and
-in the crypt, and the closing words of each dungeon. The main story ends when the Shade does.
-
-**Over days (P4a).** The story is spread over the days of the game, and a main quest, "A Place of Your Own",
-is in the quest log from the first morning. Its words say where to go at each stage:
-1. Follow the lane west out of Hearthvale to the old farmstead that was left to him, and take what lies
-   inside the farmhouse door: the hoe, the watering can, a pouch of seeds.
+**The main quest, "One Hearth More"** (its id is still `a_place_of_your_own`), is in the quest log from the first
+morning and is the new player's guide:
+1. Follow the lane west to the empty steading Elder Bram has given him, and take the flask, the hoe, the
+   watering can and the seeds.
 2. Till a patch of the field's clear corner and plant a seed.
-3. See Elder Bram. Before the first crop he only welcomes the hero and sends him to settle in. After it he
-   speaks of the lights over the keep and asks for the promise.
-4. Quiet the Old Keep. Its gate in the Old Wood is chained until Bram gives his word.
-5. Rest. The chapel's bars lift at dawn on the day after the Warden falls.
-6. Go down into the crypt.
+3. Fill the flask with sweet water at Hearthvale's well.
+4. Search what the old days left lying, and find some Scrap.
+5. Make a Shovel and dig up some Clay.
+6. Make a Watch Fire for a night out in the fields.
+7. Take the road east and find the gleaners' camp in the Ploughlands.
+8. Hear Elder Bram out: he speaks of the lamp in the keep and asks for the promise.
+9. Quiet the Old Keep. Its gate in the Old Wood is chained until Bram gives his word.
+10. Rest. The chapel's bars lift at dawn on the day after the Vigil falls.
+11. Go down into the crypt and end the Pall.
+12. Done; play goes on.
 
-The aim is the main story in six to eight in-game days. Whether it runs to that is for a playtest.
+Steps 3 to 7 teach and never stand in the way: Bram speaks of the keep as soon as a first seed is planted,
+whatever the journal says, and if the Vigil falls early the journal moves straight to step 10. A step is done
+once he has ever held the thing it asks for.
 
-**The ending** *(P4d)* says how long the game took, the hearts won and the quests finished, and then the days
-it took, the crops grown, and how many of the seven villagers are friends (three marks or more).
+**The two old works** keep their rooms, puzzles, monsters and numbers. The Old Keep is the wrights' house of
+watch engines; the Chapel Crypt is where Aldric bound the Pall, and he lies there beside the lamplighters. It is
+told in a few lines: Bram before and after the keep, the plaques, and the closing words of each dungeon.
 
-**More of Sir Aldric** *(P4d)*: for his supper Elder Bram tells that Aldric was a farmer of the valley before
-he took up the sword, and that the hero's farm was his.
+**The ending.** The engines do not start again. What he wins back is small and can be seen: the lamps on the
+South Field, the North Fields and the Old Wood burn from dusk to dawn (for show: the night's monsters still
+come), and a second hearth is lit in the valley, his own. The ending's screen says how long the game took, the
+hearts won and the quests finished, and then the days it took, the crops grown, and how many of the eleven
+people are friends (three marks or more). Play goes on after it.
+
+**Settlements, not sides.** Hearthvale is the holdout. A second small settlement, **the gleaners**, takes the
+dead ploughs apart in the Ploughlands and walks the scrap in to trade for food: **Gleaner Maud**, who leads them,
+and **Nell**, who studies the engines and would like to make one lamp light. Both stand in the roofless waystation
+by day and are away from 20:00 to 06:00. **Liftkeeper Hod** stands by the lift in the Old Quarry's hall at every
+hour. Each is befriended as the others are (§10). A settlement's trust is its people's friendship: with two marks
+with both Maud and Nell, Maud calls him one of the camp's own and tells him where a blade was left. There is no
+reputation screen, no number shown and no side to choose. Nothing is sold or asked for at the waystation.
+
+**The twelve favours** are the same twelve, retold for the holdout, with the same needs and rewards but one:
+Oda's basket of eggs ("Eggs for the Waystation") goes to Gleaner Maud, not to Tilda. "Market Day" is "Trade
+Day", the day the gleaners walk in to trade.
 
 ## 12. Tone & look
 **Weary but hopeful.** The world ended a long time ago, and this is about making a small place good again. Not
@@ -448,12 +474,12 @@ and the market stall under a tarpaulin. **The standing stones are dead watch eng
 braced iron tripod, the setting's first engine), and small bits of rusted iron lie in the ground. The
 homestead's overgrowth is dead scrub, thorn, old timber and pale rubble. The title shows dusk over the dry
 valley, a great dead engine half sunk, the keep, and one small tree in blossom, with the line "The engines
-stopped. One hearth still burns." The homestead is still called "Your farm" (its name waits for N10).
+stopped. One hearth still burns." The homestead is shown as "Your steading" since N10.
 
 **The look *(N6 and later)*:** the valley after the engines stopped, in the same modern pixel art. The
 people and the monsters are the wasteland's since N5, and dead lamp posts stand by the countryside's roads;
 great hulks and more scrap heaps on the maps come with N6 and N8; most item icons are still the cosy game's;
-the dungeons become old works in N10. What
+the dungeons became old works in N10, by their words only. What
 follows is the older description, true only where those phases have not yet repainted:
 a storybook countryside. Half-timbered houses
 under thatch, red clay tiles or blue slate, with smoking chimneys, and a stone chapel; darker, colder dungeons.
@@ -740,7 +766,7 @@ face and a short bow), the Bogwisp the **Straylight** (a thin blue-white flame; 
 Ember), the Cragboar the **Ram Engine** (a low riveted engine with a ram plate and a lamp), the Iron Warden
 the **Iron Vigil** (the dead watch engines' lamp drum, on struts), and the Crypt Shade the **Crypt Pall** (a
 hanging clot of soot with two pale lights). Where this document still says the old names below, the screen
-shows the new ones. The tale's words are still the cosy game's with the names swapped until N10.
+shows the new ones. The tale's words are the new game's since N10 (§11).
 
 **Zones (gathering and digging: N6; building there: N7; both built 2026-12-22).** Wide stretches of the three
 countryside maps where he can gather, dig and build (walls, a door, a chest, a fire) in build mode,
@@ -807,7 +833,7 @@ six scrap heaps, two fallen huts and **five great hulks**, a new kind searched o
 giving four finds of scrap, wire, glass, coal and ore. The ditch and the pond fill the can and the flask with
 Ditch Water; there is no well. By day six Tampers, three Lampmoths and two Breakers stand at places of their
 own, none by the way in; by night four night moths and two night breakers more. Nobody lives there, nothing
-grows to gather, and no quest sends him there (N10 may). It loads in about a fifth of a second and a thing set
+grows to gather. Since N10 the main quest sends him there, to the gleaners in the waystation (§11). It loads in about a fifth of a second and a thing set
 down costs about 6.5 ms, both twice an old map's. The save is still version 7. Not played by hand.
 
 **Scavenged weapons (N9, built 2026-12-23; `docs/progress/N9-plan.md`, "As built"; every name and
@@ -826,7 +852,7 @@ found and made from scrap at the workbench. No firearm, and nothing powered.
   found) and Shard Arrows, six at a time (1 Lamp Glass, 1 Wood; once Lamp Glass is found).
 - **Found:** one of each lies in the Ploughlands, taken once: the Plough Blade by the Great Plough, the
   Harrow Pike in the breaking yard, the Spring Bow and twelve Shard Arrows on the Lookout. He carries
-  one of a weapon. Nothing is sold or bought, and no person or quest names them yet.
+  one of a weapon. Nothing is sold or bought. Since N10 Nell and Maud tell a friend where two of them lie.
 - **In hand:** each blade has a slot of its own on the item bar; the sword's slot stays his best sword.
   With a blade in hand the left click, Space and the item's key swing it, with all four attacks and
   the charge; with anything else in hand Space swings the sword. A weapon's length is its reach in
@@ -834,7 +860,7 @@ found and made from scrap at the workbench. No firearm, and nothing powered.
   swings his blade, as it does for the Bow.
 - No old weapon's, attack's, monster's or energy cost's number changed, and the save is still version 7.
 
-**Settlements and the story *(N10)*.** See §11.
+**Settlements and the story (N10, built 2026-12-23).** See §11.
 
 **Saves.** The new game starts new and keeps its saves in a place of its own from N4 (save version 7); the
 cosy game's save is never written by it, and still plays from the branch `cosy-version`.
