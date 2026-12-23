@@ -1,0 +1,14 @@
+{
+  "id": "liftkeeper_hod",
+  "name": "Liftkeeper Hod",
+  "dialogue": "liftkeeper_hod",
+  "likes": [
+    "mushroom_soup",
+    "roast_turnip"
+  ],
+  "thanks": {
+    "liked": "Hot food, down here? You are a rare one.",
+    "other": "Kind of you to carry it all this way down.",
+    "full": "Enough, enough. Sit and share it with me."
+  }
+}

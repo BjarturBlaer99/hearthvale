@@ -1,0 +1,14 @@
+{
+  "id": "gleaner_maud",
+  "name": "Gleaner Maud",
+  "dialogue": "gleaner_maud",
+  "likes": [
+    "bread",
+    "fried_egg"
+  ],
+  "thanks": {
+    "liked": "Fresh? You'll have the camp at your heels.",
+    "other": "We don't turn down a kindness out here. Thank you.",
+    "full": "Keep it for your own table. You've done plenty."
+  }
+}

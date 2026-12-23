@@ -1,0 +1,158 @@
+{
+  "id": "nell",
+  "start": "hello",
+  "openings": [
+    {
+      "conditions": [
+        {
+          "type": "friendship",
+          "villager": "nell",
+          "marks": 4
+        },
+        {
+          "type": "flag",
+          "flag": "present/nell",
+          "value": false
+        }
+      ],
+      "node": "present"
+    },
+    {
+      "conditions": [
+        {
+          "type": "friendship",
+          "villager": "nell",
+          "marks": 2
+        },
+        {
+          "type": "flag",
+          "flag": "told/nell",
+          "value": false
+        }
+      ],
+      "node": "bow"
+    }
+  ],
+  "speakers": {
+    "nell": "Nell"
+  },
+  "nodes": {
+    "hello": {
+      "speaker": "nell",
+      "text": "Don't mind the charcoal. I draw the engines' insides, every wheel I can reach. Not to make one walk. I only want one lamp to light when I ask it.",
+      "options": [
+        {
+          "text": "What have you learned?",
+          "next": "learned"
+        },
+        {
+          "text": "Where was that bow again?",
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "told/nell",
+              "value": true
+            }
+          ],
+          "next": "bow_again"
+        },
+        {
+          "text": "The lamps burn near Hearthvale.",
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "crypt_shade_beaten",
+              "value": true
+            }
+          ],
+          "next": "lit"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "learned": {
+      "speaker": "nell",
+      "text": "That the wrights wrote nothing down. And that every engine stopped in the same hour, from the quarry to the far ploughs. Nothing breaks like that. Something left them.",
+      "options": [
+        {
+          "text": "Something else.",
+          "next": "hello"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "bow": {
+      "speaker": "nell",
+      "text": "You bring sweet things to someone who lives on hard bread, so you can have a secret. Up on the Lookout, under the dead watch engine, lies a bow sprung from an engine's own leaf. I can't draw it.",
+      "on_enter": [
+        {
+          "type": "set_flag",
+          "flag": "told/nell",
+          "value": true
+        }
+      ],
+      "options": [
+        {
+          "text": "Thank you, Nell.",
+          "next": null
+        }
+      ]
+    },
+    "bow_again": {
+      "speaker": "nell",
+      "text": "The Lookout, the rise north of the road, under its dead watch engine. A bow sprung from an engine's leaf. It wants a longer arm than mine.",
+      "options": [
+        {
+          "text": "Something else.",
+          "next": "hello"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "present": {
+      "speaker": "nell",
+      "text": "I got these out of a watch engine's eye, whole: two panes of lamp glass. I was saving them for my lamp. You will light something sooner than I will.",
+      "on_enter": [
+        {
+          "type": "give_item",
+          "item": "glass",
+          "count": 2
+        },
+        {
+          "type": "set_flag",
+          "flag": "present/nell",
+          "value": true
+        }
+      ],
+      "options": [
+        {
+          "text": "Thank you, Nell.",
+          "next": null
+        }
+      ]
+    },
+    "lit": {
+      "speaker": "nell",
+      "text": "I walked in at dusk to see them. Six lamps on three roads, holding a flame as if they had never stopped. I stood under one until it was day. So it can be done. I mean to learn how.",
+      "options": [
+        {
+          "text": "Something else.",
+          "next": "hello"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

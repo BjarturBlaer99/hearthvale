@@ -39,7 +39,7 @@
   "nodes": {
     "hello": {
       "speaker": "henrik",
-      "text": "Forty years I fished this water. Keep to the boards after dark: the lights out there drink the strength from you.",
+      "text": "Forty years I fished this water. No engine ever came into the marsh, and it's none the worse. Keep to the boards after dark: the lights out there drink the strength from you.",
       "options": [
         {
           "text": "Three embers, Henrik.",
@@ -102,7 +102,7 @@
     },
     "favour": {
       "speaker": "henrik",
-      "text": "You've been good company. My lanterns kept the lights off the boards once. Bring me three of their embers and I'll light them again.",
+      "text": "You've been good company. My lanterns kept the lights off the boards once, and no engine ever lit them: I did. Bring me three embers and I'll light them again.",
       "options": [
         {
           "text": "I'll bring them.",

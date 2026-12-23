@@ -39,7 +39,7 @@
   "nodes": {
     "hello": {
       "speaker": "rolf",
-      "text": "The road runs north through the fields and the Old Wood, all the way to the keep.",
+      "text": "The road runs north through the fields and the Old Wood, all the way to the keep. I watch this end of it. Nobody watches the other.",
       "options": [
         {
           "text": "Three loaves, as promised.",
@@ -180,7 +180,7 @@
     },
     "bounty": {
       "speaker": "rolf",
-      "text": "There is. Tampers have got into the South Field again, three of them. Beat all three and I'll pay a fair bounty.",
+      "text": "There is. Tampers have got into the South Field again, three of them, and that is our seed ground. Beat all three and I'll pay a fair bounty.",
       "options": [
         {
           "text": "I'll do it.",
@@ -249,7 +249,7 @@
     },
     "crypt_barred": {
       "speaker": "rolf",
-      "text": "That door leads down to the old crypt. The bars dropped the night the keep woke, and no hand has shifted them since. Quiet the keep and they may rise with the next dawn.",
+      "text": "That door leads down to the old crypt. The bars dropped the night the lamp was first seen in the keep, and no hand has shifted them since. Quiet the keep and they may rise with the next dawn.",
       "options": [
         {
           "text": "Goodbye.",
@@ -269,7 +269,7 @@
     },
     "crypt_quiet": {
       "speaker": "rolf",
-      "text": "Then it's a dull watch for me at last. Never thought I'd be glad of one.",
+      "text": "Then it's a dull watch for me at last, and a lamp on the road to keep it by. Never thought I'd see either.",
       "options": [
         {
           "text": "Goodbye.",
@@ -301,7 +301,7 @@
     },
     "favour": {
       "speaker": "rolf",
-      "text": "You've been good to the watch. It runs on bread, and the night watch on more of it. Could you bring three loaves?",
+      "text": "You've been good to the watch. It runs on bread, and the nights are longer since that lamp was seen in the keep. Could you bring three loaves?",
       "options": [
         {
           "text": "I'll bring them.",

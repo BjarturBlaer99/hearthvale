@@ -54,7 +54,7 @@
   "nodes": {
     "welcome": {
       "speaker": "bram",
-      "text": "So you are the one the old farmstead was left to. Welcome to Hearthvale. It lies out the west lane, past the last cottage: run down and overgrown, but the house stands and the soil is good.",
+      "text": "So you are the one who asked after the empty steading. Hearthvale has too few hands to turn a pair away. It lies out the west lane, past the last cottage: overgrown, but the house stands.",
       "options": [
         {
           "text": "What should I do first?",
@@ -68,7 +68,7 @@
     },
     "settle": {
       "speaker": "bram",
-      "text": "Settle in. Take the tools by your door, till a patch and put a seed in it. Tilda sells more seed in the red house. Come and see me when your first crop is in the ground.",
+      "text": "Take what lies by your door: a flask, a hoe, a can, a little seed. Till a patch and put a seed in it. Tilda has more seed, in the red house. Come and see me when something is in the ground.",
       "options": [
         {
           "text": "Goodbye.",
@@ -78,7 +78,7 @@
     },
     "greet": {
       "speaker": "bram",
-      "text": "Ah, come in, come in. Have you seen the lights over the old keep at night?",
+      "text": "Ah, come in, come in. Have you seen the lamp over the old keep at night?",
       "options": [
         {
           "text": "Your supper, Elder.",
@@ -120,7 +120,7 @@
           "next": "favour_hint"
         },
         {
-          "text": "What lights?",
+          "text": "What lamp?",
           "conditions": [
             {
               "type": "flag",
@@ -136,7 +136,7 @@
           "next": "lights"
         },
         {
-          "text": "I'm keeping watch, as I promised.",
+          "text": "I'm going north, as I promised.",
           "conditions": [
             {
               "type": "flag",
@@ -186,10 +186,10 @@
     },
     "lights": {
       "speaker": "bram",
-      "text": "Something has stirred in the keep north of here. Someone sharp-eyed ought to keep watch.",
+      "text": "A lamp walks the keep's wall, north of here, where none has burned since the engines stopped. A watch engine has woken. Someone must go up and still it, and I am too old to be the one.",
       "options": [
         {
-          "text": "I'll keep watch.",
+          "text": "I'll go.",
           "effects": [
             {
               "type": "set_flag",
@@ -212,7 +212,7 @@
     },
     "promise": {
       "speaker": "bram",
-      "text": "Bless you. I will have the chain taken off the keep's gate. Take the old wooden sword from the training yard, then go north past the chapel, through the fields and the Old Wood.",
+      "text": "I am sorry to ask it, and glad. I'll have the chain taken off the keep's gate. Take the old wooden sword from the training yard, then go north past the chapel, through the fields and the Old Wood.",
       "options": [
         {
           "text": "Goodbye.",
@@ -222,7 +222,7 @@
     },
     "refused": {
       "speaker": "bram",
-      "text": "Hm. Think on it.",
+      "text": "There is no shame in it. Think on it.",
       "options": [
         {
           "text": "Goodbye.",
@@ -232,7 +232,7 @@
     },
     "kept": {
       "speaker": "bram",
-      "text": "Good. I sleep easier for it. The gate is unchained. The road north past the chapel leads through the fields and the Old Wood to the keep.",
+      "text": "Good. I sleep a little easier for it. The gate is unchained. The road north past the chapel leads through the fields and the Old Wood to the keep.",
       "options": [
         {
           "text": "Goodbye.",
@@ -242,7 +242,7 @@
     },
     "tale": {
       "speaker": "bram",
-      "text": "Then the old tale is true, and I sent you to break a lock. Long ago Sir Aldric bound a Pall under our chapel, and set the Vigil to watch it. With the Vigil fallen, the bars will not hold past dawn.",
+      "text": "Then the old tale is true, and I sent you to break a lock. The day the engines stopped, a Pall came out of them. Wright Aldric bound it under our chapel and set the Vigil to watch it.",
       "options": [
         {
           "text": "What now?",
@@ -252,7 +252,7 @@
     },
     "tale_next": {
       "speaker": "bram",
-      "text": "Finish what Aldric began. It is dark down there, so find a light before you go deep. They say his sword still lies in his tomb.",
+      "text": "With the Vigil fallen, the bars will not hold past dawn. Finish what Aldric began. It is dark down there, so find a light before you go deep. They say his blade still lies in his tomb.",
       "options": [
         {
           "text": "Goodbye.",
@@ -262,7 +262,7 @@
     },
     "ended": {
       "speaker": "bram",
-      "text": "Gone? Then Hearthvale can sleep, and there will be no more lights over the keep. You have done what Aldric could not. We will not forget it.",
+      "text": "Gone? Then the lamps will hold a flame on the roads again, and Hearthvale can sleep. You have done what Aldric could not. We will not forget it.",
       "options": [
         {
           "text": "Goodbye.",
@@ -272,7 +272,7 @@
     },
     "present": {
       "speaker": "bram",
-      "text": "The village keeps a little by for those who look after it. Forty chits, and my thanks with them.",
+      "text": "The holdout keeps a little by for those who look after it. Forty chits, and my thanks with them.",
       "on_enter": [
         {
           "type": "give_item",
@@ -294,7 +294,7 @@
     },
     "favour": {
       "speaker": "bram",
-      "text": "You have been kind to an old man. One thing more: my own cooking is poor, and I miss a proper vegetable stew. Bring me one, and I'll tell you what I know of Sir Aldric.",
+      "text": "You have been kind to an old man. I have lived on turnip water since the carts stopped coming. Bring me a proper vegetable stew, and I'll tell you what I know of Aldric the wright.",
       "options": [
         {
           "text": "I'll cook you one.",
@@ -335,7 +335,7 @@
     },
     "favour_done": {
       "speaker": "bram",
-      "text": "Ah, that is the taste. Sit. Sir Aldric was no lord's son. He was born in this valley, and before he took up the sword he farmed, as you do.",
+      "text": "Ah, that is the taste. Sit. Aldric was the last of the wrights, and born in this valley. Before he ever built an engine he worked a field by hand, as you do.",
       "options": [
         {
           "text": "Go on.",
@@ -345,7 +345,7 @@
     },
     "favour_tale": {
       "speaker": "bram",
-      "text": "They say the farm you keep was his. He left it for whoever would look after the valley. I think it has found its keeper.",
+      "text": "They say the steading you hold was his. He left it for whoever would look after the valley. I think it has found its keeper.",
       "options": [
         {
           "text": "Goodbye.",

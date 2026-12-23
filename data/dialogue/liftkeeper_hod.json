@@ -1,0 +1,133 @@
+{
+  "id": "liftkeeper_hod",
+  "start": "hello",
+  "openings": [
+    {
+      "conditions": [
+        {
+          "type": "friendship",
+          "villager": "liftkeeper_hod",
+          "marks": 4
+        },
+        {
+          "type": "flag",
+          "flag": "present/liftkeeper_hod",
+          "value": false
+        }
+      ],
+      "node": "present"
+    },
+    {
+      "conditions": [
+        {
+          "type": "friendship",
+          "villager": "liftkeeper_hod",
+          "marks": 2
+        },
+        {
+          "type": "flag",
+          "flag": "told/liftkeeper_hod",
+          "value": false
+        }
+      ],
+      "node": "ram"
+    }
+  ],
+  "speakers": {
+    "hod": "Liftkeeper Hod"
+  },
+  "nodes": {
+    "hello": {
+      "speaker": "hod",
+      "text": "Mind the cage. She is the one engine in the valley that still does as she is told, because I oil her, wind her, and ask nothing clever of her.",
+      "options": [
+        {
+          "text": "How deep does the quarry go?",
+          "next": "deep"
+        },
+        {
+          "text": "How was a Ram Engine beaten?",
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "told/liftkeeper_hod",
+              "value": true
+            }
+          ],
+          "next": "ram_again"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "deep": {
+      "speaker": "hod",
+      "text": "Ten floors, and the tenth too hot to stand in long. The lift stops where your own feet have been: the fourth, the seventh, the tenth. I'll send nobody deeper than they have walked.",
+      "options": [
+        {
+          "text": "Something else.",
+          "next": "hello"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "ram": {
+      "speaker": "hod",
+      "text": "You have fed me better than the quarry ever did, so here is what it taught me. A Ram Engine can't be struck head on. Stand in its line, step aside late, and let it run into the wall. Then strike.",
+      "on_enter": [
+        {
+          "type": "set_flag",
+          "flag": "told/liftkeeper_hod",
+          "value": true
+        }
+      ],
+      "options": [
+        {
+          "text": "Thank you, Hod.",
+          "next": null
+        }
+      ]
+    },
+    "ram_again": {
+      "speaker": "hod",
+      "text": "Let it run into a wall or a rock. While it sits dazed, strike. Any other time your blade only rings off it.",
+      "options": [
+        {
+          "text": "Something else.",
+          "next": "hello"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "present": {
+      "speaker": "hod",
+      "text": "Forty years of sweeping this hall leaves a man a little put by. Three lumps of good coal, for your furnace. Burn it slow.",
+      "on_enter": [
+        {
+          "type": "give_item",
+          "item": "coal",
+          "count": 3
+        },
+        {
+          "type": "set_flag",
+          "flag": "present/liftkeeper_hod",
+          "value": true
+        }
+      ],
+      "options": [
+        {
+          "text": "Thank you, Hod.",
+          "next": null
+        }
+      ]
+    }
+  }
+}
