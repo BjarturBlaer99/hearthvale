@@ -810,7 +810,29 @@ own, none by the way in; by night four night moths and two night breakers more. 
 grows to gather, and no quest sends him there (N10 may). It loads in about a fifth of a second and a thing set
 down costs about 6.5 ms, both twice an old map's. The save is still version 7. Not played by hand.
 
-**Scavenged weapons *(N9)*.** Two melee and one ranged, found and made from scrap at the workbench.
+**Scavenged weapons (N9, built 2026-12-23; `docs/progress/N9-plan.md`, "As built"; every name and
+number a working choice, not the user's approval, and theirs to change).** Two melee and one ranged,
+found and made from scrap at the workbench. No firearm, and nothing powered.
+
+| | What it is | Beside the old |
+|---|---|---|
+| **Plough Blade** | a short, broad blade ground from a dead plough's share | hits 4 (the Iron Sword 3) and pushes hardest; 18 px long (a sword 20); a slash takes 0.38 s (0.30); every attack costs twice the energy |
+| **Harrow Pike** | a harrow's tine bound to a pole with Engine Wire | hits 3; 28 px long, so it strikes two cells off to the left and right (up two and down one, as a sword); a slash takes 0.36 s; half as much energy again |
+| **Spring Bow** | an engine's leaf spring strung with wire | hits 3 (the Bow 2), its arrow flies at 220 (180); the arrow leaves 0.25 s in (0.15) and the shot takes 0.60 s (0.45); shoots only **Shard Arrows**, headed with Lamp Glass, and the Bow only Arrows |
+
+- **Made** on the workbench's "Make" tab, four lines after the Shovel: the Plough Blade (6 Scrap, 2 Iron
+  Bars, 1 Wood; known once Scrap is found), the Harrow Pike (4 Scrap, 3 Engine Wire, 4 Wood, 1 Iron
+  Bar; once Engine Wire is found), the Spring Bow (5 Scrap, 4 Engine Wire, 2 Wood; once Engine Wire is
+  found) and Shard Arrows, six at a time (1 Lamp Glass, 1 Wood; once Lamp Glass is found).
+- **Found:** one of each lies in the Ploughlands, taken once: the Plough Blade by the Great Plough, the
+  Harrow Pike in the breaking yard, the Spring Bow and twelve Shard Arrows on the Lookout. He carries
+  one of a weapon. Nothing is sold or bought, and no person or quest names them yet.
+- **In hand:** each blade has a slot of its own on the item bar; the sword's slot stays his best sword.
+  With a blade in hand the left click, Space and the item's key swing it, with all four attacks and
+  the charge; with anything else in hand Space swings the sword. A weapon's length is its reach in
+  every attack, and its effort multiplies each attack's energy. Out of shard arrows, the left click
+  swings his blade, as it does for the Bow.
+- No old weapon's, attack's, monster's or energy cost's number changed, and the save is still version 7.
 
 **Settlements and the story *(N10)*.** See §11.
 
