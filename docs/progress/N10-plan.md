@@ -486,7 +486,10 @@ New flags, each read with a default: `met_gleaners`, `gleaners_trust`, `told/nel
   on purpose, since farming and cooking stay, but a pie is rich fare for a hungry holdout.
 - **The help pages and tips still say "your farm"** in one tip and speak of the old first day
   (N11's).
-- Nobody has played it by hand.
+- **The user played its start by hand on 2026-12-23** (about seven minutes, a new game: the
+  village, Willowmere, then the farmhouse, as far as the step "plant"): "looks good and feels
+  good". The well, the search, the gleaners, Hod, the dungeons' new words and the ending have
+  not been played by hand. The working choices above are still working choices.
 
 ## What still reads as it did, and why
 - The four road signs: already the new game's (N3, N8).
