@@ -10,10 +10,14 @@ extends RefCounted
 ##   gain_db     how much louder or quieter it plays, levelled to the baked tunes
 ##   baked       the tune tools/audio/make_audio.gd bakes, played when the pack's file is
 ##               missing (the tune's own id if it names none)
+##   plays       "baked": the baked tune plays though the pack's file is here (the wasteland's
+##               own tunes, N11); left out, the pack's plays where it is
 
 ## The credit the pack's licence asks for, shown on the title and the ending.
 const CREDIT: String = "Music by Marllon Silva (xDeviruchi)"
 const DEFAULT_RATE: int = 44100
+## What `plays` says for a tune whose baked tune is the one to hear.
+const BAKED: String = "baked"
 ## How far a track may be turned up or down.
 const GAIN_RANGE: float = 24.0
 
@@ -59,6 +63,11 @@ func path_of(id: StringName) -> String:
 ## The baked tune played when the pack's file is missing.
 func baked_of(id: StringName) -> StringName:
 	return StringName(str(_entry(id).get("baked", String(id))))
+
+
+## Whether the baked tune plays even where the pack's file is.
+func plays_baked(id: StringName) -> bool:
+	return str(_entry(id).get("plays", "")) == BAKED
 
 
 ## Where the loop begins, in seconds (0 for a tune that loops whole).
@@ -118,6 +127,8 @@ static func problems(rules: Dictionary) -> PackedStringArray:
 			out.append("tune '%s': 'gain_db' must be decibels from -%d to %d." % [id, int(GAIN_RANGE), int(GAIN_RANGE)])
 		if (tune as Dictionary).has("baked") and typeof(tune["baked"]) != TYPE_STRING:
 			out.append("tune '%s': 'baked' must be a tune's id." % id)
+		if (tune as Dictionary).has("plays") and str(tune["plays"]) != BAKED:
+			out.append("tune '%s': 'plays' can only say 'baked'." % id)
 	return out
 
 

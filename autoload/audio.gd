@@ -3,7 +3,8 @@ extends Node
 ## - EventBus.sound(id) plays audio/sfx/<id>.wav on one of a few players on the SFX bus.
 ## - EventBus.music_requested(id) loops tune `id` on the Music bus. The same tune again doesn't
 ##   restart; empty stops the music.
-## The music is xDeviruchi's "16-Bit Fantasy & Adventure" (docs/progress/music-pack-plan.md):
+## The music is the wasteland's own tunes, baked in code (N11; docs/progress/N11-plan.md), and
+## xDeviruchi's "16-Bit Fantasy & Adventure" (docs/progress/music-pack-plan.md) for the rest:
 ## data/rules/music.json (MusicTracks) names each tune's track, its loop and its gain. The
 ## pack's files are on the player's computer only, never in git; where one is missing the tune
 ## the tool bakes plays (audio/music/<baked>.wav, looped whole), so a clone without the pack
@@ -30,7 +31,7 @@ const SFX: Array[StringName] = [
 	&"drink", &"search",
 ]
 ## Every tune the game asks for (data/rules/music.json names a track for each; a test checks).
-const MUSIC: Array[StringName] = [&"village", &"countryside", &"dungeon", &"boss", &"night", &"marsh", &"mine", &"homestead", &"homestead_night", &"title", &"ending", &"final_boss"]
+const MUSIC: Array[StringName] = [&"village", &"countryside", &"dungeon", &"boss", &"night", &"marsh", &"mine", &"homestead", &"homestead_night", &"ploughlands", &"title", &"ending", &"final_boss"]
 ## The rules that say which track each tune plays.
 const MUSIC_RULES: StringName = &"music"
 const MUSIC_BUS: StringName = &"Music"
@@ -116,9 +117,10 @@ func play_music(id: StringName) -> bool:
 
 
 ## The stream tune `id` plays, set to loop: the pack's file if it is here, else the baked tune
-## (null if neither is).
+## (null if neither is). A tune the rules say plays baked is the baked one with the pack or
+## without it.
 func music_stream(id: StringName) -> AudioStream:
-	var pack: AudioStreamOggVorbis = pack_stream(id)
+	var pack: AudioStreamOggVorbis = null if tracks().plays_baked(id) else pack_stream(id)
 	if pack != null:
 		return pack
 	return baked_stream(tracks().baked_of(id))
@@ -152,8 +154,8 @@ func baked_stream(id: StringName) -> AudioStreamWAV:
 		return null
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	stream.loop_begin = 0
-	@warning_ignore("integer_division")
-	stream.loop_end = stream.data.size() / 2
+	# By its length, not its bytes: the import packs the samples, so there are fewer bytes.
+	stream.loop_end = roundi(stream.get_length() * stream.mix_rate)
 	return stream
 
 

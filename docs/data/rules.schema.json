@@ -470,7 +470,8 @@
                 "loop_start": { "type": "integer", "minimum": 0, "description": "Where the loop begins, in samples; an intro before it plays once." },
                 "loop_length": { "type": "integer", "minimum": 0, "description": "How long the loop is, in samples; 0 loops the whole file." },
                 "gain_db": { "type": "number", "minimum": -24, "maximum": 24, "description": "Decibels up or down, levelled to the baked tunes." },
-                "baked": { "type": "string", "description": "The baked tune (tools/audio/make_audio.gd) played when the pack's file is missing; the tune's own id if none." }
+                "baked": { "type": "string", "description": "The baked tune (tools/audio/make_audio.gd) played when the pack's file is missing; the tune's own id if none." },
+                "plays": { "enum": ["baked"], "description": "The baked tune plays even where the pack's file is here (the wasteland's own tunes); left out, the pack's track plays." }
               }
             }
           }

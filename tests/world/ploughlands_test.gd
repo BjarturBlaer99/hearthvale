@@ -102,7 +102,7 @@ func after_test() -> void:
 
 # --- The map ----------------------------------------------------------------------------
 
-func test_it_is_one_wide_outdoor_map_with_a_name_and_the_countrysides_tune() -> void:
+func test_it_is_one_wide_outdoor_map_with_a_name_and_a_tune_of_its_own() -> void:
 	var land: AreaController = _arrive()
 	assert_that(land.area_id).is_equal(AREA)
 	assert_str(land.area_name).is_equal("The Ploughlands")
@@ -110,9 +110,9 @@ func test_it_is_one_wide_outdoor_map_with_a_name_and_the_countrysides_tune() -> 
 	assert_bool(land.has_daylight()).override_failure_message("out of doors").is_true()
 	assert_bool(land.underground).is_false()
 	assert_bool(land.dark).is_false()
-	assert_that(land.music).is_equal(&"countryside")
+	assert_that(land.music).is_equal(&"ploughlands")
 	assert_that(land.night_music).override_failure_message("no night tune of its own").is_equal(&"")
-	assert_that(land.tune_now()).is_equal(&"countryside")
+	assert_that(land.tune_now()).is_equal(&"ploughlands")
 	assert_str(WorldPaths.scene_for(AREA)).is_equal(SCENE)
 	# Wider than any map before it.
 	for other: String in ["village", "homestead", "south_field", "north_fields", "old_wood", "willowmere"]:

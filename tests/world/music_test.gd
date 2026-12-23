@@ -66,14 +66,15 @@ func test_a_tune_whose_pack_file_is_missing_plays_its_baked_tune() -> void:
 	assert_bool(Audio.play_music(&"title")).is_true()
 	assert_that(Audio.current_music).is_equal(&"title")
 	assert_bool(Audio.playing_pack).override_failure_message("no pack here: the baked tune").is_false()
-	assert_object(Audio.music_stream(&"title")).is_same(Audio.baked_stream(&"village"))
+	assert_object(Audio.music_stream(&"title")).is_same(Audio.baked_stream(&"title"))
+	assert_object(Audio.music_stream(&"ending")).override_failure_message("the ending goes back to the title's").is_same(Audio.baked_stream(&"title"))
 	assert_object(Audio.music_stream(&"final_boss")).is_same(Audio.baked_stream(&"boss"))
 
 
 func test_a_tune_whose_pack_file_is_here_plays_it() -> void:
 	var found: StringName = &""
 	for id: StringName in Audio.MUSIC:
-		if Audio.pack_stream(id) != null:
+		if Audio.pack_stream(id) != null and not Audio.tracks().plays_baked(id):
 			found = id
 			break
 	if found == &"":
@@ -81,6 +82,17 @@ func test_a_tune_whose_pack_file_is_here_plays_it() -> void:
 	assert_bool(Audio.play_music(found)).is_true()
 	assert_bool(Audio.playing_pack).is_true()
 	assert_object(Audio.music_stream(found)).is_instanceof(AudioStreamOggVorbis)
+
+
+func test_the_wastelands_tunes_play_with_the_pack_and_without_it() -> void:
+	for folder: String in ["", NOWHERE]:
+		Audio.pack_folder = folder
+		for id: StringName in Audio.MUSIC:
+			if not Audio.tracks().plays_baked(id):
+				continue
+			assert_bool(Audio.play_music(id)).is_true()
+			assert_bool(Audio.playing_pack).override_failure_message("%s is the baked tune" % id).is_false()
+			assert_object(Audio.music_stream(id)).is_same(Audio.baked_stream(id))
 
 
 func test_the_tool_never_writes_in_the_packs_folder() -> void:
