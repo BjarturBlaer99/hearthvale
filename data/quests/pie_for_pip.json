@@ -5,7 +5,7 @@
   "start_stage": "bake",
   "stages": {
     "bake": {
-      "journal": "Pip will trade a secret about the Old Wood for a whole pumpkin pie. A pie takes a pumpkin and wheat, at the hearth.",
+      "journal": "Pip has never had a whole pie to himself, and will trade a secret about the Old Wood for one. A pumpkin pie takes a pumpkin and wheat, at the hearth.",
       "objectives": [
         {
           "id": "have",

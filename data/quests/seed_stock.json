@@ -5,7 +5,7 @@
   "start_stage": "bring",
   "stages": {
     "bring": {
-      "journal": "Farmer Oda needs five sheaves of wheat for seed, and will trade pumpkin seeds for them. Wheat takes five days to grow.",
+      "journal": "Farmer Oda needs five sheaves of wheat for seed, the one thing the holdout cannot scavenge, and will trade pumpkin seeds for them. Wheat takes five days to grow.",
       "objectives": [
         {
           "id": "have",

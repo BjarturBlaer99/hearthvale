@@ -5,7 +5,7 @@
   "start_stage": "cook",
   "stages": {
     "cook": {
-      "journal": "Elder Bram misses a proper vegetable stew, and will tell what he knows of Sir Aldric for one. A stew takes a potato, a carrot and a turnip.",
+      "journal": "Elder Bram has lived on turnip water since the carts stopped, and will tell what he knows of Aldric the wright for a stew. A stew takes a potato, a carrot and a turnip.",
       "objectives": [
         {
           "id": "have",
@@ -48,7 +48,7 @@
       ]
     },
     "done": {
-      "journal": "Elder Bram had his supper. He told you that Sir Aldric was a farmer of this valley, and that your farm was his. He gave you thirty chits.",
+      "journal": "Elder Bram had his supper. He told you that Aldric was the last of the wrights, and that your steading was his. He gave you thirty chits.",
       "on_enter": [
         {
           "type": "give_item",

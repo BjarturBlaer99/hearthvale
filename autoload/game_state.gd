@@ -1986,6 +1986,7 @@ func condition_state() -> Dictionary:
 		"quests": _json_safe(quests),
 		"inventory": stacks,
 		"friends": _json_safe(friends),
+		"found": _found_list(),
 	}
 
 

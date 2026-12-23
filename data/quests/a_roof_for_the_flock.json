@@ -5,11 +5,11 @@
   "start_stage": "build",
   "stages": {
     "build": {
-      "journal": "Farmer Oda would like to see hens kept on your farm, and they want a coop. Its plan is on the Build tab of your workbench.",
+      "journal": "Farmer Oda says a steading that keeps hens is a steading that means to stay, and hens want a coop. Its plan is on the Build tab of your workbench.",
       "objectives": [
         {
           "id": "stands",
-          "text": "Have a coop standing on your farm",
+          "text": "Have a coop standing on your steading",
           "complete_when": {
             "type": "any",
             "of": [

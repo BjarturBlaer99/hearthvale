@@ -5,7 +5,7 @@
   "start_stage": "bring",
   "stages": {
     "bring": {
-      "journal": "Old Henrik in Willowmere asked for three stray embers to light the marsh lanterns. Straylights rise after dark; a lantern's light makes them solid.",
+      "journal": "Old Henrik in Willowmere asked for three stray embers, to light the marsh lanterns. Straylights rise after dark; a lantern's light makes them solid.",
       "objectives": [
         {
           "id": "have",

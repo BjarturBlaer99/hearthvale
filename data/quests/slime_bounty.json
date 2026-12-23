@@ -5,7 +5,7 @@
   "start_stage": "hunt",
   "stages": {
     "hunt": {
-      "journal": "Guard Rolf wants the three tampers in the South Field beaten, all in one visit.",
+      "journal": "Guard Rolf wants the three tampers in the South Field, Hearthvale's seed ground, beaten, all in one visit.",
       "objectives": [
         {
           "id": "beat_slimes",

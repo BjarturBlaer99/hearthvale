@@ -1,11 +1,11 @@
 {
   "id": "eggs_for_tilda",
-  "title": "Eggs for Tilda",
+  "title": "Eggs for the Waystation",
   "giver": "farmer_oda",
   "start_stage": "deliver",
   "stages": {
     "deliver": {
-      "journal": "Farmer Oda gave you a basket of eggs for Tilda. Her shop is the red house by the training yard.",
+      "journal": "Farmer Oda gave you a basket of eggs for the gleaners. Gleaner Maud is at the old waystation in the Ploughlands: the south road out of Hearthvale, then east at the sign.",
       "on_enter": [
         {
           "type": "give_item",
@@ -16,7 +16,7 @@
       "objectives": [
         {
           "id": "deliver_eggs",
-          "text": "Bring the eggs to Tilda's shop",
+          "text": "Bring the eggs to Gleaner Maud",
           "complete_when": {
             "type": "flag",
             "flag": "eggs_delivered",
@@ -36,7 +36,7 @@
       ]
     },
     "tell_oda": {
-      "journal": "Tilda has her eggs. Let Farmer Oda know, by his field in Hearthvale.",
+      "journal": "Maud has her eggs. Let Farmer Oda know, by his field in Hearthvale.",
       "objectives": [
         {
           "id": "tell_oda",

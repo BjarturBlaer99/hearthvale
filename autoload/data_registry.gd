@@ -114,6 +114,7 @@ const BREAK_BURSTS: Array[String] = ["leaves", "shards", "dust", "spark", "spark
 const CONDITION_FIELDS: Dictionary = {
 	"flag": ["flag", "value"],
 	"has_item": ["item", "count"],
+	"found": ["item"],
 	"quest_stage": ["quest", "stage"],
 	"quest_status": ["quest", "status"],
 	"days_since": ["flag", "days"],
