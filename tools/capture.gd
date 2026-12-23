@@ -702,6 +702,42 @@ const SHOTS: Array = [
 	["391_the_spring_bow_and_its_arrows_on_the_lookout", &"ploughlands", Vector2i(41, 11), Vector2.UP, 0, "n9:lie"],
 	["392_the_plough_blade_taken", &"ploughlands", Vector2i(62, 20), Vector2.DOWN, 0, "n9:take"],
 	["393_the_pike_in_hand_on_the_ploughlands", &"ploughlands", Vector2i(41, 37), Vector2.RIGHT, 0, "n9:pike"],
+	# The wasteland pivot's N10: settlements and the new story ("n10:<what>", set up by
+	# _set_up_n10 and played by _act_on_n10). The main quest in the quest log and on the screen
+	# at its first step and at three of the guide's; the gleaners in the waystation, the first
+	# meeting, who they are, what two marks with each of them and with both open; Liftkeeper
+	# Hod by his lift; Elder Bram's new words; Oda's eggs and where they go; a plaque in each
+	# old work; the ending; the lamps on a road before and after it; eleven friends; the land's
+	# new name; and the favours under their new names.
+	["394_the_new_story_in_the_quest_log", &"home", Vector2i(5, 5), Vector2.DOWN, 0, "n10:log"],
+	["395_the_first_step_on_the_screen", &"home", Vector2i(5, 5), Vector2.DOWN, 0, "n10:plain"],
+	["396_the_guide_sends_him_to_the_well", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n10:stage:water"],
+	["397_the_guide_at_the_shovel_in_the_quest_log", &"south_field", Vector2i(12, 11), Vector2.DOWN, 0, "n10:log:dig"],
+	["398_the_guide_sends_him_east", &"village", Vector2i(28, 32), Vector2.UP, 0, "n10:stage:road"],
+	["399_the_gleaners_in_the_waystation", &"ploughlands", Vector2i(18, 19), Vector2.UP, 0, "n10:plain@road"],
+	["400_meeting_gleaner_maud", &"ploughlands", Vector2i(17, 18), Vector2.UP, 0, "n10:meet@road"],
+	["401_who_the_gleaners_are", &"ploughlands", Vector2i(17, 18), Vector2.UP, 0, "n10:who@bram"],
+	["402_nell_tells_of_the_spring_bow", &"ploughlands", Vector2i(20, 18), Vector2.UP, 0, "n10:nell@bram"],
+	["403_the_camps_trust", &"ploughlands", Vector2i(17, 18), Vector2.UP, 0, "n10:trust@bram"],
+	["404_maud_takes_odas_eggs", &"ploughlands", Vector2i(17, 18), Vector2.UP, 0, "n10:basket@bram"],
+	["405_liftkeeper_hod_by_the_lift", &"quarry", Vector2i(10, 4), Vector2.UP, 0, "n10:plain@keep"],
+	["406_talking_to_hod", &"quarry", Vector2i(11, 4), Vector2.UP, 0, "n10:talk@keep"],
+	["407_hod_tells_of_the_ram_engine", &"quarry", Vector2i(11, 4), Vector2.UP, 0, "n10:hod@keep"],
+	["408_bram_speaks_of_the_lamp", &"elder_house", Vector2i(5, 4), Vector2.UP, 0, "n10:bram@bram"],
+	["409_bram_asks_him_to_go", &"elder_house", Vector2i(5, 4), Vector2.UP, 0, "n10:engine@bram"],
+	["410_oda_sends_eggs_to_the_waystation", &"village", Vector2i(15, 32), Vector2.UP, 0, "n10:eggs@search"],
+	["411_the_chapel_plaque", &"village", Vector2i(21, 7), Vector2.UP, 0, "n10:talk@keep"],
+	["412_the_watch_engines_round", &"keep", Vector2i(34, 17), Vector2.UP, 0, "n10:talk@keep"],
+	["413_the_vigils_plaque", &"keep", Vector2i(20, 42), Vector2.UP, 0, "n10:talk@keep"],
+	["414_the_narthex_inscription", &"crypt", Vector2i(24, 41), Vector2.DOWN, 0, "n10:lantern@crypt"],
+	["415_the_wrights_epitaph", &"crypt", Vector2i(36, 6), Vector2.UP, 0, "n10:lantern@crypt"],
+	["416_the_endings_last_words", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n10:last@crypt"],
+	["417_the_ending", &"ending", Vector2i.ZERO, Vector2.DOWN, 0, ""],
+	["418_a_dead_lamp_on_the_north_road", &"north_fields", Vector2i(20, 24), Vector2.UP, 0, "n10:dark@crypt"],
+	["419_the_same_lamp_after_the_ending", &"north_fields", Vector2i(20, 24), Vector2.UP, 0, "n10:lit@done"],
+	["420_eleven_friends", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n10:friends"],
+	["421_your_steading", &"homestead", Vector2i(30, 13), Vector2.DOWN, 0, "n10:plain"],
+	["422_the_favours_under_their_new_names", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n10:favours"],
 ]
 ## What the hero of an "n9:" shot carries: the three scavenged weapons beside the old ones.
 const N9_ARMS: Array = [[&"wooden_sword", 1], [&"bow", 1], [&"arrow", 12], [&"plough_blade", 1], [&"harrow_pike", 1],
@@ -979,6 +1015,8 @@ func _capture() -> void:
 			_set_up_n8(game_state, str(shot[5]).trim_prefix("n8:"))
 		if str(shot[5]).begins_with("n9:"):
 			_set_up_n9(game_state, str(shot[5]).trim_prefix("n9:"))
+		if str(shot[5]).begins_with("n10:"):
+			_set_up_n10(game_state, str(shot[5]).trim_prefix("n10:"))
 		var scene: Node = (load(WorldPaths.scene_for(shot[1])) as PackedScene).instantiate()
 		root.add_child(scene)
 		var player: Node = scene.get(&"player")
@@ -1224,6 +1262,12 @@ func _capture() -> void:
 				scene.get(&"hud").get(&"dialogue").call(&"confirm")
 		if str(shot[5]).begins_with("energy:"):
 			game_state.call(&"set_energy", float(str(shot[5]).trim_prefix("energy:")))
+		if str(shot[5]).begins_with("n10:lantern"):
+			# The crypt's inscriptions: its moths would knock him about before the words show.
+			for child: Node in (scene.get(&"interactables") as Node).get_children():
+				var script: Script = child.get_script()
+				if script != null and script.resource_path.ends_with("/enemy.gd"):
+					child.queue_free()
 		await _frames(30)
 		if shot[5] == "collapse":
 			# Caught as he lies: the way home is stopped before he can take it.
@@ -1262,7 +1306,7 @@ func _capture() -> void:
 			await create_timer(0.5).timeout
 		elif shot[5] == "band_news":
 			var news_hud: Node = scene.get(&"hud")
-			news_hud.call(&"show_notice", "Quest updated: A Place of Your Own")
+			news_hud.call(&"show_notice", "Quest updated: One Hearth More")
 			news_hud.call(&"show_notice", "Farming rose to level 2.")
 			news_hud.call(&"show_message", "The cottage stands empty, and its door is locked.")
 			await _frames(2)
@@ -1542,6 +1586,8 @@ func _capture() -> void:
 			await _act_on_n8(scene, game_state, str(shot[5]).trim_prefix("n8:"))
 		elif str(shot[5]).begins_with("n9:"):
 			await _act_on_n9(scene, game_state, str(shot[5]).trim_prefix("n9:"))
+		elif str(shot[5]).begins_with("n10:"):
+			await _act_on_n10(scene, game_state, str(shot[5]).trim_prefix("n10:"))
 		if shot[5] != "walk":
 			_save(out_dir, shot[0])
 		paused = false
@@ -1817,6 +1863,112 @@ func _set_up_n9(game_state: Node, what: String) -> void:
 	var in_hand: Dictionary = {"plough": &"plough_blade", "pike": &"harrow_pike", "bow": &"spring_bow", "arrow": &"spring_bow",
 		"bar": &"harrow_pike", "pack": &"plough_blade"}
 	game_state.call(&"equip", in_hand.get(what, &""))
+
+
+## What an "n10:" shot (settlements and the new story, the wasteland pivot's N10) needs before
+## its area loads: the main quest's stage ("stage:<id>" and "log:<id>"), friendship with the new
+## people, Oda's favour begun, the hour, or the flag the ending sets.
+func _set_up_n10(game_state: Node, what: String) -> void:
+	var clock: RefCounted = game_state.call(&"day_clock")
+	var quests: Node = root.get_node("Quests")
+	# "<what>@<stage>": the main quest stands at that stage, so the tracker shows where the
+	# story would be when the shot's moment comes.
+	var stage: String = what.get_slice("@", 1) if what.contains("@") else ""
+	what = what.get_slice("@", 0)
+	if what.begins_with("stage:") or what.begins_with("log:"):
+		stage = what.get_slice(":", 1)
+	if stage != "":
+		game_state.call(&"add_item", &"flask", 1)
+		for flag: StringName in [&"took_flask", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"]:
+			game_state.call(&"set_flag", flag, true)
+		if stage in ["keep", "rest", "crypt", "done"]:
+			game_state.call(&"set_flag", &"keep_gate_open", true)
+		if stage in ["rest", "crypt", "done"]:
+			game_state.call(&"set_flag", &"keep_warden_beaten", true)
+		game_state.call(&"set_quest_stage", &"a_place_of_your_own", StringName(stage))
+		quests.call(&"refresh")
+	if what.begins_with("stage:") or what.begins_with("log:"):
+		return
+	match what:
+		"who":
+			game_state.call(&"set_flag", &"met_gleaners", true)
+		"nell":
+			game_state.call(&"set_flag", &"met_gleaners", true)
+			game_state.call(&"add_friendship", &"nell", 8)
+		"trust":
+			game_state.call(&"set_flag", &"met_gleaners", true)
+			game_state.call(&"add_friendship", &"gleaner_maud", 8)
+			game_state.call(&"add_friendship", &"nell", 8)
+		"basket", "eggs":
+			game_state.call(&"set_flag", &"met_gleaners", true)
+			if what == "basket":
+				(quests.get(&"runner") as RefCounted).call(&"start", &"eggs_for_tilda")
+				quests.call(&"refresh")
+		"hod":
+			game_state.call(&"add_friendship", &"liftkeeper_hod", 8)
+		"bram", "engine":
+			game_state.call(&"set_flag", &"planted_first_crop", true)
+		"lantern":
+			game_state.call(&"add_item", &"lantern", 1)
+		"dark", "lit":
+			game_state.call(&"set_time", float(clock.call(&"in_day", "22:00")))
+			if what == "lit":
+				game_state.call(&"set_flag", &"crypt_shade_beaten", true)
+		"friends":
+			for friend: Array in [[&"gleaner_maud", 9], [&"nell", 13], [&"liftkeeper_hod", 5], [&"elder_bram", 12], [&"wenna", 20], [&"pip", 14]]:
+				game_state.call(&"add_friendship", friend[0], friend[1])
+		"favours":
+			var runner: RefCounted = quests.get(&"runner")
+			for quest_id: StringName in [&"eggs_for_tilda", &"market_day", &"lost_shuttle", &"slime_bounty"]:
+				runner.call(&"start", quest_id)
+			quests.call(&"refresh")
+
+
+## What an "n10:" shot does once its area has stood a moment: nothing ("plain"), the quest log
+## opened at the main quest, a right click on who or what he faces, and the answer that leads
+## to the words the shot is of.
+func _act_on_n10(scene: Node, _game_state: Node, what: String) -> void:
+	var hud: Node = scene.get(&"hud")
+	what = what.get_slice("@", 0)
+	if what == "log" or what.begins_with("log:") or what == "favours":
+		scene.call(&"open_pause_menu")
+		hud.get(&"pause_menu").call(&"choose", &"quests")
+		if what == "favours":
+			hud.get(&"pause_menu").get(&"quest_log").call(&"move_cursor", 1)
+		await _frames(2)
+		return
+	if what == "friends":
+		scene.call(&"open_pause_menu")
+		hud.get(&"pause_menu").call(&"choose", &"friends")
+		await _frames(2)
+		return
+	if what == "last":
+		# The crypt's closing words, at their second line (the first says the Pall is gone).
+		scene.set(&"travel", func(_path: String) -> void: pass)
+		scene.call(&"open_dialogue", &"ending_crypt")
+		hud.get(&"dialogue").call(&"confirm")
+		await _frames(4)
+		return
+	if what in ["plain", "dark", "lit"] or what.begins_with("stage:"):
+		await _frames(4)
+		return
+	scene.call(&"interact")
+	var answers: Dictionary = {"who": "Who are the gleaners?", "basket": "Eggs from Farmer Oda.", "engine": "What lamp?",
+		"eggs": "Need a hand with anything?"}
+	if answers.has(what):
+		_answer_n10(hud.get(&"dialogue"), answers[what])
+	await _frames(4)
+
+
+## Picks the answer that reads `text` in the conversation showing (says so if it is not there).
+func _answer_n10(box: Node, text: String) -> void:
+	var options: PackedStringArray = box.call(&"shown_options")
+	var index: int = options.find(text)
+	if index < 0:
+		push_error("tools/capture: no answer '%s' among %s" % [text, options])
+		return
+	box.call(&"move_cursor", index - int(box.get(&"selected")))
+	box.call(&"confirm")
 
 
 ## What an "n9:" shot does once its area has stood a moment: a blade caught as it strikes, the

@@ -37,6 +37,7 @@ const KEYS: String = "keys"
 ## (the plot wakes that many mornings), "friends" the points of friendship with villagers, and
 ## "skills" the level of each skill it names (the rest begin at 1). "cleared" are rectangles of
 ## its area's cells whose overgrowth is gone already (the homestead's).
+## "quests" are quests begun already, each at the stage it names.
 const SCENARIOS: Dictionary = {
 	# A late day: the sixth morning at home, the keep quiet and the crypt open, every villager
 	# one liked gift short of two marks (when four ask a favour and three teach a recipe), and a
@@ -463,6 +464,32 @@ const SCENARIOS: Dictionary = {
 		"flags": [&"took_wooden_sword", &"took_wooden_shield", &"took_hoe", &"took_watering_can", &"took_first_seeds",
 			&"took_plough_blade", &"took_harrow_pike", &"took_spring_bow"],
 	},
+	# The gleaners (the wasteland pivot, N10): on the Ploughlands' old road below the waystation,
+	# by day, a first crop in and the journal at "road". Gleaner Maud and Nell stand inside the
+	# walls: a right click on Maud is the first meeting, which sends him to Elder Bram. Each is
+	# one liked gift short of two marks (bread or a fried egg for Maud, berry jam or wild berries
+	# for Nell): with two marks Nell tells of the Spring Bow, and with two marks with both, Maud
+	# tells of the Plough Blade. Oda's basket of eggs is in the pack, his favour begun.
+	"gleaners": {
+		"area": &"ploughlands",
+		"cell": Vector2i(18, 21),
+		"items": [[&"wooden_sword", 1], [&"shovel", 1], [&"bread", 4], [&"fried_egg", 2], [&"berry_jam", 2],
+			[&"wild_berries", 4], [&"scrap", 4], [&"clay", 2], [&"coin", 20]],
+		"flags": [&"took_flask", &"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"took_axe", &"planted_first_crop"],
+		"friends": {&"gleaner_maud": 5, &"nell": 5},
+		"quests": {&"a_place_of_your_own": &"road", &"eggs_for_tilda": &"deliver"},
+	},
+	# Liftkeeper Hod (N10): in the Old Quarry's entrance hall, two steps from him and the lift,
+	# with a pickaxe and what he likes (mushroom soup, a roast turnip), one liked gift short of
+	# two marks, when he tells how a Ram Engine is beaten.
+	"liftkeeper": {
+		"area": &"quarry",
+		"cell": Vector2i(9, 4),
+		"items": [[&"wooden_sword", 1], [&"pickaxe", 1], [&"mushroom_soup", 2], [&"roast_turnip", 2], [&"bread", 3],
+			[&"coin", 20]],
+		"flags": [&"took_wooden_sword", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"],
+		"friends": {&"liftkeeper_hod": 5},
+	},
 }
 
 
@@ -515,6 +542,11 @@ func _start() -> void:
 		game_state.call(&"add_friendship", villager, friends[villager])
 	for flag: StringName in scenario["flags"]:
 		game_state.call(&"set_flag", flag, true)
+	# Quests begun already, each at the stage named (N10): the stage is entered at the first
+	# refresh, as in play, so what it hands over is in his pack (Oda's basket of eggs).
+	var begun: Dictionary = scenario.get("quests", {})
+	for quest: StringName in begun:
+		game_state.call(&"set_quest_stage", quest, begun[quest])
 	# Ground cleared before he came: its weeds, logs and rocks are gone for good.
 	for patch: Rect2i in scenario.get("cleared", []):
 		for x: int in range(patch.position.x, patch.end.x):
