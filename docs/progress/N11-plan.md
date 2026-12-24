@@ -259,7 +259,7 @@ the tunes or played any of it by hand. No PixelLab generation was spent. The sav
 
 ## Tests and planted bugs
 2,079 tests pass headless. Fifty-seven bugs were planted one at a time in scratch copies: 53 caught at
-the first pass, one hung the game (the very freeze it brings back, so it counts as caught), three got
+the first pass, one hung the game (the very freeze it brings back; caught on the second pass), three got
 through and the tests were made stricter; then all were caught.
 
 ## What is still open in the whole pivot
