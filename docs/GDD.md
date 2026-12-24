@@ -10,9 +10,10 @@ Numbers for energy, time, food and crops are starting values, kept in data so th
 **The wasteland pivot (2026-12-16).** The user changed the game's direction: a **post-apocalyptic survival
 RPG with sandbox digging and building**, top-down, reworked from the cosy game, which is kept on the branch
 `cosy-version`. The plan and the user's decisions are `docs/progress/wasteland-pivot-plan.md`. §1, §2, §12,
-§13 and §16 below are written for the new direction. **Everything else describes the game as it is built
-today**, which is still the cosy game on the screen: each part is rewritten when its phase changes it. Parts
-marked *(N1)* to *(N11)* are planned for that phase (`docs/ROADMAP.md`) and are not in the game yet.
+§13 and §16 below are written for the new direction, and §11 for its story. **All eleven phases are built
+(2026-12-24)**; a part marked *(N1)* to *(N11)* names the phase that built it. The other sections were
+written for the cosy game: their rules still hold where §11 and §16 say nothing else, and some still use
+its names for monsters and things.
 
 ## 1. Pitch
 A **post-apocalyptic survival RPG with sandbox digging and building**, seen from above. Long ago the
@@ -21,7 +22,7 @@ still walk, and nobody remembers how to mend them. **Hearthvale** is the last vi
 grey tabby cat with a pack on his back and a ruined farm to his name: you find water, search the ruins for
 what is left, keep a plot, dig and build in the wastes, make friends of the few who stayed, and go where the
 old works still stir. *(The setting on the screen: N1 to N5; the sandbox: N6 to N8; the story: N10; all
-built by 2026-12-23. The help, the tips, the tunes and the numbers are N11's.)*
+built by 2026-12-23. The help, the tips, the tunes and the numbers: N11, built 2026-12-24.)*
 
 It is Tabbyhollow's own game. It takes the mechanics of its genre, not any one game's art, interface or
 characters.
@@ -90,7 +91,8 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
   Hold **Shift / B** to sprint. **Esc / Start** pauses: save, quests, settings, quit to the title.
 - **Life: hearts**, for combat only. Start with **3**. Most hits cost **half a heart**. A **heart container**
   (from a boss) adds a heart and refills you; four **heart pieces** make a container. Hearts drop from enemies,
-  grass and pots. At zero hearts you return to the area's entrance with full hearts.
+  grass and pots. At zero hearts you return to the area's entrance with full hearts, a
+  tenth of your chits gone, 30 at the most *(N11)*.
 - **Energy**: a bar of 300 (100 until 2026-12-01, then 150, then doubled on 2026-12-03, each at the user's word; every cost and threshold kept), apart from hearts. It never costs hearts. Sleep refills it; so will food *(2d)*.
 
 | Action | Energy |
@@ -521,7 +523,8 @@ indoors, swimming and climbing (still never). And nothing of any other game's ow
 - **Each morning** every rock is back in its own place, and which of them hold ore and which place is the
   ladder's is rolled anew.
 - **The clock runs** in the quarry, unlike in the keep and the crypt: a day spent mining is a day gone.
-- **A fall** in the quarry ends in the entrance hall, whole, with what he carries.
+- **A fall** in the quarry ends in the entrance hall, whole, with what he carries but a tenth of his
+  chits, 30 at the most *(N11)*.
 - **A heart piece** is walled in by rocks on the last floor.
 - **Mining** is a fourth skill: a point for a rock of ore or coal, none for a plain rock. Each level takes a tenth
   off the energy of a blow, and adds a twentieth to the chance that a rock of ore leaves one more.
@@ -720,8 +723,8 @@ animals. Phase 5, the balance, is planned and not built.)*
   - **It is all kept in the save,** and there after a night.
 
 ## 16. The wasteland *(2026-12-16; `docs/progress/wasteland-pivot-plan.md`)*
-What the pivot adds, each part planned for its phase and not in the game yet. Numbers are settled with the
-user in the phase that builds them.
+What the pivot added, each part with the phase that built it. Every number is a working choice, the user's
+to change.
 
 **The setting: the engines stopped.** The valley's people once built great engines that dug, ploughed and
 kept watch: the Iron Warden is one, the quarry's lift another. One year they stopped. Some still walk, and
@@ -734,7 +737,8 @@ show them, each checked against the rule that nothing is another game's.
 settled by the user, and none has been played by hand.*
 
 **Thirst (N4, built).** A flask (it lies in the farmhouse, and holds four drinks) and a short blue bar under
-the energy bar that runs down with the day, with work and a little in a night. Under 30 of 100 he is thirsty
+the energy bar that runs down with the day (4 an hour since N11, 2.5 before), with work and a little in a
+night. Under 30 of 100 he is thirsty
 and everything that costs energy costs a quarter more; empty, half more. Thirst never costs hearts, never
 ends a day and never kills. A well gives Sweet Water, drunk at the well or from the flask (R); a pond, a
 stream or the marsh gives Ditch Water, which is never drunk until the hearth boils it, one for one. Milk,
@@ -745,7 +749,7 @@ quarters of his energy. A drink is not food.
 
 **Scarce supplies (N4, built).** Tilda has only so much of each ware a day ("2 left", "sold out"), full again
 each morning; no price changed. The one kind of money is the **chit**, a stamped brass token the engine
-yards paid a day's work with. No barter.
+yards paid a day's work with. No barter. Since N11 she buys Scrap, 1 chit each.
 
 **Searching ruins (N4, built).** Eighteen things on seven maps (old trunks, scrap heaps, engine husks and
 Willowmere's fallen hut) searched with a right click, each giving a roll from its own table, known from the
@@ -861,6 +865,16 @@ found and made from scrap at the workbench. No firearm, and nothing powered.
 - No old weapon's, attack's, monster's or energy cost's number changed, and the save is still version 7.
 
 **Settlements and the story (N10, built 2026-12-23).** See §11.
+
+**Sound, help and balance (N11, built 2026-12-24; `docs/progress/N11-plan.md`, "As built"; every tune, word
+and number a working choice, not the user's approval, and theirs to change).** Seven tunes made in code play
+on the title, in Hearthvale, on the steading by day and by night, in the countryside, in the Ploughlands and
+out of doors after dark; the music pack still plays in the marsh, the quarry, the dungeons, both boss fights
+and the ending. How to play has ten pages, in a new player's order, and there are nineteen tips, one of them
+for a player who walks away from the steading with nothing taken. Ten days were played by a script
+(`docs/progress/wasteland-balance-report.md`), and three numbers changed on what it showed: thirst, Scrap at
+Tilda's, and what a fall in a fight costs. Thirst is still gentle, and wire, Lamp Glass and clay pile up for
+a player who makes no weapons and builds little. Nobody has heard the tunes or played these numbers by hand.
 
 **Saves.** The new game starts new and keeps its saves in a place of its own from N4 (save version 7); the
 cosy game's save is never written by it, and still plays from the branch `cosy-version`.
