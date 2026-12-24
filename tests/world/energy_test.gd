@@ -204,7 +204,7 @@ func test_staying_up_until_two_costs_what_collapsing_costs() -> void:
 	assert_str(GameState.arrival_notice).is_equal(AreaController.WOKE_LATE_WORDS + AreaController.COINS_LOST_WORDS % 30)
 
 
-func test_dying_costs_no_energy_and_no_coins() -> void:
+func test_a_fall_costs_no_energy_and_a_tenth_of_the_coins() -> void:
 	GameState.add_item(&"coin", 40)
 	var village: AreaController = _load(VILLAGE)
 	GameState.set_energy(70.0)
@@ -213,7 +213,7 @@ func test_dying_costs_no_energy_and_no_coins() -> void:
 	village._process(AreaController.RESPAWN_DELAY + 0.1)
 	assert_bool(village.is_dying()).is_false()
 	assert_float(GameState.energy).is_equal(70.0)
-	assert_int(GameState.item_count(&"coin")).is_equal(40)
+	assert_int(GameState.item_count(&"coin")).override_failure_message("a tenth of them, since N11").is_equal(36)
 	assert_int(GameState.day).is_equal(1)
 
 

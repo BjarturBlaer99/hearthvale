@@ -249,7 +249,8 @@ res://
     `CombatRules.blade_in_hand()`: see §35. Hazards (brambles) are HitBoxes on the enemy team.
   - The hero's HurtBox takes hits through the motor (knockback and invincibility), then `GameState.damage()`.
   - At zero hearts the area waits `RESPAWN_DELAY`, then puts the hero back at its **entrance** (where they
-    arrived) with full hearts.
+    arrived) with full hearts. Since the pivot's N11 a fall costs a tenth of his chits, 30 at the most
+    (`GameState.fall()`, the same sum as a collapse: `EnergyRules.coins_lost()`), and he is told how many.
   - Recovery hearts (`HeartPickup`) heal on touch and come back on the next visit.
   - A `HeartContainer` appears once its flag is set (its boss beaten). Touching it adds a heart and fills them
     all, once and for good (`taken_flag`).
@@ -732,14 +733,14 @@ run headless; see CLAUDE.md for the command and gotchas.
     topics of `data/help/` in their `order` above the rule, five at a time, and the chosen one's words below,
     each `{action}` in them filled in with its key's name from the input map as the page opens
     (`HelpText.fill()`, `HowToPlay.key_names()`; `{move}` is "WASD", `{slots}` "1-9"). DataRegistry refuses
-    a topic whose braces name no action. **Quitting to the title saves first,** and the menu says so.
+    a topic whose braces name no action. There are ten topics since N11 (§37). **Quitting to the title saves first,** and the menu says so.
 - **Leaving saves** (the fix round of 2026-11-16). `SaveSystem` turns `auto_accept_quit` off and takes the
   window's close request itself: the scene the game is showing is asked to `save_and_leave(then)` if it has
   that method (an area, the ending screen), and anything else (the title) quits at once.
   - `AreaController.save_and_leave()` saves where the hero stands (`save_here()`), says "Saving..." at the top
     of the screen and in the pause menu if it is open, and calls `then` after `SaveSystem.leave_delay` (half a
     second of real time): the title for "Quit to title", the end of the game for a closing window.
-  - A hero lying fallen is saved as he would wake (at the entrance, whole); one down a pit, on the ground he
+  - A hero lying fallen is saved as he would wake (at the entrance, whole, his fall paid for); one down a pit, on the ground he
     fell from.
   - If the save can't be written he is told and the game goes on. Asked a second time, it leaves unsaved.
   - Only `get_tree().current_scene` is asked, so an area that a test or the screenshot tool has put in the
@@ -838,15 +839,19 @@ run headless; see CLAUDE.md for the command and gotchas.
   nothing to choose.
 
 ## 13. Audio & feel
-- **The music is xDeviruchi's "16-Bit Fantasy & Adventure"** (since 2026-12-01,
+- **The music is the wasteland's own seven tunes and, for the rest, xDeviruchi's pack** (since the
+  pivot's N11, 2026-12-23; §37 has the seven): a tune whose line in `data/rules/music.json` says
+  `"plays": "baked"` (`MusicTracks.plays_baked()`) is its baked WAV with the pack or without it.
+- **The pack is "16-Bit Fantasy & Adventure"** (since 2026-12-01,
   `docs/progress/music-pack-plan.md`): `data/rules/music.json`, read by `MusicTracks` (`core/audio/`, pure),
   names for each tune (`Audio.MUSIC`) the pack's OGG, where its loop starts and how long it is (in samples
   at 44.1 kHz, the pack's own table), its gain (levelled by RMS to the baked tune it replaces) and the baked
-  tune to play without it (`baked`, the tune's own id if none: `title` and `ending` fall back to `village`,
+  tune to play without it (`baked`, the tune's own id if none: `ending` falls back to `title`,
   `final_boss` to `boss`). The OGGs are in `audio/music/xdeviruchi/`, **left out of git** (the licence
   forbids uploading them; the repository is public): `Audio.play_music()` plays the pack's file when it is
   there (`AudioStreamOggVorbis`, `loop_offset` at the loop's start, so an intro plays once; each loopable
-  file ends at its loop's end), else the baked WAV, looped whole. `Audio.playing_pack` says which; tests
+  file ends at its loop's end), else the baked WAV, looped whole (to its length in
+  samples, never its bytes: the import packs them, and until N11 a baked tune played only its first fifth). `Audio.playing_pack` says which; tests
   point `Audio.pack_folder` elsewhere for a copy without the pack. The credit "Music by Marllon Silva
   (xDeviruchi)" (`MusicTracks.CREDIT`) is on the title and the ending.
 - **Sound effects and the fallback tunes are made in code, baked to files:**
@@ -854,7 +859,7 @@ run headless; see CLAUDE.md for the command and gotchas.
     attack and release; mixing; a note sequencer; and PCM16.
   - Notes are written `C4:2` (a note and its length in eighth notes); `R` is a rest, and drum tracks use `K`, `S`
     and `H`.
-  - `tools/audio/make_audio.gd` holds every effect's recipe and the five original songs, and bakes them to
+  - `tools/audio/make_audio.gd` holds every effect's recipe and the baked songs, and bakes them to
     `audio/sfx/<id>.wav` and `audio/music/<id>.wav` (22050 Hz, mono, 16-bit). Edit sounds in the tool, never the
     WAVs, then re-import.
 - **Playing:** the `Audio` autoload.
@@ -1662,7 +1667,7 @@ Mining (the user's request, 2026-11-17; `docs/progress/mining-crafting-plan.md`,
   `_open_the_lift()` on arriving). Its answers use a new effect, `travel` (`area`, `entry`): GameState
   emits `EventBus.travel_requested`, and the area goes when the conversation closes (`go_to_area()`).
 - **A fall** on a floor ends in the hall: an area may name a `fall_area` and `fall_entry`, and `respawn()`
-  then travels there with full hearts and the usual words. `save_here()` saves a fallen hero as on his way.
+  then travels there with full hearts, the chits a fall costs and the usual words. `save_here()` saves a fallen hero as on his way.
 - **A drop he can't carry** stays where it lies: `ItemDrop.collect()` refuses without room, and the area
   tells him once (`ItemDrop.told`). This holds for what monsters drop as well as for ore.
 - **The Mining skill** is the fourth in `data/rules/skills.json`: it gains by `ore` (1 point; a plain rock, the deed `rock`, is not in its `gains` since the tuning), eases
@@ -2705,3 +2710,32 @@ small pieces of logic; every choice is a working choice.
 - Tests: `tests/world/new_story_test.gd` (the guide, the people, the trust, the eggs, the lamps,
   the words), `tests/core/quests/found_condition_test.gd`, `tests/core/time/lamp_relit_test.gd`,
   `tests/autoload/new_story_save_test.gd` (the fixture `v7_before_the_new_story.json`).
+
+## 37. Sound, help and balance
+The wasteland pivot's N11 (2026-12-23; `docs/progress/N11-plan.md`). Every choice is a working choice.
+- **Seven tunes of the wasteland's own:** `title`, `village`, `homestead`, `homestead_night`,
+  `countryside`, `ploughlands` (a new id in `Audio.MUSIC`; `ploughlands.tscn`'s `music`) and `night`.
+  Their notes are in `tools/audio/make_audio.gd` and `Synth.loop_song()` makes them: a song's tracks may
+  be a plucked string (`PLUCK`: `pluck()`, with `ring` and `soft`) or a soft reed (`REED`: `reed()`),
+  may play chords (`"D3+F3+A3:8"`), and drum tracks may use `T` (a low thud), `C` (a cloth brush) and
+  `I` (knocked iron). `"wind"` and `"swells"`, `"echo"` and `"level"` are the whole song's. What rings
+  past the end is added to the beginning, so each loops without a seam; `rounded()` eases hard strokes
+  under the peak. To change a tune, edit the tool, bake it (`-- village`) and import.
+- **`"plays": "baked"`** on a line of `data/rules/music.json` is what puts a baked tune before the
+  pack's; `MusicTracks.problems()` refuses any other word there.
+- **How to play is ten topics** (`data/help/`): `first_days` (2nd) and `searching` (5th) are new.
+  **The tips are nineteen** (`data/tips/tips.json`): `wrong_way`, `the_gleaners`, `scrap_blade` and
+  `the_spring_bow` are new. The ids already there stay, since a save remembers the tips it has shown.
+  A save from before N11 may be shown the four new ones.
+- **The title and the thread that reads the village:** a plain `load()` of another scene while a
+  thread is still reading one can wait for ever, as the two share scripts. `TitleScreen._finish_reading()`
+  takes the thread's read before any such load (it froze the title beside a save it couldn't read).
+- **No cell is a trap** (`tests/world/no_way_back_test.gd`): in every area, from every cell he can
+  walk or hop to he can come back to where he entered. The archers' cells on the quarry's floor 6 had been
+  baked as holes in their shelves; a sketch's letter `G` is a raised floor with an archer's place on it.
+- **The numbers settled** on `docs/progress/wasteland-balance-report.md`: `thirst.json`'s `per_hour` is 4
+  (was 2.5); `tilda.json`'s `buys` ends with Scrap at 1; a fall costs what `GameState.fall()` says
+  (the coins of a collapse, but no day ends and no energy is lost).
+- **`tools/play_days.gd`** plays the wasteland's first ten days: `from=<dawn_N.json>` starts from a kept
+  dawn, `blades=` tries the blades alone. Each run wants an `APPDATA` of its own to run beside another.
+- `tools/capture.gd`'s shots 423 to 438.

@@ -79,6 +79,8 @@ func test_tilda_buys_ore_bars_and_crystals_at_her_own_prices_after_the_crops() -
 		{"item": "milk", "price": 30},
 		{"item": "wool", "price": 40},
 		{"item": "cloth", "price": 100},
+		# And spare scrap (the wasteland pivot, N11), but not the wire and the glass.
+		{"item": "scrap", "price": 1},
 	])
 	var pack: Array = [{"id": &"gold_bar", "count": 1}, {"id": &"coal", "count": 9}, {"id": &"copper_ore", "count": 12}, {"id": &"stone", "count": 30},
 		{"id": &"wood", "count": 4}, {"id": &"turnip", "count": 2}, {"id": &"crystal", "count": 3}, {"id": &"iron_bar", "count": 2},

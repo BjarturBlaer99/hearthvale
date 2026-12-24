@@ -1,7 +1,7 @@
 {
 	"id": "thirst",
 	"maximum": 100,
-	"per_hour": 2.5,
+	"per_hour": 4,
 	"per_energy": 0.15,
 	"night": 10,
 	"thirsty": { "below": 30, "cost": 1.25 },

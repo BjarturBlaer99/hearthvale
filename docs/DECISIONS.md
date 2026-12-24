@@ -2978,3 +2978,29 @@ choice, not the user's approval, and theirs to change.**
   (`lamps.json`'s `"relit"`). For show: the night's monsters there are as they were. The
   Ploughlands stay dark, which leaves something for another year.
 - **Left to N11:** the help pages, the tips, tunes, the scripted ten days and every number.
+
+## The wasteland pivot, N11: sound, help and balance (2026-12-23 and 2026-12-24; `docs/progress/N11-plan.md`)
+Built on the user's word "now finish every phase dont stop unless i tell you to or the game is
+fnished". **Every line here is a working choice, not the user's approval, and theirs to change.**
+- **Seven tunes of the wasteland's own, and the pack for the rest.** The pivot's plan asked for new
+  tunes baked in code for the main places; the pack was the user's own request. Both are kept: the
+  title, Hearthvale, the steading by day and by night, the countryside, the Ploughlands and the night
+  play the new ones, the marsh, the quarry, the dungeons, the boss fights and the ending the pack's.
+  `"plays": "baked"` on a line of `data/rules/music.json` is the whole of it: taken off, the pack's
+  tune is back. Nobody has heard the seven.
+- **A new player is pointed west in words only:** the tracker's first line, the first tip and a tip
+  for one who walks the other way with nothing taken. No sign, arrow or marker.
+- **Tips' ids stay** though their words change, since a save remembers them by id.
+- **The ten days were played by four copies of the script at four times life's speed,** not one at
+  life's speed: a single run says little about falls and finds, which chance decides. Two days and a
+  part of a third were also played at life's speed.
+- **Three numbers were changed, each on what the report shows** (`docs/progress/wasteland-balance-report.md`):
+  thirst 4 an hour (was 2.5); Tilda buys Scrap for 1 chit; and **decision 7b: a fall in a fight
+  costs a tenth of his chits, 30 at the most,** as a collapse does. He still wakes whole at the
+  entrance, the same day, with his energy as it was. A hero with under ten chits loses nothing, and
+  is told nothing of it.
+- **Wire and Lamp Glass are still not bought,** and the Harrow Pike's spin, the Plough Blade's
+  effort, the dig table and the unfed night are as they were.
+- **The archers' cells on the quarry's floor 6 stand level with their shelves:** they were holes a
+  hero could hop into and never leave. A fault put right, not a balance change, though those two may
+  now shoot out over the edge more.

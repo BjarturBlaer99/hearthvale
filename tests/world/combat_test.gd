@@ -143,6 +143,25 @@ func test_at_zero_hearts_the_hero_respawns_at_the_entrance_with_full_hearts() ->
 	assert_bool(village.player.controls_enabled).is_true()
 
 
+## The wasteland pivot's decision 7b, settled by N11: a fall costs what a collapse does.
+func test_a_fall_costs_a_tenth_of_his_chits_and_says_so() -> void:
+	var village: AreaController = _village()
+	for purse: Array in [[250, 25], [9, 0], [900, 30]]:
+		GameState.add_item(GameState.COIN, int(purse[0]) - GameState.item_count(GameState.COIN))
+		var energy: float = GameState.energy
+		var day: int = GameState.day
+		GameState.damage(GameState.health)
+		village._process(AreaController.RESPAWN_DELAY + 0.01)
+		assert_int(GameState.item_count(GameState.COIN)).override_failure_message("%d chits carried" % purse[0]).is_equal(int(purse[0]) - int(purse[1]))
+		assert_int(GameState.health).is_equal(GameState.max_health())
+		assert_float(GameState.energy).override_failure_message("and nothing else: his energy").is_equal(energy)
+		assert_int(GameState.day).override_failure_message("and the day goes on").is_equal(day)
+		var words: String = AreaController.FELL_WORDS
+		if int(purse[1]) > 0:
+			words += AreaController.COINS_LOST_WORDS % int(purse[1])
+		assert_str(village.hud.message_text()).is_equal(words)
+
+
 func test_the_entrance_is_where_the_hero_came_in() -> void:
 	GameState.go_to(&"village", &"elder_door")
 	var village: AreaController = _village()

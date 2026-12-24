@@ -30,6 +30,7 @@
 		{ "item": "egg", "price": 8 },
 		{ "item": "milk", "price": 30 },
 		{ "item": "wool", "price": 40 },
-		{ "item": "cloth", "price": 100 }
+		{ "item": "cloth", "price": 100 },
+		{ "item": "scrap", "price": 1 }
 	]
 }

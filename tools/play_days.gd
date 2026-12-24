@@ -60,8 +60,8 @@ const CANS: Array[StringName] = [&"iron_watering_can", &"copper_watering_can", &
 const BLADES: Array[StringName] = [&"iron_sword", &"wooden_sword", &"plough_blade", &"harrow_pike"]
 ## What a rock may hold besides stone.
 const ORES: Array[StringName] = [&"copper_ore", &"coal", &"iron_ore", &"gold_ore", &"crystal", &"ember_ore"]
-## What Tilda buys of what the quarry gives, the cheapest first.
-const SELLABLE: Array[StringName] = [&"copper_ore", &"iron_ore", &"gold_ore", &"copper_bar", &"crystal", &"iron_bar", &"ember_ore", &"gold_bar", &"ember_bar"]
+## What Tilda buys of what the quarry gives and of what he scavenges, the cheapest first.
+const SELLABLE: Array[StringName] = [&"scrap", &"copper_ore", &"iron_ore", &"gold_ore", &"copper_bar", &"crystal", &"iron_bar", &"ember_ore", &"gold_bar", &"ember_bar"]
 const CROPS: Array[StringName] = [&"turnip", &"wheat", &"carrot", &"potato", &"pumpkin"]
 ## The energy a blow of the pickaxe never costs more than.
 const BLOW: float = 2.0
@@ -1726,6 +1726,7 @@ func _keep() -> Dictionary:
 	return {
 		&"copper_ore": (0 if copper_pick else 9) + (0 if _has_furnace() else 5),
 		&"coal": 5,
+		&"scrap": 12,
 		&"copper_bar": (0 if copper_pick else 3) + sprinkler + (1 if _wants_well() else 0),
 		&"iron_bar": (0 if iron_pick else 3) + sprinkler,
 		&"iron_ore": 0 if iron_pick else 9,

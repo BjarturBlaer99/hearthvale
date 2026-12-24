@@ -17,7 +17,7 @@ func before_test() -> void:
 func test_the_rules_are_the_games_own_and_the_fallbacks_match_them() -> void:
 	assert_array(ThirstRules.problems(_data)).is_empty()
 	assert_float(_rules.maximum).is_equal(100.0)
-	assert_float(_rules.per_hour).is_equal(2.5)
+	assert_float(_rules.per_hour).is_equal(4.0)
 	assert_float(_rules.per_energy).is_equal(0.15)
 	assert_float(_rules.night).is_equal(10.0)
 	assert_float(_rules.thirsty_below).is_equal(30.0)
@@ -30,8 +30,8 @@ func test_the_rules_are_the_games_own_and_the_fallbacks_match_them() -> void:
 
 
 func test_the_day_work_and_the_night_run_the_bar_down() -> void:
-	assert_float(_rules.after_time(100.0, 60.0)).override_failure_message("an hour of the clock").is_equal(97.5)
-	assert_float(_rules.after_time(100.0, 20.0 * 60.0)).override_failure_message("a whole day awake, 06:00 to 02:00, takes half a bar").is_equal(50.0)
+	assert_float(_rules.after_time(100.0, 60.0)).override_failure_message("an hour of the clock").is_equal(96.0)
+	assert_float(_rules.after_time(100.0, 20.0 * 60.0)).override_failure_message("a whole day awake, 06:00 to 02:00, takes most of a bar").is_equal(20.0)
 	assert_float(_rules.after_time(1.0, 600.0)).override_failure_message("never under nothing").is_equal(0.0)
 	assert_float(_rules.after_time(40.0, -30.0)).override_failure_message("a clock set back gives nothing").is_equal(40.0)
 	assert_float(_rules.after_work(100.0, 100.0)).override_failure_message("a hundred points of energy spent").is_equal(85.0)

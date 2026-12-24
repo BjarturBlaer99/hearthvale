@@ -392,6 +392,7 @@ func test_the_lift_opens_at_floors_four_and_seven_and_takes_him_there() -> void:
 
 func test_a_fall_in_the_mine_ends_in_the_hall_whole_with_what_he_carries() -> void:
 	GameState.add_item(&"copper_ore", 7)
+	GameState.add_item(GameState.COIN, 60)
 	var floor: AreaController = _floor(5)
 	GameState.spend_energy(40.0)
 	GameState.damage(GameState.health)
@@ -404,10 +405,11 @@ func test_a_fall_in_the_mine_ends_in_the_hall_whole_with_what_he_carries() -> vo
 	assert_int(GameState.health).override_failure_message("whole again").is_equal(GameState.max_health())
 	assert_int(GameState.item_count(&"copper_ore")).override_failure_message("he keeps what he carries").is_equal(7)
 	assert_float(GameState.energy).override_failure_message("a fall gives no energy back").is_equal(GameState.max_energy() - 40.0)
-	assert_str(GameState.arrival_notice).is_equal(AreaController.FELL_WORDS)
+	assert_int(GameState.item_count(GameState.COIN)).override_failure_message("but for a tenth of his chits (N11)").is_equal(54)
+	assert_str(GameState.arrival_notice).is_equal(AreaController.FELL_WORDS + AreaController.COINS_LOST_WORDS % 6)
 	var hall: AreaController = _load(HALL)
 	assert_that(hall.player.motor.cell).override_failure_message("by the ladder").is_equal(Vector2i(11, 6))
-	assert_str(hall.hud.message_text()).is_equal(AreaController.FELL_WORDS)
+	assert_str(hall.hud.message_text()).is_equal(AreaController.FELL_WORDS + AreaController.COINS_LOST_WORDS % 6)
 	# Out of doors a fall is as it was: back at this area's own entrance.
 	var fields: AreaController = _load(FIELDS)
 	_went.clear()

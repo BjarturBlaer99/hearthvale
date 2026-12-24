@@ -28,19 +28,19 @@ func test_a_new_game_has_drunk_and_the_day_and_work_dry_him() -> void:
 	# An hour of the clock: a day is 20 hours in 14 minutes, so an hour is 42 seconds.
 	var hour: float = 14.0 * 60.0 / 20.0
 	GameState.advance_time(hour)
-	assert_float(GameState.thirst).is_equal_approx(97.5, 0.01)
+	assert_float(GameState.thirst).is_equal_approx(96.0, 0.01)
 	GameState.spend_energy(100.0)
-	assert_float(GameState.thirst).is_equal_approx(82.5, 0.01)
+	assert_float(GameState.thirst).is_equal_approx(81.0, 0.01)
 	# A clock set by hand (a test, a scenario) dries nothing: only time that passes does.
 	GameState.set_time(900.0)
-	assert_float(GameState.thirst).is_equal_approx(82.5, 0.01)
+	assert_float(GameState.thirst).is_equal_approx(81.0, 0.01)
 	# The news comes when the bar moves by a whole point, not at every drop.
 	_thirst_news.clear()
-	GameState.set_thirst(82.4)
-	GameState.set_thirst(82.3)
+	GameState.set_thirst(80.9)
+	GameState.set_thirst(80.8)
 	assert_array(_thirst_news).override_failure_message("no news of a tenth of a point").is_empty()
-	GameState.set_thirst(81.0)
-	assert_array(_thirst_news).is_equal([[81.0, 100.0]])
+	GameState.set_thirst(79.5)
+	assert_array(_thirst_news).is_equal([[79.5, 100.0]])
 	GameState.set_thirst(-5.0)
 	assert_float(GameState.thirst).is_equal(0.0)
 	GameState.set_thirst(500.0)

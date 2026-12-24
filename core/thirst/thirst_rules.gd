@@ -12,7 +12,7 @@ extends RefCounted
 ## What a missing rule falls back to (a test checks they are the game's own rules).
 const DEFAULTS: Dictionary = {
 	"maximum": 100.0,
-	"per_hour": 2.5,
+	"per_hour": 4.0,
 	"per_energy": 0.15,
 	"night": 10.0,
 	"thirsty": {"below": 30.0, "cost": 1.25},

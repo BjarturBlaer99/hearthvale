@@ -438,7 +438,14 @@ made by an AI may not be protected by copyright at all.
 
 ## Music
 
-The music is **"16-Bit Fantasy & Adventure" by Marllon Silva (xDeviruchi)**, 2025
+**Since the wasteland pivot's N11 (2026-12-23) seven tunes are Tabbyhollow's own,** made in code by
+`tools/audio/make_audio.gd` and played whether the pack below is there or not: `title`, `village`,
+`homestead`, `homestead_night`, `countryside`, `ploughlands` and `night` (`audio/music/<id>.wav`).
+Nobody has heard them yet but as numbers. **The pack below still plays** in the marsh, the quarry,
+the dungeons, both boss fights and the ending, so its credit stays; its tracks for the seven are kept
+in `data/rules/music.json`, and taking `"plays": "baked"` off a line gives that place its pack tune back.
+
+The rest of the music is **"16-Bit Fantasy & Adventure" by Marllon Silva (xDeviruchi)**, 2025
 (https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack), downloaded by the user on 2026-12-01
 at a price of their choosing ("Name your own price"; the author: free, $10 a suggestion), as
 `xDeviruchi - 16 bit Fantasy & Adventure (2025).zip` (565 MB). The music plan:
@@ -456,15 +463,15 @@ The game shows the line on the title screen and the ending screen.
 
 | File (in `audio/music/xdeviruchi/`, from the zip's `Loopable + one shots/ogg/`) | Tunes | Edits |
 |---|---|---|
-| `02 - Title Theme.ogg` | `title` | played whole and again (the pack's table: not loopable); gain +1.3 dB |
-| `03 - Definitely Our Town.ogg` | `village` | looped from 23.106 s; +1.0 dB |
-| `04 - Silent Forest.ogg` | `night`, `homestead_night` | looped whole; -1.5 dB, -4.0 dB |
+| `02 - Title Theme.ogg` | `title` *(not played since N11)* | played whole and again (the pack's table: not loopable); gain +1.3 dB |
+| `03 - Definitely Our Town.ogg` | `village` *(not played since N11)* | looped from 23.106 s; +1.0 dB |
+| `04 - Silent Forest.ogg` | `night`, `homestead_night` *(not played since N11)* | looped whole; -1.5 dB, -4.0 dB |
 | `10 - Lost Shrine.ogg` | `dungeon` | looped whole; +1.0 dB |
 | `12 - Frozen Abyss.ogg` | `mine` | looped whole; -1.9 dB |
 | `13 - Decisive Battle 1 - Don't Be Afraid.ogg` | `boss` | looped from 0.167 s; -1.3 dB |
-| `14 - Tales of Firelight Town.ogg` | `homestead` | looped from 2.675 s; -1.0 dB |
+| `14 - Tales of Firelight Town.ogg` | `homestead` *(not played since N11)* | looped from 2.675 s; -1.0 dB |
 | `16 - The Calm Before The Storm.ogg` | `marsh` | looped from 2.438 s; -1.3 dB |
-| `19 - Where The Winds Roam.ogg` | `countryside` | looped from 0.639 s; +2.8 dB |
+| `19 - Where The Winds Roam.ogg` | `countryside`, `ploughlands` *(not played since N11)* | looped from 0.639 s; +2.8 dB |
 | `21 - Final Battle - For Love.ogg` | `final_boss` (the Crypt Shade) | looped from 36.416 s; -1.5 dB |
 | `22 - The Final of The Fantasy.ogg` | `ending` | looped from 5.337 s; +1.1 dB |
 
@@ -476,7 +483,7 @@ The files are as they came; the loop and the gain are set as the game plays them
 | Asset | Made by | Terms |
 |---|---|---|
 | `ui/font/hearth_font.tres`, `ui/font/hearth_heading.tres`, `ui/theme.tres` | `tools/art/make_font.gd` | Tabbyhollow's own |
-| `audio/sfx/*.wav`, `audio/music/*.wav` (the tunes played where the pack's files are missing) | `tools/audio/make_audio.gd` | Tabbyhollow's own |
+| `audio/sfx/*.wav`, `audio/music/*.wav` (the wasteland's seven tunes, and those played where the pack's files are missing) | `tools/audio/make_audio.gd` | Tabbyhollow's own |
 | shadows, bursts, lights, water, mist, the hearts, the energy bar, the item bar's slots, the dial's hand and the rest drawn at runtime (since step 4 of the new art, in the colours of PixelLab's UI sheet; since the farm-look plan's phase A the water's glints, foam and swell were in Ninja Adventure's water colours, and since the PixelLab art plan's phase D in PixelLab's water's, and the grass's fringe, the bank and the cliff faces are no longer drawn in code: they are `world/tiles/ground_edges.png`) | the game's code | Tabbyhollow's own |
 
 ## Outside code

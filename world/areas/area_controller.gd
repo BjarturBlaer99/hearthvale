@@ -2655,8 +2655,7 @@ func respawn() -> void:
 		_dying = false
 		_travelling = true
 		player.controls_enabled = false
-		GameState.set_health(GameState.max_health())
-		GameState.arrival_notice = FELL_WORDS
+		GameState.arrival_notice = _fell_words(GameState.fall())
 		GameState.go_to(fall_area, fall_entry)
 		travel.call(WorldPaths.scene_for(fall_area))
 		return
@@ -2664,13 +2663,18 @@ func respawn() -> void:
 	_pit_left = 0.0
 	_end_pit_fall()
 	_safe_cell = _entrance_cell
-	GameState.set_health(GameState.max_health())
+	var words: String = _fell_words(GameState.fall())
 	player.motor.place(_entrance_cell)
 	player.face(_entrance_facing)
 	update_room()
 	player.controls_enabled = not is_talking()
 	hud.flash()
-	hud.show_message(FELL_WORDS)
+	hud.show_message(words)
+
+
+## What he is told as he wakes from a fall that cost him `lost` coins.
+func _fell_words(lost: int) -> String:
+	return FELL_WORDS + (COINS_LOST_WORDS % lost if lost > 0 else "")
 
 
 ## Leaves through `exit`: records where the hero is going in GameState, then changes scene.
@@ -2877,7 +2881,7 @@ func save_and_leave(then: Callable) -> void:
 
 
 ## Writes the save with the hero where he stands. One lying fallen is saved as he would wake,
-## at the entrance and whole; one down a pit, on the ground he fell from; one on his way through
+## at the entrance and whole, his fall paid for; one down a pit, on the ground he fell from; one on his way through
 ## a door, on his way.
 func save_here() -> Error:
 	keep_what_lies()
@@ -2886,7 +2890,7 @@ func save_here() -> Error:
 		# changed: whoever asked for the save is leaving anyway.)
 		_dying = false
 		_travelling = true
-		GameState.set_health(GameState.max_health())
+		GameState.fall()
 		GameState.go_to(fall_area, fall_entry)
 	elif _dying:
 		respawn()

@@ -272,6 +272,19 @@ func is_exhausted() -> bool:
 func collapse() -> int:
 	start_next_day()
 	set_energy(energy_rules().wake_energy())
+	return _lose_coins()
+
+
+## The hero fell in a fight, or lost his last half heart in a pit (the wasteland pivot's decision
+## 7b, settled by N11): he wakes whole, today still, and some of his coins are gone, as many as a
+## collapse takes. Where he wakes is the area's to say. Returns how many coins he lost.
+func fall() -> int:
+	set_health(max_health())
+	return _lose_coins()
+
+
+## Takes the coins a collapse or a fall costs him, and returns how many they were.
+func _lose_coins() -> int:
 	var lost: int = energy_rules().coins_lost(item_count(COIN))
 	if lost > 0:
 		add_item(COIN, -lost)
