@@ -212,3 +212,75 @@ house; a shop or a favour at the waystation; safer roads once the lamps are lit;
 voices; a sign or a marker to the steading; any art (none is needed; PixelLab is not used unless a
 picture proves missing); anything on the pivot plan's "Not in the pivot" list; the parked loose ends
 (the sword's steps 3 and 4). The save stays version 7.
+
+# As built (2026-12-23 and 2026-12-24)
+
+**Every choice is a working choice, not the user's approval, and theirs to change.** Nobody has heard
+the tunes or played any of it by hand. No PixelLab generation was spent. The save is still version 7.
+
+## What changed in play
+- **Seven new tunes** (section 1), as planned. Title 50.5 s, Hearthvale 40.0, the steading 45.7 and by
+  night 48.0, the countryside 35.6, the Ploughlands 43.6, the night 45.7. All are a little quieter than
+  the baked tunes they stand in for. **The pack still plays** in the marsh, the quarry, the dungeons,
+  both boss fights and the ending, and its credit stays.
+- **How to play has ten pages and the tips are nineteen;** the tracker's first line ends in "west", and
+  a player who walks another way with nothing taken is told so once.
+- **The numbers settled** (`docs/progress/wasteland-balance-report.md` has the ten days and the reasons):
+
+| What | Before | After |
+|---|---|---|
+| Thirst, an hour | 2.5 | 4 |
+| Scrap at Tilda's | not bought | 1 chit |
+| A fall in a fight (decision 7b) | nothing | a tenth of his chits, 30 at the most |
+
+- **Three faults put right:** the title could freeze beside a save it couldn't read; a baked tune played
+  only its first fifth where the pack was missing; and two cells on the quarry's floor 6 were traps with
+  no way out.
+
+## What differs from the plan
+- **Two help pages' words:** "Fighting" ends "A fall wakes you at the entrance, a tenth of your chits
+  gone. On the dark roads, monsters are more and bolder at night."; "Searching and digging" says that
+  Tilda "buys spare Scrap".
+- **The ten days were played four times at four times life's speed, and four times again with the new
+  numbers,** not once at life's speed; two days and part of a third were played at life's.
+- **Day 7's Well** was made in three of the eight games only, on day 7 or 10: it wants a copper bar, and
+  the script buys the first building it has the makings of. The camp's Field Chest was not made. No game made a weapon or Shard Arrows at the workbench: the blades were measured apart.
+- **`tools/play_days.gd` found its own faults on the way** and works round them; none changed the game.
+
+## What fits badly
+- **Thirst is still gentle.** Four an hour makes a long day ask for three drinks. A person may still not
+  feel it; `per_hour` is the number to raise.
+- **Wire, Lamp Glass and clay pile up** for a player who makes no weapons and builds little.
+- **The first falls cost nothing,** since he has under ten chits then. After that a fall can cost more
+  than a day's bread.
+- **The help list is longer than its box** and scrolls: ten pages, five in sight.
+- **A save from before N11** may be shown the four new tips late.
+- **Floor 6's two archers** may shoot out over their shelves more. Not measured.
+
+## Tests and planted bugs
+2,079 tests pass headless. Fifty-seven bugs were planted one at a time in scratch copies: 53 caught at
+the first pass, one hung the game (the very freeze it brings back, so it counts as caught), three got
+through and the tests were made stricter; then all were caught.
+
+## What is still open in the whole pivot
+**For the user's ears and hands** (nobody has done these):
+- The seven tunes, and the pack's tracks, have not been heard by anyone.
+- Almost nothing of N2 to N11 has been played by hand: thirst, digging, building in the wilds, the
+  Ploughlands, the weapons, the new story and its ending. The user has seen a first walk.
+**The user's own words set aside by a working choice:** "Daylight only" and "the colours already there
+never change" (N2). The look, "dust", was never picked by the user's eye (N1).
+**Left as it is, and a choice to make one day:**
+- Nothing on the screen shows where a zone ends; half the Ploughlands is not zone.
+- A wall stops walkers only: blows, arrows and fliers pass, and a door is open to all.
+- No bed or roof in the wilds; 02:00 takes him home. A fire anywhere makes water easy.
+- Five hundred things to a map, and a full map takes 140 ms to load by night.
+- The relit lamps are for show: the night's monsters are as they were.
+- The gleaners stand still in a bare room, with no shop and no favour.
+- The journal can lag behind the story when a player goes to Bram first.
+**Looks that sit less well:** the Lampmoth and the Tamper are hard to see by day; the Spring Bow looks
+much like the Bow; both scrap blades are brown on brown; every roof of a kind has its patch in one spot;
+the Ploughlands have no furrows and borrow the marsh's huts and the ruin's stone; a few presents, likes and
+drops are still the cosy game's.
+**Parked by decision 20:** the sword plan's steps 3 and 4, and the approvals never recorded (the polish
+plan's step C, the energy bar of 300, the pack's music, the sword's step 2, the Ember Hollow's step 1).
+**Not in the pivot,** and not built: section 10 of `wasteland-pivot-plan.md`.
