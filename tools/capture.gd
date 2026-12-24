@@ -738,6 +738,24 @@ const SHOTS: Array = [
 	["420_eleven_friends", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n10:friends"],
 	["421_your_steading", &"homestead", Vector2i(30, 13), Vector2.DOWN, 0, "n10:plain"],
 	["422_the_favours_under_their_new_names", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n10:favours"],
+	# The wasteland pivot's N11: How to play page by page, and the four tips it added.
+	["423_how_to_play_controls", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:controls"],
+	["424_how_to_play_first_days", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:first_days"],
+	["425_how_to_play_water", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:water"],
+	["426_how_to_play_your_day", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:your_day"],
+	["427_how_to_play_searching", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:searching"],
+	["428_how_to_play_building", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:building"],
+	["429_how_to_play_farming", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:farming"],
+	["430_how_to_play_carrying", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:carrying"],
+	["431_how_to_play_fighting", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:fighting"],
+	["432_how_to_play_friends", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:friends"],
+	["433_tip_wrong_way", &"willowmere", Vector2i(3, 14), Vector2.RIGHT, 0, "tip:wrong_way"],
+	["434_tip_the_gleaners", &"ploughlands", Vector2i(4, 22), Vector2.RIGHT, 0, "tip:the_gleaners"],
+	["435_tip_scrap_blade", &"ploughlands", Vector2i(18, 22), Vector2.DOWN, 0, "tip:scrap_blade"],
+	["436_tip_the_spring_bow", &"ploughlands", Vector2i(18, 22), Vector2.DOWN, 0, "tip:the_spring_bow"],
+	# ...and what the ten days settled: Tilda buys scrap, and a fall costs a tenth of his chits.
+	["437_tilda_buys_scrap", &"shop", Vector2i(5, 4), Vector2.UP, 0, "n11:scrap"],
+	["438_what_a_fall_costs", &"quarry", Vector2i(11, 6), Vector2.DOWN, 0, "n11:fell"],
 ]
 ## What the hero of an "n9:" shot carries: the three scavenged weapons beside the old ones.
 const N9_ARMS: Array = [[&"wooden_sword", 1], [&"bow", 1], [&"arrow", 12], [&"plough_blade", 1], [&"harrow_pike", 1],
@@ -809,6 +827,12 @@ const TIP_MOMENTS: Dictionary = {
 	"searching": {},
 	"the_shovel": {"after": [[&"shovel", 1]]},
 	"the_camp": {"before": [[&"clay_wall", 6], [&"watch_fire", 1]], "seen": [&"the_shovel"]},
+	# N11's: on a road that isn't the steading's, on the Ploughlands before the camp is met, and
+	# with a scavenged blade or the Spring Bow taken in hand.
+	"wrong_way": {},
+	"the_gleaners": {},
+	"scrap_blade": {"after": [[&"plough_blade", 1]]},
+	"the_spring_bow": {"after": [[&"spring_bow", 1], [&"shard_arrow", 6]]},
 }
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -1040,6 +1064,14 @@ func _capture() -> void:
 			game_state.call(&"equip", &"bomb" if shot[5] == "bomb" else &"bow")
 		if shot[5] == "cook":
 			game_state.call(&"add_item", &"cherry_blossom", 4)
+		if shot[5] == "n11:scrap":
+			for item: Array in [[&"coin", 34], [&"turnip", 4], [&"copper_ore", 6], [&"scrap", 64], [&"wire", 12]]:
+				game_state.call(&"add_item", item[0], item[1])
+		if shot[5] == "n11:fell":
+			game_state.call(&"add_item", &"coin", 87)
+			game_state.call(&"damage", 99)
+			# The words the hall says as a hero who fell on a floor below wakes in it.
+			game_state.set(&"arrival_notice", "You wake up back at the entrance. You lost %d chits on the way." % int(game_state.call(&"fall")))
 		if shot[5] in ["shop_buy", "shop_sell", "meals"]:
 			# A purse and a harvest: enough to buy seeds, to sell, and to cook every dish.
 			for item: Array in [[&"coin", 34], [&"turnip", 4], [&"carrot", 2], [&"wheat", 6], [&"potato", 2], [&"pumpkin", 1], [&"mushroom", 3]]:
@@ -1328,6 +1360,10 @@ func _capture() -> void:
 			# One deal made, so the line that says so shows; and the cursor moved down the list.
 			counter.call(&"move_cursor", 3 if shot[5] == "shop_buy" else 1)
 			counter.call(&"confirm")
+			await _frames(2)
+		elif shot[5] == "n11:scrap":
+			scene.call(&"open_shop", &"tilda", &"sell")
+			scene.get(&"hud").get(&"shop_menu").call(&"move_cursor", 2)
 			await _frames(2)
 		elif shot[5] == "shop_ore":
 			scene.call(&"open_shop", &"tilda", &"sell")
