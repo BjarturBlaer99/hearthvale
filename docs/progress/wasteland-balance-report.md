@@ -36,8 +36,9 @@ to change.**
 - **Coins are scarce for a week, then come.** He went to bed with 1 to 17 chits on each of the first
   three days, and with 76 to 293 from day 9. The Coop stood ready to build on day 7 in one game, day 10
   in two, and not at all in one.
-- **Coal decides the quarry.** The furnace waits for it: with coal the Copper Pickaxe came on day 4,
-  without it on day 5 here, and as late as day 7 in the second four games.
+- **Coal sets the pace of the quarry.** The furnace waits for it: the Copper Pickaxe came on day 4 in
+  the three games that brought two coal or more out of the quarry on day 3, and on day 5 in the one
+  that brought none.
 - **Energy is never short.** The heaviest day cost 241 of 300. What stops him is his hearts.
 
 ## The ten days, with the numbers as they were
@@ -57,8 +58,8 @@ to change.**
 
 **What was found and used in ten days, a game:** scrap 100 and more (4 used), wire 31 to 41 (none
 used), Lamp Glass 11 to 20 (none), clay 74 to 87 (2 to 4), stone 45 to 66 used, wood 15 to 41 used.
-He dug about 30 cells a day, 3 energy each: digging was the largest cost of energy on seven days of
-the ten.
+He dug about 30 cells on most days, 3 energy each: digging was the largest cost of energy on eight or
+nine days of the ten.
 
 **Chits:** 551 to 702 came in over the ten days, about four in five of them from selling the harvest
 and the quarry's ore.
@@ -78,9 +79,8 @@ script only ever slashes, or only ever spins.
 | Plough Blade, spin | 30 | 18 | 54 |
 | Harrow Pike, spin | 21-28 | 6-7 | 32-45 |
 
-The Plough Blade fells no faster than the Iron Sword here, since most of these monsters take the same
-number of blows from either, and it costs twice the energy: it is a blade for a hero with no Iron
-Sword, or against the tougher ones. The Pike's spin is the best of the spins, and still twice its own
+The Plough Blade needed as many strokes as the Iron Sword here and twice the energy: against these
+monsters it is a blade for a hero with no Iron Sword. The Pike's spin is the best of the spins, and still twice its own
 slash's energy. **Neither shows a fault, so neither was touched.**
 
 ## Two faults of the game's found on the way, and put right
@@ -121,12 +121,15 @@ Four more games of ten days, the same way. The script was taught to sell the scr
 - **Thirst is nearer to mattering and still gentle:** a day out until dark now asks for three drinks,
   where it asked for one or two. A script that drinks at 60 hides most of it. If it is still not felt
   in the user's hands, `per_hour` is the number to raise.
-- **Scrap is a small, steady purse:** about a loaf's worth on an ordinary day, and 60 to 85 chits on
-  the day after the hulks.
+- **Scrap is a small purse:** a few chits on most days, and 53 to 68 on day 6, when the hulks at the
+  Ploughlands' far end are searched.
 - **A fall stings and doesn't ruin:** the first falls, on day 3 with a few chits, still cost nothing.
-- **The Copper Pickaxe came later in three of these four games (day 7).** I looked for the change
-  behind it and found chance: two of those three had no coal in the first five days, and the third
-  fell off the quarry early. But four games against four can't rule a small effect out.
+- **The Copper Pickaxe came later in three of these four games: day 7, where it had been day 4 or 5.**
+  Each had its own cause. In one he found no coal in the quarry. In one he left the quarry after its
+  first floor on day 3. **In the third he had the chits for a Silo on day 4, and its kit took the two
+  copper bars the pickaxe wanted:** the script builds as soon as it can pay, and the scrap he had sold
+  may have helped him to it. So some of this may come from the change; four games against four can't
+  tell. A person chooses which to make first.
 
 ## Seen, and left as it is
 
