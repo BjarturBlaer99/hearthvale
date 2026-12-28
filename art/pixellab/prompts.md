@@ -1501,3 +1501,15 @@ object is still marked "review" on PixelLab: nothing was selected or dismissed t
   beside them. The white flash row is made from the shapes.
 - **Not used:** P1's other 61 (among them Maud with a wrench or a sack, Nell with a hammer, Hod
   with a pickaxe or a lantern: kept as spares, and none with a tool was wanted).
+
+## The old city: concept pictures (2026-12-28; `docs/progress/old-city-plan.md`)
+
+What the look aims at; **none is in the game.** Three calls of `create_image_pixen`, 1 generation each
+(3 spent; 3,041 left), 640x360, high top-down, highly detailed, seed 11, no palette. Raw output under
+`art/pixellab/old-city/concepts/`.
+
+| Call | Words | Job | File |
+|---|---|---|---|
+| OC1 | "top-down pixel art game scene, a street in a dead old brick city taken over by survivors: worn four-storey brick tenements with flat tar roofs, parapets and rusted fire stairs, boarded shop fronts with faded awnings, cracked grey cobbles with tram rails, a rusted old tram standing dead in the road, bent iron street lamps, patched with scrap metal and planks, dusty pale evening light, muted tan, brick red and slate colours, a small grey tabby cat adventurer in a blue cape walking up the street" | `6b4ac6d8-a422-4659-85e5-4ad0f81e662d` | `street.png` |
+| OC2 | "top-down pixel art game scene, inside a sealed underground shelter of riveted green-grey steel: a great round steel plug door with a hand wheel and two round amber lamps like eyes, standing half open, steel plate floor with a worn painted copper stripe, pipes along the walls, rows of bunk beds, a dead tiled canteen, dim amber lamps, moss and roots breaking in through a crack, a small grey tabby cat adventurer in a blue cape before the door, no writing, no numbers" | `de00de92-f378-47d3-ae5d-3d74e68ddfda` | `hollow_door.png` |
+| OC3 | "top-down pixel art game scene, a hidden garden growing in the great hall of an abandoned underground steel shelter: a single small tree in pink blossom under a shaft of daylight from a broken skylight, planter beds gone wild, riveted steel walls with pipes, rows of small round cat-sized doors along the walls, a painted mural of a sun, dim amber lamps, a small grey tabby cat adventurer in a blue cape looking up at the tree, quiet and hopeful, no writing" | `ebdb1ae5-cfee-4dd7-b07e-cb806f7cb859` | `garden_hollow.png` |

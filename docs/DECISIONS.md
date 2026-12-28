@@ -3004,3 +3004,15 @@ fnished". **Every line here is a working choice, not the user's approval, and th
 - **The archers' cells on the quarry's floor 6 stand level with their shelves:** they were holes a
   hero could hop into and never leave. A fault put right, not a balance change, though those two may
   now shoot out over the edge more.
+
+## The old city and the Hollows (2026-12-28; `docs/progress/old-city-plan.md`)
+The user's request, word for word: "i want the game to be very similiar to fallout so the dungeons are
+vaults and the buildings are from an old city suprise me". **The request is theirs; every choice of how
+is a working choice, not their approval, and theirs to change.**
+- **Sealed underground shelters are in,** which sets aside a line of the pivot's own list ("numbered
+  shelters ... in any form"). They are called Hollows, have names and no numbers, and share no name,
+  door, colour, mascot or screen with the game the user named. The rest of that list stands.
+- **Hearthvale is the last lit street of an old brick city** (trams, about 1920), not a farming village.
+- **The four dungeons keep their ids, rooms, puzzles, monsters, numbers and saves;** their pictures, shown
+  names and words change.
+- **One new area is proposed (the Tabby Hollow) and waits for the user's word.**
