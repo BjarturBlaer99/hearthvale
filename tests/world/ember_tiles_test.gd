@@ -8,8 +8,7 @@ const TILESET: String = "res://world/tiles/greybox_tiles.tres"
 
 
 func test_the_new_tiles_are_at_the_end_of_the_atlas() -> void:
-	# (The farm's own copies of the house tiles are four rows after them, since the old city.)
-	assert_int(GreyboxTiles.ROWS).is_equal(44)
+	assert_int(GreyboxTiles.ROWS).is_equal(40)
 	assert_that(GreyboxTiles.coords(GreyboxTiles.LAVA)).is_equal(Vector2i(0, 38))
 	assert_that(GreyboxTiles.coords("basalt_floor")).is_equal(Vector2i(4, 38))
 	assert_that(GreyboxTiles.coords("basalt_solid")).is_equal(Vector2i(5, 38))

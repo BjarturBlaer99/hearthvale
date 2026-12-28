@@ -1513,28 +1513,3 @@ What the look aims at; **none is in the game.** Three calls of `create_image_pix
 | OC1 | "top-down pixel art game scene, a street in a dead old brick city taken over by survivors: worn four-storey brick tenements with flat tar roofs, parapets and rusted fire stairs, boarded shop fronts with faded awnings, cracked grey cobbles with tram rails, a rusted old tram standing dead in the road, bent iron street lamps, patched with scrap metal and planks, dusty pale evening light, muted tan, brick red and slate colours, a small grey tabby cat adventurer in a blue cape walking up the street" | `6b4ac6d8-a422-4659-85e5-4ad0f81e662d` | `street.png` |
 | OC2 | "top-down pixel art game scene, inside a sealed underground shelter of riveted green-grey steel: a great round steel plug door with a hand wheel and two round amber lamps like eyes, standing half open, steel plate floor with a worn painted copper stripe, pipes along the walls, rows of bunk beds, a dead tiled canteen, dim amber lamps, moss and roots breaking in through a crack, a small grey tabby cat adventurer in a blue cape before the door, no writing, no numbers" | `de00de92-f378-47d3-ae5d-3d74e68ddfda` | `hollow_door.png` |
 | OC3 | "top-down pixel art game scene, a hidden garden growing in the great hall of an abandoned underground steel shelter: a single small tree in pink blossom under a shaft of daylight from a broken skylight, planter beds gone wild, riveted steel walls with pipes, rows of small round cat-sized doors along the walls, a painted mural of a sun, dim amber lamps, a small grey tabby cat adventurer in a blue cape looking up at the tree, quiet and hopeful, no writing" | `ebdb1ae5-cfee-4dd7-b07e-cb806f7cb859` | `garden_hollow.png` |
-
-## The old city, step 1 and what step 2 is made of (2026-12-28; `docs/progress/old-city-plan.md`)
-
-Five calls, 10 generations each: **50 spent, about 2,991 left.** Raw output under
-`art/pixellab/old-city/` (`T1`, `T2`: `tile_00` to `tile_15`; `O1` to `O3`: `frame_00` to `frame_63`).
-No palette in any call; nothing picked or dismissed on PixelLab's side; none failed.
-
-| Call | Tool and settings | Words | Id |
-|---|---|---|---|
-| T1 | `create_tiles_pro`, 16 px, seed 11, style pictures the game's own wall, chapel stone, slate and window tiles | "Tiles for a tiny weathered survival RPG in a dead old brick city of the 1920s, muted dusty colours, chunky readable shapes, soft quiet contrast, no writing": 1 brick wall, 2 sash window, 3 iron fire stair, 4 boarded shop front, 5 shop front with a pane, 6 green tenement door, 7 soot-dark stone, 8 pointed church window, 9 cobblestones, 10 tar roof, 11 roofing felt, 12 rusted corrugated iron, 13 checkered tiles, 14 floor boards, 15 peeling wallpaper, 16 stone cornice | `dad592e2-9e05-4188-b6fb-1435934df97d` |
-| T2 | the same, style pictures wall, chapel stone, slate | "a sealed underground shelter of riveted green-grey steel": 1 riveted wall, 2 wall with two copper pipes, 3 wall with a vent, 4 a thick wall's top, 5 floor plates, 6 floor with a worn copper stripe, 7 rusted floor, 8 iron grating, 9 steel stairs, 10 torn floor edge over a pit, 11 floor hatch, 12 sliding door with a keyhole, 13 cream canteen tiles, 14 moss and roots in a crack, 15 shutter bars, 16 cracked concrete | `3eb39b53-db4a-4391-a4af-1da14dc1b516` |
-| O1 | `create_1_direction_object`, 64 of 16 px, style pictures the game's crate, keg, lamp and stool | "old city small things": street lamps, dustbins, milk crates, brick stacks, planks, hydrants, bollards, railings, chimney stacks with pots, water tanks, a flat's furniture | `844e02a8-bd5d-414e-818b-0dbef552959e` |
-| O2 | the same, 64 of 32 px, style picture the well | "old city large things": street pumps, a great round steel door with a hand wheel and two round amber lamps like eyes (lit and dead), pipe columns, bunks, shelves of tins, machines | `a4acc168-eacc-4772-905d-8df15dfc4e47` |
-| O3 | the same, 64 of 16 px, style pictures crate, keg, lamp | "hollow small things": lockers, tins, jars, shelter lamps lit and unlit, steel crates on runners, red and blue signal lamps, floor switches, small round doors with eyes lit and dead, steel doors with a copper lock, wall switches | `33f7047f-fb0c-42ff-917f-1d495396b145` |
-
-**Fitted (step 1)** by `city_build.py` (kept with the session's notes): tiles moved to the dusty palette
-by lightness alone (N2's dusting turned the bricks golden and the steel olive), objects lifted and dusted
-as before. **What became what:** T1/1 the brick, in four colours by its own light and dark; T1/2 the sash
-window's frame, its glass redrawn where the night's light is; T1/3 the fire stair; T1/6 the door; T1/7 the
-chapel's stone; T1/10 to 12 the three roofs' surfaces; T1/13 the checkered floor where the rug was; T1/14
-the boards; T1/15 the paper's stripes, redrawn. By script from those: every roof's parapet, coping and
-cornice, the shop fronts round the old glass, the setts, the corners. O1: 0 the lamp (its hood and glass a
-size up; the dead lamp is the same post, its hood hanging), 6 the dustbin, 10 the milk crate, 12 the bricks,
-15 the planks, 23 the bucket, 30 and 31 the chimneys, 32 the water tank, and the furniture 7, 36, 39, 42, 44, 49,
-50, 57, 58, 61, 63; the railings and the roofs' hatch and vent are drawn by the script. O2: 5 the pump. **Not used:** T1/4, 5, 8, 9 and 16, whose shapes did not fit their cells.

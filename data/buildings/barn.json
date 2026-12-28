@@ -17,7 +17,7 @@
 		]
 	},
 	"look": [
-		[0, 0, 6, 2, "roof_clay"],
+		[0, 0, 6, 2, "roof"],
 		[0, 2, 6, 2, "barn_wall"],
 		[3, 2, 1, 1, "barn_loft"],
 		[3, 3, 1, 1, "barn_door"]

@@ -285,22 +285,6 @@ Columns: 16
 # camp: 2 colours added for the walls, the door, the field chest and the watch fire (wasteland N7, 2026-12-22), what they draw far from the 265 above
  77  26   2	4d1a02
 239 137  36	ef8924
-# old city: 15 colours added for the brick houses, their flat roofs, the cobbles and the flats (the old city, step 1, 2026-12-28), what they draw far from the 267 above
- 58  48  42	3a302a
- 74  61  53	4a3d35
- 91  83  75	5b534b
- 92  90  72	5c5a48
-124  80  64	7c5040
- 95 107  84	5f6b54
-125  98  72	7d6248
-140  90  71	8c5a47
-122 109  95	7a6d5f
-152 101  81	986551
-143 154 120	8f9a78
-169 183 180	a9b7b4
-185 184 147	b9b893
-205 191 168	cdbfa8
-195 205 198	c3cdc6
 # hud: 11 colours of the palette as it was before the wasteland's remap, kept as they were for what the HUD draws in code (the hearts, the energy bar, the item bar's slots)
  84 201  60	54c93c
 254 230 178	fee6b2
