@@ -6,48 +6,84 @@ main"). **Part 2 is the big game**, kept as it stands; its text is unchanged.
 # Part 1: the main game
 
 ## What it is
-A grey tabby cat in a blue cape has an old bunker for a home, a garden under it, and a dead city outside his
-round door. The engines that ran the city stopped taking orders forty years ago, and some still walk. He finds
-water, grows food, searches what is left, mends his place, makes friends of the three people who stayed, and
-stops the thing that keeps the engines going. A small game, finished and polished. Weary but hopeful.
+A world of cats, in the very distant future; there are no humans. A nuclear war, the Bright War, burned the
+world above. A grey tabby cat in a blue cape got into the bunker Tabbyhollow with a few others, and the round
+door held. Outside are savage cats who lived through the war, monsters and strange beings. He goes out for what
+the bunker needs, grows food under it, makes friends of his crew, and brings back the light of the garden.
+**The goal is to restore society, beginning inside the bunker:** to turn a shelter for four cats into a home for
+nine. A small game, finished and polished. Weary but
+hopeful.
+
+The story is the user's (2026-12-28; their words are in `docs/progress/cat-world-plan.md`); its names and
+details are working choices. **It is built in four steps, and this part describes what is in the game now, after
+step 2 and the first two of step 3's three pieces.** Still to come, each on the user's word: the last of the works that
+turn the bunker into a home for nine, with a feast for an ending (`docs/progress/society-plan.md`); new places for
+missions.
 
 **It looks like the user's three pictures** (`art/pixellab/old-city/concepts/`): one for each zone. Every
 picture is drawn by hand, by script; no PixelLab.
 
 ## The three zones
-- **The bunker**, his home: the workshop (stove, workbench, furnace), the bunk room (his bunk, the rain
-  barrel, a chest) and the room of the great round door. A battery crate pushed onto a plate opens the stairs
+- **The bunker**, his home: the workshop (stove, the food pot, workbench, furnace), the bunk room (his bunk, the rain
+  barrel, a chest, the box the crew fill), the room of the great round door, with Tilda's shelves and the plan table, and,
+  once the rubble is cleared, the closed room with beds and a sick bed. The crew
+  live here. A battery crate pushed onto a plate opens the stairs
   to the garden.
-- **The garden**, down the green stairs: a cherry tree under a painted sun, 14 beds, a nest for two hens.
-- **The street**, outside the great door: brick houses, a dead tram, lamps, Tilda's shop. At the west end his
-  door; at the east end a fallen house to mine and the great heap. Over the road a bare lot, the one place he
-  can dig and build.
+- **The garden**, down the green stairs: a cherry tree under a machine sun that has gone out, 14 beds, a nest
+  for two hens.
+- **The street**, outside the great door: old brick houses with signs of light, a fallen hover tram, supply pods,
+  lamps, empty shops, and dead towers behind the roofs. At the west end his door; at the east end a fallen
+  house to mine and the great heap. Over the road a bare lot, the one place he can dig and build.
+
+## The loop
+Choose a work at the plan table, go out with one of the crew for what it needs, bring it home and build it. The bunker
+changes, somebody new may move in, and he can do something he could not do before. The works come in
+parts, and a part opens when the one before it stands:
+- **A roof that holds:** the table itself, water in the pipes (the garden waters itself), and the kitchen (Hazel moves in
+  and cooks a hot dish each morning).
+- **Light and fire:** the star forge (bars at once; Soot, who was a stray, comes to its light and carries things in), the
+  closed room (one more heart, beds, and Fern, who mends whoever is hurt), and the garden's sun, which is open from the
+  start (crops are ripe a day sooner).
+- **A home:** not built yet.
+
+**The food pot** (the user: "With the food pot") gives the days their need: each cat eats one portion a night, himself
+among them. If there isn't enough, nobody works until he has filled it; nobody starves. Tins, crops and dishes fill it,
+cooked food more than raw; raw berries and mushrooms don't.
 
 ## A day
 Six in the morning to two at night, in 14 minutes; the clock waits while a list or a conversation is open.
-Lamps from half past six in the evening; from eight it is night, and more engines walk. Sleep ends the day and
+Lamps from half past six in the evening; from eight it is night, and more walks the street. Sleep ends the day and
 saves. Awake at two, or with no energy or no hearts left, he wakes at home the next morning with half his
 energy and a tenth of his chits gone (30 at the most).
 
 - **Energy** (300): work, blows and running spend it; food and sleep give it back.
 - **Water** (100): 4 an hour and 10 a night; work costs a thirsty cat more. The flask fills at the barrel.
-- **Hearts** (4 to begin with, one more to find): lost only to engines and bombs; food gives them back.
+- **Hearts** (4 to begin with, two more to earn and one with the closed room): lost only to enemies and shock charges; food
+  gives them back, and so does Fern.
 
 ## What he does
-- **Fights:** a blade with a slash, a heavy blow, a spin and a lunge; a bin-lid shield; a bow; bombs. The
-  Sweeper rears back before it bites, the Lamp Moth dives by night, the Tram Ram is open only when it has run
-  into something. **The Night Clock**, the boss, must wind itself: strike then. What he breaks on it stays
-  broken.
+- **Fights:** an arc blade with a slash, a heavy blow, a spin and a lunge; a force shield; a pulse caster that
+  shoots light; shock charges. The **stray**, a savage cat, crouches before it leaps, and when beaten drops what
+  it carries and runs: it is a cat, so it is not killed. The **shimmer** dives by night. The **shardback**, a
+  beast with glass on its back, is open only when it has run into something. **The Tall One**, the boss, has to
+  sit down: strike then. What he has hurt on it stays hurt.
 - **Grows:** clear, till, sow, water, pick: turnips, carrots, pumpkins. Two dry mornings wither a crop.
-- **Finds:** heaps, trunks and bins to search, beams to cut, ore to mine, the lot to dig, things to gather.
-- **Makes:** 7 dishes, 8 things at the workbench, 2 kinds of bar, and 7 things to set down on the lot.
-- **Meets people:** Old Bram, Tilda and Pip. A talk and a present a day make friends, and friends teach him
-  dishes. Four skills make work cheaper: fighting, gardening, scavenging, cooking.
+- **Finds:** heaps, supply pods and bins to search, beams to cut, ore to mine, the lot to dig, things to gather.
+- **Makes:** 7 dishes, 7 things at the workbench, 2 kinds of bar, and 7 things to set down on the lot.
+- **Has a crew:** Old Bram, who kept the trams flying; Tilda, who keeps the stores; Pip, who is young and
+  found the hens; Hazel, who comes when there is a kitchen, and cooks; Soot, who was a stray; and Fern, who mends the hurt. The
+  last three don't come along outside. A talk and a present a day make friends, and friends teach him dishes. They work by day, sit
+  together in the evening and sleep at night. The first three each do one of two kinds of work, as he asks, and what they made
+  lies in a box by his bunk in the morning.
+- **Doesn't go alone:** one of the crew comes along when asked, and does no work that day. Tilda hits hard, Old
+  Bram shoots from afar, Pip is quick and picks things up. Strays go for whoever is nearer. One who has had enough
+  sits down a while and gets up again.
+- **Learns:** Four skills make work cheaper: fighting, gardening, scavenging, cooking.
 
 ## The story
-"A Place to Stay": take up the blade, open the garden, grow something, go out, stop three engines for Old
-Bram, stop the Night Clock, and carry its mainspring down to the painted sun, which turns again. Then play
-goes on. Four errands beside it: Tilda's turnips, Pip's hens, Old Bram's stew, and the strongbox under the
+"The Sun Below": take up the blade, open the garden, grow something, speak to Old Bram, go out, drive off three wild things for Old
+Bram, stop the Tall One, which swallowed the core of the garden's sun, and carry the core down. The machine sun
+comes up under the stone and the cherry tree fills with blossom. Then play goes on. Six errands beside it: a roof that holds, not going alone, Tilda's turnips, Pip's hens, Old Bram's stew, and the strongbox under the
 great heap.
 
 **The numbers are in `prototype/data/`.** None of them is settled by the user yet.

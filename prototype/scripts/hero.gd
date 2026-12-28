@@ -43,6 +43,7 @@ var _back: Sprite2D
 var _front: Sprite2D
 var _mat: ShaderMaterial
 var lamp: PointLight2D
+var _drone: Sprite2D
 
 
 func _init() -> void:
@@ -161,7 +162,7 @@ func hold_up(id: String, text: String = "", then: Callable = Callable()) -> void
 		st.news.emit(text, id)
 
 
-## Something hits him. from: where it comes from; by: the engine, to tell when its blow is stopped.
+## Something hits him. from: where it comes from; by: whose blow it is, to tell when its blow is stopped.
 func struck(halves: int, from: Vector2, shove: float, by: Foe) -> bool:
 	if safe > 0.0 or doing in [FALLEN, HOLD, STILL] or guard > 0.0:
 		return false
@@ -172,7 +173,7 @@ func struck(halves: int, from: Vector2, shove: float, by: Foe) -> bool:
 		st.spend("block")
 		st.count_deed("block")
 		Sound.play("clink")
-		zone.fx.burst(position + ahead() * 14.0 + Vector2(0, -20), ["ffffff", "ffe28a"], 6, 90.0)
+		zone.fx.burst(position + ahead() * 14.0 + Vector2(0, -20), ["ffffff", "8af0ff", "3fd8e0"], 8, 90.0)
 		if by != null:
 			by.stopped()
 		return false
@@ -308,7 +309,7 @@ func _swing_on(want: Vector2, delta: float) -> void:
 		if attack == "lunge":
 			zone.fx.burst(position, ["b9b6ae", "8d8b86"], 6, 60.0, 30.0)
 		else:
-			zone.fx.trail(c, blade_angle(0.05), blade_angle(1.0), 14.0, 34.0 if sword == "rusty_sword" else 38.0, Color("eaf6f4"), length * 0.7)
+			zone.fx.trail(c, blade_angle(0.05), blade_angle(1.0), 14.0, 34.0 if sword == "rusty_sword" else 38.0, Color("ffd9a0") if sword == "rusty_sword" else Color("9af4ff"), length * 0.7)
 	if t >= 1.0:
 		var was: String = attack
 		if next_heavy:
@@ -414,6 +415,8 @@ func _show_held() -> void:
 	s.flip_h = false
 	s.rotation = 0.0
 	s.offset = Vector2.ZERO
+	s.modulate.a = 1.0
+	_show_drone()
 	match doing:
 		SWING: _blade(s, sword, blade_angle(time / length))
 		CHARGE:
@@ -432,11 +435,9 @@ func _show_held() -> void:
 				s.flip_h = flipped()
 				s.position = _paw() + Vector2(-13 + (6 if not flipped() else -6), -14)
 		BOW:
-			s.visible = true
-			s.texture = Art.icon("bow")
-			var h: Vector2 = _paw("far")
-			s.rotation = ahead().angle()
-			s.position = h + Vector2(-13, -13).rotated(s.rotation)
+			_blade(s, "bow", 0.0 if flipped() else rad_to_deg(ahead().angle()))
+			s.flip_h = flipped()
+			s.position = _paw("far") - Vector2(31 if flipped() else 32, 32)
 		HOLD:
 			_front.visible = true
 			_front.texture = Art.icon(hold_icon)
@@ -444,8 +445,26 @@ func _show_held() -> void:
 		FREE:
 			if blocking:
 				s.visible = true
-				s.texture = Art.icon("shield")
-				s.position = _paw() + Vector2(-13, -13) + ahead() * (3.0 if guard <= 0.0 else 0.0)
+				# a wall of light before him; it gives a little when something breaks on it
+				s.texture = Art.piece("held/shield", Rect2({"down": 0, "up": 48, "side": 96}[way()], 0, 48, 48))
+				s.flip_h = flipped()
+				s.position = Vector2(-24, -46) + ahead() * Vector2(19.0, 9.0) - ahead() * (0.0 if guard <= 0.0 else 3.0)
+				s.modulate.a = 1.0 if guard > 0.0 else 0.82 + 0.12 * sin(time * 9.0)
+
+
+## The lamp drone keeps at his shoulder, wherever he is.
+func _show_drone() -> void:
+	if st.count("lantern") == 0:
+		return
+	if _drone == null:
+		_drone = Sprite2D.new()
+		_drone.position = Vector2(-16, -44)
+		_drone.material = Art.bright_material()
+		add_child(_drone)
+	var beat: float = Time.get_ticks_msec() / 1000.0
+	_drone.texture = Art.piece("held/drone", Rect2(16 if fmod(beat, 0.8) > 0.4 else 0, 0, 16, 16))
+	var at: Vector2 = Vector2({"left": 16.0, "right": -16.0, "down": -17.0, "up": 17.0}[face], -43.0 + sin(beat * 2.4) * 2.0)
+	_drone.position = _drone.position.lerp(at, 0.12)
 
 
 func _blade(s: Sprite2D, id: String, angle: float) -> void:

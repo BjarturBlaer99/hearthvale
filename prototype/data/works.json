@@ -1,0 +1,154 @@
+{
+ "most": 9,
+ "parts": [
+  {
+   "name": "A roof that holds",
+   "works": [
+    "table",
+    "water",
+    "kitchen"
+   ]
+  },
+  {
+   "name": "Light and fire",
+   "works": [
+    "forge",
+    "room",
+    "sun"
+   ]
+  },
+  {
+   "name": "A home",
+   "works": [
+    "light",
+    "school",
+    "feast"
+   ]
+  }
+ ],
+ "works": {
+  "table": {
+   "name": "The plan table",
+   "needs": {
+    "scrap": 6,
+    "wire": 2,
+    "part": 1
+   },
+   "about": "Every pipe and wire of the bunker is drawn in it. Mend it, and you can choose what to build.",
+   "stand": [
+    802,
+    304,
+    "right"
+   ],
+   "done": [
+    "The glass goes warm under your paws, and the whole bunker stands up out of it in light.",
+    "Four rooms, a garden and a door. It was made for a great many more than four."
+   ]
+  },
+  "water": {
+   "name": "Water in the pipes",
+   "needs": {
+    "copper_bar": 1,
+    "clay": 6,
+    "wire": 3
+   },
+   "about": "Clean water, down to the garden. Every bed that is tilled waters itself, every morning.",
+   "stand": [
+    372,
+    304,
+    "left"
+   ],
+   "done": [
+    "Something coughs in the wall. Then it runs, clear and cold, and it goes on running.",
+    "The beds in the garden will water themselves from now on."
+   ]
+  },
+  "kitchen": {
+   "name": "The kitchen",
+   "needs": {
+    "stone": 12,
+    "clay": 8,
+    "scrap": 12,
+    "glass": 1
+   },
+   "about": "White tiles, a shelf and proper pans. A hot dish every morning, once there is somebody to cook it.",
+   "who": "It can be smelled from the street.",
+   "stand": [
+    122,
+    250,
+    "left"
+   ],
+   "done": [
+    "The tiles are on the wall, and the pans hang where a cook would want them.",
+    "The smell goes up through the vents and out over the street. Somebody is bound to notice."
+   ]
+  },
+  "forge": {
+   "name": "The star forge",
+   "needs": {
+    "iron_bar": 3,
+    "part": 6,
+    "stone": 16
+   },
+   "about": "A small fire that never goes out, where the old furnace stands. A bar is ready at once, not the next morning.",
+   "who": "Somebody out in the dark will see its light.",
+   "stand": [
+    252,
+    246,
+    "up"
+   ],
+   "done": [
+    "You shut the glass on it and count to three, and the whole workshop goes gold.",
+    "There is a star in there, about the size of a turnip. It will still be burning when you are old."
+   ]
+  },
+  "room": {
+   "name": "The closed room",
+   "needs": {
+    "bomb": 3,
+    "wood": 20,
+    "fibre": 40,
+    "scrap": 15
+   },
+   "about": "Behind the rubble at the end of the walkway there is a fourth room, with beds. One more heart for you, and whoever sits down in a fight is up in half the time.",
+   "who": "It won't be a quiet job. Somebody will hear.",
+   "heart": true,
+   "stand": [
+    1116,
+    292,
+    "up"
+   ],
+   "done": [
+    "Three bangs, and a great deal of dust. Then a door that nobody has gone through since the war.",
+    "Four beds, and a heart on the wall. You feel stronger for knowing that they are there."
+   ]
+  },
+  "sun": {
+   "name": "The garden's sun",
+   "needs": {
+    "spring": 1,
+    "copper_bar": 2,
+    "wire": 4
+   },
+   "flag": "sun_wound",
+   "open": true,
+   "hand": "Set the core in the machine sun yourself, down in the garden.",
+   "about": "The Tall One carries the sun core. Take it back, and set it in the machine sun in your garden. Then everything there is ripe a day sooner."
+  },
+  "light": {
+   "name": "The light over the door",
+   "later": true,
+   "about": "One light, over the great door, to be seen all over the city."
+  },
+  "school": {
+   "name": "The school",
+   "later": true,
+   "about": "A lit board, a low table and some books, for whoever is young enough."
+  },
+  "feast": {
+   "name": "The feast",
+   "later": true,
+   "about": "Everybody at one table, under the cherry tree."
+  }
+ }
+}

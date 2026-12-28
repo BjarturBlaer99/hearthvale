@@ -115,17 +115,6 @@
    }
   },
   {
-   "makes": "drip",
-   "name": "Drip Line",
-   "icon": "watering_can",
-   "flag": "drip",
-   "needs": {
-    "copper_bar": 2,
-    "wire": 3
-   },
-   "about": "Waters every bed in the garden, every morning."
-  },
-  {
    "makes": "iron_sword",
    "needs": {
     "iron_bar": 3,

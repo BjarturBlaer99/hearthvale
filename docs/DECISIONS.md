@@ -3044,3 +3044,63 @@ carried out is working choices, theirs to change:**
   game out of the way, for a tidier path and nothing the player sees.
 - **Its project keeps its first name** (`config/name`), because the saves' folder is called after it.
 - **It stays at three zones** until the user asks for more, as they first asked.
+
+## The cat world (2026-12-28; `docs/progress/cat-world-plan.md`)
+The user asked for a new story (their words are in the plan), then "create concept art fyrst", and chose "Old
+street, future ruins", "In new places too" and "One comes with you". After the pictures: "Yes, build it".
+**Those are theirs; what follows are working choices, not their approval, and theirs to change.**
+- **Two old rules are lifted by their story:** a nuclear war is now the cause, and far-future weapons that shoot
+  are in. The rest of the list of what is not taken from other games stands.
+- **Built in four steps, each shown before the next,** not all at once: the save must keep loading, and they can
+  turn it at each step.
+- **The new enemies keep the old ones' ways of fighting,** timing, reach and numbers. Only what they look like and
+  are called is new, so the fights are as they were when the user played.
+- **Ids, flags and quest steps keep their old names,** so a save from before the story goes on and
+  `State.VERSION` stays 1. The price is that `sweeper` means the stray, `clock` the Tall One, and so on.
+- **A beaten stray runs away.** It is a cat, and the goal is to bring cats together, so it is not killed.
+- **The garden's sun is a machine that has gone out,** and its core is in the Tall One: the old ending, told anew.
+- **The bunker's rooms are left as they were,** because step 3 rebuilds them.
+
+## 2026-12-28 — The crew at home, and the one who comes along (step 2 of the cat world)
+
+The user: "start on the crew in the bunker", after choosing "One comes with you". **What follows are working
+choices, not their approval, and theirs to change.**
+- **Whoever comes along does no work that day,** so asking them is a choice and not only a gain.
+- **Nobody of the crew dies.** They sit down and get up again, because the goal is to bring cats together.
+- **Only strays go for the crew.** The other three enemies keep their fights with him as the user played them.
+- **They go for the shardback and the Tall One only when a blow can hurt those,** so a companion never clinks away
+  and never wakes the shardback into a charge he did not ask for.
+- **They are never in his way:** he walks through them, and a door or a heap comes before them under his hand. At
+  home they are solid where they stand, never where something must be used; a check walks every hour.
+- **They walk home by set points through the rooms,** not by finding their way: three rooms and a stair need no more.
+- **The great door waits until he has spoken to Old Bram,** who used to give the shield out in the street.
+- **Saves go to version 2.** "Speak to Old Bram" and "look outside" changed places in the main quest; an older save on
+  either goes to the one it still has to do, and later ones stay where they are.
+
+## 2026-12-28 — The plan table, the kitchen and the food pot (step 3 of the cat world, the first piece of three)
+
+The user asked "what is the goal of the game and what is the game loop?", said "Yes, draw it up" to the proposal and
+"With the food pot" to building it. **What follows are working choices, not their approval, and theirs to change.**
+- **Three pieces, each played before the next.** They have seen the loop only on paper; it can turn at each piece.
+- **An empty pot stops the work and hurts nobody.** The need should send him out, not punish him for a bad day.
+- **Raw berries and mushrooms don't fill the pot.** Counted, they alone fed everybody and the garden was for nothing.
+- **Hazel's hot dish counts as one portion,** so it can't be put back in the pot to feed everybody for nothing.
+- **The works still to come are on the plan from the start,** so the goal can be seen; they say they are not ready.
+- **The water is a work, not a thing made at the bench,** and a save that had the old pipes keeps the water.
+- **Bram tells of the plan after the Tall One,** so the first day stays as it was when the user played it.
+- **Saves go to version 3.** An older one gets a pot with 12 portions, and the errand if Old Bram has told of the Tall One.
+
+## 2026-12-28 — The star forge, the closed room and the sun (step 3 of the cat world, the second piece of three)
+
+The user, asked whether to play the first piece before more was built: "Build the next group". **What follows are working
+choices, not their approval, and theirs to change.**
+- **A part of the plan opens when the one before it stands,** as the plan they were shown says; the sun is open from the start.
+- **The sun takes 2 copper bars and 4 glow wire,** as shown. He is told before he needs them, and never loses the core over it.
+- **The star forge still takes ore and a power cell for each bar.** What it saves is the night.
+- **Soot was a stray:** the first sign that those outside can come in. He carries, for all to see, and what he drags in is what
+  the third part will want.
+- **Fern mends when spoken to,** as often as he likes, and gives nothing else. A medicine to carry would be a new thing to
+  look after, which nobody asked for.
+- **Both come the morning after their work,** as Hazel did, and wait at the door until they are spoken to.
+- **Whoever sits down is up in half the time once there is a sick bed,** as shown ("up sooner").
+- **Saves go to version 4,** so that a game with the first part done is given the new errand.

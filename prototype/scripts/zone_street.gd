@@ -1,11 +1,15 @@
 class_name ZoneStreet
 extends Zone
-## The city outside his door: one street, its dead tram, its lamps, and the bare lot over the road.
+## The city outside his door: one old street, what the war left of the late days in it, the dead towers behind,
+## and the bare lot over the road.
 
 const DOOR := Vector2(304, 246)
 const LOT := Rect2(24, 460, 1872, 96)
 const NIGHT := Color(0.34, 0.38, 0.62)
 const CLOCK_AT := Vector2(1660, 366)
+## The signs and the burned places that give light of their own, and its colour (art_src/street.py draws them).
+const SHINING: Array = [[52, 186, 62, "9d6bf0"], [304, 176, 66, "ffc060"], [454, 186, 62, "ff7ab0"], [531, 186, 60, "6fe8f0"], [753, 186, 62, "ffb060"], [891, 186, 60, "80f0a0"], [1337, 190, 74, "6fe8f0"], [1462, 187, 62, "ffb060"], [1846, 186, 60, "9d6bf0"],
+	[127, 112, 48, "ff7ab0"], [829, 110, 48, "6fe8f0"], [1167, 108, 48, "9d6bf0"], [1414, 106, 48, "ff7ab0"], [742, 398, 52, "a0f070"], [212, 388, 46, "a0f070"], [1290, 410, 56, "a0f070"], [1690, 330, 50, "a0f070"]]
 
 var lamps: Array[Vector2] = []
 var fires: Array[Vector2] = []
@@ -19,6 +23,9 @@ var frame: Line2D
 var ghost_cell: Vector2i
 var chosen: int = 0
 var time: float = 0.0
+var sky: Node2D
+var night_sky: Sprite2D
+var glow: Sprite2D
 
 
 func clock_awake() -> bool:
@@ -37,27 +44,48 @@ func words() -> String:
 
 func build() -> void:
 	extent = Vector2(1920, 560)
+	top = -30.0
+	_sky()
 	backdrop(Art.tex("street"))
 	floor_rect(14, 250, 1906, 555)
 	_props()
 	_finds()
-	_people()
 	_door()
 	_land()
-	# the mainspring waits where the Clock fell, whatever became of him that night
+	# the sun core waits where the Tall One fell, whatever became of him that night
 	if st.flags.has("clock_beaten") and not st.flags.has("sun_wound") and st.count("spring") == 0 and not st.lying.get(key, []).any(func(l: Array) -> bool: return l[0] == "spring"):
 		drop("spring", 1, CLOCK_AT)
 	was_night = st.is_night()
 	_spawn()
-	var wires: Node2D = Node2D.new()
-	wires.draw.connect(_draw_wires.bind(wires))
-	over.add_child(wires)
+	for l: Array in SHINING:
+		light(Vector2(l[0], l[1]), l[2], Color(l[3]) * 1.06)
 
 
-func _draw_wires(on: Node2D) -> void:
-	for line: Array in [[Vector2(0, 232), Vector2(300, 246), Vector2(664, 232)], [Vector2(664, 232), Vector2(862, 252), Vector2(1045, 246), Vector2(1168, 232)], [Vector2(1168, 232), Vector2(1500, 248), Vector2(1920, 230)]]:
-		for i: int in line.size() - 1:
-			on.draw_line(line[i], line[i + 1], Color("0a0a10"), 1.0)
+## The sky and the dead towers, far off: they move half as fast as the street. By night another sky comes
+## over the first, and what gives light of its own lies bright on the dark street.
+func _sky() -> void:
+	sky = Node2D.new()
+	sky.z_index = -12
+	under.add_child(sky)
+	for n: String in ["sky", "sky_night"]:
+		var s: Sprite2D = Sprite2D.new()
+		s.texture = Art.tex(n)
+		s.centered = false
+		s.position.y = top
+		sky.add_child(s)
+		night_sky = s
+	night_sky.material = Art.bright_material()
+	glow = Sprite2D.new()
+	glow.texture = Art.tex("street_glow")
+	glow.centered = false
+	glow.z_index = -9
+	glow.material = Art.bright_material()
+	under.add_child(glow)
+
+
+func look() -> void:
+	super()
+	sky.position.x = roundf(cam.x * 0.5)
 
 
 # ------------------------------------------------------------ what stands there
@@ -114,7 +142,7 @@ func _finds() -> void:
 	for h: Array in [[150, 300], [560, 420], [1240, 424], [1500, 300], [1846, 330], [60, 420]]:
 		_searchable(prop("heap", Vector2(h[0], h[1]), Rect2(-20, -10, 40, 11)), "heap", "Search the heap", 2)
 	for h: Array in [[36, 264], [1410, 262], [1560, 432]]:
-		_searchable(prop("trunk", Vector2(h[0], h[1]), Rect2(-12, -7, 24, 8)), "trunk", "Open the trunk", 4)
+		_searchable(prop("trunk", Vector2(h[0], h[1]), Rect2(-12, -7, 24, 8)), "trunk", "Open the pod", 4)
 	for b: Array in [[370, 420], [180, 402], [1380, 330], [1600, 300], [1760, 420], [760, 420]]:
 		_workable("beam", Vector2(b[0], b[1]), Rect2(-20, -7, 40, 8), "axe", 3, "wood", 3, ["b98350", "8a5a38"], "cut", 3)
 	for r: Array in [["stone", 1552, 262], ["coal", 1586, 270], ["iron", 1622, 262], ["copper", 1664, 268], ["stone", 1700, 264], ["iron", 1736, 270], ["copper", 1770, 262], ["coal", 1640, 292], ["stone", 1580, 300]]:
@@ -138,7 +166,7 @@ func _workable(name: String, at: Vector2, ground: Rect2, tool: String, blows: in
 	t.set_meta("left", blows)
 	t.on_tool = func(id: String) -> String:
 		if Db.item(id).get("tool") != tool:
-			return "no" if Db.item(id).get("tool") in ["can", ""] else ("It wants an axe." if tool == "axe" else "It wants a pickaxe.")
+			return "no" if Db.item(id).get("tool") in ["can", ""] else ("It wants an axe." if tool == "axe" else "It wants a pick.")
 		t.set_meta("left", int(t.get_meta("left")) - 1)
 		t.jolt()
 		Sound.play("pick" if tool == "pick" else "cut")
@@ -192,7 +220,7 @@ func _great_heap() -> void:
 		var h: Thing = thing("great_heap", at)
 		h.picture(Art.placed("bigrubble"), Vector2(24, 68))
 		fill(h, Rect2(-22, -14, 44, 15))
-		h.on_tool = func(id: String) -> String: return "It doesn't shift. A bomb might do it." if Db.item(id).get("tool") == "pick" else "no"
+		h.on_tool = func(id: String) -> String: return "It doesn't shift. A shock charge might do it." if Db.item(id).get("tool") == "pick" else "no"
 		h.set_meta("bomb", func() -> void:
 			st.flags["heap_blown"] = true
 			fx.burst(at + Vector2(0, -14), ["8d8b86", "8a4636", "bcb8ae", "77747a"], 40, 150.0, 170.0)
@@ -213,19 +241,13 @@ func _strongbox(at: Vector2) -> void:
 	b.on_use = func() -> void:
 		if not st.take("key"):
 			Sound.play("nope")
-			main.say_why("It is locked. It wants a small key.")
+			main.say_why("It is locked. It wants a key plate.")
 			return
 		st.flags["plans"] = true
 		b.picture(Art.placed("strongbox_open"), Vector2(24, 68))
 		Sound.play("door")
 		drop("heart_piece", 1, at + Vector2(0, 14))
-		hero.hold_up("iron_sword", "Plans for an Iron Blade! The workbench can make it now.")
-
-
-func _people() -> void:
-	Person.make(self, "tilda", Vector2(1336, 264))
-	Person.make(self, "bram", Vector2(446, 272))
-	Person.make(self, "pip", Vector2(1076, 300))
+		hero.hold_up("iron_sword", "Plans for a Nova Blade! The workbench can make it now.")
 
 
 func _door() -> void:
@@ -242,13 +264,13 @@ func entered(_from: String) -> void:
 	hero.face = "down"
 
 
-# ------------------------------------------------------------ the engines
+# ------------------------------------------------------------ what walks there
 
 func _spawn() -> void:
 	var list: Array = [["s1", "sweeper", 170, 360], ["s2", "sweeper", 1210, 380], ["s3", "sweeper", 1540, 380], ["r1", "ram", 1740, 400]]
 	if st.is_night():
 		list.append_array([["m1", "moth", 640, 330], ["m2", "moth", 1120, 350], ["m3", "moth", 1580, 330], ["s4", "sweeper", 720, 410], ["s5", "sweeper", 90, 480], ["r2", "ram", 1330, 500]])
-	# the east end is the Clock's own once it walks: the small engines keep out of its way
+	# the east end is the Tall One's own once it walks: the others keep out of its way
 	var clocks: bool = st.is_night() and st.step_of("main") == "clock"
 	if clocks:
 		for f: Foe in foes.duplicate():
@@ -278,7 +300,7 @@ func foe_gone(f: Foe) -> void:
 		drop("key", 1, f.position + Vector2(0, 8))
 
 
-## Watch fires hold the engines off after dark, and so does his own door.
+## Ward beacons hold all but the Tall One off after dark, and so does his own door.
 func fire_push(p: Vector2) -> Vector2:
 	var away: Vector2 = Vector2.ZERO
 	for f: Vector2 in (fires if st.lamps_lit() else []) + [DOOR]:
@@ -498,13 +520,15 @@ func _process(delta: float) -> void:
 		(s.texture as AtlasTexture).region.position.x = (int(time * 7.0) % 4) * 48
 	var dark: float = snappedf(st.darkness(), 0.05)
 	set_dark(dark, NIGHT)
+	night_sky.modulate.a = dark
+	glow.modulate.a = dark * (0.93 + 0.07 * sin(time * 5.0))
 	if hero.lamp == null and st.count("lantern") > 0:
 		hero.lamp = light(Vector2(0, -16), 84.0, Color(1.16, 1.02, 0.8), false, hero)
 	if st.is_night() != was_night:
 		was_night = st.is_night()
 		_spawn()
 		if was_night:
-			st.news.emit("Night. More of them are walking.", "")
+			st.news.emit("Night. More wild things are walking.", "")
 			Sound.play("boss_die", 1.8)
 	if building and ghost != null:
 		var list: Array = main.placeables()

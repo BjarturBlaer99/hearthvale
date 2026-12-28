@@ -6,6 +6,8 @@ var main: Main
 var st: State
 var key: String = ""
 var extent: Vector2 = Vector2(640, 360)
+## How far above its ground the view may rise (less than nothing): the sky of the street.
+var top: float = 0.0
 var walk: Array[PackedVector2Array] = []
 ## Whatever fills ground: any key, and the ground it fills.
 var solids: Dictionary = {}
@@ -17,6 +19,8 @@ var tint: CanvasModulate
 var things: Array[Thing] = []
 var foes: Array[Foe] = []
 var hero: Hero
+## Who of the crew is out with him.
+var mate: Mate
 var lights: Array[Dictionary] = []
 var shake: float = 0.0
 var cam: Vector2 = Vector2.ZERO
@@ -42,7 +46,7 @@ func setup(m: Main, s: State) -> void:
 	build()
 	sorted.add_child(hero)
 	for l: Array in st.lying.get(key, []):
-		drop(l[0], int(l[1]), Vector2(float(l[2]), float(l[3])))
+		drop(l[0], int(l[1]), Vector2(float(l[2]), float(l[3]))).left_by_him = true
 	st.lying.erase(key)
 
 
@@ -54,6 +58,33 @@ func build() -> void:
 ## Called when he has come in, by which way.
 func entered(_from: String) -> void:
 	pass
+
+
+## The crew who are here at this hour, and whoever is with him.
+func bring_crew() -> void:
+	if st.mate != "":
+		Mate.join(self, st.mate, beside(hero.position))
+	if key != "street":
+		for who: String in st.cats():
+			if who != st.mate:
+				Person.make(self, who)
+
+
+## A place to stand a step or two from another.
+func beside(at: Vector2) -> Vector2:
+	for by: Vector2 in [-hero.ahead() * 26.0, Vector2(26, 0), Vector2(-26, 0), Vector2(0, 18), Vector2(0, -18)]:
+		if can_stand(at + by) and can_stand(at + by * 0.5):
+			return at + by
+	return at
+
+
+## Where one of the crew comes in from the rest of the bunker, and the way they walk to a place in here.
+func way_in() -> Vector2:
+	return Vector2.ZERO
+
+
+func way_for(_from: Vector2, to: Vector2) -> Array[Vector2]:
+	return [to]
 
 
 func tune() -> String:
@@ -138,9 +169,10 @@ func set_dark(dark: float, night: Color) -> void:
 	lights = lights.filter(func(l: Dictionary) -> bool: return is_instance_valid(l["node"]))
 
 
-func drop(id: String, n: int, at: Vector2) -> void:
+func drop(id: String, n: int, at: Vector2) -> Drop:
 	var d: Drop = Drop.make(self, id, n, at)
 	sorted.add_child(d)
+	return d
 
 
 ## Notes what lies on the ground, so that it lies there when he comes back.
@@ -198,6 +230,7 @@ func slide(p: Vector2, by: Vector2, half: Vector2 = Vector2(7, 3), skip: Variant
 func in_front(tooled: String = "") -> Thing:
 	var p: Vector2 = hero.position + hero.ahead() * 14.0
 	var best: Thing = null
+	var shy: Thing = null
 	var near: float = 15.0
 	for t: Thing in things:
 		if tooled == "" and (not t.on_use.is_valid() or t.says() == ""):
@@ -205,10 +238,12 @@ func in_front(tooled: String = "") -> Thing:
 		if tooled != "" and not t.on_tool.is_valid():
 			continue
 		var d: float = t.distance_to(p)
-		if d < near:
+		if t.shy:
+			shy = t if d < 15.0 else shy
+		elif d < near:
 			near = d
 			best = t
-	return best
+	return best if best != null else shy
 
 
 ## Works with the tool, or the seed, in his hand on what is before him. "" when something was done.
@@ -243,8 +278,8 @@ func strike(centre: Vector2, angle: float, arc: float, reach: float, damage: int
 func explode(at: Vector2, damage: int) -> void:
 	Sound.play("bomb")
 	shake = 0.35
-	fx.ring(at, 60.0, Color("ffd27a"))
-	fx.burst(at + Vector2(0, -8), ["ffe28a", "f28a2c", "8a4a32", "5c606c", "c8d2ce"], 34, 170.0, 190.0)
+	fx.ring(at, 60.0, Color("8af0ff"))
+	fx.burst(at + Vector2(0, -8), ["ffffff", "8af0ff", "3fd8e0", "9d6bf0", "5c606c", "c8d2ce"], 34, 170.0, 190.0)
 	for f: Foe in foes.duplicate():
 		if at.distance_to(at.clamp(f.body().position, f.body().end)) < 52.0:
 			f.struck(damage, (f.position - at).normalized(), 200.0, true)
@@ -268,7 +303,7 @@ func _process(delta: float) -> void:
 
 func look() -> void:
 	var c: Vector2 = view(hero.position)
-	cam = c.clamp(Vector2.ZERO, extent - Vector2(640, 360))
+	cam = c.clamp(Vector2(0, top), extent - Vector2(640, 360))
 	var jog: Vector2 = Vector2(randi_range(-2, 2), randi_range(-2, 2)) if shake > 0.0 else Vector2.ZERO
 	position = -cam.round() + jog
 

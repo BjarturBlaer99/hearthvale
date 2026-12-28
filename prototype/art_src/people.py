@@ -1,122 +1,168 @@
-"""The people of the street: Tilda at her counter, Old Bram, and Pip. And the hens of the garden.
-Each stands on his feet at (24, 52) of a 48x56 frame: resting, breathing, blinking, speaking."""
+"""The crew: Tilda, Old Bram, Pip, Hazel, Soot and Fern, drawn by future.py. And the hens of the garden.
+Each stands on two feet at (28, 50) of a 56x56 frame, as he does. people.json names the pictures and says where
+the paws are in those that hold something."""
 import json
 import sys
 from px import *
+import future as fu
 
 K = "08080e"
-W, H, FX, FY = 48, 56, 24, 52
-SK, SKD, SKL = "d9a07c", "a86e55", "efc3a0"
+
+
+def breathe(c):
+    """All above the belt a pixel lower."""
+    o = Cv(c.w, c.h)
+    o.blit(c, 0, 0)
+    for y in range(38, 0, -1):
+        for x in range(c.w):
+            o.p[x, y] = c.p[x, y - 1]
+    return o
+
+
+def speaks(c, x, y, tongue="a84f50"):
+    """An open mouth, its middle at x."""
+    c.rect(x - 2, y, x + 2, y + 2, K)
+    c.rect(x - 1, y + 1, x + 1, y + 2, tongue)
+    c.h_(x - 1, x + 1, y + 3, K)
+
+
+# ---- each of the crew: how they stand, walk, work, fight, sit and sleep
+
+WAYS = ("down", "up", "side")
+CREW = {"tilda": fu.tilda, "bram": fu.bram, "pip": fu.pip, "hazel": fu.hazel, "soot": fu.soot, "fern": fu.fern}
+WIDE = {"tilda": 3, "bram": 0, "pip": -1, "hazel": 1, "soot": 0, "fern": 0}
+MOUTH = {"tilda": (27, 23), "bram": (27, 25), "pip": (27, 28), "hazel": (27, 25), "soot": (27, 25), "fern": (27, 25)}
+SAYS = {"tilda": ((14, 34), (44, 33)), "bram": ((12, 32), (39, 38)), "pip": ((13, 29), (42, 31)), "hazel": ((13, 33), (43, 32)), "soot": ((15, 35), (41, 34)), "fern": ((13, 32), (43, 32))}
+NAMES = ["rest", "breathe", "blink", "speak"] + ["walk_%d" % k for k in range(6)] + ["work_0", "work_1", "swing_0", "swing_1", "swing_2", "aim", "hurt", "sit", "sit_blink"]
+WALK = ((4, 0, -4, 0), (1, 0, -1, 3), (-2, 0, 2, 3), (-4, 0, 4, 0), (-1, 3, 1, 0), (2, 3, -2, 0))
+
+
+def lowered(c, by):
+    o = Cv(c.w, c.h)
+    o.blit(c, 0, by)
+    return o
+
+
+def seated(who, way, shut):
+    """Down on the ground, feet out before them, paws on their knees."""
+    fn, w = CREW[who], WIDE[who]
+    hands = {"down": ((21 - w, 39), (35 + w, 39)), "up": ((19 - w, 39), (37 + w, 39)), "side": (None, (34, 37))}[way]
+    c = lowered(fn(way, hands=hands, shut=shut, sits=True, hem=42), 8)
+    if way == "down":
+        boot = ("a8412f", "d06a4c", "6f2a24") if who == "pip" else ("3a3640", "56525e", "26232c")
+        for x in (20 - w, 30 + w):
+            part(c, lambda m: (m.rect(x, 46, x + 6, 50, boot[0]), m.h_(x + 1, x + 5, 46, boot[1]), m.h_(x, x + 6, 50, boot[2])))
+    return c
 
 
 def part(c, fn):
-    m = Cv(W, H)
-    fn(m)
-    c.blit(m.edge(K), 0, 0)
+    fu.part(c, fn)
 
 
-def face(m, x0, y0, w, h, skin, dark):
-    m.rect(x0, y0, x0 + w - 1, y0 + h - 1, skin)
-    m.h_(x0, x0 + w - 1, y0 + h - 1, dark)
-    m.dots([(x0, y0 + h - 1), (x0 + w - 1, y0 + h - 1)], dark)
+def poses(who):
+    """Every picture of one of them: three ways, in the order of NAMES. And where the paws are in each."""
+    fn = CREW[who]
+    low = 3 if who == "pip" else 0                       # a short cat's paws hang lower
+    w = WIDE[who]
+    out, paws = {}, {}
 
-
-def eyes(c, xl, xr, y, mode, col="2a1c22"):
-    for x in (xl, xr):
-        if mode == "blink":
-            c.h_(x, x + 1, y + 1, SKD)
+    def add(way, n, hands=None, **kw):
+        c = fn(way, hands=hands, **kw)
+        out[way, n] = c
+        if hands and hands[1]:
+            paws["%s/%s" % (way, n)] = {"near": [hands[1][0] - 28, hands[1][1] - 50], "far": [hands[0][0] - 28, hands[0][1] - 50] if hands[0] else None}
+        return c
+    for way in WAYS:
+        side = way == "side"
+        add(way, "rest")
+        out[way, "breathe"] = breathe(out[way, "rest"])
+        add(way, "blink", shut=True)
+        c = fn(way, hands=SAYS[who] if way == "down" else None)
+        if way == "down":
+            speaks(c, *MOUTH[who])
+        elif side:
+            c.rect(33, MOUTH[who][1], 35, MOUTH[who][1] + 2, K)
+            c.rect(34, MOUTH[who][1] + 1, 35, MOUTH[who][1] + 1, "a84f50")
+        out[way, "speak"] = c
+        for k, (s0, l0, s1, l1) in enumerate(WALK):
+            sw = (3, 1, -1, -3, -1, 1)[k]
+            tl = (0, 1, 1, 0, -1, -1)[k]
+            if side:
+                c = fn(way, hands=((31 + sw, 38 + low), (29 - sw, 38 + low)), step=(s0, s1), lift=(l0, l1), tl=tl)
+            else:
+                u = (0, 3, 2, 0, 0, 0)[k], (0, 0, 0, 0, 3, 2)[k]
+                c = fn(way, hands=((19 - w, 38 + low - (sw > 0) * 2), (37 + w, 38 + low - (sw < 0) * 2)), lift=u, tl=tl)
+            out[way, "walk_%d" % k] = breathe(c) if k in (0, 3) else c
+        y = low
+        if side:
+            add(way, "work_0", ((39, 33 + y), (37, 36 + y)))
+            add(way, "work_1", ((41, 29 + y), (38, 37 + y)))
+            add(way, "swing_0", ((26, 36 + y), (17, 26 + y)), lean=-1, step=(2, -2))
+            add(way, "swing_1", ((25, 37 + y), (42, 32 + y)), lean=2, step=(-3, 3))
+            add(way, "swing_2", ((26, 38 + y), (36, 43 + y)), lean=2, step=(-3, 3))
+            add(way, "aim", ((41, 32 + y), (30, 34 + y)), step=(-2, 2))
+            add(way, "hurt", ((36, 30 + y), (22, 32 + y)), lean=-2, shut=True)
         else:
-            c.v_(x, y, y + 1, col)
-            c.v_(x + 1, y, y + 1, "f4ead8" if False else col)
-            c.dot(x, y, "f4ead8")
+            d = way == "down"
+            add(way, "work_0", ((23, 35 + y), (33, 35 + y)) if d else ((21, 27 + y), (35, 27 + y)))
+            add(way, "work_1", ((23, 32 + y), (33, 37 + y)) if d else ((21, 24 + y), (35, 29 + y)))
+            add(way, "swing_0", ((20, 36 + y), (43 + w, 28 + y)))
+            add(way, "swing_1", ((20, 38 + y), (30, 42 + y if d else 24 + y)))
+            add(way, "swing_2", ((21, 36 + y), (15 - w, 38 + y if d else 30 + y)))
+            add(way, "aim", ((24, 41 + y), (32, 35 + y)) if d else ((26, 24 + y), (34, 28 + y)))
+            add(way, "hurt", ((16 - w, 31 + y), (40 + w, 31 + y)), shut=True)
+        out[way, "sit"] = seated(who, way, False)
+        out[way, "sit_blink"] = seated(who, way, True)
+    return out, paws
 
 
-def tilda(mode):
-    """A broad trader in a patched green coat, a red scarf round her hair, a leather apron."""
-    c = Cv(W, H)
-    b = 1 if mode == "breathe" else 0
-    coat, coat_l, coat_d = "4e6b4a", "6f8f62", "33493a"
-    for x in (17, 26):                                        # boots
-        part(c, lambda m: (m.rect(x, 44, x + 5, 52, "4a3328"), m.h_(x, x + 5, 52, "2f2019"), m.v_(x + 1, 45, 50, "6b4a37")))
-    part(c, lambda m: (m.poly([(16, 25 + b), (32, 25 + b), (35, 46), (13, 46)], coat), m.line([(17, 27 + b), (15, 45)], coat_l), m.line([(32, 28 + b), (34, 45)], coat_d), m.h_(13, 35, 46, coat_d)))
-    part(c, lambda m: (m.poly([(19, 29 + b), (29, 29 + b), (31, 43), (17, 43)], "86583a"), m.line([(19, 31 + b), (18, 42)], "aa7648"), m.box(21, 35 + b, 27, 40, "6b442e", "54331f"), m.h_(22, 26, 36 + b, "aa7648")))
-    arm = 28 + b
-    if mode == "speak":
-        part(c, lambda m: (m.line([(15, arm), (12, arm + 7)], coat, 5), m.rect(10, arm + 8, 14, arm + 12, SK)))
-        part(c, lambda m: (m.line([(33, arm), (38, arm + 3)], coat, 5), m.rect(37, arm - 3, 41, arm + 1, SK)))
+def asleep(who, k):
+    """In bed: a head on the pillow, and a blanket of their own that goes up and down. 44x46; Pip lies along
+    the top bunk and Hazel along the one below it, and they are 76 wide."""
+    if who in ("pip", "hazel"):
+        c = Cv(76, 30)
+        head = fu.head_side(fu.GINGER, True, 2) if who == "pip" else fu.head_side(fu.BROWN, True)
+        a, al, ad = ("7a4a8a", "a878b8", "54305f") if who == "pip" else ("b06a3c", "dc9a62", "7a4226")
+        c.blit(head, 1, 1 if who == "pip" else 4)
+        part(c, lambda m: (m.poly([(17, 14 - k), (30, 11 - k), (52, 12 - k), (70, 15), (74, 20), (74, 25), (15, 25), (14, 19)], a), m.line([(18, 14 - k), (30, 12 - k), (52, 13 - k), (69, 16)], al),
+                           m.h_(16, 73, 24, ad), m.line([(40, 15), (44, 23)], ad), m.line([(58, 16), (60, 23)], ad)))
+        return c
+    c = Cv(44, 46)
+    if who == "soot":
+        head = fu.head_down(fu.BLACK_, None, True)
+        for x, y in ((5, 0), (6, 0), (7, 0), (6, 1)):
+            head.p[x, y] = (0, 0, 0, 0)
+        head.dots([(5, 1), (6, 2), (7, 1)], K)
+        col = ("7a4a5c", "a8708a", "54303e")
+    elif who == "fern":
+        head = fu.head_down(fu.CREAM_, None, True)
+        col = ("4f8a68", "80bc90", "356048")
+    elif who == "tilda":
+        head = fu.head_down(dict(fu.ORANGE), dict(fu.BLACK_, W="f8f8f4", S="c9d0cc"), True)
+        col = ("9c4a3a", "cc7a5c", "6c2f2a")
     else:
-        part(c, lambda m: (m.rect(11, arm - 2, 15, arm + 9, coat), m.v_(11, arm - 1, arm + 8, coat_l), m.rect(11, arm + 10, 15, arm + 13, SK)))
-        part(c, lambda m: (m.rect(33, arm - 2, 37, arm + 9, coat), m.v_(37, arm - 1, arm + 8, coat_d), m.rect(33, arm + 10, 37, arm + 13, SK)))
-    part(c, lambda m: (m.rect(20, 23 + b, 28, 26 + b, "b3432f"), m.h_(20, 28, 26 + b, "7c2a22")))
-    y = 11 + b
-    part(c, lambda m: (m.rect(17, y + 2, 31, y + 9, SK), m.rect(18, y + 10, 30, y + 12, SK), m.v_(17, y + 2, y + 9, SKL), m.v_(31, y + 2, y + 9, SKD), m.h_(19, 29, y + 12, SKD)))
-    part(c, lambda m: (m.poly([(16, y + 4), (17, y - 2), (20, y - 5), (28, y - 5), (31, y - 2), (32, y + 4), (30, y + 1), (18, y + 1)], "b3432f"), m.line([(18, y - 2), (20, y - 4), (27, y - 4)], "d9694a"), m.poly([(31, y), (35, y + 2), (34, y + 6), (32, y + 4)], "b3432f")))
-    c.dots([(20, y - 1), (24, y - 2), (28, y - 1), (22, y - 3), (26, y - 3)], "f0d9a8")
-    c.h_(18, 30, y + 2, "6b442e")
-    eyes(c, 20, 27, y + 5, mode)
-    c.dots([(24, y + 7), (23, y + 8), (24, y + 8)], SKD)
-    c.dots([(19, y + 8), (18, y + 8), (30, y + 8), (29, y + 8)], "e08a6c")
-    if mode == "speak":
-        c.rect(22, y + 10, 26, y + 11, "6b2a2a")
-    else:
-        c.h_(21, 26, y + 10, "8c4a3c")
-        c.dot(27, y + 9, "8c4a3c")
+        head = fu.head_down(fu.SILVER, None, True)
+        col = ("3f6a7a", "6f9cac", "2a4854")
+    c.blit(head, 9, 1)
+    if who == "bram":
+        part(c, lambda m: (m.poly([(12, 13), (17, 16), (22, 14), (27, 16), (32, 13), (30, 20), (22, 24), (14, 20)], "f4f4ee"), m.line([(18, 18), (20, 21)], "d2d6d8"), m.line([(26, 18), (24, 21)], "d2d6d8")))
+        c.dots([(21, 12), (22, 12)], "dc7a72")
+    part(c, lambda m: (m.poly([(5, 19 - k), (14, 17 - k), (30, 17 - k), (39, 19 - k), (41, 44), (3, 44)], col[0]), m.line([(5, 20 - k), (14, 18 - k), (30, 18 - k), (39, 20 - k)], col[1]), m.rect(5, 21 - k, 39, 22 - k, col[1]),
+                       m.line([(13, 25), (16, 34), (14, 42)], col[2]), m.line([(29, 24), (27, 33), (31, 42)], col[2]), m.h_(4, 40, 43, col[2])))
     return c
 
 
-def bram(mode):
-    """An old man: a long grey coat, a white beard, a flat cap, a stick made of tram rail."""
-    c = Cv(W, H)
-    b = 1 if mode == "breathe" else 0
-    coat, coat_l, coat_d = "565c74", "7b83a0", "3a3d54"
-    part(c, lambda m: (m.v_(37, 20, 52, "8f8a80"), m.v_(38, 20, 52, "5b5750"), m.h_(33, 38, 19, "8f8a80"), m.dot(33, 20, "8f8a80")))
-    for x in (18, 25):
-        part(c, lambda m: (m.rect(x, 46, x + 4, 52, "3b2c28"), m.h_(x, x + 4, 52, "261b1a")))
-    part(c, lambda m: (m.poly([(17, 25 + b), (31, 25 + b), (33, 49), (15, 49)], coat), m.line([(18, 27 + b), (17, 48)], coat_l), m.v_(24, 30 + b, 48, coat_d), m.line([(31, 27 + b), (32, 48)], coat_d), m.h_(15, 33, 49, coat_d)))
-    c.dots([(26, 34 + b), (26, 39 + b), (26, 44 + b)], "d9b052")
-    c.box(18, 40, 22, 44, "8a5a38", "54331f")
-    up = mode == "speak"
-    part(c, lambda m: (m.rect(12, 27 + b, 16, 37 + b, coat), m.v_(12, 28 + b, 36 + b, coat_l), m.rect(12, 38 + b, 16, 41 + b, SK)) if not up else (m.line([(15, 28 + b), (9, 31 + b)], coat, 5), m.rect(6, 25 + b, 10, 29 + b, SK)))
-    part(c, lambda m: (m.line([(32, 28 + b), (36, 34 + b)], coat, 5), m.rect(35, 32 + b, 40, 36 + b, SK)))
-    y = 11 + b
-    part(c, lambda m: (m.rect(18, y + 1, 30, y + 9, SKL), m.v_(30, y + 2, y + 8, SK)))
-    part(c, lambda m: (m.poly([(17, y + 7), (20, y + 8), (28, y + 8), (31, y + 7), (31, y + 13), (27, y + 20), (24, y + 22), (21, y + 20), (17, y + 13)], "e6e3da"), m.line([(20, y + 12), (22, y + 18)], "b8b6b2"), m.line([(27, y + 11), (26, y + 18)], "b8b6b2")))
-    part(c, lambda m: (m.poly([(15, y + 1), (17, y - 4), (22, y - 6), (28, y - 5), (32, y - 2), (34, y + 1)], "6b4a37"), m.line([(18, y - 3), (22, y - 5), (27, y - 4)], "8f6a4a"), m.h_(16, 34, y + 1, "4a3328")))
-    eyes(c, 20, 27, y + 4, mode)
-    c.h_(19, 21, y + 3, "cfccc4")
-    c.h_(27, 29, y + 3, "cfccc4")
-    c.rect(23, y + 5, 25, y + 8, SK)
-    c.dot(25, y + 8, SKD)
-    c.h_(20, 28, y + 9, "f6f3ea")
-    if up:
-        c.rect(23, y + 11, 25, y + 12, "6b2a2a")
-    return c
-
-
-def pip(mode):
-    """A child in a yellow raincoat much too large, with goggles pushed up."""
-    c = Cv(W, H)
-    b = 1 if mode == "breathe" else 0
-    coat, coat_l, coat_d = "d9a13a", "f2c95a", "9c6c28"
-    for x in (19, 25):
-        part(c, lambda m: (m.rect(x, 46, x + 4, 52, "a8412f"), m.h_(x, x + 4, 52, "6f2a24"), m.v_(x + 1, 47, 50, "d06a4c")))
-    part(c, lambda m: (m.poly([(19, 32 + b), (29, 32 + b), (33, 48), (15, 48)], coat), m.line([(20, 34 + b), (17, 47)], coat_l), m.v_(24, 34 + b, 47, coat_d), m.line([(29, 34 + b), (32, 47)], coat_d), m.h_(15, 33, 48, coat_d)))
-    up = mode == "speak"
-    part(c, lambda m: (m.line([(18, 34 + b), (14, 41 + b)], coat, 5), m.rect(12, 42 + b, 15, 44 + b, SKL)) if not up else (m.line([(17, 34 + b), (12, 28 + b)], coat, 5), m.rect(9, 23 + b, 12, 26 + b, SKL)))
-    part(c, lambda m: (m.line([(30, 34 + b), (34, 41 + b)], coat, 5), m.rect(33, 42 + b, 36, 44 + b, SKL)))
-    y = 17 + b
-    part(c, lambda m: (m.poly([(15, y + 14), (14, y + 5), (17, y - 1), (24, y - 4), (31, y - 1), (34, y + 5), (33, y + 14)], coat), m.line([(16, y + 5), (18, y), (24, y - 3)], coat_l), m.line([(33, y + 5), (32, y + 13)], coat_d)))
-    c.rect(18, y + 3, 30, y + 13, SKL)
-    c.h_(19, 29, y + 14, SKD)
-    c.poly([(18, y + 5), (18, y + 2), (30, y + 2), (30, y + 6), (27, y + 3), (24, y + 5), (21, y + 3)], "8a4a2c")
-    for x in (18, 25):                                       # the goggles
-        c.box(x, y - 1, x + 5, y + 3, "7fc0c8", K)
-        c.dots([(x + 1, y), (x + 2, y)], "d8f4f0")
-    c.h_(24, 24, y + 1, "4a3328")
-    eyes(c, 20, 27, y + 7, mode)
-    c.dots([(19, y + 10), (29, y + 10)], "e89a7c")
-    c.dot(24, y + 9, SKD)
-    c.rect(23, y + 11, 25, y + 12, "6b2a2a") if up else c.h_(22, 26, y + 12, "a8573f")
+def curled(k):
+    """Soot on the floor by the forge, before there is a bed: a black ring of a cat, nose under tail. 40x24."""
+    c = Cv(40, 24)
+    F, L, D = "34343f", "50505e", "22222c"
+    part(c, lambda m: (m.ell(4, 6 - k, 34, 22, F), m.ell(7, 7 - k, 29, 15, L), m.ell(8, 9 - k, 31, 20, F)))
+    part(c, lambda m: (m.poly([(14, 6 - k), (28, 6 - k), (33, 14), (30, 19), (12, 19), (8, 13)], "7a4a5c"), m.line([(14, 7 - k), (27, 7 - k), (31, 12)], "a8708a"), m.line([(17, 11), (19, 18)], "54303e"), m.rect(23, 11, 27, 15, "a86a3a")))
+    head = fu.head_side(fu.BLACK_, True)
+    c.blit(head.im.crop((0, 0, 20, 15)), 1, 7, True)
+    part(c, lambda m: (m.line([(35, 14), (34, 20), (25, 22), (15, 22)], F, 4), m.rect(11, 20, 15, 23, "6a6a78")))
+    c.h_(17, 32, 20, D)
+    part(c, lambda m: (m.rect(14, 17, 21, 20, "c9a23a"), m.h_(14, 21, 17, "f0d070")))
     return c
 
 
@@ -138,23 +184,39 @@ def hen(k):
     return c
 
 
-MODES = ("rest", "breathe", "blink", "speak")
 if __name__ == "__main__":
-    out = []
-    for name, fn in (("tilda", tilda), ("bram", bram), ("pip", pip)):
-        fr = [fn(m) for m in MODES]
-        strip(fr, W, H).save("people/" + name)
-        out += fr
+    shown, hands = [], {}
+    for name in CREW:
+        got, hands[name] = poses(name)
+        sheet = Cv(fu.S * len(NAMES), fu.S * 3)
+        for row, way in enumerate(WAYS):
+            for col, n in enumerate(NAMES):
+                sheet.blit(got[way, n], col * fu.S, row * fu.S)
+        sheet.save("people/" + name)
+        shown.append(sheet)
+        nap = [asleep(name, k) for k in range(2)]
+        strip(nap, nap[0].w, nap[0].h).save("people/%s_asleep" % name)
+    nap = [curled(k) for k in range(2)]
+    strip(nap, nap[0].w, nap[0].h).save("people/soot_curled")
+    json.dump({"names": NAMES, "hands": hands}, open(os.path.join(ART, "people.json"), "w"))
     hens = [hen(k) for k in range(4)]
     strip(hens, 20, 18).save("hen")
     if len(sys.argv) > 1:
-        cat = Image.open(os.path.join(ART, "cat.png")).crop((0, 0, 56, 56))
-        big = Image.new("RGB", (48 * 13 * 3, 56 * 3 * 2), (110, 106, 96))
-        for i, f in enumerate(out + [None]):
-            im = (f.im if f else cat)
-            im = im.resize((im.width * 3, im.height * 3), 0)
-            big.paste(im, (i * 144, 0), im)
-        for i, f in enumerate(hens):
-            im = f.im.resize((120, 108), 0)
-            big.paste(im, (i * 140 + 20, 190), im)
+        half = 10
+        big = Image.new("RGB", (half * 56 * 3, 56 * 3 * 3 * 2 + 150), (92, 106, 98))
+        for i, sheet in enumerate(shown):
+            for part_ in range(2):
+                im = sheet.im.crop((part_ * half * 56, 0, min(sheet.w, (part_ + 1) * half * 56), 168))
+                if len(sys.argv) > 2 and sys.argv[2] != str(i):
+                    continue
+                y = part_ * 504
+                im = im.resize((im.width * 3, im.height * 3), 0)
+                big.paste(im, (0, y), im)
+        x = 0
+        for name in CREW:
+            for k in range(2):
+                f = asleep(name, k)
+                im = f.im.resize((f.w * 3, f.h * 3), 0)
+                big.paste(im, (x, 1010), im)
+                x += im.width + 6
         big.save(sys.argv[1])

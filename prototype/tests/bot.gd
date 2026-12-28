@@ -241,7 +241,12 @@ func stand_at(t: Node, tool: String = "") -> bool:
 	h.position = was
 	h.face = looked
 	spots.sort_custom(func(a: Array, b: Array) -> bool: return a[0].distance_to(was) < b[0].distance_to(was))
-	for s: Array in spots.slice(0, 6):
+	# the nearest few on each side: the nearest side of all may be walled off
+	var tried: Dictionary = {}
+	for s: Array in spots:
+		tried[s[1]] = int(tried.get(s[1], 0)) + 1
+		if tried[s[1]] > 3:
+			continue
 		if await go(s[0], 3.0, main.st.energy > 60.0):
 			for i: int in 12:
 				if hero().position.distance_to(s[0]) < 2.5:
@@ -381,7 +386,7 @@ func fight(foe: Node2D, limit: float = 40.0) -> bool:
 	var day: int = main.st.day
 	var path: PackedVector2Array = []
 	var thought: float = 0.0
-	while t < limit and is_instance_valid(foe) and foe.mode != "dead":
+	while t < limit and is_instance_valid(foe) and foe.mode not in ["dead", "flee"]:
 		if main.st.day != day or main.fading:
 			let_go()
 			return false
@@ -390,7 +395,7 @@ func fight(foe: Node2D, limit: float = 40.0) -> bool:
 		thought -= d
 		if foe.kind == "clock" and foe.mode != "wound":
 			for f: Node2D in main.zone.foes:
-				if f.kind != "clock" and f.mode != "dead" and f.position.distance_to(hero().position) < 110.0:
+				if f.kind != "clock" and f.mode not in ["dead", "flee"] and f.position.distance_to(hero().position) < 110.0:
 					await fight(f, 3.0)
 					break
 			if not is_instance_valid(foe):
@@ -402,7 +407,7 @@ func fight(foe: Node2D, limit: float = 40.0) -> bool:
 	let_go()
 	if t >= limit and limit > 10.0 and is_instance_valid(foe):
 		say("no end to it: the %s at %s is in '%s', he at %s faces %s, doing %d" % [foe.kind, foe.position, foe.mode, hero().position, hero().face, hero().doing])
-	return not is_instance_valid(foe) or foe.mode == "dead"
+	return not is_instance_valid(foe) or foe.mode in ["dead", "flee"]
 
 
 func _fight_step(foe: Node2D, path: PackedVector2Array, _new: bool) -> void:

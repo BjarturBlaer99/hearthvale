@@ -69,7 +69,7 @@ func _process(delta: float) -> void:
 	var before: int = int(shown)
 	shown = minf(full, shown + delta * 62.0)
 	if int(shown) != before and int(shown) % 3 == 0 and who != "":
-		Sound.play("menu_move", {"tilda": 0.9, "bram": 0.62, "pip": 1.5}[who])
+		Sound.play("menu_move", {"tilda": 0.9, "bram": 0.62, "pip": 1.5, "hazel": 1.1, "soot": 0.75, "fern": 1.25}[who])
 	if person != null:
 		person.speaking = shown < full
 	if shown >= full and at_line == lines.size() - 1 and answers.is_empty():
@@ -81,7 +81,14 @@ func _offer() -> void:
 	for a: Array in node.get("ask", []):
 		if a.size() < 3 or main.st.holds(a[2]):
 			answers.append({"text": a[0], "to": a[1]})
-	if who != "" and (node.has("ask") or node.get("one", false)) and main.st.can_gift(who) and not main.gifts().is_empty():
+	if who != "" and not node.get("plain", false) and (node.has("ask") or node.get("one", false)):
+		# what can be asked of any of the crew at any time
+		for a: Array in Db.person(who).get("also", []):
+			if main.st.holds(a[2]):
+				if answers.is_empty():
+					answers.append({"text": "Goodbye.", "to": ""})
+				answers.insert(answers.size() - 1, {"text": a[0], "to": a[1]})
+	if who != "" and not node.get("plain", false) and (node.has("ask") or node.get("one", false)) and main.st.can_gift(who) and not main.gifts().is_empty():
 		if answers.is_empty():
 			answers.append({"text": "Goodbye.", "to": ""})
 		answers.insert(answers.size() - 1, {"text": "I brought you something.", "to": "@gift"})
@@ -180,7 +187,7 @@ func _draw() -> void:
 		draw_rect(Rect2(70, 278, 58, 58), Color("08080e"))
 		draw_rect(Rect2(71, 279, 56, 56), Color("2c4a42"))
 		var k: int = 3 if person != null and person.speaking and int(shown) % 6 < 3 else 0
-		draw_texture_rect_region(Art.tex("people/" + who), Rect2(71, 279, 56, 56), Rect2(k * 48 + 10, 3 if who != "pip" else 11, 28, 28))
+		draw_texture_rect_region(Art.tex("people/" + who), Rect2(71, 279, 56, 56), Rect2(k * 56 + 14, 9 if who != "pip" else 14, 28, 28))
 		x = 140.0
 		Ui.heading(self, Vector2(x, 276), Db.person(who)["name"])
 		var m: int = main.st.marks(who)

@@ -18,6 +18,10 @@ var sprite: Sprite2D
 var shadow_half: float = 0.0
 var shake: float = 0.0
 var hidden_word: Callable
+## Used only where nothing else is: a cat at his heels must not come between him and a door.
+var shy: bool = false
+## How much higher its word stands, for what has light over it.
+var high: float = 0.0
 
 
 func picture(t: Texture2D, foot: Vector2, flip: bool = false) -> Thing:

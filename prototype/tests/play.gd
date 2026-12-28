@@ -2,8 +2,8 @@ extends SceneTree
 ## Plays the small game from the title to its ending and past it, by pressing its keys, and checks each
 ## thing that can be done on the way.
 ##   godot --headless --path prototype --fixed-fps 60 -s res://tests/play.gd              (the whole game)
-##   godot --headless --path prototype --fixed-fps 60 -s res://tests/play.gd -- part=2    (one part of four, begun
-##       from what the part before it would have left; the four can run side by side)
+##   godot --headless --path prototype --fixed-fps 60 -s res://tests/play.gd -- part=2    (one part of six, begun
+##       from what the part before it would have left; the six can run side by side)
 ##   ... -- seed=3     (other luck: what heaps hold, how engines wander)
 ##   godot --path prototype --fixed-fps 60 -s res://tests/play.gd -- pictures=<folder>     (with pictures)
 
@@ -50,7 +50,7 @@ func _run() -> void:
 	await bot.click(main.title._rect(main.title.lines.find("New game")).get_center())
 	await bot.wait(1.2)
 	main.st.seed_number = luck
-	var parts: Array[Callable] = [_day_one, _day_two, _the_clock, _after]
+	var parts: Array[Callable] = [_day_one, _day_two, _the_clock, _after, _works, _light_and_fire]
 	if part > 1:
 		await bot.talk()
 		_as_after(part - 1)
@@ -87,10 +87,18 @@ func _as_after(done: int) -> void:
 		st.furnace = {"makes": "copper_bar", "n": 1, "ready": true}
 		st.flags["heap_blown"] = true
 		st.quests["box"] = 0
-	if done == 3:
+	st.quests["home"] = 0
+	st.plan = "table"
+	if done >= 3:
 		for f: String in ["clock_beaten", "sun_wound"]:
 			st.flags[f] = true
 		st.quests["main"] = 10
+	if done >= 5:
+		for f: String in ["built_table", "built_water", "built_kitchen", "came_hazel", "met_hazel"]:
+			st.flags[f] = true
+		st.plan = ""
+		st.pot = 12
+		st.check_quests()
 
 
 func _thing_state(id: String, n: int) -> bool:
@@ -108,6 +116,11 @@ func _day_one() -> void:
 	await snap("blade")
 	await bot.wait(2.6)
 	bot.check(st.count("rusty_sword") == 1 and st.count("axe") == 1, "the blade and the axe are his")
+	await bot.use("door")
+	await bot.wait(1.6)
+	bot.check(st.zone == "bunker", "the great door waits until he has spoken to Old Bram")
+	await bot.speak("bram")
+	bot.check(st.count("shield") == 1 and st.quests.has("crew"), "Old Bram gives him the shield, and tells him not to go alone")
 	# the crate: along, then up onto the plate or down to it
 	var c: Node2D = bot.find("crate")
 	await bot.go(Vector2(c.position.x - 26.0, c.position.y - 4.0), 3.0)
@@ -145,26 +158,25 @@ func _day_one() -> void:
 	bot.check(st.thirst > 90.0, "R drinks from the flask")
 	await bot.use("barrel")
 	bot.check(st.count("water") == 4 and st.can_water == 10, "the barrel fills the flask and the can")
-	await bot.use("door")
-	await bot.wait(0.5)
-	await snap("door_turning")
-	await bot.wait(1.6)
-	bot.check(st.zone == "street", "the great door opens on the street")
-	await snap("street")
-	await bot.speak("bram")
-	bot.check(st.count("shield") == 1, "Old Bram gives him the shield")
+	await bot.speak("pip")
+	bot.check(st.quests.has("pip"), "Pip asks for a nest")
+	await bot.speak("tilda", ["Do you need anything?"])
+	bot.check(st.quests.has("tilda"), "Tilda asks for something green")
 	await bot.speak("bram", ["I brought you something."])
 	if main.menu.is_open():
 		await bot.pick("Cherry Blossom")
 		await bot.talk()
 	bot.check(int(st.friends["bram"]["points"]) >= 26, "a blossom given to Old Bram")
+	await _ask_along(0)
+	await bot.use("door")
+	await bot.wait(0.5)
+	await snap("door_turning")
+	await bot.wait(1.6)
+	bot.check(st.zone == "street" and main.zone.mate != null and int(st.tally.get("along", 0)) == 1, "the great door opens on the street, for two")
+	await snap("street")
 	for i: int in 3:
 		await _stop_an_engine()
-	bot.check(int(st.tally.get("engine", 0)) >= 3, "three engines stopped")
-	await bot.speak("pip")
-	bot.check(st.quests.has("pip"), "Pip asks for a nest")
-	await bot.speak("tilda", ["Do you need anything?"])
-	bot.check(st.quests.has("tilda"), "Tilda asks for something green")
+	bot.check(int(st.tally.get("engine", 0)) >= 3, "three of the wild things driven off")
 	for i: int in 9:
 		await _search_one()
 	bot.check(int(st.tally.get("search", 0)) >= 9, "nine places searched")
@@ -173,29 +185,31 @@ func _day_one() -> void:
 	bot.check(st.count("wood") >= 12, "wood cut from four beams")
 	await _weeds(6)
 	bot.check(st.count("fibre") >= 6, "fibre cut from the lot's weeds")
+	await _home()
+	await snap("home_again")
 	await bot.speak("pip")
 	bot.check(st.flags.has("hens"), "Pip builds the nest and brings the hens")
 	await bot.speak("bram")
-	bot.check(st.flags.has("clock_told") and st.count("bomb") >= 3, "Old Bram tells of the Night Clock and gives bombs")
+	bot.check(st.flags.has("clock_told") and st.count("bomb") >= 3, "Old Bram tells of the Tall One and gives charges")
+	bot.check(st.quests.has("home") and st.plan == "table", "and of the plan table, and what this place was made for")
 	await bot.speak("tilda", ["I have things to sell."])
 	if main.menu.is_open():
 		var had: int = st.count("coin")
 		await snap("sell")
-		await bot.pick("Engine Part", 2)
+		await bot.pick("Logic Chip", 2)
 		await bot.tab(0)
 		await bot.pick("Carrot Seeds")
 		bot.check(st.count("coin") != had and st.count("carrot_seeds") >= 1, "he sells and buys at Tilda's")
 		await bot.leave()
 	else:
 		bot.fault("Tilda's counter did not open")
-	await _home()
 	await bot.use("bench")
 	await bot.frames(3)
 	await snap("workbench")
-	for what: String in ["Shovel", "Pickaxe", "Spring Bow", "Arrows"]:
+	for what: String in ["Light Spade", "Pulse Pick", "Pulse Caster", "Pulse Darts"]:
 		await bot.pick(what)
 	await bot.tab(1)
-	for what: String in ["Bench", "Fence", "Lamp Post", "Watch Fire", "Field Chest"]:
+	for what: String in ["Bench", "Light Fence", "Glow Post", "Ward Beacon", "Field Chest"]:
 		await bot.pick(what)
 	bot.say("made: " + str(st.pack))
 	await bot.leave()
@@ -207,7 +221,27 @@ func _day_one() -> void:
 	bot.check(st.count("tin") == tins - 1 and st.energy > 200.0, "he eats a tin from the pack")
 	await bot.leave()
 	await _sleep()
-	bot.check(st.day == 2, "he sleeps, and it is the second day")
+	bot.check(st.day == 2 and st.mate == "" and not st.box.is_empty(), "he sleeps, and it is the second day; there is something in the box: %s" % st.box)
+	await bot.use("crew_box")
+	await bot.wait(0.4)
+	bot.check(st.box.is_empty() and st.is_done("crew"), "he takes what the crew made")
+
+
+## Whose turn it is to come along: another each day, and another first with other luck.
+func _ask_along(turn: int) -> void:
+	var who: String = ["tilda", "bram", "pip"][(luck + turn) % 3]
+	if main.st.spot_of(who) in ["bed", "mate"]:
+		return
+	if main.st.place_of(who)[0] == "garden":
+		await _down()
+	else:
+		await _home()
+	for i: int in 3:
+		# they may have something of their own to say first
+		if main.st.mate != who:
+			await bot.speak(who, ["Come with me."])
+			await bot.wait(0.3)
+	bot.check(main.st.mate == who and main.zone.mate != null, "%s comes along" % who)
 
 
 func push(side: String, till: Callable) -> void:
@@ -306,6 +340,8 @@ func _eat_turnip() -> void:
 ## If he has fallen, waits for the morning and has a good night after it.
 func _get_up() -> bool:
 	if main.st.hp > 0 and bot.hero().doing != 7 and not main.fading:
+		# he may have fallen and woken at home already, with words still to be read
+		await bot.talk()
 		return false
 	bot.say("he fell; he goes on the next day")
 	bot.let_go()
@@ -363,6 +399,12 @@ func _weeds(n: int) -> void:
 
 func _day_two() -> void:
 	var st: RefCounted = main.st
+	for i: int in 2:
+		if st.job_of("pip") != "garden":
+			await bot.speak("pip", ["About your work.", "Mind the garden."])
+		if st.job_of("bram") != "darts":
+			await bot.speak("bram", ["About your work.", "Wind some darts."])
+	bot.check(st.job_of("pip") == "garden" and st.job_of("bram") == "darts", "Pip and Old Bram are asked to do something else")
 	await _down()
 	for i: int in 4:
 		await bot.work(bot.find("bed%d" % i), "watering_can", 1)
@@ -374,6 +416,7 @@ func _day_two() -> void:
 		await bot.work(bot.find("bed4"), "carrot_seeds", 1)
 		await bot.work(bot.find("bed4"), "watering_can", 1)
 	await snap("garden_day_two")
+	await _ask_along(1)
 	await _out()
 	for what: String in ["rock_coal", "rock_iron", "rock_copper", "rock_iron", "rock_copper", "rock_coal", "rock_stone"]:
 		await _work_one(what, "pickaxe", 2)
@@ -394,11 +437,12 @@ func _day_two() -> void:
 	bot.check(not st.furnace.is_empty(), "the furnace is lit")
 	await bot.leave()
 	await bot.use("chest")
-	await bot.pick("Stone")
-	bot.check(int(st.stores["home"].get("stone", 0)) > 0, "stone put in the chest")
+	var put: Array = ["stone", "Stone"] if st.count("stone") > 0 else ["scrap", "Scrap"]
+	await bot.pick(put[1])
+	bot.check(int(st.stores["home"].get(put[0], 0)) > 0, "%s put in the chest" % put[0])
 	await bot.tab(1)
-	await bot.pick("Stone")
-	bot.check(st.count("stone") > 0 and st.stores["home"].is_empty(), "and taken out again")
+	await bot.pick(put[1])
+	bot.check(st.count(put[0]) > 0 and st.stores["home"].is_empty(), "and taken out again")
 	await bot.leave()
 	await _sleep()
 
@@ -483,10 +527,11 @@ func _the_clock() -> void:
 	bot.check(st.count("roast_turnip") == 2, "two turnips roasted")
 	await snap("stove")
 	await bot.leave()
-	await _out()
 	if st.count("turnip") >= 3:
 		await bot.speak("tilda")
 		bot.check(st.flags.has("tilda_fed"), "Tilda has her turnips")
+	await _ask_along(2)
+	await _out()
 	for i: int in 3:
 		if st.count("key") == 0:
 			await _get_up()
@@ -494,13 +539,13 @@ func _the_clock() -> void:
 			await _stop_an_engine(["ram"])
 	await _get_up()
 	await _out()
-	bot.check(int(st.tally.get("ram", 0)) >= 1, "a ram stopped")
+	bot.check(int(st.tally.get("ram", 0)) >= 1, "a shardback stopped")
 	if st.count("key") == 0:
-		bot.say("no key from the ram yet")
+		bot.say("no key plate from the shardback yet")
 	else:
 		await bot.use("strongbox")
 		await bot.wait(1.5)
-		bot.check(st.flags.has("plans"), "the strongbox opened with the ram's key")
+		bot.check(st.flags.has("plans"), "the strongbox opened with the shardback's key plate")
 		await bot.gather()
 		bot.check(st.hp_max == 10, "a heart from under the strongbox")
 	if st.count("bow") > 0 and st.count("arrow") > 0:
@@ -518,17 +563,52 @@ func _the_clock() -> void:
 		st.minute = maxf(st.minute, 1195.0)
 		await bot.wait(6.0)
 		await snap("night")
-		bot.check(main.zone.clock_foe != null, "after eight the Night Clock is out")
+		bot.check(main.zone.clock_foe != null, "after eight the Tall One is out")
 		await bot.go(Vector2(1500, 330), 14.0, true)
 		await snap("clock_far")
 		await _fight_the_clock()
-	bot.check(st.flags.has("clock_beaten"), "the Night Clock is stopped")
+	bot.check(st.flags.has("clock_beaten"), "the Tall One is stopped")
 	await bot.wait(2.5)
-	await bot.gather()
-	bot.check(st.count("spring") == 1, "its mainspring is his")
+	for i: int in 3:
+		# the strays it called are still about: first them, then what it dropped
+		for f: Node2D in main.zone.foes.duplicate():
+			if is_instance_valid(f) and f.kind == "sweeper" and f.position.distance_to(bot.hero().position) < 260.0:
+				if st.hp <= 6 and st.count("roast_turnip") > 0 and bot.hero().doing == 0:
+					await _eat_turnip()
+				await bot.fight(f, 12.0)
+		# he may stand a long way from where it fell
+		for n: Node in main.zone.sorted.get_children():
+			if "told" in n and n.id == "spring":
+				await bot.go(n.position, 6.0)
+				break
+		await bot.gather()
+		if st.count("spring") == 1:
+			break
+	if st.count("spring") == 0:
+		bot.say("no sun core: he is at %s in the %s, the foes %s, on the ground %s" % [bot.hero().position, st.zone, main.zone.foes.map(func(f: Node2D) -> Array: return [f.kind, f.mode, f.position]), main.zone.sorted.get_children().filter(func(n: Node) -> bool: return "told" in n).map(func(n: Node2D) -> Array: return [n.id, n.position])])
+	bot.check(st.count("spring") == 1, "the sun core is his")
+	for i: int in 3:
+		if st.hp <= 6 and st.count("roast_turnip") > 0:
+			await _eat_turnip()
 	await _down()
+	if st.zone != "garden":
+		# he fell on the way home, and woke there: the core is still his
+		await bot.wait(2.0)
+		await bot.talk()
+		await _down()
+	var cradle: Dictionary = st.work_data("sun")["needs"]
+	if not st.has_all(cradle):
+		await bot.use("sun")
+		await bot.wait(0.3)
+		bot.check(main.talk.open and st.count("spring") == 1, "the core wants a cradle: %s" % st.shortage(cradle))
+		await bot.talk()
+		await _bring("sun")
+		await _down()
 	await bot.use("sun")
 	await bot.wait(1.5)
+	await bot.talk()
+	await bot.wait(3.8)
+	bot.check(main.talk.open, "the sun has come up, and there is something to say of it")
 	await snap("sun")
 	await bot.talk()
 	await bot.wait(0.5)
@@ -543,7 +623,7 @@ func _fight_the_clock() -> void:
 	var day: int = st.day
 	var pictures: Dictionary = {}
 	for i: int in 150:
-		if not is_instance_valid(f) or f.mode == "dead" or st.day != day:
+		if not is_instance_valid(f) or f.mode in ["dead", "flee"] or st.day != day:
 			break
 		if st.hp <= 0:
 			break
@@ -551,11 +631,11 @@ func _fight_the_clock() -> void:
 			await _eat_turnip()
 		await bot.fight(f, 1.0)
 		if is_instance_valid(f):
-			bot.say("the Clock: %s, %d left" % [f.mode, f.hp])
+			bot.say("the Tall One: %s, %d left" % [f.mode, f.hp])
 		if is_instance_valid(f) and not pictures.has(f.mode):
 			pictures[f.mode] = true
 			await snap("clock_" + f.mode)
-	bot.say("the Clock has %s left, he has %d" % [str(f.hp) if is_instance_valid(f) else "none", st.hp])
+	bot.say("the Tall One has %s left, he has %d" % [str(f.hp) if is_instance_valid(f) else "none", st.hp])
 
 
 func _after() -> void:
@@ -583,3 +663,245 @@ func _after() -> void:
 	bot.let_go()
 	await bot.talk()
 	bot.check(st.day == day + 1 and st.zone == "bunker" and st.energy > 100.0, "worn out, he drops and wakes at home the next day")
+
+
+## The first part of the plan: he goes out for what each work needs, for as many days as it takes, and keeps the pot
+## filled with what he has.
+func _works() -> void:
+	var st: RefCounted = main.st
+	for id: String in ["table", "water", "kitchen"]:
+		await _bring_and_build(id)
+		if not st.is_built(id):
+			return
+	bot.say("the first part of the plan stands on day %d" % st.day)
+	await snap("kitchen")
+	await _feed()
+	await _sleep()
+	bot.check(st.flags.has("came_hazel") and st.spot_of("hazel") == "door", "somebody smelled the kitchen, and waits by the door")
+	await snap("hazel")
+	await bot.speak("hazel")
+	bot.check(st.flags.has("met_hazel") and st.count("hotpot") == 1, "Hazel moves in, and gives him something hot")
+	await bot.wait(0.5)
+	bot.check(st.is_done("home"), "a roof that holds: the first part is done")
+	await _feed()
+	bot.check(not st.hungry, "nobody is hungry with five to feed: %d in the pot" % st.pot)
+	await _sleep()
+	bot.check(st.box.get("hotpot", 0) == 1 or st.hungry, "a hot dish in the box in the morning")
+	await snap("home_of_five")
+
+
+## The second part: the star forge and the closed room, and who comes for them. The sun shines already.
+func _light_and_fire() -> void:
+	var st: RefCounted = main.st
+	bot.check(st.quests.has("fire") and st.why_not_work("forge") == "" and st.why_not_work("room") == "", "the second part of the plan is open")
+	for l: Array in [["forge", "soot"], ["room", "fern"]]:
+		await _bring_and_build(l[0])
+		if not st.is_built(l[0]):
+			return
+		await snap(l[0])
+		await _feed()
+		await _sleep()
+		bot.check(st.flags.has("came_" + l[1]) and st.spot_of(l[1]) == "door", "%s is at the great door" % l[1])
+		await snap(l[1])
+		if l[1] == "fern":
+			st.hp = 3
+		await bot.speak(l[1])
+		bot.check(st.flags.has("met_" + l[1]), "%s moves in" % l[1])
+		if l[0] == "forge":
+			st.add("copper_ore", 3)
+			st.add("coal", 1)
+			var had: int = st.count("copper_bar")
+			await bot.use("furnace")
+			await bot.pick("Copper Bar")
+			bot.check(st.count("copper_bar") == had + 1, "a bar at once out of the star forge")
+			await bot.leave()
+	bot.say("the second part of the plan stands on day %d" % st.day)
+	bot.check(st.hp == st.hp_max, "Fern has mended him")
+	await bot.wait(0.5)
+	bot.check(st.is_done("fire"), "light and fire: the second part is done")
+	await _feed()
+	bot.check(not st.hungry and st.mouths() == 7, "nobody is hungry with seven to feed: %d in the pot" % st.pot)
+	await _sleep()
+	await bot.go(Vector2(1120, 290), 4.0)
+	await snap("home_of_seven")
+
+
+func _bring_and_build(id: String) -> void:
+	var st: RefCounted = main.st
+	if st.is_built(id):
+		return
+	await _bring(id)
+	if not st.has_all(st.work_data(id)["needs"]):
+		return
+	await _at_the_table(id)
+	await bot.wait(2.4)
+	bot.check(st.is_built(id) and main.talk.open, "%s built" % id)
+	await bot.talk()
+
+
+## A round of the garden before he goes out: what is ripe comes in, and turnips go down again.
+func _tend() -> void:
+	var st: RefCounted = main.st
+	if st.zone == "street" or st.minute >= 1300.0:
+		return
+	if st.count("turnip_seeds") < 4 and st.count("coin") >= 16 and st.spot_of("tilda") in ["work", "stove"]:
+		await _home()
+		await bot.speak("tilda", ["I have things to sell."])
+		if main.menu.is_open():
+			await bot.tab(0)
+			await bot.pick("Turnip Seeds", 4)
+			await bot.leave()
+	if not st.is_built("water"):
+		await _home()
+		await bot.use("barrel")
+	await _down()
+	for i: int in 5:
+		if st.is_ripe(i):
+			await bot.use("bed%d" % i)
+		if st.beds[i]["age"] < 0 or st.beds[i]["soil"] != "tilled":
+			await bot.work(bot.find("bed%d" % i), "hoe", 2)
+		if st.beds[i]["crop"] == "" and st.count("turnip_seeds") > 0:
+			await bot.work(bot.find("bed%d" % i), "turnip_seeds", 1)
+		if st.beds[i]["crop"] != "" and not st.beds[i]["wet"] and st.can_water > 0:
+			await bot.work(bot.find("bed%d" % i), "watering_can", 1)
+	bot.say("round the garden: %d turnips, %d seeds" % [st.count("turnip"), st.count("turnip_seeds")])
+
+
+## Looks for what a work needs, for as many days as it takes.
+func _bring(id: String) -> void:
+	var st: RefCounted = main.st
+	var needs: Dictionary = st.work_data(id)["needs"]
+	if not st.has_all(needs) and st.plan != id and (id == "table" or st.is_built("table")):
+		await _at_the_table(id)
+		await bot.leave()
+		bot.check(st.plan == id, "he chooses: %s" % id)
+	for day: int in 7:
+		if st.has_all(needs):
+			break
+		await _tend()
+		await _make_for(needs)
+		if not st.has_all(needs) and (day > 0 or st.minute < 1000.0):
+			await _gather_for(needs)
+			await _get_up()
+			await _make_for(needs)
+		await _home()
+		await _feed()
+		if not st.has_all(needs):
+			await _sleep()
+			if not st.box.is_empty():
+				await bot.use("crew_box")
+				await bot.wait(0.2)
+	bot.check(st.has_all(needs), "he has what %s needs, on day %d: %s" % [id, st.day, st.shortage(needs)])
+
+
+## Bars and charges, out of what he has.
+func _make_for(needs: Dictionary) -> void:
+	var st: RefCounted = main.st
+	if not st.furnace.is_empty() and st.furnace["ready"]:
+		await _home()
+		await bot.use("furnace")
+		await bot.wait(0.2)
+	for l: Array in [["copper_bar", "copper_ore", "Copper Bar"], ["iron_bar", "iron_ore", "Nova Bar"]]:
+		var n: int = mini(int(needs.get(l[0], 0)) - st.count(l[0]), mini(st.count(l[1]) / 3, st.count("coal")))
+		if n > 0 and (st.is_built("forge") or st.furnace.is_empty()):
+			await _home()
+			await bot.use("furnace")
+			await bot.pick(l[2], n)
+			await bot.leave()
+	if int(needs.get("bomb", 0)) > st.count("bomb") and st.count("coal") >= 2 and st.count("scrap") >= 2 and st.count("fibre") >= 1:
+		await _home()
+		await bot.use("bench")
+		await bot.pick("Shock Charges", ceili((int(needs["bomb"]) - st.count("bomb")) / 2.0))
+		await bot.leave()
+
+
+## Opens the plan and clicks the button for a work.
+func _at_the_table(id: String) -> void:
+	await _home()
+	await bot.use("plan")
+	bot.check(main.menu.kind == "plan", "the plan opens")
+	var page: Script = load("res://scripts/plan_page.gd")
+	await bot.click(page.row_rect(main.st.all_works().find(id)).get_center())
+	await bot.click(page.BUTTON.get_center())
+
+
+## A day's looking for what is still short.
+func _gather_for(needs: Dictionary) -> void:
+	var st: RefCounted = main.st
+	var short: Callable = func(id: String) -> bool: return st.count(id) < int(needs.get(id, 0))
+	await _ask_along(st.day)
+	await _out()
+	if short.call("copper_bar") or short.call("iron_bar") or short.call("bomb"):
+		# the ore lies where the shardback walks
+		await _stop_an_engine(["ram"])
+		if st.hp <= 3:
+			return
+		for i: int in 2:
+			if short.call("copper_bar"):
+				await _work_one("rock_copper", "pickaxe", 2)
+			if short.call("iron_bar"):
+				await _work_one("rock_iron", "pickaxe", 2)
+			if st.count("coal") < 4:
+				await _work_one("rock_coal", "pickaxe", 2)
+	if short.call("stone"):
+		for i: int in 3:
+			await _work_one("rock_stone", "pickaxe", 2)
+	for i: int in 10:
+		if st.hp > 0 and (short.call("scrap") or short.call("wire") or short.call("glass")):
+			await _search_one()
+	for i: int in 3:
+		if st.hp > 0 and (short.call("part") or short.call("wire")):
+			await _stop_an_engine()
+	for i: int in 4:
+		if st.hp > 0 and short.call("wood"):
+			await _work_one("beam", "axe", 3)
+	if st.hp > 0 and short.call("fibre"):
+		await _weeds(12)
+	if short.call("clay") and st.hp > 0:
+		await _dig_till(func() -> bool: return not short.call("clay"))
+
+
+func _dig_till(enough: Callable) -> void:
+	await _to_the_lot()
+	var z: Node = main.zone
+	var dug: int = main.st.dug.size()
+	for i: int in 26:
+		if enough.call() or main.st.hp <= 0 or main.st.energy < 40.0 or main.st.zone != "street":
+			break
+		await _clear_near()
+		var best: Vector2i = Vector2i(-1, -1)
+		var me: Vector2i = z.cell_at(bot.hero().position)
+		for x: int in range(maxi(3, me.x - 9), mini(76, me.x + 9)):
+			for y: int in range(1, 3):
+				var c: Vector2i = Vector2i(x, y)
+				var from: Vector2 = z.foot_of(c) + Vector2(-24, -8)
+				if z._clear(c) and not main.st.dug.has("%d,%d" % [x, y]) and not main.st.built.has("%d,%d" % [x, y]) and z.can_stand(from) and (best.x < 0 or Vector2(c - me).length() < Vector2(best - me).length()):
+					best = c
+		if best.x < 0:
+			break
+		await bot.go(z.foot_of(best) + Vector2(-20, -8), 3.0)
+		await bot.face("right")
+		await bot.hold("shovel")
+		await bot.click(Vector2(320, 180))
+		await bot.wait(0.5)
+		await bot.gather()
+	bot.say("%d dug; clay: %d" % [main.st.dug.size() - dug, main.st.count("clay")])
+
+
+## Food in the pot, the least of it first, until there is enough for two nights.
+func _feed() -> void:
+	var st: RefCounted = main.st
+	await _home()
+	if st.pot >= st.mouths() * 2:
+		return
+	await bot.use("pot")
+	if main.menu.kind != "pot":
+		bot.fault("the pot did not open")
+		return
+	for i: int in 30:
+		if st.pot >= st.mouths() * 2 or main.menu.lines.is_empty():
+			break
+		await bot.pick(main.menu.lines[0]["text"])
+	await snap("pot")
+	await bot.leave()
+	bot.say("%d in the pot" % st.pot)

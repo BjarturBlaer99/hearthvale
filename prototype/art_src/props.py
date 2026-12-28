@@ -3,6 +3,8 @@ behind it: the tram, the lamp posts, boards, the bin. props.json keeps where eac
 import json
 import random
 from px import *
+import ruins
+import future as fu
 from street import *
 
 FEET = {}
@@ -11,124 +13,6 @@ FEET = {}
 def put(name, c, foot):
     c.save("props/" + name)
     FEET[name] = {"foot": list(foot), "size": [c.w, c.h]}
-
-
-def tram():
-    c = Cv(216, 112)
-    R, RD, RL = "6d342a", "582f32", "904136"
-    G, GD = "5d6466", "413f4a"
-    # the shadow on the setts
-    c.d.ellipse((2, 92, 213, 111), fill=(20, 16, 24, 120))
-    # undercarriage
-    c.rect(20, 104, 196, 108, "24222b")
-    c.box(98, 105, 124, 111, "35323d")
-    for x in range(101, 122, 6):
-        c.rect(x, 106, x + 3, 109, BLACK)
-    for x in (60, 71, 83, 137, 148, 159):
-        c.ell(x - 4, 104, x + 4, 111, "35323d", BLACK)
-        c.ell(x - 2, 106, x + 2, 109, None, "56565d")
-    # body: the red lower half with rounded ends
-    c.poly([(6, 82), (6, 92), (9, 99), (15, 103), (24, 107), (193, 107), (202, 103), (208, 99), (211, 92), (211, 82)], R, BLACK)
-    c.poly([(8, 90), (12, 97), (20, 102), (27, 105), (27, 101), (18, 97), (12, 90)], "4a2a2c")
-    c.poly([(209, 90), (205, 97), (197, 102), (190, 105), (190, 101), (199, 97), (205, 90)], "4a2a2c")
-    # the cream upper half
-    c.poly([(8, 58), (9, 80), (17, 87), (30, 91), (187, 91), (200, 87), (208, 80), (209, 58)], "c7b590", BLACK)
-    c.h_(30, 187, 68, "8f7962")
-    c.h_(30, 187, 69, "8f7962")
-    c.h_(30, 187, 90, "a87f57")
-    c.h_(33, 184, 91, "7a453b")
-    c.h_(33, 184, 105, "582f32")
-    c.h_(28, 189, 106, BLACK)
-    # end windows
-    for m in (0, 1):
-        X = (lambda v: v) if m == 0 else (lambda v: 217 - v)
-        c.poly([(X(9), 63), (X(15), 67), (X(15), 83), (X(10), 79)], BLACK, "8f7962")
-        c.poly([(X(17), 69), (X(28), 71), (X(28), 88), (X(18), 84)], BLACK, "653b35")
-        c.line([(X(16), 84), (X(29), 90)], "7a453b")
-        c.poly([(X(17), 93), (X(28), 95), (X(28), 102), (X(18), 99)], "4c4e55", "8b4e3f")
-        c.dots([(X(22), 99), (X(23), 98), (X(24), 99), (X(24), 100), (X(25), 100), (X(26), 97)], RD)
-        c.rect(min(X(11), X(13)), 91, max(X(11), X(13)), 95, "b78c5e")
-        c.rect(min(X(11), X(12)), 92, max(X(11), X(12)), 94, "fee97d")
-        c.dots([(X(7), 83), (X(7), 84), (X(7), 85)], "fee97d")
-        # door and step
-        a, b = sorted((X(33), X(52)))
-        c.box(a, 70, b, 103, RD)
-        c.rect(a + 1, 71, b - 1, 72, "7a453b")
-        c.rect(a + 1, 88, b - 1, 102, R)
-        c.rect(a + 2, 73, a + 7, 86, BLACK)
-        c.rect(b - 7, 73, b - 2, 86, BLACK)
-        c.v_((a + b) // 2, 72, 102, "35323d")
-        c.v_((a + b) // 2 + 1, 72, 102, "8b4e3f")
-        for x in (a + 5, b - 5):
-            c.ell(x - 2, 91, x + 2, 99, "4c4e55", "35323d")
-            c.dots([(x, 93), (x, 94)], "7e8b8e")
-        c.box(a, 103, b, 107, "3b3842")
-        c.box(a - 1, 107, b + 1, 111, "7a453b")
-        c.h_(a, b, 108, "a76b4f")
-    # the long windows
-    for x in (59, 80, 101, 122, 143):
-        c.box(x, 72, x + 19, 89, BLACK, "653b35")
-        c.h_(x + 1, x + 18, 72, "8b4e3f")
-        c.h_(x + 1, x + 18, 77, "4e3436")
-        c.h_(x + 1, x + 18, 78, "653b35")
-        c.dots([(x, 72), (x + 19, 72), (x, 89), (x + 19, 89)], "c7b590")
-        c.v_(x + 20, 72, 89, "a87f57")
-    c.box(56, 92, 165, 100, "4c4e55", "8b4e3f")
-    c.h_(56, 165, 101, BLACK)
-    c.rect(57, 93, 78, 99, RD)
-    c.v_(79, 93, 99, "35323d")
-    for (x, w) in ((95, 6), (128, 9), (150, 7)):
-        c.poly([(x, 99), (x + w // 2, 95), (x + w, 96), (x + w + 3, 99)], RD)
-    for (x, w) in ((108, 5), (70, 7), (150, 6)):
-        c.rect(x, 102, x + w, 105, "7a3a30" if w != 5 else RD)
-    # the roof
-    c.poly([(9, 60), (9, 46), (14, 40), (20, 36), (28, 33), (190, 33), (197, 36), (204, 40), (209, 46), (209, 60), (203, 64), (195, 67), (187, 68), (30, 68), (22, 67), (14, 64)], G, BLACK)
-    c.h_(29, 189, 34, RL)
-    c.poly([(11, 58), (15, 62), (23, 65), (31, 66), (186, 66), (194, 65), (202, 62), (207, 58), (207, 60), (202, 64), (194, 67), (31, 67), (15, 64)], GD)
-    c.h_(31, 186, 66, "35323d")
-    c.v_(10, 47, 58, "7a453b")
-    c.v_(208, 47, 58, "7a453b")
-    c.line([(11, 45), (15, 40), (21, 37)], "8b4e3f")
-    # rust eating in from the edges
-    for pts in ([(24, 35), (43, 35), (40, 38), (39, 40), (36, 41), (34, 38), (28, 37)], [(11, 48), (12, 47), (12, 60), (14, 63), (11, 60)],
-                [(185, 35), (193, 36), (199, 39), (196, 41), (195, 46), (196, 51), (193, 48), (191, 42), (187, 38)],
-                [(203, 48), (207, 46), (207, 59), (204, 60), (206, 55), (202, 52)], [(24, 50), (29, 49), (27, 52), (23, 52)]):
-        c.poly(pts, R)
-    for x, w in ((34, 11), (67, 12), (117, 20), (172, 15)):
-        c.poly([(x - w // 2, 67), (x, 60), (x + w // 2, 67)], R)
-        c.poly([(x - w // 2, 67), (x - w // 4, 64), (x + w // 4, 64), (x + w // 2, 67)], RD)
-    # the raised middle
-    c.poly([(52, 34), (167, 34), (167, 58), (52, 58)], G)
-    c.v_(52, 34, 58, BLACK)
-    c.v_(168, 34, 58, BLACK)
-    c.v_(53, 35, 54, RL)
-    c.v_(167, 35, 53, RL)
-    c.poly([(86, 34), (133, 34), (126, 38), (120, 43), (119, 47), (124, 51), (134, 54), (78, 54), (90, 51), (98, 47), (98, 43), (93, 38)], R)
-    c.h_(53, 167, 54, "7a3a30")
-    c.poly([(54, 58), (57, 55), (163, 55), (166, 58)], "35323d", BLACK)
-    c.h_(53, 167, 59, GD)
-    c.h_(25, 58, 46, "4a4951")
-    # the two current collectors
-    c.box(59, 41, 81, 47, R)
-    c.rect(61, 43, 79, 45, "1a1216")
-    c.box(130, 35, 161, 47, G)
-    c.rect(131, 36, 132, 38, "c7b590")
-    c.h_(132, 158, 46, GD)
-    c.box(145, 41, 158, 44, R)
-    c.box(157, 37, 161, 47, RL)
-
-    def pole(x0, y0, x1, y1):
-        c.line([(x0, y0 - 1), (x1, y1 - 1)], BLACK, 3)
-        c.line([(x0, y0 + 1), (x1, y1 + 1)], BLACK, 2)
-        c.line([(x0, y0), (x1, y1)], RL, 2)
-        c.line([(x0, y0 + 1), (x1, y1 + 1)], "7a453b")
-    pole(71, 44, 26, 23)
-    pole(154, 42, 135, 20)
-    for (x, y, tx) in ((26, 22, 34), (135, 19, 140)):
-        c.line([(x, y), (tx, y - 10)], BLACK, 4)
-        c.line([(x, y), (tx, y - 10)], "7e8b8e", 2)
-        c.box(x - 2, y - 1, x + 2, y + 3, R)
-    return c
 
 
 def lamp(kind):
@@ -188,6 +72,27 @@ def lamp(kind):
     return c, (fx, fy)
 
 
+def pod(empty=False):
+    """A supply pod that came down on its fins; empty: its door hangs open."""
+    c = Cv(34, 36)
+    x, y = 17, 31
+    c.d.ellipse((x - 16, y - 5, x + 16, y + 3), fill=(14, 12, 20, 120))
+    fu.part(c, lambda m: (m.poly([(x - 10, y), (x - 11, y - 12), (x - 7, y - 21), (x, y - 26), (x + 7, y - 21), (x + 11, y - 12), (x + 10, y)], fu.ST), m.line([(x - 9, y - 11), (x - 6, y - 20), (x, y - 24)], fu.STLL),
+                           m.poly([(x + 5, y), (x + 9, y), (x + 10, y - 11), (x + 6, y - 19), (x + 4, y - 21)], fu.STD)))
+    c.box(x - 6, y - 17, x + 3, y - 3, "0c0e18" if empty else fu.STDD, fu.K)
+    if not empty:
+        c.rect(x - 4, y - 15, x + 1, y - 12, fu.AM)
+        c.h_(x - 4, x, y - 15, fu.AML)
+        c.h_(x - 5, x + 2, y - 7, fu.CY)
+        c.dot(x + 1, y - 5, fu.CYL)
+    else:
+        c.h_(x - 5, x + 2, y - 8, fu.STDD)
+        fu.part(c, lambda m: (m.poly([(x - 7, y - 16), (x - 13, y - 13), (x - 13, y), (x - 7, y - 3)], fu.STD), m.v_(x - 12, y - 11, y - 1, fu.STL)))
+    for s in (-1, 1):
+        fu.part(c, lambda m: m.poly([(x + s * 9, y - 8), (x + s * 15, y - 2), (x + s * 14, y + 2), (x + s * 8, y)], "8b3f36"))
+    return c
+
+
 def small():
     c = Cv(26, 26)                                       # a bin of ashes
     c.box(4, 9, 19, 23, "7a453b")
@@ -224,10 +129,12 @@ def small():
         if c.get(x, y)[3] and c.get(x + 5, y + 2)[3] and c.get(x, y) != rgb(BLACK):
             col = r.choice(("6c787a", "7a453b", "904136", "5d6466", "96a09d", "8f7962", "35323d", "a76b4f"))
             c.box(x, y, x + r.randint(3, 7), y + r.randint(2, 4), col)
-    c.ell(24, 9, 34, 19, None, "96a09d")                 # a wheel in it
-    c.ell(25, 10, 33, 18, None, "4c4e55")
-    c.line([(29, 10), (29, 18)], "7e8b8e")
-    c.line([(25, 14), (33, 14)], "7e8b8e")
+    c.ell(23, 8, 35, 20, fu.STD, BLACK)                  # a dead lifter in it, and a screen still on
+    c.ell(25, 10, 33, 18, fu.STDD, fu.STL)
+    c.rect(28, 13, 30, 15, fu.CYD)
+    c.poly([(11, 20), (20, 18), (21, 24), (12, 26)], "0c1c24", BLACK)
+    c.line([(13, 22), (18, 21)], fu.CY)
+    c.line([(13, 24), (16, 23)], fu.CYD)
     c.line([(12, 16), (6, 5)], BLACK, 3)
     c.line([(12, 16), (6, 5)], "7e8b8e", 1)
     put("heap", c, (24, 29))
@@ -237,23 +144,10 @@ def small():
         x = r.randint(8, 34)
         c.box(x, r.randint(24, 28), x + r.randint(3, 7), 30, r.choice(("6c787a", "7a453b", "5d6466", "35323d")))
     put("heap_done", c, (24, 29))
-    c = Cv(28, 24)                                       # a travelling trunk, shut and open
-    c.box(3, 8, 24, 21, "7a453b")
-    c.rect(4, 9, 23, 12, "8b4e3f")
-    c.h_(4, 23, 13, BLACK)
-    for x in (7, 19):
-        c.box(x, 8, x + 2, 21, "b78c5e")
-    c.box(12, 11, 15, 15, "fee97d")
-    put("trunk", c, (13, 21))
-    c = Cv(28, 24)
-    c.box(3, 2, 24, 10, "582f32")
-    c.box(3, 10, 24, 21, "7a453b")
-    c.rect(5, 11, 22, 13, "1a1216")
-    for x in (7, 19):
-        c.box(x, 13, x + 2, 21, "b78c5e")
-    put("trunk_done", c, (13, 21))
-    for name, w, h, cols in (("rock_stone", 26, 24, ("696665", "868178", "4c4e55", None)), ("rock_coal", 26, 24, ("4c4e55", "696665", "35323d", "1a1216")),
-                             ("rock_iron", 26, 24, ("696665", "868178", "4c4e55", "b0604a")), ("rock_copper", 26, 24, ("696665", "868178", "4c4e55", "5fa08a"))):
+    put("trunk", pod(), (17, 31))
+    put("trunk_done", pod(True), (17, 31))
+    for name, w, h, cols in (("rock_stone", 26, 24, ("696665", "868178", "4c4e55", None)), ("rock_coal", 26, 24, ("4c4e55", "696665", "35323d", "f0a03a")),
+                             ("rock_iron", 26, 24, ("696665", "868178", "4c4e55", "b8d4f0")), ("rock_copper", 26, 24, ("696665", "868178", "4c4e55", "e08a50"))):
         c = Cv(w, h)                                     # broken masonry to pick apart
         c.d.ellipse((1, 16, 24, 23), fill=(20, 16, 24, 110))
         c.poly([(3, 20), (4, 11), (9, 5), (17, 4), (22, 10), (23, 20)], cols[0], BLACK)
@@ -298,10 +192,161 @@ def small():
     put("pump", c, (14, 36))
 
 
+def haul():
+    """What Soot carries in from the great door: a crate with something sticking out of it. 22x20."""
+    c = Cv(22, 20)
+    fu.part(c, lambda m: (m.rect(5, 2, 8, 10, "8d8b86"), m.v_(6, 2, 9, "b9b6ae")))
+    fu.part(c, lambda m: (m.poly([(11, 6), (16, 1), (18, 3), (14, 8)], "b06a48"), m.line([(12, 6), (16, 2)], "d89a5c")))
+    fu.part(c, lambda m: (m.rect(1, 7, 20, 18, "7a5438"), m.rect(1, 7, 20, 9, "a87c50"), m.h_(1, 20, 13, "57402f"), m.rect(8, 11, 13, 15, "e6c268")))
+    return c
+
+
+def stores(full=False):
+    """Tilda's shelves by the great door: what there is of the stores, with gaps, or without them once Soot carries
+    things in. 54x126, its foot on the floor."""
+    import bunker
+    c = Cv(54, 124)
+    bunker.counter(c, 1, 0, 51, 101, 22, 4)
+    r = random.Random(11)
+    for row, gy in enumerate((12, 31, 50, 69)):
+        for k in range(4):
+            gx, kind = 7 + k * 11, (row * 3 + k) % 4
+            gap = (row, k) in ((0, 3), (1, 1), (2, 0), (2, 2), (3, 1), (3, 3))
+            if gap and full:
+                t = ("d9742a", "c783ae", "8cc152")[(row + k) % 3]
+                fu.part(c, lambda m: (m.ell(gx, gy - 6, gx + 7, gy + 2, t), m.h_(gx + 2, gx + 4, gy - 5, "ffffff")))
+                c.dots([(gx + 3, gy - 8), (gx + 5, gy - 8)], "5f9a3a")
+                continue
+            if gap:
+                c.h_(gx + 1, gx + 6, gy + 2, "8c8a66")   # where something stood
+                continue
+            if kind == 0:                                # a jar
+                fu.part(c, lambda m: (m.rect(gx, gy - 8, gx + 7, gy + 2, "8b3f36"), m.ell(gx, gy - 10, gx + 7, gy - 7, "d0dce0"), m.v_(gx + 1, gy - 6, gy + 1, "d8604e"), m.h_(gx, gx + 7, gy - 2, "e8dcb8")))
+            elif kind == 1:                              # a tin
+                fu.part(c, lambda m: (m.rect(gx, gy - 7, gx + 7, gy + 2, ("d9742a", "c9a23a", "5f9a5a", "5f8aa8")[row]), m.rect(gx + 1, gy - 9, gx + 6, gy - 8, "98a6b2"), m.v_(gx + 1, gy - 6, gy + 1, "f6e8c0")))
+            elif kind == 2:                              # a power cell
+                fu.part(c, lambda m: (m.rect(gx + 1, gy - 8, gx + 6, gy + 2, "454d5c"), m.rect(gx + 2, gy - 10, gx + 5, gy - 9, "98a6b2"), m.rect(gx + 2, gy - 5, gx + 5, gy - 2, "46d8e0"), m.h_(gx + 2, gx + 5, gy - 5, "d2fbff")))
+            else:                                        # a little chest
+                fu.part(c, lambda m: (m.rect(gx - 1, gy - 6, gx + 8, gy + 2, "7a5438"), m.h_(gx - 1, gx + 8, gy - 6, "b98350"), m.v_(gx + 3, gy - 5, gy + 1, "57402f")))
+    c.box(5, 78, 47, 84, "454d5c", BLACK)                # what she counts on
+    for k in range(9):
+        c.rect(9 + k * 4, 80, 10 + k * 4, 81, "ffb43a" if k % 4 else "46d8e0")
+    return c
+
+
+def crew_box(full):
+    """The box by his bunk, where the crew put what they made. 32x28."""
+    c = Cv(32, 28)
+    fu.part(c, lambda m: (m.rect(3, 9, 28, 25, "5a3c30"), m.rect(5, 11, 26, 15, "2a1f1c")))
+    if full:
+        fu.part(c, lambda m: (m.rect(6, 5, 11, 14, "454d5c"), m.rect(7, 7, 10, 10, "46d8e0"), m.h_(7, 10, 7, "d2fbff")))
+        fu.part(c, lambda m: (m.ell(11, 4, 20, 14, "c98a4a"), m.line([(13, 6), (17, 6)], "f0c078"), m.line([(14, 9), (18, 8)], "8a5a38")))
+        fu.part(c, lambda m: (m.rect(20, 7, 25, 14, "8b3f36"), m.h_(20, 25, 7, "d0dce0"), m.v_(21, 9, 13, "d8604e")))
+    fu.part(c, lambda m: (m.rect(2, 14, 29, 26, "8a5a38"), m.h_(2, 29, 14, "b98350"), m.h_(2, 29, 20, "55362a"), m.h_(2, 29, 21, "a87040"), m.v_(6, 14, 26, "55362a"), m.v_(25, 14, 26, "55362a")))
+    c.rect(14, 18, 17, 21, "f7a8c0")                     # a paw on it, in the pink of the tree
+    c.dots([(12, 16), (13, 16), (15, 15), (16, 15), (18, 16), (19, 16)], "f7a8c0")
+    return c
+
+
+def pot(full):
+    """The pot they all eat from, on a small heater of its own. full: 0 empty, 1 some, 2 plenty. 34x40."""
+    c = Cv(34, 40)
+    CU, CUL, CUD = "a86a3a", "dc9a5c", "6f4226"
+    fu.part(c, lambda m: (m.rect(6, 31, 27, 36, fu.STD), m.h_(6, 27, 31, fu.ST), m.rect(5, 36, 8, 37, fu.STDD), m.rect(25, 36, 28, 37, fu.STDD)))
+    for x in range(10, 25, 4):                           # its heat
+        c.rect(x, 33, x + 1, 34, fu.AM if full else "5a3c30")
+    fu.part(c, lambda m: (m.poly([(5, 17), (28, 17), (29, 24), (26, 30), (7, 30), (4, 24)], CU), m.line([(7, 19), (7, 26)], CUL), m.line([(8, 19), (8, 27)], CUL), m.poly([(24, 18), (28, 18), (28, 24), (25, 29), (22, 29)], CUD)))
+    for x in (1, 29):                                    # its ears
+        fu.part(c, lambda m: m.rect(x, 19, x + 3, 21, CUD))
+    fu.part(c, lambda m: (m.ell(3, 11, 30, 21, CUL), m.ell(5, 13, 28, 20, "2a1a18")))
+    if full:
+        y = 15 if full == 1 else 13
+        c.ell(6, y, 27, 20, "b5602e", None)
+        c.h_(9, 22, y + 1, "e09a58")
+        for x, yy, t in ((9, 16, "e8a23a"), (14, 18, "7fae4a"), (19, 16, "e8dfe2"), (23, 17, "e8a23a"), (13, 15, "7fae4a"))[:3 if full == 1 else 5]:
+            c.rect(x, yy, x + 2, yy + 1, t)
+    if full == 2:
+        for x, y in ((10, 8), (11, 5), (10, 2), (17, 9), (18, 6), (17, 3), (23, 8), (22, 5)):
+            c.rect(x, y, x + 1, y + 1, (200, 210, 206, 150))
+    fu.part(c, lambda m: (m.line([(22, 16), (28, 4)], "b98350", 2), m.h_(27, 29, 3, "d8a86a")))       # the ladle
+    return c
+
+
+def plan_table(lit):
+    """The plan table. Dead it is a dusty round of black glass with a crack in it; lit, the bunker stands in the light
+    over it (that is a picture of its own, plan_light). 100x46, its foot at (50, 42)."""
+    c = Cv(100, 46)
+    x, y = 50, 42
+    fu.part(c, lambda m: (m.poly([(x - 20, y), (x - 14, y - 16), (x + 14, y - 16), (x + 20, y)], fu.STD), m.line([(x - 18, y - 1), (x - 12, y - 15)], fu.ST)))
+    fu.part(c, lambda m: (m.ell(x - 46, y - 34, x + 46, y - 8, fu.STD), m.ell(x - 46, y - 37, x + 46, y - 12, fu.ST)))
+    c.d.arc((x - 45, y - 36, x + 45, y - 13), 185, 265, fill=rgb(fu.STLL))
+    c.ell(x - 41, y - 35, x + 41, y - 14, "0a1a24", BLACK)
+    if lit:
+        c.ell(x - 38, y - 33, x + 38, y - 16, "10303c")
+        for q in range(-3, 4):
+            c.line([(x + q * 11, y - 33 + abs(q) * 1.5), (x + q * 11, y - 16 - abs(q) * 1.5)], "1f5a68")
+        for yy in (-29, -24, -20):
+            c.h_(x - 34, x + 34, y + yy, "1f5a68")
+        for k, xx in enumerate((-40, -20, 0, 20, 40)):
+            c.rect(x + xx - 1, y - 11 + (abs(xx) // 20 - 2) * -2 - 4, x + xx + 1, y - 10 + (abs(xx) // 20 - 2) * -2 - 4, fu.CY if k % 2 == 0 else fu.AM)
+    else:
+        c.ell(x - 38, y - 33, x + 38, y - 16, "141c22")
+        c.crack(x - 30, y - 28, 34, "46545c", 1, 0.25, 12, 2)
+        c.crack(x + 4, y - 31, 16, "46545c", 0.6, 1, 13, 0)
+        r = random.Random(3)
+        for k in range(26):                              # years of dust
+            c.dot(x + r.randint(-34, 34), y - 25 + r.randint(-6, 6), "2c3840")
+        for px, py, w in ((30, 10, 9), (62, 24, 7), (70, 12, 5)):                                # and what fell on it
+            fu.part(c, lambda m: (m.poly([(px, py), (px + w, py - 2), (px + w + 2, py + 3), (px + 2, py + 5)], "6a6c66"), m.h_(px + 1, px + w - 1, py, "8d8b86")))
+        fu.part(c, lambda m: (m.line([(28, 30), (24, 37), (28, 43)], "9a4a3a", 1), m.line([(33, 31), (35, 39)], "c79238", 1)))   # wires hanging out
+    return c
+
+
+def plan_light():
+    """What stands in the light over the table: the bunker, small, with its door and its tree. 100x76, its foot at (50, 72)."""
+    c = Cv(100, 76)
+    x, y = 50, 72
+    for a, b, q in ((34, 44, 34), (22, 30, 30)):
+        m = Cv(100, 76)
+        m.poly([(x - a, y - 26), (x + a, y - 26), (x + b, y - 72), (x - b, y - 72)], rgb(fu.CY)[:3] + (q,))
+        c.blit(m, 0, 0)
+
+    def wire(x0, y0, x1, y1, col=fu.CY, inside=70):
+        for yy in range(y0, y1 + 1):
+            for xx in range(x0, x1 + 1):
+                rim = xx in (x0, x1) or yy in (y0, y1)
+                if rim or yy % 2:
+                    c.p[xx, yy] = rgb(col)[:3] + (225 if rim else inside,)
+    wire(16, 22, 36, 36)
+    wire(39, 22, 59, 36)
+    wire(62, 22, 84, 36)
+    wire(30, 43, 70, 58, fu.CYD, 90)
+    for xx in range(18, 83):
+        c.p[xx, 39] = rgb(fu.CYL)[:3] + (200,)
+    c.d.ellipse((69, 25, 78, 34), outline=rgb(fu.CYL))
+    c.v_(50, 49, 57, fu.CYL)
+    for px, py in ((46, 47), (50, 45), (54, 47), (48, 50), (53, 50)):
+        c.rect(px - 1, py - 1, px + 2, py + 1, "f7a8c0")
+    c.rect(20, 31, 25, 35, fu.AM)
+    c.rect(43, 26, 45, 35, fu.CYL)
+    c.rect(43, 30, 55, 31, fu.CYL)
+    return c
+
+
 if __name__ == "__main__":
-    put("tram", tram(), (108, 104))
+    put("tram", ruins.hover_tram(), (118, 94))         # the tram of the late days: no wheels, no wire
     for k in "abcd":
         im, foot = lamp(k)
         put("lamp_" + k, im, foot)
     small()
+    put("stores", stores(), (27, 122))
+    put("stores_full", stores(True), (27, 122))
+    put("haul", haul(), (11, 19))
+    put("crew_box", crew_box(False), (16, 26))
+    put("crew_box_full", crew_box(True), (16, 26))
+    for k in range(3):
+        put("pot_%d" % k, pot(k), (17, 37))
+    put("plan_table", plan_table(True), (50, 42))
+    put("plan_table_dead", plan_table(False), (50, 42))
+    put("plan_light", plan_light(), (50, 72))
     json.dump(FEET, open(os.path.join(ART, "props.json"), "w"), indent=1)

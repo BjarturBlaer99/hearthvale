@@ -8,6 +8,8 @@ var n: int = 1
 var wait: float = 0.35
 var hop: float = 0.0
 var told: bool = false
+## Put down by him, so nobody brings it back to him.
+var left_by_him: bool = false
 var sprite: Sprite2D
 
 
@@ -35,18 +37,22 @@ func _process(delta: float) -> void:
 	if d < 30.0 and zone.st.room(id) >= 1:
 		position = position.move_toward(zone.hero.position, 150.0 * delta)
 	if d < 13.0:
-		var left: int = zone.st.add(id, n)
-		if left < n:
-			if id != "heart_piece":
-				zone.st.news.emit("+%d %s" % [n - left, Db.item_name(id)], id)
-			Sound.play("coin" if id == "coin" else "item_get" if Db.item(id)["type"] in ["key", "sword", "bow", "shield", "tool"] else "take_up")
-		n = left
-		if n <= 0:
-			queue_free()
-		elif not told:
-			told = true
-			zone.st.news.emit("You can carry no more of those.", "")
-			Sound.play("nope")
+		picked_up()
+
+
+func picked_up() -> void:
+	var left: int = zone.st.add(id, n)
+	if left < n:
+		if id != "heart_piece":
+			zone.st.news.emit("+%d %s" % [n - left, Db.item_name(id)], id)
+		Sound.play("coin" if id == "coin" else "item_get" if Db.item(id)["type"] in ["key", "sword", "bow", "shield", "tool"] else "take_up")
+	n = left
+	if n <= 0:
+		queue_free()
+	elif not told:
+		told = true
+		zone.st.news.emit("You can carry no more of those.", "")
+		Sound.play("nope")
 
 
 func _draw() -> void:

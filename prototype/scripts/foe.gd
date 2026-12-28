@@ -1,6 +1,10 @@
 class_name Foe
 extends Node2D
-## An engine that still walks: a sweeper, a lamp moth, a tram ram, or the Night Clock.
+## What walks outside. A stray (a cat the war left out there, and saves call it the sweeper), a shimmer (moth),
+## a shardback (ram), or the Tall One (clock): the names of old stay, since saves count by them.
+
+## What flies off each as it is struck.
+const CHIPS: Dictionary = {"sweeper": ["6a5648", "4a3a34", "a88f70", "b9b6ae"], "moth": ["9d6bf0", "d8c0ff", "ffffff"], "ram": ["8af0dc", "36b8b4", "f0fff4", "4b3f4e"], "clock": ["9d6bf0", "ffd27a", "4a3f7a", "ffffff"]}
 
 var zone: Zone
 var kind: String
@@ -22,6 +26,8 @@ var ran: float = 0.0
 var beam: Vector2 = Vector2.ZERO
 var alarmed: bool = false
 var wave: float = -1.0
+## Whom it is after: him, or for a stray whoever is with him, if they are nearer.
+var prey: Node2D
 var _sprite: Sprite2D
 var _mat: ShaderMaterial
 var _size: Vector2
@@ -38,13 +44,16 @@ static func make(z: Zone, what: String, at: Vector2, name_id: String = "") -> Fo
 	f.position = at
 	f.home = at
 	f.goal = at
-	var info: Dictionary = Art.info("engines/engines")[what]
+	var info: Dictionary = Art.info("foes/foes")[what]
 	f._size = Vector2(info["size"][0], info["size"][1])
 	f._foot = Vector2(info["foot"][0], info["foot"][1])
 	f._sprite = Sprite2D.new()
 	f._sprite.centered = false
-	f._sprite.texture = Art.piece("engines/" + what, Rect2(Vector2.ZERO, f._size))
-	f._mat = Art.flash_material()
+	f._sprite.texture = Art.piece("foes/" + what, Rect2(Vector2.ZERO, f._size))
+	# strange beings shine by night, and so does the look of the Tall One
+	f._mat = Art.flash_material(what in ["moth", "clock"])
+	if what == "clock":
+		f.material = Art.bright_material()
 	f._sprite.material = f._mat
 	f.add_child(f._sprite)
 	z.sorted.add_child(f)
@@ -62,16 +71,17 @@ func half() -> Vector2:
 
 
 func can_be_hit() -> bool:
-	return mode != "dead"
+	return mode not in ["dead", "flee"]
 
 
 ## A blow lands on it, or rings off it.
-func struck(damage: int, from: Vector2, shove: float, blast: bool = false) -> void:
+func struck(damage: int, from: Vector2, shove: float, blast: bool = false, by: Mate = null) -> void:
 	alarmed = true
 	if kind == "ram" and not blast and mode not in ["daze", "skid"]:
 		Sound.play("clink")
-		zone.fx.burst(position + Vector2(0, -20), ["ffffff", "ffe28a"], 5, 90.0)
-		zone.hero.push = -from * 70.0
+		zone.fx.burst(position + Vector2(0, -20), ["ffffff", "8af0dc"], 5, 90.0)
+		if by == null:
+			zone.hero.push = -from * 70.0
 		return
 	if kind == "clock" and mode == "wound":
 		damage *= 2
@@ -81,7 +91,7 @@ func struck(damage: int, from: Vector2, shove: float, blast: bool = false) -> vo
 		zone.st.flags["clock_hp"] = maxi(hp, 12)
 	flash = 0.12
 	Sound.play("hit")
-	zone.fx.burst(position + Vector2(0, -float(d["body"][3]) * 0.5), ["ffe28a", "f28a2c", "8b969c", "565f68"], 8, 90.0)
+	zone.fx.burst(position + Vector2(0, -float(d["body"][3]) * 0.5), CHIPS[kind], 8, 90.0)
 	if kind != "clock":
 		push = from * shove * (0.4 if kind == "ram" else 1.0)
 		if kind == "sweeper" and mode in ["wind", "bite"]:
@@ -114,8 +124,13 @@ func die() -> void:
 		zone.shake = 0.8
 	else:
 		_scatter()
-		zone.fx.burst(position + Vector2(0, -14), ["ffe28a", "f28a2c", "8b969c", "565f68", "8a4a32"], 22, 130.0, 150.0)
-		queue_free()
+		zone.fx.burst(position + Vector2(0, -14), CHIPS[kind], 22 if kind != "sweeper" else 9, 130.0, 150.0)
+		if kind == "sweeper":
+			# a cat still, for all that: beaten, it lets go of what it stole and runs
+			mode = "flee"
+			look_right = position.x >= zone.hero.position.x
+		else:
+			queue_free()
 
 
 func _scatter() -> void:
@@ -124,6 +139,17 @@ func _scatter() -> void:
 			zone.drop(l[0], randi_range(int(l[1]), int(l[2])), position + Vector2(randf_range(-16, 16), randf_range(-4, 8)))
 	if randf() < 0.3 and kind != "clock":
 		zone.drop("coin", randi_range(2, 6), position + Vector2(randf_range(-12, 12), 4))
+
+
+func _flee(delta: float) -> void:
+	if time < 0.16:
+		return
+	position.x += (205.0 if look_right else -205.0) * delta
+	_sprite.modulate.a = clampf((1.5 - time) * 2.0, 0.0, 1.0)
+	if fmod(time, 0.2) < delta:
+		zone.fx.burst(position, ["b9b6ae", "8d8b86"], 2, 30.0, 30.0)
+	if time > 1.5:
+		queue_free()
 
 
 func set_mode(m: String) -> void:
@@ -137,9 +163,13 @@ func _process(delta: float) -> void:
 	time += delta
 	frame_time += delta
 	flash = maxf(0.0, flash - delta)
+	if mode == "flee":
+		_flee(delta)
+		_show()
+		return
 	if mode == "dead":
 		if fmod(time, 0.25) < delta:
-			zone.fx.burst(position + Vector2(randf_range(-30, 30), randf_range(-80, -10)), ["ffe28a", "f28a2c", "565f68"], 9, 110.0)
+			zone.fx.burst(position + Vector2(randf_range(-40, 40), randf_range(-100, -10)), CHIPS["clock"], 9, 110.0)
 		if time > 1.8:
 			_scatter()
 			zone.explode(position, 0)
@@ -150,8 +180,10 @@ func _process(delta: float) -> void:
 		position = zone.slide(position, push * delta, half()) if kind != "moth" else position + push * delta
 		push = push.move_toward(Vector2.ZERO, 520.0 * delta)
 	var hero: Hero = zone.hero
-	var to: Vector2 = hero.position - position
-	# while the Clock is awake, only the sweepers it called come at him
+	if prey == null or not is_instance_valid(prey) or mode == "walk":
+		prey = _choose()
+	var to: Vector2 = prey.position - position
+	# while the Tall One is awake, only the strays it called come at him
 	var held: bool = id != "" and zone is ZoneStreet and (zone as ZoneStreet).clock_awake()
 	var sees: bool = hero.awake() and not held and to.length() < float(d["sees"]) * (1.5 if alarmed else 1.0)
 	match kind:
@@ -160,7 +192,25 @@ func _process(delta: float) -> void:
 		"ram": _ram(delta, to, sees)
 		"clock": _clock(delta, to, sees)
 	_touch(hero)
+	if kind == "sweeper" and zone.mate != null and zone.mate.standing():
+		_touch_mate(zone.mate)
 	_show()
+
+
+func _choose() -> Node2D:
+	var m: Mate = zone.mate
+	if kind != "sweeper" or m == null or not m.standing():
+		return zone.hero
+	# it doesn't change its mind for a step or two
+	return m if position.distance_to(m.position) < position.distance_to(zone.hero.position) - (12.0 if prey != m else -12.0) else zone.hero
+
+
+func _touch_mate(m: Mate) -> void:
+	if mode in ["daze", "skid", "wound", "rest"]:
+		return
+	var b: Array = d["body"]
+	if Rect2(position.x + b[0] + 4, position.y - 10, b[2] - 8, 14).has_point(m.position):
+		m.struck(int(d["bite" if mode == "bite" else "touch"]), position, 190.0 if mode == "bite" else 120.0)
 
 
 func _touch(hero: Hero) -> void:
@@ -208,7 +258,7 @@ func _sweeper(delta: float, to: Vector2, sees: bool) -> void:
 				look_right = to.x > 0.0
 				Sound.play("charger_paw", 1.5)
 			else:
-				# it comes at him from the side, where its brush is
+				# it comes at him from the side
 				_go(delta, to + Vector2(-34.0 * signf(to.x), 0) if absf(to.x) < 60.0 else to, float(d["speed"]))
 		"wind":
 			if time > 0.45:
@@ -277,7 +327,7 @@ func _ram(delta: float, to: Vector2, sees: bool) -> void:
 				set_mode("daze")
 				zone.shake = 0.3
 				Sound.play("charger_crash")
-				zone.fx.burst(position + dir * 28.0 + Vector2(0, -16), ["ffffff", "ffe28a", "8b969c"], 14, 120.0)
+				zone.fx.burst(position + dir * 28.0 + Vector2(0, -16), ["ffffff", "8af0dc", "36b8b4", "b9b6ae"], 14, 120.0)
 			elif ran > 300.0:
 				set_mode("skid")
 		"skid":
@@ -289,7 +339,7 @@ func _ram(delta: float, to: Vector2, sees: bool) -> void:
 				set_mode("walk")
 
 
-## The Night Clock. Three attacks, then its spring runs down and it must wind itself.
+## The Tall One. Three attacks, then the light it carries is too heavy: it sits down, and its eye goes dim.
 func _clock(delta: float, to: Vector2, _sees: bool) -> void:
 	if wave >= 0.0:
 		wave += 170.0 * delta
@@ -306,7 +356,7 @@ func _clock(delta: float, to: Vector2, _sees: bool) -> void:
 				alarmed = true
 				time = 0.0
 				Sound.play("boss_die", 1.5)
-				zone.st.news.emit("The Night Clock strikes.", "")
+				zone.st.news.emit("The Tall One has seen you.", "")
 			_go(delta, to + Vector2(0, -26), float(d["speed"]) * (1.0 if hp > 45 else 1.35))
 			if time > (1.7 if hp > 45 else 1.1):
 				if turns >= 3:
@@ -330,7 +380,7 @@ func _clock(delta: float, to: Vector2, _sees: bool) -> void:
 				wave = 10.0
 				zone.shake = 0.35
 				Sound.play("stomp")
-				zone.fx.ring(position, 190.0, Color("ffe28a"), 1.05)
+				zone.fx.ring(position, 190.0, Color("c8a0ff"), 1.05)
 				zone.fx.burst(position, ["8d8b86", "b9b6ae", "615f60"], 20, 170.0, 110.0)
 		"stomp":
 			if time > 0.7:
@@ -351,7 +401,7 @@ func _clock(delta: float, to: Vector2, _sees: bool) -> void:
 						var f: Foe = Foe.make(zone, "sweeper", at)
 						f.hp = 3
 						f.alarmed = true
-						zone.fx.ring(at, 26.0, Color("ffe28a"))
+						zone.fx.ring(at, 26.0, Color("c8a0ff"))
 				set_mode("walk")
 		"wound":
 			if time > 3.6:
@@ -364,7 +414,10 @@ func _clock(delta: float, to: Vector2, _sees: bool) -> void:
 func _frame() -> int:
 	var f: float = frame_time
 	match kind:
-		"sweeper": return {"wind": 4, "bite": 5}.get(mode, int(f * 7.0) % 4)
+		"sweeper":
+			if mode == "flee":
+				return 4 if time < 0.16 else 6 + int(time * 9.0) % 2
+			return {"wind": 4, "bite": 5, "rest": 0}.get(mode, int(f * 7.0) % 4)
 		"moth": return (4 + int(f * 14.0) % 2) if mode in ["dive", "wind"] else int(f * 11.0) % 4
 		"ram":
 			match mode:
@@ -398,15 +451,15 @@ func _draw() -> void:
 		if mode == "gaze":
 			_draw_beam()
 		return
-	Art.shadow(self, {"sweeper": 17.0, "moth": 9.0, "ram": 27.0}[kind], 0.0, 0.42 if kind != "moth" else 0.3)
+	Art.shadow(self, {"sweeper": 17.0, "moth": 9.0, "ram": 30.0}[kind], 0.0, (0.42 if kind != "moth" else 0.3) * _sprite.modulate.a)
 	if mode == "daze":
 		for i: int in 3:
 			var a: float = frame_time * 5.0 + i * TAU / 3.0
-			draw_rect(Rect2((Vector2(cos(a) * 14.0 + (18.0 if look_right else -18.0), sin(a) * 4.0 - 42.0)).round(), Vector2(3, 3)), Color("ffe28a"))
+			draw_rect(Rect2((Vector2(cos(a) * 12.0 + (27.0 if look_right else -27.0), sin(a) * 4.0 - 40.0)).round(), Vector2(3, 3)), Color("ffe28a"))
 
 
 func _draw_beam() -> void:
-	var from: Vector2 = Vector2(0, -76)
+	var from: Vector2 = Vector2(0, -118)
 	var at: Vector2 = beam - position
 	var hot: bool = time > 0.98
 	var c: Color = Color("ff7a3a") if hot else Color("ffe28a")

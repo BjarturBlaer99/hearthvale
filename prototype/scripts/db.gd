@@ -34,3 +34,8 @@ static func quest(id: String) -> Dictionary:
 
 static func person(id: String) -> Dictionary:
 	return table("talk")[id]
+
+
+## What one of the crew does at home, and how they fight if they go out; what they say is in person().
+static func crew(id: String) -> Dictionary:
+	return table("crew")["cats"][id]

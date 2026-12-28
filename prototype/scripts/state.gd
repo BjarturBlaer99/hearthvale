@@ -8,7 +8,7 @@ signal sound(id: String)
 signal screen(id: String)
 signal dropped(id: String, n: int)
 
-const VERSION := 1
+const VERSION := 4
 const BEDS := 14
 const CELL := 24
 ## A slot for everything that can be held: a blade, five tools, the bow, bombs and three kinds of seed.
@@ -42,6 +42,21 @@ var zone: String = "bunker"
 var seen_tips: Dictionary = {}
 ## What was left lying in each zone: [item, how many, x, y].
 var lying: Dictionary = {}
+## Who of the crew is out with him, and how much they can take before they sit down.
+var mate: String = ""
+var mate_hp: int = 0
+## Who has been out with him today: whoever was, did no work.
+var out: Array = []
+## What each of them is asked to do at home, where it isn't what they would do anyway.
+var work: Dictionary = {}
+## What they have made or found for him, in the box by his bunk.
+var box: Dictionary = {}
+## Portions in the pot by the stove: everybody at home eats one each night.
+var pot: int = int(Db.rules("pot")["start"])
+## Last night there was not enough for everybody, and nobody works until they have eaten.
+var hungry: bool = false
+## What he has chosen to build next at the plan table.
+var plan: String = ""
 
 
 func _init() -> void:
@@ -82,11 +97,15 @@ func add(id: String, n: int = 1) -> int:
 			flags["has_place"] = true
 		if id == "heart_piece":
 			pack.erase(id)
-			hp_max += 2
-			hp = hp_max
-			news.emit("You have one more heart.", "heart")
-			sound.emit("heart_get")
+			_one_more_heart()
 	return n - fits
+
+
+func _one_more_heart() -> void:
+	hp_max += 2
+	hp = hp_max
+	news.emit("You have one more heart.", "heart")
+	sound.emit("heart_get")
 
 
 ## Something given to him: what does not fit is laid at his feet.
@@ -274,6 +293,8 @@ func tick(seconds: float) -> bool:
 	thirst = maxf(0.0, thirst - minutes / 60.0 * float(Db.rules("thirst")["per_hour"]))
 	if int(minute / 60.0) != before:
 		count_deed("hours")
+		if minute >= 480.0 and not hungry and spot_of("pip") == "work" and job("pip").get("garden", false):
+			_mind_garden()
 	return minute >= float(c["end"])
 
 
@@ -289,11 +310,14 @@ func sleep(collapsed: bool = false) -> Array[String]:
 			take("coin", lost)
 		energy = 150.0
 		hp = maxi(hp, hp_max / 2)
-		lines.append("You dropped where you stood. Someone carried you home." + (" %d chits are gone." % lost if lost > 0 else ""))
+		lines.append("You dropped where you stood. %s carried you home." % ("Someone" if mate == "" else str(Db.person(mate)["name"])) + (" %d chits are gone." % lost if lost > 0 else ""))
 	else:
 		energy = 300.0
 		hp = hp_max
 	thirst = maxf(thirst, 20.0)
+	lines.append_array(_crew_night())
+	lines.append_array(_supper())
+	lines.append_array(_newcomers())
 	lines.append_array(_new_day())
 	return lines
 
@@ -303,17 +327,17 @@ func _new_day() -> Array[String]:
 	var ripe: int = 0
 	var dead: int = 0
 	for bed: Dictionary in beds:
-		if bed["crop"] != "" and bed["age"] >= 0 and bed["age"] < days_of(bed["crop"]):
+		if bed["crop"] != "" and bed["age"] >= 0 and bed["age"] < days_of(bed["crop"], is_built("sun")):
 			if bed["wet"]:
 				bed["age"] += 1
 				bed["dry"] = 0
-				ripe += 1 if bed["age"] >= days_of(bed["crop"]) else 0
+				ripe += 1 if bed["age"] >= days_of(bed["crop"], is_built("sun")) else 0
 			else:
 				bed["dry"] += 1
 				if bed["dry"] >= 2:
 					bed["age"] = -1
 					dead += 1
-		bed["wet"] = flags.has("drip") and bed["soil"] == "tilled"
+		bed["wet"] = is_built("water") and bed["soil"] == "tilled"
 	if ripe > 0:
 		lines.append("Something in the garden is ripe.")
 	if dead > 0:
@@ -335,15 +359,272 @@ func _new_day() -> Array[String]:
 	return lines
 
 
+# ---------------------------------------------------------------- the pot
+
+## Who lives here besides him: the first three, and whoever has come since.
+func cats() -> Array:
+	return Db.table("crew")["cats"].keys().filter(func(who: String) -> bool: return not Db.crew(who).has("comes") or flags.has("came_" + who))
+
+
+## How many eat, himself among them.
+func mouths() -> int:
+	return cats().size() + 1
+
+
+static func fills(id: String) -> int:
+	return int(Db.item(id).get("fills", 0))
+
+
+## Puts food in the pot and gives back how many went in. If they went hungry they eat as soon as there is enough.
+func put_in_pot(id: String, n: int = 1) -> int:
+	var each: int = fills(id)
+	if each <= 0:
+		return 0
+	n = mini(mini(n, count(id)), ceili((int(Db.rules("pot")["most"]) - pot) / float(each)))
+	if n <= 0:
+		return 0
+	take(id, n)
+	pot = mini(int(Db.rules("pot")["most"]), pot + n * each)
+	count_deed("pot", n)
+	if hungry and pot >= mouths():
+		pot -= mouths()
+		hungry = false
+		news.emit("Everybody has eaten. Back to work!", "friend")
+		sound.emit("friend")
+	return n
+
+
+## The end of the day: everybody eats, or there isn't enough and what there was is gone.
+func _supper() -> Array[String]:
+	hungry = pot < mouths()
+	pot = 0 if hungry else pot - mouths()
+	if hungry:
+		return ["There was not enough in the pot for everybody. Nobody will work until you have filled it."]
+	if pot < mouths():
+		return ["The pot by the stove won't feed everybody tonight."]
+	return []
+
+
+# ---------------------------------------------------------------- the works
+
+static func work_data(id: String) -> Dictionary:
+	return Db.table("works")["works"][id]
+
+
+## Every work, in the order of the plan.
+static func all_works() -> Array:
+	var list: Array = []
+	for p: Dictionary in Db.table("works")["parts"]:
+		list.append_array(p["works"])
+	return list
+
+
+func is_built(id: String) -> bool:
+	return flags.has(work_data(id).get("flag", "built_" + id))
+
+
+## Why he can't build it now, apart from what he is short of; "" when he could.
+func why_not_work(id: String) -> String:
+	var w: Dictionary = work_data(id)
+	if is_built(id):
+		return "It stands already."
+	if w.has("hand"):
+		return w["hand"]
+	if id != "table" and not is_built("table"):
+		return "Mend the plan table first."
+	if w.get("later", false):
+		return "Old Bram is still drawing this one."
+	var before: Dictionary = part_before(id)
+	return "" if w.get("open", false) or before["works"].all(is_built) else "First comes the rest of \"%s\"." % before["name"]
+
+
+## The part of the plan that must stand before this work can be begun.
+static func part_before(id: String) -> Dictionary:
+	var last: Dictionary = {"name": "", "works": []}
+	for p: Dictionary in Db.table("works")["parts"]:
+		if id in p["works"]:
+			return last
+		last = p
+	return last
+
+
+## Builds it out of what is in his pack. Returns "" when it stands, or why not.
+func build_work(id: String) -> String:
+	var why: String = why_not_work(id)
+	if why == "":
+		why = shortage(work_data(id)["needs"])
+	if why == "":
+		_stands(id)
+	return why
+
+
+## Sets the core in the machine sun, with his own paws and not at the table. Returns "" when it shines, or why not.
+func light_sun() -> String:
+	var why: String = "It shines already." if is_built("sun") else shortage(work_data("sun")["needs"])
+	if why == "":
+		_stands("sun")
+	elif plan == "" and is_built("table") and not is_built("sun"):
+		plan = "sun"
+	return why
+
+
+func _stands(id: String) -> void:
+	var w: Dictionary = work_data(id)
+	for i: String in w["needs"]:
+		take(i, int(w["needs"][i]))
+	flags[w.get("flag", "built_" + id)] = true
+	if plan == id:
+		plan = ""
+	if w.get("heart", false):
+		_one_more_heart()
+	if id == "forge" and not furnace.is_empty():
+		# what still lay in the old furnace is done, and he takes it out of the new one
+		furnace["ready"] = true
+	count_deed("works")
+
+
+## Whoever has heard, or smelled, that there is a home here.
+func _newcomers() -> Array[String]:
+	var lines: Array[String] = []
+	for who: String in Db.table("crew")["cats"]:
+		var c: Dictionary = Db.crew(who).get("comes", {})
+		if not c.is_empty() and is_built(c["after"]) and not flags.has("came_" + who):
+			flags["came_" + who] = true
+			lines.append(c["line"])
+	return lines
+
+
+## Somebody who has come to the door and not been spoken to yet.
+func is_new(who: String) -> bool:
+	return Db.crew(who).has("door") and not flags.has("met_" + who)
+
+
+# ---------------------------------------------------------------- the crew
+
+func job_of(who: String) -> String:
+	return work.get(who, Db.crew(who)["job"])
+
+
+func job(who: String) -> Dictionary:
+	return Db.crew(who)["jobs"][job_of(who)]
+
+
+## What one of them is about at this hour: "mate", "work", "stove" or "tree" of an evening, "bed", or "door" for
+## somebody who has just come and waits to be spoken to.
+func spot_of(who: String) -> String:
+	var hours: Dictionary = Db.table("crew")["hours"]
+	if mate == who:
+		return "mate"
+	if minute >= float(hours["bed"]) or minute < float(Db.rules("clock")["wake"]):
+		return "bed"
+	if is_new(who):
+		return "door"
+	if hungry and flags.has("plate"):
+		return "stove"
+	if minute >= float(hours["supper"]):
+		if flags.has("sun_wound"):
+			return "tree"
+		# until the crate has been pushed away there is no room round the stove
+		return "stove" if flags.has("plate") else "work"
+	return "work"
+
+
+## Where that is: the zone, the place, and which way they face.
+func place_of(who: String) -> Array:
+	var s: String = spot_of(who)
+	return job(who)["at"] if s == "work" else (bed_of(who)["bed"] if s == "bed" else Db.crew(who).get(s, []))
+
+
+## Where one of them sleeps: "bed", where they stand before they lie down, "lies", where their picture goes, and
+## "asleep", which picture. Whoever came before there was a bed for them sleeps somewhere else until there is.
+func bed_of(who: String) -> Dictionary:
+	var c: Dictionary = Db.crew(who)
+	var until: Dictionary = c.get("until", {})
+	var b: Dictionary = c if until.is_empty() or is_built(until["work"]) else until
+	return {"bed": b["bed"], "lies": b["lies"], "asleep": b.get("asleep", who + "_asleep")}
+
+
+## How long one who has had enough in a fight sits before they get up by themselves.
+func down_time() -> float:
+	return float(Db.table("crew")["down"]) * (0.5 if is_built("room") else 1.0)
+
+
+## One of them comes along. Whoever was out with him before goes home.
+func take_along(who: String) -> void:
+	mate = who
+	mate_hp = int(Db.crew(who)["hp"])
+	if who not in out:
+		out.append(who)
+	news.emit("%s comes with you." % Db.person(who)["name"], "friend")
+	sound.emit("friend")
+
+
+func send_home() -> void:
+	if mate != "":
+		news.emit("%s goes home." % Db.person(mate)["name"], "")
+	mate = ""
+
+
+## Water for every bed with something in it, and a word for each hen.
+func _mind_garden() -> void:
+	for bed: Dictionary in beds:
+		if bed["crop"] != "" and bed["age"] >= 0:
+			bed["wet"] = true
+	for h: Dictionary in hens:
+		h["petted"] = true
+
+
+## The end of their day: what the ones who stayed at home have to show for it, and everybody home.
+func _crew_night() -> Array[String]:
+	var made: bool = false
+	for who: String in cats():
+		if who in out or hungry or is_new(who):
+			continue
+		var j: Dictionary = job(who)
+		var got: Array = []
+		if j.get("garden", false):
+			_mind_garden()
+		if j.has("finds"):
+			got = roll(j["finds"], "crew " + who)
+		for g: Array in j.get("gives", []):
+			var r: RandomNumberGenerator = RandomNumberGenerator.new()
+			r.seed = hash("%d/%d/%s" % [seed_number, day, g[0]])
+			got.append([g[0], r.randi_range(int(g[1]), int(g[2]))])
+		for g: Array in got:
+			box[g[0]] = int(box.get(g[0], 0)) + int(g[1])
+			made = true
+	mate = ""
+	mate_hp = 0
+	out = []
+	var lines: Array[String] = []
+	if made:
+		lines.append("The crew have put something in the box by your bunk.")
+	return lines
+
+
+## Takes what the box holds. What he can't carry stays in it.
+func empty_box() -> void:
+	for id: String in box.keys():
+		var left: int = add(id, int(box[id]))
+		if left < int(box[id]):
+			news.emit("+%d %s" % [int(box[id]) - left, Db.item_name(id)], id)
+		if left > 0:
+			box[id] = left
+		else:
+			box.erase(id)
+	count_deed("box")
+
+
 # ---------------------------------------------------------------- the garden
 
-static func days_of(crop: String) -> int:
-	return int(Db.rules("crops")[crop]["days"])
+## How long a crop takes. Under the sun it is ripe a day sooner.
+static func days_of(crop: String, sun: bool) -> int:
+	return maxi(1, int(Db.rules("crops")[crop]["days"]) - (1 if sun else 0))
 
 
 func is_ripe(i: int) -> bool:
 	var b: Dictionary = beds[i]
-	return b["crop"] != "" and b["age"] >= days_of(b["crop"])
+	return b["crop"] != "" and b["age"] >= days_of(b["crop"], is_built("sun"))
 
 
 ## Which of the five pictures a crop shows.
@@ -355,7 +636,7 @@ func crop_stage(i: int) -> int:
 		return 3
 	if b["age"] == 0:
 		return 0
-	return 1 if float(b["age"]) / days_of(b["crop"]) < 0.5 else 2
+	return 1 if float(b["age"]) / days_of(b["crop"], is_built("sun")) < 0.5 else 2
 
 
 ## Works the bed with what is in his hand. Returns "" when it is done, or why not.
@@ -446,7 +727,7 @@ func make(kind: String, recipe: Dictionary) -> String:
 	if short != "":
 		return short
 	var n: int = int(recipe.get("n", 1))
-	if kind == "smelt":
+	if kind == "smelt" and not is_built("forge"):
 		if not furnace.is_empty():
 			return "The furnace is busy."
 		for id: String in recipe["needs"]:
@@ -475,9 +756,10 @@ func empty_furnace() -> bool:
 	return true
 
 
-## The load may be up to five bars, one more each time he adds to it on the same day.
+## The load may be up to five bars, one more each time he adds to it on the same day. In the star forge each bar is
+## made at once, and there is no load.
 func stoke(recipe: Dictionary) -> String:
-	if not furnace.is_empty() and not furnace["ready"] and furnace["makes"] == recipe["makes"]:
+	if not is_built("forge") and not furnace.is_empty() and not furnace["ready"] and furnace["makes"] == recipe["makes"]:
 		if int(furnace["n"]) >= 5:
 			return "It holds five at the most."
 		var short: String = shortage(recipe["needs"])
@@ -672,6 +954,13 @@ func holds(cond: String) -> bool:
 			"friend": yes = marks(w[1]) >= int(w[2])
 			"night": yes = is_night()
 			"low": yes = energy < 40.0
+			"hurt": yes = hp < hp_max
+			"mate": yes = mate == w[1] if w.size() > 1 else mate != ""
+			"job": yes = job_of(w[1]) == w[2]
+			"at": yes = spot_of(w[1]) == w[2]
+			"box": yes = not box.is_empty()
+			"pot": yes = pot < mouths()
+			"hungry": yes = hungry
 		if yes == no:
 			return false
 	return true
@@ -688,6 +977,17 @@ func apply(effects: Array) -> void:
 			"friend": befriend(w[1], int(w[2]))
 			"say": news.emit(w[1], "")
 			"ui": screen.emit(w[1])
+			"job": work[w[1]] = w[2]
+			"plan": plan = w[1]
+			"heal":
+				if hp < hp_max:
+					news.emit("You are mended.", "heart")
+				heal(hp_max)
+			"mate":
+				if w[1] == "home":
+					send_home()
+				else:
+					take_along(w[1])
 
 
 func start_auto_quests() -> void:
@@ -724,10 +1024,12 @@ func check_quests() -> void:
 				news.emit("Quest done: %s" % Db.quest(id)["name"], "quest")
 				sound.emit("solved")
 				apply(Db.quest(id).get("end", []))
-				if tracked == id:
-					tracked = "main"
 			elif id == tracked:
 				sound.emit("quest")
+	if is_done(tracked):
+		# on with the story, or else with the first thing that is still to be done
+		var left: Array = quests.keys().filter(func(q: String) -> bool: return not is_done(q))
+		tracked = "main" if "main" in left or left.is_empty() else left[0]
 	if flags.has("hens") and hens.is_empty():
 		hens = [{"petted": false, "egg": false}, {"petted": false, "egg": false}]
 
@@ -744,7 +1046,8 @@ func next_tip() -> String:
 # ---------------------------------------------------------------- saving
 
 const FIELDS: Array[String] = ["day", "minute", "hp", "hp_max", "energy", "thirst", "pack", "bar", "hand", "can_water", "flags", "tally", "quests", "tracked", "skills",
-	"friends", "beds", "built", "dug", "gone", "stores", "furnace", "hens", "seed_number", "zone", "seen_tips", "lying"]
+	"friends", "beds", "built", "dug", "gone", "stores", "furnace", "hens", "seed_number", "zone", "seen_tips", "lying",
+	"mate", "mate_hp", "out", "work", "box", "pot", "hungry", "plan"]
 
 
 func to_dict() -> Dictionary:
@@ -755,7 +1058,36 @@ func to_dict() -> Dictionary:
 	return d
 
 
+## What an older game wrote, as this one would have written it.
+static func _carried_over(d: Dictionary) -> Dictionary:
+	var was: int = int(d.get("version", 0))
+	if was < 1 or was >= VERSION or not d.get("quests") is Dictionary or not d.get("flags") is Dictionary:
+		return d
+	d = d.duplicate(true)
+	d["version"] = VERSION
+	if was < 2:
+		# the crew moved in: speaking to Old Bram now comes before the look outside (steps 4 and 5 changed places)
+		if int(d["quests"].get("main", 0)) == 5 and not d["flags"].has("met_bram"):
+			d["quests"]["main"] = 4
+		if d["flags"].has("met_bram") and not d["quests"].has("crew"):
+			d["quests"]["crew"] = 0
+	if was < 3:
+		# the plan table came, and with it the pipes that were made at the workbench
+		if d["flags"].has("drip"):
+			d["flags"].erase("drip")
+			d["flags"]["built_water"] = true
+		if d["flags"].has("clock_told"):
+			d["quests"]["home"] = 0
+			d["plan"] = "table"
+	if was < 4:
+		# the second part of the plan came: whoever had done the first goes on with it
+		if int(d["quests"].get("home", 0)) >= Db.quest("home")["steps"].size():
+			d["quests"]["fire"] = 0
+	return d
+
+
 static func from_dict(d: Dictionary) -> State:
+	d = _carried_over(d)
 	if int(d.get("version", 0)) != VERSION or not d.get("beds") is Array or not d.get("pack") is Dictionary:
 		return null
 	var s: State = State.new()

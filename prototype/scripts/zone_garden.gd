@@ -1,6 +1,6 @@
 class_name ZoneGarden
 extends Zone
-## The garden under the city: four stone beds, a cherry tree and a painted sun.
+## The garden under the city: four stone beds, a cherry tree and the machine sun it all grew by.
 
 const SPOTS: Array[Vector2] = [
 	Vector2(216, 231), Vector2(236, 231), Vector2(256, 231), Vector2(384, 231), Vector2(404, 231), Vector2(424, 231),
@@ -11,6 +11,13 @@ var soil: Array[Polygon2D] = []
 var night: Sprite2D
 var nest: Thing
 var sun: Sprite2D
+var lit: Array[Sprite2D] = []
+var dawn: float = 0.0
+var blooms: bool = false
+var tree: Thing
+var falling: Node2D
+var time: float = 0.0
+var wet_beds: int = 0
 
 
 func tune() -> String:
@@ -24,15 +31,11 @@ func words() -> String:
 func build() -> void:
 	extent = Vector2(640, 360)
 	backdrop(Art.tex("garden"))
-	night = Sprite2D.new()
-	night.texture = Art.tex("garden_night")
-	night.centered = false
-	night.z_index = -9
-	under.add_child(night)
+	night = _over("garden_night")
 	walk.append(PackedVector2Array([Vector2(184, 212), Vector2(456, 212), Vector2(604, 358), Vector2(36, 358)]))
 	for r: Rect2 in [Rect2(200, 224, 72, 20), Rect2(368, 224, 72, 20), Rect2(136, 320, 110, 40), Rect2(120, 336, 20, 24), Rect2(394, 320, 110, 40), Rect2(500, 336, 20, 24), Rect2(304, 258, 28, 9)]:
 		solids[r] = r
-	var tree: Thing = thing("tree", Vector2(316, 264))
+	tree = thing("tree", Vector2(316, 264))
 	tree.picture(Art.tex("props/tree"), Vector2(76, 134))
 	for i: int in SPOTS.size():
 		_bed(i)
@@ -41,12 +44,13 @@ func build() -> void:
 	way.on_use = func() -> void: main.go("bunker", "garden")
 	var paint: Thing = thing("sun", Vector2(320, 212), "", true)
 	paint.spot = Rect2(-36, -10, 72, 8)
-	paint.hidden_word = func() -> String: return "Set the mainspring" if st.count("spring") > 0 else ("Look at the sun" if st.flags.has("sun_wound") else "Look at the painting")
+	paint.hidden_word = func() -> String: return "Set the sun core" if st.count("spring") > 0 else ("Look at the sun" if st.flags.has("sun_wound") else "Look at the dead sun")
 	paint.on_use = _use_sun
 	if st.flags.has("sun_wound"):
+		dawn = 1.0
 		_wake_sun()
-	_pickup("hoe", Vector2(166, 262), "took_hoe", "You took the Hoe.")
-	_pickup("watering_can", Vector2(470, 262), "took_can", "You took the Watering Can.")
+	_pickup("hoe", Vector2(166, 262), "took_hoe", "You took the Light Hoe.")
+	_pickup("watering_can", Vector2(470, 262), "took_can", "You took the Mist Can.")
 	for i: int in 2:
 		if not st.is_gone("petal%d" % i):
 			var p: Thing = thing("petal%d" % i, [Vector2(268, 286), Vector2(366, 268)][i], "Pick up")
@@ -60,6 +64,15 @@ func build() -> void:
 	if st.flags.has("hens"):
 		_bring_hens()
 	refresh()
+
+
+func _over(name: String) -> Sprite2D:
+	var s: Sprite2D = Sprite2D.new()
+	s.texture = Art.tex(name)
+	s.centered = false
+	s.z_index = -9
+	under.add_child(s)
+	return s
 
 
 func _pickup(id: String, at: Vector2, flag: String, text: String) -> void:
@@ -161,31 +174,87 @@ func _show_nest() -> void:
 
 func _use_sun() -> void:
 	if st.count("spring") > 0:
-		st.take("spring")
+		var why: String = st.shortage(State.work_data("sun")["needs"])
+		if why != "":
+			st.light_sun()
+			main.say_lines(["The core fits. But the cradle it sat in is burned through, and won't hold it: that wants 2 copper bars and 4 glow wire.", why])
+			return
 		hero.hold_up("spring", "", func() -> void:
-			st.flags["sun_wound"] = true
-			_wake_sun()
-			Sound.play("solved")
-			shake = 0.3
-			fx.burst(Vector2(320, 117), ["fff8d0", "ffe28a", "f2b236"], 60, 130.0, 130.0)
-			main.ending())
+			st.light_sun()
+			main.say_lines(["The core slides home. Behind the painted sky something begins, very softly, to hum."], _sunrise))
 	elif st.flags.has("sun_wound"):
-		main.say_lines(["It turns, very slowly, and it is warm."])
+		main.say_lines(["It hums, very softly, and it is warm. It feels like a morning you nearly remember."])
 	else:
-		main.say_lines(["Somebody painted a sun for the people who would never see it again.", "Behind the paint, a clockwork. The place for its mainspring is empty."])
+		main.say_lines(["The machine sun. The garden grew by it, and so did you.", "One ember glows in the glass. The place for its core is empty."])
 
 
-## The painted sun, wound: it shines.
+## He stands and watches it come up, and only then is there anything to say.
+func _sunrise() -> void:
+	hero.begin(Hero.STILL, 0.0)
+	_wake_sun()
+	Sound.play("solved")
+	shake = 0.3
+	fx.burst(Vector2(320, 108), ["fff8d0", "ffe28a", "f2b236"], 60, 130.0, 130.0)
+	await get_tree().create_timer(3.4).timeout
+	if is_inside_tree() and main.zone == self:
+		hero.begin(Hero.FREE, 0.0)
+		main.ending()
+
+
+## The machine sun, its core in place: it comes up, and the room and the tree with it.
 func _wake_sun() -> void:
 	if sun != null:
 		return
+	lit = [_over("garden_sun"), _over("garden_sun_night")]
 	sun = Sprite2D.new()
 	sun.texture = Art.tex("ui/glow")
-	sun.position = Vector2(320, 117)
-	sun.scale = Vector2(0.72, 0.72)
-	sun.modulate = Color(1.0, 0.86, 0.42, 0.42)
+	sun.position = Vector2(320, 108)
 	sun.z_index = -7
 	under.add_child(sun)
+	falling = Node2D.new()
+	falling.draw.connect(_draw_petals)
+	over.add_child(falling)
+	_shine(0.0)
+
+
+func _shine(delta: float) -> void:
+	dawn = minf(1.0, dawn + delta / 2.4)
+	var dark: float = snappedf(st.darkness(), 0.2)
+	lit[0].modulate.a = dawn
+	lit[1].modulate.a = dawn * dark
+	sun.scale = Vector2.ONE * (0.78 + 0.03 * sin(time * 1.4))
+	sun.modulate = Color(1.0, 0.86, 0.42, 0.24 * dawn * (1.0 - dark * 0.5))
+	falling.queue_redraw()
+	if not blooms and dawn > 0.55:
+		blooms = true
+		tree.picture(Art.tex("props/tree_full"), Vector2(76, 134))
+		refresh()
+		if delta > 0.0:
+			fx.burst(Vector2(316, 190), ["f7a8c0", "ffd3df", "e8638c"], 50, 120.0, 90.0)
+
+
+## The blossom falls all day under the sun.
+func _draw_petals() -> void:
+	for i: int in 16:
+		var t: float = fmod(time * (0.05 + 0.012 * (i % 4)) + i * 0.173, 1.0)
+		var x: float = 246.0 + fmod(i * 61.0, 150.0) + sin(t * 9.0 + i) * 12.0
+		var a: float = dawn * minf(1.0, (1.0 - t) * 5.0) * minf(1.0, t * 8.0)
+		falling.draw_rect(Rect2(roundf(x), roundf(lerpf(166.0, 300.0 + i % 5 * 8.0, t)), 2 if fmod(t * 11.0, 1.0) > 0.4 else 1, 1 + i % 2), Color("f7a8c0" if i % 3 else "ffd3df", a))
+
+
+func way_in() -> Vector2:
+	return Vector2(209, 216)
+
+
+## Down past the end of the near bed, and back the same way.
+func way_for(from: Vector2, to: Vector2) -> Array[Vector2]:
+	var out: Array[Vector2] = [Vector2(190, 224), Vector2(184, 256)]
+	if from.y > 230.0 and to.y > 230.0:
+		return [to]
+	if to.y <= 230.0:
+		out.reverse()
+	out.append(to)
+	return out
 
 
 func entered(_from: String) -> void:
@@ -196,9 +265,17 @@ func entered(_from: String) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
+	time += delta
 	night.modulate.a = snappedf(st.darkness(), 0.2)
+	if sun != null:
+		_shine(delta)
 	if st.flags.has("hens") and nest == null:
 		_bring_hens()
+	# Pip may have been round with the water since
+	var wet: int = st.beds.filter(func(b: Dictionary) -> bool: return b["wet"]).size()
+	if wet != wet_beds:
+		wet_beds = wet
+		refresh()
 
 
 func view(_at: Vector2) -> Vector2:

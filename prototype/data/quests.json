@@ -1,11 +1,11 @@
 {
  "main": {
-  "name": "A Place to Stay",
+  "name": "The Sun Below",
   "auto": true,
   "steps": [
    {
     "id": "blade",
-    "text": "Take the rusty blade and the axe off the workbench.",
+    "text": "Take the old arc blade and the arc axe off the workbench.",
     "done": "flag:took_blade"
    },
    {
@@ -15,13 +15,18 @@
    },
    {
     "id": "sow",
-    "text": "Go down the green stairs. Take the hoe, clear a bed, till it and sow a seed.",
+    "text": "Go down the green stairs. Take the light hoe, clear a bed, till it and sow a seed.",
     "done": "tally:sow:1"
    },
    {
     "id": "water",
-    "text": "Water what you sowed. The can fills at the barrel in the bunk room.",
+    "text": "Water what you sowed. The mist can fills at the barrel in the bunk room.",
     "done": "tally:water:1"
+   },
+   {
+    "id": "bram",
+    "text": "Speak to Old Bram in the workshop before you go out.",
+    "done": "flag:met_bram"
    },
    {
     "id": "out",
@@ -29,28 +34,23 @@
     "done": "flag:outside"
    },
    {
-    "id": "bram",
-    "text": "Speak with the old man by the lamp.",
-    "done": "flag:met_bram"
-   },
-   {
     "id": "stop",
-    "text": "Stop three engines in the street, for Old Bram.",
+    "text": "Drive off three of the wild things in the street, for Old Bram.",
     "done": "tally:engine:3"
    },
    {
     "id": "tell",
-    "text": "Tell Old Bram it is done.",
+    "text": "Go home and tell Old Bram it is done.",
     "done": "flag:clock_told"
    },
    {
     "id": "clock",
-    "text": "The Night Clock walks by the fallen house after 20:00. Stop it.",
+    "text": "The Tall One walks by the fallen house after 20:00. Take back the sun core.",
     "done": "flag:clock_beaten"
    },
    {
     "id": "spring",
-    "text": "Carry the mainspring down to the painted sun in your garden.",
+    "text": "Set the sun core in the machine sun in your garden, with 2 copper bars and 4 glow wire to hold it.",
     "done": "flag:sun_wound"
    }
   ],
@@ -105,8 +105,68 @@
   "steps": [
    {
     "id": "open",
-    "text": "There is a strongbox under the great heap by the fallen house. A bomb will shift the heap; the box wants a key. Rams swallow all sorts.",
+    "text": "There is a strongbox under the great heap by the fallen house. A shock charge will shift the heap; the box wants a key plate. Shardbacks swallow all sorts.",
     "done": "flag:plans"
+   }
+  ],
+  "end": [
+   "give:coin:50"
+  ]
+ },
+ "crew": {
+  "name": "Nobody Goes Alone",
+  "steps": [
+   {
+    "id": "along",
+    "text": "Say \"Come with me\" to one of the crew, and go out by the great door together.",
+    "done": "tally:along:1"
+   },
+   {
+    "id": "box",
+    "text": "Those who stay at home work. Sleep, and see what they have put in the box by your bunk.",
+    "done": "tally:box:1"
+   }
+  ],
+  "end": [
+   "give:coin:30"
+  ]
+ },
+ "home": {
+  "name": "A Roof That Holds",
+  "steps": [
+   {
+    "id": "table",
+    "text": "The plan table by the great door is dead. Bring 6 scrap, 2 glow wire and 1 logic chip, and mend it.",
+    "done": "flag:built_table"
+   },
+   {
+    "id": "works",
+    "text": "Choose what to build at the plan table, and bring home what it needs: the water and the kitchen.",
+    "done": "flag:built_water&flag:built_kitchen"
+   },
+   {
+    "id": "hazel",
+    "text": "The kitchen can be smelled from the street. Sleep, and see who comes to the door.",
+    "done": "flag:met_hazel"
+   }
+  ],
+  "end": [
+   "give:coin:50",
+   "quest:fire"
+  ]
+ },
+ "fire": {
+  "name": "Light and Fire",
+  "steps": [
+   {
+    "id": "works",
+    "text": "The plan has a second part: a star forge, and the closed room behind the rubble. Bring home what they need, and build them.",
+    "done": "flag:built_forge&flag:built_room"
+   },
+   {
+    "id": "cats",
+    "text": "A light like that is seen, and a bang like that is heard. Sleep, and see who comes to the door.",
+    "done": "flag:met_soot&flag:met_fern"
    }
   ],
   "end": [

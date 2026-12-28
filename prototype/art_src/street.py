@@ -675,5 +675,35 @@ def fallen(c, x0, x1):
         plank(c, x0 + 14 + k * 46, 222 + r.randint(-6, 8), 26, 5, 90 + k, r.randint(-6, 6))
 
 
+# ------------------------------------------------------------ the late days on the old street
+
+SIGNS = ((24, 177, 56, "NAPS", "9d6bf0", 0.2, 11), (267, 167, 74, "TABBYHOLLOW", "f0b84a", 0.0, 4), (424, 177, 60, "YARN", "f05a9a", 0.3, 9), (504, 177, 54, "TUNA", "3fd8e0", 0.25, 14),
+         (725, 177, 56, "CREAM", "f0a03a", 0.2, 15), (864, 177, 54, "REPAIRS", "6fe08a", 0.3, 3), (1300, 182, 74, "MILK BAR", "3fd8e0", 0.12, 5), (1432, 178, 60, "FISH", "f0a03a", 0.3, 8), (1816, 177, 60, "HATS", "9d6bf0", 0.4, 6))
+TAGS = ((120, 84, 58, "f05a9a", 1), (822, 82, 58, "3fd8e0", 3), (1160, 80, 58, "9d6bf0", 2), (1407, 78, 58, "f05a9a", 2))
+SCARS = ((742, 398, 46, 14, 3), (212, 388, 40, 13, 5), (1290, 410, 52, 15, 7), (1690, 330, 44, 13, 9))
+LIT = ((1310, 138), (1352, 86), (304, 128))                # the windows with somebody behind them
+
+
+def shining(c, only=False):
+    """All that gives light of its own. only: with nothing round it, to lie over the street by night."""
+    import ruins
+    for x, y, w, words, col, broken, seed in SIGNS:
+        ruins.holo(c, x, y, w, words, col, broken, not only, seed)
+    for x, y, h, col, seed in TAGS:
+        ruins.tag_v(c, x, y, h, col, seed)
+    for x, y, rx, ry, seed in SCARS:
+        ruins.scar(c, x, y, rx, ry, seed, only)
+    if only:
+        for x, y in LIT:
+            c.rect(x - 4, y + 3, x + 4, y + 14, "f8cf68")
+            c.rect(x - 4, y + 18, x + 4, y + 28, "f8cf68")
+    return c
+
+
 if __name__ == "__main__":
-    paint().save("street")
+    import ruins
+    c = ruins.open_air(paint())
+    shining(c).save("street")
+    shining(Cv(W, 430), True).save("street_glow")
+    ruins.horizon().save("sky")
+    ruins.horizon(True).save("sky_night")

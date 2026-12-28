@@ -14,6 +14,9 @@ var name_left: float = 0.0
 var last_hand: String = ""
 var last_step: String = ""
 var step_left: float = 0.0
+## What he has chosen to build and how much of it he has, as last seen.
+var last_plan: String = ""
+var plan_left: float = 0.0
 
 
 func _ready() -> void:
@@ -53,10 +56,19 @@ func _process(delta: float) -> void:
 	if step != last_step:
 		last_step = step
 		step_left = 9.0
+	var now: String = main.st.plan
+	if now != "":
+		for id: String in State.work_data(now)["needs"]:
+			now += " %d" % mini(main.st.count(id), int(State.work_data(main.st.plan)["needs"][id]))
+	if now != last_plan:
+		last_plan = now
+		plan_left = 6.0
 	if main.playing():
 		step_left -= delta
+		plan_left -= delta
 		if main.zone.hero.idle > 4.0:
 			step_left = maxf(step_left, 0.4)
+			plan_left = maxf(plan_left, 0.4)
 	queue_redraw()
 
 
@@ -65,6 +77,7 @@ func _draw() -> void:
 	if st == null or main.zone == null:
 		return
 	_body(st)
+	_mate(st)
 	_hour(st)
 	_bar(st)
 	_words(st)
@@ -83,6 +96,21 @@ func _body(st: State) -> void:
 		var c: Color = Color("6ab8dc") if i < sips else (Color("8a8a50") if i < sips + foul else Color("20282c"))
 		draw_rect(Rect2(98 + i * 6, 41, 5, 7), Color("08080e"))
 		draw_rect(Rect2(99 + i * 6, 42, 3, 5), c)
+
+
+## Who is with him, and how much they can still take.
+func _mate(st: State) -> void:
+	if st.mate == "" or main.zone.mate == null:
+		return
+	var at: Vector2 = Vector2(8, 53)
+	var most: int = int(Db.crew(st.mate)["hp"])
+	var down: bool = not main.zone.mate.standing()
+	draw_rect(Rect2(at, Vector2(29 + most * 5, 21)), Color(0.03, 0.04, 0.06, 0.66))
+	var top: int = {"tilda": 10, "bram": 10, "pip": 13}[st.mate]
+	draw_texture_rect_region(Art.tex("people/" + st.mate), Rect2(at + Vector2(1, 2), Vector2(26, 18)), Rect2((18 if down else 0) * 56 + 15, top + (8 if down else 0), 26, 18), Color(1, 1, 1, 0.6 if down else 1.0))
+	for i: int in most:
+		draw_rect(Rect2(at + Vector2(29 + i * 5 - (i % 2), 8), Vector2(4, 6)), Color("08080e"))
+		draw_rect(Rect2(at + Vector2(30 + i * 5 - (i % 2), 9), Vector2(3 if i % 2 == 0 else 2, 4)), Color("e0523a") if i < st.mate_hp and not down else Color("3a2a30"))
 
 
 func _gauge(at: Vector2, icon: String, share: float, colour: Color, long: int) -> void:
@@ -108,6 +136,7 @@ func _hour(st: State) -> void:
 	Ui.icon(self, "coin", Vector2(607, 32))
 	Ui.right(self, Vector2(606, 41), str(st.count("coin")), Ui.TEXT, true)
 	var a: float = clampf(step_left * 2.5, 0.0, 1.0)
+	var below: float = 58.0
 	if a > 0.0 and Game.settings["tracker"] and st.quests.has(st.tracked) and not st.is_done(st.tracked):
 		var lines: PackedStringArray = Ui.fold(st.step_text(st.tracked), 158)
 		var y: float = 62.0
@@ -117,6 +146,27 @@ func _hour(st: State) -> void:
 		for l: String in lines:
 			y += Ui.LINE
 			Ui.text(self, Vector2(473, y), l, Color(Ui.TEXT, a))
+		below += 19.0 + lines.size() * Ui.LINE
+	if Game.settings["tracker"] and st.plan != "" and plan_left > 0.0:
+		_plan(st, below, clampf(plan_left * 2.5, 0.0, 1.0))
+
+
+## What he has chosen to build, and how much he has of each thing it needs.
+func _plan(st: State, y: float, a: float) -> void:
+	var w: Dictionary = State.work_data(st.plan)
+	var all: bool = st.has_all(w["needs"])
+	draw_rect(Rect2(466, y, 168, 28 if all else 50), Color(0.03, 0.04, 0.06, 0.66 * a))
+	draw_rect(Rect2(466, y, 2, 28 if all else 50), Color("46d8e0", a))
+	Ui.text(self, Vector2(473, y + 3), w["name"], Color("9fe8ec", a))
+	if all:
+		Ui.text(self, Vector2(473, y + 14), "You have it all. Go home and build it.", Color(Ui.GREEN, a))
+		return
+	var x: float = 470.0
+	for id: String in w["needs"]:
+		var need: int = int(w["needs"][id])
+		draw_texture_rect_region(Art.tex("icons"), Rect2(x + 4, y + 12, 26, 26), Rect2(Art.icon_index(id) * 26, 0, 26, 26), Color(1, 1, 1, a))
+		Ui.middle(self, Vector2(x + 17, y + 38), "%d/%d" % [mini(st.count(id), need), need], Color(Ui.GREEN if st.count(id) >= need else Ui.TEXT, a))
+		x += 40.0
 
 
 func _bar(st: State) -> void:
@@ -191,7 +241,7 @@ func _words(st: State) -> void:
 		var t: Thing = main.zone.in_front()
 		if t != null:
 			var top: float = t.sprite.position.y if t.sprite != null else -30.0
-			var at: Vector2 = t.position + Vector2(0, maxf(top, -66.0) - 14.0) - main.zone.cam.round()
+			var at: Vector2 = t.position + Vector2(0, maxf(top, -66.0) - 14.0 - t.high) - main.zone.cam.round()
 			at.y = clampf(at.y, 62.0, 300.0)
 			var w: float = Ui.wide(t.says()) + 12.0
 			at.x = clampf(at.x, w / 2.0 + 4.0, 636.0 - w / 2.0)
@@ -216,7 +266,7 @@ func _boss() -> void:
 		return
 	var f: Foe = (main.zone as ZoneStreet).clock_foe
 	var r: Rect2 = Rect2(180, 26, 280, 9)
-	Ui.middle(self, Vector2(320, 14), "The Night Clock", Ui.GOLD, true)
+	Ui.middle(self, Vector2(320, 14), Db.rules("foes")["clock"]["name"], Ui.GOLD, true)
 	draw_rect(r, Color("08080e"))
 	draw_rect(r.grow(-1), Color("2a1a20"))
 	var w: float = 278.0 * f.hp / float(f.d["hp"])

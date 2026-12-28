@@ -1,6 +1,6 @@
 class_name Bomb
 extends Node2D
-## A lit bomb. It goes off by itself.
+## A shock charge, set. It goes off by itself.
 
 var zone: Zone
 var damage: int = 8

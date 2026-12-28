@@ -2,6 +2,8 @@
 import json
 import sys
 from px import *
+import future as fu
+from future import CY, CYL, CYD, AM, AML, AMD, VI, VIL
 
 K = "08080e"
 ST, STL, STLL, STD = "8b969c", "b7c2c4", "e2ebe6", "565f68"
@@ -21,71 +23,15 @@ def part(c, fn, line=K):
     c.blit(m.edge(line) if line else m, 0, 0)
 
 
-# ---- what he holds, lying along x, the grip at (32, 32) of a 64x64 picture
+# ---- what he holds, lying along x, the grip at (32, 32) of a 64x64 picture (drawn in future.py)
+
+HELD = {"rusty_sword": fu.HELD["blade"], "iron_sword": fu.HELD["nova"], "axe": fu.HELD["axe"], "pickaxe": fu.HELD["pick"], "shovel": fu.HELD["spade"], "hoe": fu.HELD["hoe"], "bow": fu.HELD["caster"]}
+
 
 def held(fn):
     c = Cv(64, 64)
     part(c, fn)
     return c
-
-
-def h_rusty(m):
-    m.rect(27, 31, 34, 33, WDD)
-    m.dots([(28, 31), (30, 31), (32, 31)], WDL)
-    m.rect(35, 28, 36, 36, STD)
-    m.poly([(37, 30), (56, 30), (60, 32), (57, 34), (37, 34)], ST)
-    m.h_(37, 56, 30, STLL)
-    m.h_(37, 57, 34, STD)
-    m.dots([(42, 32), (43, 33), (49, 31), (50, 32), (54, 33), (41, 33)], RS)
-    m.dot(47, 34, None)
-
-
-def h_iron(m):
-    m.rect(26, 31, 34, 33, "27407c")
-    m.dots([(28, 31), (30, 32), (32, 33)], "5f8fd8")
-    m.rect(24, 30, 25, 34, BR)
-    m.rect(35, 26, 37, 38, BR)
-    m.v_(35, 26, 38, BRL)
-    m.poly([(38, 29), (59, 29), (63, 32), (59, 35), (38, 35)], STL)
-    m.h_(38, 59, 29, STLL)
-    m.h_(38, 58, 30, STLL)
-    m.h_(39, 57, 32, STD)
-    m.h_(38, 59, 35, ST)
-
-
-def h_axe(m):
-    m.rect(24, 31, 52, 33, WD)
-    m.h_(24, 52, 31, WDL)
-    m.poly([(44, 31), (43, 24), (47, 20), (54, 21), (56, 25), (52, 31)], ST)
-    m.line([(44, 24), (47, 21), (54, 22)], STLL)
-    m.rect(45, 30, 52, 34, STD)
-
-
-def h_pick(m):
-    m.rect(24, 31, 50, 33, WD)
-    m.h_(24, 50, 31, WDL)
-    m.poly([(47, 16), (50, 20), (52, 27), (53, 32), (52, 37), (50, 44), (47, 48), (48, 42), (48, 37), (48, 27), (48, 22)], ST)
-    m.line([(48, 18), (51, 25), (52, 32)], STLL)
-    m.rect(47, 29, 50, 35, STD)
-
-
-def h_shovel(m):
-    m.rect(18, 31, 44, 33, WD)
-    m.h_(18, 44, 31, WDL)
-    m.rect(15, 28, 17, 36, WDD)
-    m.poly([(45, 27), (54, 27), (60, 32), (54, 37), (45, 37)], ST)
-    m.line([(46, 28), (54, 28), (59, 32)], STLL)
-    m.h_(45, 53, 32, STD)
-
-
-def h_hoe(m):
-    m.rect(20, 31, 52, 33, WD)
-    m.h_(20, 52, 31, WDL)
-    m.poly([(50, 30), (55, 30), (55, 42), (52, 44), (50, 40)], ST)
-    m.v_(54, 31, 42, STLL)
-
-
-HELD = {"rusty_sword": h_rusty, "iron_sword": h_iron, "axe": h_axe, "pickaxe": h_pick, "shovel": h_shovel, "hoe": h_hoe}
 
 
 def turned(c, a):
@@ -133,7 +79,7 @@ def tool_icon(fn, cut=None):
     return o
 
 
-CUT = {"rusty_sword": (44, 50), "iron_sword": (44, 56), "axe": (26, 36), "pickaxe": (26, 36), "shovel": (20, 38), "hoe": (22, 36)}
+CUT = {"rusty_sword": (42, 48), "iron_sword": (43, 54), "axe": (32, 40), "pickaxe": (32, 40), "shovel": (22, 38), "hoe": (28, 40), "bow": (36, 40)}
 
 
 def lump(cols, bits, seed):
@@ -195,23 +141,23 @@ def ICONS():
         fn(c)
         o[name] = c
 
-    add("coin", lambda c: (part(c, lambda m: (m.poly([(4, 5), (15, 3), (16, 13), (5, 16)], "c9a25a"), m.line([(5, 6), (14, 4)], "f0d898"))), c.line([(7, 8), (13, 7)], "6a4a28"), c.line([(7, 11), (12, 10)], "6a4a28"), c.rect(13, 11, 14, 12, "b3432f")))
+    add("coin", lambda c: (part(c, lambda m: (m.poly([(3, 6), (15, 3), (17, 13), (5, 16)], CYD), m.poly([(5, 7), (14, 5), (15, 12), (6, 14)], "2f97a8"), m.line([(3, 7), (14, 4)], CYL))), c.rect(8, 9, 11, 11, CYL), c.dots([(7, 8), (9, 7), (10, 7), (12, 8)], CYL), c.rect(4, 13, 5, 14, AM)))
     add("scrap", lambda c: (part(c, lambda m: (m.poly([(3, 15), (5, 6), (12, 4), (10, 12)], ST), m.line([(5, 7), (11, 5)], STLL))), part(c, lambda m: (m.poly([(8, 16), (11, 9), (17, 11), (15, 17)], RS), m.line([(11, 10), (16, 12)], RSL))), c.dots([(7, 9), (13, 14)], K)))
-    add("wire", lambda c: (part(c, lambda m: (m.ell(3, 4, 16, 16, "c0683a"), m.ell(5, 6, 14, 14, "8a4428"), m.ell(6, 7, 13, 13, "e0945a"), m.ell(8, 9, 11, 11, "00000a"))), c.line([(14, 15), (17, 17)], "e0945a"), c.line(arc(9.5, 10, 6, 190, 280), "f6bd8a")))
-    add("glass", lambda c: (part(c, lambda m: (m.poly([(5, 16), (7, 5), (12, 3), (15, 9), (12, 17)], "8fc6cc"), m.poly([(7, 13), (8, 6), (11, 5)], "d8f4f0"))), c.line([(12, 6), (12, 14)], "5f99a4")))
+    add("wire", lambda c: (part(c, lambda m: (m.ell(3, 4, 16, 16, ST), m.ell(4, 5, 15, 15, CYD), m.ell(6, 7, 13, 13, STD), m.ell(8, 9, 11, 11, "00000a"))), c.line([(14, 15), (17, 17)], CY), c.line(arc(9.5, 10, 5, 190, 300), CYL), c.line(arc(9.5, 10, 5, 20, 80), CY), c.dot(17, 17, "ffffff")))
+    add("glass", lambda c: (part(c, lambda m: (m.poly([(5, 16), (7, 5), (12, 3), (15, 9), (12, 17)], "4f8fa4"), m.poly([(7, 13), (8, 6), (11, 5)], "d8f4f0"))), c.line([(12, 6), (12, 14)], "2f6478"), c.dots([(9, 12), (10, 10), (13, 9), (11, 14)], CYL)))
     add("wood", lambda c: (part(c, lambda m: (m.poly([(2, 11), (13, 5), (16, 8), (5, 15)], WD), m.line([(3, 11), (13, 6)], WDL), m.ell(13, 5, 17, 9, "d9a86a"))), c.dot(15, 7, WDD), part(c, lambda m: (m.poly([(3, 15), (12, 11), (14, 14), (6, 18)], WD), m.line([(4, 15), (12, 12)], WDL), m.ell(11, 11, 15, 15, "d9a86a"))), c.dot(13, 13, WDD)))
     o["stone"] = lump(("8d8b86", "b9b6ae", "615f60"), None, 1)
-    o["coal"] = lump(("33353f", "5c606c", "1c1d25"), ("4a4d58", "8f95a4"), 2)
+    add("coal", lambda c: [(part(c, lambda m: (m.rect(x, y, x + 5, y + 10, STD), m.v_(x, y, y + 10, ST), m.rect(x + 1, y - 2, x + 4, y - 1, STL))), c.rect(x + 1, y + 3, x + 4, y + 7, AMD), c.rect(x + 1, y + 5 - k, x + 4, y + 7, AM), c.h_(x + 1, x + 3, y + 7 - k, AML)) for k, (x, y) in enumerate(((3, 5), (11, 7)))])
     o["copper_ore"] = lump(("7d7a78", "a5a199", "56545a"), ("d0703c", "f6b27a"), 3)
-    o["iron_ore"] = lump(("77777c", "a09f9f", "525158"), ("b9c8d2", "f0f8f8"), 4)
+    o["iron_ore"] = lump(("5b6684", "8b9ab8", "3a4258"), ("b8d4f0", "f4fbff"), 4)
     o["copper_bar"] = bar("c0683a", "e8a06a", "7f3d28")
-    o["iron_bar"] = bar("8b969c", "c4d0d0", "565f68")
+    o["iron_bar"] = bar("7486ac", "bcd0ec", "465272")
     o["clay"] = lump(("a8674a", "d09068", "734232"), None, 5)
     add("fibre", lambda c: (part(c, lambda m: [m.line([(10 + d, 17), (10 + d * 2, 9), (10 + d * 3, 3)], (LF, "a8b458", LFL)[i % 3], 2) for i, d in enumerate((-2, 2, -1, 1, 0))]), part(c, lambda m: m.rect(7, 12, 13, 14, "b98350"))))
-    add("part", lambda c: (part(c, lambda m: ([m.rect(9 + round(math.cos(math.radians(a)) * 6) - 1, 9 + round(math.sin(math.radians(a)) * 6) - 1, 9 + round(math.cos(math.radians(a)) * 6) + 1, 9 + round(math.sin(math.radians(a)) * 6) + 1, BR) for a in range(0, 360, 45)], m.ell(4, 4, 14, 14, BR), m.line(arc(9, 9, 4, 180, 280), BRL, 1))), c.ell(7, 7, 11, 11, BRD, K)))
+    add("part", lambda c: (part(c, lambda m: (m.rect(4, 4, 15, 15, "2f5a4a"), m.h_(4, 15, 4, "4f8a6a"), [m.rect(x, y, x + 1, y + 1, BR) for x in (6, 9, 12) for y in (2, 16)], [m.rect(x, y, x + 1, y + 1, BR) for y in (6, 9, 12) for x in (2, 16)])), c.rect(7, 7, 12, 12, K), c.rect(8, 8, 11, 11, CYD), c.dots([(8, 8), (9, 8), (8, 9)], CYL), c.dots([(5, 6), (5, 13), (14, 6), (14, 13)], "8cc152")))
     add("berries", lambda c: (part(c, lambda m: (m.line([(10, 8), (8, 3)], LFD, 2), m.poly([(9, 4), (14, 1), (16, 4), (12, 6)], LFL))), [part(c, lambda m: (m.ell(x, y, x + 6, y + 6, "8a3a86"), m.rect(x + 1, y + 1, x + 2, y + 2, "d88ad0"))) for x, y in ((3, 7), (10, 7), (6, 11))]))
-    add("mushroom", lambda c: (part(c, lambda m: (m.rect(8, 10, 12, 17, "e8dcc4"), m.v_(12, 11, 17, "b9a688"))), part(c, lambda m: (m.poly([(2, 11), (4, 6), (8, 3), (12, 3), (16, 6), (18, 11)], "b86a42"), m.line([(5, 6), (9, 4)], "e09a68"))), c.dots([(7, 7), (8, 7), (12, 6), (13, 9), (5, 9)], "f4e2c4")))
-    add("tin", lambda c: (part(c, lambda m: (m.rect(5, 5, 14, 16, ST), m.ell(5, 3, 14, 7, STL), m.ell(5, 14, 14, 18, STD), m.rect(5, 8, 14, 13, "b3432f"), m.v_(6, 7, 15, STLL))), c.rect(8, 9, 11, 12, "f0d9a8"), c.h_(7, 12, 5, STD)))
+    add("mushroom", lambda c: (part(c, lambda m: (m.rect(8, 10, 12, 17, "d8e8dc"), m.v_(12, 11, 17, "98b4a4"))), part(c, lambda m: (m.poly([(2, 11), (4, 6), (8, 3), (12, 3), (16, 6), (18, 11)], "3f8f8a"), m.line([(5, 6), (9, 4)], "8ad8c8"))), c.dots([(7, 7), (8, 7), (12, 6), (13, 9), (5, 9)], "d8fff0")))
+    add("tin", lambda c: (part(c, lambda m: (m.rect(3, 7, 16, 14, ST), m.ell(3, 4, 16, 10, STL), m.ell(3, 11, 16, 17, STD), m.rect(3, 9, 16, 13, "2f6a9a"), m.v_(4, 8, 14, STLL))), c.poly([(5, 11), (8, 9), (11, 11), (8, 13)], "f0d9a8"), c.dots([(12, 10), (12, 12), (13, 9), (13, 13), (12, 11)], "f0d9a8"), c.dot(7, 10, K), c.h_(6, 13, 6, STD)))
     o["turnip"] = veg("e8dfe2", "ffffff", "b06a96", "round")
     o["turnip"].swap((4, 6, 15, 9), {"e8dfe2": "c783ae", "ffffff": "e8b0d2"})
     o["carrot"] = veg("e8822e", "ffc070", "a8501f", "long")
@@ -230,23 +176,24 @@ def ICONS():
     o["carrot_seeds"] = packet("e8822e", "ffc070", lambda c, a, b: (c.poly([(7, 10), (12, 10), (10, 15)], a), c.dot(9, 9, LF), c.dot(8, 11, b)))
     o["pumpkin_seeds"] = packet("d9742a", "f2a044", lambda c, a, b: (c.ell(7, 10, 12, 14, a), c.v_(9, 10, 14, b), c.dot(10, 9, LF)))
     add("blossom", lambda c: (part(c, lambda m: [m.ell(10 + math.cos(math.radians(a)) * 5 - 3, 10 + math.sin(math.radians(a)) * 5 - 3, 10 + math.cos(math.radians(a)) * 5 + 3, 10 + math.sin(math.radians(a)) * 5 + 3, "f7a8c0") for a in range(-90, 270, 72)], "8a3350"), [c.line([(10, 10), (10 + math.cos(math.radians(a)) * 5, 10 + math.sin(math.radians(a)) * 5)], "e8638c") for a in range(-90, 270, 72)], c.rect(9, 9, 11, 11, "e0a83c")))
-    add("watering_can", lambda c: (part(c, lambda m: (m.line([(13, 9), (18, 5)], STD, 2), m.line(arc(5, 10, 4, 90, 270), STD, 2), m.rect(5, 7, 13, 16, "5f8a8c"), m.h_(5, 13, 7, "a4ccc8"), m.v_(6, 8, 15, "a4ccc8"), m.v_(13, 8, 16, "3f6066"))),))
-    add("bow", lambda c: (part(c, lambda m: m.line(arc(5, 10, 10, -62, 62, 20), WD, 2)), c.line([(10, 2), (10, 18)], "e8e2d0"), c.line(arc(5, 10, 10, -30, 0), WDL), part(c, lambda m: m.rect(14, 8, 15, 12, "2459b3"))))
-    add("arrow", lambda c: (part(c, lambda m: (m.line([(4, 16), (14, 6)], WDL), m.poly([(12, 5), (17, 3), (15, 8)], STL), m.line([(3, 14), (5, 12)], "b3432f"), m.line([(6, 17), (8, 15)], "b3432f")))))
-    add("bomb", lambda c: (part(c, lambda m: (m.ell(3, 6, 15, 18, "3a3f4c"), m.rect(8, 4, 11, 6, STD), m.line([(10, 4), (13, 2), (16, 3)], "c9a25a"))), c.line(arc(9, 12, 4, 180, 270), "8f95a4"), c.dots([(16, 3), (17, 2), (17, 4), (18, 3)], "ffcf4a"), c.rect(6, 13, 12, 14, "b3432f")))
-    add("shield", lambda c: (part(c, lambda m: m.ell(2, 2, 17, 17, ST)), c.ell(4, 4, 15, 15, None, STD), c.ell(7, 7, 12, 12, STL, STD), c.line(arc(9.5, 9.5, 7, 180, 280), STLL), c.dots([(5, 13), (6, 14), (13, 5), (14, 6), (13, 13)], RS)))
-    add("lantern", lambda c: (part(c, lambda m: (m.line(arc(10, 6, 4, 180, 360), STD), m.rect(6, 6, 13, 7, STD), m.rect(6, 8, 13, 15, "ffcf5a"), m.rect(5, 16, 14, 17, STD))), c.rect(8, 9, 11, 14, "fff4b0"), c.v_(6, 8, 15, STD), c.v_(13, 8, 15, STD)))
-    add("key", lambda c: (part(c, lambda m: (m.ell(3, 3, 10, 10, BR), m.line([(9, 9), (16, 16)], BR, 2), m.line([(13, 16), (15, 14)], BR, 2))), c.ell(5, 5, 8, 8, K), c.dots([(4, 5), (5, 4)], BRL)))
-    add("spring", lambda c: (part(c, lambda m: m.ell(2, 2, 17, 17, BR)), c.line(arc(9.5, 9.5, 6, 0, 330, 20), BRD), c.line(arc(9.5, 9.5, 4, 30, 360, 16), BRL), c.ell(7, 7, 12, 12, "ffcf5a", BRD), c.rect(9, 9, 10, 10, "fff8d0")))
+    add("watering_can", lambda c: (part(c, lambda m: (m.line([(13, 9), (17, 6)], STD, 2), m.rect(16, 3, 18, 8, ST), m.line(arc(5, 10, 4, 90, 270), STD, 2), m.rect(5, 6, 13, 16, "5f7a8c"), m.h_(5, 13, 6, "b4d0dc"), m.v_(6, 7, 15, "b4d0dc"), m.v_(13, 7, 16, "3a4e60"))), c.box(8, 8, 11, 14, CY, K), c.dot(9, 9, CYL), c.dots([(19, 3), (19, 6)], CYL)))
+    add("arrow", lambda c: [(part(c, lambda m: (m.line([(3 + d, 16 + e), (11 + d, 8 + e)], WDL, 2), m.poly([(10 + d, 6 + e), (15 + d, 3 + e), (12 + d, 9 + e)], CY))), c.line([(11 + d, 7 + e), (14 + d, 4 + e)], CYL), c.dots([(3 + d, 15 + e), (5 + d, 17 + e)], STL)) for d, e in ((-1, -2), (3, 1))])
+    add("bomb", lambda c: fu.charge(c, 10, 18))
+    add("shield", lambda c: (part(c, lambda m: (m.poly([(3, 6), (6, 5), (6, 15), (3, 14)], STD), m.v_(4, 7, 13, STL))), c.rect(4, 9, 5, 11, CY), fu.force_shield(c, 10, 10, 17), c.dots([(16, 5), (17, 14), (18, 9)], CYL)))
+    add("lantern", lambda c: (part(c, lambda m: (m.ell(4, 4, 15, 15, ST), m.poly([(1, 8), (4, 7), (4, 11), (1, 10)], STD), m.poly([(18, 8), (15, 7), (15, 11), (18, 10)], STD), m.line([(9, 4), (9, 2)], STD))), c.line(arc(9.5, 9.5, 5, 180, 280), STLL), c.ell(6, 6, 13, 13, AMD, K), c.ell(7, 7, 12, 12, AM), c.rect(8, 8, 10, 10, AML), c.dot(8, 8, "ffffff"), c.dot(9, 1, CY)))
+    add("key", lambda c: (part(c, lambda m: (m.poly([(3, 5), (14, 3), (17, 14), (6, 17)], "b0843a"), m.line([(4, 5), (13, 4)], BRL))), c.poly([(6, 7), (10, 6), (11, 10), (7, 11)], K), c.poly([(7, 8), (9, 7), (10, 9), (8, 10)], CY), c.line([(8, 14), (15, 12)], BRD), c.dots([(13, 6), (13, 8)], BRL)))
+    add("spring", lambda c: (part(c, lambda m: (m.ell(2, 2, 17, 17, STD), m.rect(8, 0, 11, 2, ST), m.rect(8, 17, 11, 19, ST))), c.line(arc(9.5, 9.5, 7, 180, 290), STLL), c.ell(4, 4, 15, 15, AMD, K), c.ell(5, 5, 14, 14, AM), c.ell(6, 6, 12, 12, AML), c.ell(7, 7, 10, 10, "ffffff")))
     add("heart_piece", lambda c: (part(c, lambda m: m.poly([(10, 17), (3, 10), (3, 6), (6, 3), (10, 6), (13, 3), (17, 6), (17, 10)], "d9444a")), c.poly([(5, 6), (7, 5), (6, 8)], "ffb0a8")))
-    add("fence", lambda c: part(c, lambda m: (m.rect(3, 5, 5, 17, WD), m.rect(14, 5, 16, 17, WD), m.rect(2, 7, 17, 9, WDL), m.rect(2, 12, 17, 14, WD))))
+    add("fence", lambda c: (part(c, lambda m: (m.rect(2, 4, 5, 17, STD), m.rect(14, 4, 17, 17, STD), m.v_(2, 4, 17, STL), m.v_(14, 4, 17, STL))), c.rect(6, 7, 13, 8, CY), c.rect(6, 12, 13, 13, CY), c.h_(6, 13, 7, CYL), c.h_(6, 13, 12, CYL), c.dots([(4, 7), (4, 12), (15, 7), (15, 12)], CYL)))
     add("plate_wall", lambda c: (part(c, lambda m: (m.rect(3, 3, 16, 17, STD), m.rect(3, 3, 16, 5, STL), m.rect(4, 7, 9, 16, RS))), c.dots([(5, 8), (14, 8), (5, 15), (14, 15)], STLL), c.v_(10, 6, 17, K)))
-    add("lamp_post", lambda c: (part(c, lambda m: (m.rect(9, 8, 10, 17, STD), m.rect(6, 17, 13, 18, STD))), part(c, lambda m: (m.rect(6, 2, 13, 8, "ffcf5a"), m.h_(5, 14, 1, STD))), c.rect(8, 4, 11, 7, "fff4b0")))
+    add("lamp_post", lambda c: (part(c, lambda m: (m.rect(9, 8, 10, 17, STD), m.rect(6, 17, 13, 18, STD))), part(c, lambda m: m.ell(5, 1, 14, 10, AM)), c.ell(7, 3, 11, 7, AML), c.dots([(8, 4), (9, 4)], "ffffff"), c.line(arc(9.5, 5.5, 7, 150, 30), STD)))
     add("bench", lambda c: part(c, lambda m: (m.rect(2, 6, 17, 8, WDL), m.rect(2, 11, 17, 13, WD), m.rect(3, 14, 4, 17, STD), m.rect(15, 14, 16, 17, STD))))
-    add("watch_fire", lambda c: (part(c, lambda m: (m.poly([(4, 10), (15, 10), (13, 16), (6, 16)], STD), m.rect(6, 17, 7, 18, STD), m.rect(12, 17, 13, 18, STD))), part(c, lambda m: m.poly([(5, 10), (6, 5), (8, 7), (10, 1), (12, 6), (14, 4), (14, 10)], "f28a2c"), "a8461c"), c.poly([(8, 10), (10, 5), (12, 10)], "ffe28a")))
+    add("watch_fire", lambda c: (part(c, lambda m: (m.poly([(5, 18), (7, 9), (12, 9), (14, 18)], STD), m.v_(7, 10, 17, ST))), part(c, lambda m: m.poly([(9, 0), (13, 5), (10, 11), (6, 5)], AM)), c.poly([(9, 1), (9, 9), (7, 5)], AML), c.h_(8, 11, 13, AM), c.h_(8, 11, 15, AMD), c.dots([(3, 3), (16, 3), (3, 7), (16, 7)], AM)))
     add("chest", lambda c: (part(c, lambda m: (m.rect(3, 9, 16, 16, WD), m.poly([(3, 9), (4, 5), (15, 5), (16, 9)], WDL))), c.h_(3, 16, 9, K), c.rect(9, 8, 10, 11, BRL), c.v_(5, 6, 16, STD), c.v_(14, 6, 16, STD)))
     add("path", lambda c: (part(c, lambda m: m.poly([(3, 5), (15, 3), (17, 14), (5, 17)], "8d8b86")), c.line([(4, 6), (14, 4)], "b9b6ae"), c.line([(9, 5), (11, 15)], "615f60"), c.line([(5, 11), (16, 9)], "615f60")))
     add("sapling", lambda c: (part(c, lambda m: m.rect(9, 9, 10, 17, WD)), part(c, lambda m: (m.ell(5, 3, 14, 11, LF), m.ell(6, 3, 10, 7, LFL))), c.dots([(12, 6), (7, 8), (13, 9)], "f7a8c0")))
+    add("hotpot", lambda c: (part(c, lambda m: (m.poly([(3, 9), (16, 9), (15, 16), (12, 17), (7, 17), (4, 16)], "a86a3a"), m.v_(5, 11, 15, "dc9a5c"), m.rect(0, 11, 2, 12, "6f4226"), m.rect(17, 11, 19, 12, "6f4226"))), part(c, lambda m: (m.ell(3, 6, 16, 11, "b5602e"), m.line([(5, 8), (9, 7)], "e09a58"))),
+                              c.dots([(7, 9), (8, 9)], "e8a23a"), c.dots([(12, 8), (13, 8)], "7fae4a"), c.dots([(10, 9)], "e8dfe2"), c.h_(6, 13, 14, "a8443a"), c.dots([(7, 4), (8, 3), (7, 2), (12, 4), (11, 3), (12, 2)], "c8d2ce")))
     return o
 
 
@@ -313,18 +260,23 @@ def placed(name, k=0):
     x, y = 24, 68
 
     def fence(m):
-        for px in (x - 10, x + 6):
-            m.rect(px, y - 24, px + 4, y, WD)
-            m.v_(px, y - 24, y, WDL)
-            m.v_(px + 4, y - 23, y, WDD)
-        for py in (y - 19, y - 9):
-            m.rect(x - 12, py, x + 11, py + 4, "a06c42")
-            m.h_(x - 12, x + 11, py, WDL)
-            m.h_(x - 12, x + 11, py + 4, WDD)
+        for px in (x - 11, x + 7):
+            m.rect(px, y - 25, px + 3, y, STD)
+            m.v_(px, y - 25, y, STL)
+            m.v_(px + 3, y - 24, y, "2a303c")
+            m.rect(px - 1, y - 2, px + 4, y, "2a303c")
     if name == "fence":
+        for py in (y - 21, y - 14, y - 7):               # three bars of light between two posts
+            for q, al in ((-1, 90), (2, 90)):
+                m = Cv(48, 72)
+                m.h_(x - 12, x + 11, py + q, rgb(CY)[:3] + (al,))
+                c.blit(m, 0, 0)
+            c.h_(x - 12, x + 11, py, CYL)
+            c.h_(x - 12, x + 11, py + 1, CY)
         part(c, fence)
-        c.dots([(x - 8, y - 17), (x + 8, y - 17), (x - 8, y - 7), (x + 8, y - 7)], K)
-        c.rect(x - 13, y - 20, x - 13, y - 4, None)
+        for px in (x - 10, x + 8):
+            for py in (y - 21, y - 14, y - 7):
+                c.rect(px, py, px + 1, py + 1, CYL)
     elif name == "plate_wall":
         c.rect(x - 12, y - 34, x + 11, y, K)
         c.rect(x - 12, y - 33, x + 11, y - 26, STL)
@@ -338,24 +290,33 @@ def placed(name, k=0):
         for py in (y - 21, y - 13, y - 5):
             c.dots([(x - 9, py), (x - 3, py), (x + 3, py), (x + 9, py)], STLL)
     elif name == "lamp_post":
-        part(c, lambda m: (m.rect(x - 2, y - 44, x + 1, y - 2, "4a5560"), m.v_(x - 1, y - 44, y - 3, ST), m.rect(x - 5, y - 4, x + 4, y, "4a5560"), m.h_(x - 5, x + 4, y - 4, ST), m.h_(x - 6, x + 5, y - 45, "4a5560")))
-        part(c, lambda m: (m.rect(x - 5, y - 58, x + 4, y - 47, "f2b236"), m.poly([(x - 7, y - 59), (x - 3, y - 64), (x + 2, y - 64), (x + 6, y - 59)], "4a5560")))
-        c.rect(x - 2, y - 56, x + 1, y - 49, "fff4b0")
-        c.v_(x - 4, y - 58, y - 47, "7d6632")
-        c.v_(x + 3, y - 58, y - 47, "7d6632")
+        part(c, lambda m: (m.rect(x - 2, y - 46, x + 1, y - 2, STD), m.v_(x - 1, y - 46, y - 3, STL), m.poly([(x - 6, y), (x - 3, y - 5), (x + 2, y - 5), (x + 5, y)], STD), m.h_(x - 3, x + 2, y - 5, STL)))
+        for py in (y - 36, y - 26, y - 16):
+            c.h_(x - 2, x + 1, py, AM)
+        part(c, lambda m: m.line(arc(x - 0.5, y - 54, 9, 140, 40, 14), STD, 2))
+        part(c, lambda m: m.ell(x - 7, y - 62, x + 6, y - 49, AM))
+        c.ell(x - 5, y - 60, x + 3, y - 52, "ffd45e")
+        c.ell(x - 4, y - 59, x + 1, y - 54, AML)
+        c.rect(x - 3, y - 58, x - 1, y - 56, "ffffff")
     elif name == "bench":
         part(c, lambda m: (m.rect(x - 11, y - 5, x - 9, y, STD), m.rect(x + 8, y - 5, x + 10, y, STD), m.rect(x - 12, y - 19, x + 11, y - 15, "a06c42"), m.rect(x - 12, y - 13, x + 11, y - 10, WD), m.rect(x - 12, y - 8, x + 11, y - 4, "a06c42"), m.h_(x - 12, x + 11, y - 19, WDL), m.h_(x - 12, x + 11, y - 8, WDL)))
         c.v_(x - 10, y - 19, y - 9, STD)
         c.v_(x + 9, y - 19, y - 9, STD)
     elif name == "watch_fire":
-        part(c, lambda m: (m.rect(x - 8, y - 3, x - 6, y, STD), m.rect(x + 5, y - 3, x + 7, y, STD), m.poly([(x - 10, y - 18), (x + 9, y - 18), (x + 8, y - 3), (x - 9, y - 3)], "4a4f58"), m.h_(x - 10, x + 9, y - 18, ST)))
-        for px, py in ((x - 6, y - 13), (x - 1, y - 13), (x + 4, y - 13), (x - 4, y - 8), (x + 2, y - 8)):
-            c.rect(px, py, px + 2, py + 2, "f2892c")
-            c.dot(px + 1, py + 1, "ffe28a")
-        q = ((0, -4, 3), (2, -7, 1), (-1, -5, 4), (-3, -8, 2))[k]
-        part(c, lambda m: m.poly([(x - 9, y - 19), (x - 8, y - 28 + q[0]), (x - 5, y - 24), (x - 1 + q[0], y - 34 + q[1]), (x + 3, y - 25), (x + 7, y - 30 + q[2]), (x + 8, y - 19)], "f2892c"), "a8461c")
-        c.poly([(x - 5, y - 19), (x - 4, y - 24), (x + q[0], y - 29 + q[2]), (x + 3, y - 22), (x + 4, y - 19)], "ffc84a")
-        c.poly([(x - 2, y - 19), (x + q[0] * 0.5, y - 24), (x + 2, y - 19)], "fff4c0")
+        lift = (0, 1, 2, 1)[k]                             # a ward beacon: a splinter of light that hangs over its foot
+        part(c, lambda m: (m.poly([(x - 10, y), (x - 6, y - 15), (x + 5, y - 15), (x + 9, y)], STD), m.line([(x - 9, y - 1), (x - 5, y - 14)], STL), m.rect(x - 7, y - 18, x + 6, y - 15, ST), m.h_(x - 7, x + 6, y - 18, STLL)))
+        for q in range(3):
+            c.h_(x - 4 - q, x + 3 + q, y - 12 + q * 4, AM if (q + k) % 3 else AML)
+        for q, al in ((9, 70), (6, 110)):
+            m = Cv(48, 72)
+            m.ell(x - q - 1, y - 31 - lift - q, x + q, y - 31 - lift + q, rgb(AM)[:3] + (al,))
+            c.blit(m, 0, 0)
+        part(c, lambda m: m.poly([(x - 1, y - 45 - lift), (x + 5, y - 32 - lift), (x - 1, y - 21 - lift), (x - 7, y - 32 - lift)], AM), AMD)
+        c.poly([(x - 1, y - 44 - lift), (x - 1, y - 23 - lift), (x - 6, y - 32 - lift)], AML)
+        c.line([(x - 1, y - 43 - lift), (x - 1, y - 24 - lift)], "ffffff")
+        for q in range(3):                                 # sparks that go round it
+            a = math.radians(q * 120 + k * 30)
+            c.rect(x - 1 + math.cos(a) * 13, y - 32 - lift + math.sin(a) * 5, x + math.cos(a) * 13, y - 31 - lift + math.sin(a) * 5, AML)
     elif name in ("chest", "chest_open"):
         part(c, lambda m: (m.rect(x - 11, y - 12, x + 10, y, WD), m.h_(x - 11, x + 10, y - 6, WDD), m.h_(x - 11, x + 10, y, WDD)))
         if name == "chest":
@@ -415,8 +376,9 @@ def placed(name, k=0):
         part(c, lambda m: (m.rect(x - 15, y - 20, x + 14, y, STD), m.rect(x - 15, y - 28, x + 14, y - 20, ST if name == "strongbox" else "15151c"), m.h_(x - 15, x + 14, y - 28, STLL)))
         c.h_(x - 15, x + 14, y - 20, K)
         c.mottle((x - 15, y - 28, x + 14, y), {STD: RS, ST: "a0aaa8"}, 5, 0.3, 12)
-        c.ell(x - 5, y - 16, x + 4, y - 6, BR, K)
-        c.v_(x - 1, y - 13, y - 9, K)
+        c.box(x - 6, y - 16, x + 5, y - 6, "0a1a24", K)
+        c.rect(x - 4, y - 14, x + 3, y - 12, "ff5a3a" if name == "strongbox" else "8fe04a")
+        c.rect(x - 4, y - 10, x + 3, y - 8, BR)
         c.dots([(x - 13, y - 18), (x + 12, y - 18), (x - 13, y - 2), (x + 12, y - 2)], STLL)
     elif name == "bigrubble":
         r = random.Random(6)
@@ -518,9 +480,52 @@ def ui():
         c.save("ui/" + n)
 
 
+def wall(way):
+    """The force shield as it stands before him, 48x48, its middle at (24, 24). Facing down, up, or right."""
+    c = Cv(48, 48)
+    lit = lambda col, al: rgb(col)[:3] + (al,)
+    if way == "side":
+        for r, al in ((13, 26), (10, 40), (7, 60)):
+            m = Cv(48, 48)
+            m.poly([(24 + 6 * math.sin(math.pi * q / 12) - (r - 7), 6 + 3 * q) for q in range(13)] + [(24 + 6 * math.sin(math.pi * q / 12), 6 + 3 * q) for q in range(12, -1, -1)], lit(CY, al))
+            c.blit(m, 0, 0)
+        pts = [(24 + int(6 * math.sin(math.pi * q / 12)), 6 + 3 * q) for q in range(13)]
+        c.line(pts, CY, 3)
+        c.line([(x + 1, y) for x, y in pts[1:-1]], CYL)
+        c.dots([(x + 1, y) for x, y in pts[4:9]], "ffffff")
+    else:
+        pts = [(24 + int(17 * math.cos(math.pi * q / 12)), 18 + int(6 * math.sin(math.pi * q / 12))) for q in range(13)]
+        low = [(x, y + 18) for x, y in pts]
+        m = Cv(48, 48)
+        m.poly(pts + low[::-1], lit(CY, 74 if way == "down" else 48))
+        c.blit(m, 0, 0)
+        for q in range(1, 12, 2):                        # cells of light
+            c.line([pts[q], low[q]], lit(CY, 120))
+        c.line([(x, y + 9) for x, y in pts], lit(CY, 120))
+        c.line(pts, CYL)
+        c.line(low, CY, 2)
+        c.line([pts[0], low[0]], CY)
+        c.line([pts[-1], low[-1]], CY)
+        c.dots(pts[5:8], "ffffff")
+    return c
+
+
+def drone(k):
+    """The lamp drone that hangs by his ear, 16x16."""
+    c = Cv(16, 16)
+    fu.orb(c, 8, 8)
+    c.dot(8, 2 + k, CY)
+    return c
+
+
 if __name__ == "__main__":
     os.makedirs(os.path.join(ART, "held"), exist_ok=True)
+    strip([wall(w) for w in ("down", "up", "side")], 48, 48).save("held/shield")
+    strip([drone(k) for k in range(2)], 16, 16).save("held/drone")
     for n, fn in HELD.items():
+        base = held(fn)
+        strip([turned(base, 360.0 * k / ANGLES) for k in range(ANGLES)], 64, 64).save("held/" + n)
+    for n, fn in fu.CREW_HELD.items():                   # what the crew carry when they come along
         base = held(fn)
         strip([turned(base, 360.0 * k / ANGLES) for k in range(ANGLES)], 64, 64).save("held/" + n)
     icons = ICONS()
@@ -556,7 +561,11 @@ if __name__ == "__main__":
             big.paste(f, ((i % 24) * 79, (i // 24) * 80), f)
         for i, n in enumerate(HELD):
             f = Image.open(os.path.join(ART, "held", n + ".png")).crop((0, 0, 64 * 5, 64)).resize((640, 128), 0)
-            big.paste(f, ((i % 3) * 630, 240 + (i // 3) * 120), f)
+            big.paste(f, ((i % 3) * 630, 160 + (i // 3) * 110), f)
+        for i, n in enumerate(("shield", "drone")):
+            f = Image.open(os.path.join(ART, "held", n + ".png"))
+            f = f.resize((f.width * 3, f.height * 3), 0)
+            big.paste(f, (1000 + i * 450, 340), f)
         f = s.im.resize((s.w * 3, s.h * 3), 0)
         big.paste(f, (0, 490), f)
         for i, (p, fw) in enumerate((("wild", 28), ("hen", 20))):

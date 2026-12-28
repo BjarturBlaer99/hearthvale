@@ -3,6 +3,7 @@ and four stone beds. It is the user's third picture. Painted twice, by day and b
 import random
 import sys
 from px import *
+from future import CY, AM, AML, AMD, ST, STL, STLL, STD, STDD
 
 W, H = 640, 360
 K = "00000a"
@@ -528,7 +529,76 @@ def pipes(c):
     tube(c, [(498, 138), (531, 146)], PIPE_S)
 
 
-def paint(night=False):
+SUN = (320, 108)
+
+
+def roof_lamps(c, night, lit):
+    """The hole in the roof is shut with old grow lamps: weak and cold until the sun has its core."""
+    c.poly([(252, 5), (388, 5), (375, 33), (263, 33)], STDD, K)
+    r = random.Random(5)
+    for j, (y0, y1) in enumerate(((7, 13), (15, 22), (24, 31))):
+        for k in range(6):
+            q0, q1 = 254 + j * 4 + 3, 386 - j * 4 - 3
+            a = q0 + (q1 - q0) * k / 6
+            dead = r.random() < 0.34 and not lit
+            if lit:
+                col, hi = ("ffe9a8", "fffbe0") if not night else ("8a6234", "b98a4a")
+                if (k + j) % 5 == 0:
+                    col = "f8cf78" if not night else "6b4a2c"
+            else:
+                col, hi = ("bfe6ea", "f0ffff") if not night else ("2c4a6a", "4a739a")
+                if dead:
+                    col, hi = "2a3440", "46545f"
+            c.poly([(a + 1, y0), (a + (q1 - q0) / 6 - 2, y0), (a + (q1 - q0) / 6 - 2, y1), (a + 1, y1)], col)
+            c.h_(a + 2, a + (q1 - q0) / 6 - 3, y0, hi)
+            if dead:
+                c.line([(a + 4, y0 + 1), (a + 9, y1 - 1)], "151b24")
+
+
+def machine_sun(c, night, lit):
+    """The sun of the garden: a globe in a ring of steel, hung before the sky somebody painted.
+    Without its core only an ember glows in it. By night it sinks to an evening red."""
+    cx, cy = SUN
+    if lit:
+        for r, t in ((58, 0.16), (48, 0.22), (39, 0.30)):
+            c.pool(cx, cy, r, r, "ffe08a" if not night else "d8743a", t if not night else t * 0.8)
+        for a in range(0, 360, 30):                      # its rays were painted on the wall; now they are lit
+            t = math.radians(a)
+            n = 45 if a % 60 else 50
+            c.poly([(cx + math.cos(t - 0.10) * 31, cy + math.sin(t - 0.10) * 31), (cx + math.cos(t) * n, cy + math.sin(t) * n), (cx + math.cos(t + 0.10) * 31, cy + math.sin(t + 0.10) * 31)], "f2b84a" if not night else "8f4e34")
+    c.ell(cx - 31, cy - 31, cx + 31, cy + 31, STD, K)
+    c.line(arc(cx, cy, 30, 150, 320, 40), STLL if not night else ST)
+    c.line(arc(cx, cy, 29, 150, 320, 40), STL if not night else ST)
+    tones = ((AMD, AM, "ffd45e", AML, "ffffff") if not night else ("5c2f22", "a8542c", "cf7a34", "e8a04a", "f6c878")) if lit else (("2a1f22", "33262a", "3d2c2c", "57382c", "8a5230") if not night else ("1c161c", "241b22", "2c2126", "432a26", "7a4428"))
+    c.ell(cx - 26, cy - 26, cx + 26, cy + 26, tones[0], K)
+    c.ell(cx - 24, cy - 24, cx + 24, cy + 24, tones[1])
+    c.ell(cx - 19, cy - 20, cx + 19, cy + 18, tones[2])
+    if lit:
+        c.ell(cx - 14, cy - 15, cx + 12, cy + 11, tones[3])
+        c.ell(cx - 9, cy - 10, cx + 5, cy + 4, tones[4])
+    else:                                                # the empty place for the core, and one ember in it
+        c.ell(cx - 9, cy - 9, cx + 9, cy + 9, "0e0c12", K)
+        c.line(arc(cx, cy, 9, 0, 360, 40), ST)
+        c.ell(cx - 3, cy + 1, cx + 3, cy + 5, tones[3])
+        c.rect(cx - 1, cy + 2, cx + 1, cy + 3, tones[4])
+        for s in (-1, 1):
+            c.rect(cx + s * 8 - 1, cy - 2, cx + s * 8 + 1, cy + 2, STL)
+        c.line(arc(cx, cy, 22, 200, 260, 14), "7d6a62")
+        c.line(arc(cx, cy, 21, 205, 250, 14), "5f4e4a")
+        c.crack(cx + 6, cy - 21, 13, "0e0c12", 0.6, 1, 3, 1)
+    for a in range(15, 375, 45):
+        t = math.radians(a)
+        x, y = cx + math.cos(t) * 28.5, cy + math.sin(t) * 28.5
+        c.box(x - 2, y - 2, x + 2, y + 2, ST, K)
+        c.dot(x, y, CY if lit else ("ff5a3a" if a == 15 else STDD))
+    for s in (-1, 1):                                    # the arms it hangs by
+        arm = [(cx + s * 32, cy - 6), (cx + s * 47, cy - 18), (cx + s * 58, cy - 18)]
+        c.line(arm, K, 5)
+        c.line(arm, ST, 3)
+        c.line([(x, y - 1) for x, y in arm], STLL if not night else STL)
+
+
+def paint(night=False, lit=False):
     c = Cv(W, H, K)
     c.poly([(108, 6), (532, 6), (464, 64), (176, 64)], K)
     ceiling(c, night)
@@ -547,16 +617,32 @@ def paint(night=False):
     ground(c, night)
     stone_bed(c, 198, 272, 217, 236, 11, 14)
     stone_bed(c, 368, 442, 217, 236, 11, -14)
-    shaft(c, night)
+    if lit and not night:                                # warmth falls where cold light fell
+        c.shade([(262, 34), (378, 34), (456, 268), (184, 268)], "ffd884", 0.26)
+        c.shade([(262, 34), (277, 34), (262, 75), (247, 90)], "ffd884", 0.10)
+        c.shade([(378, 34), (363, 34), (378, 75), (393, 90)], "ffd884", 0.10)
+    elif not lit:
+        shaft(c, night)
     mural(c, night)
     stone_bed(c, 119, 247, 315, 361, 6, 30)
     stone_bed(c, 393, 521, 315, 361, 6, -30)
+    if lit and not night:                                # the whole room is warmer for it
+        for y in range(44, H):
+            for x in range(W):
+                p = c.p[x, y]
+                k = min(1.0, max(0, sum(p[:3]) - 60) / 150.0)
+                if k:
+                    c.p[x, y] = mix(p, "ffdf96", k * (0.06 if math.hypot((x - 320) / 1.6, y - 200) > 128 else 0.13))
     if night:
         for y in range(H):
             for x in range(W):
                 p = c.p[x, y]
                 if p[2] >= p[0] - 12 or p[1] > p[0]:     # what the lamps don't warm goes blue
                     c.p[x, y] = mix(p, "0b1230", 0.38)
+    if lit and night:                                    # the last light of its evening
+        c.shade([(262, 34), (378, 34), (448, 262), (192, 262)], "d8743a", 0.10)
+    roof_lamps(c, night, lit)
+    machine_sun(c, night, lit)
     return c
 
 
@@ -589,8 +675,9 @@ def blossom(c, x, y, r, seed):
     c.dot(x, y, "b0702c")
 
 
-def tree():
-    """The cherry tree, a picture of its own: the cat walks behind it. Its foot is at (76, 134)."""
+def tree(full=False):
+    """The cherry tree, a picture of its own: the cat walks behind it. Its foot is at (76, 134).
+    full: as it blooms under the sun, once that has its core."""
     c = Cv(150, 146)
     ox, oy = 240, 130
     limbs = [([(316, 222), (317, 204), (318, 192), (326, 181), (335, 169), (343, 157)], 8, 3), ([(326, 181), (327, 164), (327, 148)], 5, 3), ([(318, 197), (308, 185), (303, 181)], 6, 3),
@@ -639,12 +726,17 @@ def tree():
         blossom(c, x - ox, y - oy, s, k + 1)
     for k, (x, y) in enumerate(((295, 161), (290, 169), (275, 171), (340, 168), (299, 189), (267, 193), (352, 220))):
         blossom(c, x - ox, y - oy, 3 if k % 2 else 4, 50 + k)
+    if full:
+        for k, (x, y, s) in enumerate(((310, 142, 6.2), (283, 146, 6), (266, 168, 6), (258, 194, 5.6), (288, 174, 5.6), (316, 170, 5.6), (332, 162, 6), (354, 156, 5.8), (366, 178, 6), (346, 170, 5.4), (322, 184, 5.2),
+                                       (292, 206, 5.6), (268, 214, 5.4), (346, 202, 6), (368, 204, 5.4), (340, 218, 5.2), (300, 168, 5.4), (288, 192, 5.2), (354, 184, 5.2), (314, 151, 5.2))):
+            blossom(c, x - ox, y - oy, s, 80 + k)
     return c
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] == "day":
-        paint().save("garden")
-        tree().save("props/tree")
-    if len(sys.argv) < 2 or sys.argv[1] == "night":
-        paint(True).save("garden_night")
+    tree().save("props/tree")
+    tree(True).save("props/tree_full")
+    paint().save("garden")
+    paint(True).save("garden_night")
+    paint(False, True).save("garden_sun")
+    paint(True, True).save("garden_sun_night")

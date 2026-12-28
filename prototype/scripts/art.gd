@@ -43,10 +43,17 @@ static func prop_foot(name: String) -> Vector2:
 	return Vector2(f[0], f[1])
 
 
-## A white flash over a picture, for a blow that lands.
-static func flash_material() -> ShaderMaterial:
+## Gives light of its own: neither darkened by the night nor lit by the lamps.
+static func bright_material() -> CanvasItemMaterial:
+	var m: CanvasItemMaterial = CanvasItemMaterial.new()
+	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return m
+
+
+## A white flash over a picture, for a blow that lands. bright: it gives light of its own as well.
+static func flash_material(bright: bool = false) -> ShaderMaterial:
 	var s: Shader = Shader.new()
-	s.code = "shader_type canvas_item;\nuniform float flash = 0.0;\nvoid fragment() { COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.96, 0.84), flash); }"
+	s.code = "shader_type canvas_item;\n" + ("render_mode unshaded;\n" if bright else "") + "uniform float flash = 0.0;\nvoid fragment() { COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.96, 0.84), flash); }"
 	var m: ShaderMaterial = ShaderMaterial.new()
 	m.shader = s
 	return m

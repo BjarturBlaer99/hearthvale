@@ -1,9 +1,10 @@
 # CLAUDE.md: Tabbyhollow
 
 **The main game is in `prototype/`** (the user, 2026-12-28, asked whether the small version should be the
-main game from now on: "Yes, make it main"). A grey tabby cat, his bunker, its garden, and the dead city
-outside the great door: a small post-apocalyptic survival RPG seen from above, in **Godot 4.7, typed
-GDScript**, a project of its own with saves of its own. The folder keeps the name `prototype`.
+main game from now on: "Yes, make it main"). A world of cats in the very distant future, long after a nuclear
+war: a grey tabby cat and his crew, their bunker, its garden, and the dangerous city outside the great door. A
+small post-apocalyptic survival RPG seen from above, in **Godot 4.7, typed GDScript**, a project of its own
+with saves of its own. The folder keeps the name `prototype`.
 
 **The big game** (the Godot project at the top of the repository: `core/`, `world/`, `gameplay/`, `data/`
 and the rest) is kept as it stands, and nothing more is planned for it. Work on it only when the user asks
@@ -12,22 +13,41 @@ for it by name; its rules are `docs/BIG_GAME.md`, which was this file until 2026
 Read before writing any code:
 1. `docs/GDD.md`, part 1: what the main game is
 2. `docs/ROADMAP.md`, "The main game": what is built and what may come next
-3. `docs/progress/prototype-plan.md`: how it was made, what it leaves out, what was checked
-4. `prototype/README.md`: the keys, the checks and where things are
+3. `docs/progress/cat-world-plan.md`: the story the user asked for, the four steps to it, and which are built
+4. `docs/progress/prototype-plan.md`: how the game was first made, what it leaves out, what was checked
+5. `prototype/README.md`: the keys, the checks and where things are
 
 ## What the user has said (each holds until they say otherwise)
-- **Three zones:** "just have these three zones": the bunker, "the cats home", which "has a garden", and
-  "the city is outside the bunker". Add a zone only on their word.
+- **The story (2026-12-28):** "the world was in a nuclear war, the surface is apocolyptic and dangerous but the
+  cat was able escape to the bunker [...] allong with other cats(its a cat world, no humans, instead of humans
+  there are cats, ) so the goal of the game is to restore society and it begins inside the bunker, but the cat
+  and his crew have to go on missions on the outside to gather resources, but the outside is full of savage
+  cats(survivors of the nuclear war), monsters, and strange beings, eventually we are able to make a society in
+  the bunker, keep the cherry blossom room. it will grow with a fake sun inside the bunker, also this happens in
+  the very distant futures so the weapons and stuff and tech should be very futuristic."
+- **What they chose when asked:** the city is "Old street, future ruins"; missions go "In new places too"; of the
+  crew, "One comes with you".
+- **It is built in four steps** (`cat-world-plan.md`), each shown to them before the next. To "Should I start
+  building the game from these pictures?": "Yes, build it". Step 2: "start on the crew in the
+  bunker" (`crew-plan.md`). Step 3 (`society-plan.md`): "Yes, draw it up", then, asked whether to build it with or
+  without the crew eating: "With the food pot", and of its second piece "Build the next group". Steps 1 and 2 and the
+  first two of step 3's three pieces are built; the third piece and step 4 wait for their word.
+- **The places:** there are three, from "just have these three zones": the bunker, "the cats home", which "has a
+  garden", and "the city is outside the bunker". New places for missions are step 4, one at a time.
 - **It looks like their three pictures** ("make the game look excactly like the images"):
   `art/pixellab/old-city/concepts/street.png`, `hollow_door.png` and `garden_hollow.png`. Of the result,
-  after playing into day 2: "it looks so good!" New art stands beside those pictures and belongs with them.
+  after playing into day 2: "it looks so good!" (said before the cat world was drawn into it). New art stands
+  beside those pictures and belongs with them.
 - **No PixelLab:** "stop using pixellab and handcraft everything or find good assets that are free". Every
   picture is drawn by a script in `prototype/art_src/`. The three pictures are looked at and measured,
   never copied into the game. A free asset is fine by them; before downloading one, tell them the file,
   where it is from, its size and its licence, and ask.
 - **"Well polished", with "all the mechanics":** a small thing finished rather than a large thing begun.
-- They have said nothing yet of the fights, the sound, the numbers or the ending. **Every choice not
-  quoted here is a working choice and theirs to change;** never write down an approval they did not give.
+- **After a short look at step 2 (2026-12-28,** day 1, the crew met at home, nobody taken along yet): "it looks good
+  and feels good but lets focus on the gameplay what is the goal of the game and what is the game loop?"
+- They have said nothing yet of the fights for two, the sound, the numbers or the names. **Every
+  choice not quoted here is a working choice and theirs to change;** never write down an approval they did not
+  give.
 
 ## How to work
 - **Build only what the user asks for.** Ask before adding a zone, a mechanic, a person or a creature.
@@ -51,10 +71,13 @@ Read before writing any code:
   `use_custom_user_dir` and `custom_user_dir_name`.
 - Do not hand-edit `.import` files or anything under `.godot/`.
 - **It is Tabbyhollow's own game.** Near to the games the user named in feeling, never in their things: no
-  atomic war or its fallout as the cause, no numbered shelters and no "vault", no cog-shaped door, no blue
-  and yellow suits, no mascot, no wrist computer, no bottle caps as money, no walking suits of armour, none
-  of those games' creatures, groups or places, no crafting grid, no slowed-time aiming screen. No firearms.
-  Of each new name, creature or screen ask: would someone who knows those games think it was taken from one?
+  numbered shelters and no "vault", no cog-shaped door, no blue and yellow suits, no mascot, no wrist
+  computer, no bottle caps as money, no walking suits of armour, none of those games' creatures, groups or
+  places, no crafting grid, no slowed-time aiming screen. Of each new name, creature or screen ask: would
+  someone who knows those games think it was taken from one? (Two older lines, no atomic war and no firearms,
+  were lifted by the user's story of 2026-12-28: a nuclear war is the cause, and far-future weapons that shoot
+  are in.)
+- **No humans** in the main game, in pictures or in words: everybody is a cat, a monster or a strange being.
 - Do not make the art change timing, hits or collisions.
 
 ## Commands
@@ -65,7 +88,8 @@ godot --path prototype
 godot --headless --path prototype --import
 # The rules, the data, the saves, and that everything can be walked to (about 5 s; exit 0 = all well)
 godot --headless --path prototype --fixed-fps 60 -s res://tests/run_rules.gd
-# The whole game played by script from the title to the ending (about 30 s; seed=<n> other luck, part=1..4 a part)
+# The whole game played by script from the title to the end of what is built (about 1.5 min; seed=<n> other luck,
+# part=1..6 a part of it, half a minute at the most: the six can run side by side)
 godot --headless --path prototype --fixed-fps 60 -s res://tests/play.gd
 # Pictures (needs a window; or only those named), and how long a frame takes (needs a window)
 godot --path prototype -s res://tests/shots.gd -- <folder> [title street garden ...]
@@ -79,14 +103,27 @@ use `Godot_v4.7.2-stable_win64_console.exe` there for output that can be read. P
 (with PIL). In PowerShell 5.1 never edit text with `Set-Content`: it adds a byte-order mark.
 
 ## How it is built (`prototype/`)
-- **Data, not code:** items, recipes, prices, quests, conversations, engines, tips and every number are in
+- **Data, not code:** items, recipes, prices, quests, conversations, enemies, tips and every number are in
   `data/*.json`, read by `Db`. A new item, dish, ware or conversation is data and a picture.
+- **Ids are older than the names,** because saves count by them; never rename one without a save step:
+  `sweeper` is the stray, `moth` the shimmer, `ram` the shardback, `clock` the Tall One, `spring` the sun core,
+  `coal` a power cell, `iron_ore` nova ore, `bow` the pulse caster, `lantern` the lamp drone.
 - **`state.gd`** (`State`) is everything that is saved and every rule that needs no picture; it knows nothing
   of scenes. Change the game's facts through it.
 - **`main.gd`** holds the zone, the clock, sleep, the fades and what is open over the game. It stops the zone
   (`process_mode`) while a menu, a conversation or a fade is on. **`zone.gd`** is a zone: its picture, the
-  ground (`floor_rect`, `solids`, `can_stand`, `slide`), its things (`Thing`) and its engines (`Foe`);
+  ground (`floor_rect`, `solids`, `can_stand`, `slide`), its things (`Thing`) and its enemies (`Foe`);
   `zone_bunker.gd`, `zone_garden.gd` and `zone_street.gd` lay out the three.
+- **The crew:** `person.gd` is one of them at home, `mate.gd` the one who came along. Their hours, places, work and
+  strength are `data/crew.json`; `State.spot_of` says where one is just now, `State.mate` who is out with him. A
+  mate is never solid, and comes last when he reaches for something (`Thing.shy`). `comes` in `crew.json` says after
+  which work a new one turns up; `State.cats()` is who lives here now.
+- **The works:** what the plan table can build is `data/works.json`; `State.build_work` sets the flag `built_<id>`, and
+  the zone lays its picture (`art/works/`) over the room. `"later": true` is one still to come; a part opens when the one before it stands, but for a
+  work with `"open"`; one with `"hand"` is done elsewhere (the sun, `State.light_sun`). `plan_page.gd` is the screen.
+- **Work with a `"to"`** in `crew.json` is carrying: they go from `at` to `to` with a load, and back. `"until"` is where one
+  sleeps before there is a bed for them (`State.bed_of`).
+- **The food pot:** `State.pot`, `put_in_pot`, `_supper`; an item's `fills` is its portions.
 - **`hud.gd`, `menu.gd`, `talk.gd`, `title.gd`** draw the screen; `ui.gd` has the writing and the boxes.
   Every list takes the keys, the wheel and the mouse's pointer. Words over the world lie on a dark band.
 - **Night** is a `CanvasModulate` tint with `PointLight2D`s in `BLEND_MODE_MIX`: a lamplit spot goes to its
@@ -97,9 +134,11 @@ use `Godot_v4.7.2-stable_win64_console.exe` there for output that can be read. P
 - `Art` keeps every texture it hands out: one that nobody holds is freed, and draws as a white box.
 - A script's own errors don't fail `play.gd`: look for `SCRIPT ERROR` in its output as well as its exit code.
 - `play.gd`'s hands (`tests/bot.gd`) are clumsier than a person's. When it loses a fight, see what hit it
-  before making the engine weaker.
+  before making the enemy weaker.
 - What lies on the ground is saved (`State.lying`). Anything the story needs must be findable again if he
-  falls while it lies there, as the mainspring is.
+  falls while it lies there, as the sun core is.
+- Whatever one of the crew says again and again needs `"one"` or `"ask"` in `talk.json`, or he can't ask them
+  along or about their work. A check holds it.
 - "ObjectDB instances were leaked at exit" after a check is harmless.
 
 ## Code conventions

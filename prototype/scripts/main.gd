@@ -250,7 +250,7 @@ func new_game() -> void:
 	Game.new_game()
 	_begin(Game.state)
 	await _enter("bunker", "")
-	say_lines(["You wake in the bunk you found last winter. The lamps still burn. Somebody built all this to last.", "Up above, the city is quiet. Down below, something green has been growing in the dark."])
+	say_lines(["You were a kitten when the Bright War burned the world above. The round door of Tabbyhollow closed behind you and a few others, and it held.", "Now the stores are nearly empty, and the machine sun down in the garden has gone out. Somebody has to go out there. You woke this morning, and knew that it was you."])
 
 
 func continue_game() -> void:
@@ -290,6 +290,9 @@ func _build(to: String, from: String) -> void:
 	move_child(zone, 0)
 	zone.setup(self, st)
 	zone.entered(from)
+	zone.bring_crew()
+	if to == "street" and from == "bunker" and st.mate != "":
+		st.count_deed("along")
 	zone.hero._show()
 	zone.look()
 	hud.place = zone.words()
@@ -302,6 +305,27 @@ func _fade_to(a: float, t: float) -> void:
 	var w: Tween = create_tween()
 	w.tween_property(fade, "color:a", a, t)
 	await w.finished
+
+
+## Builds a work of the plan: a little dark and the sound of it, and he stands before it.
+func build_work(id: String) -> void:
+	if fading or st.build_work(id) != "":
+		return
+	menu.kind = ""
+	menu.back_to = ""
+	fading = true
+	await _fade_to(1.0, 0.4)
+	for i: int in 3:
+		Sound.play("craft", 0.8 + i * 0.12)
+		await get_tree().create_timer(0.24).timeout
+	_build("bunker", "work " + id)
+	Game.save_game()
+	Sound.play("solved")
+	await _fade_to(0.0, 0.5)
+	fading = false
+	hud.place = State.work_data(id)["name"]
+	hud.place_left = 2.4
+	say_lines(State.work_data(id)["done"])
 
 
 func ask_sleep() -> void:
@@ -339,8 +363,8 @@ func _wake(collapsed: bool) -> void:
 
 
 func ending() -> void:
-	say_lines(["The spring takes. Something behind the painted sky begins, very softly, to tick.", "The sun turns. For the first time in forty years the garden has a morning of its own.", "Somewhere above, one after another, the engines stop where they stand, as if they had only been waiting to be told what time it was."], func() -> void:
-		say_lines(["You have finished Tabbyhollow. Thank you for playing.", "The street, the garden and your bunk are still here. Play on for as long as you like."]))
+	say_lines(["The sun has come up. Under forty feet of stone it has come up, gold and warm, and every bud on the cherry tree opened at once.", "In the street above, the strays lift their heads. There is light under the city, and a round door with amber eyes, and somebody has left it open."], func() -> void:
+		say_lines(["Tabbyhollow has its sun again, and whatever grows under it will be ripe a day sooner.", "There is more on the plan than a sun. But sit down under the tree a while first."]))
 
 
 func save() -> bool:

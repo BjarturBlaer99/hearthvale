@@ -4,8 +4,8 @@ extends Control
 ## its pages. A page is a list of lines; the mouse points, a click chooses.
 
 const TITLES: Dictionary = {"pause": "Paused", "pack": "Pack", "cook": "The Stove", "craft": "The Workbench", "smelt": "The Furnace", "shop": "Tilda's Counter", "store": "The Chest",
-	"quests": "Quests", "help": "How to Play", "folk": "People and Skills", "settings": "Settings", "bar": "Item Bar", "sleep": "Your Bunk", "gift": "A Present", "drop": "Drop it?", "new": "Start again?"}
-const TABS: Dictionary = {"pack": ["Food", "Everything"], "craft": ["Make", "Place"], "shop": ["Buy", "Sell"], "store": ["Put in", "Take out"], "folk": ["People", "Skills"]}
+	"quests": "Quests", "help": "How to Play", "folk": "Crew and Skills", "settings": "Settings", "bar": "Item Bar", "sleep": "Your Bunk", "gift": "A Present", "drop": "Drop it?", "new": "Start again?", "plan": "The Plan", "pot": "The Pot"}
+const TABS: Dictionary = {"pack": ["Food", "Everything"], "craft": ["Make", "Place"], "shop": ["Buy", "Sell"], "store": ["Put in", "Take out"], "folk": ["Crew", "Skills"]}
 const ROWS := 10
 
 var main: Main
@@ -44,6 +44,10 @@ func open(what: String, with: String = "", from: String = "") -> void:
 	if what == "shop" and with == "sell":
 		tab = 1
 	fill()
+	if what == "plan":
+		# on what he chose, or else on the first that is still to be built
+		var next: Array = State.all_works().filter(func(i: String) -> bool: return not main.st.is_built(i))
+		cursor = maxi(0, State.all_works().find(main.st.plan if main.st.plan != "" else (next[0] if not next.is_empty() else "")))
 
 
 func close() -> void:
@@ -75,7 +79,7 @@ func fill() -> void:
 			_line("Save", func() -> void: _say("Saved." if main.save() else "It could not be saved.", true))
 			_line("Quests", open.bind("quests", "", "pause"))
 			_line("How to play", open.bind("help", "", "pause"))
-			_line("People and skills", open.bind("folk", "", "pause"))
+			_line("Crew and skills", open.bind("folk", "", "pause"))
 			_line("Item bar", open.bind("bar", "", "pause"))
 			_line("Settings", open.bind("settings", "", "pause"))
 			_line("Save and quit to title", main.to_title)
@@ -83,6 +87,10 @@ func fill() -> void:
 		"cook": _fill_make(st, "cook")
 		"craft": _fill_make(st, "make" if tab == 0 else "place")
 		"smelt": _fill_make(st, "smelt")
+		"plan":
+			for id: String in State.all_works():
+				_line(State.work_data(id)["name"], _work.bind(id))
+		"pot": _fill_pot(st)
 		"shop": _fill_shop(st)
 		"store": _fill_store(st)
 		"quests":
@@ -115,7 +123,7 @@ func fill() -> void:
 				var id: String = arg
 				var n: int = st.count(id)
 				st.take(id, n)
-				main.zone.drop(id, n, main.zone.hero.position + main.zone.hero.ahead() * 20.0)
+				main.zone.drop(id, n, main.zone.hero.position + main.zone.hero.ahead() * 20.0).left_by_him = true
 				kind = ""
 				Sound.play("set_down"), arg)
 		"gift":
@@ -151,13 +159,15 @@ func _eat(id: String) -> void:
 
 
 func _fill_make(st: State, what: String) -> void:
-	if what == "smelt" and not st.furnace.is_empty():
-		_line("%s x%d" % [Db.item_name(st.furnace["makes"]), st.furnace["n"]], Callable(), st.furnace["makes"], "tomorrow", true, "The fire is lit. It will be ready in the morning. You can add to the load today, five bars at the most.")
+	if what == "smelt" and not st.is_built("forge") and not st.furnace.is_empty():
+		_line("%s x%d" % [Db.item_name(st.furnace["makes"]), st.furnace["n"]], Callable(), st.furnace["makes"], "tomorrow", true, "The furnace is lit. It will be ready in the morning. You can add to the load today, five bars at the most.")
 	for r: Dictionary in st.recipe_list(what):
 		var id: String = r["makes"]
 		var it: Dictionary = Db.item(id)
 		var n: int = int(r.get("n", 1))
 		var about: String = r.get("about", it.get("about", ""))
+		if what == "smelt":
+			about += "\n\n" + ("Ready at once." if st.is_built("forge") else "Ready in the morning.")
 		if it.get("type") == "food":
 			about += "\n+%d strength" % it["energy"] + ("\n+%s hearts" % str(float(it["hearts"]) / 2.0).trim_suffix(".0") if it["hearts"] > 0 else "")
 		_line(r.get("name", it.get("name", id)) + (" x%d" % n if n > 1 else ""), _make.bind(what, r), r.get("icon", id), "", not st.has_all(r["needs"]), about, r["needs"])
@@ -170,7 +180,45 @@ func _make(what: String, r: Dictionary) -> void:
 		_say(why)
 		return
 	Sound.play({"cook": "furnace", "smelt": "furnace"}.get(what, "craft"))
-	_say("The furnace is lit." if what == "smelt" else "Made: %s." % r.get("name", Db.item_name(r["makes"])), true)
+	_say("The furnace is lit." if what == "smelt" and not main.st.is_built("forge") else "Made: %s." % r.get("name", Db.item_name(r["makes"])), true)
+
+
+## Builds a work if he has all it needs, or else keeps in mind what it needs.
+func _work(id: String) -> void:
+	var st: State = main.st
+	match PlanPage.button_word(st, id):
+		"Build it":
+			main.build_work(id)
+		"Choose this":
+			st.plan = id
+			Sound.play("quest")
+			_say("Chosen. Go and find what it needs.", true)
+		_:
+			Sound.play("nope")
+			if st.plan == id:
+				_say(st.shortage(State.work_data(id)["needs"]))
+			elif not State.work_data(id).has("hand") and not State.work_data(id).get("later", false):
+				_say(st.why_not_work(id))
+
+
+func _fill_pot(st: State) -> void:
+	for id: String in Db.table("items"):
+		var each: int = State.fills(id)
+		if each > 0 and st.count(id) > 0:
+			_line(Db.item_name(id), _feed.bind(id), id, "x%d" % st.count(id), false, "%s\n\nEach is %d portion%s.\n\nClick puts one in. Hold Shift to put them all in." % [Db.item(id)["about"], each, "" if each == 1 else "s"])
+
+
+func _feed(id: String) -> void:
+	var was_hungry: bool = main.st.hungry
+	var n: int = main.st.put_in_pot(id, main.st.count(id) if Input.is_key_pressed(KEY_SHIFT) else 1)
+	if n == 0:
+		Sound.play("nope")
+		_say("The pot is full.")
+		return
+	Sound.play("fill")
+	_say("Everybody has eaten!" if was_hungry and not main.st.hungry else "+%d in the pot." % (n * State.fills(id)), true)
+	if main.zone is ZoneBunker:
+		(main.zone as ZoneBunker).show_pot()
 
 
 func _fill_shop(st: State) -> void:
@@ -209,17 +257,23 @@ func _fill_store(st: State) -> void:
 
 func _fill_folk(st: State) -> void:
 	if tab == 0:
-		for who: String in Db.table("talk"):
+		for who: String in st.cats():
 			var met: bool = st.flags.has("met_" + who)
 			var likes: Array = Db.person(who)["likes"].map(func(i: String) -> String: return Db.item_name(i))
-			_line(Db.person(who)["name"] if met else "?", Callable(), "", "%d of 4" % st.marks(who) if met else "", not met, "Likes: %s." % ", ".join(likes) if met else "Somebody you have not met.")
+			_line(Db.person(who)["name"] if met else "?", Callable(), "", "%d of 4" % st.marks(who) if met else "", not met, "Likes: %s.\n\n%s" % [", ".join(likes), _about(st, who)] if met else "One of the crew. You have not spoken yet.")
 	else:
 		for s: String in st.skills:
 			var l: int = st.level(s)
 			var levels: Array = Db.rules("skills")["levels"]
 			var next: String = "%d of %d to the next." % [st.skills[s], levels[l]] if l < levels.size() else "As good as it gets."
-			var good: String = {"fight": "Blows cost less. At 3, arrows hit harder.", "farm": "Garden work costs less. At 3, each crop gives one more.", "scav": "Tool work costs less. At 2, a search finds more; at 3, so does a tool.", "cook": "Your dishes give more strength."}[s]
+			var good: String = {"fight": "Blows cost less. At 3, darts hit harder.", "farm": "Garden work costs less. At 3, each crop gives one more.", "scav": "Tool work costs less. At 2, a search finds more; at 3, so does a tool.", "cook": "Your dishes give more strength."}[s]
 			_line(Db.rules("skills")["names"][s], Callable(), "", "level %d" % l, false, good + "\n\n" + next)
+
+
+## What one of the crew is doing just now, and what they have been asked to do.
+func _about(st: State, who: String) -> String:
+	var now: String = "Too hungry to work." if st.hungry and st.spot_of(who) in ["work", "stove"] else {"mate": "Out with you.", "work": "At work.", "door": "At the great door.", "stove": "Sitting by the stove.", "tree": "Sitting under the cherry tree.", "bed": "Asleep."}[st.spot_of(who)]
+	return "%s\n\nWork: %s." % [now, st.job(who)["name"]]
 
 
 func _track(id: String) -> void:
@@ -264,6 +318,8 @@ func frame() -> Rect2:
 
 
 func row_rect(i: int) -> Rect2:
+	if kind == "plan":
+		return PlanPage.row_rect(i)
 	var f: Rect2 = frame()
 	return Rect2(f.position.x + 12, f.position.y + (34 if small() else 50) + (i - top) * (18 if small() else 20), f.size.x - 24 if small() else 232, 18 if small() else 20)
 
@@ -281,7 +337,7 @@ func step(by: int) -> void:
 
 
 func _scroll() -> void:
-	if small():
+	if small() or kind == "plan":
 		top = 0
 		return
 	top = clampi(top, maxi(0, cursor - ROWS + 1), maxi(0, mini(cursor, maxi(0, lines.size() - ROWS))))
@@ -312,7 +368,11 @@ func choose() -> void:
 
 
 func handle(e: InputEvent) -> void:
-	if e is InputEventMouseMotion or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
+	if kind == "plan" and (e is InputEventMouseMotion or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT)):
+		# what he points at stays put while the mouse goes over to the button
+		if e is InputEventMouseButton:
+			PlanPage.point(self, e)
+	elif e is InputEventMouseMotion or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
 		for i: int in range(top, mini(lines.size(), top + (99 if small() else ROWS))):
 			if row_rect(i).has_point(e.position) and i != cursor:
 				cursor = i
@@ -363,9 +423,16 @@ func _draw() -> void:
 	if not is_open():
 		return
 	draw_rect(Rect2(0, 0, 640, 360), Color(0.0, 0.0, 0.02, 0.45))
+	if kind == "plan":
+		PlanPage.draw(self)
+		return
 	var f: Rect2 = frame()
 	Ui.box(self, f)
-	Ui.heading(self, f.position + Vector2(14, 10), TITLES[kind])
+	Ui.heading(self, f.position + Vector2(14, 10), "The Star Forge" if kind == "smelt" and main.st.is_built("forge") else TITLES[kind])
+	if kind == "pot":
+		var st: State = main.st
+		Ui.right(self, f.position + Vector2(f.size.x - 16, 10), "In the pot: %d portion%s" % [st.pot, "" if st.pot == 1 else "s"], Ui.RED if st.pot < st.mouths() else Ui.GREEN)
+		Ui.right(self, f.position + Vector2(f.size.x - 16, 22), "They are hungry. %d will feed them all." % st.mouths() if st.hungry else "%d cats eat %d each night" % [st.mouths(), st.mouths()], Ui.DIM)
 	if kind in ["shop", "pack"]:
 		Ui.icon(self, "coin", f.position + Vector2(f.size.x - 36, 6))
 		Ui.right(self, f.position + Vector2(f.size.x - 38, 14), str(main.st.count("coin")))
@@ -390,7 +457,7 @@ func _draw() -> void:
 			Ui.right(self, Vector2(r.end.x - 6, r.position.y + r.size.y / 2.0 - 4), l["right"], Ui.DIM if l["dim"] else Ui.TEXT)
 	if not small():
 		if lines.is_empty():
-			Ui.text(self, f.position + Vector2(18, 58), {"pack": "Nothing.", "store": "Nothing."}.get(kind, "Nothing here."), Ui.DIM)
+			Ui.text(self, f.position + Vector2(18, 58), {"pack": "Nothing.", "store": "Nothing.", "pot": "You carry nothing that would feed anybody."}.get(kind, "Nothing here."), Ui.DIM)
 		if top > 0:
 			Ui.middle(self, row_rect(top).position + Vector2(116, -8), "...", Ui.GOLD)
 		if top + ROWS < lines.size():

@@ -8,16 +8,22 @@ The main game since the user's word of 2026-12-28: "Yes, make it main".
 |---|---|---|
 | **S1** ✅ | The small version: the bunker, the garden, the street, and one of every kind of mechanic (`docs/progress/prototype-plan.md`) | Built 2026-12-28 (b929553). The user played it into day 2: "it looks so good!" |
 | **S2** ✅ | It becomes the main game: `CLAUDE.md`, the GDD and this roadmap say so; it calls itself Tabbyhollow | Done 2026-12-28 |
+| **S3** ✅ | The cat world, step 1: the new story, the crew as cats, the enemies, the weapons and things, the street with future ruins, the machine sun, in the three zones there are (`docs/progress/cat-world-plan.md`) | Built 2026-12-28, on "Yes, build it". The user has not said yet how it came out |
+| **S4** ✅ | The cat world, step 2: the crew live and work in the bunker, and one comes along and fights beside him (`docs/progress/crew-plan.md`) | Built 2026-12-28, on "start on the crew in the bunker". "it looks good and feels good but lets focus on the gameplay" |
+| **S5** | The cat world, step 3: the plan table, the works that rebuild the bunker into a society, the new ending (`docs/progress/society-plan.md`) | Drawn up 2026-12-28 on "Yes, draw it up". The first of three pieces, the table, the water, the kitchen with Hazel and the food pot, built the same day on "With the food pot"; the second, the star forge with Soot, the closed room with Fern and the sun as a part of the plan, on "Build the next group". The third (the light, the school, Dot and Button, the feast) waits for the user's word |
+| **S6** | The cat world, step 4: new places for missions, one at a time, each drawn and tested | Waits for the user's word |
 
-**Nothing after S2 is decided.** These are ideas to choose from, not plans; none is built before the user
-asks for it:
-- **Settle the feel:** the user plays on to the Night Clock and the ending, and says what is too hard, too easy
+S4 to S6 follow from the story the user asked for on 2026-12-28 and from what they chose ("One comes with
+you", "In new places too"); how each is done is a working choice.
+
+**Beside those, ideas to choose from,** not plans; none is built before the user asks for it:
+- **Settle the feel:** the user plays on to the Tall One and the ending, and says what is too hard, too easy
   or too slow, and how it sounds.
 - **A game that runs without Godot,** to give to a friend. (On the user's own computer "Play Tabbyhollow", a
   shortcut in the project folder, opens it with a double click since 2026-12-28. It is not in git, and it
   names one version of Godot: make it again after Godot is upgraded.)
-- **More in the three zones:** more people, errands, engines, dishes, things to build.
-- **A fourth zone,** only on their word: they asked for "just ... these three zones".
+- **New sounds for the new things:** the Tall One and the pulse caster still sound like a clock and a bow.
+- **More in the three zones:** more cats, errands, enemies, dishes, things to build.
 
 ---
 

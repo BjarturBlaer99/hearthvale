@@ -25,7 +25,7 @@ func same(got: Variant, want: Variant, text: String) -> void:
 func _run() -> void:
 	game = get_node("/root/Game")
 	game.folder = "user://test_rules"
-	for t: Callable in [_pack, _bar, _body, _beds, _crafts, _trade, _place, _finds, _friends, _story, _saves, _data, _words, _ways, _menus, _late, _left_lying, _ram]:
+	for t: Callable in [_pack, _bar, _body, _beds, _crafts, _trade, _place, _finds, _friends, _story, _saves, _data, _words, _ways, _menus, _late, _left_lying, _ram, _stray, _crew_work, _crew_at_home, _comes_along, _pot, _works, _light_and_fire, _new_home, _fourth_room, _older_save, _old_names, _cat_world]:
 		await t.call()
 	print("%d checks, %d faults" % [good + bad, bad])
 	get_tree().quit(mini(1, bad))
@@ -109,9 +109,9 @@ func _beds() -> void:
 	same(s.crop_stage(0), 4, "two wither it")
 	s.work_bed(0, "hoe")
 	same(s.beds[0]["crop"], "", "the hoe clears it")
-	s.flags["drip"] = true
+	s.flags["built_water"] = true
 	s.sleep()
-	check(s.beds[0]["wet"] and not s.beds[1]["wet"], "the drip line waters what is tilled")
+	check(s.beds[0]["wet"] and not s.beds[1]["wet"], "the pipes water what is tilled")
 
 
 func _crafts() -> void:
@@ -256,7 +256,7 @@ func _data() -> void:
 	for f: String in Db.rules("foes"):
 		for l: Array in Db.rules("foes")[f]["drops"]:
 			check(items.has(l[0]), "%s drops %s" % [f, l[0]])
-		check(Art.info("engines/engines").has(f), "%s has its pictures" % f)
+		check(Art.info("foes/foes").has(f), "%s has its pictures" % f)
 	for id: String in ["fence", "plate_wall", "lamp_post", "bench", "chest", "path"]:
 		check(id in Art.info("items")["placed"], "%s has a picture on the ground" % id)
 	var said: RegEx = RegEx.create_from_string("Sound\\.play\\(\"([a-z_]+)\"")
@@ -283,9 +283,17 @@ func _words() -> void:
 				check(Ui.fold(l, 428.0).size() <= 4, "%s/%s fits the box" % [who, n])
 			for e: String in nodes[n].get("do", []):
 				var w: PackedStringArray = e.split(":")
-				check(w[0] in ["give", "take", "flag", "quest", "friend", "say", "ui"], "%s/%s does %s" % [who, n, e])
+				check(w[0] in ["give", "take", "flag", "quest", "friend", "say", "ui", "job", "mate", "plan", "heal"], "%s/%s does %s" % [who, n, e])
 				check(w[0] not in ["give", "take"] or Db.table("items").has(w[1]), "%s/%s: %s" % [who, n, e])
+				check(w[0] != "job" or Db.crew(w[1])["jobs"].has(w[2]), "%s/%s: %s" % [who, n, e])
+				check(w[0] != "mate" or w[1] == "home" or Db.table("talk").has(w[1]), "%s/%s: %s" % [who, n, e])
 				check(w[0] != "quest" or Db.table("quests").has(w[1]), "%s/%s: %s" % [who, n, e])
+		for o: Array in p["start"]:
+			# what is said again and again must leave room to ask for something
+			var n: Dictionary = nodes[o[1]]
+			check(n.has("do") or n.get("plain", false) or n.has("ask") or n.get("one", false), "%s can be asked along at '%s'" % [who, o[1]])
+		for a: Array in p.get("also", []):
+			check(nodes.has(a[1]) and Ui.wide(a[0]) < 160.0, "%s can always be asked '%s'" % [who, a[0]])
 	for q: String in Db.table("quests"):
 		for s: Dictionary in Db.quest(q)["steps"]:
 			check(Ui.fold(s["text"], 158.0).size() <= 7, "%s/%s fits the corner" % [q, s["id"]])
@@ -436,7 +444,7 @@ func _late() -> void:
 	await get_tree().process_frame
 
 
-## What lies on the ground lies there when he comes back, and the mainspring can always be found.
+## What lies on the ground lies there when he comes back, and the sun core can always be found.
 func _left_lying() -> void:
 	var main: Main = load("res://main.tscn").instantiate()
 	get_tree().root.add_child(main)
@@ -452,10 +460,10 @@ func _left_lying() -> void:
 	main._build("street", "bunker")
 	var there: Callable = func(id: String) -> int: return main.zone.sorted.get_children().filter(func(n: Node) -> bool: return n is Drop and n.id == id).size()
 	same(there.call("scrap"), 1, "the scrap still lies in the street")
-	same(there.call("spring"), 0, "no mainspring yet")
+	same(there.call("spring"), 0, "no sun core yet")
 	main.st.flags["clock_beaten"] = true
 	main._build("street", "bunker")
-	same(there.call("spring"), 1, "the mainspring lies where the Clock fell")
+	same(there.call("spring"), 1, "the sun core lies where the Tall One fell")
 	main._build("bunker", "street")
 	main._build("street", "bunker")
 	same(there.call("spring"), 1, "and is still one")
@@ -470,7 +478,7 @@ func _left_lying() -> void:
 	await get_tree().process_frame
 
 
-## A ram's rush breaks on the raised shield; blows ring off its hide until then.
+## A shardback's rush breaks on the raised shield; blows ring off its hide until then.
 func _ram() -> void:
 	for shield: bool in [true, false]:
 		for side: float in [1.0, -1.0]:
@@ -502,7 +510,7 @@ func _ram() -> void:
 					break
 			var what: String = "from the %s, %s" % ["right" if side > 0.0 else "left", modes]
 			if shield:
-				same([main.st.hp, ram.mode], [8, "daze"], "the shield stops the ram " + what)
+				same([main.st.hp, ram.mode], [8, "daze"], "the shield stops the shardback " + what)
 				Input.action_release("block")
 				var hp: int = ram.hp
 				ram.struck(2, Vector2.RIGHT, 0.0)
@@ -514,3 +522,659 @@ func _ram() -> void:
 				same([main.st.hp, ram.mode], [6, "skid"], "without it the rush costs a heart " + what)
 			main.queue_free()
 			await get_tree().process_frame
+
+
+## A stray is a cat, so it isn't killed: beaten, it counts once, drops what it stole, and runs.
+func _stray() -> void:
+	var main: Main = load("res://main.tscn").instantiate()
+	get_tree().root.add_child(main)
+	await get_tree().process_frame
+	game.new_game()
+	main._begin(game.state)
+	main.st.minute = 600.0
+	main._build("street", "bunker")
+	main.title.open = false
+	for f: Foe in main.zone.foes.duplicate():
+		f.free()
+	main.zone.foes.clear()
+	main.zone.hero.position = Vector2(700, 420)
+	main.st.hp = 8
+	var stray: Foe = Foe.make(main.zone, "sweeper", Vector2(724, 420))
+	var before: int = int(main.st.tally.get("sweeper", 0))
+	stray.struck(99, Vector2.RIGHT, 0.0)
+	same(stray.mode, "flee", "a beaten stray runs")
+	check(not stray in main.zone.foes and not stray.can_be_hit(), "and cannot be struck again")
+	same(int(main.st.tally.get("sweeper", 0)), before + 1, "it counts once")
+	var from: float = stray.position.x
+	for i: int in 48:
+		await get_tree().process_frame
+	check(is_instance_valid(stray) and stray.position.x > from + 60.0, "away from him")
+	for i: int in 84:
+		await get_tree().process_frame
+	check(not is_instance_valid(stray), "and is gone")
+	same(main.st.hp, 8, "it does him no harm on its way")
+	main.queue_free()
+	await get_tree().process_frame
+
+
+## Who stays at home has something to show for it in the morning, and who was out has not.
+func _crew_work() -> void:
+	for who: String in Db.table("talk"):
+		var c: Dictionary = Db.crew(who)
+		check(c["jobs"].has(c["job"]) and Art.info("people")["hands"].has(who), "%s is whole" % who)
+		for j: String in c["jobs"]:
+			for g: Array in c["jobs"][j].get("gives", []):
+				check(Db.table("items").has(g[0]), "%s/%s gives %s" % [who, j, g[0]])
+			check(not c["jobs"][j].has("finds") or Db.rules("loot").has(c["jobs"][j]["finds"]), "%s/%s finds something" % [who, j])
+			for g: Array in Db.rules("loot").get(c["jobs"][j].get("finds", ""), []):
+				check(int(Db.item(g[0])["stack"]) >= 20, "%s/%s finds %s, and he will have room for it" % [who, j, g[0]])
+	var s: State = State.fresh()
+	s.pot = 40
+	s.apply(["job:tilda:bake", "job:bram:darts"])
+	check(s.holds("job:tilda:bake&!job:tilda:stores&job:pip:scout"), "they are asked to do something else")
+	s.take_along("tilda")
+	check(s.holds("mate:tilda&mate&!mate:pip") and s.mate_hp == 10, "Tilda comes along")
+	s.take_along("bram")
+	check(s.holds("mate:bram&!mate:tilda"), "one at a time")
+	s.send_home()
+	s.sleep()
+	check(not s.box.has("bread") and not s.box.has("arrow") and not s.box.is_empty(), "only Pip had time to work: %s" % s.box)
+	s.box = {}
+	check(not s.sleep().is_empty(), "he is told of it in the morning")
+	same([s.box.get("bread", 0), s.box.get("arrow", 0)], [1, 5], "a loaf and five darts")
+	s.pack["bread"] = int(Db.item("bread")["stack"])
+	var darts: int = s.count("arrow")
+	s.empty_box()
+	same([s.box, s.count("arrow")], [{"bread": 1}, darts + 5], "what he can't carry stays in the box")
+	s.take_along("pip")
+	check(str(s.sleep(true)[0]).contains("Pip carried you home"), "who is with him carries him home")
+	same([s.mate, s.out], ["", []], "and in the morning everybody is at home")
+	# Pip and the garden: watered at eight, or by the evening however early he sleeps
+	s.apply(["job:pip:garden"])
+	s.hens = [{"petted": false, "egg": false}]
+	s.beds[0].merge({"soil": "tilled", "crop": "carrot", "age": 0}, true)
+	s.minute = 479.0
+	s.tick(1.0)
+	check(s.beds[0]["wet"] and s.hens[0]["petted"], "at eight Pip has been round the garden")
+	s.sleep()
+	same([s.beds[0]["age"], s.hens[0]["egg"]], [1, true], "the crop has grown and there is an egg")
+	s.sleep()
+	same(s.beds[0]["age"], 2, "and grows the next day too")
+	s.take_along("pip")
+	s.sleep()
+	same([s.beds[0]["age"], s.beds[0]["dry"]], [2, 1], "but not when Pip was out")
+
+
+func _in_zone(z: String, from: String, st: State = null) -> Main:
+	var main: Main = load("res://main.tscn").instantiate()
+	get_tree().root.add_child(main)
+	await get_tree().process_frame
+	if st == null:
+		game.new_game()
+		st = game.state
+		for f: String in ["took_blade", "plate", "met_bram"]:
+			st.flags[f] = true
+	main._begin(st)
+	main._build(z, from)
+	main.title.open = false
+	await get_tree().process_frame
+	return main
+
+
+func _free(main: Main) -> void:
+	main.queue_free()
+	await get_tree().process_frame
+
+
+func _one(main: Main, who: String) -> Person:
+	for t: Thing in main.zone.things:
+		if t is Person and t.id == who:
+			return t
+	return null
+
+
+## At every hour, at any work, by the stove or under the tree: nobody stands where something must be used.
+func _crew_at_home() -> void:
+	for more: Array in [[], ["sun_wound"], ["built_table", "built_water", "built_kitchen", "came_hazel"], ["sun_wound", "built_table", "built_water", "built_kitchen", "came_hazel", "met_hazel"], ["built_table", "built_kitchen", "came_hazel", "met_hazel", "hungry"],
+			["built_forge", "came_hazel", "met_hazel", "came_soot", "met_soot"], ["built_forge", "built_room", "came_hazel", "came_soot", "came_fern"], ["built_forge", "built_room", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern"],
+			["sun_wound", "built_table", "built_kitchen", "built_forge", "built_room", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern"], ["built_table", "built_room", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern", "hungry"]]:
+		for hour: Array in [[600.0, "stores", "strip", "scout"], [600.0, "bake", "darts", "garden"], [1200.0, "stores", "strip", "scout"], [1400.0, "stores", "strip", "scout"]]:
+			game.new_game()
+			var st: State = game.state
+			for f: String in ["took_blade", "plate", "hens", "met_bram"] + more:
+				st.flags[f] = true
+			st.hungry = st.flags.has("hungry")
+			st.minute = hour[0]
+			st.work = {"tilda": hour[1], "bram": hour[2], "pip": hour[3]}
+			st.box = {"scrap": 1}
+			st.hens = [{"petted": false, "egg": true}, {"petted": false, "egg": false}]
+			for z: Array in [["bunker", ""], ["garden", "bunker"]]:
+				var main: Main = await _in_zone(z[0], z[1], st)
+				var when: String = "at %d:00%s, %s" % [hour[0] / 60, " with " + ", ".join(more) if not more.is_empty() else "", z[0]]
+				var from: Vector2 = main.zone.hero.position
+				check(main.zone.can_stand(from), "he stands on free ground " + when)
+				var ground: Dictionary = _flood(main.zone, from)
+				var here: int = 0
+				for t: Thing in main.zone.things:
+					if t is Person and t.settled and st.spot_of(t.id) != "bed":
+						here += 1
+						check(main.zone.solids.has(t), "%s fills the ground they stand on %s" % [t.id, when])
+					if t.id in ["tree", "crate", "tools", "plate"] or t.id.begins_with("hen") or t.says() == "":
+						continue
+					check(_reachable(ground, main.zone, t, from, ""), "%s can be reached %s" % [t.id, when])
+				for i: int in 14 if z[0] == "garden" else 0:
+					var bed: Thing = main.zone.things.filter(func(t: Thing) -> bool: return t.id == "bed%d" % i)[0]
+					check(_reachable(ground, main.zone, bed, from, "hoe"), "bed %d can be worked %s" % [i, when])
+				var want: int = 0
+				for who: String in st.cats():
+					want += 1 if st.spot_of(who) != "bed" and st.place_of(who)[0] == z[0] else 0
+				same(here, want, "as many of them are here as should be " + when)
+				await _free(main)
+	# and they walk there themselves when the hour comes, down the stairs and up again
+	var m: Main = await _in_zone("bunker", "")
+	m.st.flags["sun_wound"] = true
+	m.st.minute = 1139.9
+	var tilda: Person = _one(m, "tilda")
+	var at: Vector2 = tilda.position
+	await get_tree().create_timer(2.0).timeout
+	check(tilda.walking and tilda.position.distance_to(at) > 60.0 and not m.zone.solids.has(tilda), "at seven Tilda leaves her shelves")
+	await get_tree().create_timer(9.0).timeout
+	check(tilda.away and not tilda.visible and tilda.says() == "", "and goes down to the tree")
+	m.st.minute = 1379.9
+	await get_tree().create_timer(9.0).timeout
+	check(tilda.settled and tilda.doing == "bed" and tilda.says() == "", "at eleven she comes up and goes to bed")
+	await _free(m)
+
+
+## One of them comes along: through the doors, after him, at what comes at him; sits down, and gets up.
+func _comes_along() -> void:
+	for who: String in ["tilda", "bram", "pip"]:
+		var main: Main = await _in_zone("bunker", "")
+		var st: State = main.st
+		st.minute = 600.0
+		var there: Vector2 = _one(main, who).position
+		st.apply(["mate:" + who])
+		await get_tree().process_frame
+		await get_tree().process_frame
+		check(main.zone.mate != null and main.zone.mate.position.distance_to(there) < 12.0 and main.zone.things.filter(func(t: Thing) -> bool: return t.id == who).size() == 1, "%s sets out from where they were" % who)
+		await get_tree().create_timer(9.0).timeout
+		check(main.zone.mate.position.distance_to(main.zone.hero.position) < 60.0, "%s comes to him through the rooms: %s" % [who, main.zone.mate.position])
+		main._build("street", "bunker")
+		await get_tree().process_frame
+		var m: Mate = main.zone.mate
+		check(m != null and m.who == who and main.zone.can_stand(m.position), "%s is with him in the street" % who)
+		same(int(st.tally.get("along", 0)), 1, "it counts")
+		same(main.zone.things.filter(func(t: Thing) -> bool: return t is Person).size(), 1, "the others stay at home")
+		check(main.zone.in_front() == null or main.zone.in_front().id == "door", "%s is not between him and the door" % who)
+		for f: Foe in main.zone.foes.duplicate():
+			f.free()
+		main.zone.foes.clear()
+		main.zone.hero.position = Vector2(700, 420)
+		m.position = Vector2(700, 440)
+		m.trail.clear()
+		main.st.hp = 8
+		var stray: Foe = Foe.make(main.zone, "sweeper", Vector2(790, 420))
+		var t: float = 0.0
+		while t < 16.0 and stray != null and is_instance_valid(stray) and stray.mode != "flee":
+			main.zone.hero.safe = 1.0
+			st.mate_hp = 4
+			await get_tree().process_frame
+			t += get_process_delta_time()
+		check(not is_instance_valid(stray) or stray.mode == "flee", "%s drives a stray off alone in %.1f s" % [who, t])
+		same(int(st.tally.get("sweeper", 0)), 1, "and it counts for the crew")
+		# a stray goes for whoever is nearer
+		var near: Foe = Foe.make(main.zone, "sweeper", m.position + Vector2(60, 0))
+		main.zone.hero.position = m.position + Vector2(-90, 0)
+		near._process(0.01)
+		check(near.prey == m, "a stray goes for %s, who is nearer" % who)
+		m.position = main.zone.hero.position + Vector2(-90, 0)
+		near._process(0.01)
+		check(near.prey == main.zone.hero, "and for him when he is")
+		near.free()
+		main.zone.foes.clear()
+		# enough is enough, and then it isn't
+		m.safe = 0.0
+		m.begin(Mate.FOLLOW)
+		st.mate_hp = 1
+		check(m.struck(2, m.position + Vector2(9, 0), 0.0) and not m.standing() and st.mate == who, "%s sits down" % who)
+		check(not m.struck(2, m.position, 0.0) and m.says().begins_with("Help"), "and nothing more can happen to them")
+		m.on_use.call()
+		check(m.standing() and st.mate_hp == int(Db.crew(who)["hp"]) / 2 + 2, "he helps %s up" % who)
+		m.safe = 0.0
+		m.struck(20, m.position + Vector2(9, 0), 0.0)
+		m.time = 14.0
+		await get_tree().process_frame
+		await get_tree().process_frame
+		check(m.standing() and st.mate_hp >= 3, "or they get up by themselves")
+		# lost, they find him again; sent home, they go
+		main.zone.hero.position = Vector2(1300, 300)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		check(m.position.distance_to(main.zone.hero.position) < 60.0, "%s finds him again" % who)
+		st.apply(["mate:home"])
+		await get_tree().create_timer(2.4).timeout
+		check(main.zone.mate == null and not is_instance_valid(m), "%s goes home" % who)
+		await _free(main)
+	# Pip picks things up, but not what he was meant to leave or to find himself
+	var main: Main = await _in_zone("street", "")
+	main.st.take_along("pip")
+	main._build("street", "bunker")
+	for f: Foe in main.zone.foes.duplicate():
+		f.free()
+	main.zone.foes.clear()
+	main.zone.hero.position = Vector2(700, 420)
+	main.zone.mate.position = Vector2(690, 430)
+	var had: int = main.st.count("scrap")
+	main.zone.drop("scrap", 3, Vector2(790, 430))
+	main.zone.drop("spring", 1, Vector2(780, 450))
+	main.zone.drop("stone", 1, Vector2(770, 410)).left_by_him = true
+	await get_tree().create_timer(3.0).timeout
+	same([main.st.count("scrap"), main.st.count("spring"), main.st.count("stone")], [had + 3, 0, 0], "Pip fetches the scrap, and leaves the sun core and what was put down")
+	await _free(main)
+
+
+## A game saved before the crew moved in goes on where it was.
+## The pot: everybody eats, or nobody works until they have.
+func _pot() -> void:
+	for id: String in Db.table("items"):
+		same(State.fills(id) > 0, Db.item(id)["type"] == "food" and id not in ["berries", "mushroom"], "%s can go in the pot if it would feed anybody" % id)
+	for r: Dictionary in Db.recipes("cook"):
+		if State.fills(r["makes"]) > 0:
+			var raw: int = 0
+			for id: String in r["needs"]:
+				raw += State.fills(id) * int(r["needs"][id])
+			check(State.fills(r["makes"]) > raw, "%s feeds more than what went into it" % r["makes"])
+	var s: State = State.fresh()
+	var first: int = s.pot
+	same([s.mouths(), first, s.hungry], [4, 12, false], "four to feed, and three days of the last stores")
+	check(not s.holds("pot"), "nobody minds it yet")
+	s.sleep()
+	same([s.pot, s.hungry, s.box.is_empty()], [first - 4, false, false], "a night, four portions")
+	s.sleep()
+	var words: Array[String] = s.sleep()
+	same([s.pot, s.hungry], [0, false], "on the third morning it is empty, and everybody has eaten")
+	check(s.holds("pot&!hungry") and words.any(func(l: String) -> bool: return l.contains("won't feed everybody tonight")), "and he is told: %s" % [words])
+	s.empty_box()
+	s.box = {}
+	words = s.sleep()
+	check(s.hungry and not s.box.is_empty() and words.any(func(l: String) -> bool: return l.contains("Nobody will work")), "a night with nothing: they had worked that day, and won't now")
+	s.flags["plate"] = true
+	same([s.spot_of("tilda"), s.spot_of("bram"), s.spot_of("pip")], ["stove", "stove", "stove"], "they sit by the stove")
+	s.apply(["job:pip:garden"])
+	s.beds[0].merge({"soil": "tilled", "crop": "carrot", "age": 0}, true)
+	s.minute = 479.0
+	s.tick(1.0)
+	check(not s.beds[0]["wet"], "and Pip leaves the garden be")
+	s.box = {}
+	s.sleep()
+	check(s.box.is_empty() and s.hungry, "so the box is empty the next morning")
+	s.pack["turnip"] = 6
+	same([s.put_in_pot("turnip", 3), s.pot, s.hungry], [3, 3, true], "three turnips are not enough for four")
+	same([s.put_in_pot("turnip"), s.pot, s.hungry], [1, 0, false], "with the fourth they eat at once")
+	same(s.spot_of("tilda"), "work", "and get up")
+	same([s.put_in_pot("scrap"), s.put_in_pot("stew"), s.pot], [0, 0, 0], "no scrap in it, and nothing he hasn't got")
+	s.pack["stew"] = 20
+	same([s.put_in_pot("stew", 20), s.pot, s.count("stew")], [8, 40, 12], "it holds forty")
+	same([s.put_in_pot("stew"), s.count("stew")], [0, 12], "and no more")
+	s.pot = 3
+	s.sleep()
+	same([s.pot, s.hungry], [0, true], "three portions for four: gone, and not enough")
+	var again: State = State.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	same([again.pot, again.hungry, again.plan], [0, true, ""], "all of it is saved")
+
+
+## The works of the plan: what they need, what they give, and who comes.
+func _works() -> void:
+	var all: Array = State.all_works()
+	same(all.size(), Db.table("works")["works"].size(), "every work is in a part of the plan")
+	for id: String in all:
+		var w: Dictionary = State.work_data(id)
+		check(ResourceLoader.exists("res://art/plan/%s.png" % id), "%s is drawn in the plan" % id)
+		check(Ui.fold(w["about"], 196.0).size() <= 7, "what is said of %s fits" % id)
+		check(w.get("later", false) or w.has("hand") or (w.has("needs") and w.has("stand") and w.has("done")), "%s is whole" % id)
+		for n: String in w.get("needs", {}):
+			check(Db.table("items").has(n) and int(Db.item(n)["stack"]) >= int(w["needs"][n]), "%s needs %s, and he can carry it all" % [id, n])
+	var s: State = State.fresh()
+	s.pot = 40
+	same([s.why_not_work("kitchen"), s.why_not_work("table")], ["Mend the plan table first.", ""], "the table comes first")
+	check(s.build_work("table").begins_with("You are short of") and not s.is_built("table"), "and is not mended with empty paws")
+	for id: String in ["table", "water", "kitchen"]:
+		s.plan = id
+		for n: String in State.work_data(id)["needs"]:
+			s.pack[n] = int(State.work_data(id)["needs"][n]) + 1
+		same([s.build_work(id), s.is_built(id), s.plan], ["", true, ""], "%s built" % id)
+		for n: String in State.work_data(id)["needs"]:
+			same(s.count(n), 1, "%s took the %s it needed" % [id, n])
+		check(s.build_work(id) != "", "%s is built once" % id)
+	check(s.build_work("sun") != "" and not s.is_built("sun"), "the sun is set in the garden, not at the table")
+	check(s.why_not_work("light") != "" and s.why_not_work("school") != "" and s.why_not_work("feast") != "", "the third part is still being drawn")
+	s.beds[0]["soil"] = "tilled"
+	check(not s.cats().has("hazel") and s.mouths() == 4, "nobody has come yet")
+	var words: Array[String] = s.sleep()
+	check(s.beds[0]["wet"], "the pipes water the beds")
+	check(s.cats().has("hazel") and s.mouths() == 5 and words.any(func(l: String) -> bool: return l.contains("smelled the kitchen")), "somebody smelled the kitchen: %s" % [words])
+	s.minute = 700.0
+	same([s.spot_of("hazel"), s.place_of("hazel")[0]], ["door", "bunker"], "she waits by the great door")
+	s.box = {}
+	s.sleep()
+	check(not s.box.has("hotpot"), "and cooks nothing before he has spoken to her")
+	s.flags["met_hazel"] = true
+	same(s.spot_of("hazel"), "work", "then she goes to the stove")
+	check(not s.sleep().any(func(l: String) -> bool: return l.contains("smelled")) and s.box.get("hotpot", 0) == 1, "a hot dish every morning, and she came only once")
+
+
+## The second part of the plan: the star forge, the closed room, the sun, and the two who come for them.
+func _light_and_fire() -> void:
+	var s: State = State.fresh()
+	s.pot = 40
+	var needs: Callable = func(id: String) -> void:
+		for n: String in State.work_data(id)["needs"]:
+			s.pack[n] = int(State.work_data(id)["needs"][n])
+	for id: String in ["forge", "room"]:
+		check(s.why_not_work(id).begins_with("Mend the plan table"), "%s waits for the table" % id)
+	s.flags["built_table"] = true
+	s.flags["built_water"] = true
+	for id: String in ["forge", "room"]:
+		needs.call(id)
+		check(s.build_work(id).contains("A roof that holds") and not s.is_built(id) and s.has_all(State.work_data(id)["needs"]), "%s waits for the kitchen, and takes nothing" % id)
+	same(s.why_not_work("sun"), State.work_data("sun")["hand"], "but the sun waits for nobody")
+	s.flags["built_kitchen"] = true
+	s.quests["home"] = 0
+	s.flags["came_hazel"] = true
+	s.flags["met_hazel"] = true
+	s.tracked = "home"
+	s.check_quests()
+	check(s.is_done("home") and s.step_of("fire") == "works" and s.tracked == "main", "with the first part done he hears of the second")
+	# the furnace, and what still lies in it when the forge comes
+	s.pack = {"copper_ore": 9, "coal": 5}
+	var copper: Dictionary = Db.recipes("smelt")[0]
+	same([s.stoke(copper), s.stoke(copper), s.count("copper_bar"), s.empty_furnace()], ["", "", 0, false], "in the furnace two bars take the night")
+	needs.call("forge")
+	same([s.build_work("forge"), s.is_built("forge")], ["", true], "the star forge is built")
+	check(s.empty_furnace() and s.count("copper_bar") == 2, "and what lay in the furnace is his")
+	same([s.stoke(copper), s.count("copper_bar"), s.furnace.is_empty()], ["", 3, true], "a bar is ready at once")
+	check(s.stoke(copper).begins_with("You are short"), "and not for nothing")
+	# somebody saw the light
+	check(not s.cats().has("soot"), "nobody has come for it yet")
+	check(s.sleep().any(func(l: String) -> bool: return l.contains("stray")) and s.cats().has("soot"), "a stray comes to the light")
+	same([s.mouths(), s.spot_of("soot")], [6, "door"], "one more to feed, and he waits by the door")
+	s.flags["met_soot"] = true
+	same([s.bed_of("soot")["asleep"], s.place_of("soot")[0]], ["soot_curled", "bunker"], "he sleeps on the floor by the forge")
+	s.box = {}
+	s.sleep()
+	check(not s.box.is_empty(), "and there is something in the box for his carrying: %s" % s.box)
+	# the closed room
+	var hearts: int = s.hp_max
+	s.hp = 1
+	same(s.down_time(), 14.0, "whoever sits down sits a good while")
+	needs.call("room")
+	same([s.build_work("room"), s.hp_max, s.hp], ["", hearts + 2, hearts + 2], "the closed room is one more heart")
+	same(s.down_time(), 7.0, "and they are up in half the time")
+	same(s.bed_of("soot")["asleep"], "soot_asleep", "there is a bed for Soot")
+	check(s.build_work("room") != "" and s.hp_max == hearts + 2, "once")
+	check(s.sleep().any(func(l: String) -> bool: return l.contains("green coat")) and s.cats().has("fern"), "somebody heard the bang")
+	s.hp = 3
+	check(s.holds("hurt"), "he is hurt")
+	s.apply(["flag:met_fern", "heal"])
+	check(s.hp == s.hp_max and not s.holds("hurt"), "and Fern mends him")
+	s.check_quests()
+	check(s.is_done("fire"), "the errand is done with both of them in")
+	# the sun
+	s.pack = {"spring": 1, "copper_bar": 1, "wire": 9}
+	s.plan = ""
+	check(s.light_sun().contains("Copper Bar") and s.count("spring") == 1 and not s.is_built("sun") and s.plan == "sun", "the core needs its cradle, and he is told what for")
+	s.beds[0].merge({"soil": "tilled", "crop": "pumpkin", "age": 3, "wet": false, "dry": 0}, true)
+	s.beds[1].merge({"soil": "tilled", "crop": "turnip", "age": 0, "wet": true, "dry": 0}, true)
+	check(not s.is_ripe(0) and s.crop_stage(0) == 2, "a pumpkin of three days is not ripe")
+	s.pack["copper_bar"] = 2
+	same([s.light_sun(), s.count("spring"), s.count("copper_bar"), s.count("wire"), s.plan], ["", 0, 0, 5, ""], "and then it shines")
+	check(s.is_built("sun") and s.light_sun() != "" and s.is_ripe(0) and s.crop_stage(0) == 3, "and the pumpkin with it")
+	s.sleep()
+	check(s.is_ripe(1), "a turnip is ripe after one night")
+	for crop: String in Db.rules("crops"):
+		same(State.days_of(crop, true), State.days_of(crop, false) - 1, "%s is ripe a day sooner" % crop)
+	same(s.mouths(), 7, "seven to feed")
+
+
+## The same in the bunker itself: the light, the load, the way to the fourth room, and who mends him.
+func _fourth_room() -> void:
+	game.new_game()
+	var st: State = game.state
+	for f: String in ["took_blade", "plate", "met_bram", "built_table", "built_water", "built_kitchen", "came_hazel", "met_hazel", "clock_told"]:
+		st.flags[f] = true
+	st.minute = 600.0
+	st.furnace = {"makes": "copper_bar", "n": 2, "ready": false}
+	var main: Main = await _in_zone("bunker", "", st)
+	var bot: RefCounted = load("res://tests/bot.gd").new(get_tree(), main)
+	var z: ZoneBunker = main.zone
+	check(z.extent.x == 960.0 and z.glow == null and z.things.any(func(t: Thing) -> bool: return t.id == "rubble"), "rubble at the end of the walkway")
+	check(not z.can_stand(Vector2(1116, 300)) and not z.can_stand(Vector2(900, 336)), "and no way past it")
+	for id: String in ["forge", "room"]:
+		for n: String in State.work_data(id)["needs"]:
+			st.pack[n] = int(State.work_data(id)["needs"][n])
+		main.open_menu("plan")
+		await bot.click(PlanPage.row_rect(State.all_works().find(id)).get_center())
+		same(PlanPage.button_word(st, id), "Build it", "%s can be built" % id)
+		await bot.click(PlanPage.BUTTON.get_center())
+		await get_tree().create_timer(2.2).timeout
+		check(st.is_built(id) and main.talk.open and main.zone.can_stand(main.zone.hero.position), "%s built, and he stands before it" % id)
+		await bot.talk()
+	z = main.zone
+	check(z.glow != null and z.extent.x == 1284.0 and not z.things.any(func(t: Thing) -> bool: return t.id == "rubble"), "the forge glows and the way is clear")
+	main.open_menu("plan")
+	await bot.click(PlanPage.row_rect(State.all_works().find("sun")).get_center())
+	same(PlanPage.button_word(st, "sun"), "Choose this", "the sun can be chosen, to know what it needs")
+	await bot.click(PlanPage.BUTTON.get_center())
+	same([st.plan, PlanPage.button_word(st, "sun")], ["sun", ""], "and is")
+	await bot.leave()
+	z._use_furnace()
+	same([st.count("copper_bar"), st.furnace.is_empty()], [2, true], "the bars of the old furnace come out of the forge")
+	st.pack["iron_ore"] = 3
+	st.pack["coal"] = 1
+	z._use_furnace()
+	await bot.pick("Nova Bar")
+	same(st.count("iron_bar"), 1, "a nova bar at once")
+	await bot.leave()
+	await bot.go(Vector2(1180, 280), 4.0)
+	check(main.zone.hero.position.distance_to(Vector2(1180, 280)) < 12.0, "he walks into the fourth room: %s" % main.zone.hero.position)
+	# both come in one night
+	for f: String in ["came_soot", "came_fern"]:
+		st.flags[f] = true
+	st.hp = 3
+	main._build("bunker", "")
+	await get_tree().process_frame
+	var soot: Person = _one(main, "soot")
+	var fern: Person = _one(main, "fern")
+	check(soot.settled and fern.settled and soot.position.distance_to(fern.position) > 40.0 and soot.position.x < 930.0 and fern.position.x < 930.0, "both wait by the great door")
+	main.talk_to(fern)
+	await bot.talk()
+	check(st.flags.has("met_fern") and st.hp == st.hp_max, "Fern mends him before he has said a word")
+	main.talk_to(soot)
+	await bot.talk()
+	check(st.flags.has("met_soot") and st.count("coin") > 0, "Soot gives back what was never his")
+	same([z != main.zone, st.is_done("fire")], [true, false], "the errand looks at what is done")
+	await get_tree().create_timer(12.0).timeout
+	check(fern.settled and fern.position.distance_to(Vector2(1162, 246)) < 2.0, "Fern goes to her sick bed: %s" % fern.position)
+	# from the door to the workshop with a load, and back without one
+	var seen: Dictionary = {}
+	var t: float = 0.0
+	while t < 60.0 and not (seen.has("there") and seen.has("home")):
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		if soot.walking:
+			seen["with" if soot._load != null and soot._load.visible else "without"] = true
+		if soot.settled and soot.far:
+			seen["there"] = soot.position.distance_to(Vector2(286, 266)) < 2.0
+		elif soot.settled and seen.has("there"):
+			seen["home"] = soot.position.distance_to(Vector2(738, 252)) < 2.0
+	check(seen.get("with", false) and seen.get("there", false) and seen.get("home", false) and seen.has("without"), "Soot carries a load to the workshop and comes back for the next: %s" % seen)
+	st.hp = 5
+	main.talk_to(fern)
+	check(main.talk.node["do"] == ["heal"], "she sees that he is hurt")
+	await bot.talk()
+	same(st.hp, st.hp_max, "and mends him again")
+	await _free(main)
+
+
+## The table and the pot as he uses them, with the mouse and the keys.
+func _new_home() -> void:
+	var main: Main = await _in_zone("bunker", "")
+	var st: State = main.st
+	var bot: RefCounted = load("res://tests/bot.gd").new(get_tree(), main)
+	main.open_menu("plan")
+	(main.zone as ZoneBunker)._use_table()
+	check(st.quests.has("home") and st.plan == "table", "looking at the dark table is enough to begin")
+	same(main.menu.cursor, 0, "the table is the first thing to mend")
+	await bot.click(PlanPage.row_rect(2).get_center())
+	same(main.menu.cursor, 2, "a click looks at the kitchen")
+	await bot.point(PlanPage.row_rect(1).get_center())
+	same(main.menu.cursor, 2, "and the mouse passing over another line does not")
+	await bot.click(PlanPage.BUTTON.get_center())
+	check(st.plan == "table" and main.menu.note != "", "which can't be chosen yet")
+	st.pack.merge({"scrap": 18, "wire": 5, "part": 1, "clay": 14, "stone": 12, "glass": 1}, true)
+	await bot.click(PlanPage.row_rect(0).get_center())
+	same(PlanPage.button_word(st, "table"), "Build it", "he has all it needs")
+	await bot.click(PlanPage.BUTTON.get_center())
+	await get_tree().create_timer(2.2).timeout
+	check(st.is_built("table") and not main.menu.is_open() and main.talk.open and not main.fading, "a click on the button mends it")
+	check((main.zone as ZoneBunker).beam != null and main.zone.can_stand(main.zone.hero.position), "and he stands before it, lit")
+	await bot.talk()
+	check(main.playing(), "and can go on")
+	main.open_menu("plan")
+	await bot.click(PlanPage.row_rect(1).get_center())
+	same(PlanPage.button_word(st, "water"), "Choose this", "he has no copper bar for the water")
+	await bot.click(PlanPage.BUTTON.get_center())
+	check(st.plan == "water" and main.menu.kind == "plan", "chosen, to go and find it")
+	await get_tree().process_frame
+	check(main.hud.last_plan.begins_with("water"), "and it is on his screen")
+	await bot.tap("down")
+	await bot.tap("yes")
+	await get_tree().create_timer(2.2).timeout
+	check(st.is_built("kitchen") and main.zone.can_stand(main.zone.hero.position), "the keys build the kitchen")
+	await bot.talk()
+	st.pack["copper_bar"] = 1
+	st.pack["clay"] = 6
+	st.pack["wire"] = 3
+	main.build_work("water")
+	await get_tree().create_timer(2.2).timeout
+	await bot.talk()
+	check(st.is_built("water") and st.plan == "" and main.zone.can_stand(main.zone.hero.position), "and the water runs")
+	# the pot
+	st.pot = 2
+	st.pack["tin"] = 3
+	main.open_menu("pot")
+	await bot.pick("Old Tin")
+	same([st.pot, st.count("tin")], [4, 2], "a tin in the pot")
+	await bot.leave()
+	# round the pot, not through it
+	var z: ZoneBunker = main.zone
+	for way: Array in [[Vector2(206, 240), Vector2(30, 262)], [Vector2(206, 240), Vector2(32, 260)], [Vector2(32, 260), Vector2(100, 284)], [Vector2(158, 336), Vector2(30, 262)], [Vector2(688, 270), Vector2(100, 254)], [Vector2(806, 262), Vector2(32, 260)]]:
+		var p: Vector2 = way[0]
+		for q: Vector2 in z.way_for(way[0], way[1]):
+			var near: Vector2 = Geometry2D.get_closest_point_to_segment(ZoneBunker.POT + Vector2(0, -4), p, q)
+			check(near.distance_to(ZoneBunker.POT + Vector2(0, -4)) > 9.0, "from %s to %s nobody walks through the pot" % way)
+			p = q
+	await _free(main)
+	# who came in the night: spoken to at the door, and then to the stove
+	game.new_game()
+	st = game.state
+	for f: String in ["took_blade", "plate", "met_bram", "built_table", "built_kitchen", "came_hazel"]:
+		st.flags[f] = true
+	st.minute = 500.0
+	main = await _in_zone("bunker", "", st)
+	bot = load("res://tests/bot.gd").new(get_tree(), main)
+	var hazel: Person = _one(main, "hazel")
+	check(hazel.settled and hazel.says() == "Talk" and hazel.position.x > 780.0, "Hazel stands by the great door")
+	main.talk_to(hazel)
+	await bot.talk()
+	check(st.flags.has("met_hazel") and st.count("hotpot") == 1, "she gives him something hot")
+	await get_tree().create_timer(1.0).timeout
+	check(hazel.walking, "and goes to see to the stove")
+	await _free(main)
+
+
+func _older_save() -> void:
+	for l: Array in [[7, true, 7], [5, false, 4], [4, false, 4], [6, true, 6], [2, false, 2]]:
+		var s: State = State.fresh()
+		var d: Dictionary = s.to_dict()
+		for f: String in ["mate", "mate_hp", "out", "work", "box"]:
+			d.erase(f)
+		d["version"] = 1
+		d["quests"] = {"main": l[0]}
+		if l[1]:
+			d["flags"]["met_bram"] = true
+		var was: String = JSON.stringify(d)
+		var n: State = State.from_dict(JSON.parse_string(was))
+		check(n != null and int(n.quests["main"]) == l[2] and n.quests.has("crew") == l[1], "an older game at step %d goes on at step %d" % [l[0], l[2]])
+		check(n.mate == "" and n.box.is_empty() and n.spot_of("tilda") == "work", "with everybody at home")
+		same(JSON.stringify(d), was, "and what was read is left as it was")
+		n.add("coin", 5)
+		check(State.from_dict(JSON.parse_string(JSON.stringify(n.to_dict()))).count("coin") == n.count("coin"), "and is saved and read again as a game of today")
+	# one of the game with the crew, from before the plan table
+	for told: bool in [false, true]:
+		var d: Dictionary = State.fresh().to_dict()
+		for f: String in ["pot", "hungry", "plan"]:
+			d.erase(f)
+		d["version"] = 2
+		d["quests"] = {"main": 8 if told else 5, "crew": 0}
+		d["flags"] = {"met_bram": true, "drip": true}
+		if told:
+			d["flags"]["clock_told"] = true
+		var n: State = State.from_dict(JSON.parse_string(JSON.stringify(d)))
+		check(n != null and n.pot == 12 and not n.hungry and int(n.quests["main"]) == d["quests"]["main"], "a game with the crew goes on, with something in the pot")
+		check(n.is_built("water") and not n.flags.has("drip"), "pipes made at the workbench still water the garden")
+		same([n.quests.has("home"), n.plan], [told, "table" if told else ""], "and who has heard of the Tall One hears of the plan table")
+	# one of the game with the plan table, from before the second part of the plan
+	for done: int in [1, 3]:
+		var d: Dictionary = State.fresh().to_dict()
+		d["version"] = 3
+		d["quests"]["home"] = done
+		d["flags"]["sun_wound"] = true
+		var n: State = State.from_dict(JSON.parse_string(JSON.stringify(d)))
+		check(n != null and n.is_built("sun") and n.quests.has("fire") == (done == 3), "a game with %d steps of the first part done goes on" % done)
+	var later: Dictionary = State.fresh().to_dict()
+	later["version"] = State.VERSION + 1
+	check(State.from_dict(later) == null, "a game from a later version is not read")
+
+
+## What a save of the first days may name, by the names it had then: all of it must still be here.
+func _old_names() -> void:
+	for id: String in ["coin", "scrap", "wire", "glass", "wood", "stone", "coal", "copper_ore", "iron_ore", "copper_bar", "iron_bar", "clay", "fibre", "part", "berries", "mushroom", "tin", "turnip", "carrot", "pumpkin", "egg", "bread", "roast_turnip", "stew", "soup", "omelette", "pie", "water", "ditch_water", "turnip_seeds", "carrot_seeds", "pumpkin_seeds", "blossom", "rusty_sword", "iron_sword", "axe", "pickaxe", "shovel", "hoe", "watering_can", "bow", "arrow", "bomb", "shield", "lantern", "key", "spring", "heart_piece", "fence", "plate_wall", "lamp_post", "bench", "watch_fire", "chest", "path", "sapling"]:
+		check(Db.item(id).has("name"), "an old save may hold %s" % id)
+	for id: String in ["sweeper", "moth", "ram", "clock"]:
+		check(Db.rules("foes").has(id), "an old save may count %s" % id)
+	var steps: Dictionary = {"main": ["blade", "crate", "sow", "water", "bram", "out", "stop", "tell", "clock", "spring"], "tilda": ["bring"], "pip": ["nest"], "bram": ["stew"], "box": ["open"], "crew": ["along", "box"]}
+	for id: String in steps:
+		same(Db.quest(id)["steps"].map(func(s: Dictionary) -> String: return s["id"]), steps[id], "the steps of %s are the ones an old save counts by" % id)
+
+
+## A world of cats, and none of the words of the story before it.
+func _cat_world() -> void:
+	var shown: Array[String] = []
+	for id: String in Db.table("items"):
+		shown.append(Db.item(id)["name"] + ". " + Db.item(id)["about"])
+	for id: String in Db.rules("foes"):
+		shown.append(Db.rules("foes")[id]["name"])
+	for file: String in ["quests", "talk", "help", "works", "crew"]:
+		_words_in(JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % file)), shown)
+	for file: String in DirAccess.get_files_at("res://scripts"):
+		if file.ends_with(".gd"):
+			for m: RegExMatch in RegEx.create_from_string("\"([A-Z][^\"]* [^\"]*)\"").search_all(FileAccess.get_file_as_string("res://scripts/" + file)):
+				shown.append(m.get_string(1))
+	check(shown.size() > 250, "the words were found")
+	var old: RegEx = RegEx.create_from_string("(?i)\\b(engines?|sweepers?|moths?|rams?|night clock|mainspring|people|humans?|man|men|woman|persons?|pickaxe|bow|arrows?(?! keys)|bombs?|vaults?)\\b")
+	for s: String in shown:
+		var m: RegExMatch = old.search(s)
+		check(m == null, "an old word, '%s', in: %s" % [m.get_string() if m != null else "", s])
+
+
+## Every line of words, not names, in a piece of data.
+func _words_in(v: Variant, to: Array[String]) -> void:
+	if v is String and (v as String).contains(" "):
+		to.append(v)
+	elif v is Array:
+		for x: Variant in v:
+			_words_in(x, to)
+	elif v is Dictionary:
+		for x: Variant in v.values():
+			_words_in(x, to)

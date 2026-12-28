@@ -4,28 +4,28 @@
   "type": "money",
   "price": 0,
   "stack": 9999,
-  "about": "Paper money of the holdouts. Everyone still takes it."
+  "about": "A little of the old money, on a chip. Everyone still takes it."
  },
  "scrap": {
   "name": "Scrap",
   "type": "material",
   "price": 2,
   "stack": 200,
-  "about": "Plates and bolts off dead engines."
+  "about": "Plates and bolts off the machines of the late days."
  },
  "wire": {
-  "name": "Engine Wire",
+  "name": "Glow Wire",
   "type": "material",
   "price": 4,
   "stack": 200,
-  "about": "Good copper wire, wound by the engines' makers."
+  "about": "It hums if you hold it to your ear."
  },
  "glass": {
-  "name": "Lamp Glass",
+  "name": "Lens Glass",
   "type": "material",
   "price": 5,
   "stack": 200,
-  "about": "It once kept the rain off a flame."
+  "about": "Out of the big screens. It remembers the light."
  },
  "wood": {
   "name": "Wood",
@@ -42,39 +42,39 @@
   "about": "Dressed stone, or what is left of it."
  },
  "coal": {
-  "name": "Coal",
+  "name": "Power Cell",
   "type": "material",
   "price": 3,
   "stack": 200,
-  "about": "The furnace is always hungry."
+  "about": "Half a charge left in it. The furnace is always hungry."
  },
  "copper_ore": {
   "name": "Copper Ore",
   "type": "material",
   "price": 3,
   "stack": 200,
-  "about": "Green pipes, crushed under a house."
+  "about": "Old pipes, crushed under a house."
  },
  "iron_ore": {
-  "name": "Iron Ore",
+  "name": "Nova Ore",
   "type": "material",
   "price": 4,
   "stack": 200,
-  "about": "Girders gone back to rock and rust."
+  "about": "Girders the war melted. They never quite went cold."
  },
  "copper_bar": {
   "name": "Copper Bar",
   "type": "material",
   "price": 14,
   "stack": 99,
-  "about": "Three ore and a coal, a night in the furnace."
+  "about": "Three ore and a power cell, melted down and poured."
  },
  "iron_bar": {
-  "name": "Iron Bar",
+  "name": "Nova Bar",
   "type": "material",
   "price": 20,
   "stack": 99,
-  "about": "Three ore and a coal, a night in the furnace."
+  "about": "Three ore and a power cell, melted down and poured."
  },
  "clay": {
   "name": "Clay",
@@ -91,11 +91,11 @@
   "about": "Tough stalks. It ties anything to anything."
  },
  "part": {
-  "name": "Engine Part",
+  "name": "Logic Chip",
   "type": "material",
   "price": 9,
   "stack": 99,
-  "about": "A cog that still wants to turn."
+  "about": "It still thinks, slowly."
  },
  "berries": {
   "name": "Wild Berries",
@@ -112,7 +112,7 @@
   "type": "food",
   "price": 3,
   "stack": 99,
-  "about": "The brown ones are safe. Mostly.",
+  "about": "The ones that glow are safe. Mostly.",
   "energy": 16,
   "hearts": 0,
   "thirst": 3
@@ -122,10 +122,11 @@
   "type": "food",
   "price": 6,
   "stack": 99,
-  "about": "No label. It is always beans.",
+  "about": "No label. It is always fish.",
   "energy": 50,
   "hearts": 0,
-  "thirst": 0
+  "thirst": 0,
+  "fills": 2
  },
  "turnip": {
   "name": "Turnip",
@@ -135,17 +136,19 @@
   "about": "Your own.",
   "energy": 22,
   "hearts": 0,
-  "thirst": 6
+  "thirst": 6,
+  "fills": 1
  },
  "carrot": {
   "name": "Carrot",
   "type": "food",
   "price": 18,
   "stack": 99,
-  "about": "Sweet from the dark.",
+  "about": "Sweet, for something that never saw the sky.",
   "energy": 28,
   "hearts": 0,
-  "thirst": 6
+  "thirst": 6,
+  "fills": 1
  },
  "pumpkin": {
   "name": "Pumpkin",
@@ -155,7 +158,8 @@
   "about": "Heavier than it looks, and it looks heavy.",
   "energy": 40,
   "hearts": 0,
-  "thirst": 10
+  "thirst": 10,
+  "fills": 3
  },
  "egg": {
   "name": "Egg",
@@ -165,7 +169,8 @@
   "about": "Still warm.",
   "energy": 12,
   "hearts": 0,
-  "thirst": 0
+  "thirst": 0,
+  "fills": 1
  },
  "bread": {
   "name": "Bread",
@@ -175,7 +180,8 @@
   "about": "Tilda bakes it. Nobody asks with what.",
   "energy": 45,
   "hearts": 0,
-  "thirst": -4
+  "thirst": -4,
+  "fills": 2
  },
  "roast_turnip": {
   "name": "Roast Turnip",
@@ -185,7 +191,8 @@
   "about": "Black at the edges, the way it should be.",
   "energy": 65,
   "hearts": 2,
-  "thirst": 0
+  "thirst": 0,
+  "fills": 2
  },
  "stew": {
   "name": "Vegetable Stew",
@@ -195,7 +202,8 @@
   "about": "Bram says it tastes like before.",
   "energy": 130,
   "hearts": 4,
-  "thirst": 20
+  "thirst": 20,
+  "fills": 5
  },
  "soup": {
   "name": "Mushroom Soup",
@@ -205,7 +213,8 @@
   "about": "Hot, brown and kind.",
   "energy": 80,
   "hearts": 2,
-  "thirst": 35
+  "thirst": 35,
+  "fills": 2
  },
  "omelette": {
   "name": "Omelette",
@@ -215,17 +224,30 @@
   "about": "Two eggs and no regrets.",
   "energy": 75,
   "hearts": 3,
-  "thirst": 0
+  "thirst": 0,
+  "fills": 3
  },
  "pie": {
   "name": "Pumpkin Pie",
   "type": "food",
   "price": 70,
   "stack": 99,
-  "about": "The whole street can smell it.",
+  "about": "The whole bunker can smell it.",
   "energy": 150,
   "hearts": 4,
-  "thirst": 5
+  "thirst": 5,
+  "fills": 6
+ },
+ "hotpot": {
+  "name": "Hazel's Hotpot",
+  "type": "food",
+  "price": 20,
+  "stack": 99,
+  "energy": 140,
+  "hearts": 4,
+  "thirst": 25,
+  "about": "Whatever was in the pot, and something she won't tell. Still hot.",
+  "fills": 1
  },
  "water": {
   "name": "Sweet Water",
@@ -276,31 +298,31 @@
   "about": "It fell from the tree in your garden. A fine present."
  },
  "rusty_sword": {
-  "name": "Rusty Blade",
+  "name": "Old Arc Blade",
   "type": "sword",
   "price": 10,
   "stack": 1,
-  "about": "Half of a pair of garden shears.",
+  "about": "Half its teeth are dark. The other half still bite.",
   "damage": 2
  },
  "iron_sword": {
-  "name": "Iron Blade",
+  "name": "Nova Blade",
   "type": "sword",
   "price": 80,
   "stack": 1,
-  "about": "Your own work, and it shows.",
+  "about": "Your own work, and it shows in the dark.",
   "damage": 4
  },
  "axe": {
-  "name": "Axe",
+  "name": "Arc Axe",
   "type": "tool",
   "price": 10,
   "stack": 1,
-  "about": "For beams. An engine only laughs at it.",
+  "about": "For beams. It hums as it goes through them.",
   "tool": "axe"
  },
  "pickaxe": {
-  "name": "Pickaxe",
+  "name": "Pulse Pick",
   "type": "tool",
   "price": 10,
   "stack": 1,
@@ -308,7 +330,7 @@
   "tool": "pick"
  },
  "shovel": {
-  "name": "Shovel",
+  "name": "Light Spade",
   "type": "tool",
   "price": 10,
   "stack": 1,
@@ -316,7 +338,7 @@
   "tool": "shovel"
  },
  "hoe": {
-  "name": "Hoe",
+  "name": "Light Hoe",
   "type": "tool",
   "price": 10,
   "stack": 1,
@@ -324,7 +346,7 @@
   "tool": "hoe"
  },
  "watering_can": {
-  "name": "Watering Can",
+  "name": "Mist Can",
   "type": "tool",
   "price": 10,
   "stack": 1,
@@ -332,55 +354,55 @@
   "tool": "can"
  },
  "bow": {
-  "name": "Spring Bow",
+  "name": "Pulse Caster",
   "type": "bow",
   "price": 60,
   "stack": 1,
-  "about": "Strung with engine wire.",
+  "about": "It throws light, and the light hits hard.",
   "damage": 2
  },
  "arrow": {
-  "name": "Arrows",
+  "name": "Pulse Darts",
   "type": "ammo",
   "price": 2,
   "stack": 60,
   "about": "Glass at one end, luck at the other."
  },
  "bomb": {
-  "name": "Bombs",
+  "name": "Shock Charges",
   "type": "bomb",
   "price": 12,
   "stack": 20,
-  "about": "Light it, drop it, leave.",
+  "about": "Set it, drop it, leave.",
   "damage": 8
  },
  "shield": {
-  "name": "Bin-lid Shield",
+  "name": "Force Shield",
   "type": "shield",
   "price": 10,
   "stack": 1,
-  "about": "Hold F. It stops what comes at you from the front."
+  "about": "Hold F. A wall of light stops what comes at you from the front."
  },
  "lantern": {
-  "name": "Lantern",
+  "name": "Lamp Drone",
   "type": "lantern",
   "price": 20,
   "stack": 1,
-  "about": "It lights your way at night, by itself."
+  "about": "It flies at your shoulder and lights your way at night."
  },
  "key": {
-  "name": "Small Key",
+  "name": "Key Plate",
   "type": "key",
   "price": 0,
   "stack": 9,
   "about": "Whose, and to what?"
  },
  "spring": {
-  "name": "Mainspring",
+  "name": "Sun Core",
   "type": "key",
   "price": 0,
   "stack": 1,
-  "about": "The heart of the Night Clock. It hums."
+  "about": "The heart of the garden's sun. It is warm, and it hums."
  },
  "heart_piece": {
   "name": "Heart",
@@ -390,11 +412,11 @@
   "about": "One more heart, for good."
  },
  "fence": {
-  "name": "Fence",
+  "name": "Light Fence",
   "type": "placeable",
   "price": 1,
   "stack": 99,
-  "about": "Keeps the sweepers out and the cat in.",
+  "about": "Keeps the strays out and the cat in.",
   "solid": true
  },
  "plate_wall": {
@@ -406,7 +428,7 @@
   "solid": true
  },
  "lamp_post": {
-  "name": "Lamp Post",
+  "name": "Glow Post",
   "type": "placeable",
   "price": 12,
   "stack": 99,
@@ -423,11 +445,11 @@
   "solid": true
  },
  "watch_fire": {
-  "name": "Watch Fire",
+  "name": "Ward Beacon",
   "type": "placeable",
   "price": 8,
   "stack": 99,
-  "about": "No engine comes near it after dark.",
+  "about": "Nothing wild comes near it after dark.",
   "solid": true,
   "light": 110
  },
