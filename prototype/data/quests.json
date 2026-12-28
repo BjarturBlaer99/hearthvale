@@ -1,0 +1,116 @@
+{
+ "main": {
+  "name": "A Place to Stay",
+  "auto": true,
+  "steps": [
+   {
+    "id": "blade",
+    "text": "Take the rusty blade and the axe off the workbench.",
+    "done": "flag:took_blade"
+   },
+   {
+    "id": "crate",
+    "text": "The stairs to the garden are shuttered. Push the battery crate onto the plate in the workshop.",
+    "done": "flag:plate"
+   },
+   {
+    "id": "sow",
+    "text": "Go down the green stairs. Take the hoe, clear a bed, till it and sow a seed.",
+    "done": "tally:sow:1"
+   },
+   {
+    "id": "water",
+    "text": "Water what you sowed. The can fills at the barrel in the bunk room.",
+    "done": "tally:water:1"
+   },
+   {
+    "id": "out",
+    "text": "Open the great door with the amber eyes and look outside.",
+    "done": "flag:outside"
+   },
+   {
+    "id": "bram",
+    "text": "Speak with the old man by the lamp.",
+    "done": "flag:met_bram"
+   },
+   {
+    "id": "stop",
+    "text": "Stop three engines in the street, for Old Bram.",
+    "done": "tally:engine:3"
+   },
+   {
+    "id": "tell",
+    "text": "Tell Old Bram it is done.",
+    "done": "flag:clock_told"
+   },
+   {
+    "id": "clock",
+    "text": "The Night Clock walks by the fallen house after 20:00. Stop it.",
+    "done": "flag:clock_beaten"
+   },
+   {
+    "id": "spring",
+    "text": "Carry the mainspring down to the painted sun in your garden.",
+    "done": "flag:sun_wound"
+   }
+  ],
+  "end": [
+   "give:coin:100"
+  ]
+ },
+ "tilda": {
+  "name": "Something Green",
+  "steps": [
+   {
+    "id": "bring",
+    "text": "Bring Tilda 3 turnips you grew yourself.",
+    "done": "flag:tilda_fed"
+   }
+  ],
+  "end": [
+   "give:coin:60",
+   "give:pumpkin_seeds:3",
+   "friend:tilda:20"
+  ]
+ },
+ "pip": {
+  "name": "Two Hens in a Crate",
+  "steps": [
+   {
+    "id": "nest",
+    "text": "Bring Pip 4 wood and 6 fibre for a nest.",
+    "done": "flag:hens"
+   }
+  ],
+  "end": [
+   "friend:pip:20"
+  ]
+ },
+ "bram": {
+  "name": "A Taste of Before",
+  "steps": [
+   {
+    "id": "stew",
+    "text": "Cook a vegetable stew for Old Bram.",
+    "done": "flag:bram_fed"
+   }
+  ],
+  "end": [
+   "give:heart_piece:1",
+   "friend:bram:20"
+  ]
+ },
+ "box": {
+  "name": "What the House Fell On",
+  "steps": [
+   {
+    "id": "open",
+    "text": "There is a strongbox under the great heap by the fallen house. A bomb will shift the heap; the box wants a key. Rams swallow all sorts.",
+    "done": "flag:plans"
+   }
+  ],
+  "end": [
+   "give:coin:50"
+  ]
+ }
+}

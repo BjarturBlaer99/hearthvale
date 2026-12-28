@@ -1,0 +1,415 @@
+{
+ "clock": {
+  "wake": 360,
+  "end": 1560,
+  "minutes_per_second": 1.4286,
+  "dusk": 1110,
+  "night": 1200,
+  "dawn": 390
+ },
+ "energy": {
+  "max": 300,
+  "sprint": 0.6,
+  "slash": 0.5,
+  "heavy": 1,
+  "spin": 2,
+  "lunge": 1.5,
+  "shot": 0.5,
+  "block": 2,
+  "hoe": 2,
+  "can": 1,
+  "pick": 2,
+  "axe": 1,
+  "shovel": 3,
+  "slow_below": 25,
+  "no_run_below": 10
+ },
+ "thirst": {
+  "max": 100,
+  "per_hour": 4,
+  "night": 10,
+  "thirsty": 30,
+  "thirsty_cost": 1.25,
+  "parched_cost": 1.5
+ },
+ "hearts": {
+  "start": 8
+ },
+ "crops": {
+  "turnip": {
+   "days": 2,
+   "gives": 2
+  },
+  "carrot": {
+   "days": 3,
+   "gives": 2
+  },
+  "pumpkin": {
+   "days": 4,
+   "gives": 1
+  }
+ },
+ "skills": {
+  "levels": [
+   8,
+   20,
+   40,
+   70,
+   110
+  ],
+  "ease": 0.06,
+  "names": {
+   "fight": "Fighting",
+   "farm": "Gardening",
+   "scav": "Scavenging",
+   "cook": "Cooking"
+  }
+ },
+ "friends": {
+  "mark": 25,
+  "most": 4,
+  "talk": 6,
+  "gift": 10,
+  "liked": 20
+ },
+ "attacks": {
+  "slash": {
+   "time": 0.3,
+   "arc": 130,
+   "reach": 46,
+   "add": 0,
+   "push": 90,
+   "from": -105,
+   "to": 55
+  },
+  "heavy": {
+   "time": 0.42,
+   "arc": 80,
+   "reach": 50,
+   "add": 1,
+   "push": 170,
+   "from": -150,
+   "to": 70
+  },
+  "spin": {
+   "time": 0.5,
+   "arc": 360,
+   "reach": 48,
+   "add": 0,
+   "push": 150,
+   "from": -90,
+   "to": 330
+  },
+  "lunge": {
+   "time": 0.38,
+   "arc": 60,
+   "reach": 54,
+   "add": 1,
+   "push": 170,
+   "from": -20,
+   "to": 10,
+   "dash": 230
+  }
+ },
+ "charge": 0.6,
+ "combo": 0.18,
+ "shield": {
+  "arc": 130,
+  "push": 0.25,
+  "guard": 0.3
+ },
+ "loot": {
+  "heap": [
+   [
+    "scrap",
+    2,
+    5
+   ],
+   [
+    "wire",
+    1,
+    3
+   ],
+   [
+    "glass",
+    1,
+    2
+   ],
+   [
+    "wood",
+    1,
+    3
+   ],
+   [
+    "tin",
+    1,
+    2
+   ],
+   [
+    "coal",
+    1,
+    3
+   ],
+   [
+    "coin",
+    3,
+    9
+   ],
+   [
+    "fibre",
+    1,
+    3
+   ],
+   [
+    "scrap",
+    2,
+    4
+   ]
+  ],
+  "trunk": [
+   [
+    "tin",
+    1,
+    3
+   ],
+   [
+    "coin",
+    8,
+    20
+   ],
+   [
+    "glass",
+    1,
+    3
+   ],
+   [
+    "part",
+    1,
+    1
+   ],
+   [
+    "arrow",
+    4,
+    8
+   ],
+   [
+    "bread",
+    1,
+    1
+   ],
+   [
+    "carrot_seeds",
+    2,
+    4
+   ]
+  ],
+  "bin": [
+   [
+    "scrap",
+    1,
+    3
+   ],
+   [
+    "tin",
+    1,
+    1
+   ],
+   [
+    "fibre",
+    1,
+    2
+   ],
+   [
+    "coin",
+    1,
+    4
+   ],
+   [
+    "scrap",
+    2,
+    3
+   ]
+  ],
+  "dig": [
+   [
+    "clay",
+    1,
+    2
+   ],
+   [
+    "clay",
+    1,
+    2
+   ],
+   [
+    "clay",
+    1,
+    3
+   ],
+   [
+    "stone",
+    1,
+    2
+   ],
+   [
+    "scrap",
+    1,
+    2
+   ],
+   [
+    "coin",
+    2,
+    6
+   ],
+   [
+    "tin",
+    1,
+    1
+   ]
+  ]
+ },
+ "foes": {
+  "sweeper": {
+   "name": "Sweeper",
+   "hp": 6,
+   "speed": 44,
+   "sees": 170,
+   "touch": 1,
+   "bite": 2,
+   "body": [
+    -17,
+    -24,
+    34,
+    24
+   ],
+   "drops": [
+    [
+     "scrap",
+     1,
+     3,
+     1.0
+    ],
+    [
+     "part",
+     1,
+     1,
+     0.6
+    ],
+    [
+     "wire",
+     1,
+     2,
+     0.4
+    ],
+    [
+     "coal",
+     1,
+     1,
+     0.3
+    ]
+   ]
+  },
+  "moth": {
+   "name": "Lamp Moth",
+   "hp": 4,
+   "speed": 62,
+   "sees": 210,
+   "touch": 1,
+   "bite": 2,
+   "body": [
+    -13,
+    -44,
+    26,
+    26
+   ],
+   "drops": [
+    [
+     "glass",
+     1,
+     2,
+     0.8
+    ],
+    [
+     "wire",
+     1,
+     2,
+     0.6
+    ],
+    [
+     "scrap",
+     1,
+     1,
+     0.5
+    ]
+   ]
+  },
+  "ram": {
+   "name": "Tram Ram",
+   "hp": 12,
+   "speed": 36,
+   "sees": 260,
+   "touch": 1,
+   "bite": 2,
+   "body": [
+    -28,
+    -32,
+    56,
+    32
+   ],
+   "drops": [
+    [
+     "part",
+     1,
+     2,
+     1.0
+    ],
+    [
+     "iron_ore",
+     1,
+     3,
+     0.9
+    ],
+    [
+     "scrap",
+     2,
+     4,
+     1.0
+    ]
+   ]
+  },
+  "clock": {
+   "name": "The Night Clock",
+   "hp": 90,
+   "speed": 34,
+   "sees": 320,
+   "touch": 1,
+   "bite": 2,
+   "body": [
+    -42,
+    -62,
+    84,
+    62
+   ],
+   "drops": [
+    [
+     "spring",
+     1,
+     1,
+     1.0
+    ],
+    [
+     "part",
+     3,
+     5,
+     1.0
+    ],
+    [
+     "coin",
+     40,
+     60,
+     1.0
+    ]
+   ]
+  }
+ }
+}

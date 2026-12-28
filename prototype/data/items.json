@@ -1,0 +1,462 @@
+{
+ "coin": {
+  "name": "Chit",
+  "type": "money",
+  "price": 0,
+  "stack": 9999,
+  "about": "Paper money of the holdouts. Everyone still takes it."
+ },
+ "scrap": {
+  "name": "Scrap",
+  "type": "material",
+  "price": 2,
+  "stack": 200,
+  "about": "Plates and bolts off dead engines."
+ },
+ "wire": {
+  "name": "Engine Wire",
+  "type": "material",
+  "price": 4,
+  "stack": 200,
+  "about": "Good copper wire, wound by the engines' makers."
+ },
+ "glass": {
+  "name": "Lamp Glass",
+  "type": "material",
+  "price": 5,
+  "stack": 200,
+  "about": "It once kept the rain off a flame."
+ },
+ "wood": {
+  "name": "Wood",
+  "type": "material",
+  "price": 1,
+  "stack": 200,
+  "about": "Beams and boards from the fallen houses."
+ },
+ "stone": {
+  "name": "Stone",
+  "type": "material",
+  "price": 1,
+  "stack": 200,
+  "about": "Dressed stone, or what is left of it."
+ },
+ "coal": {
+  "name": "Coal",
+  "type": "material",
+  "price": 3,
+  "stack": 200,
+  "about": "The furnace is always hungry."
+ },
+ "copper_ore": {
+  "name": "Copper Ore",
+  "type": "material",
+  "price": 3,
+  "stack": 200,
+  "about": "Green pipes, crushed under a house."
+ },
+ "iron_ore": {
+  "name": "Iron Ore",
+  "type": "material",
+  "price": 4,
+  "stack": 200,
+  "about": "Girders gone back to rock and rust."
+ },
+ "copper_bar": {
+  "name": "Copper Bar",
+  "type": "material",
+  "price": 14,
+  "stack": 99,
+  "about": "Three ore and a coal, a night in the furnace."
+ },
+ "iron_bar": {
+  "name": "Iron Bar",
+  "type": "material",
+  "price": 20,
+  "stack": 99,
+  "about": "Three ore and a coal, a night in the furnace."
+ },
+ "clay": {
+  "name": "Clay",
+  "type": "material",
+  "price": 2,
+  "stack": 200,
+  "about": "Dug from the lot over the road."
+ },
+ "fibre": {
+  "name": "Fibre",
+  "type": "material",
+  "price": 1,
+  "stack": 200,
+  "about": "Tough stalks. It ties anything to anything."
+ },
+ "part": {
+  "name": "Engine Part",
+  "type": "material",
+  "price": 9,
+  "stack": 99,
+  "about": "A cog that still wants to turn."
+ },
+ "berries": {
+  "name": "Wild Berries",
+  "type": "food",
+  "price": 2,
+  "stack": 99,
+  "about": "Sharp and wet.",
+  "energy": 14,
+  "hearts": 0,
+  "thirst": 8
+ },
+ "mushroom": {
+  "name": "Mushrooms",
+  "type": "food",
+  "price": 3,
+  "stack": 99,
+  "about": "The brown ones are safe. Mostly.",
+  "energy": 16,
+  "hearts": 0,
+  "thirst": 3
+ },
+ "tin": {
+  "name": "Old Tin",
+  "type": "food",
+  "price": 6,
+  "stack": 99,
+  "about": "No label. It is always beans.",
+  "energy": 50,
+  "hearts": 0,
+  "thirst": 0
+ },
+ "turnip": {
+  "name": "Turnip",
+  "type": "food",
+  "price": 12,
+  "stack": 99,
+  "about": "Your own.",
+  "energy": 22,
+  "hearts": 0,
+  "thirst": 6
+ },
+ "carrot": {
+  "name": "Carrot",
+  "type": "food",
+  "price": 18,
+  "stack": 99,
+  "about": "Sweet from the dark.",
+  "energy": 28,
+  "hearts": 0,
+  "thirst": 6
+ },
+ "pumpkin": {
+  "name": "Pumpkin",
+  "type": "food",
+  "price": 34,
+  "stack": 99,
+  "about": "Heavier than it looks, and it looks heavy.",
+  "energy": 40,
+  "hearts": 0,
+  "thirst": 10
+ },
+ "egg": {
+  "name": "Egg",
+  "type": "food",
+  "price": 9,
+  "stack": 99,
+  "about": "Still warm.",
+  "energy": 12,
+  "hearts": 0,
+  "thirst": 0
+ },
+ "bread": {
+  "name": "Bread",
+  "type": "food",
+  "price": 10,
+  "stack": 99,
+  "about": "Tilda bakes it. Nobody asks with what.",
+  "energy": 45,
+  "hearts": 0,
+  "thirst": -4
+ },
+ "roast_turnip": {
+  "name": "Roast Turnip",
+  "type": "food",
+  "price": 22,
+  "stack": 99,
+  "about": "Black at the edges, the way it should be.",
+  "energy": 65,
+  "hearts": 2,
+  "thirst": 0
+ },
+ "stew": {
+  "name": "Vegetable Stew",
+  "type": "food",
+  "price": 48,
+  "stack": 99,
+  "about": "Bram says it tastes like before.",
+  "energy": 130,
+  "hearts": 4,
+  "thirst": 20
+ },
+ "soup": {
+  "name": "Mushroom Soup",
+  "type": "food",
+  "price": 20,
+  "stack": 99,
+  "about": "Hot, brown and kind.",
+  "energy": 80,
+  "hearts": 2,
+  "thirst": 35
+ },
+ "omelette": {
+  "name": "Omelette",
+  "type": "food",
+  "price": 26,
+  "stack": 99,
+  "about": "Two eggs and no regrets.",
+  "energy": 75,
+  "hearts": 3,
+  "thirst": 0
+ },
+ "pie": {
+  "name": "Pumpkin Pie",
+  "type": "food",
+  "price": 70,
+  "stack": 99,
+  "about": "The whole street can smell it.",
+  "energy": 150,
+  "hearts": 4,
+  "thirst": 5
+ },
+ "water": {
+  "name": "Sweet Water",
+  "type": "drink",
+  "price": 0,
+  "stack": 4,
+  "about": "In your flask. Press R to drink.",
+  "thirst": 45
+ },
+ "ditch_water": {
+  "name": "Ditch Water",
+  "type": "drink",
+  "price": 0,
+  "stack": 4,
+  "about": "It quenches, and it costs you. Boil it at the stove.",
+  "thirst": 30,
+  "energy": -12
+ },
+ "turnip_seeds": {
+  "name": "Turnip Seeds",
+  "type": "seed",
+  "price": 2,
+  "stack": 99,
+  "about": "2 watered mornings to a ripe turnip.",
+  "crop": "turnip"
+ },
+ "carrot_seeds": {
+  "name": "Carrot Seeds",
+  "type": "seed",
+  "price": 2,
+  "stack": 99,
+  "about": "3 watered mornings to a ripe carrot.",
+  "crop": "carrot"
+ },
+ "pumpkin_seeds": {
+  "name": "Pumpkin Seeds",
+  "type": "seed",
+  "price": 2,
+  "stack": 99,
+  "about": "4 watered mornings to a ripe pumpkin.",
+  "crop": "pumpkin"
+ },
+ "blossom": {
+  "name": "Cherry Blossom",
+  "type": "gift",
+  "price": 6,
+  "stack": 99,
+  "about": "It fell from the tree in your garden. A fine present."
+ },
+ "rusty_sword": {
+  "name": "Rusty Blade",
+  "type": "sword",
+  "price": 10,
+  "stack": 1,
+  "about": "Half of a pair of garden shears.",
+  "damage": 2
+ },
+ "iron_sword": {
+  "name": "Iron Blade",
+  "type": "sword",
+  "price": 80,
+  "stack": 1,
+  "about": "Your own work, and it shows.",
+  "damage": 4
+ },
+ "axe": {
+  "name": "Axe",
+  "type": "tool",
+  "price": 10,
+  "stack": 1,
+  "about": "For beams. An engine only laughs at it.",
+  "tool": "axe"
+ },
+ "pickaxe": {
+  "name": "Pickaxe",
+  "type": "tool",
+  "price": 10,
+  "stack": 1,
+  "about": "For the rubble of the fallen house.",
+  "tool": "pick"
+ },
+ "shovel": {
+  "name": "Shovel",
+  "type": "tool",
+  "price": 10,
+  "stack": 1,
+  "about": "For the bare earth over the road.",
+  "tool": "shovel"
+ },
+ "hoe": {
+  "name": "Hoe",
+  "type": "tool",
+  "price": 10,
+  "stack": 1,
+  "about": "Clears a bed and turns it.",
+  "tool": "hoe"
+ },
+ "watering_can": {
+  "name": "Watering Can",
+  "type": "tool",
+  "price": 10,
+  "stack": 1,
+  "about": "Ten pours. Fill it at the barrel or the pump.",
+  "tool": "can"
+ },
+ "bow": {
+  "name": "Spring Bow",
+  "type": "bow",
+  "price": 60,
+  "stack": 1,
+  "about": "Strung with engine wire.",
+  "damage": 2
+ },
+ "arrow": {
+  "name": "Arrows",
+  "type": "ammo",
+  "price": 2,
+  "stack": 60,
+  "about": "Glass at one end, luck at the other."
+ },
+ "bomb": {
+  "name": "Bombs",
+  "type": "bomb",
+  "price": 12,
+  "stack": 20,
+  "about": "Light it, drop it, leave.",
+  "damage": 8
+ },
+ "shield": {
+  "name": "Bin-lid Shield",
+  "type": "shield",
+  "price": 10,
+  "stack": 1,
+  "about": "Hold F. It stops what comes at you from the front."
+ },
+ "lantern": {
+  "name": "Lantern",
+  "type": "lantern",
+  "price": 20,
+  "stack": 1,
+  "about": "It lights your way at night, by itself."
+ },
+ "key": {
+  "name": "Small Key",
+  "type": "key",
+  "price": 0,
+  "stack": 9,
+  "about": "Whose, and to what?"
+ },
+ "spring": {
+  "name": "Mainspring",
+  "type": "key",
+  "price": 0,
+  "stack": 1,
+  "about": "The heart of the Night Clock. It hums."
+ },
+ "heart_piece": {
+  "name": "Heart",
+  "type": "key",
+  "price": 0,
+  "stack": 9,
+  "about": "One more heart, for good."
+ },
+ "fence": {
+  "name": "Fence",
+  "type": "placeable",
+  "price": 1,
+  "stack": 99,
+  "about": "Keeps the sweepers out and the cat in.",
+  "solid": true
+ },
+ "plate_wall": {
+  "name": "Plate Wall",
+  "type": "placeable",
+  "price": 3,
+  "stack": 99,
+  "about": "Riveted scrap. Nothing gets through.",
+  "solid": true
+ },
+ "lamp_post": {
+  "name": "Lamp Post",
+  "type": "placeable",
+  "price": 12,
+  "stack": 99,
+  "about": "Lit from dusk to dawn.",
+  "solid": true,
+  "light": 86
+ },
+ "bench": {
+  "name": "Bench",
+  "type": "placeable",
+  "price": 6,
+  "stack": 99,
+  "about": "Sit a while: a rest gives back a little energy.",
+  "solid": true
+ },
+ "watch_fire": {
+  "name": "Watch Fire",
+  "type": "placeable",
+  "price": 8,
+  "stack": 99,
+  "about": "No engine comes near it after dark.",
+  "solid": true,
+  "light": 110
+ },
+ "chest": {
+  "name": "Field Chest",
+  "type": "placeable",
+  "price": 10,
+  "stack": 99,
+  "about": "Holds what you can't.",
+  "solid": true
+ },
+ "path": {
+  "name": "Flagstones",
+  "type": "placeable",
+  "price": 1,
+  "stack": 99,
+  "about": "Dry feet.",
+  "solid": false
+ },
+ "sapling": {
+  "name": "Cherry Sapling",
+  "type": "placeable",
+  "price": 25,
+  "stack": 99,
+  "about": "Four mornings to a tree.",
+  "solid": true,
+  "grows": [
+   2,
+   4
+  ]
+ }
+}

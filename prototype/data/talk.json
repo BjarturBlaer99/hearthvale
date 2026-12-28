@@ -1,0 +1,344 @@
+{
+ "tilda": {
+  "name": "Tilda",
+  "likes": [
+   "blossom",
+   "pie",
+   "egg"
+  ],
+  "thanks": [
+   "For me? Well. Look at that.",
+   "That's kind. I'll put it by."
+  ],
+  "start": [
+   [
+    "!flag:met_tilda",
+    "hello"
+   ],
+   [
+    "quest:tilda:bring&has:turnip:3",
+    "fed"
+   ],
+   [
+    "friend:tilda:2&!flag:learn_bread",
+    "bread"
+   ],
+   [
+    "night",
+    "late"
+   ],
+   [
+    "",
+    "idle"
+   ]
+  ],
+  "nodes": {
+   "hello": {
+    "say": [
+     "A cat in a cape. I've seen stranger things ask for credit.",
+     "Tilda. I sell what's left and I buy what's found. Chits only."
+    ],
+    "do": [
+     "flag:met_tilda"
+    ],
+    "ask": [
+     [
+      "Show me what you have.",
+      "shop"
+     ],
+     [
+      "Do you need anything?",
+      "need"
+     ],
+     [
+      "Just looking.",
+      ""
+     ]
+    ]
+   },
+   "idle": {
+    "say": [
+     "What'll it be?"
+    ],
+    "ask": [
+     [
+      "Let me buy.",
+      "shop"
+     ],
+     [
+      "I have things to sell.",
+      "sell"
+     ],
+     [
+      "Do you need anything?",
+      "need",
+      "!flag:tilda_fed&!quest:tilda:bring"
+     ],
+     [
+      "Goodbye.",
+      ""
+     ]
+    ]
+   },
+   "late": {
+    "say": [
+     "Lamps are lit and I'm still open. Mind the moths."
+    ],
+    "ask": [
+     [
+      "Let me buy.",
+      "shop"
+     ],
+     [
+      "I have things to sell.",
+      "sell"
+     ],
+     [
+      "Goodnight.",
+      ""
+     ]
+    ]
+   },
+   "need": {
+    "say": [
+     "Tins, tins, tins. I'd give good money for something green that grew this year.",
+     "Bring me 3 turnips and I'll make it worth the dirt."
+    ],
+    "do": [
+     "quest:tilda"
+    ]
+   },
+   "fed": {
+    "say": [
+     "Are those... they're real. They've got soil on them.",
+     "Here. And don't tell the others where you got them, or tell them, I don't know. Tell them it still grows."
+    ],
+    "do": [
+     "take:turnip:3",
+     "flag:tilda_fed"
+    ]
+   },
+   "bread": {
+    "say": [
+     "You've been good to me. I'll tell you how I make the bread, then. Fibre, an egg, and never let it see you worry."
+    ],
+    "do": [
+     "flag:learn_bread",
+     "say:You learned to bake Bread."
+    ]
+   },
+   "shop": {
+    "do": [
+     "ui:buy"
+    ]
+   },
+   "sell": {
+    "do": [
+     "ui:sell"
+    ]
+   }
+  }
+ },
+ "bram": {
+  "name": "Old Bram",
+  "likes": [
+   "stew",
+   "soup",
+   "blossom"
+  ],
+  "thanks": [
+   "You shouldn't. But I'm glad you did.",
+   "Thank you, little one."
+  ],
+  "start": [
+   [
+    "!flag:met_bram",
+    "hello"
+   ],
+   [
+    "quest:main:tell",
+    "told"
+   ],
+   [
+    "quest:bram:stew&has:stew:1",
+    "fed"
+   ],
+   [
+    "friend:bram:2&!quest:bram:stew&!done:bram",
+    "supper"
+   ],
+   [
+    "done:main",
+    "after"
+   ],
+   [
+    "quest:main:clock",
+    "clock"
+   ],
+   [
+    "",
+    "idle"
+   ]
+  ],
+  "nodes": {
+   "hello": {
+    "say": [
+     "Well now. Somebody has opened the round door.",
+     "I drove the 14 down this street for thirty years. Then one morning the engines stopped taking orders, and the city stopped with them.",
+     "Some of them still walk. The sweepers are the small ones. Take this lid; hold it up, and let them break their teeth on it.",
+     "Stop three of them and we can sleep with the window open."
+    ],
+    "do": [
+     "give:shield:1",
+     "flag:met_bram"
+    ]
+   },
+   "idle": {
+    "say": [
+     "Sweepers rear back before they bite. That's when you step aside.",
+     "If a ram lowers its head, get something solid behind you, and then don't be there."
+    ],
+    "one": true
+   },
+   "told": {
+    "say": [
+     "Three. I counted the bangs.",
+     "Then you'd better hear the rest. After eight at night the old street clock gets up and walks. It calls the others. While it goes, none of this is ever over.",
+     "It has to wind itself. Wait for the key to stop, and hit it then.",
+     "Take these. My eyes are no good for a bow now, but I can still roll powder."
+    ],
+    "do": [
+     "give:bomb:3",
+     "flag:clock_told"
+    ]
+   },
+   "clock": {
+    "say": [
+     "By the fallen house, east end, after eight. When the key stops turning, that's your moment. What you break on it stays broken.",
+     "Eat first. Nobody ever won anything hungry."
+    ],
+    "one": true
+   },
+   "supper": {
+    "say": [
+     "Do you know what I miss? Not the tram. Stew. Turnip, carrot, a pot that isn't a helmet."
+    ],
+    "do": [
+     "quest:bram"
+    ]
+   },
+   "fed": {
+    "say": [
+     "...",
+     "That's it. That's the one. Forty years and you've put me back at my own table.",
+     "Here. I've carried this a long time. You've more use for it."
+    ],
+    "do": [
+     "take:stew:1",
+     "flag:bram_fed"
+    ]
+   },
+   "after": {
+    "say": [
+     "Quiet, isn't it? I'd forgotten what the street sounds like when it's only the street.",
+     "Six o'clock and nobody told me so. Lovely."
+    ],
+    "one": true
+   }
+  }
+ },
+ "pip": {
+  "name": "Pip",
+  "likes": [
+   "berries",
+   "egg",
+   "blossom",
+   "pumpkin"
+  ],
+  "thanks": [
+   "For ME? Can I keep it? I'm keeping it.",
+   "Wow. Thanks, cat."
+  ],
+  "start": [
+   [
+    "!flag:met_pip",
+    "hello"
+   ],
+   [
+    "quest:pip:nest&has:wood:4&has:fibre:6",
+    "nest"
+   ],
+   [
+    "quest:pip:nest",
+    "wait"
+   ],
+   [
+    "done:pip&!quest:box:open&!done:box",
+    "box"
+   ],
+   [
+    "friend:pip:2&!flag:learn_pie",
+    "pie"
+   ],
+   [
+    "",
+    "idle"
+   ]
+  ],
+  "nodes": {
+   "hello": {
+    "say": [
+     "You're a CAT. And you've got a DOOR.",
+     "I've got two hens. They were in a crate on the tram. They're called Tick and Tock. They don't like it out here.",
+     "If you've got grass down there, and I built them a nest... I'd need wood and some of that stringy stuff. 4 and 6."
+    ],
+    "do": [
+     "flag:met_pip",
+     "quest:pip"
+    ]
+   },
+   "wait": {
+    "say": [
+     "4 wood, 6 fibre. The stringy stuff grows all over the lot."
+    ]
+   },
+   "nest": {
+    "say": [
+     "Yes yes yes. Hold this. No, THIS.",
+     "There. I'll run them down to your garden. Stroke them every day or they sulk, and a hen that sulks doesn't lay."
+    ],
+    "do": [
+     "take:wood:4",
+     "take:fibre:6",
+     "flag:hens"
+    ]
+   },
+   "box": {
+    "say": [
+     "Want to know a secret? The house that fell down fell on a strongbox. I heard it go clang.",
+     "It's under the big heap at the end. You'd need a bomb. And the key, but a ram ate the key. I saw it."
+    ],
+    "do": [
+     "quest:box"
+    ]
+   },
+   "pie": {
+    "say": [
+     "I found this in a cookbook! It's the only page. PUMPKIN PIE. You need an egg.",
+     "If you make one I'm not saying you have to share."
+    ],
+    "do": [
+     "flag:learn_pie",
+     "say:You learned to bake Pumpkin Pie."
+    ]
+   },
+   "idle": {
+    "say": [
+     "The moths only come out at night. They like lamps. So do I.",
+     "If you hold the button down you go all the way round! Do it again!"
+    ],
+    "one": true
+   }
+  }
+ }
+}

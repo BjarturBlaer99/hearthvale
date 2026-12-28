@@ -1,0 +1,93 @@
+{
+ "tips": [
+  [
+   "move",
+   "",
+   "W A S D to walk. Hold Shift to run."
+  ],
+  [
+   "use",
+   "quest:main:blade",
+   "Walk up to something and right-click (or E) to use it."
+  ],
+  [
+   "hand",
+   "flag:took_blade",
+   "The wheel or the number keys pick what is in your hand. Left-click uses it."
+  ],
+  [
+   "push",
+   "quest:main:crate",
+   "Walk against the crate to push it."
+  ],
+  [
+   "bed",
+   "flag:in_garden&quest:main:sow",
+   "The hoe clears wild plants, then turns the soil. Then use a seed on it."
+  ],
+  [
+   "thirst",
+   "tally:hours:4",
+   "Press R to drink. Fill your flask at the barrel in the bunk room."
+  ],
+  [
+   "heavy",
+   "tally:engine:1",
+   "Swing again at once for a heavy blow. Hold the button for a spin. Swing while running to lunge."
+  ],
+  [
+   "block",
+   "has:shield:1",
+   "Hold F to raise the shield."
+  ],
+  [
+   "build",
+   "flag:has_place",
+   "Over the road, on the bare lot, press B to build."
+  ],
+  [
+   "tired",
+   "low:energy",
+   "You are worn out. Eat something (Tab), or sleep in your bunk."
+  ],
+  [
+   "bag",
+   "flag:first_food",
+   "Tab opens your pack. Click food there to eat it."
+  ]
+ ],
+ "topics": [
+  [
+   "Moving",
+   "W A S D or the arrow keys walk. Shift runs, and running costs energy. Walk against the battery crate to push it."
+  ],
+  [
+   "Your hands",
+   "The wheel and the number keys choose what is in your hand. Left-click (or Space) uses it. Right-click (or E) uses what is in front of you: people, doors, heaps, the stove."
+  ],
+  [
+   "Fighting",
+   "Left-click swings. Again at once: a heavy blow. Hold and let go: a spin. While running: a lunge. F raises the shield. A ram is open only when it has run into something."
+  ],
+  [
+   "Eating, drinking, sleeping",
+   "Work costs energy, and food gives it back. R drinks from the flask. Sleep in the bunk to end the day: it saves the game. If you drop, you wake at home, poorer."
+  ],
+  [
+   "The garden",
+   "The hoe clears a bed, then tills it. Use a seed on it, then water it. A crop grows each morning it was watered; two dry mornings kill it. Pick what is ripe with a right-click."
+  ],
+  [
+   "The street",
+   "Search heaps, trunks and bins: they fill again after some days. The axe cuts beams, the pickaxe breaks rubble, the shovel digs the bare lot. More engines walk at night."
+  ],
+  [
+   "Making and building",
+   "The workbench, the stove and the furnace are in the workshop. What you make to place goes on the lot over the road: press B there. Left-click sets it down, right-click takes it up."
+  ],
+  [
+   "People",
+   "Talk to them every day, and bring them things they like. Friends teach you things."
+  ]
+ ]
+}

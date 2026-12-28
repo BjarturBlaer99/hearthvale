@@ -3016,3 +3016,21 @@ is a working choice, not their approval, and theirs to change.**
 - **The four dungeons keep their ids, rooms, puzzles, monsters, numbers and saves;** their pictures, shown
   names and words change.
 - **One new area is proposed (the Tabby Hollow) and waits for the user's word.**
+
+## The small version, a prototype (2026-12-28; `docs/progress/prototype-plan.md`)
+The user's request, word for word: "scrap everything you have done and lets make a prototype a small
+version of the game that is well polished and has all the mechanics make the game look excactly like the
+images just have these three zones and the bunker is the cats home and has a garden but the city is
+outside the bunker stop using pixellab and handcraft everything or find good assets that are free".
+**The request is theirs; what follows are working choices, not their approval, and theirs to change.**
+- **"Everything you have done" was read as the old city's work of the same day,** and that is undone
+  (5d2e6f0). The big game was not deleted; the old city plan above is set aside.
+- **A project of its own in `prototype/`,** not a mode of the big game: other sizes, other pictures, and
+  a save folder of its own, so no save of the big game can be touched. Godot ignores a folder that holds
+  its own `project.godot`, so the big game never loads it.
+- **Every picture is drawn by a script,** dot by dot, from the three pictures looked at and measured, and
+  never copied from them. No PixelLab. No free assets were needed, so nothing was downloaded.
+- **The sounds, the tunes and the typefaces are the big game's own** (its code made them).
+- **"All the mechanics" was read as one of each kind,** not every item, animal, building and dungeon.
+- **The boss's hurts last from night to night,** and what lies on the ground is kept, so that nothing the
+  story needs can be lost.
