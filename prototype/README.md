@@ -30,9 +30,10 @@ godot --path prototype -s res://tests/shots.gd -- <folder>
 godot --path prototype -s res://tests/speed.gd
 ```
 
-`run_rules.gd` checks the rules, the data, the saves and that everything can be walked to. `play.gd`
+`run_rules.gd` checks the rules, the data, the saves and that everything can be walked to (`-- part=1` to `part=3` for a
+third of them). `play.gd`
 plays the whole game from the title to the ending through the keys and the mouse (`-- seed=3` for
-other luck, `-- part=1` to `part=6` for one part). `shots.gd` takes pictures and `speed.gd` times a
+other luck, `-- part=1` to `part=7` for one part). `shots.gd` takes pictures and `speed.gd` times a
 frame; those two open a window.
 
 ## Where things are
@@ -41,10 +42,11 @@ frame; those two open a window.
   count by, so some are older than the names: `sweeper` is the stray, `moth` the shimmer, `ram` the
   shardback, `clock` the Tall One, `spring` the sun core, `coal` a power cell.
 - `data/crew.json`: when and where the crew work, sit and sleep, what their work gives, how they fight.
-- `data/works.json`: what can be built at the plan table, what each needs and what is still to come. How much each food
+- `data/works.json`: what can be built at the plan table, what each needs, and what is said at the feast. How much each food
   fills the pot is `fills` in `items.json`.
 - `scripts/`: the game. `state.gd` is what is saved and every rule that needs no picture. `person.gd` is one of the
-  crew at home, `mate.gd` the one who came along, `plan_page.gd` the plan table's screen.
+  crew at home, `mate.gd` the one who came along, `guest.gd` one of them at the feast, `plan_page.gd` the plan table's
+  screen, `last_page.gd` the last page.
 - `art_src/`: the Python scripts that draw every picture in `art/`, dot by dot. No PixelLab.
   `future.py` has the figures and the things, `ruins.py` the towers, signs and sky; the others put them
   into the game's sheets. `works.py` draws what the works add to the bunker, and the plan. `concepts.py` draws the concept pictures from the same functions.

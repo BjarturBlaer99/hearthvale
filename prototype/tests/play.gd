@@ -2,8 +2,8 @@ extends SceneTree
 ## Plays the small game from the title to its ending and past it, by pressing its keys, and checks each
 ## thing that can be done on the way.
 ##   godot --headless --path prototype --fixed-fps 60 -s res://tests/play.gd              (the whole game)
-##   godot --headless --path prototype --fixed-fps 60 -s res://tests/play.gd -- part=2    (one part of six, begun
-##       from what the part before it would have left; the six can run side by side)
+##   godot --headless --path prototype --fixed-fps 60 -s res://tests/play.gd -- part=2    (one part of seven, begun
+##       from what the part before it would have left; the seven can run side by side)
 ##   ... -- seed=3     (other luck: what heaps hold, how engines wander)
 ##   godot --path prototype --fixed-fps 60 -s res://tests/play.gd -- pictures=<folder>     (with pictures)
 
@@ -50,7 +50,7 @@ func _run() -> void:
 	await bot.click(main.title._rect(main.title.lines.find("New game")).get_center())
 	await bot.wait(1.2)
 	main.st.seed_number = luck
-	var parts: Array[Callable] = [_day_one, _day_two, _the_clock, _after, _works, _light_and_fire]
+	var parts: Array[Callable] = [_day_one, _day_two, _the_clock, _after, _works, _light_and_fire, _a_home]
 	if part > 1:
 		await bot.talk()
 		_as_after(part - 1)
@@ -98,6 +98,18 @@ func _as_after(done: int) -> void:
 			st.flags[f] = true
 		st.plan = ""
 		st.pot = 12
+		st.check_quests()
+	if done >= 6:
+		for f: String in ["built_forge", "built_room", "came_soot", "met_soot", "soot_bed", "came_fern", "met_fern", "learn_bread", "nest_built"]:
+			st.flags[f] = true
+		st.hp_max += 2
+		st.hp = st.hp_max
+		st.day = 14
+		st.pot = 16
+		st.work = {"pip": "garden", "bram": "darts"}
+		st.friends = {"pip": {"points": 44, "talked": 0, "gift": 0}, "tilda": {"points": 52, "talked": 0, "gift": 0}}
+		for id: String in {"coin": 60, "glass": 4, "wood": 10, "fibre": 12, "scrap": 14, "carrot": 1, "egg": 1, "turnip": 2}:
+			st.add(id, {"coin": 60, "glass": 4, "wood": 10, "fibre": 12, "scrap": 14, "carrot": 1, "egg": 1, "turnip": 2}[id])
 		st.check_quests()
 
 
@@ -726,6 +738,178 @@ func _light_and_fire() -> void:
 	await snap("home_of_seven")
 
 
+## The last part: the lamp and who comes to it, the school, and everything it takes to have nine at one table.
+func _a_home() -> void:
+	var st: RefCounted = main.st
+	bot.check(st.quests.has("nine") and st.why_not_work("light") == "" and st.why_not_work("school") == "", "the last part of the plan is open")
+	await _bring_and_build("light")
+	if not st.is_built("light"):
+		return
+	await snap("light")
+	await _feed()
+	await _sleep()
+	for who: String in ["dot", "button"]:
+		bot.check(st.flags.has("came_" + who) and st.spot_of(who) == "door", "%s is at the great door" % who)
+	await snap("two_at_the_door")
+	for who: String in ["dot", "button"]:
+		await bot.speak(who)
+		bot.check(st.flags.has("met_" + who), "%s moves in" % who)
+	bot.check(st.mouths() == 9 and not st.why_not_work("feast").contains("of you"), "that makes nine")
+	# the street by night, with the lamp lit
+	st.minute = maxf(st.minute, 1230.0)
+	await _out()
+	await bot.go(Vector2(700, 440), 8.0)
+	await bot.wait(4.0)
+	bot.check(main.zone.foes.all(func(f: Node2D) -> bool: return f.position.x >= 945.0), "at night nothing wild comes past the tram")
+	await snap("lamplight")
+	await _home()
+	await _feed()
+	await _sleep()
+	await _bring_and_build("school")
+	if not st.is_built("school"):
+		return
+	await snap("school")
+	await _cook_for_nine()
+	bot.check(st.step_of("nine") == "feast" and st.why_not_work("feast") == "", "nothing is left but the feast: %s" % st.why_not_work("feast"))
+	if not st.has_all(st.work_data("feast")["needs"]):
+		return
+	var day: int = st.day
+	await _at_the_table("feast")
+	await bot.wait(2.6)
+	bot.check(main.feasting and st.is_built("feast") and st.zone == "garden", "nine cats at one table, on day %d" % day)
+	await snap("feast")
+	for i: int in 90:
+		if main.end_card >= 0.0:
+			break
+		await bot.tap("yes")
+		await bot.frames(6)
+	await bot.wait(2.4)
+	bot.check(main.end_card >= 0.0, "the last page")
+	await snap("last_page")
+	await bot.tap("yes")
+	await bot.wait(3.0)
+	await bot.talk()
+	bot.check(st.day == day + 1 and st.zone == "bunker" and main.playing() and st.is_done("nine"), "and the next morning he goes on")
+	await bot.speak("hazel")
+	bot.check(st.flags.has("after_hazel"), "Hazel has a word to say about it")
+	await _down()
+	bot.check(main.zone.things.any(func(t: Node) -> bool: return t.id.begins_with("bed")), "the garden is a garden again")
+	await _home()
+	await _feed()
+	await _sleep()
+	bot.say("the third part of the plan stands on day %d" % day)
+
+
+## Grows, gathers and cooks what the feast takes, for as many days as it takes, and feeds nine meanwhile.
+func _cook_for_nine() -> void:
+	var st: RefCounted = main.st
+	var needs: Dictionary = st.work_data("feast")["needs"]
+	var keep: Array = ["Pie", "Stew", "Soup", "Bread", "Egg", "Carrot", "Pumpkin"]
+	for day: int in 12:
+		await _home()
+		await _befriend("pip", "blossom" if st.count("blossom") > 0 else "egg")
+		if not st.flags.has("learn_pie"):
+			await _befriend("tilda", "")
+		await _home()
+		await _buy_for_nine()
+		await _down()
+		for id: String in ["petal0", "petal1", "nest"]:
+			if bot.find(id) != null:
+				await bot.use(id)
+				await bot.wait(0.3)
+		for id: String in ["hen0", "hen1"]:
+			if bot.find(id) != null:
+				await bot.use(id)
+		var want: Array = ["pumpkin_seeds", "pumpkin_seeds", "carrot_seeds", "turnip_seeds", "turnip_seeds", "turnip_seeds"]
+		for i: int in want.size():
+			var bed: Node = bot.find("bed%d" % i)
+			if st.is_ripe(i):
+				await bot.use("bed%d" % i)
+			if st.beds[i]["age"] < 0 or st.beds[i]["soil"] != "tilled":
+				await bot.work(bed, "hoe", 2)
+			var seed_id: String = want[i] if st.count(want[i]) > 0 else "turnip_seeds"
+			if st.beds[i]["crop"] == "" and st.count(seed_id) > 0:
+				await bot.work(bed, seed_id, 1)
+			if st.beds[i]["crop"] != "" and not st.beds[i]["wet"] and st.can_water > 0:
+				await bot.work(bed, "watering_can", 1)
+		if st.count("soup") < 2 and st.count("mushroom") < 4 or st.count("fibre") < 8 or st.pot < 9:
+			await _ask_along(st.day)
+			await _out()
+			for i: int in 2:
+				await _clear_near()
+				var cap: Node = _nearest("forage", func(t: Node) -> bool: return t.id != "forage@90,520" and t.id != "forage@1480,540" and t.position.x < 1200.0)
+				if st.hp > 0 and st.count("soup") * 2 + st.count("mushroom") < 4 and cap != null:
+					await bot.use_it(cap)
+					await bot.wait(0.3)
+			for i: int in 8:
+				if st.hp > 3 and st.count("tin") < 9:
+					await _search_one()
+			if st.hp > 0 and st.count("fibre") < 8:
+				await _weeds(8)
+			await _get_up()
+		await _home()
+		await _cook_what_he_can(needs)
+		await _feed(keep)
+		if st.has_all(needs):
+			break
+		bot.say("for the feast he has %s; %s" % [needs.keys().map(func(i: String) -> int: return st.count(i)), ["pumpkin", "egg", "carrot", "turnip", "mushroom", "fibre", "water", "coin"].map(func(i: String) -> String: return "%s %d" % [i, st.count(i)])])
+		await _sleep()
+		if not st.box.is_empty():
+			await bot.use("crew_box")
+			await bot.wait(0.2)
+	bot.check(st.has_all(needs), "everything for the feast, on day %d: %s" % [st.day, st.shortage(needs)])
+
+
+func _befriend(who: String, with: String) -> void:
+	var st: RefCounted = main.st
+	if st.spot_of(who) in ["bed", "mate"]:
+		return
+	if st.place_of(who)[0] == "garden":
+		await _down()
+	else:
+		await _home()
+	for i: int in 2:
+		await bot.speak(who)
+	if with != "" and st.count(with) > 0 and not st.flags.has("learn_pie") and st.can_gift(who):
+		await bot.speak(who, ["I brought you something."])
+		if main.menu.kind == "gift":
+			await bot.pick("Cherry Blossom" if with == "blossom" else "Egg")
+			await bot.talk()
+
+
+func _buy_for_nine() -> void:
+	var st: RefCounted = main.st
+	if st.spot_of("tilda") not in ["work", "stove"]:
+		return
+	var buy: Array = []
+	for l: Array in [["pumpkin_seeds", "Pumpkin Seeds", 2 - st.count("pumpkin") - st.count("pie"), 12], ["carrot_seeds", "Carrot Seeds", 1 if st.count("carrot") + st.count("stew") < 2 else 0, 7], ["turnip_seeds", "Turnip Seeds", 4, 4], ["bread", "Bread", 2 if st.count("coin") > 90 else 0, 16]]:
+		var n: int = mini(l[2] - st.count(l[0]), st.count("coin") / l[3])
+		if n > 0:
+			buy.append([l[1], n])
+	if buy.is_empty():
+		return
+	await bot.speak("tilda", ["I have things to sell."])
+	if main.menu.is_open():
+		await bot.tab(0)
+		for b: Array in buy:
+			await bot.pick(b[0], b[1])
+		await bot.leave()
+
+
+func _cook_what_he_can(needs: Dictionary) -> void:
+	var st: RefCounted = main.st
+	await bot.use("stove")
+	for l: Array in [["pie", "Pumpkin Pie"], ["stew", "Vegetable Stew"], ["soup", "Mushroom Soup"], ["bread", "Bread"]]:
+		for i: int in 2:
+			var r: Dictionary = {}
+			for x: Dictionary in st.recipe_list("cook"):
+				if x["makes"] == l[0]:
+					r = x
+			if st.count(l[0]) < int(needs[l[0]]) and not r.is_empty() and st.has_all(r["needs"]):
+				await bot.pick(l[1])
+	await bot.leave()
+
+
 func _bring_and_build(id: String) -> void:
 	var st: RefCounted = main.st
 	if st.is_built(id):
@@ -843,11 +1027,15 @@ func _gather_for(needs: Dictionary) -> void:
 				await _work_one("rock_iron", "pickaxe", 2)
 			if st.count("coal") < 4:
 				await _work_one("rock_coal", "pickaxe", 2)
+	elif short.call("coal"):
+		for i: int in 3:
+			if short.call("coal"):
+				await _work_one("rock_coal", "pickaxe", 2)
 	if short.call("stone"):
 		for i: int in 3:
 			await _work_one("rock_stone", "pickaxe", 2)
 	for i: int in 10:
-		if st.hp > 0 and (short.call("scrap") or short.call("wire") or short.call("glass")):
+		if st.hp > 0 and (short.call("scrap") or short.call("wire") or short.call("glass") or short.call("coal")):
 			await _search_one()
 	for i: int in 3:
 		if st.hp > 0 and (short.call("part") or short.call("wire")):
@@ -888,8 +1076,8 @@ func _dig_till(enough: Callable) -> void:
 	bot.say("%d dug; clay: %d" % [main.st.dug.size() - dug, main.st.count("clay")])
 
 
-## Food in the pot, the least of it first, until there is enough for two nights.
-func _feed() -> void:
+## Food in the pot, the least of it first, until there is enough for two nights; but not what he means to keep.
+func _feed(keep: Array = []) -> void:
 	var st: RefCounted = main.st
 	await _home()
 	if st.pot >= st.mouths() * 2:
@@ -901,7 +1089,10 @@ func _feed() -> void:
 	for i: int in 30:
 		if st.pot >= st.mouths() * 2 or main.menu.lines.is_empty():
 			break
-		await bot.pick(main.menu.lines[0]["text"])
+		var free: Array = main.menu.lines.filter(func(l: Dictionary) -> bool: return not keep.any(func(k: String) -> bool: return str(l["text"]).contains(k)))
+		if free.is_empty():
+			break
+		await bot.pick(free[0]["text"])
 	await snap("pot")
 	await bot.leave()
 	bot.say("%d in the pot" % st.pot)

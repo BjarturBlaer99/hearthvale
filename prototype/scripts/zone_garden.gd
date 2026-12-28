@@ -51,8 +51,10 @@ func build() -> void:
 		_wake_sun()
 	_pickup("hoe", Vector2(166, 262), "took_hoe", "You took the Light Hoe.")
 	_pickup("watering_can", Vector2(470, 262), "took_can", "You took the Mist Can.")
+	if st.is_built("feast"):
+		_over("garden_lights").material = Art.bright_material()
 	for i: int in 2:
-		if not st.is_gone("petal%d" % i):
+		if not st.is_gone("petal%d" % i) and not main.feasting:
 			var p: Thing = thing("petal%d" % i, [Vector2(268, 286), Vector2(366, 268)][i], "Pick up")
 			p.picture(Art.tex("petal"), Vector2(6, 10))
 			p.on_use = func() -> void:
@@ -64,6 +66,25 @@ func build() -> void:
 	if st.flags.has("hens"):
 		_bring_hens()
 	refresh()
+
+
+## Whom he sees when he looks up from his plate, and who sits with their back to us.
+const GUESTS: Dictionary = {"hazel": [216, 292], "tilda": [266, 292], "bram": [374, 292], "fern": [424, 292], "dot": [258, 332], "soot": [296, 332], "pip": [344, 332], "button": [384, 332]}
+
+
+## The long table under the tree, and all of them round it.
+func bring_crew() -> void:
+	if not main.feasting:
+		super()
+		return
+	prop("feast_table", Vector2(320, 318), Rect2(-132, -38, 264, 38))
+	for who: String in GUESTS:
+		sorted.add_child(Guest.make(main, who, Vector2(GUESTS[who][0], GUESTS[who][1]), GUESTS[who][1] > 318))
+	hero.begin(Hero.STILL, 99.0)
+	for t: Thing in things:
+		if t is Hen:
+			t.position = [Vector2(170, 306), Vector2(478, 312)][(t as Hen).index]
+			(t as Hen).goal = t.position
 
 
 func _over(name: String) -> Sprite2D:
@@ -257,8 +278,12 @@ func way_for(from: Vector2, to: Vector2) -> Array[Vector2]:
 	return out
 
 
-func entered(_from: String) -> void:
+func entered(from: String) -> void:
 	st.flags["in_garden"] = true
+	if from == "feast":
+		hero.position = Vector2(320, 292)
+		hero.face = "down"
+		return
 	hero.position = Vector2(192, 220)
 	hero.face = "down"
 

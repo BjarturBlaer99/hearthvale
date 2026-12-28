@@ -24,6 +24,10 @@
     "bread"
    ],
    [
+    "flag:built_feast&!flag:after_tilda",
+    "after_feast"
+   ],
+   [
     "mate:tilda",
     "along"
    ],
@@ -248,6 +252,15 @@
       ""
      ]
     ]
+   },
+   "after_feast": {
+    "say": [
+     "I went through the stores this morning. Two pies short, and I was never so glad to be short of anything."
+    ],
+    "do": [
+     "flag:after_tilda",
+     "friend:tilda:5"
+    ]
    }
   },
   "also": [
@@ -290,6 +303,10 @@
    [
     "quest:bram:stew&has:stew:1",
     "fed"
+   ],
+   [
+    "flag:built_feast&!flag:after_bram",
+    "after_feast"
    ],
    [
     "mate:bram",
@@ -486,6 +503,16 @@
      "I've been hungry before. It isn't the worst thing. But nothing gets done."
     ],
     "one": true
+   },
+   "after_feast": {
+    "say": [
+     "I sat on under the tree when the rest of you had gone to bed, with the lights on. And I thought: there. That's what it was for.",
+     "Now then. There's a whole city up there that hasn't heard yet."
+    ],
+    "do": [
+     "flag:after_bram",
+     "friend:bram:5"
+    ]
    }
   },
   "also": [
@@ -539,8 +566,16 @@
     "pie"
    ],
    [
+    "flag:built_feast&!flag:after_pip",
+    "after_feast"
+   ],
+   [
     "mate:pip",
     "along"
+   ],
+   [
+    "does:pip:teach",
+    "teach"
    ],
    [
     "",
@@ -681,6 +716,23 @@
      "Is there anything in the pot? I looked. There isn't. I looked again."
     ],
     "one": true
+   },
+   "teach": {
+    "say": [
+     "Shh. I'm being a TEACHER.",
+     "Two and two is four. Unless one of them's a hen. Then it's breakfast.",
+     "I only ever had the one page, out of the cookbook. So today we're reading PIE."
+    ],
+    "one": true
+   },
+   "after_feast": {
+    "say": [
+     "I had nearly a WHOLE pie. Don't tell Hazel. ...She knows."
+    ],
+    "do": [
+     "flag:after_pip",
+     "friend:pip:5"
+    ]
    }
   },
   "also": [
@@ -711,6 +763,10 @@
    [
     "!flag:met_hazel",
     "hello"
+   ],
+   [
+    "flag:built_feast&!flag:after_hazel",
+    "after_feast"
    ],
    [
     "hungry",
@@ -763,6 +819,15 @@
      "It's the noise I missed. Spoons, and everybody talking at once."
     ],
     "one": true
+   },
+   "after_feast": {
+    "say": [
+     "Nine plates, and every one of them came back clean. You don't know what that does to a cook, love."
+    ],
+    "do": [
+     "flag:after_hazel",
+     "friend:hazel:5"
+    ]
    }
   }
  },
@@ -781,6 +846,10 @@
    [
     "!flag:met_soot",
     "hello"
+   ],
+   [
+    "flag:built_feast&!flag:after_soot",
+    "after_feast"
    ],
    [
     "hungry",
@@ -847,6 +916,15 @@
      "Is it always this loud? Don't tell them to stop."
     ],
     "one": true
+   },
+   "after_feast": {
+    "say": [
+     "Somebody had put a name by every place. Mine was spelled right."
+    ],
+    "do": [
+     "flag:after_soot",
+     "friend:soot:5"
+    ]
    }
   }
  },
@@ -869,6 +947,10 @@
    [
     "hurt",
     "mend"
+   ],
+   [
+    "flag:built_feast&!flag:after_fern",
+    "after_feast"
    ],
    [
     "hungry",
@@ -932,6 +1014,202 @@
      "When the lamps went we used to sing, so that everybody could find the beds. I haven't sung since. Give me time."
     ],
     "one": true
+   },
+   "after_feast": {
+    "say": [
+     "So I sang. It isn't the voice it was. Two of them were asleep before the second verse, and that is what it's for."
+    ],
+    "do": [
+     "flag:after_fern",
+     "friend:fern:5"
+    ]
+   }
+  }
+ },
+ "dot": {
+  "name": "Dot",
+  "likes": [
+   "blossom",
+   "berries",
+   "pie"
+  ],
+  "thanks": [
+   "For me? For ME? Button, LOOK!",
+   "Thank you! Button gets half. We always do halves."
+  ],
+  "start": [
+   [
+    "!flag:met_dot",
+    "hello"
+   ],
+   [
+    "flag:built_feast&!flag:after_dot",
+    "after_feast"
+   ],
+   [
+    "hungry",
+    "hungry"
+   ],
+   [
+    "at:dot:stove",
+    "late"
+   ],
+   [
+    "at:dot:tree",
+    "late"
+   ],
+   [
+    "does:dot:learn",
+    "school"
+   ],
+   [
+    "",
+    "idle"
+   ]
+  ],
+  "nodes": {
+   "hello": {
+    "say": [
+     "Is it yours? The light?",
+     "We saw it from the top of the old water tower. I said it was a star. Button said stars don't stay where you put them.",
+     "So we ran. The WHOLE way. And nothing chased us, and something always chases us.",
+     "I'm Dot. That's Button. He doesn't say much until he's eaten."
+    ],
+    "do": [
+     "flag:met_dot"
+    ]
+   },
+   "idle": {
+    "say": [
+     "The hens let me hold them if I sing. Button has to hold still, and I'm not allowed to laugh.",
+     "There's a tree in here. INSIDE. Who thought of that?",
+     "I'm counting everything that's green. I'm at forty, and I haven't started on the big one."
+    ],
+    "one": true
+   },
+   "school": {
+    "say": [
+     "That's an A. That's an A as well. Pip says one of them is upside down.",
+     "I drew the light, and the door, and all of us. You're the one with the sword.",
+     "I can read BREAD now. I can nearly read BREAD."
+    ],
+    "one": true
+   },
+   "hungry": {
+    "say": [
+     "We know how to be hungry. You lie on your front and think about fish.",
+     "It's all right. Button and me have done this lots of times."
+    ],
+    "one": true
+   },
+   "late": {
+    "say": [
+     "Do you all sit together like this EVERY night?",
+     "I'm not tired. I'm only shutting my eyes to see what it's like."
+    ],
+    "one": true
+   },
+   "after_feast": {
+    "say": [
+     "It wasn't a star, then. I'm glad. This is better."
+    ],
+    "do": [
+     "flag:after_dot",
+     "friend:dot:5"
+    ]
+   }
+  }
+ },
+ "button": {
+  "name": "Button",
+  "likes": [
+   "soup",
+   "egg",
+   "bread"
+  ],
+  "thanks": [
+   "I'm going to keep this. And then I'm going to eat it.",
+   "Thank you. I'll hold it for you."
+  ],
+  "start": [
+   [
+    "!flag:met_button",
+    "hello"
+   ],
+   [
+    "flag:built_feast&!flag:after_button",
+    "after_feast"
+   ],
+   [
+    "hungry",
+    "hungry"
+   ],
+   [
+    "at:button:stove",
+    "late"
+   ],
+   [
+    "at:button:tree",
+    "late"
+   ],
+   [
+    "does:button:learn",
+    "school"
+   ],
+   [
+    "",
+    "idle"
+   ]
+  ],
+  "nodes": {
+   "hello": {
+    "say": [
+     "...Is there soup?",
+     "Dot says we can stay if we're useful. I'm useful. I can hold things.",
+     "I held her paw the whole way here. That's a lot of holding."
+    ],
+    "do": [
+     "flag:met_button"
+    ]
+   },
+   "idle": {
+    "say": [
+     "It's warm on the top of my head. Is that what a sun does?",
+     "The big one with the hook gave me a tin. A whole one. I'm saving it.",
+     "I'm guarding the tree. Nobody asked me to."
+    ],
+    "one": true
+   },
+   "school": {
+    "say": [
+     "I can write my name. It takes all morning.",
+     "This is the letter for soup. I like that one.",
+     "Pip talks very fast. I think he knows things."
+    ],
+    "one": true
+   },
+   "hungry": {
+    "say": [
+     "I'm not saying anything. I'm only standing near the pot.",
+     "Is there soup tomorrow?"
+    ],
+    "one": true
+   },
+   "late": {
+    "say": [
+     "Nobody has to keep watch here. I keep forgetting.",
+     "Dot sleeps with her eyes open. She'll stop, I think."
+    ],
+    "one": true
+   },
+   "after_feast": {
+    "say": [
+     "I had four bowls. Dot counted."
+    ],
+    "do": [
+     "flag:after_button",
+     "friend:button:5"
+    ]
    }
   }
  }

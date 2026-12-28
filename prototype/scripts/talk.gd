@@ -13,6 +13,12 @@ var answers: Array = []
 var cursor: int = 0
 var node: Dictionary = {}
 var after: Callable
+## Who says each line, where more than one of them speaks; then the words stand at the top, over the table.
+var voices: Array = []
+
+## How far down each face is in its picture, and how high a voice they have.
+const FACE: Dictionary = {"pip": 14, "dot": 18, "button": 18}
+const PITCH: Dictionary = {"tilda": 0.9, "bram": 0.62, "pip": 1.5, "hazel": 1.1, "soot": 0.75, "fern": 1.25, "dot": 1.85, "button": 1.65}
 
 
 func _ready() -> void:
@@ -42,6 +48,22 @@ func tell(words: Array, then: Callable = Callable()) -> void:
 	_begin()
 
 
+## Several of them, one after another: [who, words], and nobody for what nobody says.
+func scene(words: Array, then: Callable) -> void:
+	person = null
+	after = then
+	open = true
+	voices = words.map(func(l: Array) -> String: return l[0])
+	who = voices[0]
+	node = {"say": words.map(func(l: Array) -> String: return l[1])}
+	_begin()
+
+
+## Whether somebody is still speaking.
+func busy() -> bool:
+	return open and shown < str(lines[at_line]).length()
+
+
 func _enter(id: String) -> void:
 	node = Db.person(who)["nodes"][id]
 	if not node.has("say"):
@@ -69,7 +91,7 @@ func _process(delta: float) -> void:
 	var before: int = int(shown)
 	shown = minf(full, shown + delta * 62.0)
 	if int(shown) != before and int(shown) % 3 == 0 and who != "":
-		Sound.play("menu_move", {"tilda": 0.9, "bram": 0.62, "pip": 1.5, "hazel": 1.1, "soot": 0.75, "fern": 1.25}[who])
+		Sound.play("menu_move", PITCH[who])
 	if person != null:
 		person.speaking = shown < full
 	if shown >= full and at_line == lines.size() - 1 and answers.is_empty():
@@ -102,6 +124,8 @@ func say_yes() -> void:
 	if at_line < lines.size() - 1:
 		at_line += 1
 		shown = 0.0
+		if not voices.is_empty():
+			who = voices[at_line]
 		return
 	if answers.is_empty():
 		_offer()
@@ -132,6 +156,7 @@ func thank(id: String) -> void:
 
 func _finish() -> void:
 	open = false
+	voices = []
 	if person != null:
 		person.speaking = false
 	main.st.apply(node.get("do", []))
@@ -180,14 +205,16 @@ func _step(by: int) -> void:
 func _draw() -> void:
 	if not open:
 		return
+	if not voices.is_empty():
+		draw_set_transform(Vector2(0, -258))
 	var r: Rect2 = Rect2(60, 268, 520, 78)
 	Ui.box(self, r)
 	var x: float = 76.0
 	if who != "":
 		draw_rect(Rect2(70, 278, 58, 58), Color("08080e"))
 		draw_rect(Rect2(71, 279, 56, 56), Color("2c4a42"))
-		var k: int = 3 if person != null and person.speaking and int(shown) % 6 < 3 else 0
-		draw_texture_rect_region(Art.tex("people/" + who), Rect2(71, 279, 56, 56), Rect2(k * 56 + 14, 9 if who != "pip" else 14, 28, 28))
+		var k: int = 3 if ((person != null and person.speaking) or (not voices.is_empty() and busy())) and int(shown) % 6 < 3 else 0
+		draw_texture_rect_region(Art.tex("people/" + who), Rect2(71, 279, 56, 56), Rect2(k * 56 + 14, FACE.get(who, 9), 28, 28))
 		x = 140.0
 		Ui.heading(self, Vector2(x, 276), Db.person(who)["name"])
 		var m: int = main.st.marks(who)

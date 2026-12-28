@@ -155,6 +155,7 @@ func _run() -> void:
 	await _crew(st)
 	await _new_home(st)
 	await _light_and_fire(st)
+	await _a_home(st)
 	st.minute = 600.0
 	for p: Array in [["tilda", 706, 276], ["bram", 224, 250], ["pip", 402, 276]]:
 		if wants(p[0]):
@@ -371,6 +372,97 @@ func _light_and_fire(st: RefCounted) -> void:
 		st.flags.erase(f)
 	for f: String in ["met_bram", "took_blade"]:
 		st.flags[f] = true
+
+
+## The last part of the plan: the lamp over the door from both sides of it, the school, all nine, and the feast.
+func _a_home(st: RefCounted) -> void:
+	var seven: Array = ["built_table", "built_water", "built_kitchen", "built_forge", "built_room", "sun_wound", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern", "met_bram", "met_pip", "met_tilda", "took_blade", "hens", "clock_beaten"]
+	var lit: Array = seven + ["built_light", "came_dot", "met_dot", "came_button", "met_button"]
+	var all: Array = lit + ["built_school"]
+	var old: Dictionary = st.to_dict()
+	st.day = 19
+	st.hp_max = 12
+	st.hp = 12
+	st.quests = {"main": 10, "crew": 2, "home": 3, "fire": 2, "nine": 1}
+	st.hens = [{"petted": false, "egg": false}, {"petted": false, "egg": false}]
+	for i: int in 14:
+		st.beds[i].merge({"soil": "tilled", "crop": ["turnip", "carrot", "pumpkin"][i % 3], "age": i % 3, "wet": true}, true)
+	st.pack = {"coin": 212, "water": 3, "glass": 5, "copper_bar": 2, "part": 8, "coal": 11, "wood": 24, "iron_bar": 1, "fibre": 41, "scrap": 30, "pie": 2, "stew": 2, "soup": 2, "bread": 2, "blossom": 5, "iron_sword": 1, "axe": 1}
+	for l: Array in [["plan_light", seven, "bunker", 600.0, Vector2(802, 306), "right", "plan", 6], ["plan_school", seven, "bunker", 600.0, Vector2(802, 306), "right", "plan", 7], ["plan_seven", seven, "bunker", 600.0, Vector2(802, 306), "right", "plan", 8],
+			["plan_nine", all, "bunker", 600.0, Vector2(802, 306), "right", "plan", 8], ["lamp_in", lit, "bunker", 600.0, Vector2(748, 284), "right", "", 0],
+			["lamp_day", lit, "street", 700.0, Vector2(330, 300), "down", "", 0], ["lamp_night", lit, "street", 1320.0, Vector2(330, 300), "down", "", 0], ["lamp_tram", lit, "street", 1320.0, Vector2(860, 420), "right", "", 0],
+			["two_door", seven + ["built_light", "came_dot", "came_button"], "bunker", 480.0, Vector2(746, 294), "right", "", 0], ["play", lit, "garden", 700.0, Vector2(372, 312), "right", "", 0],
+			["school", all, "bunker", 900.0, Vector2(1140, 300), "right", "", 0], ["nine_beds", all, "bunker", 1400.0, Vector2(1140, 290), "left", "", 0], ["tree_nine", all, "garden", 1200.0, Vector2(372, 312), "left", "", 0],
+			["stove_nine", all, "bunker", 1200.0, Vector2(174, 296), "left", "", 0], ["garden_after", all + ["built_feast"], "garden", 700.0, Vector2(372, 312), "right", "", 0], ["garden_after_night", all + ["built_feast"], "garden", 1260.0, Vector2(372, 312), "right", "", 0]]:
+		if not wants(l[0]):
+			continue
+		for f: String in all + ["built_feast"]:
+			st.flags.erase(f)
+		for f: String in l[1]:
+			st.flags[f] = true
+		st.minute = l[3]
+		st.pot = 30
+		st.hungry = l[0] == "stove_nine"
+		st.plan = "light" if l[0] == "lamp_tram" else ""
+		st.work = {}
+		st.quests["nine"] = 3 if "built_school" in l[1] else (2 if "built_light" in l[1] else 1)
+		if "built_feast" in l[1]:
+			st.quests["nine"] = 4
+		st.tracked = "nine" if not "built_feast" in l[1] else "main"
+		to(l[2], l[4], l[5])
+		await wait(2.4 if l[2] == "street" else 1.2)
+		if l[6] != "":
+			main.open_menu(l[6])
+			main.menu.cursor = l[7]
+			main.menu.fill()
+			await wait(0.2)
+		await snap(l[0])
+	for who: String in ["dot", "button"]:
+		if not wants(who + "_talk"):
+			continue
+		for f: String in lit:
+			st.flags[f] = true
+		st.flags.erase("met_" + who)
+		st.minute = 480.0
+		to("bunker", Vector2(752, 268), "right")
+		await wait(0.4)
+		for t: Node in main.zone.things:
+			if t.id == who:
+				main.talk_to(t)
+		await wait(0.5)
+		main.talk.say_yes()
+		main.talk.say_yes()
+		await wait(1.2)
+		await snap(who + "_talk")
+		main.talk.open = false
+	if wants("feast"):
+		for f: String in all:
+			st.flags[f] = true
+		st.flags.erase("built_feast")
+		st.quests["nine"] = 3
+		st.minute = 900.0
+		st.tally["engine"] = 61
+		st.tally["cook"] = 38
+		to("bunker", Vector2(802, 306), "right")
+		main.build_work("feast")
+		await wait(3.2)
+		await snap("feast")
+		for i: int in 10:
+			await wait(0.2)
+			main.talk.say_yes()
+			if main.talk.open and i in [1, 4, 6]:
+				await wait(0.55)
+				await snap("feast_%s" % main.talk.who)
+			main.talk.say_yes()
+		await wait(3.4)
+		await snap("last_page")
+		main._wake(false)
+		await wait(2.6)
+		await snap("morning_after")
+		main.talk.open = false
+	var was: RefCounted = st.get_script().from_dict(old)
+	for f: String in st.FIELDS:
+		st.set(f, was.get(f))
 
 
 ## Each of them as it goes about its business, laid out before him.

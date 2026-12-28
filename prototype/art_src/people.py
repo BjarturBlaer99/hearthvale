@@ -1,4 +1,4 @@
-"""The crew: Tilda, Old Bram, Pip, Hazel, Soot and Fern, drawn by future.py. And the hens of the garden.
+"""The crew: Tilda, Old Bram, Pip, Hazel, Soot, Fern, Dot and Button, drawn by future.py. And the hens of the garden.
 Each stands on two feet at (28, 50) of a 56x56 frame, as he does. people.json names the pictures and says where
 the paws are in those that hold something."""
 import json
@@ -29,10 +29,11 @@ def speaks(c, x, y, tongue="a84f50"):
 # ---- each of the crew: how they stand, walk, work, fight, sit and sleep
 
 WAYS = ("down", "up", "side")
-CREW = {"tilda": fu.tilda, "bram": fu.bram, "pip": fu.pip, "hazel": fu.hazel, "soot": fu.soot, "fern": fu.fern}
-WIDE = {"tilda": 3, "bram": 0, "pip": -1, "hazel": 1, "soot": 0, "fern": 0}
-MOUTH = {"tilda": (27, 23), "bram": (27, 25), "pip": (27, 28), "hazel": (27, 25), "soot": (27, 25), "fern": (27, 25)}
-SAYS = {"tilda": ((14, 34), (44, 33)), "bram": ((12, 32), (39, 38)), "pip": ((13, 29), (42, 31)), "hazel": ((13, 33), (43, 32)), "soot": ((15, 35), (41, 34)), "fern": ((13, 32), (43, 32))}
+CREW = {"tilda": fu.tilda, "bram": fu.bram, "pip": fu.pip, "hazel": fu.hazel, "soot": fu.soot, "fern": fu.fern, "dot": fu.dot, "button": fu.button}
+WIDE = {"tilda": 3, "bram": 0, "pip": -1, "hazel": 1, "soot": 0, "fern": 0, "dot": -1, "button": -1}
+LOW = {"pip": 3, "dot": 5, "button": 5}                    # a short cat's paws hang lower
+MOUTH = {"tilda": (27, 23), "bram": (27, 25), "pip": (27, 28), "hazel": (27, 25), "soot": (27, 25), "fern": (27, 25), "dot": (27, 32), "button": (27, 32)}
+SAYS = {"tilda": ((14, 34), (44, 33)), "bram": ((12, 32), (39, 38)), "pip": ((13, 29), (42, 31)), "hazel": ((13, 33), (43, 32)), "soot": ((15, 35), (41, 34)), "fern": ((13, 32), (43, 32)), "dot": ((14, 36), (42, 36)), "button": ((16, 40), (41, 35))}
 NAMES = ["rest", "breathe", "blink", "speak"] + ["walk_%d" % k for k in range(6)] + ["work_0", "work_1", "swing_0", "swing_1", "swing_2", "aim", "hurt", "sit", "sit_blink"]
 WALK = ((4, 0, -4, 0), (1, 0, -1, 3), (-2, 0, 2, 3), (-4, 0, 4, 0), (-1, 3, 1, 0), (2, 3, -2, 0))
 
@@ -47,7 +48,11 @@ def seated(who, way, shut):
     """Down on the ground, feet out before them, paws on their knees."""
     fn, w = CREW[who], WIDE[who]
     hands = {"down": ((21 - w, 39), (35 + w, 39)), "up": ((19 - w, 39), (37 + w, 39)), "side": (None, (34, 37))}[way]
-    c = lowered(fn(way, hands=hands, shut=shut, sits=True, hem=42), 8)
+    if who in ("dot", "button"):                         # already near the ground
+        hands = {"down": ((22 - w, 42), (34 + w, 42)), "up": ((20 - w, 42), (36 + w, 42)), "side": (None, (34, 40))}[way]
+        c = lowered(fn(way, hands=hands, shut=shut, sits=True, hem=44), 6)
+    else:
+        c = lowered(fn(way, hands=hands, shut=shut, sits=True, hem=42), 8)
     if way == "down":
         boot = ("a8412f", "d06a4c", "6f2a24") if who == "pip" else ("3a3640", "56525e", "26232c")
         for x in (20 - w, 30 + w):
@@ -62,7 +67,7 @@ def part(c, fn):
 def poses(who):
     """Every picture of one of them: three ways, in the order of NAMES. And where the paws are in each."""
     fn = CREW[who]
-    low = 3 if who == "pip" else 0                       # a short cat's paws hang lower
+    low = LOW.get(who, 0)
     w = WIDE[who]
     out, paws = {}, {}
 
@@ -137,13 +142,21 @@ def asleep(who, k):
     elif who == "fern":
         head = fu.head_down(fu.CREAM_, None, True)
         col = ("4f8a68", "80bc90", "356048")
+    elif who == "dot":
+        head = fu.head_down(fu.WHITE_, None, True, 1)
+        head.rect(16, 4, 19, 7, "50505e")
+        head.dots([(16, 4), (19, 7)], fu.WHITE_["F"])
+        col = ("58a0a0", "8ed0c8", "3a6a70")
+    elif who == "button":
+        head = fu.head_down(fu.GREY, None, True, 1)
+        col = ("a86a3a", "d89a5c", "744424")
     elif who == "tilda":
         head = fu.head_down(dict(fu.ORANGE), dict(fu.BLACK_, W="f8f8f4", S="c9d0cc"), True)
         col = ("9c4a3a", "cc7a5c", "6c2f2a")
     else:
         head = fu.head_down(fu.SILVER, None, True)
         col = ("3f6a7a", "6f9cac", "2a4854")
-    c.blit(head, 9, 1)
+    c.blit(head, 9, 0 if who in ("dot", "button") else 1)
     if who == "bram":
         part(c, lambda m: (m.poly([(12, 13), (17, 16), (22, 14), (27, 16), (32, 13), (30, 20), (22, 24), (14, 20)], "f4f4ee"), m.line([(18, 18), (20, 21)], "d2d6d8"), m.line([(26, 18), (24, 21)], "d2d6d8")))
         c.dots([(21, 12), (22, 12)], "dc7a72")

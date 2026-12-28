@@ -170,7 +170,36 @@
    }
   ],
   "end": [
-   "give:coin:50"
+   "give:coin:50",
+   "quest:nine"
+  ]
+ },
+ "nine": {
+  "name": "A Home for Nine",
+  "steps": [
+   {
+    "id": "sun",
+    "text": "The plan has one part left, and it begins when the garden's sun shines. Take the core back from the Tall One, and set it in the machine sun.",
+    "done": "flag:sun_wound"
+   },
+   {
+    "id": "works",
+    "text": "The last part of the plan: a light over the great door, and a school. Bring home what they need, and build them.",
+    "done": "flag:built_light&flag:built_school"
+   },
+   {
+    "id": "cats",
+    "text": "A light over the door is seen from a long way off. Sleep, and see who comes to the door.",
+    "done": "flag:met_dot&flag:met_button"
+   },
+   {
+    "id": "feast",
+    "text": "Nine cats, and one table. Bring 2 pies, 2 stews, 2 soups, 2 loaves and 5 blossoms to the plan table, and lay it.",
+    "done": "flag:built_feast"
+   }
+  ],
+  "end": [
+   "give:coin:100"
   ]
  }
 }

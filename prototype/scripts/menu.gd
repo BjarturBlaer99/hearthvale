@@ -187,18 +187,18 @@ func _make(what: String, r: Dictionary) -> void:
 func _work(id: String) -> void:
 	var st: State = main.st
 	match PlanPage.button_word(st, id):
-		"Build it":
-			main.build_work(id)
 		"Choose this":
 			st.plan = id
 			Sound.play("quest")
 			_say("Chosen. Go and find what it needs.", true)
-		_:
+		"":
 			Sound.play("nope")
 			if st.plan == id:
 				_say(st.shortage(State.work_data(id)["needs"]))
-			elif not State.work_data(id).has("hand") and not State.work_data(id).get("later", false):
+			elif not State.work_data(id).has("hand"):
 				_say(st.why_not_work(id))
+		_:
+			main.build_work(id)
 
 
 func _fill_pot(st: State) -> void:

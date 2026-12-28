@@ -13,7 +13,10 @@ var title: Title
 var fade: ColorRect
 var fading: bool = false
 var frozen: float = 0.0
+## The feast is on, and how long its last page has been up (less than nothing: it is not).
+var feasting: bool = false
 var end_card: float = -1.0
+var last_page: LastPage
 var store_thing: Thing
 var checked: float = 0.0
 
@@ -40,6 +43,9 @@ func _ready() -> void:
 	menu = Menu.new()
 	menu.main = self
 	high.add_child(menu)
+	last_page = LastPage.new()
+	last_page.main = self
+	high.add_child(last_page)
 	fade = ColorRect.new()
 	fade.color = Color(0, 0, 0, 0)
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -50,14 +56,15 @@ func _ready() -> void:
 
 ## Whether he is free to move about.
 func playing() -> bool:
-	return zone != null and not title.open and not menu.is_open() and not talk.open and not fading and end_card < 0.0 and not (zone is ZoneStreet and (zone as ZoneStreet).building)
+	return zone != null and not title.open and not menu.is_open() and not talk.open and not fading and not feasting and not (zone is ZoneStreet and (zone as ZoneStreet).building)
 
 
 func _process(delta: float) -> void:
 	if zone == null or title.open:
 		return
 	frozen = maxf(0.0, frozen - delta)
-	zone.process_mode = PROCESS_MODE_DISABLED if frozen > 0.0 or menu.is_open() or talk.open or fading else PROCESS_MODE_INHERIT
+	zone.process_mode = PROCESS_MODE_DISABLED if frozen > 0.0 or menu.is_open() or ((talk.open or fading) and not feasting) else PROCESS_MODE_INHERIT
+	hud.visible = not feasting
 	if playing():
 		if st.tick(delta):
 			zone.hero.fall()
@@ -81,6 +88,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		title.handle(e)
 	elif talk.open:
 		talk.handle(e)
+	elif feasting:
+		if end_card >= 0.0 and last_page.read() and ((e is InputEventMouseButton and e.pressed) or ["yes", "use", "attack", "pause", "pack"].any(func(a: String) -> bool: return e.is_action_pressed(a))):
+			_wake(false)
 	elif zone != null and zone is ZoneStreet and (zone as ZoneStreet).building:
 		_build_input(e, zone as ZoneStreet)
 	elif zone != null:
@@ -313,6 +323,9 @@ func build_work(id: String) -> void:
 		return
 	menu.kind = ""
 	menu.back_to = ""
+	if State.work_data(id).has("scene"):
+		_hold_feast(State.work_data(id)["scene"])
+		return
 	fading = true
 	await _fade_to(1.0, 0.4)
 	for i: int in 3:
@@ -326,6 +339,24 @@ func build_work(id: String) -> void:
 	hud.place = State.work_data(id)["name"]
 	hud.place_left = 2.4
 	say_lines(State.work_data(id)["done"])
+
+
+## The last thing on the plan: all nine at one table under the tree, a word from each, and the last page. Then he
+## sleeps, and goes on in the morning.
+func _hold_feast(words: Array) -> void:
+	fading = true
+	await _fade_to(1.0, 0.7)
+	feasting = true
+	# in the last of the machine sun's day, however late it was
+	st.minute = 1080.0
+	_build("garden", "feast")
+	Sound.play("solved")
+	await _fade_to(0.0, 1.0)
+	fading = false
+	await get_tree().create_timer(1.6).timeout
+	talk.scene(words, func() -> void:
+		end_card = 0.0
+		Sound.play("heart_get"))
 
 
 func ask_sleep() -> void:
@@ -349,6 +380,8 @@ func _wake(collapsed: bool) -> void:
 		return
 	fading = true
 	await _fade_to(1.0, 0.7)
+	feasting = false
+	end_card = -1.0
 	var lines: Array[String] = st.sleep(collapsed)
 	_build("bunker", "")
 	Game.save_game()

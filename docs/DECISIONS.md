@@ -3104,3 +3104,20 @@ choices, not their approval, and theirs to change.**
 - **Both come the morning after their work,** as Hazel did, and wait at the door until they are spoken to.
 - **Whoever sits down is up in half the time once there is a sick bed,** as shown ("up sooner").
 - **Saves go to version 4,** so that a game with the first part done is given the new errand.
+
+## 2026-12-28 — The light, the school and the feast (step 3 of the cat world, the last piece of three)
+
+The user, asked whether to build it: "Build the last group". **What follows are working choices, not their approval, and
+theirs to change.**
+- **The light works at the tram, by night only.** By day the street is as the user knows it. A stray runs from it as a
+  beaten one does; nothing is hurt by it.
+- **The Tall One walks past it,** as past the ward beacons, or a lamp would take the sting out of the last fight.
+- **Dot and Button come together, a morning after the light,** and do no work. A shelter puts everybody to use; a home has
+  room for two who only play and learn.
+- **Pip's lessons cost him nothing:** what he was asked to do is done all the same, so a school is never a loss.
+- **The feast is laid from the plan table and comes last of all.** It waits for the light, the school and all nine, so nobody
+  can be missing from the ending.
+- **It is always held as the sun's day ends,** however late he lays the table, so it looks as the picture did.
+- **Nothing is lost by the feast.** Nobody eats from the pot that night, whoever was hungry is fed, and play goes on.
+- **The last page tells what he did,** not a grade: how many cats, which day, wild things driven off, dishes cooked.
+- **Saves go to version 5,** so that a game with the second part done is given the new errand.

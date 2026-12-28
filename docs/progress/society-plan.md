@@ -1,7 +1,7 @@
 # A goal, and a loop that serves it (2026-12-28)
 
-Step 3 of `cat-world-plan.md`. **The first two of its three pieces are built** (told at the end), on
-the user's "With the food pot" and "Build the next group". The third waits for their word. The user, after a short look at step 2: "it looks good and feels good but lets focus on the gameplay what is the
+Step 3 of `cat-world-plan.md`. **All three of its pieces are built** (told at the end), on the user's "With the food
+pot", "Build the next group" and "Build the last group". The user, after a short look at step 2: "it looks good and feels good but lets focus on the gameplay what is the
 goal of the game and what is the game loop?"; and of the proposal below: "Yes, draw it up". From the story they asked for:
 "the goal of the game is to restore society and it begins inside the bunker". **The works, costs, names and numbers are
 working choices, theirs to change.**
@@ -128,3 +128,35 @@ without their having played that; what they say of either may turn both. Picture
 - The forge has the old furnace's sound, the three bangs the workbench's, and the two new voices are the old one at other
   pitches.
 - A crop that is half grown when the sun comes up may be ripe at once.
+
+## The third piece as built: A Home (2026-12-28)
+The user, asked "Shall I build the last group next?": "Build the last group". Built as shown in the table and the pictures
+above. Pictures of the game: `cat-world/step-3/built/`. **How it is done is working choices, theirs to change.**
+
+- **The third part opens** when the forge, the closed room and the sun stand. An errand, "A Home for Nine", tells of it, and
+  gives 100 chits when it is done.
+- **The light over the door** (5 glass, 3 copper bars, 8 chips, 10 power cells): a lamp over the great door, seen from inside
+  and out in the street, where it lights his end of the road and throws a beam past the roofs. When night falls the strays
+  this side of the fallen tram run off, the rest keep to their own end, and what comes after him stops at the tram. The Tall
+  One minds it no more than it minds the ward beacons.
+- **Dot and Button** are at the great door the next morning. Spoken to, they move in: two of the four new beds, a place by
+  the pot and one under the tree. They are small and do no work. Until there is a school they play in the garden by day.
+- **The school** (24 wood, 3 nova bars, 30 fibre, 30 scrap) fills the empty half of the fourth room: a lit board, books, a low
+  table. All four skills grow twice as fast. Dot and Button are at the table by day, and Pip teaches them from two to five;
+  what he was asked to do is still in the box in the morning.
+- **The feast** (2 pies, 2 stews, 2 soups, 2 loaves, 5 blossoms) is laid at the plan table once all nine are at home and
+  spoken to, last of all. It is the ending: the long table under the tree, a word from each of them, then a last page with
+  the name, how many cats, which day, and what he has done. He sleeps, and play goes on the next morning. Nobody touches the
+  pot that night, the coloured lights stay in the garden, and each of the crew has something to say of it.
+- **Food for nine,** reckoned over 28 days, 400 games each: who searches half the street and grows nothing goes hungry 18
+  nights; three beds of turnips without the sun, 7; under the sun, none.
+- **Saves** are version 5. A game with the first two parts done is given the new errand.
+
+### Known to be wrong, or left
+- Nobody has played any of the three pieces by hand. The script takes about ten days over this one, most of them waiting
+  for two pumpkins.
+- By the end the garden grows far more turnips than nine can eat: the script had forty left over.
+- Of an evening nine sit close together round the pot.
+- Dot and Button don't come along outside, do no work, and say few things.
+- The lamp and the school are built with the workbench's sound, the feast has the sound of something solved, and there is no
+  music of its own for it.

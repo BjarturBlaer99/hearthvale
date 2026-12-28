@@ -7,6 +7,9 @@ const DOOR := Vector2(304, 246)
 const LOT := Rect2(24, 460, 1872, 96)
 const NIGHT := Color(0.34, 0.38, 0.62)
 const CLOCK_AT := Vector2(1660, 366)
+## The lamp over his door, and how far it holds what walks by night: as far as the fallen tram.
+const LAMP := Vector2(304, 152)
+const LIGHT_END := 946.0
 ## The signs and the burned places that give light of their own, and its colour (art_src/street.py draws them).
 const SHINING: Array = [[52, 186, 62, "9d6bf0"], [304, 176, 66, "ffc060"], [454, 186, 62, "ff7ab0"], [531, 186, 60, "6fe8f0"], [753, 186, 62, "ffb060"], [891, 186, 60, "80f0a0"], [1337, 190, 74, "6fe8f0"], [1462, 187, 62, "ffb060"], [1846, 186, 60, "9d6bf0"],
 	[127, 112, 48, "ff7ab0"], [829, 110, 48, "6fe8f0"], [1167, 108, 48, "9d6bf0"], [1414, 106, 48, "ff7ab0"], [742, 398, 52, "a0f070"], [212, 388, 46, "a0f070"], [1290, 410, 56, "a0f070"], [1690, 330, 50, "a0f070"]]
@@ -26,6 +29,8 @@ var time: float = 0.0
 var sky: Node2D
 var night_sky: Sprite2D
 var glow: Sprite2D
+## What the lamp over his door throws up past the roofs, by night.
+var beam: Sprite2D
 
 
 func clock_awake() -> bool:
@@ -51,6 +56,8 @@ func build() -> void:
 	_props()
 	_finds()
 	_door()
+	if st.is_built("light"):
+		_build_light()
 	_land()
 	# the sun core waits where the Tall One fell, whatever became of him that night
 	if st.flags.has("clock_beaten") and not st.flags.has("sun_wound") and st.count("spring") == 0 and not st.lying.get(key, []).any(func(l: Array) -> bool: return l[0] == "spring"):
@@ -258,6 +265,20 @@ func _door() -> void:
 		main.go("bunker", "street")
 
 
+func _build_light() -> void:
+	for n: String in ["door_beam", "door_lamp"]:
+		var s: Sprite2D = Sprite2D.new()
+		s.texture = Art.tex("props/" + n)
+		s.centered = false
+		s.position = LAMP - Art.prop_foot(n)
+		s.z_index = -8
+		s.material = Art.bright_material()
+		under.add_child(s)
+		if n == "door_beam":
+			beam = s
+	light(LAMP + Vector2(0, 90), 430.0, Color(0.98, 0.84, 0.62))
+
+
 func entered(_from: String) -> void:
 	st.flags["outside"] = true
 	hero.position = DOOR + Vector2(0, 12)
@@ -267,6 +288,10 @@ func entered(_from: String) -> void:
 # ------------------------------------------------------------ what walks there
 
 func _spawn() -> void:
+	if held_off():
+		for f: Foe in foes.duplicate():
+			if f.kind != "clock" and f.position.x < LIGHT_END:
+				f.turn_back(LIGHT_END)
 	var list: Array = [["s1", "sweeper", 170, 360], ["s2", "sweeper", 1210, 380], ["s3", "sweeper", 1540, 380], ["r1", "ram", 1740, 400]]
 	if st.is_night():
 		list.append_array([["m1", "moth", 640, 330], ["m2", "moth", 1120, 350], ["m3", "moth", 1580, 330], ["s4", "sweeper", 720, 410], ["s5", "sweeper", 90, 480], ["r2", "ram", 1330, 500]])
@@ -278,7 +303,7 @@ func _spawn() -> void:
 				foes.erase(f)
 				f.queue_free()
 	for l: Array in list:
-		if clocks and float(l[2]) > 1250.0:
+		if (clocks and float(l[2]) > 1250.0) or (held_off() and float(l[2]) < LIGHT_END):
 			continue
 		if st.is_gone("foe:" + l[0]) or foes.any(func(f: Foe) -> bool: return f.id == l[0]):
 			continue
@@ -300,9 +325,19 @@ func foe_gone(f: Foe) -> void:
 		drop("key", 1, f.position + Vector2(0, 8))
 
 
+## With a lamp over his door nothing wild comes nearer than the fallen tram by night, but for the Tall One.
+func held_off() -> bool:
+	return st.is_built("light") and st.is_night()
+
+
+## How far something may have come that was at one place along the street and would be at another.
+func hold_back(was: float, now: float) -> float:
+	return now if now >= LIGHT_END or not held_off() else maxf(now, minf(was, LIGHT_END))
+
+
 ## Ward beacons hold all but the Tall One off after dark, and so does his own door.
 func fire_push(p: Vector2) -> Vector2:
-	var away: Vector2 = Vector2.ZERO
+	var away: Vector2 = Vector2(3, 0) if held_off() and p.x < LIGHT_END else Vector2.ZERO
 	for f: Vector2 in (fires if st.lamps_lit() else []) + [DOOR]:
 		var d: float = p.distance_to(f)
 		var r: float = 112.0 if f != DOOR else 70.0
@@ -522,13 +557,15 @@ func _process(delta: float) -> void:
 	set_dark(dark, NIGHT)
 	night_sky.modulate.a = dark
 	glow.modulate.a = dark * (0.93 + 0.07 * sin(time * 5.0))
+	if beam != null:
+		beam.modulate.a = dark * (0.92 + 0.08 * sin(time * 1.3))
 	if hero.lamp == null and st.count("lantern") > 0:
 		hero.lamp = light(Vector2(0, -16), 84.0, Color(1.16, 1.02, 0.8), false, hero)
 	if st.is_night() != was_night:
 		was_night = st.is_night()
 		_spawn()
 		if was_night:
-			st.news.emit("Night. More wild things are walking.", "")
+			st.news.emit("Night. More wild things are walking." if not held_off() else "Night. Your lamp is lit: nothing wild comes past the tram.", "")
 			Sound.play("boss_die", 1.8)
 	if building and ghost != null:
 		var list: Array = main.placeables()

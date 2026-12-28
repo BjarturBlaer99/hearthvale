@@ -195,6 +195,15 @@
       "b8ecf6",
       "4a9ac4"
      ]
+    },
+    "teach": {
+     "name": "Teaching the young ones",
+     "at": [
+      "bunker",
+      1198,
+      256,
+      "down"
+     ]
     }
    },
    "stove": [
@@ -220,7 +229,12 @@
     113,
     38,
     29
-   ]
+   ],
+   "lessons": {
+    "job": "teach",
+    "from": 840,
+    "to": 1020
+   }
   },
   "hazel": {
    "comes": {
@@ -401,6 +415,128 @@
     198,
     22,
     45
+   ]
+  },
+  "dot": {
+   "comes": {
+    "after": "light",
+    "line": "Two young ones were asleep against the great door this morning, right under the light."
+   },
+   "hp": 4,
+   "job": "play",
+   "jobs": {
+    "play": {
+     "name": "Playing in the garden",
+     "at": [
+      "garden",
+      420,
+      298,
+      "right"
+     ]
+    },
+    "learn": {
+     "name": "At the school",
+     "at": [
+      "bunker",
+      1166,
+      290,
+      "right"
+     ]
+    }
+   },
+   "lessons": {
+    "job": "learn"
+   },
+   "door": [
+    "bunker",
+    778,
+    264,
+    "down"
+   ],
+   "stove": [
+    "bunker",
+    48,
+    312,
+    "up"
+   ],
+   "tree": [
+    "garden",
+    298,
+    338,
+    "up"
+   ],
+   "bed": [
+    "bunker",
+    1096,
+    288,
+    "left"
+   ],
+   "lies": [
+    1007,
+    198,
+    22,
+    45
+   ]
+  },
+  "button": {
+   "comes": {
+    "after": "light",
+    "line": "They say that they saw it from the other side of the city, and ran."
+   },
+   "hp": 4,
+   "job": "play",
+   "jobs": {
+    "play": {
+     "name": "Playing in the garden",
+     "at": [
+      "garden",
+      448,
+      300,
+      "left"
+     ]
+    },
+    "learn": {
+     "name": "At the school",
+     "at": [
+      "bunker",
+      1230,
+      290,
+      "left"
+     ]
+    }
+   },
+   "lessons": {
+    "job": "learn"
+   },
+   "door": [
+    "bunker",
+    797,
+    267,
+    "down"
+   ],
+   "stove": [
+    "bunker",
+    138,
+    308,
+    "left"
+   ],
+   "tree": [
+    "garden",
+    340,
+    340,
+    "up"
+   ],
+   "bed": [
+    "bunker",
+    1104,
+    304,
+    "left"
+   ],
+   "lies": [
+    1007,
+    230,
+    22,
+    3
    ]
   }
  }

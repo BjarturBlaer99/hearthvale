@@ -435,6 +435,55 @@ def fern(way="down", hands=None, **kw):
     return person(way, CREAM_, coat, hands=hands, dress=dress, wear=wear, **kw)
 
 
+def small_one(way, pal, coat, dress=None, wear=None, hands=None, **kw):
+    """One of the two who are not grown yet: all head, in a coat down to the boots."""
+    kw.setdefault("hem", 46)
+    return person(way, pal, coat, wide=-1, short=9, ears=1, hands=hands, dress=dress, wear=wear, **kw)
+
+
+def dot(way="down", hands=None, **kw):
+    """Dot: white, but for the one dark spot she is called after, in a coat of the blue-green of the old pools."""
+    coat = ("58a0a0", "8ed0c8", "3a6a70")
+
+    def dress(c, T):
+        if way == "down":
+            c.dots([(30, T + 5), (30, T + 8)], "f4f0de")
+        elif way == "up":
+            c.h_(23, 33, T + 7, "3a6a70")
+
+    def wear(c, x, y):
+        if way == "side":
+            c.rect(x + 7, y + 3, x + 10, y + 5, "50505e")
+            c.dots([(x + 7, y + 3), (x + 10, y + 5)], WHITE_["F"])
+        else:
+            a = x + (16 if way == "down" else 6)
+            c.rect(a, y + 3, a + 3, y + 6, "50505e")
+            c.dots([(a, y + 3), (a + 3, y + 6)], WHITE_["F"])
+        w = 12 if way == "side" else 16
+        part(c, lambda m: (m.rect(x + 5, y + 17, x + 5 + w, y + 18, "8ed0c8"), m.h_(x + 6, x + 4 + w, y + 18, "3a6a70")))
+    return small_one(way, WHITE_, coat, dress, wear, hands, **kw)
+
+
+def button(way="down", hands=None, **kw):
+    """Button: grey, in a coat cut down from a big one, with the one big button it had."""
+    coat = ("a86a3a", "d89a5c", "744424")
+
+    def dress(c, T):
+        if way == "down":
+            part(c, lambda m: m.rect(27, T + 4, 30, T + 7, "f2c458"))
+            c.dots([(28, T + 5), (29, T + 6)], "744424")
+            c.dots([(27, T + 4), (28, T + 4)], "fff0a8")
+        elif way == "up":
+            c.box(24, T + 4, 27, T + 7, "8a5a4a", "744424")
+        else:
+            c.rect(31, T + 5, 33, T + 7, "f2c458")
+
+    def wear(c, x, y):
+        w = 12 if way == "side" else 16
+        part(c, lambda m: (m.rect(x + 5, y + 17, x + 5 + w, y + 18, "d89a5c"), m.h_(x + 6, x + 4 + w, y + 18, "744424")))
+    return small_one(way, GREY, coat, dress, wear, hands, **kw)
+
+
 def townscat(pal, coat, way="down", right=None, scarf=None, **kw):
     """Somebody who came in later."""
     def wear(c, x, y):

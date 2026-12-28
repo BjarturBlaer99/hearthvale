@@ -137,18 +137,103 @@
   },
   "light": {
    "name": "The light over the door",
-   "later": true,
-   "about": "One light, over the great door, to be seen all over the city."
+   "short": "The light",
+   "needs": {
+    "glass": 5,
+    "copper_bar": 3,
+    "part": 8,
+    "coal": 10
+   },
+   "about": "One lamp over the great door, to be seen all over the city. By night nothing wild comes nearer than the fallen tram.",
+   "who": "Somebody may be looking for a light.",
+   "stand": [
+    778,
+    250,
+    "up"
+   ],
+   "done": [
+    "You throw the switch. Out in the street everything that was creeping about stops, and looks up.",
+    "It is gold, and it doesn't flicker. Whoever is out there in the dark can see now that somebody is at home."
+   ]
   },
   "school": {
    "name": "The school",
-   "later": true,
-   "about": "A lit board, a low table and some books, for whoever is young enough."
+   "needs": {
+    "wood": 24,
+    "iron_bar": 3,
+    "fibre": 30,
+    "scrap": 30
+   },
+   "about": "A lit board, a low table and some books, in the fourth room. Whatever you do, you grow better at it twice as fast: all four skills.",
+   "stand": [
+    1146,
+    296,
+    "right"
+   ],
+   "done": [
+    "The board hums, and a fish made of light swims up onto it.",
+    "There is a great deal to learn, and now there is somewhere to do it. All four of your skills grow twice as fast."
+   ]
   },
   "feast": {
    "name": "The feast",
-   "later": true,
-   "about": "Everybody at one table, under the cherry tree."
+   "needs": {
+    "pie": 2,
+    "stew": 2,
+    "soup": 2,
+    "bread": 2,
+    "blossom": 5
+   },
+   "about": "Everybody at one table, under the cherry tree. It is the last thing on the plan, and the one the rest was for.",
+   "who": "Tilda knows bread and Pip knows pie, and both tell their friends.",
+   "all": true,
+   "button": "Lay the table",
+   "scene": [
+    [
+     "",
+     "Two old doors laid end to end, and a clean sheet. It took all nine of you to get it down the green stairs."
+    ],
+    [
+     "hazel",
+     "Sit, sit. Nobody gets up from my table hungry. I've waited a long time to say that to this many."
+    ],
+    [
+     "pip",
+     "I'm having pie. And then I'm having PIE."
+    ],
+    [
+     "tilda",
+     "Every tin I ever counted, I counted for a day like this. I'm not counting today."
+    ],
+    [
+     "soot",
+     "There are nine of us and nine places. I looked twice."
+    ],
+    [
+     "dot",
+     "Is it going to be like this every day?"
+    ],
+    [
+     "button",
+     "Can we do it again tomorrow?"
+    ],
+    [
+     "bram",
+     "That night I stood by the door and counted who had come in. It wasn't enough. Look at them now, little one. Count them."
+    ],
+    [
+     "fern",
+     "When the lamps went we used to sing, so that everybody could find the beds. ...I think I remember how it goes."
+    ],
+    [
+     "",
+     "She sings, and Old Bram knows the second verse. The blossom comes down into the soup, and nobody minds."
+    ]
+   ],
+   "last": [
+    "Once it was four cats, and a sun that had gone out. Now it is a home.",
+    "The city is still up there, and so is everybody who hasn't seen the light yet."
+   ]
   }
  }
 }

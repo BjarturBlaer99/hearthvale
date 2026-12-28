@@ -58,7 +58,7 @@ weapons of the far future are in. The rest of that list still holds.
 1. The new story, people, enemies, things and street, in the three zones there are. The player's save (day 2)
    must still load.
 2. The crew living in the bunker, their work, and the one who comes along.
-3. The plan table, the works and the new ending. Drawn up in `society-plan.md`; not built.
+3. The plan table, the works and the new ending (`society-plan.md`). Built.
 4. New places for missions, one at a time.
 
 Each step ends with every check passing, pictures shown, and the user's word before the next.
@@ -112,10 +112,12 @@ The plan is `crew-plan.md`; pictures of the game are in `cat-world/step-2/`. **H
 - Shock charges don't hurt the crew. Only strays go for them, not the shardback, the shimmer or the Tall One.
 - The bunker's rooms are the old ones, but for Tilda's shelves and the box: step 3 rebuilds them.
 
-## Step 3, begun
+## Step 3 as built
 The plan is `society-plan.md`: a goal, a home for nine and a feast, and a loop that serves it. The user chose it "With the
-food pot". Its first piece, the plan table, the water, the kitchen with Hazel and the pot, is built and told there, and
-so is the second: the star forge with Soot, the closed room with Fern, and the sun as a part of the plan.
+food pot". It came in three pieces, all told there: the plan table, the water, the kitchen with Hazel and the pot; on "Build
+the next group" the star forge with Soot, the closed room with Fern, and the sun as a part of the plan; and on "Build the
+last group" the light over the door with Dot and Button, the school, and the feast, which is the new ending. Step 4 waits
+for their word.
 
 ## Known faults in the pictures
 - They are pictures, not the game: how the fights feel is not shown by them.

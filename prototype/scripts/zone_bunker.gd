@@ -7,6 +7,8 @@ const STAIRS := Vector2(440, 350)
 const PLATE := Vector2(250, 300)
 const POT := Vector2(62, 258)
 const TABLE := Vector2(850, 310)
+## The low table of the school, in the fourth room.
+const DESK := Vector2(1198, 290)
 ## Each room, from its left wall to its right, and where its way out to the walkway is.
 const ROOMS: Array = [[12, 310, 158], [310, 590, 440], [590, 930, 779], [930, 1284, 1116]]
 
@@ -17,8 +19,9 @@ var opening: float = -1.0
 var crew_box: Thing
 var pot: Thing
 var beam: Sprite2D
-## The light of the star forge.
+## The light of the star forge, and of the lamp over the great door.
 var glow: Sprite2D
+var lamp_glow: Sprite2D
 var time: float = 0.0
 
 
@@ -73,6 +76,8 @@ func build() -> void:
 	_build_room()
 	if st.is_built("forge"):
 		glow = _lay("props/forge_light", Vector2(192, 172), -8)
+	if st.is_built("light"):
+		lamp_glow = _lay("props/door_glow", Vector2(678, 22), -8)
 	wheel = Sprite2D.new()
 	wheel.texture = Art.piece("wheel", Rect2(0, 0, 48, 48))
 	wheel.position = DOOR
@@ -113,6 +118,10 @@ func _build_room() -> void:
 	floor_rect(1092, 312, 1140, 334)
 	for r: Rect2 in [Rect2(982, 200, 104, 90), Rect2(1090, 200, 58, 30)]:
 		solids[r] = r
+	if st.is_built("school"):
+		var desk: Thing = prop("desk", DESK, Rect2(-26, -20, 52, 20), "Look at the drawings")
+		desk.shadow_half = 26.0
+		desk.on_use = func() -> void: main.say_lines(["A fish. A sun. A round door with two amber eyes, and nine cats in front of it, all of them the same size."])
 
 
 func _bench(id: String, at: Vector2, ground: Rect2, word: String, use: Callable) -> Thing:
@@ -221,13 +230,20 @@ func way_for(from: Vector2, to: Vector2) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	if a != b:
 		if a >= 0:
-			out.append_array([Vector2(ROOMS[a][2], 304), Vector2(ROOMS[a][2], 336)])
+			out.append_array(_round_desk(from) + [Vector2(ROOMS[a][2], 304), Vector2(ROOMS[a][2], 336)])
 		if b >= 0:
-			out.append_array([Vector2(ROOMS[b][2], 336), Vector2(ROOMS[b][2], 304)])
+			out.append_array([Vector2(ROOMS[b][2], 336), Vector2(ROOMS[b][2], 304)] + _round_desk(to))
 	if b == 0:
 		out.append_array(_round_pot(from if out.is_empty() else out[-1], to))
 	out.append(to)
 	return out
+
+
+## Between the way into the fourth room and a place behind the low table there, or at its far end.
+func _round_desk(p: Vector2) -> Array[Vector2]:
+	if p.x < DESK.x - 28.0 or p.x > 1284.0:
+		return []
+	return [Vector2(1156, 262)] if p.y < DESK.y - 20.0 else [Vector2(DESK.x, 306)]
 
 
 ## Nobody walks through the pot: if it is on their way they go round it, on the nearer side.
@@ -328,6 +344,8 @@ func _process(delta: float) -> void:
 		glow.modulate.a = 0.8 + 0.13 * sin(time * 2.6) + 0.07 * sin(time * 7.3)
 		if fmod(time, 0.9) < delta:
 			fx.burst(Vector2(252, 206), ["fff0a8", "ffb43a"], 2, 22.0, 40.0)
+	if lamp_glow != null:
+		lamp_glow.modulate.a = 0.9 + 0.1 * sin(time * 1.3)
 	if opening >= 0.0:
 		opening += delta
 		(wheel.texture as AtlasTexture).region.position.x = (int(opening * 14.0) % 6) * 48

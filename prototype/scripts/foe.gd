@@ -152,6 +152,16 @@ func _flee(delta: float) -> void:
 		queue_free()
 
 
+## The light over his door has come on: a stray runs for it, and the rest keep to their own end of the street.
+func turn_back(from_x: float) -> void:
+	home.x = maxf(home.x, from_x + 100.0)
+	goal = home
+	if kind == "sweeper" and can_be_hit():
+		zone.foes.erase(self)
+		look_right = true
+		set_mode("flee")
+
+
 func set_mode(m: String) -> void:
 	mode = m
 	time = 0.0
@@ -176,6 +186,7 @@ func _process(delta: float) -> void:
 			queue_free()
 		_show()
 		return
+	var was: float = position.x
 	if push.length() > 4.0:
 		position = zone.slide(position, push * delta, half()) if kind != "moth" else position + push * delta
 		push = push.move_toward(Vector2.ZERO, 520.0 * delta)
@@ -191,6 +202,11 @@ func _process(delta: float) -> void:
 		"moth": _moth(delta, to, sees)
 		"ram": _ram(delta, to, sees)
 		"clock": _clock(delta, to, sees)
+	if kind != "clock" and zone is ZoneStreet:
+		var held_at: float = (zone as ZoneStreet).hold_back(was, position.x)
+		if held_at != position.x and mode == "rush":
+			set_mode("skid")
+		position.x = held_at
 	_touch(hero)
 	if kind == "sweeper" and zone.mate != null and zone.mate.standing():
 		_touch_mate(zone.mate)

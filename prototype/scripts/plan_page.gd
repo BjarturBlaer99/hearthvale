@@ -47,7 +47,7 @@ static func button_word(st: State, id: String) -> String:
 	if st.why_not_work(id) != "" and not hand:
 		return ""
 	if st.has_all(State.work_data(id)["needs"]):
-		return "" if hand else "Build it"
+		return "" if hand else str(State.work_data(id).get("button", "Build it"))
 	return "" if st.plan == id else "Choose this"
 
 
@@ -93,7 +93,7 @@ static func _list(menu: Menu, st: State) -> void:
 			menu.draw_rect(Rect2(r.position + Vector2(6, 7), Vector2(5, 5)), Ui.GREEN)
 		var tone: Color = Ui.GREEN if st.is_built(id) else (Ui.TEXT if st.why_not_work(id) == "" or State.work_data(id).has("hand") else Ui.DIM)
 		Ui.text(menu, r.position + Vector2(18, 5), menu.lines[i]["text"], Ui.GOLD if i == menu.cursor else tone)
-		var right: String = "built" if st.is_built(id) else ("chosen" if st.plan == id else "")
+		var right: String = ("built" if not State.work_data(id).has("scene") else "held") if st.is_built(id) else ("chosen" if st.plan == id else "")
 		Ui.right(menu, Vector2(r.end.x - 5, r.position.y + 5), right, Ui.DIM if st.is_built(id) else Ui.GOLD)
 
 
@@ -110,7 +110,7 @@ static func _light(menu: Menu, st: State, chosen: String) -> void:
 
 static func _about(menu: Menu, st: State, id: String) -> void:
 	var w: Dictionary = State.work_data(id)
-	Ui.heading(menu, Vector2(214, 208), w["name"])
+	Ui.heading(menu, Vector2(214, 208), w.get("short", w["name"]))
 	var y: float = Ui.para(menu, Vector2(214, 232), w["about"], 196.0) + 5.0
 	if w.has("who") and not st.is_built(id):
 		y = Ui.para(menu, Vector2(214, y), w["who"], 196.0, Color("9fd8dc")) + 5.0
@@ -118,7 +118,7 @@ static func _about(menu: Menu, st: State, id: String) -> void:
 	if menu.note != "":
 		Ui.para(menu, Vector2(214, maxf(y, 318.0)), menu.note, 200.0, Ui.GREEN if menu.note_good else Ui.RED)
 	if st.is_built(id):
-		Ui.text(menu, Vector2(214, y), "Built.", Ui.GREEN)
+		Ui.text(menu, Vector2(214, y), "Built." if not w.has("scene") else "It was a good evening.", Ui.GREEN)
 		return
 	if why != "":
 		Ui.para(menu, Vector2(214, y), why, 196.0, Ui.GOLD if w.has("hand") else Ui.DIM)

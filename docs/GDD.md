@@ -16,9 +16,7 @@ hopeful.
 
 The story is the user's (2026-12-28; their words are in `docs/progress/cat-world-plan.md`); its names and
 details are working choices. **It is built in four steps, and this part describes what is in the game now, after
-step 2 and the first two of step 3's three pieces.** Still to come, each on the user's word: the last of the works that
-turn the bunker into a home for nine, with a feast for an ending (`docs/progress/society-plan.md`); new places for
-missions.
+step 3** (`docs/progress/society-plan.md`). Still to come, on the user's word: new places for missions, one at a time.
 
 **It looks like the user's three pictures** (`art/pixellab/old-city/concepts/`): one for each zone. Every
 picture is drawn by hand, by script; no PixelLab.
@@ -26,7 +24,7 @@ picture is drawn by hand, by script; no PixelLab.
 ## The three zones
 - **The bunker**, his home: the workshop (stove, the food pot, workbench, furnace), the bunk room (his bunk, the rain
   barrel, a chest, the box the crew fill), the room of the great round door, with Tilda's shelves and the plan table, and,
-  once the rubble is cleared, the closed room with beds and a sick bed. The crew
+  once the rubble is cleared, the closed room with beds, a sick bed and the school. The crew
   live here. A battery crate pushed onto a plate opens the stairs
   to the garden.
 - **The garden**, down the green stairs: a cherry tree under a machine sun that has gone out, 14 beds, a nest
@@ -44,7 +42,9 @@ parts, and a part opens when the one before it stands:
 - **Light and fire:** the star forge (bars at once; Soot, who was a stray, comes to its light and carries things in), the
   closed room (one more heart, beds, and Fern, who mends whoever is hurt), and the garden's sun, which is open from the
   start (crops are ripe a day sooner).
-- **A home:** not built yet.
+- **A home:** the light over the great door (at night nothing wild comes nearer than the fallen tram; Dot and Button, two
+  young ones, see it and come), the school (all four skills grow twice as fast), and the feast, which is the ending: nine
+  cats at one table under the cherry tree. Then play goes on.
 
 **The food pot** (the user: "With the food pot") gives the days their need: each cat eats one portion a night, himself
 among them. If there isn't enough, nobody works until he has filled it; nobody starves. Tins, crops and dishes fill it,
@@ -71,8 +71,8 @@ energy and a tenth of his chits gone (30 at the most).
 - **Finds:** heaps, supply pods and bins to search, beams to cut, ore to mine, the lot to dig, things to gather.
 - **Makes:** 7 dishes, 7 things at the workbench, 2 kinds of bar, and 7 things to set down on the lot.
 - **Has a crew:** Old Bram, who kept the trams flying; Tilda, who keeps the stores; Pip, who is young and
-  found the hens; Hazel, who comes when there is a kitchen, and cooks; Soot, who was a stray; and Fern, who mends the hurt. The
-  last three don't come along outside. A talk and a present a day make friends, and friends teach him dishes. They work by day, sit
+  found the hens; Hazel, who comes when there is a kitchen, and cooks; Soot, who was a stray; Fern, who mends the hurt; and
+  Dot and Button, who are small. The last five don't come along outside. A talk and a present a day make friends, and friends teach him dishes. They work by day, sit
   together in the evening and sleep at night. The first three each do one of two kinds of work, as he asks, and what they made
   lies in a box by his bunk in the morning.
 - **Doesn't go alone:** one of the crew comes along when asked, and does no work that day. Tilda hits hard, Old
@@ -83,7 +83,8 @@ energy and a tenth of his chits gone (30 at the most).
 ## The story
 "The Sun Below": take up the blade, open the garden, grow something, speak to Old Bram, go out, drive off three wild things for Old
 Bram, stop the Tall One, which swallowed the core of the garden's sun, and carry the core down. The machine sun
-comes up under the stone and the cherry tree fills with blossom. Then play goes on. Six errands beside it: a roof that holds, not going alone, Tilda's turnips, Pip's hens, Old Bram's stew, and the strongbox under the
+comes up under the stone and the cherry tree fills with blossom. The plan goes on after it, to the feast. Eight errands
+beside it: a roof that holds, light and fire, a home for nine, not going alone, Tilda's turnips, Pip's hens, Old Bram's stew, and the strongbox under the
 great heap.
 
 **The numbers are in `prototype/data/`.** None of them is settled by the user yet.

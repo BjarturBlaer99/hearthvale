@@ -30,8 +30,8 @@ Read before writing any code:
 - **It is built in four steps** (`cat-world-plan.md`), each shown to them before the next. To "Should I start
   building the game from these pictures?": "Yes, build it". Step 2: "start on the crew in the
   bunker" (`crew-plan.md`). Step 3 (`society-plan.md`): "Yes, draw it up", then, asked whether to build it with or
-  without the crew eating: "With the food pot", and of its second piece "Build the next group". Steps 1 and 2 and the
-  first two of step 3's three pieces are built; the third piece and step 4 wait for their word.
+  without the crew eating: "With the food pot", of its second piece "Build the next group" and of its third "Build the last group".
+  Steps 1 to 3 are built; step 4 waits for their word.
 - **The places:** there are three, from "just have these three zones": the bunker, "the cats home", which "has a
   garden", and "the city is outside the bunker". New places for missions are step 4, one at a time.
 - **It looks like their three pictures** ("make the game look excactly like the images"):
@@ -44,7 +44,8 @@ Read before writing any code:
   where it is from, its size and its licence, and ask.
 - **"Well polished", with "all the mechanics":** a small thing finished rather than a large thing begun.
 - **After a short look at step 2 (2026-12-28,** day 1, the crew met at home, nobody taken along yet): "it looks good
-  and feels good but lets focus on the gameplay what is the goal of the game and what is the game loop?"
+  and feels good but lets focus on the gameplay what is the goal of the game and what is the game loop?" Of step 3, which
+  answers that, they have said nothing yet.
 - They have said nothing yet of the fights for two, the sound, the numbers or the names. **Every
   choice not quoted here is a working choice and theirs to change;** never write down an approval they did not
   give.
@@ -86,10 +87,11 @@ Read before writing any code:
 godot --path prototype
 # After adding or changing a picture, a sound or a script with a class_name
 godot --headless --path prototype --import
-# The rules, the data, the saves, and that everything can be walked to (about 5 s; exit 0 = all well)
+# The rules, the data, the saves, and that everything can be walked to (exit 0 = all well; -- part=1..3 a third of it: the
+# three side by side take about 5 s, one after the other half a minute)
 godot --headless --path prototype --fixed-fps 60 -s res://tests/run_rules.gd
-# The whole game played by script from the title to the end of what is built (about 1.5 min; seed=<n> other luck,
-# part=1..6 a part of it, half a minute at the most: the six can run side by side)
+# The whole game played by script from the title to the end of what is built (about 2 min; seed=<n> other luck,
+# part=1..7 a part of it, half a minute at the most: the seven can run side by side)
 godot --headless --path prototype --fixed-fps 60 -s res://tests/play.gd
 # Pictures (needs a window; or only those named), and how long a frame takes (needs a window)
 godot --path prototype -s res://tests/shots.gd -- <folder> [title street garden ...]
@@ -119,10 +121,15 @@ use `Godot_v4.7.2-stable_win64_console.exe` there for output that can be read. P
   mate is never solid, and comes last when he reaches for something (`Thing.shy`). `comes` in `crew.json` says after
   which work a new one turns up; `State.cats()` is who lives here now.
 - **The works:** what the plan table can build is `data/works.json`; `State.build_work` sets the flag `built_<id>`, and
-  the zone lays its picture (`art/works/`) over the room. `"later": true` is one still to come; a part opens when the one before it stands, but for a
-  work with `"open"`; one with `"hand"` is done elsewhere (the sun, `State.light_sun`). `plan_page.gd` is the screen.
+  the zone lays its picture (`art/works/`) over the room. A part opens when the one before it stands, but for a
+  work with `"open"`; one with `"hand"` is done elsewhere (the sun, `State.light_sun`); one with `"all"` waits for all nine
+  and the rest of the plan, and one with a `"scene"` is played, not built. `plan_page.gd` is the screen.
+- **The feast** is that scene: `Main.feasting` from the laid table to the next morning, `Main.end_card` how long the last page
+  (`last_page.gd`) has been up. The garden seats everybody (`ZoneGarden.GUESTS`, `guest.gd`); `Talk.scene` lets several speak.
+- **The light over the door:** by night `ZoneStreet.hold_back` stops all but the Tall One at `LIGHT_END`, the fallen tram.
 - **Work with a `"to"`** in `crew.json` is carrying: they go from `at` to `to` with a load, and back. `"until"` is where one
-  sleeps before there is a bed for them (`State.bed_of`).
+  sleeps before there is a bed for them (`State.bed_of`). `"lessons"` is what one does for some hours once there is a school:
+  `State.job_of` is what they do just now, `asked_of` what he asked of them and what the box is filled by.
 - **The food pot:** `State.pot`, `put_in_pot`, `_supper`; an item's `fills` is its portions.
 - **`hud.gd`, `menu.gd`, `talk.gd`, `title.gd`** draw the screen; `ui.gd` has the writing and the boxes.
   Every list takes the keys, the wheel and the mouse's pointer. Words over the world lie on a dark band.

@@ -1,6 +1,11 @@
 extends Node
 ## The rules, the data, the saves and the ground, checked without playing. Run by run_rules.gd.
 
+## Which third of them to run (0: all), and what is in the first two.
+var part: int = 0
+const FIRST: Array[String] = ["_crew_at_home", "_works", "_older_save", "_pack", "_bar", "_body", "_beds", "_crafts", "_trade", "_place"]
+const SECOND: Array[String] = ["_comes_along", "_new_home", "_fourth_room", "_menus", "_light_and_fire", "_pot"]
+
 var bad: int = 0
 var good: int = 0
 var game: Node
@@ -24,9 +29,16 @@ func same(got: Variant, want: Variant, text: String) -> void:
 
 func _run() -> void:
 	game = get_node("/root/Game")
-	game.folder = "user://test_rules"
-	for t: Callable in [_pack, _bar, _body, _beds, _crafts, _trade, _place, _finds, _friends, _story, _saves, _data, _words, _ways, _menus, _late, _left_lying, _ram, _stray, _crew_work, _crew_at_home, _comes_along, _pot, _works, _light_and_fire, _new_home, _fourth_room, _older_save, _old_names, _cat_world]:
+	game.folder = "user://test_rules%d" % part
+	var all: Array[Callable] = [_pack, _bar, _body, _beds, _crafts, _trade, _place, _finds, _friends, _story, _saves, _data, _words, _ways, _menus, _late, _left_lying, _ram, _stray, _crew_work, _crew_at_home, _comes_along, _pot, _works, _light_and_fire, _new_home, _fourth_room, _a_home, _lamp_by_night, _school_day, _feast_held, _older_save, _old_names, _cat_world]
+	for t: Callable in all:
+		var name_id: String = t.get_method()
+		if part > 0 and part != (1 if name_id in FIRST else (2 if name_id in SECOND else 3)):
+			continue
+		var was: int = Time.get_ticks_msec()
 		await t.call()
+		if part > 0 and Time.get_ticks_msec() - was > 1500:
+			print("%s took %.1f s" % [name_id, (Time.get_ticks_msec() - was) / 1000.0])
 	print("%d checks, %d faults" % [good + bad, bad])
 	get_tree().quit(mini(1, bad))
 
@@ -637,8 +649,11 @@ func _one(main: Main, who: String) -> Person:
 func _crew_at_home() -> void:
 	for more: Array in [[], ["sun_wound"], ["built_table", "built_water", "built_kitchen", "came_hazel"], ["sun_wound", "built_table", "built_water", "built_kitchen", "came_hazel", "met_hazel"], ["built_table", "built_kitchen", "came_hazel", "met_hazel", "hungry"],
 			["built_forge", "came_hazel", "met_hazel", "came_soot", "met_soot"], ["built_forge", "built_room", "came_hazel", "came_soot", "came_fern"], ["built_forge", "built_room", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern"],
-			["sun_wound", "built_table", "built_kitchen", "built_forge", "built_room", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern"], ["built_table", "built_room", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern", "hungry"]]:
-		for hour: Array in [[600.0, "stores", "strip", "scout"], [600.0, "bake", "darts", "garden"], [1200.0, "stores", "strip", "scout"], [1400.0, "stores", "strip", "scout"]]:
+			["sun_wound", "built_table", "built_kitchen", "built_forge", "built_room", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern"], ["built_table", "built_room", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern", "hungry"], ["built_light", "came_dot", "came_button", "built_room", "came_fern"],
+			["sun_wound", "built_table", "built_kitchen", "built_forge", "built_room", "built_light", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern", "came_dot", "met_dot", "came_button", "met_button"],
+			["sun_wound", "built_table", "built_kitchen", "built_forge", "built_room", "built_light", "built_school", "built_feast", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern", "came_dot", "met_dot", "came_button", "met_button"],
+			["built_table", "built_room", "built_school", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern", "came_dot", "met_dot", "came_button", "met_button", "hungry"]]:
+		for hour: Array in [[600.0, "stores", "strip", "scout"], [900.0, "bake", "darts", "garden"], [1200.0, "stores", "strip", "scout"], [1400.0, "stores", "strip", "scout"]]:
 			game.new_game()
 			var st: State = game.state
 			for f: String in ["took_blade", "plate", "hens", "met_bram"] + more:
@@ -831,9 +846,15 @@ func _works() -> void:
 		var w: Dictionary = State.work_data(id)
 		check(ResourceLoader.exists("res://art/plan/%s.png" % id), "%s is drawn in the plan" % id)
 		check(Ui.fold(w["about"], 196.0).size() <= 7, "what is said of %s fits" % id)
-		check(w.get("later", false) or w.has("hand") or (w.has("needs") and w.has("stand") and w.has("done")), "%s is whole" % id)
+		check(Ui.head.get_string_size(w.get("short", w["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x <= 196.0, "and so does what it is called")
+		check(w.has("needs") and (w.has("hand") or w.has("scene") or (w.has("stand") and w.has("done"))), "%s is whole" % id)
+		for l: Array in w.get("scene", []):
+			check((l[0] == "" or (Db.table("talk").has(l[0]) and Talk.FACE.get(l[0], 9) > 0)) and Ui.fold(l[1], 428.0).size() <= 4, "%s says it, and it fits" % l[0])
 		for n: String in w.get("needs", {}):
 			check(Db.table("items").has(n) and int(Db.item(n)["stack"]) >= int(w["needs"][n]), "%s needs %s, and he can carry it all" % [id, n])
+	for who: String in Db.table("crew")["cats"]:
+		check(Talk.PITCH.has(who) and ZoneGarden.GUESTS.has(who), "%s has a voice and a place at the table" % who)
+	same(int(Db.table("works")["most"]), Db.table("crew")["cats"].size() + 1, "a place for each of them and one for him")
 	var s: State = State.fresh()
 	s.pot = 40
 	same([s.why_not_work("kitchen"), s.why_not_work("table")], ["Mend the plan table first.", ""], "the table comes first")
@@ -847,7 +868,8 @@ func _works() -> void:
 			same(s.count(n), 1, "%s took the %s it needed" % [id, n])
 		check(s.build_work(id) != "", "%s is built once" % id)
 	check(s.build_work("sun") != "" and not s.is_built("sun"), "the sun is set in the garden, not at the table")
-	check(s.why_not_work("light") != "" and s.why_not_work("school") != "" and s.why_not_work("feast") != "", "the third part is still being drawn")
+	for id: String in ["light", "school", "feast"]:
+		check(s.why_not_work(id).contains("Light and fire"), "%s waits for the second part" % id)
 	s.beds[0]["soil"] = "tilled"
 	check(not s.cats().has("hazel") and s.mouths() == 4, "nobody has come yet")
 	var words: Array[String] = s.sleep()
@@ -1016,6 +1038,266 @@ func _fourth_room() -> void:
 	await _free(main)
 
 
+## A game in which the first two parts of the plan stand, and all who came for them have moved in.
+func _seven() -> State:
+	var s: State = State.fresh()
+	s.pot = 40
+	for f: String in ["took_blade", "plate", "met_bram", "met_tilda", "met_pip", "clock_told", "clock_beaten", "sun_wound", "built_table", "built_water", "built_kitchen", "built_forge", "built_room", "came_hazel", "met_hazel", "came_soot", "met_soot", "came_fern", "met_fern", "soot_bed"]:
+		s.flags[f] = true
+	s.quests = {"main": 10, "home": 3, "fire": 2, "nine": 0}
+	s.day = 12
+	s.minute = 600.0
+	return s
+
+
+func _bring_for(s: State, id: String) -> void:
+	for n: String in State.work_data(id)["needs"]:
+		s.pack[n] = int(State.work_data(id)["needs"][n])
+
+
+## The last part of the plan: the light, the two who come for it, the school and the feast.
+func _a_home() -> void:
+	var s: State = _seven()
+	s.flags.erase("sun_wound")
+	s.quests["fire"] = 1
+	s.quests.erase("nine")
+	s.check_quests()
+	same([s.is_done("fire"), s.step_of("nine"), s.why_not_work("light").contains("Light and fire")], [true, "sun", true], "the last part begins when the sun shines")
+	s.flags["sun_wound"] = true
+	s.check_quests()
+	same([s.step_of("nine"), s.why_not_work("light"), s.why_not_work("school")], ["works", "", ""], "and then he may begin with either")
+	check(s.why_not_work("feast").contains("7 of you"), "but the feast is for nine: %s" % s.why_not_work("feast"))
+	_bring_for(s, "light")
+	same([s.build_work("light"), s.count("part"), s.is_built("light"), s.cats().has("dot")], ["", 0, true, false], "the light is on")
+	var words: Array[String] = s.sleep()
+	check(words.any(func(l: String) -> bool: return l.contains("Two young ones")) and s.cats().has("dot") and s.cats().has("button") and s.mouths() == 9, "two come to it in one night: %s" % [words])
+	check(not s.sleep().any(func(l: String) -> bool: return l.contains("Two young ones")), "once")
+	s.minute = 900.0
+	same([s.spot_of("dot"), s.spot_of("button")], ["door", "door"], "they wait by the door")
+	check(s.why_not_work("feast").contains("by the great door"), "and nobody sits down before they have been asked in")
+	s.flags["met_dot"] = true
+	s.flags["met_button"] = true
+	same([s.place_of("dot")[0], s.place_of("button")[0], s.job_of("pip")], ["garden", "garden", "scout"], "by day they play in the garden")
+	var beds: Dictionary = {}
+	for who: String in s.cats():
+		beds[str(s.bed_of(who)["lies"].slice(0, 2))] = who
+	same(beds.size(), 8, "a bed for each of them")
+	# the school
+	s.skills["farm"] = 0
+	s.practise("farm", 2)
+	same(s.skills["farm"], 2, "he learns as he always did")
+	_bring_for(s, "school")
+	same(s.build_work("school"), "", "the school is built")
+	s.practise("farm", 2)
+	s.practise("fight")
+	same([s.skills["farm"], s.skills["fight"]], [6, 2], "and now twice as fast")
+	same([s.place_of("dot")[0], s.place_of("button")[0], s.job_of("pip")], ["bunker", "bunker", "teach"], "the young ones are at the school, and Pip with them in the afternoon")
+	s.minute = 700.0
+	same([s.job_of("dot"), s.job_of("pip")], ["learn", "scout"], "but not in the morning")
+	s.minute = 900.0
+	check(s.holds("job:pip:scout") and s.holds("does:pip:teach") and not s.holds("does:pip:scout"), "he has been asked for the drone, all the same")
+	s.box = {}
+	s.hungry = false
+	s.pot = 40
+	s.out = ["tilda", "bram", "hazel", "soot", "fern", "dot", "button"]
+	s._crew_night()
+	check(not s.box.is_empty(), "and has something for the box even if the day ends while he teaches")
+	s.sleep()
+	s.check_quests()
+	same(s.step_of("nine"), "feast", "nothing is left but the feast")
+	# the feast
+	s.minute = 600.0
+	check(s.build_work("feast").begins_with("You are short of") and not s.is_built("feast"), "not without the food")
+	_bring_for(s, "feast")
+	s.take_along("tilda")
+	s.pot = 3
+	s.hungry = true
+	var had: int = s.count("coin")
+	same([s.build_work("feast"), s.mate, s.hungry, s.count("pie"), s.count("blossom")], ["", "", false, 0, 0], "everybody sits down")
+	s.check_quests()
+	same([s.is_done("nine"), s.count("coin")], [true, had + 100], "and the last errand is done")
+	words = s.sleep()
+	check(words.any(func(l: String) -> bool: return l.contains("slept late")) and not s.hungry and s.pot == 3, "nobody touches the pot that night")
+	check(words.any(func(l: String) -> bool: return l.contains("won't feed everybody")), "though it won't do for the next")
+	s.sleep()
+	check(s.hungry and s.pot == 0, "and the day after they eat as they always did")
+	# all of it can be had
+	for id: String in State.work_data("feast")["needs"]:
+		var made: Array = Db.recipes("cook").filter(func(r: Dictionary) -> bool: return r["makes"] == id)
+		check(id == "blossom" or not made.is_empty(), "%s can be cooked" % id)
+		for r: Dictionary in made:
+			if r.has("known"):
+				check(Db.table("talk").values().any(func(p: Dictionary) -> bool: return p["nodes"].values().any(func(n: Dictionary) -> bool: return r["known"] in n.get("do", []))), "somebody teaches him %s" % id)
+
+
+## With the lamp over his door lit, what walks by night stays past the fallen tram.
+func _lamp_by_night() -> void:
+	for lit: bool in [false, true]:
+		game.new_game()
+		var st: State = _seven()
+		st.minute = 1190.0
+		if lit:
+			st.flags["built_light"] = true
+		var main: Main = await _in_zone("street", "bunker", st)
+		var z: ZoneStreet = main.zone
+		same(z.beam != null, lit, "the lamp hangs over the door")
+		check(z.foes.any(func(f: Foe) -> bool: return f.position.x < ZoneStreet.LIGHT_END), "by day a stray walks this side of the tram")
+		check(z.hold_back(960.0, 900.0) == 900.0, "and nothing holds it back")
+		z.hero.position = Vector2(905, 440)
+		z.hero.safe = 999.0
+		var old: Foe = Foe.make(z, "ram", Vector2(700, 480), "")
+		st.minute = 1201.0
+		var worst: float = 9999.0
+		for i: int in 900:
+			await get_tree().process_frame
+			st.minute = 1230.0
+			z.hero.position = Vector2(905, 440)
+			z.hero.safe = 999.0
+			if i > 300:
+				for f: Foe in z.foes:
+					worst = minf(worst, f.position.x)
+		if lit:
+			check(worst >= ZoneStreet.LIGHT_END - 0.01, "nothing wild is nearer than the tram: %d" % worst)
+			check(z.foes.size() >= 4 and z.foes.any(func(f: Foe) -> bool: return f.position.x < ZoneStreet.LIGHT_END + 160.0), "though it comes as near as it can: %s" % [z.foes.map(func(f: Foe) -> int: return int(f.position.x))])
+			check(is_instance_valid(old) and old.position.x >= ZoneStreet.LIGHT_END, "a shardback goes back to its own end")
+			check(z.fire_push(Vector2(500, 400)).x > 0.0 and z.hold_back(960.0, 900.0) == ZoneStreet.LIGHT_END and z.hold_back(700.0, 690.0) == 700.0 and z.hold_back(700.0, 710.0) == 710.0, "and only that way")
+			main._build("street", "bunker")
+			await get_tree().process_frame
+			check(main.zone.foes.all(func(f: Foe) -> bool: return f.position.x > ZoneStreet.LIGHT_END), "nor is anything there when he comes out at night")
+			st.minute = 600.0
+			main._build("street", "bunker")
+			check(main.zone.foes.any(func(f: Foe) -> bool: return f.position.x < ZoneStreet.LIGHT_END), "by day the strays are back")
+		else:
+			check(worst < ZoneStreet.LIGHT_END, "without it they come all the way: %d" % worst)
+		await _free(main)
+	# the Tall One is afraid of nothing
+	var st: State = _seven()
+	st.flags["built_light"] = true
+	st.flags.erase("sun_wound")
+	st.flags.erase("clock_beaten")
+	st.quests["main"] = 8
+	st.minute = 1260.0
+	var main: Main = await _in_zone("street", "bunker", st)
+	var z: ZoneStreet = main.zone
+	z.clock_foe.position = Vector2(960, 440)
+	z.clock_foe.alarmed = true
+	z.hero.position = Vector2(700, 440)
+	for i: int in 240:
+		await get_tree().process_frame
+		z.hero.safe = 999.0
+	check(z.clock_foe.position.x < ZoneStreet.LIGHT_END, "but the Tall One walks where it likes: %d" % z.clock_foe.position.x)
+	await _free(main)
+
+
+## A day at the school: who is there, and that nobody walks through the table.
+func _school_day() -> void:
+	game.new_game()
+	var st: State = _seven()
+	for f: String in ["built_light", "built_school", "came_dot", "came_button"]:
+		st.flags[f] = true
+	st.minute = 600.0
+	var main: Main = await _in_zone("bunker", "", st)
+	var bot: RefCounted = load("res://tests/bot.gd").new(get_tree(), main)
+	var z: ZoneBunker = main.zone
+	check(z.lamp_glow != null and z.things.any(func(t: Thing) -> bool: return t.id == "desk"), "the lamp glows, and there is a table in the fourth room")
+	var ground: Dictionary = _flood(z, z.hero.position)
+	for t: Thing in z.things:
+		if t.id == "desk" or (t is Person and (t as Person).settled):
+			check(_reachable(ground, z, t, z.hero.position, ""), "%s can be reached with everybody at home" % t.id)
+	for who: String in ["dot", "button"]:
+		var p: Person = _one(main, who)
+		check(p.settled and p.says() == "Talk" and p.position.x > 770.0 and p.position.x < 806.0, "%s waits by the great door" % who)
+		main.talk_to(p)
+		await bot.talk()
+		check(st.flags.has("met_" + who), "%s moves in" % who)
+	for to: Vector2 in [Vector2(1198, 256), Vector2(1230, 290), Vector2(1166, 290)]:
+		for l: Array in [[Vector2(440, 300), to], [to, Vector2(440, 300)]]:
+			var way: Array = [l[0]] + Array(z.way_for(l[0], l[1])) + [l[1]]
+			var near: bool = false
+			for i: int in way.size() - 1:
+				for k: int in 60:
+					near = near or Rect2(ZoneBunker.DESK + Vector2(-28, -23), Vector2(56, 24)).has_point(way[i].lerp(way[i + 1], k / 60.0))
+			check(not near, "the way %s to %s goes round the table" % l)
+	main.st.minute = 839.0
+	var desk: Rect2 = Rect2(ZoneBunker.DESK + Vector2(-25, -19), Vector2(50, 18))
+	var through: Array[String] = []
+	var t: float = 0.0
+	while t < 30.0 and not (_one(main, "pip").settled and _one(main, "pip").doing == "work teach"):
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		for who: String in ["pip", "dot", "button"]:
+			if desk.has_point(_one(main, who).position) and who not in through:
+				through.append(who)
+	same(through, [], "nobody walks through the table")
+	for l: Array in [["dot", 1166, 290], ["button", 1230, 290], ["pip", 1198, 256]]:
+		check(_one(main, l[0]).settled and _one(main, l[0]).position.distance_to(Vector2(l[1], l[2])) < 2.0, "%s is at the school by two: %s" % [l[0], _one(main, l[0]).position])
+	main.talk_to(_one(main, "pip"))
+	check(str(main.talk.node["say"][0]).contains("TEACHER"), "and Pip is being a teacher")
+	await bot.talk()
+	st.minute = 1025.0
+	t = 0.0
+	while t < 30.0 and not (_one(main, "pip").settled and _one(main, "pip").doing == "work scout"):
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		if desk.has_point(_one(main, "pip").position):
+			through.append("pip")
+	check(through.is_empty() and _one(main, "pip").position.x < 600.0, "till five, and then he goes back to his drone")
+	await _free(main)
+
+
+## The feast from the button to the morning after it.
+func _feast_held() -> void:
+	game.new_game()
+	var st: State = _seven()
+	for f: String in ["built_light", "built_school", "came_dot", "met_dot", "came_button", "met_button", "hens"]:
+		st.flags[f] = true
+	st.quests["nine"] = 3
+	_bring_for(st, "feast")
+	st.minute = 1300.0
+	var main: Main = await _in_zone("bunker", "", st)
+	var bot: RefCounted = load("res://tests/bot.gd").new(get_tree(), main)
+	main.open_menu("plan")
+	await bot.click(PlanPage.row_rect(State.all_works().find("feast")).get_center())
+	same(PlanPage.button_word(st, "feast"), "Lay the table", "the table can be laid")
+	await bot.click(PlanPage.BUTTON.get_center())
+	await get_tree().create_timer(2.6).timeout
+	check(main.feasting and main.zone is ZoneGarden and not main.playing() and not main.talk.open and not main.hud.visible, "they sit down under the tree, and nothing else is on the screen")
+	var guests: Array = main.zone.sorted.get_children().filter(func(n: Node) -> bool: return n is Guest)
+	same(guests.size(), 8, "all eight of them")
+	check(main.zone.things.all(func(t: Thing) -> bool: return not t is Person), "and nobody is anywhere else")
+	var at: Vector2 = main.zone.hero.position
+	await bot.tap("use")
+	await bot.tap("attack")
+	await bot.tap("pause")
+	bot.lean(Vector2.LEFT)
+	await get_tree().create_timer(1.6).timeout
+	bot.let_go()
+	check(main.zone.hero.position == at and not main.menu.is_open() and main.end_card < 0.0, "he stays at the table")
+	check(main.talk.open and main.talk.who == "" and main.zone.process_mode == Node.PROCESS_MODE_INHERIT, "there is a word from each of them")
+	var spoke: Dictionary = {}
+	for i: int in 60:
+		if not main.talk.open:
+			break
+		spoke[main.talk.who] = true
+		main.talk.say_yes()
+		await get_tree().process_frame
+	same(spoke.size(), 9, "from all eight, and the rest of it: %s" % [spoke.keys()])
+	check(main.end_card >= 0.0 and main.last_page.visible, "and then the last page")
+	await bot.click(Vector2(320, 180))
+	check(main.feasting and not main.fading, "which can't be clicked away at once")
+	await get_tree().create_timer(2.3).timeout
+	await bot.click(Vector2(320, 180))
+	await get_tree().create_timer(2.6).timeout
+	same([main.feasting, main.end_card, st.day, st.zone, st.is_done("nine")], [false, -1.0, 13, "bunker", true], "he wakes the next day")
+	check(main.talk.open and main.hud.visible, "to be told how late it is")
+	await bot.talk()
+	check(main.playing(), "and goes on")
+	main._build("garden", "bunker")
+	await get_tree().process_frame
+	check(not main.zone.sorted.get_children().any(func(n: Node) -> bool: return n is Guest), "the table is gone from the garden")
+	await _free(main)
+
+
 ## The table and the pot as he uses them, with the mouse and the keys.
 func _new_home() -> void:
 	var main: Main = await _in_zone("bunker", "")
@@ -1132,6 +1414,15 @@ func _older_save() -> void:
 		d["flags"]["sun_wound"] = true
 		var n: State = State.from_dict(JSON.parse_string(JSON.stringify(d)))
 		check(n != null and n.is_built("sun") and n.quests.has("fire") == (done == 3), "a game with %d steps of the first part done goes on" % done)
+	# and one from before the last part
+	for done: int in [1, 2]:
+		var d: Dictionary = State.fresh().to_dict()
+		d["version"] = 4
+		d["quests"]["home"] = 3
+		d["quests"]["fire"] = done
+		d["tracked"] = "main"
+		var n: State = State.from_dict(JSON.parse_string(JSON.stringify(d)))
+		check(n != null and n.quests.has("nine") == (done == 2), "a game with %d steps of the second part done goes on" % done)
 	var later: Dictionary = State.fresh().to_dict()
 	later["version"] = State.VERSION + 1
 	check(State.from_dict(later) == null, "a game from a later version is not read")
@@ -1143,7 +1434,8 @@ func _old_names() -> void:
 		check(Db.item(id).has("name"), "an old save may hold %s" % id)
 	for id: String in ["sweeper", "moth", "ram", "clock"]:
 		check(Db.rules("foes").has(id), "an old save may count %s" % id)
-	var steps: Dictionary = {"main": ["blade", "crate", "sow", "water", "bram", "out", "stop", "tell", "clock", "spring"], "tilda": ["bring"], "pip": ["nest"], "bram": ["stew"], "box": ["open"], "crew": ["along", "box"]}
+	var steps: Dictionary = {"main": ["blade", "crate", "sow", "water", "bram", "out", "stop", "tell", "clock", "spring"], "tilda": ["bring"], "pip": ["nest"], "bram": ["stew"], "box": ["open"], "crew": ["along", "box"],
+		"home": ["table", "works", "hazel"], "fire": ["works", "cats"], "nine": ["sun", "works", "cats", "feast"]}
 	for id: String in steps:
 		same(Db.quest(id)["steps"].map(func(s: Dictionary) -> String: return s["id"]), steps[id], "the steps of %s are the ones an old save counts by" % id)
 

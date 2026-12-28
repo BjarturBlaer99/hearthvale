@@ -8,7 +8,7 @@ signal sound(id: String)
 signal screen(id: String)
 signal dropped(id: String, n: int)
 
-const VERSION := 4
+const VERSION := 5
 const BEDS := 14
 const CELL := 24
 ## A slot for everything that can be held: a blade, five tools, the bow, bombs and three kinds of seed.
@@ -394,15 +394,21 @@ func put_in_pot(id: String, n: int = 1) -> int:
 	return n
 
 
-## The end of the day: everybody eats, or there isn't enough and what there was is gone.
+## The end of the day: everybody eats, or there isn't enough and what there was is gone. After the feast nobody touches
+## the pot.
 func _supper() -> Array[String]:
-	hungry = pot < mouths()
-	pot = 0 if hungry else pot - mouths()
+	var lines: Array[String] = []
+	if int(flags.get("feast_day", 0)) == day - 1 and flags.has("feast_day"):
+		hungry = false
+		lines.append("You slept late, all nine of you. Somebody had put the plates away.")
+	else:
+		hungry = pot < mouths()
+		pot = 0 if hungry else pot - mouths()
 	if hungry:
-		return ["There was not enough in the pot for everybody. Nobody will work until you have filled it."]
-	if pot < mouths():
-		return ["The pot by the stove won't feed everybody tonight."]
-	return []
+		lines.append("There was not enough in the pot for everybody. Nobody will work until you have filled it.")
+	elif pot < mouths():
+		lines.append("The pot by the stove won't feed everybody tonight.")
+	return lines
 
 
 # ---------------------------------------------------------------- the works
@@ -432,10 +438,15 @@ func why_not_work(id: String) -> String:
 		return w["hand"]
 	if id != "table" and not is_built("table"):
 		return "Mend the plan table first."
-	if w.get("later", false):
-		return "Old Bram is still drawing this one."
 	var before: Dictionary = part_before(id)
-	return "" if w.get("open", false) or before["works"].all(is_built) else "First comes the rest of \"%s\"." % before["name"]
+	if not w.get("open", false) and not before["works"].all(is_built):
+		return "First comes the rest of \"%s\"." % before["name"]
+	if w.get("all", false):
+		if mouths() < int(Db.table("works")["most"]):
+			return "There are nine places at it, and %d of you. Somebody out there hasn't seen a light yet." % mouths()
+		if cats().any(is_new):
+			return "Somebody is still standing by the great door. Ask them in first."
+	return ""
 
 
 ## The part of the plan that must stand before this work can be begun.
@@ -480,6 +491,11 @@ func _stands(id: String) -> void:
 	if id == "forge" and not furnace.is_empty():
 		# what still lay in the old furnace is done, and he takes it out of the new one
 		furnace["ready"] = true
+	if w.get("all", false):
+		# everybody is at the table, whoever was out with him as well, and nobody is hungry
+		mate = ""
+		hungry = false
+		flags["feast_day"] = day
 	count_deed("works")
 
 
@@ -501,8 +517,17 @@ func is_new(who: String) -> bool:
 
 # ---------------------------------------------------------------- the crew
 
-func job_of(who: String) -> String:
+## The work one of them was asked to do, or does anyway.
+func asked_of(who: String) -> String:
 	return work.get(who, Db.crew(who)["job"])
+
+
+## What they do just now: that, or else what the school has for them at this hour.
+func job_of(who: String) -> String:
+	var l: Dictionary = Db.crew(who).get("lessons", {})
+	if not l.is_empty() and is_built("school") and minute >= float(l.get("from", 0)) and minute < float(l.get("to", 9999)):
+		return l["job"]
+	return asked_of(who)
 
 
 func job(who: String) -> Dictionary:
@@ -580,7 +605,7 @@ func _crew_night() -> Array[String]:
 	for who: String in cats():
 		if who in out or hungry or is_new(who):
 			continue
-		var j: Dictionary = job(who)
+		var j: Dictionary = Db.crew(who)["jobs"][asked_of(who)]
 		var got: Array = []
 		if j.get("garden", false):
 			_mind_garden()
@@ -888,9 +913,10 @@ func level(skill: String) -> int:
 	return n
 
 
+## With a school he learns twice as fast.
 func practise(skill: String, points: int = 1) -> void:
 	var before: int = level(skill)
-	skills[skill] = int(skills[skill]) + points
+	skills[skill] = int(skills[skill]) + points * (2 if is_built("school") else 1)
 	if level(skill) > before:
 		news.emit("%s is now level %d." % [Db.rules("skills")["names"][skill], level(skill)], "skill")
 		sound.emit("skill")
@@ -956,7 +982,8 @@ func holds(cond: String) -> bool:
 			"low": yes = energy < 40.0
 			"hurt": yes = hp < hp_max
 			"mate": yes = mate == w[1] if w.size() > 1 else mate != ""
-			"job": yes = job_of(w[1]) == w[2]
+			"job": yes = asked_of(w[1]) == w[2]
+			"does": yes = job_of(w[1]) == w[2]
 			"at": yes = spot_of(w[1]) == w[2]
 			"box": yes = not box.is_empty()
 			"pot": yes = pot < mouths()
@@ -1083,6 +1110,10 @@ static func _carried_over(d: Dictionary) -> Dictionary:
 		# the second part of the plan came: whoever had done the first goes on with it
 		if int(d["quests"].get("home", 0)) >= Db.quest("home")["steps"].size():
 			d["quests"]["fire"] = 0
+	if was < 5:
+		# and the last part
+		if int(d["quests"].get("fire", 0)) >= Db.quest("fire")["steps"].size():
+			d["quests"]["nine"] = 0
 	return d
 
 

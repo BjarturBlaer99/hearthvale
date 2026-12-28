@@ -85,6 +85,55 @@ def room(c):
     growing.more_walkway(c, True)
 
 
+def light(c):
+    """The lamp over the great door, one to each side of it, and the banner with a blossom over Tilda's shelves."""
+    growing.banner(c, 632, 144)
+    fu.part(c, lambda m: (m.rect(762, 66, 794, 73, growing.ST), m.h_(762, 794, 66, growing.STLL), m.ell(766, 50, 790, 72, AM)))
+    c.ell(770, 53, 786, 68, growing.AML)
+    c.ell(774, 56, 782, 64, "ffffff")
+    for x in (740, 816):
+        fu.part(c, lambda m: (m.rect(x - 3, 74, x + 3, 82, growing.STD), m.rect(x - 2, 75, x + 2, 80, growing.AML)))
+
+
+def pool(c, x, y, rx, ry, col, t):
+    """Light, thrown on whatever is behind it: rings of it, one in another."""
+    for k, q in ((1.0, 0.4), (0.68, 0.7), (0.4, 1.0)):
+        m = Cv(c.w, c.h)
+        m.ell(x - rx * k, y - ry * k, x + rx * k, y + ry * k, rgb(col)[:3] + (int(t * q * 255),))
+        c.blit(m, 0, 0)
+
+
+def door_glow():
+    """What that lamp throws on the wall, and up through the roof. 200x120, the lamp's middle at (100, 40)."""
+    c = Cv(200, 120)
+    for w, a in ((40, 30), (26, 42), (12, 70)):
+        m = Cv(c.w, c.h)
+        m.poly([(100 - w // 3, 38), (100 + w // 3, 38), (100 + w, 10), (100 - w, 10)], rgb(growing.AML)[:3] + (a,))
+        c.blit(m, 0, 0)
+    pool(c, 100, 42, 58, 26, growing.AML, 0.22)
+    pool(c, 100, 62, 92, 50, growing.AM, 0.11)
+    return c
+
+
+def school(c):
+    """A lit board with a fish, a sun and three marks on it, a shelf of books, and coloured lights along the wall."""
+    x0 = growing.R0
+    growing.screen(c, x0 + 194, 134, 62, 40)
+    bx, by = x0 + 194, 134
+    c.ell(bx + 6, by + 8, bx + 18, by + 16, None, CYL)
+    c.poly([(bx + 18, by + 12), (bx + 24, by + 8), (bx + 24, by + 16)], CYL)
+    c.dot(bx + 9, by + 11, AM)
+    c.ell(bx + 42, by + 6, bx + 52, by + 16, None, AM)
+    for a in range(0, 360, 45):
+        t = math.radians(a)
+        c.line([(bx + 47 + math.cos(t) * 7, by + 11 + math.sin(t) * 7), (bx + 47 + math.cos(t) * 9, by + 11 + math.sin(t) * 9)], AM)
+    for k, w in enumerate((40, 28, 34)):
+        c.rect(bx + 8, by + 23 + k * 5, bx + 8 + w, by + 24 + k * 5, (growing.GR, CY, growing.PINK)[k])
+    growing.shelf(c, x0 + 204, 196, 44, ("book", "bowl", "book", "jar"))
+    growing.lights(c, x0 + 108, x0 + 190, 86)
+    growing.lights(c, x0 + 190, x0 + 284, 86)
+
+
 # ---- the plan: every piece in white and greys, for the game to colour (built, chosen, to come)
 
 ROOMS = {"work": (8, 14, 96, 72), "bunk": (104, 14, 188, 72), "door": (196, 14, 288, 72), "shut": (300, 14, 388, 72), "garden": (70, 92, 226, 148)}
@@ -157,6 +206,8 @@ def pieces():
             c.line([(x, 34), (x + 2, 31), (x, 28)], WHITE)
 
     def room(c):
+        c.d.rectangle(ROOMS["shut"], outline=rgb(WHITE))
+        c.rect(300, 78, 376, 81, G)                      # and the way there
         for x in (308, 328):
             c.d.rectangle((x, 30, x + 14, 62), outline=rgb(WHITE))
             c.d.rectangle((x + 2, 33, x + 12, 39), outline=rgb(G))
@@ -203,7 +254,14 @@ if __name__ == "__main__":
     over("forge", forge)
     over("room", room)
     over("rubble", lambda c: growing.more_walkway(c, False))
+    over("light", light)
+    over("school", school)
     forge_light().save("props/forge_light")
+    door_glow().save("props/door_glow")
+    strings = Cv(640, 360)                               # the feast's lights, from the garden's walls to its tree
+    growing.lights(strings, 134, 250, 176, 14)
+    growing.lights(strings, 390, 506, 176, 14)
+    strings.save("garden_lights")
     b = lines(base())
     b.save("plan/base")
     parts = pieces()

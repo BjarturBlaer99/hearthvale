@@ -333,6 +333,71 @@ def plan_light():
     return c
 
 
+def desk():
+    """The low round table of the school, with what they are drawing. 56x30, its foot at (28, 27)."""
+    c = Cv(56, 30)
+    fu.part(c, lambda m: (m.rect(10, 18, 14, 27, "57402f"), m.rect(41, 18, 45, 27, "57402f")))
+    fu.part(c, lambda m: (m.ell(2, 5, 54, 25, "8a5a38"), m.ell(3, 3, 53, 21, "b98350")))
+    c.d.arc((4, 4, 52, 20), 190, 260, fill=rgb("d8a86a"))
+    c.poly([(14, 8), (25, 7), (26, 13), (15, 14)], "f4f0de", "8a7a66")
+    c.poly([(31, 11), (41, 10), (43, 16), (32, 17)], "f4f0de", "8a7a66")
+    c.line([(17, 11), (20, 9), (23, 11)], fu.CYD)
+    c.dots([(35, 13), (37, 12), (39, 13), (37, 14)], "f05a9a")
+    c.rect(27, 16, 28, 18, fu.AM)
+    c.line([(45, 12), (49, 11)], "8b3f36")
+    return c
+
+
+def feast_table():
+    """The table under the tree, laid for nine. 270x58, its foot at (135, 52)."""
+    c = Cv(270, 58)
+    names = json.load(open(os.path.join(ART, "items.json")))["icons"]
+    icons = Image.open(os.path.join(ART, "icons.png")).convert("RGBA")
+    x0, x1, y = 3, 267, 14
+    for x in (x0 + 10, x1 - 16):
+        fu.part(c, lambda m: m.rect(x, y + 18, x + 6, y + 38, "57402f"))
+    fu.part(c, lambda m: (m.rect(x0, y, x1, y + 21, "8a5a38"), m.rect(x0, y, x1, y + 17, "b98350"), m.h_(x0 + 1, x1 - 1, y + 1, "d8a86a")))
+    c.rect(x0 + 40, y, x1 - 40, y + 23, "e8e2cc")        # a cloth with a hem in the pink of the tree
+    c.rect(x0 + 40, y + 18, x1 - 40, y + 23, "c9c0a8")
+    c.h_(x0 + 40, x1 - 40, y + 21, "f7a8c0")
+    for what, x, yy in (("bread", 206, 294), ("stew", 240, 297), ("soup", 268, 294), ("pie", 320, 298), ("roast_turnip", 294, 292), ("omelette", 350, 294), ("stew", 378, 297), ("pumpkin", 404, 294), ("pie", 434, 295)):
+        k = names.index(what)
+        c.blit(icons.crop((k * 26, 0, k * 26 + 26, 26)), x - 13 - 185, yy - 22 - 266)
+    return c
+
+
+def door_lamp():
+    """The lamp over the great door, as it is seen from the street: a glass sun in an iron cradle. 48x40, its middle
+    at (24, 18)."""
+    c = Cv(48, 40)
+    fu.part(c, lambda m: (m.poly([(10, 34), (38, 34), (34, 28), (14, 28)], fu.STD), m.h_(14, 34, 28, fu.STLL), m.rect(22, 26, 26, 30, fu.ST)))
+    for s in (-1, 1):
+        fu.part(c, lambda m: m.line([(24 + s * 11, 32), (24 + s * 16, 24), (24 + s * 16, 14), (24 + s * 12, 7)], fu.ST, 2))
+    fu.part(c, lambda m: m.ell(11, 5, 37, 31, fu.AM))
+    c.ell(14, 7, 34, 27, fu.AML)
+    c.ell(18, 10, 30, 22, "ffffff")
+    c.d.arc((12, 6, 36, 30), 20, 110, fill=rgb("c9862a"))
+    fu.part(c, lambda m: (m.rect(20, 1, 28, 5, fu.ST), m.h_(20, 28, 1, fu.STLL)))
+    return c
+
+
+def door_beam():
+    """Its light by night: a halo, and what goes up past the roofs. 220x240, the lamp's middle at (110, 190)."""
+    c = Cv(220, 240)
+    for w, a in ((58, 16), (40, 20), (24, 28), (11, 44)):
+        for y in range(0, 190):                          # it thins out as it climbs
+            t = y / 190.0
+            h = 5 + (w - 5) * (1 - t)
+            for x in range(round(110 - h), round(110 + h) + 1):
+                was = c.p[x, y][3]
+                c.p[x, y] = rgb(fu.AML)[:3] + (min(255, was + int(a * (0.25 + 0.75 * t))),)
+    for r, a in ((46, 26), (32, 34), (21, 52)):
+        m = Cv(220, 240)
+        m.ell(110 - r, 190 - r, 110 + r, 190 + r, rgb(fu.AML)[:3] + (a,))
+        c.blit(m, 0, 0)
+    return c
+
+
 if __name__ == "__main__":
     put("tram", ruins.hover_tram(), (118, 94))         # the tram of the late days: no wheels, no wire
     for k in "abcd":
@@ -349,4 +414,8 @@ if __name__ == "__main__":
     put("plan_table", plan_table(True), (50, 42))
     put("plan_table_dead", plan_table(False), (50, 42))
     put("plan_light", plan_light(), (50, 72))
+    put("desk", desk(), (28, 27))
+    put("feast_table", feast_table(), (135, 52))
+    put("door_lamp", door_lamp(), (24, 18))
+    put("door_beam", door_beam(), (110, 190))
     json.dump(FEET, open(os.path.join(ART, "props.json"), "w"), indent=1)
