@@ -3034,3 +3034,13 @@ outside the bunker stop using pixellab and handcraft everything or find good ass
 - **"All the mechanics" was read as one of each kind,** not every item, animal, building and dungeon.
 - **The boss's hurts last from night to night,** and what lies on the ground is kept, so that nothing the
   story needs can be lost.
+
+## The small version is the main game (2026-12-28)
+The user, asked whether it should be from now on: "Yes, make it main". **That is their decision; how it was
+carried out is working choices, theirs to change:**
+- **The big game is kept, not deleted or moved,** and nothing more is planned for it. Its rules, `CLAUDE.md`
+  as it was, are `docs/BIG_GAME.md`.
+- **The main game stays in `prototype/`.** Moving it to the top of the repository would mean moving the big
+  game out of the way, for a tidier path and nothing the player sees.
+- **Its project keeps its first name** (`config/name`), because the saves' folder is called after it.
+- **It stays at three zones** until the user asks for more, as they first asked.

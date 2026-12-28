@@ -1,5 +1,60 @@
 # Tabbyhollow — Game Design Document
 
+**Part 1 is the main game**, the one in `prototype/`, since the user's word of 2026-12-28 ("Yes, make it
+main"). **Part 2 is the big game**, kept as it stands; its text is unchanged.
+
+# Part 1: the main game
+
+## What it is
+A grey tabby cat in a blue cape has an old bunker for a home, a garden under it, and a dead city outside his
+round door. The engines that ran the city stopped taking orders forty years ago, and some still walk. He finds
+water, grows food, searches what is left, mends his place, makes friends of the three people who stayed, and
+stops the thing that keeps the engines going. A small game, finished and polished. Weary but hopeful.
+
+**It looks like the user's three pictures** (`art/pixellab/old-city/concepts/`): one for each zone. Every
+picture is drawn by hand, by script; no PixelLab.
+
+## The three zones
+- **The bunker**, his home: the workshop (stove, workbench, furnace), the bunk room (his bunk, the rain
+  barrel, a chest) and the room of the great round door. A battery crate pushed onto a plate opens the stairs
+  to the garden.
+- **The garden**, down the green stairs: a cherry tree under a painted sun, 14 beds, a nest for two hens.
+- **The street**, outside the great door: brick houses, a dead tram, lamps, Tilda's shop. At the west end his
+  door; at the east end a fallen house to mine and the great heap. Over the road a bare lot, the one place he
+  can dig and build.
+
+## A day
+Six in the morning to two at night, in 14 minutes; the clock waits while a list or a conversation is open.
+Lamps from half past six in the evening; from eight it is night, and more engines walk. Sleep ends the day and
+saves. Awake at two, or with no energy or no hearts left, he wakes at home the next morning with half his
+energy and a tenth of his chits gone (30 at the most).
+
+- **Energy** (300): work, blows and running spend it; food and sleep give it back.
+- **Water** (100): 4 an hour and 10 a night; work costs a thirsty cat more. The flask fills at the barrel.
+- **Hearts** (4 to begin with, one more to find): lost only to engines and bombs; food gives them back.
+
+## What he does
+- **Fights:** a blade with a slash, a heavy blow, a spin and a lunge; a bin-lid shield; a bow; bombs. The
+  Sweeper rears back before it bites, the Lamp Moth dives by night, the Tram Ram is open only when it has run
+  into something. **The Night Clock**, the boss, must wind itself: strike then. What he breaks on it stays
+  broken.
+- **Grows:** clear, till, sow, water, pick: turnips, carrots, pumpkins. Two dry mornings wither a crop.
+- **Finds:** heaps, trunks and bins to search, beams to cut, ore to mine, the lot to dig, things to gather.
+- **Makes:** 7 dishes, 8 things at the workbench, 2 kinds of bar, and 7 things to set down on the lot.
+- **Meets people:** Old Bram, Tilda and Pip. A talk and a present a day make friends, and friends teach him
+  dishes. Four skills make work cheaper: fighting, gardening, scavenging, cooking.
+
+## The story
+"A Place to Stay": take up the blade, open the garden, grow something, go out, stop three engines for Old
+Bram, stop the Night Clock, and carry its mainspring down to the painted sun, which turns again. Then play
+goes on. Four errands beside it: Tilda's turnips, Pip's hens, Old Bram's stew, and the strongbox under the
+great heap.
+
+**The numbers are in `prototype/data/`.** None of them is settled by the user yet.
+
+# Part 2: the big game
+
+
 *Called Hearthvale until 2026-12-04; the village in it keeps that name.*
 
 **The pivot (2026-11-12).** The game began as a short top-down action-adventure. It is becoming a story-driven

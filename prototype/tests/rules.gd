@@ -232,6 +232,7 @@ func _saves() -> void:
 	broken.close()
 	check(game.load_game() and game.state.count("scrap") == 7, "a broken save falls back on the one before it")
 	check(not ProjectSettings.globalize_path("user://").contains("Hearthvale"), "its folder is not the big game's")
+	check(ProjectSettings.globalize_path("user://").trim_suffix("/").ends_with("app_userdata/Tabbyhollow Prototype"), "the player's saves are still where they were")
 
 
 func _data() -> void:

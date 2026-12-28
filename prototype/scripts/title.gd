@@ -72,4 +72,3 @@ func _draw() -> void:
 		if i == cursor:
 			draw_texture(Art.tex("ui/paw"), r.position + Vector2(4, 3))
 		Ui.middle(self, Vector2(320, r.position.y + 4), lines[i], Ui.GOLD if i == cursor else Ui.TEXT, true)
-	Ui.right(self, Vector2(634, 348), "a small version", Ui.DIM, true)

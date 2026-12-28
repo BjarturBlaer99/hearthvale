@@ -20,6 +20,8 @@ var checked: float = 0.0
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
+	# the project keeps its first name, since his saves lie in a folder called after it
+	get_window().title = "Tabbyhollow"
 	var low: CanvasLayer = CanvasLayer.new()
 	low.layer = 1
 	add_child(low)
@@ -338,7 +340,7 @@ func _wake(collapsed: bool) -> void:
 
 func ending() -> void:
 	say_lines(["The spring takes. Something behind the painted sky begins, very softly, to tick.", "The sun turns. For the first time in forty years the garden has a morning of its own.", "Somewhere above, one after another, the engines stop where they stand, as if they had only been waiting to be told what time it was."], func() -> void:
-		say_lines(["You have finished the small version of Tabbyhollow. Thank you for playing.", "The street, the garden and your bunk are still here. Play on for as long as you like."]))
+		say_lines(["You have finished Tabbyhollow. Thank you for playing.", "The street, the garden and your bunk are still here. Play on for as long as you like."]))
 
 
 func save() -> bool:

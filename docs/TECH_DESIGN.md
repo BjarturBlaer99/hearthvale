@@ -1,5 +1,9 @@
 # Tabbyhollow — Technical Design
 
+**This is the big game's technical design.** The main game since 2026-12-28 is in `prototype/`; how it is
+built is in `CLAUDE.md` and `prototype/README.md`.
+
+
 *Called Hearthvale until 2026-12-04; the village in it keeps that name.*
 
 Engine: **Godot 4.x (latest stable), typed GDScript, 2D top-down.** Tests: **gdUnit4**. Target: desktop

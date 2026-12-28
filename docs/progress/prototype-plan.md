@@ -1,5 +1,8 @@
 # The small version: a prototype of three zones
 
+**The main game since 2026-12-28**, on the user's word: asked whether the small version should be the main
+game from now on, they answered "Yes, make it main".
+
 **The user's request (2026-12-28), word for word, with three pictures:** "scrap everything you have done
 and lets make a prototype a small version of the game that is well polished and has all the mechanics
 make the game look excactly like the images just have these three zones and the bunker is the cats home
@@ -40,7 +43,7 @@ the two typefaces are the big game's own, made by its code.
 
 ## Checked
 
-- `tests/run_rules.gd`: 795 checks, no faults.
+- `tests/run_rules.gd`: 796 checks, no faults.
 - `tests/play.gd`: the whole game played by script from the title to the ending, by keys and mouse, with
   different luck each time. The last fourteen runs all finished with no faults. On one of them he fell once and
   went on the next day.

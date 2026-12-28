@@ -1,5 +1,6 @@
-; Tabbyhollow, the small version: three zones, drawn by hand. A project of its own inside the
-; repository: the old game never loads it, and its saves are in a folder of their own.
+; Tabbyhollow, the main game since 2026-12-28: three zones, drawn by hand. A project of its own inside
+; the repository: the big game never loads it, and its saves are in a folder of their own.
+; NEVER change config/name: the saves lie in a folder called after it (tests/rules.gd holds it).
 
 config_version=5
 

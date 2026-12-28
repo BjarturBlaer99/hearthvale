@@ -1,5 +1,30 @@
 # Tabbyhollow — Roadmap
 
+# The main game (`prototype/`)
+
+The main game since the user's word of 2026-12-28: "Yes, make it main".
+
+| Step | What | State |
+|---|---|---|
+| **S1** ✅ | The small version: the bunker, the garden, the street, and one of every kind of mechanic (`docs/progress/prototype-plan.md`) | Built 2026-12-28 (b929553). The user played it into day 2: "it looks so good!" |
+| **S2** ✅ | It becomes the main game: `CLAUDE.md`, the GDD and this roadmap say so; it calls itself Tabbyhollow | Done 2026-12-28 |
+
+**Nothing after S2 is decided.** These are ideas to choose from, not plans; none is built before the user
+asks for it:
+- **Settle the feel:** the user plays on to the Night Clock and the ending, and says what is too hard, too easy
+  or too slow, and how it sounds.
+- **A game that opens with a double click,** without Godot, to keep on the desktop or give to a friend.
+- **More in the three zones:** more people, errands, engines, dishes, things to build.
+- **A fourth zone,** only on their word: they asked for "just ... these three zones".
+
+---
+
+# The big game
+
+Finished as far as it was planned, and kept as it stands. Nothing more is planned for it. The rest of this
+file is its roadmap, unchanged.
+
+
 *Called Hearthvale until 2026-12-04; the village in it keeps that name.*
 
 Goal: a **vertical slice**: Hearthvale, the countryside beyond it, and the first dungeon with its boss. It

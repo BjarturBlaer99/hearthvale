@@ -1,5 +1,10 @@
 # Tabbyhollow
 
+**The main game is in `prototype/`:** a cat, his bunker, its garden and the dead city outside the door.
+`godot --path prototype` plays it, and [its own page](prototype/README.md) has the keys. The rest of this page
+is about the big game that came before it, which is kept as it was (`godot --path .`).
+
+
 *Called Hearthvale until 2026-12-04; the village in it keeps that name.*
 
 A 2D top-down action-adventure in the style of *A Link to the Past*: start in a small medieval village, explore

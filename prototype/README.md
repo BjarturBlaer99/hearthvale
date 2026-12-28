@@ -1,6 +1,7 @@
-# Tabbyhollow, the small version
+# Tabbyhollow
 
-Three places: the **bunker** (the cat's home), its **garden**, and the **street** outside the great
+The main game since 2026-12-28; it began as the small version, a prototype, and the folder keeps that
+name. Three places: the **bunker** (the cat's home), its **garden**, and the **street** outside the great
 door. A Godot 4.7 project of its own: the big game never loads it, and its saves are in a folder of
 their own (`%APPDATA%/Godot/app_userdata/Tabbyhollow Prototype`).
 
