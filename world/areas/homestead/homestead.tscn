@@ -11,7 +11,7 @@
 [node name="Homestead" type="Node2D" unique_id=838939849]
 script = ExtResource("1_area")
 area_id = &"homestead"
-area_name = "Your farm"
+area_name = "Your steading"
 music = &"homestead"
 night_music = &"homestead_night"
 

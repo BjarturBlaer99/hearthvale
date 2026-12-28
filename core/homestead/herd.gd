@@ -23,7 +23,7 @@ const FULL_STEP: int = 2
 const HALF_STEP: int = 1
 ## Why an animal can't be bought (Shop.NO_COINS for the coins): its kind's name and its
 ## building's name.
-const NO_HOME_WORDS: String = "A %s needs a %s on your farm."
+const NO_HOME_WORDS: String = "A %s needs a %s on your steading."
 const FULL_WORDS: String = "Your %s has no room for another."
 ## Where a kind's numbers are read with care: what is wrong with it, in words.
 const REQUIRED: Array[String] = ["id", "name", "lives_in", "gives", "every", "grazes"]

@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 ## the silo's hay, else nobody; a building with animals can't be pulled down; and the herd goes
 ## through a save, still version 6, while a save from phase 3 loads with none.
 
+const SavedLand: GDScript = preload("res://tests/support/saved_land.gd")
 const TEST_SLOT: int = 940
 const OLD_SAVES: String = "res://tests/fixtures/saves"
 ## Written by the game at the end of phase 3 (21199f6): a coop, a barn and a silo standing,
@@ -35,9 +36,9 @@ func after_test() -> void:
 func test_odas_stall_sells_the_three_animals() -> void:
 	var wares: Array[Dictionary] = Shop.wares(DataRegistry.get_shop(&"oda"), DataRegistry.entries(&"crops"))
 	assert_array(wares).is_equal([
-		{"item": "", "animal": "chicken", "count": 1, "price": 60},
-		{"item": "", "animal": "sheep", "count": 1, "price": 180},
-		{"item": "", "animal": "cow", "count": 1, "price": 240},
+		{"shop": "oda", "item": "", "animal": "chicken", "count": 1, "price": 60, "daily": 0},
+		{"shop": "oda", "item": "", "animal": "sheep", "count": 1, "price": 180, "daily": 0},
+		{"shop": "oda", "item": "", "animal": "cow", "count": 1, "price": 240, "daily": 0},
 	])
 	assert_str(str(DataRegistry.get_shop(&"oda")["name"])).is_equal("Oda's Stall")
 	for row: Array in [[&"chicken", &"coop", &"egg", 1, 4], [&"sheep", &"barn", &"wool", 3, 6], [&"cow", &"barn", &"milk", 2, 8]]:
@@ -56,11 +57,11 @@ func test_odas_stall_sells_the_three_animals() -> void:
 func test_buying_is_refused_without_a_building_or_with_it_full_and_a_bought_one_is_in_it() -> void:
 	GameState.add_item(GameState.COIN, 999)
 	var hen: Dictionary = {"item": "", "animal": "chicken", "count": 1, "price": 60}
-	assert_str(GameState.buy(hen)).is_equal("A chicken needs a Coop on your farm.")
+	assert_str(GameState.buy(hen)).is_equal("A chicken needs a Coop on your steading.")
 	assert_int(GameState.item_count(GameState.COIN)).override_failure_message("nothing paid").is_equal(999)
 	# A site is no coop yet.
 	_set_down(&"coop", COOP_AT)
-	assert_str(GameState.buy(hen)).is_equal("A chicken needs a Coop on your farm.")
+	assert_str(GameState.buy(hen)).is_equal("A chicken needs a Coop on your steading.")
 	GameState.start_next_day()
 	assert_str(GameState.buy(hen)).is_empty()
 	assert_int(GameState.item_count(GameState.COIN)).is_equal(939)
@@ -71,7 +72,7 @@ func test_buying_is_refused_without_a_building_or_with_it_full_and_a_bought_one_
 	assert_str(GameState.buy(hen)).is_equal("Your Coop has no room for another.")
 	assert_int(GameState.animals_in(&"coop").size()).is_equal(4)
 	# A sheep wants the barn, not the coop.
-	assert_str(GameState.buy({"item": "", "animal": "sheep", "count": 1, "price": 180})).is_equal("A sheep needs a Barn on your farm.")
+	assert_str(GameState.buy({"item": "", "animal": "sheep", "count": 1, "price": 180})).is_equal("A sheep needs a Barn on your steading.")
 	# The Big Coop holds eight, from the morning after it is bought.
 	assert_bool(GameState.homestead().upgrade(&"coop", GameState.day)).is_true()
 	assert_str(GameState.buy(hen)).override_failure_message("not finished until the morning").is_equal("Your Coop has no room for another.")
@@ -234,7 +235,7 @@ func test_the_herd_goes_through_a_save_still_version_6() -> void:
 	SaveSystem.current_slot = TEST_SLOT
 	assert_int(SaveSystem.save_to_slot(TEST_SLOT)).is_equal(OK)
 	var on_disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.slot_path(TEST_SLOT)))
-	assert_int(int(on_disk["version"])).is_equal(6)
+	assert_int(int(on_disk["version"])).is_equal(7)
 	assert_array(on_disk["homestead"]["animals"]).is_equal(JSON.parse_string('[' +
 		'{"kind": "chicken", "petted": false, "progress": 0, "ready": false, "hungry": false},' +
 		'{"kind": "cow", "petted": true, "progress": 0, "ready": false, "hungry": false}]'))
@@ -258,7 +259,7 @@ func test_a_save_from_phase_3_loads_with_its_buildings_and_no_animals() -> void:
 	# Saved again, nothing of phase 4 is written that isn't there.
 	var again: Dictionary = GameState.to_dict()
 	assert_bool((again["homestead"] as Dictionary).has("animals")).is_false()
-	assert_dict(JSON.parse_string(JSON.stringify(again["homestead"]))).is_equal(old["homestead"])
+	assert_dict(JSON.parse_string(JSON.stringify(SavedLand.whole(again)))).is_equal(old["homestead"])
 	# A hen bought in that game finds the old row of fences no pasture: it runs on to the road.
 	GameState.add_item(GameState.COIN, 60)
 	assert_str(GameState.buy_animal(&"chicken", 60)).is_empty()

@@ -38,7 +38,7 @@ func after_test() -> void:
 
 func test_henrik_is_an_eighth_villager_made_of_data() -> void:
 	var villagers: Array = DataRegistry.entries(&"villagers")
-	assert_int(villagers.size()).is_equal(8)
+	assert_int(villagers.size()).override_failure_message("eleven since the three of N10").is_equal(11)
 	var henrik: Dictionary = DataRegistry.get_villager(&"old_henrik")
 	assert_str(str(henrik["name"])).is_equal("Old Henrik")
 	assert_str(str(henrik["dialogue"])).is_equal("old_henrik")
@@ -58,18 +58,18 @@ func test_henrik_is_an_eighth_villager_made_of_data() -> void:
 	assert_array(Array(DataRegistry.errors)).override_failure_message("the data loads clean").is_empty()
 
 
-func test_the_friends_page_has_room_for_eight() -> void:
+func test_the_friends_page_has_room_for_them_all() -> void:
 	# With an eighth name the list ran into the line under it: the line moved down.
 	var marsh: AreaController = _marsh("12:00")
 	assert_bool(marsh.open_pause_menu()).is_true()
 	marsh.hud.pause_menu.choose(PauseMenu.FRIENDS)
 	var page: FriendsPage = marsh.hud.pause_menu.friends_page
-	assert_int(page.shown_lines().size()).is_equal(8)
+	assert_int(page.shown_lines().size()).override_failure_message("eleven since the three of N10").is_equal(11)
 	assert_bool(Array(page.shown_lines()).has("Old Henrik 0/5")).is_true()
 	var rows: Control = page.get_node(^"Panel/Rows")
 	var how: Label = page.get_node(^"Panel/How")
 	var help: Label = page.get_node(^"Panel/Help")
-	assert_float(rows.position.y + 8.0 * FriendsPage.ROW_HEIGHT).override_failure_message("the eighth row ends above the line that says how").is_less_equal(how.position.y)
+	assert_float(rows.position.y + 11.0 * FriendsPage.ROW_HEIGHT).override_failure_message("the last row ends above the line that says how").is_less_equal(how.position.y)
 	assert_float(how.position.y + 12.0).override_failure_message("and that line above the keys").is_less_equal(help.position.y)
 	page.close()
 	marsh.hud.pause_menu.resume()
@@ -133,7 +133,7 @@ func test_the_favour_is_asked_at_two_marks_and_three_embers_light_the_lanterns()
 	# Two marks with the day's talk: he asks.
 	_talk(marsh)
 	assert_int(GameState.friend_marks(&"old_henrik")).is_equal(2)
-	assert_str(marsh.hud.dialogue.shown_text()).contains("three of their embers")
+	assert_str(marsh.hud.dialogue.shown_text()).contains("Bring me three embers")
 	_say(marsh, "I'll bring them.")
 	assert_that(Quests.runner.status(QUEST)).is_equal(QuestState.ACTIVE)
 	assert_str(Quests.runner.title(QUEST)).is_equal("Lights on the Marsh")
@@ -227,7 +227,7 @@ func test_ember_tea_is_at_the_hearth_only_once_he_has_taught_it() -> void:
 	GameState.set_flag(&"embers_given", true)
 	assert_bool(GameState.knows_recipe(&"ember_tea")).is_true()
 	_cook(home)
-	_say(home, "Ember Tea (1 Wisp Ember, 2 Marsh Berries)")
+	_say(home, "Ember Tea (1 Stray Ember, 2 Marsh Berries)")
 	assert_int(GameState.item_count(&"ember_tea")).is_equal(1)
 	assert_int(GameState.item_count(&"wisp_ember")).is_equal(0)
 	assert_int(GameState.item_count(&"marsh_berries")).is_equal(0)

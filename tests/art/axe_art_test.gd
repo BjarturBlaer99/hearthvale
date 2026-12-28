@@ -61,7 +61,7 @@ func test_the_copper_and_iron_icons_are_the_plain_one_with_its_iron_recoloured()
 				if was.a <= 0.5 or now.is_equal_approx(was):
 					continue
 				changed += 1
-				assert_float(was.s).override_failure_message("%s (%d, %d): only the plain one's grey iron changes" % [metal, x, y]).is_less(0.3)
+				assert_float(was.s).override_failure_message("%s (%d, %d): only the plain one's iron changes (a warm grey since the dust look)" % [metal, x, y]).is_less(0.5)
 		assert_int(changed).override_failure_message("%s's blade is in its metal" % metal).is_greater(5)
 
 
@@ -91,7 +91,7 @@ func test_the_copper_and_iron_held_axes_are_the_plain_one_with_its_iron_recolour
 					if was.a <= 0.5 or now.is_equal_approx(was):
 						continue
 					changed += 1
-					assert_float(was.s).override_failure_message("%s %s (%d, %d): only the plain one's grey iron changes" % [metal, pose, x, y]).is_less(0.3)
+					assert_float(was.s).override_failure_message("%s %s (%d, %d): only the plain one's iron changes (a warm grey since the dust look)" % [metal, pose, x, y]).is_less(0.5)
 			assert_int(changed).override_failure_message("%s %s: its blade is in its metal" % [metal, pose]).is_greater(2)
 
 

@@ -26,7 +26,7 @@ func test_the_rules_in_data_are_whole_and_name_only_frames_of_the_sheet() -> voi
 	var broken: Dictionary = rules.duplicate(true)
 	broken["grounds"]["grass"]["details"]["mushroom"] = 2
 	broken["grounds"]["grass"]["chance"] = 1.5
-	broken["grounds"]["water"] = {"chance": 0.5, "details": {"clover": 1}}
+	broken["grounds"]["water"] = {"chance": 0.5, "details": {"hairline": 1}}
 	broken["places"] = ["outdoor", "attic"]
 	var problems: String = "\n".join(GroundDetails.problems(broken))
 	for word: String in ["mushroom", "'chance'", "water", "attic"]:
@@ -93,7 +93,7 @@ func test_about_one_grass_cell_in_four_has_a_detail_and_every_kind_is_seen() -> 
 	assert_float(mirrored / float(placed.size())).is_between(0.3, 0.6)
 
 
-func test_drifts_gather_the_sunlit_and_shaded_patches_in_squares() -> void:
+func test_drifts_gather_the_dust_and_the_nets_of_cracks_in_squares() -> void:
 	var tiles: Dictionary = _field(GRASS, 120)
 	var placed: Dictionary = _rules.place(tiles, {})
 	# A square of four by four cells holds patches of one kind only, and no other detail.
@@ -107,7 +107,7 @@ func test_drifts_gather_the_sunlit_and_shaded_patches_in_squares() -> void:
 	var drifts: int = 0
 	for square: Vector2i in squares:
 		var kinds: Dictionary = squares[square]
-		if kinds.has(&"sunlit") or kinds.has(&"shaded"):
+		if kinds.has(&"dust_specks") or kinds.has(&"crack_net"):
 			drifts += 1
 			assert_int(kinds.size()).override_failure_message("square %s: one kind of patch" % square).is_equal(1)
 	assert_int(drifts).is_greater(20)

@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://gameplay/interactables/heart_piece.gd" id="8_piece"]
 [ext_resource type="PackedScene" path="res://gameplay/enemies/enemy.tscn" id="9_enemy"]
 [ext_resource type="Script" path="res://gameplay/interactables/villager.gd" id="10_villager"]
+[ext_resource type="Script" path="res://gameplay/interactables/searchable.gd" id="n4_search"]
 
 [node name="Willowmere" type="Node2D" unique_id=658081592]
 script = ExtResource("1_area")
@@ -133,3 +134,13 @@ position = Vector2(56, 232)
 [node name="Player" parent="." unique_id=540735339 instance=ExtResource("4_player")]
 
 [node name="HUD" parent="." unique_id=1302266485 instance=ExtResource("5_hud")]
+
+[node name="SearchHut" type="Node2D" parent="Interactables"]
+position = Vector2(272, 192)
+script = ExtResource("n4_search")
+kind = &"hut"
+
+[node name="SearchHeap" type="Node2D" parent="Interactables"]
+position = Vector2(256, 368)
+script = ExtResource("n4_search")
+kind = &"heap"

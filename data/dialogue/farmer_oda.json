@@ -54,7 +54,7 @@
   "nodes": {
     "hello": {
       "speaker": "oda",
-      "text": "My chickens won't keep to the field, and the tall grass by the woods grows back faster than I can cut it.",
+      "text": "This field fed forty when the ploughs ran. Now it's me, a hoe and the hens, and the hens won't keep to it.",
       "options": [
         {
           "text": "My coop is built.",
@@ -152,7 +152,7 @@
           "next": "eggs_hint"
         },
         {
-          "text": "Tilda has her eggs.",
+          "text": "Maud has her eggs.",
           "conditions": [
             {
               "type": "quest_stage",
@@ -192,7 +192,7 @@
     },
     "more": {
       "speaker": "oda",
-      "text": "Something glints in there, too, where the trees come down to the field. A sword would make short work of that grass.",
+      "text": "The tall grass at the field's edge grows back faster than I can cut it, and something glints in there. A sword would make short work of that grass.",
       "options": [
         {
           "text": "Goodbye.",
@@ -202,7 +202,7 @@
     },
     "eggs": {
       "speaker": "oda",
-      "text": "Tilda's waiting on a basket of eggs, and I can't leave the hens. Would you carry it to her shop?",
+      "text": "The gleaners out east have had nothing fresh in a month, and they're too proud to ask. Would you carry a basket of eggs out to Maud, at the old waystation in the Ploughlands?",
       "options": [
         {
           "text": "I'll take it.",
@@ -223,7 +223,7 @@
     },
     "eggs_go": {
       "speaker": "oda",
-      "text": "Careful with them! Her shop's the red house by the training yard.",
+      "text": "Careful with them! South road out of the village, then east at the sign. The waystation is the roofless walls north of the road.",
       "options": [
         {
           "text": "Goodbye.",
@@ -233,7 +233,7 @@
     },
     "eggs_hint": {
       "speaker": "oda",
-      "text": "Tilda's shop, the red house by the training yard. Mind the eggs!",
+      "text": "Gleaner Maud, at the old waystation in the Ploughlands: the south road, then east at the sign. Mind the eggs!",
       "options": [
         {
           "text": "Goodbye.",
@@ -243,7 +243,7 @@
     },
     "eggs_done": {
       "speaker": "oda",
-      "text": "Good, good. Here: I keep these for tree stumps, but you'll find better use for them. Mind the fuse.",
+      "text": "Good, good. They'd do the same for us. Here: I keep these for tree stumps, but you'll find better use for them. Mind the fuse.",
       "options": [
         {
           "text": "Goodbye.",
@@ -275,7 +275,7 @@
     },
     "favour": {
       "speaker": "oda",
-      "text": "I'm short of seed wheat for the next sowing. If you've five sheaves to spare from that plot of yours, I've pumpkin seed I'd trade for them.",
+      "text": "I'm short of seed wheat, and seed is the one thing we can't scavenge. If you've five sheaves to spare from that plot of yours, I've pumpkin seed I'd trade for them.",
       "options": [
         {
           "text": "I'll bring five.",
@@ -326,7 +326,7 @@
     },
     "roof": {
       "speaker": "oda",
-      "text": "You've land of your own now. A farm wants hens, and hens want a roof over them. Will you build a coop out there?",
+      "text": "You've land of your own now. A steading that keeps hens is a steading that means to stay. Will you build a coop out there?",
       "options": [
         {
           "text": "I'll build one.",
@@ -347,7 +347,7 @@
     },
     "roof_go": {
       "speaker": "oda",
-      "text": "Good lad. Wood, stone and fibre, and a few coins. Tell me when it stands.",
+      "text": "Good lad. Wood, stone and fibre, and a few chits. Tell me when it stands.",
       "options": [
         {
           "text": "Goodbye.",
@@ -357,7 +357,7 @@
     },
     "roof_hint": {
       "speaker": "oda",
-      "text": "A coop standing on your farm. The plan's on the Build tab of your workbench, and it stands the morning after you set it down.",
+      "text": "A coop standing on your steading. The plan's on the Build tab of your workbench, and it stands the morning after you set it down.",
       "options": [
         {
           "text": "Goodbye.",
@@ -367,7 +367,7 @@
     },
     "roof_done": {
       "speaker": "oda",
-      "text": "A coop of your own! Here: sixty coins, and five hay to start your hens on.",
+      "text": "A coop of your own! Here: sixty chits, and five hay to start your hens on.",
       "options": [
         {
           "text": "Goodbye.",

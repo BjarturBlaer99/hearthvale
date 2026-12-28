@@ -104,7 +104,7 @@ func test_collapsing_starts_the_next_day_with_half_his_energy_and_fewer_coins() 
 	assert_int(GameState.item_count(GameState.COIN)).is_equal(108)
 	assert_int(GameState.health).override_failure_message("hearts are untouched").is_equal(hearts)
 	GameState.add_item(GameState.COIN, -108)
-	assert_int(GameState.collapse()).override_failure_message("with no coins there is nothing to lose").is_equal(0)
+	assert_int(GameState.collapse()).override_failure_message("with no chits there is nothing to lose").is_equal(0)
 	assert_int(GameState.day).is_equal(3)
 
 
@@ -116,6 +116,8 @@ func test_sleeping_starts_the_next_day_with_full_hearts_and_energy() -> void:
 	GameState.add_heart_container()
 	GameState.damage(5)
 	GameState.energy = 12.0
+	# He has eaten today: a night without food gives back less (N4; thirst_state_test.gd).
+	GameState.ate_today = true
 	GameState.set_time(float(GameState.day_clock().in_day("23:40")))
 	GameState.sleep()
 	EventBus.slept.disconnect(note)

@@ -1,28 +1,38 @@
 {
   "id": "a_place_of_your_own",
-  "title": "A Place of Your Own",
+  "title": "One Hearth More",
   "auto_start": true,
   "start_stage": "settle",
   "stages": {
     "settle": {
-      "journal": "The old farmstead is yours now. Follow the lane west out of Hearthvale, past the last cottage, to its farmhouse. Take what lies inside the door.",
+      "journal": "Elder Bram has given you the steading west of Hearthvale, empty since the engines stopped: follow the lane past the last cottage. Take what lies inside the farmhouse door.",
       "objectives": [
         {
-          "id": "take_hoe",
-          "text": "Take the hoe",
+          "id": "take_flask",
+          "text": "Take the flask in your farmhouse, west",
           "complete_when": {
             "type": "flag",
-            "flag": "took_hoe",
+            "flag": "took_flask",
             "value": true
           }
         },
         {
-          "id": "take_can",
-          "text": "Take the watering can",
+          "id": "take_tools",
+          "text": "Take the hoe and the watering can",
           "complete_when": {
-            "type": "flag",
-            "flag": "took_watering_can",
-            "value": true
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "took_hoe",
+                "value": true
+              },
+              {
+                "type": "flag",
+                "flag": "took_watering_can",
+                "value": true
+              }
+            ]
           }
         },
         {
@@ -43,6 +53,11 @@
               {
                 "type": "all",
                 "of": [
+                  {
+                    "type": "flag",
+                    "flag": "took_flask",
+                    "value": true
+                  },
                   {
                     "type": "flag",
                     "flag": "took_hoe",
@@ -91,12 +106,172 @@
             "flag": "planted_first_crop",
             "value": true
           },
+          "to": "water"
+        }
+      ]
+    },
+    "water": {
+      "journal": "Your seed wants water each morning: the can fills at the pond on your land. You want water too, and the pond's is foul. The well in the middle of Hearthvale is sweet: right click it.",
+      "objectives": [
+        {
+          "id": "fill_flask",
+          "text": "Fill your flask with sweet water",
+          "complete_when": {
+            "type": "found",
+            "item": "sweet_water"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "when": {
+            "type": "flag",
+            "flag": "keep_warden_beaten",
+            "value": true
+          },
+          "to": "rest"
+        },
+        {
+          "when": {
+            "type": "found",
+            "item": "sweet_water"
+          },
+          "to": "search"
+        }
+      ]
+    },
+    "search": {
+      "journal": "The old days left things lying. A trunk, a scrap heap or an engine husk glints until it is searched: right click one. The South Field, below Hearthvale, has some. Scrap is what you want.",
+      "objectives": [
+        {
+          "id": "find_scrap",
+          "text": "Find some Scrap",
+          "complete_when": {
+            "type": "found",
+            "item": "scrap"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "when": {
+            "type": "flag",
+            "flag": "keep_warden_beaten",
+            "value": true
+          },
+          "to": "rest"
+        },
+        {
+          "when": {
+            "type": "found",
+            "item": "scrap"
+          },
+          "to": "dig"
+        }
+      ]
+    },
+    "dig": {
+      "journal": "Four Scrap and two Wood make a Shovel at the workbench in your farmhouse; your axe cuts wood. Out in the fields, left click with it on open ground. Dug earth stays dug, and may give up clay.",
+      "objectives": [
+        {
+          "id": "make_shovel",
+          "text": "Make a Shovel",
+          "complete_when": {
+            "type": "found",
+            "item": "shovel"
+          }
+        },
+        {
+          "id": "dig_clay",
+          "text": "Dig up some Clay",
+          "complete_when": {
+            "type": "found",
+            "item": "clay"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "when": {
+            "type": "flag",
+            "flag": "keep_warden_beaten",
+            "value": true
+          },
+          "to": "rest"
+        },
+        {
+          "when": {
+            "type": "found",
+            "item": "clay"
+          },
+          "to": "camp"
+        }
+      ]
+    },
+    "camp": {
+      "journal": "A night out in the fields wants a fire. Make a Watch Fire on the workbench's Place tab: stone, wood and fibre. Out there, set it down in build mode (B). It burns all night and boils ditch water.",
+      "objectives": [
+        {
+          "id": "make_fire",
+          "text": "Make a Watch Fire",
+          "complete_when": {
+            "type": "found",
+            "item": "watch_fire"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "when": {
+            "type": "flag",
+            "flag": "keep_warden_beaten",
+            "value": true
+          },
+          "to": "rest"
+        },
+        {
+          "when": {
+            "type": "found",
+            "item": "watch_fire"
+          },
+          "to": "road"
+        }
+      ]
+    },
+    "road": {
+      "journal": "Gleaners pick the dead ploughs apart, out in the Ploughlands. Take the south road out of Hearthvale and turn east at the sign. They camp in the old waystation, north of the road before it bends.",
+      "objectives": [
+        {
+          "id": "meet_gleaners",
+          "text": "Find the gleaners' camp",
+          "complete_when": {
+            "type": "flag",
+            "flag": "met_gleaners",
+            "value": true
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "when": {
+            "type": "flag",
+            "flag": "keep_warden_beaten",
+            "value": true
+          },
+          "to": "rest"
+        },
+        {
+          "when": {
+            "type": "flag",
+            "flag": "met_gleaners",
+            "value": true
+          },
           "to": "bram"
         }
       ]
     },
     "bram": {
-      "journal": "Your first seed is in the ground. Water it each morning: the can fills at the pond in the corner of your land. Elder Bram, in the blue-roofed house in Hearthvale, wants a word.",
+      "journal": "You can keep yourself out there now, and Hearthvale has seen it. Elder Bram, in the slate-roofed house, wants a word.",
       "objectives": [
         {
           "id": "see_bram",
@@ -120,7 +295,7 @@
       ]
     },
     "keep": {
-      "journal": "Elder Bram has had the chain taken off the Old Keep's gate. Take the sword from the training yard, then go north through the fields and the Old Wood.",
+      "journal": "Elder Bram has had the chain taken off the Old Keep's gate. Take the sword from the training yard, then go north through the fields and the Old Wood, and still the engine that has woken there.",
       "objectives": [
         {
           "id": "take_sword",
@@ -153,7 +328,7 @@
       ]
     },
     "rest": {
-      "journal": "The Iron Warden has fallen, and something stirs under the chapel. Its bars will lift at dawn. Go home and sleep.",
+      "journal": "The Iron Vigil has fallen, and something stirs under the chapel. Its bars will lift at dawn. Go home and sleep.",
       "objectives": [
         {
           "id": "sleep",
@@ -208,7 +383,7 @@
       ]
     },
     "done": {
-      "journal": "The Shade is gone. Hearthvale sleeps easy, and the farm is yours.",
+      "journal": "The Pall is gone. Lamps hold a flame on the roads again, and a second hearth burns in the valley: yours.",
       "on_enter": [
         {
           "type": "complete_quest"

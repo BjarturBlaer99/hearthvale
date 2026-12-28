@@ -191,7 +191,7 @@ func test_a_full_pack_loses_nothing_of_either_reward() -> void:
 	assert_that(Quests.runner.status(&"new_shears")).is_equal(QuestState.COMPLETE)
 	assert_int(GameState.item_count(&"coin")).is_equal(999)
 	assert_int(GameState.item_count(&"shepherds_pie")).is_equal(20)
-	assert_dict(_lying(fields)).override_failure_message("thirty-one coins and the pie at his feet").is_equal({&"coin": 31, &"shepherds_pie": 1})
+	assert_dict(_lying(fields)).override_failure_message("thirty-one chits and the pie at his feet").is_equal({&"coin": 31, &"shepherds_pie": 1})
 
 
 func test_both_are_quests_of_the_same_shape_as_the_other_favours() -> void:

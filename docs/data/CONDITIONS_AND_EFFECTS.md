@@ -10,6 +10,7 @@ effects (`complete_quest` only means something in a quest stage's `on_enter`, wh
 |---|---|---|
 | `flag` | `flag`, `value` | GameState flag equals value (missing flag = false) |
 | `has_item` | `item`, `count` | inventory has ≥ count |
+| `found` | `item` | the hero has ever held the item (`GameState.found`, or he carries it now): it stays met when the last of it is used up, set down or given away. The main quest's guide uses it (the wasteland pivot's N10) |
 | `quest_stage` | `quest`, `stage` | quest is in that stage |
 | `quest_status` | `quest`, `status` | quest is `not_started`, `active` or `complete` |
 | `days_since` | `flag`, `days` | the flag is `true` and at least `days` dawns (a whole number, 1 or more) have passed since it came true. Not met on the day itself. A flag that came true before days were kept (a save older than version 4) counts as long ago |

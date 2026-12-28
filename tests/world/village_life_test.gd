@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Village life (H1): Elder Bram's conversation plays from data/dialogue/elder_bram.json, the
-## answer "I'll keep watch." sets a flag, and the flag survives leaving the house (and a save)
+## answer "I'll go." sets a flag, and the flag survives leaving the house (and a save)
 ## and changes what Bram and Wenna say. The hero stands still while talking.
 
 const Steps: GDScript = preload("res://tests/support/area_steps.gd")
@@ -38,11 +38,11 @@ func test_bram_talks_from_data_and_a_choice_sets_a_flag() -> void:
 	assert_bool(box.is_open()).is_true()
 	assert_str(box.shown_name()).is_equal("Elder Bram")
 	assert_str(box.shown_text()).is_equal(str(nodes["greet"]["text"]))
-	assert_array(Array(box.shown_options())).is_equal(["What lights?", "Goodbye."])
+	assert_array(Array(box.shown_options())).is_equal(["What lamp?", "Goodbye."])
 
 	box.confirm()
 	assert_str(box.shown_text()).is_equal(str(nodes["lights"]["text"]))
-	assert_array(Array(box.shown_options())).is_equal(["I'll keep watch.", "Not me."])
+	assert_array(Array(box.shown_options())).is_equal(["I'll go.", "Not me."])
 	assert_bool(GameState.get_flag(FLAG)).is_false()
 	box.confirm()
 	assert_bool(GameState.get_flag(FLAG)).override_failure_message("the choice sets the flag").is_true()
@@ -52,7 +52,7 @@ func test_bram_talks_from_data_and_a_choice_sets_a_flag() -> void:
 
 	# Talk again: the answers have changed.
 	house.interact()
-	assert_array(Array(box.shown_options())).is_equal(["I'm keeping watch, as I promised.", "Goodbye."])
+	assert_array(Array(box.shown_options())).is_equal(["I'm going north, as I promised.", "Goodbye."])
 	box.move_cursor(1)
 	box.move_cursor(1)
 	assert_int(box.selected).override_failure_message("the cursor wraps").is_equal(0)
@@ -106,7 +106,7 @@ func test_the_flag_survives_leaving_the_area() -> void:
 	var weaver: AreaController = _area
 	Steps.stand_before(weaver, "Wenna")
 	weaver.interact()
-	assert_array(Array(weaver.hud.dialogue.shown_options())).is_equal(["Bram asked me to keep watch.", "You look troubled.", "Goodbye."])
+	assert_array(Array(weaver.hud.dialogue.shown_options())).is_equal(["Bram is sending me to the keep.", "You look troubled.", "Goodbye."])
 	weaver.hud.dialogue.confirm()
 	weaver.hud.dialogue.confirm()
 
@@ -121,4 +121,4 @@ func test_the_flag_survives_leaving_the_area() -> void:
 	house = _area
 	Steps.stand_before(house, "Bram")
 	house.interact()
-	assert_array(Array(house.hud.dialogue.shown_options())).is_equal(["I'm keeping watch, as I promised.", "Goodbye."])
+	assert_array(Array(house.hud.dialogue.shown_options())).is_equal(["I'm going north, as I promised.", "Goodbye."])

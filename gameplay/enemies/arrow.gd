@@ -11,6 +11,11 @@ const TIP: Color = Color(0.75, 0.78, 0.82)
 const FLETCH: Color = Color(0.85, 0.30, 0.25)
 
 const BOLT: Color = Color(1.0, 0.62, 0.22)
+## What an ammunition of its own looks like in flight (N9): its head, how wide the head is drawn
+## and its fletching. Anything else is the plain arrow above.
+const LOOKS: Dictionary = {
+	&"shard_arrow": {"tip": Color(0.80, 0.90, 0.90), "tip_width": 3.0, "fletch": Color(0.55, 0.50, 0.44)},
+}
 
 var direction: Vector2 = Vector2.RIGHT
 var speed: float = 120.0
@@ -20,6 +25,8 @@ var hit_box: HitBox
 var stopped: bool = false
 ## Drawn as a glowing bolt instead of an arrow.
 var bolt: bool = false
+## The ammunition it is (an item id), for its look in flight (LOOKS); "" for a plain arrow.
+var ammo: StringName = &""
 
 var _age: float = 0.0
 
@@ -76,10 +83,12 @@ func _draw() -> void:
 		draw_circle(at, 2.5, BOLT)
 		draw_circle(at, 1.2, Color(1.0, 0.95, 0.75))
 		return
+	var look: Dictionary = LOOKS.get(ammo, {})
+	var fletch: Color = look.get("fletch", FLETCH)
 	var lift: Vector2 = Vector2(0, -4)
 	var tail: Vector2 = lift - direction * 9.0
 	draw_line(tail, lift, SHAFT, 1.0)
-	draw_line(lift - direction * 2.0, lift, TIP, 2.0)
+	draw_line(lift - direction * 2.0, lift, look.get("tip", TIP), float(look.get("tip_width", 2.0)))
 	var across: Vector2 = direction.orthogonal() * 2.0
-	draw_line(tail, tail - direction * 2.0 + across, FLETCH, 1.0)
-	draw_line(tail, tail - direction * 2.0 - across, FLETCH, 1.0)
+	draw_line(tail, tail - direction * 2.0 + across, fletch, 1.0)
+	draw_line(tail, tail - direction * 2.0 - across, fletch, 1.0)

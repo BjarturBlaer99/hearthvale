@@ -40,8 +40,10 @@ static func entries(stacks: Array, items: Array) -> Array[Dictionary]:
 	return out
 
 
+## Whether `item` is a sword, for the sword's column: a melee weapon, but for one that keeps a
+## slot of its own (Inventory.has_own_slot: a scavenged blade, N9), which is chosen by its id.
 static func is_sword(item: Dictionary) -> bool:
-	return str(item.get("type", "")) == SWORD_TYPE
+	return str(item.get("type", "")) == SWORD_TYPE and not Inventory.has_own_slot(item)
 
 
 ## The name of the column `item` (an item entry) goes in: SWORD for any sword, else its id.

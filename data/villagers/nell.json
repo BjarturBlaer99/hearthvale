@@ -1,0 +1,14 @@
+{
+  "id": "nell",
+  "name": "Nell",
+  "dialogue": "nell",
+  "likes": [
+    "berry_jam",
+    "wild_berries"
+  ],
+  "thanks": {
+    "liked": "Something sweet! I had forgotten there was such a thing.",
+    "other": "For me? I'll share it with Maud. Thank you.",
+    "full": "You'll spoil me for hard bread. Thank you, truly."
+  }
+}

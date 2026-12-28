@@ -154,21 +154,29 @@ func test_there_are_things_to_gather_and_each_is_back_the_next_morning() -> void
 
 func test_tilda_sells_bread() -> void:
 	# Her wares are a list since P3c (tests/world/shop_test.gd): bread is its third line.
-	GameState.add_item(&"coin", 13)
+	# Two loaves a day since the wasteland pivot's N4, and her line says how many are left.
+	GameState.add_item(&"coin", 7)
 	var shop: AreaController = _load(SHOP)
 	assert_bool(shop.open_shop(&"tilda", Shop.BUY)).is_true()
 	var counter: ShopMenu = shop.hud.shop_menu
-	assert_str(counter.shown_lines()[2]).is_equal("  Bread: 6 coins")
+	assert_str(counter.shown_lines()[2]).is_equal("  Bread: 6 chits (2 left)")
 	counter.move_cursor(2)
 	assert_bool(counter.confirm()).is_true()
 	assert_int(GameState.item_count(&"bread")).is_equal(1)
-	assert_int(GameState.item_count(&"coin")).is_equal(7)
-	assert_bool(counter.confirm()).is_true()
-	assert_int(GameState.item_count(&"bread")).is_equal(2)
-	assert_bool(counter.confirm()).override_failure_message("one coin buys no bread").is_false()
-	assert_str(counter.note_text()).is_equal(Shop.NO_COINS)
-	assert_int(GameState.item_count(&"bread")).is_equal(2)
 	assert_int(GameState.item_count(&"coin")).is_equal(1)
+	assert_str(counter.shown_lines()[2]).is_equal("> Bread: 6 chits (1 left)")
+	assert_bool(counter.confirm()).override_failure_message("one chit buys no bread").is_false()
+	assert_str(counter.note_text()).is_equal(Shop.NO_COINS)
+	assert_int(GameState.item_count(&"bread")).is_equal(1)
+	assert_int(GameState.item_count(&"coin")).is_equal(1)
+	# With chits enough the second loaf is the day's last: then the shelf is bare until morning.
+	GameState.add_item(&"coin", 20)
+	assert_bool(counter.confirm()).is_true()
+	assert_str(counter.shown_lines()[2]).is_equal("> Bread: sold out")
+	assert_bool(counter.confirm()).is_false()
+	assert_str(counter.note_text()).is_equal(Shop.SOLD_OUT)
+	assert_int(GameState.item_count(&"bread")).is_equal(2)
+	assert_int(GameState.item_count(&"coin")).is_equal(15)
 
 
 func test_the_hearth_at_home_cooks_from_the_recipes() -> void:
@@ -185,10 +193,10 @@ func test_the_hearth_at_home_cooks_from_the_recipes() -> void:
 	assert_bool(home.is_talking()).is_true()
 	assert_str(home.hud.dialogue.shown_text()).is_equal(Cooking.ASK_WORDS)
 	assert_array(Array(home.hud.dialogue.shown_options())).override_failure_message("every recipe in data, then the way out").is_equal([
-		"Cherry Blossom Tea (3 Cherry Blossoms)", "Bread (2 Wheat)", "Custard (1 Egg, 1 Milk)", "Fried Egg (1 Egg)",
+		"Cherry Blossom Tea (3 Cherry Blossoms)", "Sweet Water (1 Ditch Water)", "Bread (2 Wheat)", "Custard (1 Egg, 1 Milk)", "Fried Egg (1 Egg)",
 		"Marsh Stew (2 Bog Mushrooms, 1 Cattail Root)", "Mushroom Soup (2 Mushrooms, 1 Potato)", "Omelette (2 Egg, 1 Mushrooms)",
 		"Pumpkin Pie (1 Pumpkin, 1 Wheat)", "Roast Turnip (1 Turnip)", "Vegetable Stew (1 Potato, 1 Carrot, 1 Turnip)", Cooking.LEAVE_WORDS])
-	assert_int(GameState.known_recipes().size()).override_failure_message("tea, the five meals of P3c (tests/world/meals_test.gd), Marsh Stew (Willowmere) and the three of eggs and milk (the Homestead's phase 4): what he knows from the start").is_equal(10)
+	assert_int(GameState.known_recipes().size()).override_failure_message("tea, the five meals of P3c (tests/world/meals_test.gd), Marsh Stew (Willowmere) and the three of eggs and milk (the Homestead's phase 4), and boiling water (the wasteland pivot's N4): what he knows from the start").is_equal(11)
 	home._process(2.0)
 	assert_float(GameState.minute).override_failure_message("the clock stands still while he cooks").is_equal(minute)
 	_say(home, "Cherry Blossom Tea (3 Cherry Blossoms)")

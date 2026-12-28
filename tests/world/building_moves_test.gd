@@ -160,7 +160,7 @@ func test_pulling_a_building_down_asks_first_and_gives_back_half_its_materials()
 	assert_int(GameState.item_count(&"wood")).is_equal(15)
 	assert_int(GameState.item_count(&"stone")).is_equal(10)
 	assert_int(GameState.item_count(&"fibre")).is_equal(7)
-	assert_int(GameState.item_count(&"coin")).override_failure_message("no coins come back").is_equal(7)
+	assert_int(GameState.item_count(&"coin")).override_failure_message("no chits come back").is_equal(7)
 	assert_str(farm.hud.message_text()).is_equal("The Coop is pulled down. Back: 15 Wood, 10 Stone and 7 Fibre.")
 	for cell: Vector2i in Buildings.cells_of(coop, SHED_AT):
 		assert_bool(farm.terrain.is_occupied(cell)).override_failure_message("%s" % cell).is_false()

@@ -1,5 +1,38 @@
 # Tabbyhollow — Roadmap
 
+# The main game (`prototype/`)
+
+The main game since the user's word of 2026-12-28: "Yes, make it main".
+
+| Step | What | State |
+|---|---|---|
+| **S1** ✅ | The small version: the bunker, the garden, the street, and one of every kind of mechanic (`docs/progress/prototype-plan.md`) | Built 2026-12-28 (b929553). The user played it into day 2: "it looks so good!" |
+| **S2** ✅ | It becomes the main game: `CLAUDE.md`, the GDD and this roadmap say so; it calls itself Tabbyhollow | Done 2026-12-28 |
+| **S3** ✅ | The cat world, step 1: the new story, the crew as cats, the enemies, the weapons and things, the street with future ruins, the machine sun, in the three zones there are (`docs/progress/cat-world-plan.md`) | Built 2026-12-28, on "Yes, build it". The user has not said yet how it came out |
+| **S4** ✅ | The cat world, step 2: the crew live and work in the bunker, and one comes along and fights beside him (`docs/progress/crew-plan.md`) | Built 2026-12-28, on "start on the crew in the bunker". "it looks good and feels good but lets focus on the gameplay" |
+| **S5** | The cat world, step 3: the plan table, the works that rebuild the bunker into a society, the new ending (`docs/progress/society-plan.md`) | Drawn up 2026-12-28 on "Yes, draw it up". The first of three pieces, the table, the water, the kitchen with Hazel and the food pot, built the same day on "With the food pot"; the second, the star forge with Soot, the closed room with Fern and the sun as a part of the plan, on "Build the next group". The third (the light, the school, Dot and Button, the feast) waits for the user's word |
+| **S6** | The cat world, step 4: new places for missions, one at a time, each drawn and tested | Waits for the user's word |
+
+S4 to S6 follow from the story the user asked for on 2026-12-28 and from what they chose ("One comes with
+you", "In new places too"); how each is done is a working choice.
+
+**Beside those, ideas to choose from,** not plans; none is built before the user asks for it:
+- **Settle the feel:** the user plays on to the Tall One and the ending, and says what is too hard, too easy
+  or too slow, and how it sounds.
+- **A game that runs without Godot,** to give to a friend. (On the user's own computer "Play Tabbyhollow", a
+  shortcut in the project folder, opens it with a double click since 2026-12-28. It is not in git, and it
+  names one version of Godot: make it again after Godot is upgraded.)
+- **New sounds for the new things:** the Tall One and the pulse caster still sound like a clock and a bow.
+- **More in the three zones:** more cats, errands, enemies, dishes, things to build.
+
+---
+
+# The big game
+
+Finished as far as it was planned, and kept as it stands. Nothing more is planned for it. The rest of this
+file is its roadmap, unchanged.
+
+
 *Called Hearthvale until 2026-12-04; the village in it keeps that name.*
 
 Goal: a **vertical slice**: Hearthvale, the countryside beyond it, and the first dungeon with its boss. It
@@ -319,6 +352,43 @@ five phases with a stop after each:
     (cloth, a wool blanket); Farming rises by tending.
   - **Not played by a person:** by the tests and the pictures. The user reviews before phase 5.
 - **Phase 5 — Balance.** *Not built.* Two favours, ten days played, and the numbers settled.
+
+---
+
+# The wasteland pivot (N0–N11)
+On 2026-12-16 the user changed the game's direction again: a post-apocalyptic survival game with sandbox
+digging and building, top-down, reworked from what is built. The audit, the user's four choices, the
+three settings, the twenty decisions (all approved as recommended, the same day) and the risks are in
+`docs/progress/wasteland-pivot-plan.md`. Everything above this part is the cosy game, finished, and kept
+on the branch `cosy-version`.
+
+Rules for every phase: the architecture stays (pure logic with tests, thin scenes, state in `GameState`,
+signals on `EventBus`, content as JSON); art is PixelLab's on the master palette, each call logged; a
+save format change needs a version and a migration; each phase begins with a short plan of its own
+(`docs/progress/N<n>-plan.md`), which lists every new name, creature, thing and screen and checks that
+none is another game's; each ends with tests green, a commit, pictures and a stop; **a phase begins only
+on the user's word.** A phase's "done when" is written in its own plan and copied here when the plan is
+approved.
+
+| Phase | What | Size | Save |
+|---|---|---|---|
+| **N0** ✅ | Housekeeping: the cosy game kept on `cosy-version`; `CLAUDE.md`, the GDD and this roadmap rewritten. Done 2026-12-16 | small | none |
+| **N1** ✅ | *Built 2026-12-16 (0762efb): Look B, "dust", the working choice, not picked by the user's eye.* The look, in stills: two or three looks of one village screen and one field screen for "the engines stopped", the vibrant and a dustier palette both shown. The user chooses by eye. Nothing in the game changes | small | none |
+| **N2** ✅ | *Built 2026-12-16 (df4cc2b, baa20ee): the dust look on every screen, a working choice; seen in capture shots, not played by hand.* The ground and the sky: the chosen look in the game (ground, edges, water, ground details, the palette if remapped, the hour's light and the grade). No collision, map or rule changes | medium | none |
+| **N3** ✅ | *Built 2026-12-22 (04c9327, 48e384d): patched houses, poor rooms, scavenged props, dead watch engines where the standing stones were, rubble on the land, a new title and two road signs; a working choice; seen in capture shots, not played by hand. Left for later: dead lamps (N5); great hulks, scrap heaps and roof patches one by one (N6, N8); the homestead's name (N10).* Ruins: houses, insides, walls and props repainted in place; the homestead's overgrowth as rubble and scrub; the title; the areas' names and the signs' words | medium | none |
+| **N4** ✅ | *Built 2026-12-22 (912a7a7, 0c6a294, cc0ad85, fdba33e): thirst and the flask, eighteen things to search, Tilda's daily limits, the coin shown as a chit, the unfed night, save version 7 in a folder of the new game's own; every number a working choice; seen in tests, capture shots and a two-day scripted trial, not played by hand.* Thirst and scarcity: the flask and the thirst bar, things to search in the ruins that exist, the shops' daily limits, the empty-stomach rule. Every number put to the user. The new game's own save place | medium | **v7** |
+| **N5** ✅ | *Built 2026-12-22 (2c6250b, bdaa2f5, ad877cf, fe3d679): the eight people in patched clothes on their own frames; the seven monsters redrawn and shown as the Tamper, the Lampmoth, the Breaker, the Straylight, the Ram Engine, the Iron Vigil and the Crypt Pall (ids kept, no number or behaviour changed); two Lampmoths and a Breaker out by night on each of the three countryside maps; six dead lamp posts there, Hearthvale's still lit; every name, picture and number a working choice; seen in capture shots, not played by hand.* People and monsters: the eight re-dressed, the seven monsters redrawn on their own frames with new names, more that appear at night | medium | none |
+| **N6** ✅ | *Built 2026-12-22 (4c131c9, e1957ad, 2a5a708, 292a22b, 8285e68): a zone on each of the South Field, the North Fields and the Old Wood (295, 243 and 430 cells, never shown), with a test that the whole zone walled up cuts off nothing; scrub, thorn and rubble to clear for good, old timber that is back after four mornings, two more scrap heaps a map; the Shovel (4 Scrap, 2 Wood) and dug earth, with what comes up rolled once a cell; Clay; still save version 7; every number and place a working choice; seen in tests and capture shots, not played by hand.* Zones, part one: gather and dig on the three countryside maps (scrap heaps and rubble as data, the shovel, dug earth) | **large** | fields with defaults |
+| **N7** ✅ | *Built 2026-12-22 (47c4f94, 5fea956, 39221c9, 7888489, f5ac60d): build mode on the South Field, the North Fields and the Old Wood, only on the zone's cells; the farm's fifteen placeables and five new things (the Watch Fire, the Clay Wall, the Plate Wall, the Plank Door, the Field Chest of 12 stacks); buildings and animals stay on his own land; tests that he is never locked in; a zone map holds 500 things, measured on the Old Wood (draw calls 1,158 before the drawing was reworked, 128 after, 101 empty; by night a load of 140 ms, over the line of 120); still save version 7; every number and name a working choice; seen in tests and capture shots, not played by hand.* Zones, part two: build there (walls, a door, a chest, a fire), with a test on every map that nothing built can lock him in or out, and performance measured | **large, the riskiest** | fields with defaults |
+| **N8** ✅ | *Built 2026-12-22 (47e8422, 010d12a, 328b5c9, 49ae9c9, 237fd53), on the user's "finish all milestones": the Ploughlands (`ploughlands`), 80 by 45 cells, east of Hearthvale by a new road from the south road; a zone of 1,847 cells (half the map, not "almost all"); the old road, a waystation, a far steading, the Cut, the Sump, the Lookout, six dead watch engines, a breaking yard, a dry tower and the Great Plough; 22 things to search, five of them great hulks (a new kind, data only); 11 monsters by day and 6 more by night, all kinds the game had; it holds 1,000 things; it loads in about 210 ms and a thing set down costs about 6.5 ms, both twice an old map's; still save version 7; every name, number and place a working choice; seen in tests and capture shots, not played by hand.* One wide new map, only on the user's word after N7's numbers | large | none |
+| **N9** ✅ | *Built 2026-12-23 (b4af982, 9ab5c3f, 7318c99, 9d461ad, bbedaa0, 443d621): the Plough Blade (hits 4, shorter, slower, twice the energy), the Harrow Pike (hits 3, reaches 28 px where a sword reaches 20, two cells to the left and right) and the Spring Bow (hits 3, a longer draw, its own Shard Arrows headed with Lamp Glass); four lines on the workbench's "Make" tab, made from Scrap, Engine Wire, Lamp Glass, wood and iron bars; one of each lying in the Ploughlands; each blade a slot of its own on the item bar, swung with the left click and Space while in hand; no old weapon's, attack's or monster's number changed; nothing sold, and no person or quest names them; still save version 7; every name and number a working choice; seen in tests, capture shots and films, not played by hand.* Scavenged weapons: two melee and one ranged, found and made | medium | none |
+| **N10** ✅ | *Built 2026-12-23 (b81d32d to b53bd00): a new main story, "One Hearth More" (id `a_place_of_your_own`), twelve steps, five of them new and a guide to living out there; every person's words, the twelve favours, six of eight plaques and both endings rewritten; three new people (Gleaner Maud and Nell in the Ploughlands' waystation, Liftkeeper Hod in the quarry's hall); Oda's eggs go to Maud; the lamps on three roads burn after the ending; the homestead shown as "Your steading"; one new kind of condition, `found` (the plan had said none); still save version 7; every name and choice a working choice; the user played its start by hand, as far as the farmhouse's tools ("looks good and feels good"), the rest seen in tests and capture shots only.* Settlements and the story, proposed in full first: the main quest, the favours, the people's words, the dungeons' new reasons, the ending | **large** | none expected |
+| **N11** ✅ | *Built 2026-12-24 (e0ad4cf to 20b423a): seven new tunes made in code (the title, Hearthvale, the steading by day and by night, the countryside, the Ploughlands, the night), with the pack's still playing in the marsh, the quarry, the dungeons, the boss fights and the ending; How to play in ten pages and nineteen tips in the new game's words; ten days played by script eight times, at four times life's speed (`docs/progress/wasteland-balance-report.md`), and three numbers changed on it: thirst 4 an hour (was 2.5), Tilda buys Scrap for 1 chit, a fall in a fight costs a tenth of his chits, 30 at the most (was nothing); three faults put right (a title that froze beside a save it couldn't read, a baked tune that played only its first fifth, two cells on the quarry's floor 6 with no way out); still save version 7; every number, tune and word a working choice, not settled by the user; the tunes heard by nobody, the rest seen in tests, capture shots and the script's days, not played by hand. What is open in the whole pivot is listed at the end of `docs/progress/N11-plan.md`.* Sound, help and balance: new tunes, How to play and the tips reworded, ten days played by script, the numbers settled with the user | medium | none |
+
+After N3 the game looks like the new game with no rule changed; after N5 it plays like it. Not in the
+pivot unless the user asks: the plan's section 10. **All eleven phases are built (2026-12-24).** From N1 on
+they were built on the user's "finish all milestones" and "finish the game", without a review of each, so
+their choices are working choices and the user's to change. Nothing further is planned.
 
 ---
 

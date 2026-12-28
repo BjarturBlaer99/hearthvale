@@ -39,7 +39,7 @@
   "nodes": {
     "hello": {
       "speaker": "rolf",
-      "text": "The road runs north through the fields and the Old Wood, all the way to the keep.",
+      "text": "The road runs north through the fields and the Old Wood, all the way to the keep. I watch this end of it. Nobody watches the other.",
       "options": [
         {
           "text": "Three loaves, as promised.",
@@ -92,7 +92,7 @@
           "next": "bounty"
         },
         {
-          "text": "About those slimes...",
+          "text": "About those tampers...",
           "conditions": [
             {
               "type": "quest_stage",
@@ -103,7 +103,7 @@
           "next": "bounty_hint"
         },
         {
-          "text": "The slimes are dealt with.",
+          "text": "The tampers are dealt with.",
           "conditions": [
             {
               "type": "quest_stage",
@@ -170,7 +170,7 @@
     },
     "more": {
       "speaker": "rolf",
-      "text": "Mind the goblins on the high ground. And if you find pieces of a heart out there, they say four make a whole one.",
+      "text": "Mind the breakers on the high ground. And if you find pieces of a heart out there, they say four make a whole one.",
       "options": [
         {
           "text": "Goodbye.",
@@ -180,7 +180,7 @@
     },
     "bounty": {
       "speaker": "rolf",
-      "text": "There is. Slimes have got into the South Field again, three of them. Beat all three and I'll pay a fair bounty.",
+      "text": "There is. Tampers have got into the South Field again, three of them, and that is our seed ground. Beat all three and I'll pay a fair bounty.",
       "options": [
         {
           "text": "I'll do it.",
@@ -239,7 +239,7 @@
     },
     "bounty_done": {
       "speaker": "rolf",
-      "text": "Ha! Knew you had it in you. Forty coins, and arrows from the guard store.",
+      "text": "Ha! Knew you had it in you. Forty chits, and arrows from the guard store.",
       "options": [
         {
           "text": "Goodbye.",
@@ -249,7 +249,7 @@
     },
     "crypt_barred": {
       "speaker": "rolf",
-      "text": "That door leads down to the old crypt. The bars dropped the night the keep woke, and no hand has shifted them since. Quiet the keep and they may rise with the next dawn.",
+      "text": "That door leads down to the old crypt. The bars dropped the night the lamp was first seen in the keep, and no hand has shifted them since. Quiet the keep and they may rise with the next dawn.",
       "options": [
         {
           "text": "Goodbye.",
@@ -269,7 +269,7 @@
     },
     "crypt_quiet": {
       "speaker": "rolf",
-      "text": "Then it's a dull watch for me at last. Never thought I'd be glad of one.",
+      "text": "Then it's a dull watch for me at last, and a lamp on the road to keep it by. Never thought I'd see either.",
       "options": [
         {
           "text": "Goodbye.",
@@ -279,7 +279,7 @@
     },
     "present": {
       "speaker": "rolf",
-      "text": "A watchman doesn't forget a friend. Thirty coins from the watch's purse, and well spent.",
+      "text": "A watchman doesn't forget a friend. Thirty chits from the watch's purse, and well spent.",
       "on_enter": [
         {
           "type": "give_item",
@@ -301,7 +301,7 @@
     },
     "favour": {
       "speaker": "rolf",
-      "text": "You've been good to the watch. It runs on bread, and the night watch on more of it. Could you bring three loaves?",
+      "text": "You've been good to the watch. It runs on bread, and the nights are longer since that lamp was seen in the keep. Could you bring three loaves?",
       "options": [
         {
           "text": "I'll bring them.",
@@ -342,7 +342,7 @@
     },
     "favour_done": {
       "speaker": "rolf",
-      "text": "That'll see the watch through the week. Arrows from the guard store, and coin for your trouble.",
+      "text": "That'll see the watch through the week. Arrows from the guard store, and chit for your trouble.",
       "options": [
         {
           "text": "Goodbye.",

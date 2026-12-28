@@ -105,8 +105,8 @@ func test_two_doors_on_one_pasture_share_its_grass() -> void:
 
 
 func test_why_an_animal_cant_be_bought() -> void:
-	assert_str(Herd.why_not_buy(HEN, COOP, false, false, 0, 100, 60)).is_equal("A chicken needs a Coop on your farm.")
-	assert_str(Herd.why_not_buy(HEN, {}, false, false, 0, 100, 60)).override_failure_message("no such building").is_equal("A chicken needs a coop on your farm.")
+	assert_str(Herd.why_not_buy(HEN, COOP, false, false, 0, 100, 60)).is_equal("A chicken needs a Coop on your steading.")
+	assert_str(Herd.why_not_buy(HEN, {}, false, false, 0, 100, 60)).override_failure_message("no such building").is_equal("A chicken needs a coop on your steading.")
 	assert_str(Herd.why_not_buy(HEN, COOP, true, false, 3, 100, 60)).is_empty()
 	assert_str(Herd.why_not_buy(HEN, COOP, true, false, 4, 100, 60)).is_equal("Your Coop has no room for another.")
 	# A bigger one holds eight.

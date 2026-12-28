@@ -1,0 +1,209 @@
+{
+	"ate": false,
+	"bar": [
+		"@sword",
+		"bow",
+		"hoe",
+		"bomb",
+		"axe",
+		"pickaxe",
+		"shovel"
+	],
+	"day": 2,
+	"energy": 188.0,
+	"equipped": "bow",
+	"farm": {
+		"cells": {}
+	},
+	"flag_days": {
+		"took_wooden_shield": 1
+	},
+	"flags": {
+		"quest/a_place_of_your_own/entered": "settle",
+		"took_wooden_shield": true
+	},
+	"found": [
+		"arrow",
+		"axe",
+		"bomb",
+		"bow",
+		"bread",
+		"clay",
+		"clay_wall",
+		"coin",
+		"copper_bar",
+		"fibre",
+		"flask",
+		"glass",
+		"hoe",
+		"iron_bar",
+		"iron_sword",
+		"pickaxe",
+		"scrap",
+		"shovel",
+		"stone",
+		"sweet_water",
+		"watch_fire",
+		"wire",
+		"wood",
+		"wooden_shield",
+		"wooden_sword"
+	],
+	"friends": {},
+	"game": "wasteland",
+	"health": 6,
+	"heart_pieces": 0,
+	"hearts_max": 3,
+	"home": {
+		"chest": [],
+		"furnace": {}
+	},
+	"homestead": {},
+	"inventory": [
+		{
+			"count": 1,
+			"id": "wooden_sword"
+		},
+		{
+			"count": 1,
+			"id": "hoe"
+		},
+		{
+			"count": 1,
+			"id": "bow"
+		},
+		{
+			"count": 23,
+			"id": "arrow"
+		},
+		{
+			"count": 4,
+			"id": "bomb"
+		},
+		{
+			"count": 1,
+			"id": "iron_sword"
+		},
+		{
+			"count": 1,
+			"id": "axe"
+		},
+		{
+			"count": 1,
+			"id": "pickaxe"
+		},
+		{
+			"count": 1,
+			"id": "flask"
+		},
+		{
+			"count": 1,
+			"id": "shovel"
+		},
+		{
+			"count": 1,
+			"id": "wooden_shield"
+		},
+		{
+			"count": 3,
+			"id": "sweet_water"
+		},
+		{
+			"count": 187,
+			"id": "coin"
+		},
+		{
+			"count": 47,
+			"id": "scrap"
+		},
+		{
+			"count": 9,
+			"id": "wire"
+		},
+		{
+			"count": 6,
+			"id": "glass"
+		},
+		{
+			"count": 5,
+			"id": "clay"
+		},
+		{
+			"count": 38,
+			"id": "wood"
+		},
+		{
+			"count": 20,
+			"id": "stone"
+		},
+		{
+			"count": 4,
+			"id": "iron_bar"
+		},
+		{
+			"count": 2,
+			"id": "copper_bar"
+		},
+		{
+			"count": 7,
+			"id": "fibre"
+		},
+		{
+			"count": 2,
+			"id": "bread"
+		},
+		{
+			"count": 2,
+			"id": "clay_wall"
+		}
+	],
+	"land": {
+		"homestead": {
+			"cleared": []
+		},
+		"ploughlands": {
+			"cleared": [],
+			"dug": [
+				"8,26"
+			],
+			"standing": {
+				"6,26": {
+					"item": "watch_fire"
+				},
+				"7,27": {
+					"item": "clay_wall"
+				}
+			}
+		}
+	},
+	"mine": {
+		"broken": {},
+		"day": 2,
+		"number": 909090
+	},
+	"minute": 360.0,
+	"play_time": 0.0,
+	"player": {
+		"area": "ploughlands",
+		"cell": [
+			3,
+			21
+		]
+	},
+	"quests": {
+		"a_place_of_your_own": "settle"
+	},
+	"searched": {
+		"ploughlands/63,22": 1
+	},
+	"shops": {
+		"bought": {},
+		"day": 2
+	},
+	"skills": {},
+	"tally": {},
+	"thirst": 64.0,
+	"tips_seen": [],
+	"tracked": "",
+	"version": 7
+}

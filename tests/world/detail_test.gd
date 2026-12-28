@@ -39,6 +39,8 @@ const SIZES: Dictionary = {
 	# The Old Quarry (2026-11-17): its entrance hall and nine floors, each a screen, and the Ember
 	# Hollow below them (the lava cavern plan, 2026-12-01).
 	&"quarry": Vector2i(15, 9), &"quarry_1": Vector2i(20, 11), &"quarry_2": Vector2i(20, 11), &"quarry_3": Vector2i(20, 11), &"quarry_4": Vector2i(20, 11), &"quarry_5": Vector2i(20, 11), &"quarry_6": Vector2i(20, 11), &"quarry_7": Vector2i(20, 11), &"quarry_8": Vector2i(20, 11), &"quarry_9": Vector2i(20, 11), &"quarry_10": Vector2i(20, 11),
+	# The Ploughlands (the wasteland pivot, N8): the one wide map, at the village's road east.
+	&"ploughlands": Vector2i(80, 45),
 }
 
 var _area: Node

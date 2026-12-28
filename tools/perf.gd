@@ -18,6 +18,8 @@ extends SceneTree
 
 const PLAYTEST: String = "res://tools/playtest.gd"
 const TITLE_SCENE: String = "res://ui/title_screen.tscn"
+## What fills a zone with things for a scenario that says "fill" (N7).
+const CAMP_FILL: String = "res://tools/camp_fill.gd"
 ## The places measured: [name, playtest scenario, hour or ""].
 const SPOTS: Array = [
 	["village_noon", "village", "12:00"],
@@ -28,6 +30,14 @@ const SPOTS: Array = [
 	["willowmere_night", "marsh", "22:30"],
 	["north_fields", "shield", "12:00"],
 	["old_wood", "gate", "12:00"],
+	["old_wood_500", "crowd", "12:00"],
+	["old_wood_500_night", "crowd", "22:00"],
+	["old_wood_fires", "fires", "22:00"],
+	["ploughlands", "ploughlands", "12:00"],
+	["ploughlands_night", "ploughlands", "22:00"],
+	["ploughlands_full", "plough_full", "12:00"],
+	["ploughlands_full_night", "plough_full", "22:00"],
+	["ploughlands_fires", "plough_fires", "22:00"],
 	["quarry_deep", "deep", "12:00"],
 	["keep", "keep", ""],
 	["crypt", "crypt", ""],
@@ -41,7 +51,7 @@ const WALK: int = 240
 const ABLATE: int = 150
 ## The parts hidden one at a time (by script, or class with none): what draws the world.
 const HIDDEN_PARTS: Array[String] = ["height_shading", "scenery", "wall_relief", "water_surface", "reflections",
-	"mist", "ground_detail", "petals", "window_glow", "placed_things", "placed_buildings", "animal", "critter",
+	"mist", "ground_detail", "petals", "window_glow", "placed_things", "placed_row", "placed_shadows", "placed_thing", "placed_buildings", "animal", "critter",
 	"breakable", "villager", "rock", "enemy", "area_hud", "TileMapLayer", "farm_plot", "item_bar", "screen_effects"]
 
 var _out_dir: String = ""
@@ -119,6 +129,8 @@ func _run() -> void:
 		if not wanted.is_empty() and not wanted.has(spot[0]):
 			continue
 		await _measure_spot(spot[0], scenarios[spot[1]], spot[2])
+		if scenarios[spot[1]].has("fill"):
+			await _measure_building(spot[0], scenarios[spot[1]])
 	if wanted.is_empty() or wanted.has("farm_strokes"):
 		await _farm_strokes(scenarios["farm"])
 	# Loading each area again, its pictures cached (as when he walks back the way he came).
@@ -129,7 +141,7 @@ func _run() -> void:
 		if not wanted.is_empty() and not wanted.has(spot[0]):
 			continue
 		var scenario: Dictionary = scenarios[spot[1]]
-		_set_up(scenario, spot[2])
+		await _prepare(scenario, spot[2])
 		var path: String = "res://world/areas/%s/%s.tscn" % [scenario["area"], scenario["area"]]
 		var warm: Dictionary = await _load_scene(path)
 		_report["warm_loads"][spot[0]] = warm
@@ -310,8 +322,66 @@ func _load_scene(path: String) -> Dictionary:
 		"first_frame_ms": (t4 - t3) / 1000.0, "total_ms": (t4 - t0) / 1000.0}
 
 
-func _measure_spot(spot_name: String, scenario: Dictionary, hour: String) -> void:
+## A scenario set up, and its zone filled where it says so (N7: "fill", so many things set down
+## through GameState, each where build mode would let it be): the area is loaded once to ask it,
+## which is no part of any measure.
+func _prepare(scenario: Dictionary, hour: String) -> void:
 	_set_up(scenario, hour)
+	if not scenario.has("fill"):
+		return
+	await _load_scene("res://world/areas/%s/%s.tscn" % [scenario["area"], scenario["area"]])
+	await process_frame
+	var set_down: int = (load(CAMP_FILL) as GDScript).call(&"fill", root.get_node("GameState"), current_scene, int(scenario["fill"]), bool(scenario.get("lit", false)))
+	_report["filled"] = set_down
+	root.get_node("GameState").call(&"update_player", scenario["area"], scenario["cell"])
+
+
+## What one thing set down and taken up costs on a full map (N7): the time from the call to its
+## end (the save's change, the pictures and the terrain told), each made forty times on a free
+## cell of the zone, and the frame after each.
+func _measure_building(spot_name: String, scenario: Dictionary) -> void:
+	var game_state: Node = root.get_node("GameState")
+	var area: Node = current_scene
+	var build: Node = area.get(&"build")
+	var zone: RefCounted = area.get(&"zone")
+	var size: Vector2i = (area.get(&"grid") as RefCounted).get(&"size")
+	var free: Vector2i = Vector2i(-1, -1)
+	for y: int in size.y:
+		for x: int in size.x:
+			var at: Vector2i = Vector2i(x, y)
+			if free.x < 0 and bool(zone.call(&"has", at)) and Placement.why_not({"type": "placeable", "stats": {"layer": "standing"}}, build.call(&"site_at", at)) == "":
+				free = at
+	if free.x < 0:
+		return
+	var downs: Array[float] = []
+	var ups: Array[float] = []
+	var frames: Array[float] = []
+	game_state.call(&"add_item", &"fence", 1)
+	for i: int in 40:
+		var t0: int = Time.get_ticks_usec()
+		game_state.call(&"set_down", scenario["area"], free, &"fence")
+		var t1: int = Time.get_ticks_usec()
+		await process_frame
+		var t2: int = Time.get_ticks_usec()
+		game_state.call(&"take_up", scenario["area"], free, &"standing")
+		var t3: int = Time.get_ticks_usec()
+		await process_frame
+		downs.append((t1 - t0) / 1000.0)
+		frames.append((t2 - t1) / 1000.0)
+		ups.append((t3 - t2) / 1000.0)
+	downs.sort()
+	ups.sort()
+	frames.sort()
+	var entry: Dictionary = {"set_down_ms_median": downs[20], "set_down_ms_max": downs[39], "take_up_ms_median": ups[20],
+		"take_up_ms_max": ups[39], "frame_after_ms_median": frames[20], "frame_after_ms_max": frames[39]}
+	(_report["spots"][spot_name] as Dictionary)["building"] = entry
+	_line("  one thing set down: %.2f ms (worst %.2f); taken up: %.2f ms (worst %.2f); the frame after: %.2f ms (worst %.2f)" % [
+		entry["set_down_ms_median"], entry["set_down_ms_max"], entry["take_up_ms_median"], entry["take_up_ms_max"],
+		entry["frame_after_ms_median"], entry["frame_after_ms_max"]])
+
+
+func _measure_spot(spot_name: String, scenario: Dictionary, hour: String) -> void:
+	await _prepare(scenario, hour)
 	var path: String = "res://world/areas/%s/%s.tscn" % [scenario["area"], scenario["area"]]
 	var load_times: Dictionary = await _load_scene(path)
 	var area: Node = current_scene
@@ -330,6 +400,8 @@ func _measure_spot(spot_name: String, scenario: Dictionary, hour: String) -> voi
 		entry["walking_redraws_per_frame"] = _draws_per_frame(WALK)
 	var picture: Image = root.get_texture().get_image()
 	picture.save_png(_out_dir.path_join("%s.png" % spot_name))
+	if scenario.has("cross"):
+		entry["crossing"] = await _cross(area, scenario["cross"][0], scenario["cross"][1])
 	if not _quick:
 		entry["ablations"] = await _ablate(area, float(entry["standing"]["frame_ms_median"]))
 	entry["frame_parts"] = _frame_parts(area)
@@ -342,6 +414,9 @@ func _measure_spot(spot_name: String, scenario: Dictionary, hour: String) -> voi
 	_line("  standing: %s" % _summary(entry["standing"]))
 	if entry.has("walking"):
 		_line("  walking:  %s" % _summary(entry["walking"]))
+	if entry.has("crossing"):
+		_line("  the camera crossing the map: frame %.3f ms median (p95 %.3f, worst %.2f)" % [entry["crossing"]["frame_ms_median"],
+			entry["crossing"]["frame_ms_p95"], entry["crossing"]["frame_ms_max"]])
 	_line("  redraws per frame, standing: %s" % JSON.stringify(entry["redraws_per_frame"]))
 	_line("  its _ready again, in parts (ms): %s" % JSON.stringify(entry["ready_parts"]))
 	_line("  the area's _process, in parts (ms a frame): %s" % JSON.stringify(entry["frame_parts"]))
@@ -351,6 +426,30 @@ func _measure_spot(spot_name: String, scenario: Dictionary, hour: String) -> voi
 		for part: Dictionary in parts.slice(0, 12):
 			_line("  without %-40s saves %6.3f ms (median %.3f; scripts %.3f, drawing %.3f), draw calls %d" % [part["what"], part["saves_ms"],
 				part["frame_ms_median"], part["scripts_ms_median"], part["drawing_ms_median"], part["draw_calls"]])
+
+
+## The camera taken across the map (N8: a scenario's "cross", from one cell to another): the
+## hero is put a little further along the line each frame, far faster than he walks, so every
+## part of the map scrolls through the window; each frame's time. He is put back afterwards.
+func _cross(area: Node, from: Vector2i, to: Vector2i) -> Dictionary:
+	var player: Node = area.get(&"player")
+	var motor: RefCounted = player.get(&"motor")
+	var home: Vector2i = motor.get(&"cell")
+	var deltas: Array[float] = []
+	var last: int = Time.get_ticks_usec()
+	for i: int in WALK:
+		var along: float = float(i) / float(WALK - 1)
+		motor.call(&"place", Vector2i((Vector2(from) + Vector2(to - from) * along).round()))
+		player.call(&"sync_from_motor")
+		await process_frame
+		var now: int = Time.get_ticks_usec()
+		deltas.append((now - last) / 1000.0)
+		last = now
+	deltas.remove_at(0)
+	motor.call(&"place", home)
+	player.call(&"sync_from_motor")
+	await process_frame
+	return {"frames": WALK, "frame_ms_median": _quantile(deltas, 0.5), "frame_ms_p95": _quantile(deltas, 0.95), "frame_ms_max": deltas.max()}
 
 
 ## Frames drawn as fast as they go: the frame time between pictures, the engine's monitors.
@@ -539,8 +638,10 @@ func _ablate(area: Node, baseline: float) -> Array:
 			(processing[key] as Array).append([node, node.is_processing(), node.is_physics_processing()])
 	for key: String in processing:
 		for one: Array in processing[key]:
-			(one[0] as Node).set_process(false)
-			(one[0] as Node).set_physics_process(false)
+			# Something may have gone since the list was made (a drop walked onto, a monster felled).
+			if is_instance_valid(one[0]):
+				(one[0] as Node).set_process(false)
+				(one[0] as Node).set_physics_process(false)
 		var sample: Dictionary = await _sample(ABLATE, false)
 		for one: Array in processing[key]:
 			if is_instance_valid(one[0]):

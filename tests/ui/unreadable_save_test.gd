@@ -58,6 +58,7 @@ func test_a_broken_save_says_so_and_offers_the_one_before_it() -> void:
 	title.choose()
 	assert_array(_travelled).override_failure_message("nowhere yet").is_empty()
 	assert_str(title.notice()).is_equal(TitleScreen.OFFER_WORDS % "The Old Wood, 1:00")
+	assert_str(title.reading()).override_failure_message("nothing is read beside a thread's read").is_empty()
 	assert_array(Array(title.shown_lines())).is_equal(["> Load the earlier save", "  Back"])
 	assert_bool(title.is_offering_backup()).is_true()
 	assert_int(GameState.item_count(&"coin")).override_failure_message("nothing is loaded until he says").is_equal(0)

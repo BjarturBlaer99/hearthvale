@@ -7,9 +7,9 @@ extends GdUnitTestSuite
 const SHEET: String = "res://world/tiles/ground_details.png"
 const ATLAS: String = "res://world/tiles/greybox_tiles.png"
 const EDGES: String = "res://world/tiles/ground_edges.png"
-## The petals: the two colours of the daisies and buttercups that no ground tile has (the master
-## palette's white and yellow).
-const SMALL_PIECES: Array[String] = ["fffdf8", "fee248"]
+## Colours a detail may have that no ground tile has: none since the wasteland pivot's N2 (the
+## daisies' white and the buttercups' yellow went with the flowers; docs/progress/N2-plan.md).
+const SMALL_PIECES: Array[String] = []
 const SIZE: int = GreyboxTiles.TILE_SIZE
 ## The most of a frame's 256 pixels a detail may paint: it is a touch on the ground, not a thing.
 const MOST_PAINTED: int = 48

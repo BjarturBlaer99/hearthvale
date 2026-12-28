@@ -1,0 +1,6 @@
+{
+	"id": "water",
+	"title": "Water and thirst",
+	"order": 3,
+	"text": "The blue bar is your thirst. The day and your work run it down. Thirsty, all work costs more energy; it never costs a heart.\n{interact} at a well drinks and fills your flask with sweet water: Hearthvale has one, and your steading can. {drink} drinks from the flask.\nPonds, ditches and the marsh give ditch water, too foul to drink. Boil it at your hearth or at a Watch Fire."
+}

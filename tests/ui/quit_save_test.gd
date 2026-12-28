@@ -179,12 +179,28 @@ func test_a_hero_lying_fallen_is_saved_awake_at_the_entrance() -> void:
 	var entrance: Vector2i = keep.player.motor.cell
 	keep.travel = func(_path: String) -> void: pass
 	keep.player.motor.place(entrance + Vector2i(0, -3))
+	GameState.add_item(&"coin", 40)
 	GameState.damage(GameState.max_health())
 	assert_bool(keep.is_dying()).is_true()
 	keep.save_and_leave(func() -> void: pass)
 	var saved: Dictionary = _saved()
 	assert_int(int(saved["health"])).override_failure_message("whole again").is_equal(GameState.max_health())
 	assert_array(saved["player"]["cell"]).is_equal([float(entrance.x), float(entrance.y)])
+	assert_int(GameState.item_count(&"coin")).override_failure_message("quitting is no way round what a fall costs (N11), nor pays it twice").is_equal(36)
+
+
+func test_a_hero_lying_fallen_in_the_mine_is_saved_in_the_hall() -> void:
+	GameState.go_to(&"quarry_2", MineRules.ARRIVAL)
+	var level: AreaController = _load("res://world/areas/quarry_2/quarry_2.tscn")
+	level.travel = func(_path: String) -> void: pass
+	GameState.add_item(&"coin", 40)
+	GameState.damage(GameState.max_health())
+	assert_bool(level.is_dying()).is_true()
+	level.save_and_leave(func() -> void: pass)
+	var saved: Dictionary = _saved()
+	assert_str(str(saved["player"]["area"])).is_equal("quarry")
+	assert_int(int(saved["health"])).is_equal(GameState.max_health())
+	assert_int(GameState.item_count(&"coin")).override_failure_message("a fall is paid for").is_equal(36)
 
 
 func test_the_ending_screen_saves_the_finished_game_on_a_closing_window() -> void:

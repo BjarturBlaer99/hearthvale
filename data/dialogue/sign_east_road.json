@@ -1,0 +1,11 @@
+{
+  "id": "sign_east_road",
+  "start": "read",
+  "nodes": {
+    "read": {
+      "speaker": "",
+      "text": "East: the Ploughlands. Nobody farms them now.\nMind the road after dark.",
+      "options": []
+    }
+  }
+}

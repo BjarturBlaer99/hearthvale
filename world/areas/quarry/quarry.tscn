@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://gameplay/interactables/area_exit.gd" id="6_exit"]
 [ext_resource type="Script" path="res://gameplay/interactables/ladder_hole.gd" id="9_ladder"]
 [ext_resource type="Script" path="res://gameplay/interactables/mine_lift.gd" id="10_lift"]
+[ext_resource type="Script" path="res://gameplay/interactables/villager.gd" id="n10_villager"]
 
 [node name="Quarry" type="Node2D" unique_id=1421142557]
 script = ExtResource("1_area")
@@ -48,6 +49,12 @@ position = Vector2(192, 96)
 script = ExtResource("9_ladder")
 target_area = &"quarry_1"
 target_entry = &"ladder"
+
+[node name="LiftkeeperHod" type="Node2D" parent="Interactables" unique_id=1310110301]
+position = Vector2(176, 48)
+script = ExtResource("n10_villager")
+figure = &"hod"
+dialogue_id = &"liftkeeper_hod"
 
 [node name="Entries" type="Node2D" parent="." unique_id=488444646]
 

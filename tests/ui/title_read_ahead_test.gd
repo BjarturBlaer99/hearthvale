@@ -63,6 +63,31 @@ func test_the_area_continue_names_is_kept_and_continue_goes_into_it() -> void:
 	assert_str(title.reading()).is_equal(VILLAGE)
 
 
+func test_a_save_made_in_the_village_while_it_is_being_read_takes_the_threads_read() -> void:
+	# The title is open and reading the village on its thread when a save made in the village
+	# turns up (wasteland N4 found it): naming it on "Continue" takes that read. A plain read of
+	# a scene a thread is still reading waited for ever.
+	var title: TitleScreen = _title()
+	assert_str(title.reading()).is_equal(VILLAGE)
+	GameState.update_player(&"village", Vector2i(20, 18))
+	assert_int(SaveSystem.save_game()).is_equal(OK)
+	title.refresh()
+	assert_str(title.shown_lines()[0]).starts_with("> Continue   Hearthvale")
+	assert_str(title.reading()).override_failure_message("the thread's read was taken").is_empty()
+	assert_str(title.scene_at(VILLAGE).resource_path).is_equal(VILLAGE)
+
+
+func test_another_scene_wanted_while_the_village_is_read_waits_for_that_read_first() -> void:
+	# A plain read beside the thread's can wait for ever: the title froze so with a save that
+	# couldn't be read, as it looked up the name of the place its backup was made in.
+	var title: TitleScreen = _title()
+	assert_str(title.reading()).is_equal(VILLAGE)
+	assert_str(title.scene_at(WOOD).resource_path).is_equal(WOOD)
+	assert_str(title.reading()).override_failure_message("the thread's read was taken first").is_empty()
+	assert_bool(title._kept.has(VILLAGE)).override_failure_message("and kept, for a new game to go into").is_true()
+	assert_str(title.scene_at(VILLAGE).resource_path).is_equal(VILLAGE)
+
+
 func test_a_scene_never_asked_for_is_read_when_wanted() -> void:
 	var title: TitleScreen = _title()
 	var scene: PackedScene = title.scene_at(WOOD)

@@ -2,11 +2,12 @@
 	"id": "tilda",
 	"name": "Tilda's Shop",
 	"sells": [
-		{ "item": "arrow", "count": 10, "price": 5 },
+		{ "item": "arrow", "count": 10, "price": 5, "daily": 2 },
 		{ "item": "bomb", "count": 3, "price": 8 },
-		{ "item": "bread", "count": 1, "price": 6 }
+		{ "item": "bread", "count": 1, "price": 6, "daily": 2 }
 	],
 	"sells_seeds": true,
+	"seeds_daily": 6,
 	"buys_crops": true,
 	"buys": [
 		{ "item": "copper_ore", "price": 2 },

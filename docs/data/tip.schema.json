@@ -35,11 +35,13 @@
           "additionalProperties": false,
           "description": "One or more checks, all of which must hold.",
           "properties": {
-            "area": { "type": "string", "description": "He is in this area (an area id: \"village\", \"home\", \"homestead\", \"quarry\")." },
+            "area": { "oneOf": [ { "type": "string", "minLength": 1 }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } } ], "description": "He is in this area (an area id: \"village\", \"home\", \"homestead\", \"quarry\"); a list is any of them." },
             "holding": { "$ref": "#/$defs/item_or_type", "description": "What is in hand is this item, or of this type." },
             "carrying": { "$ref": "#/$defs/item_or_type", "description": "He carries this item, or one of this type, anywhere in the pack." },
             "condition": { "$ref": "conditions_and_effects.schema.json#/$defs/condition", "description": "Any condition of CONDITIONS_AND_EFFECTS.md." },
             "energy_below": { "type": "number", "exclusiveMinimum": 0, "description": "His energy is under this number." },
+            "thirst_below": { "type": "number", "exclusiveMinimum": 0, "description": "His thirst bar is under this number (the wasteland pivot, N4; 100 is full)." },
+            "near": { "enum": ["searchable"], "description": "Something of this kind is within three cells of him: \"searchable\" is a thing to search that he has not searched yet (N4)." },
             "from_hour": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$", "description": "Out of doors, from this hour to the day's end (an hour before the day starts is after midnight)." }
           }
         }

@@ -1,11 +1,11 @@
 {
   "id": "market_day",
-  "title": "Market Day",
+  "title": "Trade Day",
   "giver": "tilda",
   "start_stage": "bring",
   "stages": {
     "bring": {
-      "journal": "Tilda wants six eggs to sell on market day. Hens kept in a coop on your farm lay them; Farmer Oda sells hens.",
+      "journal": "Tilda wants six eggs for trade day, when the gleaners walk in with their scrap. Hens kept in a coop on your steading lay them; Farmer Oda sells hens.",
       "objectives": [
         {
           "id": "have",
@@ -48,7 +48,7 @@
       ]
     },
     "done": {
-      "journal": "Tilda has her eggs for market day. She gave you fifty coins and two carrot cakes.",
+      "journal": "Tilda has her eggs for trade day. She gave you fifty chits and two carrot cakes.",
       "on_enter": [
         {
           "type": "give_item",

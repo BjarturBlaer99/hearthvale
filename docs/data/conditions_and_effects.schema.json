@@ -18,6 +18,10 @@
           "required": ["item", "count"]
         },
         {
+          "properties": { "type": { "const": "found" }, "item": { "$ref": "#/$defs/id" } },
+          "required": ["item"]
+        },
+        {
           "properties": { "type": { "const": "quest_stage" }, "quest": { "$ref": "#/$defs/id" }, "stage": { "$ref": "#/$defs/id" } },
           "required": ["quest", "stage"]
         },

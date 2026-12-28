@@ -1,0 +1,37 @@
+; Tabbyhollow, the main game since 2026-12-28: three zones, drawn by hand. A project of its own inside
+; the repository: the big game never loads it, and its saves are in a folder of their own.
+; NEVER change config/name: the saves lie in a folder called after it (tests/rules.gd holds it).
+
+config_version=5
+
+[application]
+
+config/name="Tabbyhollow Prototype"
+config/description="A cat, a bunker, a garden, and the city outside the door."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://art/icon.png"
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+Game="*res://scripts/game.gd"
+Sound="*res://scripts/sound.gd"
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="viewport"
+window/stretch/scale_mode="integer"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+2d/snap/snap_2d_transforms_to_pixel=true
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)

@@ -106,8 +106,9 @@ const FRAMES: Dictionary = {&"stand": 0, &"step": 1, &"gaze": 2, &"stunned": 3}
 const SIZE: Vector2i = Vector2i(32, 40)
 ## Raging, its iron glows a little red.
 const RAGE_TINT: Color = Color(1.0, 0.76, 0.72)
-## Where its eye sits, from its feet.
-const EYE_AT: Vector2 = Vector2(0, -31.5)
+## Where its eye sits, from its feet: the lamp glass in the Vigil's drum (N5; the Warden's eye was at -31.5).
+## Only the glow round the open eye is drawn from it: no rule of play reads it.
+const EYE_AT: Vector2 = Vector2(0, -17)
 
 
 func _draw() -> void:

@@ -3,7 +3,8 @@ extends Talkable
 ## A villager who stands in one spot and talks. Their name comes from their conversation (the
 ## start node's speaker, through the dialogue's "speakers" map). Pixel art
 ## (gameplay/art/villager.png): each villager is a figure of their own from the art pack (the
-## farm-look plan, phase D: F5, "Eight faces"), named by `figure`. They are the pack's short
+## farm-look plan, phase D: F5, "Eight faces"), named by `figure`. Three more stand at the sheet's end
+## since the wasteland pivot's N10: Gleaner Maud, Nell and Liftkeeper Hod, who stand still. They are the pack's short
 ## people (F3), standing at the foot of a frame as tall as the hero's, feet in the middle of the
 ## cell as before. They breathe and blink in their own time (Idling), for show only.
 ## One who stands out of doors walks about a patch round where they stand (`reach`; a Wander,
@@ -15,7 +16,7 @@ extends Talkable
 
 const SHEET: Texture2D = preload("res://gameplay/art/villager.png")
 ## The figures, in the sheet's order: each has three frames, resting, breathing out and blinking.
-const FIGURES: Array[StringName] = [&"bram", &"tilda", &"wenna", &"pip", &"rolf", &"oda", &"edda", &"henrik"]
+const FIGURES: Array[StringName] = [&"bram", &"tilda", &"wenna", &"pip", &"rolf", &"oda", &"edda", &"henrik", &"maud", &"nell", &"hod"]
 ## Frames in the order the tool paints them (a test checks).
 const FRAMES: Dictionary = {
 	&"bram": 0, &"bram_breathe": 1, &"bram_blink": 2,
@@ -26,6 +27,9 @@ const FRAMES: Dictionary = {
 	&"oda": 15, &"oda_breathe": 16, &"oda_blink": 17,
 	&"edda": 18, &"edda_breathe": 19, &"edda_blink": 20,
 	&"henrik": 21, &"henrik_breathe": 22, &"henrik_blink": 23,
+	&"maud": 24, &"maud_breathe": 25, &"maud_blink": 26,
+	&"nell": 27, &"nell_breathe": 28, &"nell_blink": 29,
+	&"hod": 30, &"hod_breathe": 31, &"hod_blink": 32,
 }
 const SIZE: Vector2i = Vector2i(16, 32)
 ## The pictures of those who walk about: for each of WALKERS, in order, walking down, up and to

@@ -46,6 +46,9 @@ var by_cell: Dictionary[Vector2i, Sprite2D] = {}
 ## pillar hides no more than the feet of whoever is behind it, and a ridge the same.
 var pillars: Dictionary[Vector2i, Sprite2D] = {}
 var ridges: Dictionary[Vector2i, Sprite2D] = {}
+## The dead watch engines (the wasteland pivot's N3): one on each standing stone of the map,
+## by cell. They are no trees: they never fade, and by_cell doesn't hold them.
+var engines: Dictionary[Vector2i, Sprite2D] = {}
 
 var _faded: Dictionary[Vector2i, bool] = {}
 
@@ -80,13 +83,20 @@ static func kind_of_tile(coords: Vector2i) -> String:
 	return _tree_by_place.get(coords, "")
 
 
-## Takes every tree tile off `decor` and stands its tall picture in that cell. Returns how many.
+## Takes every tree tile off `decor` and stands its tall picture in that cell, and a dead watch
+## engine on every standing stone (N3). Returns how many trees.
 func build(decor: TileMapLayer) -> int:
 	if decor == null:
 		return 0
 	var texture: Texture2D = load(SceneryAtlas.TEXTURE_PATH)
+	var stone: Vector2i = GreyboxTiles.coords(SceneryAtlas.ENGINE_TILE)
 	for cell: Vector2i in decor.get_used_cells():
-		var kind: String = kind_of_tile(decor.get_cell_atlas_coords(cell))
+		var place: Vector2i = decor.get_cell_atlas_coords(cell)
+		if place == stone and decor.get_cell_source_id(cell) == GreyboxTiles.SOURCE_ID:
+			decor.erase_cell(cell)
+			_stand_engine(cell)
+			continue
+		var kind: String = kind_of_tile(place)
 		if kind == "":
 			continue
 		decor.erase_cell(cell)
@@ -125,6 +135,20 @@ func _stand(cell: Vector2i, kind: String, texture: Texture2D) -> Sprite2D:
 	add_child(tree)
 	by_cell[cell] = tree
 	return tree
+
+
+## Stands a dead watch engine in `cell`, where the map has a standing stone: a tall picture the
+## hero walks behind. Only the picture: the cell is solid by the map, as it was.
+func _stand_engine(cell: Vector2i) -> Sprite2D:
+	var engine: Sprite2D = Sprite2D.new()
+	engine.name = "WatchEngine_%d_%d" % [cell.x, cell.y]
+	engine.texture = load(SceneryAtlas.ENGINE_TEXTURE_PATH)
+	engine.centered = false
+	engine.offset = -SceneryAtlas.ENGINE_FOOT
+	engine.position = foot_of(cell)
+	add_child(engine)
+	engines[cell] = engine
+	return engine
 
 
 ## Stands a tall pillar on every pillar tile of `layer` (the Height layer, which keeps the tile:

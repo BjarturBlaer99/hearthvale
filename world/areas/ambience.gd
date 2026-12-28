@@ -117,6 +117,18 @@ static func light_lanterns(layer: TileMapLayer) -> int:
 	return cells.size()
 
 
+## Puts a dead lamp post in the place of every lamp post on `layer` (the Decor layer), where the
+## valley's lamps no longer burn (LampRules, the wasteland pivot's N5). A dead post is no
+## light-giving tile, so it has no glow at any hour. Returns how many it darkened.
+static func darken_lamps(layer: TileMapLayer) -> int:
+	if layer == null:
+		return 0
+	var cells: Array[Vector2i] = layer.get_used_cells_by_id(GreyboxTiles.SOURCE_ID, GreyboxTiles.coords(GreyboxTiles.LAMP_LIT))
+	for cell: Vector2i in cells:
+		layer.set_cell(cell, GreyboxTiles.SOURCE_ID, GreyboxTiles.coords(GreyboxTiles.LAMP_DEAD))
+	return cells.size()
+
+
 ## How thick the mist of `area_id` is at most, by day or by `night`.
 static func mist_thickness(area_id: StringName, night: bool) -> float:
 	return float(NIGHT_MIST.get(area_id, Mist.THICKEST)) if night else Mist.THICKEST

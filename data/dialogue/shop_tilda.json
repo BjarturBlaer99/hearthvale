@@ -54,7 +54,7 @@
   "nodes": {
     "greet": {
       "speaker": "tilda",
-      "text": "Seeds, bread, arrows and bombs, the best in Hearthvale. Well, the only ones. And I'll buy what you grow, and what you dig out of the quarry.",
+      "text": "Seed, bread, arrows and bombs: what Hearthvale can spare today, and not a crumb more. The shelves fill again each morning. And I'll buy what you grow, and what you dig out of the quarry.",
       "options": [
         {
           "text": "Six eggs, Tilda.",
@@ -96,34 +96,6 @@
           "next": "favour_hint"
         },
         {
-          "text": "Eggs from Farmer Oda.",
-          "conditions": [
-            {
-              "type": "quest_stage",
-              "quest": "eggs_for_tilda",
-              "stage": "deliver"
-            },
-            {
-              "type": "has_item",
-              "item": "egg_basket",
-              "count": 1
-            }
-          ],
-          "effects": [
-            {
-              "type": "take_item",
-              "item": "egg_basket",
-              "count": 1
-            },
-            {
-              "type": "set_flag",
-              "flag": "eggs_delivered",
-              "value": true
-            }
-          ],
-          "next": "eggs"
-        },
-        {
           "text": "Let me see what you sell.",
           "effects": [
             {
@@ -151,23 +123,9 @@
         }
       ]
     },
-    "eggs": {
-      "speaker": "tilda",
-      "text": "Oh, lovely, and not one cracked! Tell Oda I'll settle up on market day.",
-      "options": [
-        {
-          "text": "Something else.",
-          "next": "greet"
-        },
-        {
-          "text": "Goodbye.",
-          "next": null
-        }
-      ]
-    },
     "present": {
       "speaker": "tilda",
-      "text": "Don't tell the others I give anything away. Three seed potatoes, my best.",
+      "text": "Don't tell the others I give anything away. Three seed potatoes, the best I have put by.",
       "on_enter": [
         {
           "type": "give_item",
@@ -189,7 +147,7 @@
     },
     "teach": {
       "speaker": "tilda",
-      "text": "A good customer and a good friend. I'll tell you what I sell out of first on market day: carrot cake. Two carrots and a sheaf of wheat. Bake one yourself.",
+      "text": "A good customer and a good friend. I'll tell you what goes first on trade day: carrot cake. Two carrots and a sheaf of wheat. Bake one yourself.",
       "on_enter": [
         {
           "type": "teach_recipe",
@@ -205,7 +163,7 @@
     },
     "favour": {
       "speaker": "tilda",
-      "text": "Market day's coming, and folk ask me for eggs I haven't got. Could you bring me six from hens of your own?",
+      "text": "Trade day's coming: the gleaners walk in with their scrap, and every one of them asks for eggs I haven't got. Could you bring me six from hens of your own?",
       "options": [
         {
           "text": "I'll bring them.",
@@ -226,7 +184,7 @@
     },
     "favour_go": {
       "speaker": "tilda",
-      "text": "Lovely. Oda sells hens, if you've a coop to keep them in. Six eggs, mind, not five.",
+      "text": "Bless you. Oda sells hens, if you've a coop to keep them in. Six eggs, mind, not five.",
       "options": [
         {
           "text": "Goodbye.",
@@ -236,7 +194,7 @@
     },
     "favour_hint": {
       "speaker": "tilda",
-      "text": "Six eggs for market day. Hens in a coop on your farm will lay them, and Oda sells hens.",
+      "text": "Six eggs for trade day. Hens in a coop on your steading will lay them, and Oda sells hens.",
       "options": [
         {
           "text": "Goodbye.",
@@ -246,7 +204,7 @@
     },
     "favour_done": {
       "speaker": "tilda",
-      "text": "Six, and every one whole! Here: fifty coins, and two carrot cakes from my own oven.",
+      "text": "Six, and every one whole! The gleaners will eat well. Here: fifty chits, and two carrot cakes from my own oven.",
       "options": [
         {
           "text": "Goodbye.",

@@ -3,24 +3,31 @@ extends RefCounted
 ## Which tip to show (the UI plan's step 4, P2; data/tips/tips.json), pure. A tip is shown the
 ## first time its moment comes, then never again. Each tip has an `id`, its `words`, an `order`
 ## and `when`: one or more checks, all of which must hold:
-## - `area`: he is in that area (an area id: "village", "home", "homestead", "quarry");
+## - `area`: he is in that area (an area id: "village", "home", "homestead", "quarry"); a list
+##   is any of them;
 ## - `holding`: what is in hand is that item, or of that item type ("hoe", "seed"); a list is
 ##   any of them;
 ## - `carrying`: he carries that item, or one of that type, anywhere in the pack ("placeable");
 ##   a list is any of them (the plan's ninth tip, "carrying something to set down", wants it);
 ## - `condition`: any condition of docs/data/CONDITIONS_AND_EFFECTS.md;
 ## - `energy_below`: his energy is under that number;
+## - `thirst_below`: his thirst bar is under that number (the wasteland pivot, N4);
+## - `near`: a thing of that kind is within a few cells of him ("searchable": something not
+##   yet searched; N4); a list is any of them;
 ## - `from_hour`: out of doors, from that hour ("20:00") to the day's end.
 ## next() picks the first unseen tip, in `order` (ties by id), whose checks all hold.
 ##
 ## The context is what the area knows of the moment:
 ## { "area": StringName, "holding": an item entry ({} for an empty hand), "carrying": the item
 ##   entries of what he carries, "energy": float, "minute": float (GameState.minute),
+##   "thirst": float, "near": the kinds of thing close by (Array of String),
 ##   "day_starts": int (minutes; DayClock.starts), "outdoors": bool, "seen": the ids seen,
 ##   "condition": a Callable(Dictionary) -> bool that says whether a condition is met }
 
 ## The checks a tip's `when` may make.
-const CHECKS: Array[String] = ["area", "holding", "carrying", "condition", "energy_below", "from_hour"]
+const CHECKS: Array[String] = ["area", "holding", "carrying", "condition", "energy_below", "thirst_below", "near", "from_hour"]
+## The kinds of thing a tip may ask to be near.
+const NEAR_KINDS: Array[String] = ["searchable"]
 ## Minutes in a day, for an hour after midnight.
 const DAY: int = 1440
 
@@ -54,7 +61,11 @@ static func holds(tip: Dictionary, context: Dictionary) -> bool:
 static func _check(check: String, value: Variant, context: Dictionary) -> bool:
 	match check:
 		"area":
-			return str(context.get("area", "")) == str(value)
+			var areas: Array = value if typeof(value) == TYPE_ARRAY else [value]
+			for area: Variant in areas:
+				if str(context.get("area", "")) == str(area):
+					return true
+			return false
 		"holding":
 			var hand: Dictionary = context.get("holding", {})
 			return not hand.is_empty() and is_one_of(hand, value)
@@ -68,6 +79,14 @@ static func _check(check: String, value: Variant, context: Dictionary) -> bool:
 			return met.is_valid() and bool(met.call(value))
 		"energy_below":
 			return float(context.get("energy", 0.0)) < float(value)
+		"thirst_below":
+			return context.has("thirst") and float(context["thirst"]) < float(value)
+		"near":
+			var close: Array = context.get("near", [])
+			for kind: Variant in (value if typeof(value) == TYPE_ARRAY else [value]):
+				if close.has(str(kind)):
+					return true
+			return false
 		"from_hour":
 			var from: int = minute_of(str(value), int(context.get("day_starts", 360)))
 			return bool(context.get("outdoors", false)) and from >= 0 and float(context.get("minute", 0.0)) >= float(from)
@@ -132,8 +151,12 @@ static func problems(tip: Dictionary, known_area: Callable, known_item: Callable
 		var value: Variant = (when as Dictionary)[check]
 		match str(check):
 			"area":
-				if not known_area.call(str(value)):
-					out.append("'area' names no area: '%s'." % value)
+				var areas: Array = value if typeof(value) == TYPE_ARRAY else [value]
+				if areas.is_empty():
+					out.append("'area' names nothing.")
+				for area: Variant in areas:
+					if not known_area.call(str(area)):
+						out.append("'area' names no area: '%s'." % area)
 			"holding", "carrying":
 				var names: Array = value if typeof(value) == TYPE_ARRAY else [value]
 				if names.is_empty():
@@ -143,9 +166,16 @@ static func problems(tip: Dictionary, known_area: Callable, known_item: Callable
 						out.append("'%s' names no item or item type: '%s'." % [check, name])
 			"condition":
 				pass
-			"energy_below":
+			"energy_below", "thirst_below":
 				if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or float(value) <= 0.0:
-					out.append("'energy_below' must be a number above 0.")
+					out.append("'%s' must be a number above 0." % check)
+			"near":
+				var kinds: Array = value if typeof(value) == TYPE_ARRAY else [value]
+				if kinds.is_empty():
+					out.append("'near' names nothing.")
+				for kind: Variant in kinds:
+					if not NEAR_KINDS.has(str(kind)):
+						out.append("'near' names no kind of thing: '%s'. Known: %s." % [kind, ", ".join(NEAR_KINDS)])
 			"from_hour":
 				if DayClock.parse(str(value)) < 0:
 					out.append("'from_hour' must be a time of day, \"HH:MM\": '%s'." % value)

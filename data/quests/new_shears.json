@@ -5,7 +5,7 @@
   "start_stage": "bring",
   "stages": {
     "bring": {
-      "journal": "Shepherd Edda's shears are worn out, and she asked for two iron bars to have new ones made. A furnace smelts iron ore into bars overnight.",
+      "journal": "Shepherd Edda's shears, the last pair in the valley, are worn out. She wants two iron bars for new ones. A furnace smelts ore into bars overnight.",
       "objectives": [
         {
           "id": "have",
@@ -48,7 +48,7 @@
       ]
     },
     "done": {
-      "journal": "Shepherd Edda has the iron for her new shears. She gave you fifty coins and a shepherd's pie.",
+      "journal": "Shepherd Edda has the iron for her new shears. She gave you fifty chits and a shepherd's pie.",
       "on_enter": [
         {
           "type": "give_item",

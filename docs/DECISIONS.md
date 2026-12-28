@@ -2460,3 +2460,647 @@ building it decided these, none of which the plan named:
     itself, which step 1 kept hidden there: with the glow's sums taken out, the bare layer saved
     0.6, 2.1 and 2.8 ms in three runs. Eight samples in place of sixteen made no difference that
     could be measured. **The user kept it** (2026-12-13, "Keep it, approve").
+
+## The wasteland pivot (2026-12-16; `docs/progress/wasteland-pivot-plan.md`)
+The user changed the game's direction: a post-apocalyptic survival game with sandbox digging and
+building. Everything cosy in the entries above describes the game as it was built and as it stands
+until each phase changes it; the cosy game is kept on the branch `cosy-version`.
+
+**Chosen before the plan (each the recommended option):**
+- **C1** The view stays top-down.
+- **C2** What is built is reworked into the wasteland: the systems stay; the world, the story, the
+  people and the art change step by step.
+- **C3** A hand-made world with wide zones to dig, gather and build in. Not a generated world.
+- **C4** The hero stays the grey tabby cat.
+
+**The plan's twenty decisions, approved as recommended ("Approve as recommended"):**
+1. **Setting:** B, "the engines stopped": the valley's people built great engines that dug, ploughed
+   and kept watch; one year they stopped; some still walk.
+2. **Tone:** weary but hopeful.
+3. **Firearms:** none in the pivot (blades, bows, crossbows, things thrown, bombs).
+4. **Colours:** decided from N1's stills, the vibrant palette and a dustier one both shown.
+5. **The game's name:** Tabbyhollow stays.
+6. **The village's name:** Hearthvale stays, now the last holdout.
+7. **Survival:** thirst, food that is needed (the empty-stomach rule), scarce supplies, searching
+   ruins, harsher nights. No wear on gear, no heat and cold; a sickness of the setting later, if at all.
+   **7b.** A fall in a fight costs what it does now, until N11's report.
+8. **Money and shops:** one kind of money, renamed as the setting's own, with lean shops and daily
+   limits. No barter.
+9. **Farming and animals:** both stay, re-themed in time.
+10. **Friendship:** stays as it is, with new words.
+11. **The story:** a new one in the same shape, proposed in full before N10; the ending screen kept,
+    play going on after it.
+12. **Saves:** the new game starts new and keeps its saves in a place of its own (N4, save version 7);
+    the cosy save is never touched and plays from the cosy branch.
+13. **The cosy game:** the branch `cosy-version`.
+14. **The still world:** stands.
+15. **The mouse rules:** stand, with build mode's pointing widened to zones in N7.
+16. **Digging:** flat. A shovel takes the top off a cell; no pits, mounds or layers.
+17. **How wide:** zones on the three countryside maps first; one large new map (N8) only on the
+    user's word after N7.
+18. **What comes back:** dug earth and what he clears never; scrap heaps and timber after some days;
+    searched ruins some never, some after days. Each kind's days are put to the user in its phase.
+19. **The order:** N1 to N11 as written.
+20. **The loose ends** (the sword plan's steps 3 and 4; the approvals not recorded for the lava
+    cavern's step 1, the polish plan's step C, the music and the energy bar): parked.
+
+**Where `cosy-version` points:** commit 2f2f0c1, the last commit of the cosy game (the record of the
+user's play of the farm), one before the plan's own commit. The plan said "from `main` with that commit
+in it"; the commit itself is the same game and needs no merge first.
+
+## The wasteland pivot, N2: the ground and the sky (2026-12-16; `docs/progress/N2-plan.md`)
+Built on the user's word "finish all milestones", with no review between phases. **Every entry here
+is a working choice taken by the phase, not the user's approval, and theirs to change.**
+
+**Two earlier words of the user's are set aside by it, as working choices:**
+- **"Daylight only"** (the vibrant plan's V-4, 2026-11-29: plain white light by day). N1's look B
+  has a pale warm haze at noon, so by day the light is `[1.0, 0.965, 0.90]`. **To turn the haze
+  off:** in `data/rules/time.json`'s `"light"` list, the `"color"` of the two lines at `"07:30"` and
+  `"17:00"` goes back to `[1.0, 1.0, 1.0]` (and `tests/core/time/day_clock_test.gd` back to white).
+  Nothing else needs to change.
+- **"The colours already there never change"** (the master palette's rule; the vibrant plan set it
+  aside once, at the user's word). All 187 colours of `art/palettes/hearthvale.gpl` and every
+  picture held to it were remapped as one to a dustier palette. **To turn it back:** the palette and
+  the pictures as they were are at commit 77533a9 (`git checkout 77533a9 -- art/palettes 'gameplay/art/*.png' gameplay/player/player_sheet.png 'world/tiles/*.png' ui/title/backdrop.png`), or, to keep the
+  dry ground and the road but bring the richness back, run the phase's script again with a higher
+  chroma (`CHROMA` at the head of `n2_build.py`, kept with the session's notes: 0.60 is the dust,
+  1.0 the palette as it was; a build at other numbers was not tried).
+
+**The rest, each the plan's or the phase's own recommendation:**
+- **The look is N1's look B, "dust",** as its stills show it: chroma x0.60, the darks lifted a
+  little, a warm cast in the middle tones. x0.70 was not captured beside it: the stills the choice
+  was made from are x0.60.
+- **The ground is N1's plain ochre earth** (W1 tile 14), and the code and the data still call it
+  "grass": the name is in forty places and renaming it is no part of the look.
+- **The road is a new tile** (W5 tile 0, packed grey-brown earth with flat stones), not the rutted
+  road of N1's stills, whose streaks stood upright on a road running east to west.
+- **What grows stays green:** the crops, the vegetable patch, the trees saplings grow into, and the
+  hedge, flower beds and saplings he sets down are remapped gently (chroma x0.86), so the tended
+  field is the one rich thing on a dry screen. That is the pivot's tone (weary but hopeful).
+- **The hero is remapped gently too,** so the grey cat and his blue cape stay easy to find.
+- **The HUD is not changed:** `ui_parts.png`, the hearts, the energy bar, the item bar's slots and
+  `PanelFrame` keep their colours (the eleven they draw in code stand under `# hud:` in the palette),
+  as they did through the vibrant plan until its own step. A dustier frame is a later phase's, if
+  the user wants one.
+- **The ten grass details are renamed with their pictures** (`hairline`, `forked_crack`, `dry_tuft`,
+  `sprout`, `straw`, `dead_tuft`, `dust_specks`, `crack_net`, `pebbles`, `bolt`). The weights
+  changed with them (cracks 2 and 1, tufts and straw 3, the sprout 1), and, since a cell's detail
+  is picked by name order, **which cell shows which detail changed on every map.** For show only.
+- **The water is the old water made murky by script,** not a new tile: its four moving frames are
+  kept. The marsh is the old marsh half withered. PixelLab's marsh and water tiles (W5 10 to 13)
+  are spares.
+- **The light:** the haze by day; dawn a little dustier (`[1.0, 0.82, 0.68]`); dusk eased
+  (`[1.0, 0.80, 0.64]`, it was `[1.0, 0.76, 0.58]`: N1's stills eased it, as the ground is warm
+  already); the violet hour and the night a little less blue, so the dry ground
+  doesn't turn purple. **The grade** by day is halved (`data/rules/screen.json`, 07:30 and 17:00:
+  `[0.018, 0.006, -0.015]`, it was `[0.035, 0.012, -0.030]`): with the haze and the warm ground the
+  full shift read as orange, not dust. Its dawn, dusk and night shifts are as they were.
+- **The burst of cut grass is straw-coloured** (`Burst`'s `leaves`), as what is cut is dry.
+- **The title picture went through the remap** with everything else and its window kept dark; a new
+  title picture is N3's.
+- **Left for their phases** (remapped with the palette and otherwise untouched): houses, insides,
+  walls, props, lamp posts, signs (N3); the people and the monsters (N5).
+
+## The wasteland pivot, N3: ruins (2026-12-22; `docs/progress/N3-plan.md`)
+Built on the user's word "finish all milestones" (2026-12-16) and "finish the game" (2026-12-22),
+with no review between phases. **Every entry here is a working choice taken by the phase, not the
+user's approval, and theirs to change.** Pictures and a few shown words only: no collision,
+reachability, timing, hit, rule, number or save changed, and no map was baked again.
+
+- **The village is patched, not fallen.** Hearthvale is the last holdout and people live in its
+  houses, so the roofs are mended with plate and board, the windows half boarded with the glass
+  still lit at night, the doors banded. Fallen houses belong to the ruins out in the valley (N6, N8).
+- **Nothing new blocks a cell.** The great hulks of N1's stills (a digging drum, a sunk plough, a
+  lamp line) are wider than the single solid cells the maps have, so they are in the title picture
+  only, and wait for N6 and N8, where maps are baked anyway.
+- **The five standing stones are dead watch engines:** a dark hooded lamp drum on a braced tripod
+  of iron, with no arms, head or face, nearly twice the hero's height. It is the setting's first
+  engine. It stands on the stone's own cell, which was solid already; nothing else changed for it.
+  At the hero's height it read as a lamp stand, so it is taller than the plan said.
+- **The Decor layer's red mushrooms are small bits of rusted iron,** walked over as the mushrooms
+  were; nothing to pick up. The forage mushrooms are not touched.
+- **The lamp posts still burn.** One rule lights every lamp from dusk to dawn, and which lamp is
+  dead is a matter of each map: N5's harder nights are the place to decide it.
+- **Scrap heaps are not drawn on the land.** The homestead's rubble still gives stone and its old
+  timber wood; a heap that gave stone would lie. Heaps that give scrap come in N6.
+- **No area's shown name changed.** The plan proposed "Your claim" for the homestead; it stays
+  "Your farm", because the tips, the help, the main quest, "Your farmhouse" and the villagers all
+  say "farm", and those words are N10's and N11's to change together. Hearthvale keeps its name
+  (decision 6); the North Fields, the South Field and the Old Wood are old names a dead land keeps.
+- **Only two signs and one line were re-worded:** the village's welcome sign ("The last hearth in
+  the valley."), the North Fields' sign ("Unsown since the engines stopped.") and the line under
+  the title's name (**"The engines stopped. One hearth still burns."**). The dungeons' and the
+  chapel's inscriptions, the conversations, quests, items, help and tips wait for N10 and N11.
+- **The title has one small tree in blossom** among the patched houses, the hopeful thing on a
+  weary picture, and the petals that drift over the title leave from it. Its colours are its own
+  (lifted and dusted as the rest, not snapped to the palette), as the old title's were.
+- **What the coop and the barn hold, the chimneys, the cross, the fences, the marsh's props, the
+  ruin's stone, and what he sets down or makes (`placed.png`, `crafted.png`) keep their pictures:**
+  after N2's dust they already sat in the scene, and what he makes new may be the tidiest thing in
+  the world.
+- **Each roof kind is patched in the same two places** on every house, since a roof is nine tiles;
+  patches laid house by house would mean painting the maps' Decor layers.
+- **New pieces snap only to palette colours that are not green,** so wood and stone never land on
+  olive; one colour was too far from any and stands under `# ruins:` (the palette is 261).
+- **Every new thing was checked against the games the user named** (the plan's section 3): no
+  corrugated shacks, road signs, cars, warning signs, drums of waste, craters, gas masks, glowing
+  things, guns or shelters; the engine is a lamp on a tripod, not a robot or a suit of armour; the
+  title names no war.
+
+## The wasteland pivot, N4: thirst and scarcity (2026-12-22; `docs/progress/N4-plan.md`)
+Built on the user's words "finish all milestones" and "finish the game". **Every line here is a
+working choice, not the user's approval, and theirs to change.** The numbers are in the plan's "As
+built", in one table.
+- **The save is version 7 and lives in `user://saves/wasteland/`**, inside the same `user://`
+  folder (the two lines of `project.godot` that pin it are untouched). The cosy game's save,
+  `user://saves/slot_1.json` with its backup, is never written, moved or removed: `SaveSystem`
+  refuses any such act on a file lying directly in the cosy folder (`SaveFiles.is_kept_apart()`),
+  and a test holds it in a folder of its own. Every slot (1, 900, 901, 956, 957) is in the new
+  folder. The title offers only what is there. The cosy save is not copied or converted: decision
+  11 of the pivot ("the new game starts new").
+- **A save carries `"game": "wasteland"`,** and a version 6 save put in the new folder by hand
+  still loads (the migration marks it). A v6 save has eaten, has searched nothing and starts with
+  a full thirst bar.
+- **`land` is a section of its own, by map:** the homestead's cleared, lying and standing cells
+  moved to `land.homestead` (a pure `Land`, `core/land/`); buildings, hay, animals, furnaces and
+  chests stay under `homestead`. N6 and N7 add maps and a `dug` field, each read with a default,
+  so they need no new version.
+- **Thirst is a bar of 100 that only ever makes work dearer.** It never takes a heart, never ends
+  a day, never slows his walk and never kills: the pivot's decision 7 ("thirst") read as gently as
+  it can be, since nobody has played it. Thirsty work costs a quarter more energy, parched half
+  more. Sprinting's cost rises with it as every cost does.
+- **Thirst runs with the clock and with work.** Where the clock stands (the keep, the crypt, the
+  cellar, the cistern, a menu, a conversation) only work dries him.
+- **The flask lies in the farmhouse at (3, 7)**, beside the axe, the hoe, the can and the seeds:
+  everything a newcomer needs is in one row. It is carried, never on the item bar.
+- **R drinks** (the action `drink`; a pad's right trigger): a key of its own, because the item bar
+  is for what is held in the hand and the Tab menu is two key presses away from a drink.
+- **Clean water and foul water.** A well is clean: a right click drinks his fill and fills the
+  flask. A pond, a stream and the marsh are foul: the flask takes Ditch Water, which is never
+  drunk (R skips it, the Tab menu says "boil it first"), and the hearth boils it one for one. So
+  foul water never needs a sickness rule.
+- **The names are plain and ours:** "Sweet Water" and "Ditch Water" (old country words for water
+  fit to drink and water that is not), "Flask". None is a brand or a made-up word of another game.
+- **Boiling is a recipe that is no dish** (`"plain": true`): it is on the hearth's list from the
+  start, gives no practice at cooking, and a better cook gets no more from it.
+- **A drink is not food.** Only something eaten counts for the night's rest.
+- **A night with nothing eaten gives back three quarters of the bar.** A collapse and staying up
+  until 02:00 cost what they did (half a bar) and are not made worse by hunger.
+- **Searching is a node of its own** (`Searchable`), with a kind for each sort of thing
+  (`data/searchables/`). The roll is `Scavenge.roll()` from the save's own number (the mine's),
+  the day and the place, as `MineRolls` rolls: the same save finds the same things on the same
+  day, and a reload changes nothing.
+- **Four kinds:** the old trunk, the scrap heap, the engine husk and the fallen hut (part of
+  Willowmere's map, with no picture of its own). Trunks, husks and the hut are searched once in a
+  game; a heap again after three mornings. Eighteen stand on seven maps, each on open ground that
+  walls nothing in; none on the homestead (his land is his to clear) and none in the quarry (its
+  rocks are its search).
+- **A trunk, not a crate:** the game's crates are plain props that hold nothing; a thing to search
+  must not look like one. A glint marks one not yet searched, drawn in code, steady.
+- **The pictures are one cell each.** A first try used N3's larger spares (32 px): beside the hero
+  they stood as big as the well, so the 16 px candidates of this phase's own call were used. The
+  trunk stands open once searched and the heap lies low.
+- **Three new materials: Scrap, Engine Wire, Lamp Glass.** Nothing uses them until N6, N7 and N9,
+  and no shop buys them.
+- **Shops are lean by limits, never by prices** (the pivot's decision 9): a ware may say how many
+  deals a day; the count is kept by shop and item and forgotten each morning. Tilda's limits are
+  in her file; Oda's animals have none (a building's room already limits them); the pickaxe has
+  none (he can carry only one).
+- **The coin is the "chit".** A chit is a small stamped brass token the engine yards paid a day's
+  work with: a made token of payment, with a stamp, that people went on trading when the engines
+  stopped. It is not a found object used as money (no bottle tops, shells, bolts or the like), and
+  the word is plain English for a voucher. The id stays `coin`.
+- **No villager says why the shelves are thin, and no quest, tip or line was rewritten** beyond
+  "coin" to "chit": the words are N10's and N11's.
+- **Help and tips:** an eighth topic, "Water, food and searching"; three tips (the flask on taking
+  it, thirsty, and something to search within three cells). A save without the tips list has seen
+  them all, as before.
+- **The Tab menu's box is 60 px wider** so a dish's line can say what it quenches as well.
+- **`tools/play_days.gd` takes the flask, drinks, stops at the well and eats before bed;** it does
+  not boil.
+- **Art:** one PixelLab call (10 generations): the flask, both waters, scrap, wire, glass, the
+  chit and the things to search. Six colours joined the palette under `# scavenge:` (267).
+- **Every new name and thing was checked against the games the user named** (the plan's section
+  on it): no canteen brand, no purified or irradiated water, no caps, no junk-as-money, no
+  loot boxes with a lock-picking screen, no terminals; searching is one right click and a line of
+  words.
+
+## The wasteland pivot, N5: people and monsters (2026-12-22; `docs/progress/N5-plan.md`)
+Built on the user's words "finish all milestones" and "finish the game". **Every line here is a
+working choice, not the user's approval, and theirs to change.** The numbers and the cells are in
+the plan's "As built".
+- **The seven monsters keep their ids, frames, numbers, drops and behaviour, and are shown anew:**
+  the Slime is the **Tamper** (a road-pounding engine: an iron pot on one sprung foot), the Bat the
+  **Lampmoth**, the Goblin Archer the **Breaker** (one of the people who break up dead engines
+  for parts: hooded, face wrapped, a short bow), the Bogwisp the **Straylight** (a light loose
+  from the old lamp lines), the Cragboar the **Ram Engine** (a low quarry engine with a ram plate;
+  it rolls on wheels, as PixelLab drew it), the Iron Warden the **Iron Vigil** (the one watch
+  engine that still keeps its watch: the dead watch engines' lamp drum on struts, no arms, head or
+  face), the Crypt Shade the **Crypt Pall** (the engines' black smoke, gathered under the chapel).
+  The item Wisp Ember is the **Stray Ember**.
+- **Three old names failed the check against the games the user named** and are why this was not
+  left for N10: "slime" and "goblin archer" are those games' creatures by name and look, and "the
+  Warden" a famous monster of one. The new ones were each checked (the plan's section 6): no
+  ghouls, raiders, radioactive things, zombies, skeletons, creepers, mutants, robots with faces
+  or walking armour.
+- **Words that named a monster changed the name only;** the sentence stays, flags and ids stay.
+  One journal line also lost the word "there" to fit the quest log's 150 letters. The tale itself
+  (Aldric, the chapel, the keep) is N10's to rewrite.
+- **The eight people are the same eight, re-dressed** in patched, layered, darker clothes; each
+  keeps what told them apart. No word of theirs changed.
+- **Harder nights are more monsters, not stronger ones:** two kinds that are out only by night,
+  the Lampmoth and the Breaker of the night (`night_moth`, `night_breaker`), with the numbers the
+  night's rule already gives the day kinds; two moths and one Breaker on each of the South Field,
+  the North Fields and the Old Wood, by the dead lamp posts and the dead engines. Never in the
+  village or on the homestead. `data/rules/night.json` is unchanged: the numbers are N11's.
+- **None of the nine counts for the bounty,** and none stays beaten: they are back each night.
+- **Whatever is met out of doors at night shows in the dark** (the night's tint), the night's own
+  too; a Straylight never, since it is seen as the rules of light say.
+- **Lamps burn where data says** (`data/rules/lamps.json`, `"lit": ["village"]`): only Hearthvale
+  had lamp posts, so six were laid on the three countryside maps, two a map by the old road, and
+  they are dead. A map is relit by adding its id to the list (N10). The homestead's lamp posts are
+  the player's own and burn wherever he sets them; hearths, candles, torches and the marsh
+  lanterns are as they were. For show only.
+- **The dead lamp post is the lit post's own picture with its glass dark,** made by script, so it
+  is plainly the same post.
+- **No drop and no item icon changed:** drops are N11's numbers, scrap has no use until N6, and the
+  cosiest icons are cosy by name too (N10, N11).
+- **`Boss.EYE_AT` moved to the Vigil's lamp glass** ((0, -17) from its feet): where its gaze glows,
+  draw only.
+- **Art:** 90 generations, one call of 10 wasted (the people drawn at 16 px, not their 24). Nine
+  colours joined the palette under `# creatures:` (276).
+
+## The wasteland pivot, N6: zones, part one (2026-12-22; `docs/progress/N6-plan.md`)
+Every one a working choice taken on the user's words "finish all milestones" and "finish the
+game", **not the user's approval, and theirs to change.**
+- **Three maps have a zone:** the South Field, the North Fields and the Old Wood (decision 17).
+  Not the village, the marsh, the quarry, a dungeon, or his own land, which keeps its own rules.
+- **A zone is a mask in the map's sketch,** never shown or named on the screen: no border, no
+  claim, no map screen. A hand can redraw it; a test says whether it still holds.
+- **The promise is the strong one:** walled up, a zone cuts off no cell outside it. (The task
+  asked that each way in reach every other and every needed thing; cutting off nothing at all
+  gives that and needs no list of what is needed.) N7 may build on any zone cell without a
+  further check of the way through.
+- **A zone keeps clear** the roads and a verge beside them, the ways in and two cells round them,
+  everything that stands and the cells round it, every bank, cliff foot, stair and the map's edge.
+  So no zone cell ever touches a wall or water, and he can always walk round what stands.
+- **The zones are about a quarter to a third of each map** (295, 243 and 430 cells of 1,120,
+  1,200 and 1,200), in patches. The North Fields' is the smallest: its middle is road, pasture
+  and the shepherd's walk.
+- **Scrub, thorn and rubble are the homestead's kinds** (`weeds`, `bush`, the rock `rock`), which
+  N3 had already drawn as the wasteland's: no new rule and no new picture. **Rubble gives 2 stone**
+  on a zone (a rock of his own land still gives 1).
+- **Old timber is the one new kind,** back after 4 mornings: a breakable's `"returns"` may now be
+  a number of days. The homestead's log (gone for good) and the countryside's branch and stump
+  (back each morning) are as they were.
+- **Scrap heaps are N4's searchable,** two more a map, not a thing to break: the game had a scrap
+  heap already, searched by hand and filled again after three mornings.
+- **Sparse:** 6 dead scrub, 3 thorn, 4 rubble, 3 old timber and 2 more heaps a map.
+- **One plain shovel, no tiers,** made at the workbench from 4 Scrap and 2 Wood once Scrap is
+  found: scrap's first use. Not found lying, not sold.
+- **Digging is flat** (decision 16): the top off the one cell he faces. The cell stays level
+  ground he walks on, is dug for good, and can't be dug twice. No pit, mound, height or layer;
+  the mouse points at nothing.
+- **Digging costs 3 energy** (the hoe's 2, the pickaxe's 2), eased by no skill, and is practice
+  at nothing: no new skill.
+- **What comes up is rolled once a cell** from the save's own number and the place: 46 in 100
+  nothing but earth, 20 clay (1 or 2), 12 a stone, 8 scrap, 5 fibre, 4 chits (1 to 3), 2 wire, 1
+  glass, 1 copper ore, 1 coal. It lies in the cell to be walked onto, so a full pack loses nothing.
+- **Clay is the one new material,** with no use until N7. Earth itself is no item.
+- **The save is still version 7:** `land.<area>` for a zone map, written only once something is
+  done there; `dug` read with a default.
+- **His own land is not dug:** the field is the hoe's, and the homestead has no zone.
+- **Art:** one call of 10 generations (the shovel, clay, two tiles of dug earth, the shovel
+  upright). No colour joined the palette (still 276).
+
+## The wasteland pivot, N7: zones, part two (2026-12-22; `docs/progress/N7-plan.md`)
+Every one a working choice taken on the user's words "finish all milestones" and "finish the
+game", **not the user's approval, and theirs to change.**
+- **B opens build mode on the three zone maps** as on his own land, and nowhere else. A thing is
+  set down only on a cell of the zone; open ground the zone leaves out says the shovel's words,
+  "This ground is kept clear."
+- **The refusal anywhere else is reworded only as far as it became untrue:** "You can only build
+  on your own land or out in the wilds." ("The wilds" is N6's word in the shovel's tip.)
+- **All fifteen of the homestead's placeables may be set down in a zone:** no reason was found
+  against any. A lamp post he made burns there; a sapling grows there.
+- **Buildings, kits, sites, the herd and pastures stay on his own land:** "A building wants your
+  own land."
+- **Five new things, as data and pictures:** the Clay Wall, the Plate Wall, the Plank Door, the
+  Field Chest and the Watch Fire. Each is one flat piece in one cell, as a fence is. **No roofs,
+  nothing stacked, no height.**
+- **Two kinds of wall.** The Plate Wall differs from the Clay Wall only in its look and its
+  makings: its pictures came from the same call, so it was kept. Neither is "sturdier" in play:
+  nothing wears and nothing breaks what he builds.
+- **Walls join walls and doors, never fences** (`"joins": "wall"`); fences and gates join each
+  other as before.
+- **A door never blocks him, or anyone:** it is a gate that looks like a door. No lock, no key.
+- **The Field Chest keeps 12 stacks, by map and cell,** opened with a right click in the game's
+  own chest lists; it never holds coins, keys, quest things, kits, the flask or water. **It is
+  taken up or moved only when empty.**
+- **The Watch Fire burns at every hour** (a lamp post from dusk to dawn), its light breathing as
+  the game's torches do and no more; one picture, nothing rising. **It boils Ditch Water** (the
+  hearth's plain recipe, and only that: no dish is cooked out of doors).
+- **The costs** (the plan's table): Watch Fire 4 Stone, 3 Wood, 2 Fibre; Clay Wall 2 Clay and 1
+  Stone for two; Plank Door 3 Wood and 1 Scrap; Plate Wall 2 Scrap and 1 Wood for two; Field Chest
+  6 Wood and 2 Scrap. The fire is known from the first day; the clay wall and the door once Clay
+  is found; the plate wall and the chest once Scrap is found.
+- **Clay's use is the Clay Wall; Scrap's are the Plate Wall, the door and the chest.** Engine
+  Wire and Lamp Glass get no use here (N9's).
+- **Stacks:** walls 198, the door 40, the chest and the fire 20.
+- **What stands blocks at once; dug earth is built on; nothing is set down on scrub, rubble,
+  timber, a thing lying to be picked up, a creature or the hero.** A sword's blow and what flies
+  pass over a wall as over a fence: it is a thing in the way, not a wall of the map.
+- **The shovel does not dig under what he has set down** ("Clear this first."): it is taken up
+  first. (Found by a test; the other way round, building on dug earth, is allowed.)
+- **What comes back never comes back onto what he built:** it waits until the cell is free.
+- **Nothing locks him in:** build mode opens wherever he stands and takes a wall up; the hand
+  moves one when the pack is full; 02:00 takes him home; no way in is a zone cell; and an area
+  that loads with something built in his cell puts him on the nearest free one.
+- **Monsters may be walled in or out,** and no monster's behaviour changes: none breaks or raids
+  (the pivot's "not in"). What a monster drops behind a wall lies there until he takes it.
+- **Drawing:** plain things by row and every shadow by one node; a node only for what gives
+  light, grows or is used. For show nothing was meant to change: a thing's shadow is drawn
+  before the things of every row, where it was drawn just before its own thing, and a shadow
+  lies inside its own cell.
+- **A map holds 500 things, lying and standing together** (`zones.json`'s `"most_things"`): the
+  number the measure was made at: enough to wall or to pave the whole of the largest zone (430
+  cells) once, not both. At the limit build mode says "This ground holds all it can. Take something up
+  first." and the hand still moves things. **His own land has no limit,** as before.
+- **The save is still version 7:** a zone map's `land` gains `lying`, `standing` and `chests`,
+  each written only when there is something.
+- **A field chest's lists are headed "Field Chest"** (the farmhouse's and the shed's stay
+  "Storage Chest").
+- **The help's building page was reworded to fit its box** with the wilds in it; one tip,
+  `the_camp`.
+- **Art:** one call of 10 generations (64 candidates; five used). Two colours joined the palette
+  (`# camp:`; 278).
+
+## The wasteland pivot, N8: one wide map (2026-12-22; `docs/progress/N8-plan.md`)
+Built on the user's words "finish all milestones" and "finish the game". **Every line is a working
+choice, not the user's approval, and theirs to change.**
+- **The map is `ploughlands`, "The Ploughlands":** where the great ploughing engines stopped,
+  east of the village. ("The Fallows" was dropped as too near the name of one of the games the
+  user named.) One map, no insides, no dungeon.
+- **It joins Hearthvale at the village's south-east corner** by a new stretch of road along rows
+  32 and 33, over open ground where nothing stood. Every other edge of every old map either cut
+  zone cells, met something standing or ran in sight of a Breaker. **The village was baked
+  again** for those 44 cells of road; nothing in it moved.
+- **One way in.** No quest, favour or part of the story needs the map.
+- **80 by 45 cells, and kept at that size** though it loads in a fifth of a second (an old map
+  in a tenth): it is the phase's "about four screens".
+- **Half the map is zone (1,847 cells, 51 %), not "almost all".** N6's rules were kept whole (a
+  zone cell has plain level ground on all eight sides and nothing near it), and the road, the
+  yards, the water and the rise take the rest. **A rule of this map's own:** no strip of zone
+  one cell wide.
+- **What stands there:** the old road and five tracks; the west gate; eight dead lamp posts; a
+  roofless waystation; a far steading with two fallen huts; the Cut (a ditch) and the Sump (a
+  pond); the Lookout (the one rise); the Watch Line (five dead watch engines down the east
+  edge, a sixth on the Lookout); the Great Plough at the road's end; a breaking yard; a dry
+  water tower. The places' names are in documents only: nothing on the screen says them.
+- **Great hulks are a new kind of thing to search (`hulk`, data only):** 4 picks, never back,
+  the husk's table made richer in scrap and wire. Five on the map. No new item.
+- **A hulk's picture is a node that only shows** (`Hulk`); the map makes its cells solid.
+- **Seven hulks are N3's spare pictures, used as they came; one PixelLab call (10 generations)
+  made the Great Plough.** Nothing with tyres, a motor car's shape or a warning sign was used.
+- **No furrow tile:** the ground is the dry earth of every map.
+- **To search: 22** (5 trunks, 4 husks, 6 heaps, 2 huts, 5 hulks).
+- **Monsters: 11 by day** (6 Tampers, 3 Lampmoths, 2 Breakers) **and 6 more by night** (4 night
+  moths, 2 night breakers), all kinds the game had, all off the zone, none by the way in. No
+  Ram Engine there.
+- **On the zone 39 things to clear for good** (18 dead scrub, 9 thorn, 12 rubble); **off it** 9
+  old timber and 2 pots, which come back. Their places were scattered once by a seeded one-off
+  script and are fixed text in the baker since.
+- **Not there:** people, forage, critters, chests, pickups, heart pieces, doors, a well.
+- **Half the old maps' scatter** of ground details: a barer place.
+- **The tunes are `countryside` and the game's `night`** (a tune of its own is N11's).
+- **The map holds 1,000 things** (`zones.json`'s `"most_by_area"`); the old maps keep 500.
+  Measured at 500, 1,000 and 1,500: a frame is 3.7 ms at 1,000 by night and 5.0 at 1,500, and
+  the plan's line was 4. **The plan's other line, a thing set down under 5 ms, is not held at
+  any fill on this map** (about 6.5 ms, twice an old map's, because its rows are twice as
+  wide); the limit was set by the frame's line alone and the drawing was left as N7 made it.
+- **The signs' words:** "THE PLOUGHLANDS. The great ploughs stopped in their furrows. East: the
+  road's end. West: Hearthvale." and "East: the Ploughlands. Nobody farms them now. Mind the
+  road after dark."
+- **The save is still version 7:** `land.ploughlands`, as every zone map's.
+- **The tip `the_camp` shows on the Ploughlands too;** no other help or tip changed.
+- **Tools:** the playtest scenarios `ploughlands`, `plough_full` and `plough_fires`; five perf
+  spots and the measure of the camera crossing a map; capture shots 359 to 380.
+
+## The wasteland pivot, N9: scavenged weapons (2026-12-23; `docs/progress/N9-plan.md`)
+Built on the user's words "finish all milestones" and "finish the game". **Every line is a working
+choice, not the user's approval, and theirs to change.**
+- **Three weapons:** the Plough Blade (a short, broad, heavy blade ground from a dead plough's
+  share), the Harrow Pike (a harrow's tine bound to a pole with Engine Wire) and the Spring Bow
+  (an engine's leaf spring strung with Engine Wire), with **Shard Arrows** (arrows headed with
+  Lamp Glass) for the bow. Farm and engine ironwork turned to weapons: no firearm, nothing with
+  powder, nothing that glows or shoots light.
+- **Each is a step up one way and a step down another,** so the old ones stay worth carrying.
+  The Plough Blade: damage 4 (the Iron Sword 3), knockback 52, a slash of 0.38 s (0.30), 18 px
+  long (20), twice the energy. The Harrow Pike: damage 3, knockback 40, 0.36 s, 28 px long,
+  half as much energy again. The Spring Bow: damage 3 (the Bow 2), knockback 30, the arrow at
+  220 (180), the arrow leaving 0.25 s in (0.15), the whole shot 0.60 s (0.45).
+- **No old number changed:** no sword's, the Bow's, an attack's, a monster's or an energy
+  cost's.
+- **A weapon's length is its reach in all four attacks,** and its `effort` multiplies each
+  attack's energy. A weapon that names neither is a sword as swords were (20 px, x1).
+- **Each scavenged blade has a slot of its own on the item bar** (`"slot": "own"`); the sword's
+  slot stays "his best sword". Not "a better sword in the sword's slot": the two blades differ
+  in kind, and one slot would have the game choose by damage alone.
+- **With a blade in hand the left click, Space and the item's key all swing it,** with all four
+  attacks and the charge. With anything else in hand Space swings the sword. With no sword at
+  all, Space swings his strongest blade.
+- **The Spring Bow shoots only Shard Arrows, the Bow only Arrows.** Shard Arrows are made six
+  at a time and stack to 60; nothing sells or drops them.
+- **Made at the workbench's "Make" tab, each known once a thing is found:** the Plough Blade (6
+  Scrap, 2 Iron Bars, 1 Wood; Scrap), the Harrow Pike (4 Scrap, 3 Engine Wire, 4 Wood, 1 Iron
+  Bar; Engine Wire), the Spring Bow (5 Scrap, 4 Engine Wire, 2 Wood; Engine Wire), Shard Arrows
+  x6 (1 Lamp Glass, 1 Wood; Lamp Glass). The lines 22 to 25 of "Make", after the Shovel.
+- **One of each lies in the Ploughlands,** with twelve Shard Arrows by the bow: the Plough Blade
+  at (62, 20) by the Great Plough, the Harrow Pike at (42, 37) in the breaking yard, the Spring
+  Bow at (40, 10) and the arrows at (42, 10) on the Lookout. Each off the zone and a cell clear
+  of it, off the road, on open ground, with nothing drawn over it.
+- **Tilda sells and buys none of them; no person, quest or line names them** (N10).
+- **He carries one of each weapon,** as of every thing that does not stack.
+- **Both blades' pictures are on a sheet of their own** (`scrap_blades.png`, 64x64 frames, the
+  grip in the middle); `sword.png` is untouched.
+- **The Spring Bow is drawn over his own bow** through a shot (`held_bows.png`, made by script
+  from his own frames); no hero frame changed.
+- **A Shard Arrow in flight is the game's arrow with a wider pale head,** drawn in code.
+- **The Plough Blade's and the Pike's icons are their own pictures made small;** PixelLab's
+  icons of them were too dark. The Pike's pole was narrowed by script.
+- **Three PixelLab calls, 35 generations** (the plan said one of about ten): blades to be
+  turned to 32 angles had to be asked for at their own sizes.
+- **No colour joined the palette** (278).
+- **The save is still version 7:** items in the pack, four flags, names on the saved bar.
+- **Facing down the Pike reaches one cell, as a sword does:** the paw's place in the down
+  frames is the attacks' own and was left as it is. N11's to look at, with the Pike's spin
+  (36 px round him).
+- **Tools:** the playtest scenario `weapons` (the training yard, all three and both
+  ammunitions); capture shots 381 to 393 and eighteen films.
+
+## The wasteland pivot, N10: settlements and the new story (2026-12-23; `docs/progress/N10-plan.md`)
+Built on the user's words "finish all milestones" and "finish the game". **Every line is a working
+choice, not the user's approval, and theirs to change.**
+- **The story of "the engines stopped".** The valley's wrights built engines that ploughed, dug,
+  kept watch and lit the roads; one autumn they stopped in a day. Something came out of them, a
+  black soot that puts out any lamp it touches: the Pall. Aldric the wright (the cosy game's Sir
+  Aldric, now a maker) bound it under Hearthvale's chapel with four flames and set the Iron Vigil
+  in the old keep to wake if it stirred. Where the Pall's soot lies no lamp holds a flame, which
+  is why the roads' lamps are dead. No war, weapon, sickness or thing from our own world.
+- **The engines do not start again,** in the story or after it. What the hero wins back is small
+  and can be seen: lamps on the roads near home, and one more hearth in the valley.
+- **The same shape, gate for gate.** The main quest keeps its id, its seven old steps and its four
+  flags (`planted_first_crop`, `keep_gate_open`, `keep_warden_beaten`, `crypt_open`); the two
+  dungeons keep their names, rooms, puzzles, monsters and numbers and get new reasons. The shown
+  title is "One Hearth More".
+- **The guide is five new steps between the first seed and Bram** (sweet water, Scrap, a Shovel
+  and Clay, a Watch Fire, the gleaners' camp), **and never stands in the story's way:** Bram's
+  gate is still the first seed, and a Vigil fallen in a guide step leads straight to the crypt.
+  The cost: the journal can lag behind a player who hurries.
+- **A step is done when he has ever held the thing** (the new condition `found`), not while he
+  carries it. Chosen over `has_item` because a step must not come undone when the water is drunk
+  or the Scrap is spent on the very Shovel the next step asks for.
+- **Settlements, not sides.** One new settlement, the gleaners (Gleaner Maud and Nell, in the
+  Ploughlands' waystation), and one man at the quarry (Liftkeeper Hod): three people, each a
+  villager file, a conversation and a node. **A settlement's trust is its people's friendship
+  added up,** read by the `friendship` condition in one opening of Maud's conversation (two marks
+  with both). No reputation screen, number, bar or side; nothing is sold there; nobody hands
+  over a weapon (they tell where N9's lie).
+- **Ids never change.** `a_place_of_your_own`, `eggs_for_tilda`, `market_day`, `slime_bounty`,
+  `homestead`, every flag and person: only shown words changed. A save part-way through the old
+  story carries on (a fixture written by the game before the phase, and tests).
+- **The twelve favours keep what they ask and give.** One thing moved: Oda's basket of eggs goes
+  to Gleaner Maud, not Tilda, which sends the player east early and ties the two settlements. No
+  favour was moved onto Scrap, wire, glass or clay: a hungry holdout asks for food, seed, coal
+  and iron.
+- **"Your farm" is "Your steading";** the farmhouse, coop, barn and shed keep their names.
+- **After the ending the lamps on the South Field, the North Fields and the Old Wood burn**
+  (`lamps.json`'s `"relit"`). For show: the night's monsters there are as they were. The
+  Ploughlands stay dark, which leaves something for another year.
+- **Left to N11:** the help pages, the tips, tunes, the scripted ten days and every number.
+
+## The wasteland pivot, N11: sound, help and balance (2026-12-23 and 2026-12-24; `docs/progress/N11-plan.md`)
+Built on the user's word "now finish every phase dont stop unless i tell you to or the game is
+fnished". **Every line here is a working choice, not the user's approval, and theirs to change.**
+- **Seven tunes of the wasteland's own, and the pack for the rest.** The pivot's plan asked for new
+  tunes baked in code for the main places; the pack was the user's own request. Both are kept: the
+  title, Hearthvale, the steading by day and by night, the countryside, the Ploughlands and the night
+  play the new ones, the marsh, the quarry, the dungeons, the boss fights and the ending the pack's.
+  `"plays": "baked"` on a line of `data/rules/music.json` is the whole of it: taken off, the pack's
+  tune is back. Nobody has heard the seven.
+- **A new player is pointed west in words only:** the tracker's first line, the first tip and a tip
+  for one who walks the other way with nothing taken. No sign, arrow or marker.
+- **Tips' ids stay** though their words change, since a save remembers them by id.
+- **The ten days were played by four copies of the script at four times life's speed,** not one at
+  life's speed: a single run says little about falls and finds, which chance decides. Two days and a
+  part of a third were also played at life's speed.
+- **Three numbers were changed, each on what the report shows** (`docs/progress/wasteland-balance-report.md`):
+  thirst 4 an hour (was 2.5); Tilda buys Scrap for 1 chit; and **decision 7b: a fall in a fight
+  costs a tenth of his chits, 30 at the most,** as a collapse does. He still wakes whole at the
+  entrance, the same day, with his energy as it was. A hero with under ten chits loses nothing, and
+  is told nothing of it.
+- **Wire and Lamp Glass are still not bought,** and the Harrow Pike's spin, the Plough Blade's
+  effort, the dig table and the unfed night are as they were.
+- **The archers' cells on the quarry's floor 6 stand level with their shelves:** they were holes a
+  hero could hop into and never leave. A fault put right, not a balance change, though those two may
+  now shoot out over the edge more.
+
+## The old city and the Hollows (2026-12-28; `docs/progress/old-city-plan.md`)
+The user's request, word for word: "i want the game to be very similiar to fallout so the dungeons are
+vaults and the buildings are from an old city suprise me". **The request is theirs; every choice of how
+is a working choice, not their approval, and theirs to change.**
+- **Sealed underground shelters are in,** which sets aside a line of the pivot's own list ("numbered
+  shelters ... in any form"). They are called Hollows, have names and no numbers, and share no name,
+  door, colour, mascot or screen with the game the user named. The rest of that list stands.
+- **Hearthvale is the last lit street of an old brick city** (trams, about 1920), not a farming village.
+- **The four dungeons keep their ids, rooms, puzzles, monsters, numbers and saves;** their pictures, shown
+  names and words change.
+- **One new area is proposed (the Tabby Hollow) and waits for the user's word.**
+
+## The small version, a prototype (2026-12-28; `docs/progress/prototype-plan.md`)
+The user's request, word for word: "scrap everything you have done and lets make a prototype a small
+version of the game that is well polished and has all the mechanics make the game look excactly like the
+images just have these three zones and the bunker is the cats home and has a garden but the city is
+outside the bunker stop using pixellab and handcraft everything or find good assets that are free".
+**The request is theirs; what follows are working choices, not their approval, and theirs to change.**
+- **"Everything you have done" was read as the old city's work of the same day,** and that is undone
+  (5d2e6f0). The big game was not deleted; the old city plan above is set aside.
+- **A project of its own in `prototype/`,** not a mode of the big game: other sizes, other pictures, and
+  a save folder of its own, so no save of the big game can be touched. Godot ignores a folder that holds
+  its own `project.godot`, so the big game never loads it.
+- **Every picture is drawn by a script,** dot by dot, from the three pictures looked at and measured, and
+  never copied from them. No PixelLab. No free assets were needed, so nothing was downloaded.
+- **The sounds, the tunes and the typefaces are the big game's own** (its code made them).
+- **"All the mechanics" was read as one of each kind,** not every item, animal, building and dungeon.
+- **The boss's hurts last from night to night,** and what lies on the ground is kept, so that nothing the
+  story needs can be lost.
+
+## The small version is the main game (2026-12-28)
+The user, asked whether it should be from now on: "Yes, make it main". **That is their decision; how it was
+carried out is working choices, theirs to change:**
+- **The big game is kept, not deleted or moved,** and nothing more is planned for it. Its rules, `CLAUDE.md`
+  as it was, are `docs/BIG_GAME.md`.
+- **The main game stays in `prototype/`.** Moving it to the top of the repository would mean moving the big
+  game out of the way, for a tidier path and nothing the player sees.
+- **Its project keeps its first name** (`config/name`), because the saves' folder is called after it.
+- **It stays at three zones** until the user asks for more, as they first asked.
+
+## The cat world (2026-12-28; `docs/progress/cat-world-plan.md`)
+The user asked for a new story (their words are in the plan), then "create concept art fyrst", and chose "Old
+street, future ruins", "In new places too" and "One comes with you". After the pictures: "Yes, build it".
+**Those are theirs; what follows are working choices, not their approval, and theirs to change.**
+- **Two old rules are lifted by their story:** a nuclear war is now the cause, and far-future weapons that shoot
+  are in. The rest of the list of what is not taken from other games stands.
+- **Built in four steps, each shown before the next,** not all at once: the save must keep loading, and they can
+  turn it at each step.
+- **The new enemies keep the old ones' ways of fighting,** timing, reach and numbers. Only what they look like and
+  are called is new, so the fights are as they were when the user played.
+- **Ids, flags and quest steps keep their old names,** so a save from before the story goes on and
+  `State.VERSION` stays 1. The price is that `sweeper` means the stray, `clock` the Tall One, and so on.
+- **A beaten stray runs away.** It is a cat, and the goal is to bring cats together, so it is not killed.
+- **The garden's sun is a machine that has gone out,** and its core is in the Tall One: the old ending, told anew.
+- **The bunker's rooms are left as they were,** because step 3 rebuilds them.
+
+## 2026-12-28 — The crew at home, and the one who comes along (step 2 of the cat world)
+
+The user: "start on the crew in the bunker", after choosing "One comes with you". **What follows are working
+choices, not their approval, and theirs to change.**
+- **Whoever comes along does no work that day,** so asking them is a choice and not only a gain.
+- **Nobody of the crew dies.** They sit down and get up again, because the goal is to bring cats together.
+- **Only strays go for the crew.** The other three enemies keep their fights with him as the user played them.
+- **They go for the shardback and the Tall One only when a blow can hurt those,** so a companion never clinks away
+  and never wakes the shardback into a charge he did not ask for.
+- **They are never in his way:** he walks through them, and a door or a heap comes before them under his hand. At
+  home they are solid where they stand, never where something must be used; a check walks every hour.
+- **They walk home by set points through the rooms,** not by finding their way: three rooms and a stair need no more.
+- **The great door waits until he has spoken to Old Bram,** who used to give the shield out in the street.
+- **Saves go to version 2.** "Speak to Old Bram" and "look outside" changed places in the main quest; an older save on
+  either goes to the one it still has to do, and later ones stay where they are.
+
+## 2026-12-28 — The plan table, the kitchen and the food pot (step 3 of the cat world, the first piece of three)
+
+The user asked "what is the goal of the game and what is the game loop?", said "Yes, draw it up" to the proposal and
+"With the food pot" to building it. **What follows are working choices, not their approval, and theirs to change.**
+- **Three pieces, each played before the next.** They have seen the loop only on paper; it can turn at each piece.
+- **An empty pot stops the work and hurts nobody.** The need should send him out, not punish him for a bad day.
+- **Raw berries and mushrooms don't fill the pot.** Counted, they alone fed everybody and the garden was for nothing.
+- **Hazel's hot dish counts as one portion,** so it can't be put back in the pot to feed everybody for nothing.
+- **The works still to come are on the plan from the start,** so the goal can be seen; they say they are not ready.
+- **The water is a work, not a thing made at the bench,** and a save that had the old pipes keeps the water.
+- **Bram tells of the plan after the Tall One,** so the first day stays as it was when the user played it.
+- **Saves go to version 3.** An older one gets a pot with 12 portions, and the errand if Old Bram has told of the Tall One.
+
+## 2026-12-28 — The star forge, the closed room and the sun (step 3 of the cat world, the second piece of three)
+
+The user, asked whether to play the first piece before more was built: "Build the next group". **What follows are working
+choices, not their approval, and theirs to change.**
+- **A part of the plan opens when the one before it stands,** as the plan they were shown says; the sun is open from the start.
+- **The sun takes 2 copper bars and 4 glow wire,** as shown. He is told before he needs them, and never loses the core over it.
+- **The star forge still takes ore and a power cell for each bar.** What it saves is the night.
+- **Soot was a stray:** the first sign that those outside can come in. He carries, for all to see, and what he drags in is what
+  the third part will want.
+- **Fern mends when spoken to,** as often as he likes, and gives nothing else. A medicine to carry would be a new thing to
+  look after, which nobody asked for.
+- **Both come the morning after their work,** as Hazel did, and wait at the door until they are spoken to.
+- **Whoever sits down is up in half the time once there is a sick bed,** as shown ("up sooner").
+- **Saves go to version 4,** so that a game with the first part done is given the new errand.

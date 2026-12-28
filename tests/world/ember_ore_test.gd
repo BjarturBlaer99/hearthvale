@@ -255,7 +255,7 @@ func test_tilda_buys_the_ore_for_twelve_and_the_bar_for_forty() -> void:
 	var shop: AreaController = _load(SHOP)
 	assert_bool(shop.open_shop(&"tilda", Shop.SELL)).is_true()
 	var counter: ShopMenu = shop.hud.shop_menu
-	assert_array(Array(counter.shown_lines())).is_equal(["> Ember Ore x2: 12 coins each", "  Ember Bar x1: 40 coins each"])
+	assert_array(Array(counter.shown_lines())).is_equal(["> Ember Ore x2: 12 chits each", "  Ember Bar x1: 40 chits each"])
 	assert_bool(counter.confirm()).is_true()
 	assert_int(GameState.item_count(&"coin")).is_equal(12)
 	assert_int(GameState.item_count(&"ember_ore")).is_equal(1)

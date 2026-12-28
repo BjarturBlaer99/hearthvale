@@ -31,6 +31,8 @@ const KIND_HELP: StringName = &"help"
 ## The tips shown the first time their moment comes (data/tips/tips.json, a list; the UI plan's
 ## step 4).
 const KIND_TIPS: StringName = &"tips"
+## A kind of thing to search (data/searchables/<id>.json; the wasteland pivot, N4).
+const KIND_SEARCHABLE: StringName = &"searchable"
 
 ## Directory under DATA_ROOT -> the kind of file it holds.
 const DIRECTORY_KINDS: Dictionary = {
@@ -49,6 +51,7 @@ const DIRECTORY_KINDS: Dictionary = {
 	"animals": KIND_ANIMAL,
 	"help": KIND_HELP,
 	"tips": KIND_TIPS,
+	"searchables": KIND_SEARCHABLE,
 }
 
 const REQUIRED_FIELDS: Dictionary = {
@@ -71,6 +74,7 @@ const REQUIRED_FIELDS: Dictionary = {
 	&"animal": ["id", "name", "lives_in", "gives", "every", "grazes"],
 	&"help": ["id", "title", "order", "text"],
 	&"tip": ["id", "words", "order", "when"],
+	&"searchable": ["id", "name", "table"],
 }
 ## The sets of rules the game knows (data/rules/<id>.json), by id.
 const RULES_TIME: StringName = &"time"
@@ -89,7 +93,10 @@ const RULES_ATTACKS: StringName = &"attacks"
 const RULES_SHIELD: StringName = &"shield"
 const RULES_MUSIC: StringName = &"music"
 const RULES_SCREEN: StringName = &"screen"
-const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL, RULES_ATTACKS, RULES_SHIELD, RULES_MUSIC, RULES_SCREEN]
+const RULES_THIRST: StringName = &"thirst"
+const RULES_LAMPS: StringName = &"lamps"
+const RULES_ZONES: StringName = &"zones"
+const RULE_SETS: Array[StringName] = [RULES_TIME, RULES_ENERGY, RULES_HOURS, RULES_NIGHT, RULES_FARM, RULES_SKILLS, RULES_FRIENDSHIP, RULES_MINE, RULES_CRAFTING, RULES_HOMESTEAD, RULES_DUNGEON, RULES_GROUND_DETAIL, RULES_ATTACKS, RULES_SHIELD, RULES_MUSIC, RULES_SCREEN, RULES_THIRST, RULES_LAMPS, RULES_ZONES]
 
 ## Enemy behaviour ids (EnemyBrains makes one brain per id) and drop-table entry types.
 const ENEMY_BEHAVIOURS: Array[String] = ["hopper", "archer", "flier", "warden", "shade", "wisp", "charger"]
@@ -102,13 +109,12 @@ const WEAK_POINTS: Array[String] = ["sword", "arrow", "bomb"]
 const BREAKS_ON: Array[String] = ["sword", "arrow", "bomb", "axe"]
 ## The bursts a breakable can throw up (Burst kinds).
 const BREAK_BURSTS: Array[String] = ["leaves", "shards", "dust", "spark", "sparkle", "splinters"]
-## What a breakable's "returns" may say (Breakable.RETURNS): back the next morning, or never.
-const BREAKABLE_RETURNS: Array[String] = ["daily", "never"]
 
 ## Condition type -> required fields (docs/data/CONDITIONS_AND_EFFECTS.md).
 const CONDITION_FIELDS: Dictionary = {
 	"flag": ["flag", "value"],
 	"has_item": ["item", "count"],
+	"found": ["item"],
 	"quest_stage": ["quest", "stage"],
 	"quest_status": ["quest", "status"],
 	"days_since": ["flag", "days"],
@@ -280,12 +286,18 @@ func get_help(id: StringName) -> Dictionary:
 	return get_entry(&"help", id)
 
 
+## A kind of thing to search (data/searchables/<id>.json; the wasteland pivot, N4): its name,
+## how many finds a search gives, when it comes back and the table it is rolled from.
+func get_searchable(id: StringName) -> Dictionary:
+	return get_entry(&"searchables", id)
+
+
 ## Clears everything and loads all JSON under `root`. Returns the problems found;
 ## an empty result means every file is valid and every reference resolves.
 func load_all(root: String = DATA_ROOT) -> PackedStringArray:
 	errors = []
 	_forget_order()
-	_collections = {&"items": {}, &"quests": {}, &"dialogues": {}, &"enemies": {}, &"breakables": {}, &"rules": {}, &"recipes": {}, &"crops": {}, &"shops": {}, &"crafting": {}, &"villagers": {}, &"buildings": {}, &"animals": {}, &"help": {}, &"tips": {}}
+	_collections = {&"items": {}, &"quests": {}, &"dialogues": {}, &"enemies": {}, &"breakables": {}, &"rules": {}, &"recipes": {}, &"crops": {}, &"shops": {}, &"crafting": {}, &"villagers": {}, &"buildings": {}, &"animals": {}, &"help": {}, &"tips": {}, &"searchables": {}}
 	if not DirAccess.dir_exists_absolute(root):
 		errors.append("%s: data directory does not exist." % root)
 		return errors
@@ -348,6 +360,8 @@ func _load_file(path: String, kind: StringName) -> void:
 			_register(path, data, &"help", &"help")
 		KIND_TIPS:
 			_load_list(path, data, "tips", &"tip", &"tips")
+		KIND_SEARCHABLE:
+			_register(path, data, &"searchable", &"searchables")
 
 
 ## Registers every object in the array `data[key]`.
@@ -430,6 +444,10 @@ func _validate_references() -> void:
 	_check_buildings(item_of)
 	_check_help()
 	_check_tips()
+	# The kinds of thing to search (N4): each can be used.
+	for searchable: Dictionary in _collections[&"searchables"].values():
+		for problem: String in Scavenge.problems(searchable, item_of):
+			errors.append("%s: searchable '%s': %s" % [searchable["_source"], searchable["id"], problem])
 	# The animals of the hero's land (the Homestead, phase 4): each can be used.
 	var building_of: Callable = func(id: String) -> Dictionary: return _collections[&"buildings"].get(StringName(id), {})
 	for animal: Dictionary in _collections[&"animals"].values():
@@ -453,6 +471,10 @@ func _validate_references() -> void:
 				errors.append("%s: item '%s': %s" % [item["_source"], item["id"], problem])
 		if typeof(stats) == TYPE_DICTIONARY and (stats as Dictionary).has("ammo"):
 			_check_id(item["_source"], "item '%s' ammo" % item["id"], &"items", str(stats["ammo"]))
+		# A weapon's own length, effort and slot (the wasteland pivot, N9).
+		if str(item.get("type", "")) == Inventory.MELEE_TYPE:
+			for problem: String in CombatRules.weapon_problems(item):
+				errors.append("%s: item '%s': %s" % [item["_source"], item["id"], problem])
 		if Food.is_food(item):
 			for problem: String in Food.problems(item):
 				errors.append("%s: item '%s': %s" % [item["_source"], item["id"], problem])
@@ -700,6 +722,13 @@ func _check_rules(rules: Dictionary) -> void:
 			problems = MusicTracks.problems(rules)
 		RULES_SCREEN:
 			problems = ScreenLook.problems(rules)
+		RULES_THIRST:
+			problems = ThirstRules.problems(rules)
+		RULES_LAMPS:
+			problems = LampRules.problems(rules, func(place: String) -> bool: return ResourceLoader.exists(WorldPaths.scene_for(StringName(place))))
+		RULES_ZONES:
+			problems = ZoneRules.problems(rules, func(item_id: String) -> Dictionary: return _collections[&"items"].get(StringName(item_id), {}),
+				func(place: String) -> bool: return ResourceLoader.exists(WorldPaths.scene_for(StringName(place))))
 	for problem: String in problems:
 		errors.append("%s: rules '%s': %s" % [path, id, problem])
 
@@ -718,8 +747,8 @@ func _check_breakable(breakable: Dictionary) -> void:
 	var hits: Variant = breakable.get("hits", 1)
 	if (typeof(hits) != TYPE_INT and typeof(hits) != TYPE_FLOAT) or float(hits) != floorf(float(hits)) or int(hits) < 1:
 		errors.append("%s: %s 'hits' must be a whole number of 1 or more." % [path, label])
-	if breakable.has("returns") and not BREAKABLE_RETURNS.has(str(breakable["returns"])):
-		errors.append("%s: %s 'returns' must be 'daily' or 'never' (left out, it is back on every visit)." % [path, label])
+	if breakable.has("returns") and not BreakableReturns.is_valid(breakable["returns"]):
+		errors.append("%s: %s 'returns' must be 'daily', 'never' or a whole number of days, 2 or more (left out, it is back on every visit)." % [path, label])
 	_check_drops(path, label, breakable)
 
 

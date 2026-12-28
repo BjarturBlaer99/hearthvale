@@ -1,0 +1,149 @@
+{
+ "tips": [
+  [
+   "move",
+   "",
+   "W A S D to walk. Hold Shift to run."
+  ],
+  [
+   "use",
+   "quest:main:blade",
+   "Walk up to something and right-click (or E) to use it."
+  ],
+  [
+   "hand",
+   "flag:took_blade",
+   "The wheel or the number keys pick what is in your hand. Left-click uses it."
+  ],
+  [
+   "push",
+   "quest:main:crate",
+   "Walk against the crate to push it."
+  ],
+  [
+   "bed",
+   "flag:in_garden&quest:main:sow",
+   "The hoe clears wild plants, then turns the soil. Then use a seed on it."
+  ],
+  [
+   "thirst",
+   "tally:hours:4",
+   "Press R to drink. Fill your flask at the barrel in the bunk room."
+  ],
+  [
+   "heavy",
+   "tally:engine:1",
+   "Swing again at once for a heavy blow. Hold the button for a spin. Swing while running to lunge."
+  ],
+  [
+   "block",
+   "has:shield:1",
+   "Hold F to raise the shield."
+  ],
+  [
+   "crew",
+   "quest:crew:along",
+   "Say \"Come with me\" to one of the crew, and they fight beside you."
+  ],
+  [
+   "crew_down",
+   "flag:mate_down",
+   "One of the crew who has had enough sits down. Right-click to help them up."
+  ],
+  [
+   "box",
+   "box",
+   "The box by your bunk holds what the crew made. Right-click to take it."
+  ],
+  [
+   "build",
+   "flag:has_place",
+   "Over the road, on the bare lot, press B to build."
+  ],
+  [
+   "plan",
+   "quest:home:table",
+   "What you have chosen to build is on the right. Stand still to see what it still needs."
+  ],
+  [
+   "choose",
+   "quest:home:works",
+   "At the plan table, choose what to build. Then go out for what it needs."
+  ],
+  [
+   "fire",
+   "quest:fire:works",
+   "The plan has a second part now. Look at the table by the great door."
+  ],
+  [
+   "pot",
+   "pot:low",
+   "The pot by the stove won't feed everybody tonight. Put food in it."
+  ],
+  [
+   "mend",
+   "flag:met_fern&hurt",
+   "You are hurt, and Fern mends whoever is hurt. Speak to her at home."
+  ],
+  [
+   "tired",
+   "low:energy",
+   "You are worn out. Eat something (Tab), or sleep in your bunk."
+  ],
+  [
+   "bag",
+   "flag:first_food",
+   "Tab opens your pack. Click food there to eat it."
+  ]
+ ],
+ "topics": [
+  [
+   "The story",
+   "The Bright War burned the world above. The round door of Tabbyhollow closed behind you and a few other cats, and it held. Now the stores are nearly empty and the garden's sun has gone out. Go out, bring home what the bunker needs, light it again, and make it a home for more than four."
+  ],
+  [
+   "Moving",
+   "W A S D or the arrow keys walk. Shift runs, and running costs energy. Walk against the battery crate to push it."
+  ],
+  [
+   "Your hands",
+   "The wheel and the number keys choose what is in your hand. Left-click (or Space) uses it. Right-click (or E) uses what is in front of you: the crew, doors, heaps, the stove."
+  ],
+  [
+   "Fighting",
+   "Left-click swings. Again at once: a heavy blow. Hold and let go: a spin. While running: a lunge. F raises the shield. A shardback can be hurt only when it has run into something."
+  ],
+  [
+   "Eating, drinking, sleeping",
+   "Work costs energy, and food gives it back. R drinks from the flask. Sleep in the bunk to end the day: it saves the game. If you drop, you wake at home, poorer."
+  ],
+  [
+   "The garden",
+   "The hoe clears a bed, then tills it. Use a seed on it, then water it. A crop grows each morning it was watered; two dry mornings kill it. Pick what is ripe with a right-click. Under the sun everything is ripe a day sooner."
+  ],
+  [
+   "The street",
+   "Search heaps, pods and bins: they fill again after some days. The arc axe cuts beams, the pulse pick breaks rubble, the light spade digs the bare lot. More wild things walk at night."
+  ],
+  [
+   "Making and building",
+   "The workbench, the stove and the furnace are in the workshop. The furnace takes a night over a bar, a star forge no time at all. What you make to place goes on the lot over the road: press B there. Left-click sets it down, right-click takes it up."
+  ],
+  [
+   "The plan table",
+   "It stands by the great door. Mend it, and you can choose what to build next. Bring home what it needs and build it there. The bunker changes, and somebody new may come to the door. The home has room for nine. A part of the plan opens when the one before it stands."
+  ],
+  [
+   "The pot",
+   "It stands by the stove. Everybody at home eats one portion each night. Put in tins, what the garden grows, and dishes: cooked food feeds more. Raw berries and mushrooms feed nobody. If there isn't enough for everybody, nobody works until you have filled it. Nobody starves."
+  ],
+  [
+   "The crew",
+   "They work by day, sit together from seven in the evening, and sleep from eleven. Ask them about their work: what they make lies in the box by your bunk in the morning. Talk to them every day, and bring them things they like. Friends teach you things. Fern mends you whenever you are hurt."
+  ],
+  [
+   "Not going alone",
+   "Say \"Come with me\" to one of the crew and they come along until you sleep or send them home. Tilda hits hard, Old Bram shoots from afar, Pip is quick and picks things up. Whoever goes out does no work that day. If they sit down, help them up."
+  ]
+ ]
+}

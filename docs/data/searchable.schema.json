@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "searchable.schema.json",
+  "title": "A kind of thing to search (data/searchables/<id>.json, one kind per file)",
+  "description": "Searching ruins (the wasteland pivot, N4; TECH_DESIGN §31): an old trunk, a scrap heap, an engine husk, a fallen hut. A `Searchable` node in an area's Interactables names its kind; a right click searches it and hands over a roll from the kind's table, made from the save's own number, the day and the place (Scavenge.roll, as MineRolls rolls a floor), so the same search on the same day always finds the same. What is found is given: what the pack has no room for is laid at his feet. A new kind is a file, and a frame of gameplay/art/searchables.png if it has a picture of its own.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "picks",
+    "returns",
+    "table"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The file's name without .json: \"heap\"."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How it is named in a sentence, with no capital: \"scrap heap\" (\"Search the scrap heap\")."
+    },
+    "picks": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many times its table is rolled for one search. Two rolls of the same thing are handed over as one."
+    },
+    "returns": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "After how many mornings it is worth searching again; 0 for never (searched once in a game)."
+    },
+    "look": {
+      "type": "string",
+      "description": "Its picture: a frame of gameplay/art/searchables.png (Searchable.FRAMES: \"trunk\", \"heap\", \"husk\"). With a picture it stands in its cell and fills it, as a crate does. \"\" (or left out) for none: it is part of the map already (the fallen hut), sits on a cell that is solid anyway, and adds no collision."
+    },
+    "table": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What it may hold.",
+      "items": {
+        "type": "object",
+        "required": [
+          "item",
+          "weight"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "type": "string",
+            "minLength": 1,
+            "description": "An item id from data/items."
+          },
+          "count": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            ],
+            "default": 1,
+            "description": "How many: a number, or [least, most]."
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "How likely, against the others' weights."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,407 @@
+{
+ "hours": {
+  "supper": 1140,
+  "bed": 1380
+ },
+ "down": 14,
+ "cats": {
+  "tilda": {
+   "hp": 10,
+   "tool": "hook",
+   "damage": 3,
+   "reach": 40,
+   "wind": 0.34,
+   "time": 0.74,
+   "rest": 0.85,
+   "push": 190,
+   "speed": 98,
+   "job": "stores",
+   "jobs": {
+    "stores": {
+     "name": "Going through the stores",
+     "at": [
+      "bunker",
+      688,
+      270,
+      "left"
+     ],
+     "finds": "stores"
+    },
+    "bake": {
+     "name": "Baking bread",
+     "at": [
+      "bunker",
+      100,
+      240,
+      "left"
+     ],
+     "gives": [
+      [
+       "bread",
+       1,
+       1
+      ]
+     ],
+     "chips": [
+      "ffffff",
+      "c8d2ce"
+     ]
+    }
+   },
+   "stove": [
+    "bunker",
+    100,
+    254,
+    "left"
+   ],
+   "tree": [
+    "garden",
+    356,
+    290,
+    "left"
+   ],
+   "bed": [
+    "bunker",
+    506,
+    264,
+    "right"
+   ],
+   "lies": [
+    541,
+    208,
+    22,
+    45
+   ]
+  },
+  "bram": {
+   "hp": 6,
+   "tool": "rod",
+   "damage": 2,
+   "reach": 175,
+   "keeps": 62,
+   "wind": 0.55,
+   "time": 0.85,
+   "rest": 1.25,
+   "push": 60,
+   "speed": 92,
+   "job": "strip",
+   "jobs": {
+    "strip": {
+     "name": "Taking old machines apart",
+     "at": [
+      "bunker",
+      206,
+      240,
+      "right"
+     ],
+     "gives": [
+      [
+       "part",
+       1,
+       1
+      ],
+      [
+       "scrap",
+       2,
+       4
+      ]
+     ],
+     "chips": [
+      "ffb43a",
+      "fff0a8",
+      "ffffff"
+     ]
+    },
+    "darts": {
+     "name": "Winding pulse darts",
+     "at": [
+      "bunker",
+      206,
+      240,
+      "left"
+     ],
+     "gives": [
+      [
+       "arrow",
+       5,
+       5
+      ]
+     ],
+     "chips": [
+      "46d8e0",
+      "d2fbff"
+     ]
+    }
+   },
+   "stove": [
+    "bunker",
+    30,
+    262,
+    "right"
+   ],
+   "tree": [
+    "garden",
+    278,
+    300,
+    "right"
+   ],
+   "bed": [
+    "bunker",
+    506,
+    280,
+    "right"
+   ],
+   "lies": [
+    541,
+    272,
+    22,
+    45
+   ]
+  },
+  "pip": {
+   "hp": 6,
+   "tool": "cutter",
+   "damage": 1,
+   "reach": 30,
+   "wind": 0.12,
+   "time": 0.3,
+   "rest": 0.4,
+   "push": 45,
+   "speed": 128,
+   "fetches": true,
+   "job": "scout",
+   "jobs": {
+    "scout": {
+     "name": "Sending the drone up the vent",
+     "at": [
+      "bunker",
+      386,
+      266,
+      "down"
+     ],
+     "finds": "vent",
+     "drone": true
+    },
+    "garden": {
+     "name": "Minding the garden",
+     "at": [
+      "garden",
+      262,
+      300,
+      "left"
+     ],
+     "garden": true,
+     "chips": [
+      "b8ecf6",
+      "4a9ac4"
+     ]
+    }
+   },
+   "stove": [
+    "bunker",
+    66,
+    292,
+    "up"
+   ],
+   "tree": [
+    "garden",
+    318,
+    320,
+    "up"
+   ],
+   "bed": [
+    "bunker",
+    440,
+    230,
+    "up"
+   ],
+   "lies": [
+    442,
+    113,
+    38,
+    29
+   ]
+  },
+  "hazel": {
+   "comes": {
+    "after": "kitchen",
+    "line": "Old Bram let somebody in at first light. She says she smelled the kitchen from the street."
+   },
+   "hp": 6,
+   "job": "cook",
+   "jobs": {
+    "cook": {
+     "name": "Cooking",
+     "at": [
+      "bunker",
+      32,
+      260,
+      "right"
+     ],
+     "gives": [
+      [
+       "hotpot",
+       1,
+       1
+      ]
+     ],
+     "chips": [
+      "ffffff",
+      "c8d2ce"
+     ]
+    }
+   },
+   "door": [
+    "bunker",
+    806,
+    262,
+    "left"
+   ],
+   "stove": [
+    "bunker",
+    104,
+    300,
+    "left"
+   ],
+   "tree": [
+    "garden",
+    250,
+    284,
+    "right"
+   ],
+   "bed": [
+    "bunker",
+    456,
+    230,
+    "up"
+   ],
+   "lies": [
+    442,
+    146,
+    38,
+    29
+   ]
+  },
+  "soot": {
+   "comes": {
+    "after": "forge",
+    "line": "A stray sat outside the great door all night, looking at the light. He never scratched at it. Old Bram let him in."
+   },
+   "hp": 8,
+   "job": "haul",
+   "jobs": {
+    "haul": {
+     "name": "Carrying things in",
+     "at": [
+      "bunker",
+      738,
+      252,
+      "right"
+     ],
+     "to": [
+      "bunker",
+      286,
+      266,
+      "right"
+     ],
+     "finds": "haul"
+    }
+   },
+   "door": [
+    "bunker",
+    738,
+    262,
+    "right"
+   ],
+   "stove": [
+    "bunker",
+    30,
+    300,
+    "right"
+   ],
+   "tree": [
+    "garden",
+    404,
+    300,
+    "left"
+   ],
+   "bed": [
+    "bunker",
+    1098,
+    268,
+    "left"
+   ],
+   "lies": [
+    1059,
+    230,
+    22,
+    3
+   ],
+   "until": {
+    "work": "room",
+    "bed": [
+     "bunker",
+     284,
+     264,
+     "left"
+    ],
+    "lies": [
+     282,
+     254,
+     20,
+     22
+    ],
+    "asleep": "soot_curled"
+   }
+  },
+  "fern": {
+   "comes": {
+    "after": "room",
+    "line": "There is a cat in a long green coat at the great door. She wants to know who is hurt."
+   },
+   "hp": 6,
+   "job": "mend",
+   "jobs": {
+    "mend": {
+     "name": "Looking after the hurt",
+     "at": [
+      "bunker",
+      1162,
+      246,
+      "left"
+     ]
+    }
+   },
+   "door": [
+    "bunker",
+    838,
+    250,
+    "left"
+   ],
+   "stove": [
+    "bunker",
+    138,
+    280,
+    "left"
+   ],
+   "tree": [
+    "garden",
+    228,
+    308,
+    "right"
+   ],
+   "bed": [
+    "bunker",
+    1100,
+    248,
+    "left"
+   ],
+   "lies": [
+    1059,
+    198,
+    22,
+    45
+   ]
+  }
+ }
+}

@@ -100,6 +100,9 @@ func test_the_countryside_has_enemies_on_open_ground() -> void:
 		var area: AreaController = _load(path)
 		var kinds: Dictionary = {}
 		for enemy: Enemy in area.enemies():
+			# The night's own (N5) lie low by day, not set up: tests/world/wasteland_nights_test.gd.
+			if enemy.lying_low:
+				continue
 			assert_object(enemy.brain).override_failure_message("%s set up" % enemy.name).is_not_null()
 			assert_bool(area.grid.is_solid(enemy.body.cell)).override_failure_message("%s on open ground" % enemy.name).is_false()
 			kinds[String(enemy.enemy_id)] = true

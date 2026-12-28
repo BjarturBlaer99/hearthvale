@@ -5,7 +5,7 @@
   "start_stage": "bring",
   "stages": {
     "bring": {
-      "journal": "Guard Rolf asked for three loaves of bread for the watch. Tilda sells bread, and two wheat bake a loaf at the hearth.",
+      "journal": "The night watch is longer since the lamp was seen in the keep. Guard Rolf asked for three loaves of bread. Tilda sells bread, and two wheat bake a loaf at the hearth.",
       "objectives": [
         {
           "id": "have",
@@ -48,7 +48,7 @@
       ]
     },
     "done": {
-      "journal": "The watch has its rations. Guard Rolf gave you ten arrows and twenty coins.",
+      "journal": "The watch has its rations. Guard Rolf gave you ten arrows and twenty chits.",
       "on_enter": [
         {
           "type": "give_item",

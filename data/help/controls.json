@@ -2,5 +2,5 @@
 	"id": "controls",
 	"title": "Controls",
 	"order": 1,
-	"text": "{move}: walk   {sprint}: sprint (spends energy)\n{use_hand}: use what is in hand   {attack}: sword\n{interact}: talk, take, open   {use_item}: tool or item\n{block}: shield up   {item_menu}: food and pack\n{build}: build mode, on your own farm\n{slot_next} or {slots}: choose what is in hand\n{pause}: the menu, quests, saving and this page"
+	"text": "{move}: walk   {sprint}: sprint (spends energy)\n{use_hand}: use what is in hand   {attack}: blade\n{interact}: talk, take, open, search   {use_item}: tool or item\n{block}: shield up   {drink}: drink   {item_menu}: food and pack\n{build}: build mode, on your steading and in the wilds\n{slot_next} or {slots}: choose what is in hand\n{pause}: the menu, quests, saving and this page"
 }

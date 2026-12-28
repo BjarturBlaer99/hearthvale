@@ -55,8 +55,12 @@ func test_everything_on_the_list_is_made_from_what_the_mine_and_the_fields_give(
 	# Cloth and the wool blanket are woven from what the animals give (the Homestead, phase 4:
 	# tests/world/animal_products_test.gd): known once wool is found, so not here. Nor are the
 	# Ember tools, known once an Ember Bar is found (the lava cavern plan's step 2: the Ember
-	# Hollow's ore; tests/world/ember_ore_test.gd).
-	all = all.filter(func(id: String) -> bool: return not id in ["cloth", "wool_blanket", "ember_hoe", "ember_watering_can", "ember_pickaxe"])
+	# Hollow's ore; tests/world/ember_ore_test.gd), nor the shovel, known once Scrap is found
+	# (the wasteland pivot's N6: tests/world/digging_test.gd), nor the scavenged weapons and their
+	# arrows, known once Scrap, Engine Wire and Lamp Glass are found (N9:
+	# tests/world/scavenged_weapons_test.gd).
+	all = all.filter(func(id: String) -> bool: return not id in ["cloth", "wool_blanket", "ember_hoe", "ember_watering_can", "ember_pickaxe", "shovel",
+		"plough_blade", "harrow_pike", "spring_bow", "shard_arrows"])
 	assert_int(all.size()).override_failure_message("thirteen, and the two axes").is_equal(15)
 
 	# Day 1. Stone and ore make the furnace; nothing of metal can be made before it has burned.
@@ -164,6 +168,14 @@ func test_all_that_the_list_is_made_of_comes_from_the_mine_the_fields_or_the_ben
 			given[String((child as ItemPickup).item_id)] = "lying at home"
 	for lying: String in ["cherry_blossom", "lantern"]:
 		given[lying] = "lying in the world"
+	# ...and what a search of the ruins turns up (the wasteland pivot's N4: scrap, wire, glass).
+	for kind: Dictionary in DataRegistry.entries(&"searchables"):
+		for line: Dictionary in kind.get("table", []):
+			given[str(line["item"])] = "searching: %s" % kind["id"]
+	# ...and what the shovel turns up in a zone (N6: clay above all, which N7's walls are made of).
+	for line: Dictionary in GameState.zone_rules().dig_table():
+		if line.has("item"):
+			given[str(line["item"])] = "digging"
 	# ...and what the animals give (the Homestead, phase 4).
 	for kind: Dictionary in DataRegistry.entries(&"animals"):
 		given[str(kind["gives"])] = "the %s" % kind["id"]

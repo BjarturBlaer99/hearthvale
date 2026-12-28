@@ -1,5 +1,9 @@
 # Tabbyhollow — Technical Design
 
+**This is the big game's technical design.** The main game since 2026-12-28 is in `prototype/`; how it is
+built is in `CLAUDE.md` and `prototype/README.md`.
+
+
 *Called Hearthvale until 2026-12-04; the village in it keeps that name.*
 
 Engine: **Godot 4.x (latest stable), typed GDScript, 2D top-down.** Tests: **gdUnit4**. Target: desktop
@@ -244,10 +248,13 @@ res://
     the cistern, placed for the bow, stay the bow's. The wall check is still from his feet, not the paw. The
     blade is a picture (`SwordSprite`, step 1); a faint sweep at the slice's edge, round the paw, shows the ground
     the swing covers. Its damage, knockback and cooldown come from the strongest `weapon_melee` item held
-    (`CombatRules.best_melee_weapon`). Hazards (brambles) are HitBoxes on the enemy team.
+    (`CombatRules.best_melee_weapon`). **Since the wasteland pivot's N9** a blade may have a slot of its own,
+    a length of its own and a picture on a sheet of its own, and what he swings is
+    `CombatRules.blade_in_hand()`: see §35. Hazards (brambles) are HitBoxes on the enemy team.
   - The hero's HurtBox takes hits through the motor (knockback and invincibility), then `GameState.damage()`.
   - At zero hearts the area waits `RESPAWN_DELAY`, then puts the hero back at its **entrance** (where they
-    arrived) with full hearts.
+    arrived) with full hearts. Since the pivot's N11 a fall costs a tenth of his chits, 30 at the most
+    (`GameState.fall()`, the same sum as a collapse: `EnergyRules.coins_lost()`), and he is told how many.
   - Recovery hearts (`HeartPickup`) heal on touch and come back on the next visit.
   - A `HeartContainer` appears once its flag is set (its boss beaten). Touching it adds a heart and fills them
     all, once and for good (`taken_flag`).
@@ -322,6 +329,13 @@ res://
 - **Brains** (`core/enemies/`, pure):
   - `EnemyBrain` is a state machine (idle, wander, chase, attack, hurt, dead) moving a `GridBody`, with one
     subclass per behaviour id. `EnemyBrains.create()` picks it:
+    - **Shown names since the wasteland pivot's N5 (2026-12-22; ids, files, flags, node and class names
+      stay):** `slime` is the Tamper, `bat` the Lampmoth, `goblin_archer` the Breaker, `bogwisp` the
+      Straylight, `cragboar` the Ram Engine, `iron_warden` the Iron Vigil, `crypt_shade` the Crypt Pall
+      (and the item `wisp_ember` the Stray Ember). Their pictures were redrawn on the same frames
+      (`docs/progress/N5-plan.md`, "As built"); no number, drop or behaviour changed. This document
+      goes on calling each by its id's name. `Boss.EYE_AT` (where the Vigil's gaze glows: draw only)
+      moved to its lamp glass, (0, -17) from its feet.
     - `hopper` (slime): hops, lunges when close
     - `archer` (goblin): keeps its distance, lines up, draws (the tell), shoots
     - `flier` (bat): rests, zigzags at the hero, swoops; flies over heights
@@ -583,6 +597,16 @@ though the game is called Tabbyhollow (2026-12-04): `project.godot` sets
 the folder the old name gave it (`tests/ui/game_name_test.gd`). Never change that name: the player's
 saves, backups, settings and playtest slots would seem to vanish.
 
+**Two games share that folder (the wasteland pivot, N4, 2026-12-22):** the new game's saves are in
+`user://saves/wasteland/` (`SaveSystem.SAVE_DIR`; every slot: 1, 900, 901, 956, 957), and the cosy
+game's stay in `user://saves/` (`SaveSystem.COSY_DIR`), where the game on the branch `cosy-version`
+reads them. **Nothing in the new game writes, moves or removes a file lying directly in the cosy
+folder:** every write, copy, move and removal in `SaveSystem` asks `_kept_apart(path)`
+(`SaveFiles.is_kept_apart()`, pure: the file's folder is the cosy folder itself) and refuses with an
+error. `save_dir` and `cosy_dir` are vars a test points at folders of its own
+(`tests/autoload/wasteland_save_test.gd`, which never names the real file). The title lists only
+`save_dir`.
+
 ```json
 { "version": 4, "hearts_max": 3, "health": 5, "heart_pieces": 0, "play_time": 754.25,
   "day": 3, "minute": 870.5, "energy": 100.0,
@@ -645,6 +669,22 @@ a cell, until the area places them. Bump `version` on breaking changes and add a
   `SaveSystem._v5_to_v6()` gives an older save an overgrown homestead and moves nothing: the home is the
   same area and the plot's cells are the field's clear corner. A test loads a real version 5 save made
   inside the old cottage (`tests/fixtures/saves/v5_in_the_old_cottage.json`).
+- **Version 7** (the wasteland pivot, N4, 2026-12-22; §31) added:
+  - `game`: `"wasteland"` (`SaveFiles.GAME_MARK`), the mark of the new game;
+  - `thirst` (a number; missing, a full bar), `ate` (whether he has eaten today; missing, true);
+  - `searched`: a place (`"<area>/<x>,<y>"`, `Scavenge.place()`) to the day it was searched;
+  - `shops`: `{ "day": 4, "bought": { "tilda": { "bread": 2 } } }`, what was bought today (§21); a
+    count from another day is forgotten as it loads;
+  - `land`: `{ "homestead": { "cleared": [...], "lying": {...}, "standing": {...} } }`, the ground
+    of each map he changes, by map (`Land`, `core/land/`, pure). **The homestead's cleared, lying
+    and standing cells moved here from `homestead`,** which keeps `buildings`, `hay`, `animals`,
+    `furnaces` and `chests`. A later phase adds a map (`land.<area>`) or a field (`dug`), each read
+    with a default: no new version.
+  - `SaveSystem._v6_to_v7()` marks an older save, moves the three layers, and gives it a full
+    thirst bar, a day already eaten in, nothing searched and full shelves. Tests load two real
+    version 6 saves (`v6_a_yard_on_the_farm.json`, `v6_buildings_before_animals.json`).
+  - A test that reads the land's cells from a save's dictionary goes through
+    `tests/support/saved_land.gd` (`SavedLand.whole()`), which gives them back in the old shape.
 
 ## 10. Testing
 Every class in `core/` has gdUnit4 tests. Areas get layout tests (reachability from the spawn with the real
@@ -697,14 +737,14 @@ run headless; see CLAUDE.md for the command and gotchas.
     topics of `data/help/` in their `order` above the rule, five at a time, and the chosen one's words below,
     each `{action}` in them filled in with its key's name from the input map as the page opens
     (`HelpText.fill()`, `HowToPlay.key_names()`; `{move}` is "WASD", `{slots}` "1-9"). DataRegistry refuses
-    a topic whose braces name no action. **Quitting to the title saves first,** and the menu says so.
+    a topic whose braces name no action. There are ten topics since N11 (§37). **Quitting to the title saves first,** and the menu says so.
 - **Leaving saves** (the fix round of 2026-11-16). `SaveSystem` turns `auto_accept_quit` off and takes the
   window's close request itself: the scene the game is showing is asked to `save_and_leave(then)` if it has
   that method (an area, the ending screen), and anything else (the title) quits at once.
   - `AreaController.save_and_leave()` saves where the hero stands (`save_here()`), says "Saving..." at the top
     of the screen and in the pause menu if it is open, and calls `then` after `SaveSystem.leave_delay` (half a
     second of real time): the title for "Quit to title", the end of the game for a closing window.
-  - A hero lying fallen is saved as he would wake (at the entrance, whole); one down a pit, on the ground he
+  - A hero lying fallen is saved as he would wake (at the entrance, whole, his fall paid for); one down a pit, on the ground he
     fell from.
   - If the save can't be written he is told and the game goes on. Asked a second time, it leaves unsaved.
   - Only `get_tree().current_scene` is asked, so an area that a test or the screenshot tool has put in the
@@ -803,15 +843,19 @@ run headless; see CLAUDE.md for the command and gotchas.
   nothing to choose.
 
 ## 13. Audio & feel
-- **The music is xDeviruchi's "16-Bit Fantasy & Adventure"** (since 2026-12-01,
+- **The music is the wasteland's own seven tunes and, for the rest, xDeviruchi's pack** (since the
+  pivot's N11, 2026-12-23; §37 has the seven): a tune whose line in `data/rules/music.json` says
+  `"plays": "baked"` (`MusicTracks.plays_baked()`) is its baked WAV with the pack or without it.
+- **The pack is "16-Bit Fantasy & Adventure"** (since 2026-12-01,
   `docs/progress/music-pack-plan.md`): `data/rules/music.json`, read by `MusicTracks` (`core/audio/`, pure),
   names for each tune (`Audio.MUSIC`) the pack's OGG, where its loop starts and how long it is (in samples
   at 44.1 kHz, the pack's own table), its gain (levelled by RMS to the baked tune it replaces) and the baked
-  tune to play without it (`baked`, the tune's own id if none: `title` and `ending` fall back to `village`,
+  tune to play without it (`baked`, the tune's own id if none: `ending` falls back to `title`,
   `final_boss` to `boss`). The OGGs are in `audio/music/xdeviruchi/`, **left out of git** (the licence
   forbids uploading them; the repository is public): `Audio.play_music()` plays the pack's file when it is
   there (`AudioStreamOggVorbis`, `loop_offset` at the loop's start, so an intro plays once; each loopable
-  file ends at its loop's end), else the baked WAV, looped whole. `Audio.playing_pack` says which; tests
+  file ends at its loop's end), else the baked WAV, looped whole (to its length in
+  samples, never its bytes: the import packs them, and until N11 a baked tune played only its first fifth). `Audio.playing_pack` says which; tests
   point `Audio.pack_folder` elsewhere for a copy without the pack. The credit "Music by Marllon Silva
   (xDeviruchi)" (`MusicTracks.CREDIT`) is on the title and the ending.
 - **Sound effects and the fallback tunes are made in code, baked to files:**
@@ -819,7 +863,7 @@ run headless; see CLAUDE.md for the command and gotchas.
     attack and release; mixing; a note sequencer; and PCM16.
   - Notes are written `C4:2` (a note and its length in eighth notes); `R` is a rest, and drum tracks use `K`, `S`
     and `H`.
-  - `tools/audio/make_audio.gd` holds every effect's recipe and the five original songs, and bakes them to
+  - `tools/audio/make_audio.gd` holds every effect's recipe and the baked songs, and bakes them to
     `audio/sfx/<id>.wav` and `audio/music/<id>.wav` (22050 Hz, mono, 16-bit). Edit sounds in the tool, never the
     WAVs, then re-import.
 - **Playing:** the `Audio` autoload.
@@ -1065,6 +1109,45 @@ run headless; see CLAUDE.md for the command and gotchas.
   - a red tint while raging
   - a glow over its eye while gazing
 
+- **The dust look (the wasteland pivot's N2, 2026-12-16; `docs/progress/N2-plan.md`; a working choice):**
+  - **The master palette was remapped as one,** its 187 colours each to a dustier twin in its own place
+    (OKLab: chroma x0.60, the darks lifted, a warm cast in the middle tones), and every PNG but
+    `ui/art/ui_parts.png` through it. After them stand 62 colours under `# wasteland:` (the dry ground, the old
+    road, the murky water, the marsh, what grows, the hero) and 11 under `# hud:` (what the HUD draws in code,
+    as it was): 260. `tests/art/wasteland_palette_test.gd` holds the blocks, the dry ground, the murky water,
+    the green of what grows and the hero's grey and blue.
+  - **The ground is dry earth at every height** (atlas rows 0 and 8), still one tile brought by a ratio for each
+    rise (`GreyboxTiles.GROUND_COLORS`); the path is an old road (`PATH_COLOR`); the water is low and
+    grey-green (`WaterSurface`'s glint, foam and swell with it). The code and the data still say "grass" and
+    "path": only the pictures changed. No tile moved in the atlas, no map was re-baked.
+  - **The ground details' first ten frames** are cracks, dry tufts, straw, dust, pebbles, a bolt and one green
+    sprout, renamed with their pictures in `GroundDetails.FRAMES`, `art/sheets.json` and
+    `data/rules/ground_detail.json`. A cell's detail is picked by name order, so which cell shows which detail
+    changed with the names; for show only.
+  - **Colours in code moved with the art:** `GROUND_COLORS`, `STAIRS_COLOR`, `PATH_COLOR`, the water's three,
+    `FarmPlot.RIM`, `Enemy.WISP_COLOR`, `TitlePicture.SKY_TOP`, `BuildingArt.TWINE` and `PEG`, and the burst of
+    cut grass (`Burst`'s `leaves`, now straw). `PixelGrade.INK`, the lights, the shadows and everything the HUD
+    draws stayed.
+- **Ruins (the wasteland pivot's N3, 2026-12-22; `docs/progress/N3-plan.md`; a working choice):** pictures and
+  a few shown words only.
+  - **The houses, the rooms' floor and furniture, the outdoor props, the well, the silo and the market stall**
+    are repainted in their own atlas places (117 cells), and the timber room's plaster in `relief.png`. The
+    three window tiles keep their glass exactly where `WindowGlow.BUILDING_GLASS` lights it
+    (`tests/art/ruins_art_test.gd`). The Decor layer's `mushroom` tile is a bit of rusted iron; the names in
+    `GreyboxTiles` (`keg`, `hay`, `logs`, `mushroom`) are as they were.
+  - **The standing stones are dead watch engines.** `Scenery.build()` takes each `prop_stone` tile off the Decor
+    layer and stands `world/tiles/watch_engine.png` (48x48, its foot at `SceneryAtlas.ENGINE_FOOT`, (24, 45)) on
+    that cell, kept in `Scenery.engines` (not in `by_cell`: it is no tree, never fades and never moves). The
+    cell is solid by the Height layer, as it was. Five stand, on four maps.
+  - **The homestead's overgrowth** (`breakables.png`'s pot, branch, stump, weeds, bush and log; `rocks.png`
+    frames 8 to 10) is dry scrub, old timber and rubble, in the same frames.
+  - **The title** is a new `ui/title/backdrop.png` (PixelLab's, no longer `make_title.gd`'s since phase G):
+    `TitlePicture.SKY_TOP` moved with it and `CHERRY_FEET` is the one tree in blossom; the window, the stars
+    and the horizon are where they were. The line under the name is "The engines stopped. One hearth still
+    burns."
+  - **The master palette is 261 colours:** one under `# ruins:`, before `# hud:`. `art/sheets.json` lists 34
+    PNGs (the watch engine after the scenery).
+
 ## 15. Ambient life
 - `Critter` (`gameplay/ambient/`), spawned from markers. It never occupies a cell, never fights and is never saved.
   - **Chickens** walk: `CritterMotion.WALKER` over a `GridBody` by the terrain rules, so never into solid or
@@ -1077,7 +1160,11 @@ run headless; see CLAUDE.md for the command and gotchas.
 ## 16. Time
 - **The day's rules are data** (`data/rules/time.json`, schema `docs/data/rules.schema.json`): when a day starts
   (06:00) and ends (02:00), how many real seconds an hour takes (42, so a day is 14 minutes), when lamps are lit,
-  when it is night, and the colour of the light at times of the day.
+  when it is night, and the colour of the light at times of the day. **Since the wasteland pivot's N2
+  (2026-12-16) the light by day is a pale warm haze,** `[1.0, 0.965, 0.90]` at 07:30 and 17:00 (it was plain
+  white, the vibrant plan's "Daylight only"; a working choice: those two `"color"` lines back to
+  `[1.0, 1.0, 1.0]` turn it off), dusk is eased and the night a little less blue; the screen's grade by day
+  (`data/rules/screen.json`) is half what it was. For show only, as before.
 - **`DayClock`** (`core/time/`, pure) reads them. A time is a number of minutes since the midnight the day began
   on, so the small hours carry on past 1440 and a day's times only go up. It moves a time on (`advance()`, which
   stops at the day's end), and answers `is_over()`, `light_at()` (between two of the rules' times the light is
@@ -1092,6 +1179,18 @@ run headless; see CLAUDE.md for the command and gotchas.
   frame. Houses and dungeons keep their own ambient colour.
   - Tile lights in `Ambience.LIT_AT_DUSK` (street lamps) carry `at_dusk`, and `Ambience.shining()` leaves them
     out unless lamps are lit. A fire or a candle burns at any hour.
+  - **Dead lamps (the wasteland pivot's N5):** `data/rules/lamps.json` (`{ "lit": ["village"] }`, the
+    `lamps` rule set, read by `LampRules`, `core/time/`, pure: `burn_in(area_id)`, `problems()`) names
+    the areas whose lamp posts still burn. In any other area `AreaController._add_ambience()` calls
+    `Ambience.darken_lamps(decor)` before the tile lights are found: every `prop_lamp` tile of the
+    Decor layer becomes `prop_lamp_dead` (`GreyboxTiles.LAMP_LIT`, `LAMP_DEAD`; atlas cell (7, 9)),
+    which is in neither `TILE_LIGHTS` nor `LIT_AT_DUSK`, so it gives no light, pool or glow at any
+    hour. `AreaController.dead_lamps` counts them and `lamps_burn_here()` asks the rule. The scene
+    itself still holds `prop_lamp` (the map lays the `lamp` prop): a map is relit by adding its id
+    to the list. The post's cell is solid either way. Six are laid, two on each of the South Field
+    ((22, 10), (25, 16)), the North Fields ((19, 23), (13, 8)) and the Old Wood ((17, 9), (12, 18)).
+    Lamp posts set down on the homestead, hearths, candles, torches and the marsh lanterns are no
+    part of this rule. For show only.
   - Once the night dims the picture each lamp gets a pool, warmer and weaker than indoors (`NIGHT_POOL_TINT`,
     `NIGHT_POOL`). The hero has no pool of his own outdoors.
 - **The day's end:** at 02:00 `AreaController.end_the_day()` starts the next day, sends the hero to the entry
@@ -1132,6 +1231,12 @@ run headless; see CLAUDE.md for the command and gotchas.
   (`end_the_day()`) goes the same way, so it costs the same.
 - **The HUD:** the area shows the `EnergyBar` and keeps it to `energy_changed`; a line of words says when he
   crosses into being tired or too tired to run.
+- **Since N4 (§31):** `energy_cost()` and sprinting's cost are multiplied by `GameState.thirst_factor()`,
+  and every point of energy spent dries him a little. **A night's sleep fills the bar only if he ate
+  that day** (`GameState.ate_today`, set by `eat()` of anything that is not a drink; saved as `ate`):
+  otherwise `EnergyRules.slept_energy()` gives `sleep.unfed_share` of it (0.75), `GameState.slept_hungry`
+  is true and the farmhouse says `AreaController.SLEPT_HUNGRY_WORDS`. A collapse and the day running
+  out are as they were.
 
 ## 18. Food and cooking
 - **Food is an item type** (`food`), whose `stats` say the `energy` it gives and the `hearts` it mends (0.5 is
@@ -1158,6 +1263,11 @@ run headless; see CLAUDE.md for the command and gotchas.
   conversation).
 - **Meals from crops** (P3c) are five more recipes and four more food items: no code. The hearth's
   conversation lists six dishes, so a conversation's answers scroll (§12).
+- **Drinks and what quenches (N4, §31):** an item of type `drink` (Sweet Water, Ditch Water) is listed
+  with the food and drunk as food is eaten, but is no meal. Any food or drink may say `thirst` in its
+  `stats` (`Food.thirst_of()`; `gives_text()` adds "+15 water"); one that says `foul` is never eaten
+  or drunk ("boil it first"). **A recipe marked `"plain": true`** is no dish: it gives no practice at
+  cooking and a better cook gets no more from it (`Cooking`); `boiled_water` is the one there is.
 
 ## 19. Hours and night
 - **Hours are data** (`data/rules/hours.json`): `places` (a place's id, when its door is open, and the words
@@ -1180,6 +1290,18 @@ run headless; see CLAUDE.md for the command and gotchas.
   once: a monster met by day stays a day monster at nightfall, and the other way round. Dungeons have no
   night. Damage, knockback, hit boxes and timings are the data's own.
   - A night monster is drawn unshaded in `Enemy.NIGHT_TINT`, so it shows in the dark. For show only.
+    Since the wasteland pivot's N5 that is whatever is met out of doors at night and is not a light
+    of its own (`Enemy.shows_in_the_dark()`): the strengthened day monsters and the night's own
+    (`"appears": "night"`), never a Straylight (`behaviour: "wisp"`), which is seen as the rules
+    of light say.
+  - **The night's own monsters (N5):** `night_moth` (shown "Lampmoth", a `flier`) and
+    `night_breaker` (shown "Breaker", an `archer`) are entries of `data/enemies` that say
+    `"appears": "night"`, drawn with the day kind's sheet (`Enemy` picks the sheet by behaviour).
+    Their numbers are what `NightRules.strengthen()` makes of the day kind, written out, since a
+    monster of the night is never strengthened again. Three stand on each of the South Field, the
+    North Fields and the Old Wood (the nodes `NightMothA`, `NightMothB`, `NightBreaker`, with no
+    `clear_flag`): they lie low by day and rise at 20:00, as §26 tells of the Straylight.
+    `AreaController.enemies()` lists them at every hour; one lying low has no brain.
 - **Lit windows:** `WindowGlow` (`world/areas/`) is made at load from the window tiles of the Height layer
   (`GLASS`: each window tile and where its glass is). It draws a warm pane over each, unshaded so the night
   doesn't dim it, over the walls and under everything that stands in front of them. `_update_light()` lights
@@ -1287,10 +1409,21 @@ run headless; see CLAUDE.md for the command and gotchas.
   says she buys what he grows and what he digs out of the quarry.
 - **Tools:** `tools/playtest.gd -- market` starts at her counter with coins and a harvest; `tools/capture.gd`
   has the actions `shop_buy`, `shop_sell`, `shop_ore` (her list with a pack from the quarry) and `meals`.
+- **Lean shelves (N4):** a ware of `sells` may say `daily` (how many deals a day; 0 or missing is no
+  limit), and a shop `seeds_daily` (the same for each seed). `Shop.wares()` gives each ware its
+  `shop` and `daily`; `left_today(ware, bought)` is what is left (`Shop.ENDLESS`, -1, with no limit),
+  `is_sold_out()`, and `why_not_buy(..., bought)` answers `Shop.SOLD_OUT` ("Sold out until
+  tomorrow.") before any other reason. `ware_line()` words a line: "Bread: 6 chits (2 left)",
+  "Bread: sold out". `GameState.buy()` counts a deal by shop and item (`bought_today()`,
+  `left_today()`); `start_next_day()` forgets the counts; the save keeps them with their day
+  (`shops`). Tilda's limits are in `data/shops/tilda.json`; Oda has none. **The coin is shown as
+  "Chit"** (the item's `name`; the id is `coin`), so every line says "chits".
 
 ## 22. The story over days
 P4a (`docs/progress/P4-plan.md`). The story is still data; what is new is three small things data may say, a
-kind of door, and four flags.
+kind of door, and four flags. **Since the wasteland pivot's N10 (section 36)** the main quest is shown as
+"One Hearth More" and has twelve stages (five new ones between `plant` and `bram`), the Warden is the Iron
+Vigil and the Shade the Crypt Pall; the flags, the gates and everything below about how they work stand.
 - **The flags** (`StoryGates`, `core/story/`, pure, has their names):
   - `planted_first_crop`: set by `GameState.plant_crop()` the first time a seed goes in.
   - `keep_gate_open`: set by Elder Bram's promise ("I'll keep watch."), with `promised_elder_keep`.
@@ -1538,7 +1671,7 @@ Mining (the user's request, 2026-11-17; `docs/progress/mining-crafting-plan.md`,
   `_open_the_lift()` on arriving). Its answers use a new effect, `travel` (`area`, `entry`): GameState
   emits `EventBus.travel_requested`, and the area goes when the conversation closes (`go_to_area()`).
 - **A fall** on a floor ends in the hall: an area may name a `fall_area` and `fall_entry`, and `respawn()`
-  then travels there with full hearts and the usual words. `save_here()` saves a fallen hero as on his way.
+  then travels there with full hearts, the chits a fall costs and the usual words. `save_here()` saves a fallen hero as on his way.
 - **A drop he can't carry** stays where it lies: `ItemDrop.collect()` refuses without room, and the area
   tells him once (`ItemDrop.told`). This holds for what monsters drop as well as for ore.
 - **The Mining skill** is the fourth in `data/rules/skills.json`: it gains by `ore` (1 point; a plain rock, the deed `rock`, is not in its `gains` since the tuning), eases
@@ -1840,8 +1973,9 @@ buildings, under "Buildings" below. **Phase 4 is built** (2026-11-19): animals, 
     item_id)`, `take_up(area, cell, layer)` and `move_placed(area, from, to, layer)`**
     (`why_not_take_up()` says why not: nothing there, or no room). The first two move the item
     between the pack and the land; a move goes through no pack and keeps a sapling's mornings. All
-    three refuse anywhere but his land and emit `EventBus.homestead_changed`. None asks whether the
-    ground fits: that is `Placement`'s, and build mode asks it first.
+    three refuse on a map that keeps no land and emit `EventBus.homestead_changed` (since N7 they
+    work on a zone map's land too and emit `EventBus.land_changed(area)` there: section 33). None
+    asks whether the ground fits: that is `Placement`'s, and build mode asks it first.
   - **A lamp post** (`PlacedThing.is_lit()`, `glow_now()`) is lit while the day's lamps are
     (`DayClock.lamps_lit`: 18:30 to 06:30): it draws `<frame>_lit`, and the area adds its glow to
     `glows_now()` with the village lamps' numbers, never flickering. Each is two engine lights (a
@@ -1854,18 +1988,19 @@ buildings, under "Buildings" below. **Phase 4 is built** (2026-11-19): animals, 
     (the code that stands the map's trees, so it sorts and fades as they do), and fells it
     (`Scenery.fell()`) when the sapling's item is taken up or moved away. The item that stands there
     is still the sapling's, so taking it up gives a sapling back.
-  - **`PlacedThings`** (`world/areas/placed_things.gd`), a node of the homestead's area, keeps the
-    area in step with that on every `homestead_changed`: it draws the lying things flat, just over
-    the ground's shading and under everyone; makes a `PlacedThing` (`gameplay/interactables/`) in
-    `Interactables` for each standing thing, sorted by depth with the hero; and fills the cell of each
-    that blocks (`TerrainQuery.set_occupied`), freeing it when the thing is gone. Nothing else in the
-    area changes.
+  - **`PlacedThings`** (`world/areas/placed_things.gd`), a node of the homestead's area (and since
+    N7 of each zone map's), keeps the area in step with that on every `homestead_changed`: it draws
+    the lying things flat, just over the ground's shading and under everyone; shows each standing
+    thing, sorted by depth with the hero; and fills the cell of each that blocks
+    (`TerrainQuery.set_occupied`), freeing it when the thing is gone. Nothing else in the area
+    changes. **Since N7 it draws by row, and only a thing that gives light, grows or is used has a
+    `PlacedThing` node** (section 33, "Drawing").
   - **`PlacedArt`** draws a thing: its frame, and for one that joins, a rail toward each neighbour
     that joins too (`<frame>_n`, `<frame>_e`, mirrored for the west, `<frame>_s`); a `<frame>_v` is
     how it stands in a run going north and south (the gate). It mirrors in place itself (it did so
     while `SpriteSheet.draw()` put a mirrored frame a frame's width to the right; that is fixed).
   - **Build mode** is `BuildMode` (`world/areas/build_mode.gd`), a node of the area that only the
-    homestead has. `AreaController.open_build()` opens it on the action `build` (B; a pad's left
+    homestead has (and since N7 each zone map: section 33). `AreaController.open_build()` opens it on the action `build` (B; a pad's left
     stick), when he is free to act; any other area says `Placement.NOT_LAND_WORDS`. Open, it counts
     as a menu (`is_in_menu()`): the hero stands still, the clock stops, the item bar is out of sight.
     - It reads its own input before the area does. The mouse's motion and clicks are turned into a
@@ -2077,3 +2212,534 @@ buildings, under "Buildings" below. **Phase 4 is built** (2026-11-19): animals, 
   overgrowth), `tests/world/homestead_tune_test.gd` (the tunes), `tests/autoload/homestead_save_test.gd`,
   and `tests/core/homestead/` (`Homestead`, `HomesteadRules`). The suites that worked the village's plot work the
   field's clear corner (`PLOT = Vector2i(22, 17)`).
+
+## 31. Thirst and searching
+The wasteland pivot's N4 (2026-12-22; `docs/progress/N4-plan.md`). Every number is a working choice.
+
+### Thirst
+- **The rules are data** (`data/rules/thirst.json`, the `thirst` rule set of
+  `docs/data/rules.schema.json`): `maximum`, `per_hour`, `per_energy`, `night`, `thirsty` (`below`,
+  `cost`), `parched` (`cost`) and `flask` (how many drinks it holds).
+- **`ThirstRules`** (`core/thirst/`, pure) reads them: `after_time()`, `after_work()`,
+  `after_night()`, `after_drink()` (each kept between nothing and a full bar by `kept()`),
+  `is_thirsty()`, `is_parched()`, `wants_drink()`, `cost_factor()`, and the flask's sums: `room()`
+  and `filled(kind, sweet, ditch)`. `problems()` checks a set of rules at load. It holds the words
+  said (`DRANK_WORDS`, `WELL_*`, `DITCH_*`, `FOUL_WORDS`, `THIRSTY_WORDS`, `PARCHED_WORDS`).
+- **`GameState`** holds `thirst` (saved since version 7). `set_thirst()` keeps it in its bounds and
+  emits `EventBus.thirst_changed` when it has moved a whole point. The clock moving on
+  (`advance_time()`; setting the hour outright dries nothing) takes `per_hour`; `spend_energy()` takes `per_energy` for each
+  point spent; `start_next_day()` takes `night`. `thirst_factor()` is what work costs more
+  (`energy_cost()` and sprinting multiply by it). **Nothing here touches hearts, speed or timing,
+  and no thirst ends a day.**
+- **The flask** (`flask`, type `flask`: carried, never on the item bar; the pickup `Flask` in
+  `home.tscn` at (3, 7), flag `took_flask`) holds `flask` drinks, Sweet Water and Ditch Water
+  together (both of type `drink`, each stacking to that many). `GameState.has_flask()`.
+- **Water in the world:** `AreaController.water_in_front()` is `ThirstRules.CLEAN` for a well (the
+  map's well prop, or a standing building that `fills_can`), `FOUL` for a water cell, else empty;
+  `water_prompt()` words it ("Drink", "Drink and fill the flask", "Fill the flask") and
+  `use_water()` does it through `GameState.use_water(kind)`: at a well he drinks his fill and the
+  flask is filled with Sweet Water; at foul water the flask takes Ditch Water and he drinks
+  nothing. It is a right click, tried after everything else he could be interacting with; the can
+  is still filled by the can's own use.
+- **Drinking:** the action `drink` (R; a pad's right trigger; `tools/setup_input_map.gd`) calls
+  `AreaController.drink()`: `GameState.drink()` takes one Sweet Water, or says why not (not
+  thirsty, nothing fit to drink, only foul water). The Tab menu's Food list shows both waters;
+  choosing Sweet Water drinks it, and Ditch Water is refused with `FOUL_WORDS`.
+- **Boiling** is the recipe `boiled_water` (§18): 1 Ditch Water makes 1 Sweet Water, at the hearth.
+- **The HUD:** `ThirstBar` (`ui/thirst_bar.gd`, drawn in code) under the energy bar in the corner
+  box, 40 by 3, blue, and the energy bar's red under the rules' `thirsty.below`. The area says
+  `THIRSTY_WORDS` and `PARCHED_WORDS` once as he crosses each line. The controls hint ends
+  "R: drink".
+
+### Searching
+- **A kind of thing to search is a file in `data/searchables/`**
+  (`docs/data/searchable.schema.json`): `name` (as it is said: "old trunk"), `look` (a frame of
+  `gameplay/art/searchables.png`, or "" for something that is part of the map), `picks` (how many
+  rolls), `returns` (mornings until it can be searched again; 0 is never) and `table` (entries of
+  `item`, `count` or `[least, most]`, and `weight`). The four: `trunk`, `heap`, `husk`, `hut`.
+  **A new kind is data, and a frame if it has a look of its own.**
+- **`Scavenge`** (`core/scavenge/`, pure): `place(area, cell)` names a place; `roll(number, day,
+  where, kind)` picks from the table with a generator seeded by `seed_for()` (the save's own number,
+  `GameState.mine().number`, the day and the place, as `MineRolls` seeds a floor), joining picks of
+  the same item; `is_searched()` and `days_left()` read the day it was searched against `returns`;
+  `found_text()` words what was found; `problems()` is run by the registry on every kind.
+- **`GameState.search(area, cell, kind)`** rolls, hands each thing over through `give_item()` (so
+  what a full pack can't take lies at his feet as a `LeftItem`), keeps the day in `searched`, emits
+  `EventBus.place_searched`, and returns what was found. `is_searched()` asks.
+- **`Searchable`** (`gameplay/interactables/searchable.gd`) is the node, in an area's
+  `Interactables`, at its cell's top-left, with `kind`. `prompt()` is "Search the old trunk" or ""
+  when there is nothing to find; `use()` searches and returns the words; `shown_frame()` is its
+  picture now (a trunk stands open and a heap lies low once searched; a husk is dimmed). One with
+  a picture fills its cell (`occupies()`: the area marks the cell occupied as it loads); one
+  without (the hut) adds no collision. One not yet searched shows a small steady glint, drawn in
+  code. The area finds it with what he faces, says the words, plays `search` and holds up the
+  first thing found.
+- **Where they are** (eighteen): Hearthvale's old cottage yard (a trunk and a heap), the North
+  Fields, the South Field and the Old Wood (trunks, heaps and husks), Willowmere (heaps and the
+  fallen hut), the ruin's cellar and the cistern (a trunk each). Each stands on open ground with
+  no Decor tile under it, in no way in, with a cell to search it from, and the open cells round
+  it still reach one another (`tests/world/thirst_world_test.gd` checks all eighteen). None is on
+  the homestead or in the quarry.
+- **Tips and help:** a tip may say `thirst_below` and `near` (a kind of thing within
+  `AreaController.NEAR_CELLS` of him; `things_near()` lists `"searchable"`), and its `area` may be
+  a list (`Tips`, `docs/data/tip.schema.json`). The topic `data/help/water.json`.
+- **Tools:** `tools/playtest.gd` gives every scenario the flask and four Sweet Water, takes
+  `thirst=<n>`, and has `thirst` (the village's well, thirsty, two Ditch Water) and `search` (by
+  the cottage's trunk and heap); `tools/capture.gd` shots 285 to 304; `tools/play_days.gd` takes
+  the flask, drinks on the way, stops at the village's well and eats before bed.
+- **Tests:** `tests/core/thirst/thirst_rules_test.gd`, `tests/core/scavenge/scavenge_test.gd`,
+  `tests/core/land/land_test.gd`, `tests/autoload/thirst_state_test.gd`,
+  `tests/autoload/wasteland_save_test.gd` (version 7, the migration, the cosy save never touched),
+  `tests/world/thirst_world_test.gd`, `tests/ui/thirst_bar_test.gd`, and the daily limits in
+  `tests/core/shop/shop_test.gd` and `tests/world/food_test.gd`.
+
+## 32. Zones: gathering and digging
+The wasteland pivot's N6 (2026-12-22; `docs/progress/N6-plan.md`). Every number is a working choice.
+Building in the zones is N7's and nothing of it is here.
+
+### Zones
+- **A zone is the cells of one map where the ground can be changed:** dug in N6, built on from N7.
+  Three maps have one: `south_field`, `north_fields`, `old_wood` (`data/rules/zones.json`'s
+  `"areas"`), and since N8 a fourth, `ploughlands` (§34). It is never shown or named on the screen.
+- **`Zone`** (`core/land/zone.gd`, pure): a mask. `Zone.from_rows(rows)` reads rows of text, a row
+  for each row of cells and a letter for each cell (`Zone.IN`, "#", for a zone cell; anything else
+  is not); `has(cell)`, `is_empty()`, `count()`, `cells()`, `size()`; `rows_of(cells, size)` writes
+  them.
+- **Where it comes from:** each zone map in `tools/greybox/build_maps.gd` has a `"sketch"` that lays
+  no tile (its `"legend"` is empty), its `"marks"` (`w` dead scrub, `b` thorn, `r` rubble, `t` old
+  timber) and a `"zone"`: the sketch's letters that are zone cells (`"#wbr"`). The baker writes the
+  mask into the scene as `AreaController.zone_rows` (`_zone_rows()`), and the area reads it as it
+  loads: `area.zone`. A map with no rows has an empty zone. Nothing is scattered on a marked cell.
+  **A hand can change a zone** by changing the sketch and re-baking that map
+  (`build_maps.gd -- south_field`); `tests/world/zones_test.gd` then says whether it still holds.
+- **What a zone leaves out** (worked out once by a script kept with the session's notes,
+  `wasteland-n6-scripts/zone_mask.gd`, then kept in the sketch): everything that is not level open
+  ground at height 0; every cell with anything but level open ground on any of its eight sides (so
+  never the map's edge, a bank, a cliff's foot, stairs, a wall, a prop or a dead lamp post); roads
+  and a verge of one cell along them; every way in and out and the cells within two of it; every
+  thing in the scene and the cells round it (a walking villager's reach and one more); the old
+  spawn markers' cells and those round them; the vegetable patch and the quarry's rails (flat
+  pictures of the Decor layer on open ground); ground he can't walk to without opening something
+  (the Old Wood's walled shrine); corridors a cell wide, cut until the promise holds; and ragged
+  ends (a zone cell has two zone cells beside it; no patch is under eight cells).
+- **The promise** (`tests/world/zones_test.gd`, a test for each map): were every cell of the zone a
+  wall, **no cell outside the zone would be cut off.** So each way in still reaches every other,
+  and every person, sign, chest, thing to search, forage spot, pickup, heart piece and door, every
+  stair and every bank is reached as before. The floods use the game's own rule for a step
+  (`TerrainQuery.check_move`) and count what he can clear or open as open (scrub, rubble, timber,
+  grass, the keep's chain, the shrine's cracked wall). **N7 leans on this:** whatever he builds
+  on zone cells, nothing can be walled in.
+
+### The land of each zone map
+- **`Land`** (`core/land/land.gd`) has a fourth layer, `dug`: `is_dug()`, `dig()`, `dug_cells()`,
+  `dug_count()`; saved as `"dug": ["x,y", ...]` only when there is one.
+- **`GameState.land_of(area)`** is the homestead's land for his own land, a zone map's own `Land`
+  (made when first asked), or null for a map that keeps nothing. `has_land(area)` is "can the
+  ground here be changed for good" (his land or a zone map); **`homestead_rules().is_land(area)`
+  is still "his own land"**; one cell is `area.zone.has(cell)`. `rock_rules(area)` is the
+  `HomesteadRules` for the rocks that are gone for good there: the homestead's, the zones'
+  (`ZoneRules.rocks`), or null (the mine rolls its own).
+- **Changed to ask `land_of` / `has_land` / `rock_rules`:** `is_debris_cleared()`,
+  `clear_debris()`, `AreaController.debris()`, `debris_at()`, `roll_rocks()`, `_is_too_hard()`,
+  `_on_rock_broken()`, `Breakable` (through `clear_debris`), `GroundDetail`, saving and loading.
+  **Left on his own land alone by N6, and opened by N7 (section 33):** `set_down()`, `take_up()`,
+  `move_placed()`, build mode and the build bar (`_add_building()`, `open_build()`, `BuildMode`),
+  `PlacedThings`.
+  **His own land only, for good:** buildings, sites, kits, the herd, pastures, `land_map()`.
+- **Signals:** a change to his own land emits `EventBus.homestead_changed`, as before; a change to
+  a zone map's land emits `EventBus.land_changed(area)`.
+- **The save is still version 7.** `"land"` gains `"<area>"` for a zone map only once something is
+  cleared or dug there, so a save with nothing done reads as before N6. The fixture
+  `tests/fixtures/saves/v7_before_the_zones.json` was written by the game as it stood before N6.
+
+### Gathering
+- **By data, from baked markers:** dead scrub and thorn are the breakables `weeds` and `bush`
+  (`"returns": "never"`), rubble a `Rock` of the zones' kind `rock` (`zones.json`'s `"rocks"`: 2
+  blows, 2 stone), old timber the breakable `timber` (`data/breakables/timber.json`: the axe, 3
+  blows, 3 wood). The timber's marker is the last cell of the atlas's land marker row
+  (`GreyboxTiles.LAND_MARKER_KINDS`, (7, 27)).
+- **A breakable's `"returns"` may be a whole number of days,** 2 or more (`BreakableReturns`,
+  `core/land/`, pure: `days()`, `keeps_day()`, `is_gone()`, `is_valid()`): cut on day d, it is back
+  on the morning of day d + n. The flag `cut/<area>/<x>,<y>` keeps the day, as for a daily one.
+  Old timber waits 4.
+- **Scrap heaps** are N4's `Searchable` of kind `heap`, two more on each zone map (`SearchHeapB`,
+  `SearchHeapC`), searched and filled again by N4's rule.
+- Scrub, thorn and rubble stand on zone cells (cleared, the cell can be dug); timber and heaps
+  stand outside the zone, as everything that comes back does.
+
+### Digging
+- **The shovel** (`shovel`, a tool whose `stats.tool` is `dig`: `ToolUse.DIG`), on the item bar.
+  Made at the workbench (`data/crafting/shovel.json`: 4 Scrap, 2 Wood, known once Scrap is found).
+- **`Digging`** (`core/land/digging.gd`, pure): `decide(standing, has_zone, ground, in_zone, dug)`
+  says `{ "does": DIG or NOTHING, "says" }`, asked in that order; `roll(number, where, table)`
+  draws once from the zones' table for a place (`place(area, cell)`: "dig/<area>/x,y"), seeded as
+  a search is (`Scavenge.seed_for(number, 0, where)`), so a save finds the same thing in the same
+  cell whenever it is asked; `empty_share(table)`.
+- **In the area:** `AreaController.dig_ground(cell)` says what a cell is (`SOLID`, `ROAD`,
+  `GROUND`), `dig_use(cell)` what a use would do, and `_dig(item)` does it: a stroke of work,
+  `energy.json`'s `dig` (3; no skill eases it), `GameState.dig(area, cell)`, and what
+  `GameState.dig_find(area, cell)` gives left lying in the cell as an `ItemDrop` (so a full pack
+  loses nothing; `keep_what_lies()` keeps it through leaving and saving). `faces_work()` is true
+  for the shovel when the cell he faces can be dug, so the left click digs there and is the
+  sword's elsewhere.
+- **`DugEarth`** (`world/areas/dug_earth.gd`, `area.dug`; null on a map with no zone) draws each
+  dug cell over the ground, after the shading: `soil.png` frames `dug` and `dug_b` by the cell's
+  place (`frame_for()`), and a rim a pixel wide where no dug earth lies beside it (`rim_sides()`).
+  It holds a cell as it was until the stroke's blow (`hold()`, `let_go()`), takes the Decor
+  layer's tuft off a dug cell, and `GroundDetail` lays no detail there. **Dug earth is a flat
+  picture: it blocks nothing, changes no height, and nothing in play reads it but
+  `GameState.is_dug()`.**
+- **Rules as data:** `data/rules/zones.json` (the `zones` rule set of
+  `docs/data/rules.schema.json`), read by `ZoneRules` (`core/land/zone_rules.gd`, pure: `areas()`,
+  `has_zone()`, `rocks`, `dig_table()`, `problems()`); `GameState.zone_rules()`.
+- **Tools:** `tools/playtest.gd -- dig`; `tools/capture.gd` shots 329 to 342;
+  `tools/zone_picture.gd` (each zone map whole, its zone tinted, for the documents).
+- **Tests:** `tests/core/land/` (`zone_test.gd`, `zone_rules_test.gd`, `digging_test.gd`,
+  `breakable_returns_test.gd`, `land_test.gd`), `tests/autoload/zones_save_test.gd`,
+  `tests/world/zones_test.gd`, `tests/world/gathering_test.gd`, `tests/world/digging_test.gd`.
+
+## 33. Zones: building
+The wasteland pivot's N7 (2026-12-22; `docs/progress/N7-plan.md`). Every number is a working choice.
+A new map is N8's and nothing of it is here.
+
+### Build mode on a zone map
+- **`AreaController._add_building()`** makes `placed` (`PlacedThings`) and `build` (`BuildMode`) on
+  every map that keeps a land and has a zone, as on his own land; `buildings` (`PlacedBuildings`)
+  and `animals` stay his own land's. `open_build()` asks `GameState.has_land(area_id)`; any other
+  area says `Placement.NOT_LAND_WORDS` ("You can only build on your own land or out in the wilds.").
+- **`BuildMode.land()`** is `GameState.land_of(area.area_id)`: every question build mode asked of
+  `GameState.homestead()` it asks of that. `site_at(cell)` hands `Placement.site()` two more
+  facts: `zone` (`is_his_to_build_on()`: any cell of his own land, a zone cell elsewhere) and
+  `full` (`GameState.is_land_full(area)`, and nothing lifted: the hand still moves at the limit).
+- **`Placement.why_not()`'s order** (pure, `core/homestead/placement.gd`): no land, not a
+  placeable, no ground, the road, a doorstep, the field, **off the zone** (`KEPT_CLEAR_WORDS`, the
+  shovel's "This ground is kept clear."), debris ("Clear this first."), the layer taken, a left
+  item, someone standing there, **the map full** (`FULL_WORDS`).
+- **What build mode looks at that it did not:** `stands_at()` (a cell the terrain says is filled by
+  something that is not his, not debris and not a building: a sign, a heap, a searchable; such a
+  cell is no ground: "Nothing can stand there."); `someone_at()` (the hero, an animal, and any
+  monster, villager or critter that can be seen: a night monster lying low is not seen and stands
+  outside every zone); `grass_at()` asks any breakable that is not gone for good, so old timber
+  and a branch are cleared first as the meadow's grass is.
+- **A kit off his own land** is refused over every cell with `Buildings.OWN_LAND_WORDS` ("A
+  building wants your own land."), asked before the building's own reasons.
+- **`GameState.set_down()`, `take_up()`, `move_placed()`, `why_not_take_up()`** work on
+  `land_of(area)`; `_land_changed(area)` emits `homestead_changed` on his land and
+  `land_changed(area)` elsewhere. `start_next_day()` grows what grows on every land.
+- **The limit:** `data/rules/zones.json`'s `"most_things"` (500; 0 is none), or a map's own
+  number in `"most_by_area"` (the Ploughlands' 1,000 since N8, §34), read by
+  `ZoneRules.most_things(area)`; `GameState.most_things(area)` (0 on his own land),
+  `is_land_full(area)` (`Land.placed_count()`, lying and standing together). `set_down()` refuses
+  at the limit as build mode does.
+
+### The camp's five (data)
+- **Items of type `placeable`** (`data/items/items.json`): `clay_wall`, `plate_wall`, `plank_door`,
+  `field_chest`, `watch_fire`; their recipes are `data/crafting/<id>.json` on the workbench's
+  "Place" tab (orders 10 to 14). A new one is data and a frame.
+- **New stats** (`docs/data/items.schema.json`; `Placement.problems()` checks them):
+  - `joins` may be a group's name (`"wall"`): `Placement.join_group()`, `joins_with(a, b)`. `true`
+    is the fences' group (`Placement.FENCES`). `PlacedThing.joined_at(land, cell, item)` joins only
+    neighbours of the same group.
+  - `use`: `"store"` (with `slots`) or `"boil"`: `Placement.use_of()`, `slots_of()`. A thing with a
+    use fills its cell and doesn't grow.
+  - `light` may say `always` (it shines at every hour), `flickers` (its light breathes as a
+    torch's) and `fire` (a flame's colour): `Placement.shines(item, lamps_lit)`,
+    `PlacedThing.is_lit()`, `glow_now()`.
+- **`Placement.is_plain(item)`:** a standing thing with no light, no growing and no use. Plain
+  things are drawn by row; the others keep a node.
+- **A right click in play** (`AreaController.interact()` -> `use_placed()`): facing a thing with
+  a use (`placed_use_in_front()`, read from the land, not from a node), `store` opens `StoreMenu`
+  on `GameState.chest_key(area, cell)` and `boil` opens `Cooking.dialogue()` with
+  `Cooking.plain(known_recipes())` and the fire's own words. The prompt is
+  `AreaController.PLACED_PROMPTS`. Nothing is set down or taken up in play.
+- **A field chest's store** is `GameState.store(chest_key(area, cell))`, a key of the form
+  `land/<area>/<x>,<y>`; it has the item's `slots` (12), not the crafting rules' 24.
+  `chest_holds(area, cell)`; `why_not_take_up()` and `move_placed()` refuse a chest that holds
+  anything (`Placement.CHEST_HOLDS_WORDS`), and build mode's hand says the same. Its lists are headed by its own name
+  (`GameState.chest_name(key)`, `StoreMenu.heading()`: "Field Chest"; the farmhouse's and the
+  shed's stay "Storage Chest").
+- **The shovel** refuses a cell where something he set down lies or stands
+  (`AreaController._built_at()`: "Clear this first."); taken up, the ground is dug like any other.
+- **What comes back:** a breakable that returns is left out as the map loads while something lies
+  or stands in its cell (`_add_building()`'s pass over `Interactables`), and is back on the first
+  visit after the cell is free.
+- **`_step_out_of_what_is_built()`**, as the area loads: a hero whose cell is filled by something
+  built is put on the nearest cell that is free ground, breadth first.
+
+### Drawing
+- **`PlacedThings`** keeps what it shows cell by cell (`_shown`, `_ages`, `_lying`) and reads the
+  land's **journal**: `Land.serial()`, `knows_since(seen)`, `touched_since(seen)` (the cells set
+  down, taken up or moved since; 256 changes kept, and a load or a morning's growth forgets them,
+  which makes the next `sync()` look at every cell). One thing set down is the work of its cell
+  and the three rows round it.
+- **A row of plain standing things is one node:** `PlacedRow` (`world/areas/placed_row.gd`), a
+  child of `Interactables` named `PlacedRow_<y>` at `(0, y * 16)`, so it sorts by depth among
+  those who walk exactly as the things' own nodes did. It draws each thing's pieces
+  (`PlacedArt.pieces()`), joined to its neighbours. A row with nothing plain has no node.
+- **Every shadow is one node:** `PlacedShadows` (`world/areas/placed_shadows.gd`), a child of the
+  area at y 0 (drawn after all that lies on the ground and before everything standing in the
+  second row of cells or lower), drawing each soft shadow as triangles in one call. A thing in the map's first row draws its own
+  (`PlacedRow.own_shadows`, `PlacedThing.shadow_carried` false), as every thing did.
+- **A `PlacedThing` node** only for what gives light, grows or is used (lamp posts, saplings,
+  chests, fires): `standing_node(cell)` is null for a wall or a fence. **A test asks the layer
+  itself:** `placed.stands_at(cell)`, `lies_at(cell)`, `joined_at(cell)`, `pieces_at(cell)`,
+  `blocks_at(cell)`, `standing_count()`, `row_node(y)`, `lying_row_node(y)`, `rims()`,
+  `shadows.shadow_count()`, `shadows.count_in_row(y)`.
+- **What lies** is a `PlacedRow` for each row with any, children of `PlacedThings` (under
+  everyone), and one more for every path's rim.
+- **`GroundDetail`** reads `Land.cells_on(layer)` and skips `PlacedRow` nodes (a row's node stands
+  at column 0 and is no thing in that cell).
+- **Lights:** a lit thing adds its glow to `glows_now()`; `AreaLighting` shows the widest
+  `MAX_LIGHTS` (14) and the rest show their burning picture and the screen's glow only.
+
+### The save (still version 7)
+- `land.<area>` for a zone map has `lying` and `standing` as his own land's always had, and
+  **`chests`: `{ "x,y": [ { "id", "count" } ] }`**, written only for a chest that holds something
+  (`GameState._lands_saved()`), read by `_load_land_chests()` after the lands: a chest's things
+  where no chest stands are left out. A field chest is never written under `homestead.chests`.
+- Fixture: `tests/fixtures/saves/v7_before_building_in_the_zones.json`, written by the game at
+  commit 918a0d1.
+
+### Tools and tests
+- `tools/camp_fill.gd` (fills a zone through `GameState`, asking build mode's own check of every
+  cell); `tools/perf.gd` spots `old_wood_500`, `old_wood_500_night`, `old_wood_fires` (a
+  scenario's `"fill"` and `"lit"`), which also time one thing set down and taken up;
+  `tools/playtest.gd -- camp`, `-- crowd`, `-- fires`; `tools/capture.gd` shots 343 to 358.
+- Tests: `tests/core/homestead/camp_placement_test.gd`, `tests/core/land/land_journal_test.gd`,
+  `tests/core/land/zone_rules_test.gd`, `tests/autoload/camp_save_test.gd`,
+  `tests/world/camp_test.gd`, `tests/world/placed_rows_test.gd`, `tests/art/camp_art_test.gd`.
+
+## 34. The Ploughlands: one wide map
+The wasteland pivot's N8 (2026-12-22; `docs/progress/N8-plan.md`). Every number is a working choice.
+
+### The map
+- **The area `ploughlands`** ("The Ploughlands", `world/areas/ploughlands/ploughlands.tscn`),
+  80 by 45 cells: the one map bigger than a screen and a half each way. Outdoors, with daylight,
+  the hours' monsters and the night's rules like the countryside maps; `music` is `countryside`
+  and it names no `night_music`, so the game's `night` plays after dark.
+- **It joins the village.** The village's road east is the block `[26, 32, 22, 2, 0, "path"]` in
+  `tools/greybox/build_maps.gd`; `EastRoad` (an `AreaExit` at (47, 32), two cells tall) leads to
+  `ploughlands` / `west_road`, and the map's `WestRoad` at (0, 21), two tall, leads to `village`
+  / `east_road` ((46, 32), facing west). A `Signpost` stands at each end (`EastSign` at (27, 31)
+  in the village, `RoadSign` at (3, 20) on the map). It is the map's only way in.
+- **It is a zone map** (§32, §33): fourth in `zones.json`'s `"areas"`, with a `"sketch"`,
+  `"marks"` and `"zone"` in the baker like the other three, and a land of its own in the save
+  (`land.ploughlands`), written only once something is done there. Its zone is 1,847 cells. The
+  zone's rules are N6's, and one more held by `tests/world/zones_test.gd` for this map alone: no
+  strip of zone one cell wide (every zone cell is in a 2 by 2 block of zone cells).
+- **Its nodes are in the scene:** the exit, the sign, 22 `Searchable`s, 17 `Enemy`s (the six
+  that come by night are the `night_moth` and `night_breaker` of N5, which lie low by day) and 8
+  `Hulk`s. The map's `rock`, `weeds`, `bush`, timber and pot markers are baked from its sketch.
+- **Nothing of it is generated:** the sketch in `build_maps.gd` is fixed text. (It was laid out
+  by a one-off script kept with the session's notes, `wasteland-n8-scripts/n8_map.py`.)
+
+### A limit of its own
+- **`zones.json`'s `"most_by_area"`** (optional): a map's own limit of things set down, by its
+  id; `{ "ploughlands": 1000 }`. `ZoneRules.most_things(area)` gives a map's own number if it has
+  one, else `"most_things"` (500); with no area it gives `"most_things"`. `GameState.most_things(area)`
+  passes the map (still 0 on his own land), and `is_land_full(area)` and build mode read it as
+  before. `ZoneRules.problems()` reports a `"most_by_area"` that is no object, a number that is
+  no whole number of 0 or more, and a map named there that has no zone.
+
+### Great hulks
+- **`Hulk`** (`world/areas/hulk.gd`): a `Node2D` in an area's `Interactables` that draws one
+  still picture taller and wider than a cell. Its `look` names the picture; its `position` is
+  the top-left corner of the bottom-left cell it stands on (`cell()`), and `cells()` is its
+  footprint. It is sorted by depth with the hero, who walks behind it. **It only shows:** the
+  cells under it are solid because the map says so (a `solid_ground` block of the baker's: the
+  ground's own picture on a cell nobody walks), and nothing
+  in play reads a `Hulk`. It keeps its texture in a member (a texture loaded in `_draw()` and
+  held nowhere is let go before it is drawn).
+- **`HulkArt`** (`world/tiles/hulk_art.gd`, pure): `FRAMES` (seven looks on
+  `world/tiles/hulks.png`, 48 by 48 each, standing on row 46), `PLOUGH` (`great_plough`, the
+  picture `world/tiles/great_plough.png`, 128 by 72), `FOOTPRINT` (cells wide and deep, from
+  the bottom-left cell upward), `looks()`, `is_look()`, `texture_path()`, `region()`,
+  `footprint()`, `draw_offset()` (the picture centred over its footprint, its foot on the
+  bottom of its lowest cell) and `cells(look, at)`.
+- **The kind `hulk`** (`data/searchables/hulk.json`) is data like the other four: `look` is "",
+  so it has no picture of its own and is searched on a solid cell, as a fallen hut is. A
+  `Searchable` of this kind stands on a cell of a hulk's footprint that he can face from open
+  ground.
+
+### Tools and tests
+- `tools/playtest.gd -- ploughlands` (by the west gate with a camp's makings), `-- plough_full`
+  and `-- plough_fires` (filled by `tools/camp_fill.gd`, which repeats its standing lists for a
+  limit over 500). `tools/perf.gd` spots `ploughlands`, `ploughlands_night`, `ploughlands_full`,
+  `ploughlands_full_night`, `ploughlands_fires`; **a scenario's `"cross": [from, to]`** has perf
+  place the hero along a line between two cells and report the frame times as "the camera
+  crossing the map". `tools/capture.gd` shots 359 to 380. `tools/zone_picture.gd -- <dir>
+  ploughlands plain` writes the map plain (`map_ploughlands.png`) and with its zone tinted.
+- Tests: `tests/world/ploughlands_test.gd`, `tests/art/hulks_art_test.gd`,
+  `tests/autoload/wide_map_save_test.gd` (the fixture `v7_before_the_wide_map.json`), and the
+  fourth map in `tests/world/zones_test.gd`, `tests/core/land/zone_rules_test.gd` and
+  `tests/world/camp_test.gd`.
+
+## 35. Scavenged weapons
+The wasteland pivot's N9 (2026-12-23; `docs/progress/N9-plan.md`). Every number is a working choice.
+Two blades and a bow, each an item, pictures and (for a blade) a name in `SwordArt`; no new kind
+of attack, no new state of the hero, no change to the save's shape.
+
+### A weapon's own numbers
+- **A melee weapon's stats may say three more things** (`docs/data/items.schema.json`):
+  `length` (grip to point, px), `effort` (what each attack's energy is multiplied by) and
+  `"slot": "own"`. `CombatRules.weapon_stats()` carries `length` (0 when the data names none:
+  "the attack's own reach") and `effort` (1), neither below 0.
+  `CombatRules.weapon_problems(item)` says what is wrong with them in words (a `length` or
+  `effort` that is no number above 0, a `slot` that is not `own`), and `DataRegistry` reports it
+  for every `weapon_melee`.
+- **The reach is the weapon's length.** `AttackRules.stats(attack, weapon)` gives `"reach"` as
+  the weapon's `length` if it names one, else the attack's own (`attacks.json`'s `reach`, 20 for
+  all four), and `"effort"`. `SwordReach.length()`, `radius()`, `tip()` and `hits()` take a
+  `blade` length (0: the attack's own). `Sword.swing()` keeps it as `own_length` and sets its
+  radius from it, so a blade is as long in the heavy blow, the spin (its length and the paw's 8
+  px out) and the lunge as in a slash. The grips, the arcs, the times of the heavy blow, the
+  spin and the lunge, the combo's window and the charge are the attacks' own and the same with
+  every blade. A slash's time is the weapon's `cooldown`, as it was.
+- **The energy** of an attack is `GameState.energy_cost(cost) * effort`
+  (`PlayerController._start_attack()`). Combat still eases the cost before the weapon
+  multiplies it.
+
+### Which blade he swings
+- **`Inventory.has_own_slot(item)`:** a `weapon_melee` whose stats say `"slot": "own"`. Such a
+  blade is equippable (`Inventory.is_equippable()`), is no sword for the item bar's first column
+  (`HandBar.is_sword()`), and has a column by its own id, like the bow. A melee weapon without it
+  is a sword: the best one carried (by damage) holds the sword's slot, as before.
+  `CombatRules.best_melee_weapon()` passes over blades with a slot of their own.
+- **`CombatRules.blade_in_hand(stacks, items, equipped)`** (pure) is the blade he swings now:
+  the melee weapon on the item button if he carries it, else his best sword, else, with no sword
+  at all, the strongest blade with a slot of its own. `PlayerController.blade()` asks it of
+  `GameState`; `swing()`, `_start_attack()`, the charge and the charge's picture read `blade()`
+  where they read `best_sword()` (which is still "the sword's slot").
+- **The keys:** with a blade in hand the sword's key (Space), the left click and the item's key
+  all swing it (`AreaController.use_item()` swings for `Inventory.MELEE_TYPE`). With anything
+  else in hand Space swings the sword, as before. `use_hand()`'s "armed" is `blade()`, so a bow
+  out of arrows gives the click to whatever he would swing.
+
+### The pictures
+- **`SwordArt`** names a second sheet, `gameplay/art/scrap_blades.png` (`BIG_SHEET`): frames of
+  64x64 (`BIG_SIZE`) with the grip at (32, 32) (`BIG_GRIP`), 32 angles a blade, the blades in
+  `SCAVENGED`'s order (the Plough Blade, the Harrow Pike). A frame of the swords' 48x48 holds a
+  blade of 23 px at the most. `LENGTHS` is each picture's length that is not the swords' 20; a
+  test holds it to the item's `length` and to the pixels. `is_big()`, `sheet_of()`, `size_of()`,
+  `grip_of()`, `length_of()`, `frame_of()` and `region_for(picture, frame)` answer by picture
+  (the item's `icon`); `SwordSprite.show_sword()` sets its texture, offset and region from them
+  and keeps the picture's name in `shown`. **A new blade is its item, 32 frames at the end of a
+  sheet and its picture's name in `SCAVENGED` and `LENGTHS`.**
+- **The Spring Bow over his own bow.** The hero's bow is painted into his own frames
+  (`PlayerAnimator.BOW_DRAW` to `BOW_LOOSE`), which do not change. `HeldBows`
+  (`gameplay/art/held_bows.gd`) names `held_bows.png`: nine frames of his frame's size for each
+  bow in `BOWS`, three facings (down, up, side) by three poses (`BowShot.DRAW`, `FULL`, `LOOSE`),
+  each the bow's pixels alone, placed as in his own frame. A ranged weapon's stats name its
+  pictures with `"held"`. `BowOverlay` (`gameplay/player/bow_overlay.gd`), a `Sprite2D` child of
+  his own sprite, shows `HeldBows.frame_of(held, row, pose)` through a shot made with such a
+  weapon (`PlayerController._update_bow()`; `shot_with` is set by `AreaController._shoot()`),
+  mirrored as he is, and nothing at any other time. The plain Bow names no `held` and shows none.
+- **An arrow in flight** is drawn in code as before; `Arrow.ammo` is the ammunition it is, and
+  `Arrow.LOOKS` gives an ammunition of its own a head colour, a head width and a fletching
+  colour (the Shard Arrow). `AreaController._loose()` sets it.
+- **Icons:** `plough_blade`, `harrow_pike`, `spring_bow`, `shard_arrow`, frames 94 to 97 of
+  `items.png` (`ItemIcons`).
+
+### The data
+- **Items** (116): `plough_blade` and `harrow_pike` (`weapon_melee`, `slot: own`), `spring_bow`
+  (`weapon_ranged`, `ammo: shard_arrow`, `draw` 0.25, `cooldown` 0.6, `speed` 220,
+  `held: spring_bow`) and `shard_arrow` (`ammo`, stacks to 60). `BowShot`, `_shoot()` and
+  `_loose()` already read a bow's draw, cooldown, speed, damage, knockback and ammunition from
+  its item; "Out of shard arrows." is the ammunition's name.
+- **Recipes** (`data/crafting/`, the workbench's "Make" tab, orders 22 to 25, each `unlock:
+  found`): `plough_blade` (Scrap), `harrow_pike` (Engine Wire), `spring_bow` (Engine Wire),
+  `shard_arrows` (Lamp Glass; makes six). "Make" lists twenty-five with everything found.
+- **Four `ItemPickup`s in the Ploughlands' scene** (`Interactables`): `PloughBlade` at (62, 20),
+  `HarrowPike` at (42, 37), `SpringBow` at (40, 10) and `ShardArrows` (12) at (42, 10), with the
+  flags `took_plough_blade`, `took_harrow_pike`, `took_spring_bow` and `took_shard_arrows`. Each
+  lies on open ground off the zone and a cell clear of it, off the road and the tracks, with no
+  Decor tile under it and under no hulk's picture.
+- **The save is version 7, unchanged:** the weapons are items in the pack, the pickups flags,
+  and a blade's slot a name on the saved bar, where any id may stand already.
+
+### Tools and tests
+- `tools/playtest.gd -- weapons`: the training yard by the dummy, with all three and both
+  ammunitions. `tools/capture.gd`: shots 381 to 393 (`"n9:<what>"`) and the films
+  `plough_blade_*`, `harrow_pike_*` and `spring_bow_*` (a `"facings"` film is one stroke each way
+  he faces, a row of the grid each).
+- Tests: `tests/core/combat/scavenged_weapons_test.gd` (the rules), `tests/world/scavenged_weapons_test.gd`
+  (in play), `tests/art/scrap_blades_test.gd` (the sheets), `tests/autoload/weapons_save_test.gd`
+  (the fixture `v7_before_the_weapons.json`), and the four pickups in
+  `tests/world/ploughlands_test.gd`.
+
+## 36. Settlements and the new story
+The wasteland pivot's N10 (2026-12-23; `docs/progress/N10-plan.md`). Words, three people and two
+small pieces of logic; every choice is a working choice.
+- **The main quest** is still `data/quests/a_place_of_your_own.json` (shown "One Hearth More"),
+  twelve stages: `settle`, `plant`, `water`, `search`, `dig`, `camp`, `road`, `bram`, `keep`,
+  `rest`, `crypt`, `done`. The seven old ones keep their ids and gates (section 22). The five
+  new ones each have two transitions, in this order: `keep_warden_beaten` to `rest` (so the
+  crypt opens whatever was skipped), then the step's own (`found` sweet_water, scrap, clay,
+  watch_fire; the flag `met_gleaners`) to the next. `bram` passes at once when `keep_gate_open`
+  is already set. **Bram's own gate is `planted_first_crop`, as before:** the journal can stand
+  in a guide stage while the keep is open.
+- **The condition `found`** (`{"type": "found", "item": id}`): true when the item is in the
+  snapshot's `"found"` list or is carried now. `GameState.condition_state()` adds `"found"`
+  (the sorted ids of `GameState.found`, which `add_item()` marks whenever a count goes up);
+  `ConditionEvaluator.has_found()`; `DataRegistry.CONDITION_FIELDS` wants its `item`, and an
+  unknown item is reported like any other. The save is unchanged: `found` was saved already.
+- **A new person** is what a villager always was (section 24): a file in `data/villagers/`, a
+  conversation, a `Villager` node with a `figure` (three frames at the end of `villager.png`,
+  a name in `Villager.FIGURES`). The three: `gleaner_maud` and `nell` in `ploughlands.tscn` at
+  cells (17, 17) and (20, 17), `liftkeeper_hod` in `quarry.tscn` at (11, 3). None walks
+  (`reach` 0; they are not in `WALKERS`). Out of doors they keep the villagers' hours; the
+  quarry's hall is underground, so Hod is always there.
+- **A settlement's trust** is no system: an opening of `gleaner_maud`'s conversation with two
+  `friendship` conditions (two marks with `gleaner_maud` and with `nell`) and the flag
+  `gleaners_trust`. A third settlement would be written the same way.
+- **Flags:** `met_gleaners` (set by Maud's `meet` node, her opening while it is unset),
+  `gleaners_trust`, `told/nell`, `told/liftkeeper_hod`, `present/<id>` for each of the three.
+- **Oda's eggs** (`eggs_for_tilda`): the answer "Eggs from Farmer Oda." is in Maud's `meet` and
+  `hello` nodes (the stage `deliver`, the basket carried; it takes the basket and sets
+  `eggs_delivered`). Tilda's conversation has no such answer.
+- **Lamps lit again:** `data/rules/lamps.json`'s `"relit": {"flag", "areas"}`.
+  `LampRules.relit_flag`, `relit`, and `burn_in(area_id, flag_set)`: true where `"lit"` names
+  the area, and where `"relit"` names it once the flag is set. `AreaController.lamps_burn_here()`
+  reads the flag as the area loads, like the rest of the lamps' decision (section 19), so the
+  lamps are lit from his next visit. `LampRules.problems()` checks the new part. Nothing in
+  play reads a lamp post's light, and `NightRules` does not ask it.
+- **The Friends page** (`ui/friends_page.tscn`) is 36 px taller, for eleven rows.
+- **Tests' helper:** `Steps.past_the_guide()` (`tests/support/area_steps.gd`) marks the four
+  things found and sets `met_gleaners`: a test that wants the journal at `bram` after a first
+  seed calls it.
+- **Tools:** `tools/playtest.gd` has `gleaners` (in the Ploughlands below the waystation, with
+  gifts the two like, five points with each, Oda's eggs to deliver) and `liftkeeper` (in the
+  quarry's hall by Hod); a scenario may set quest stages (`"quests": {id: stage}`).
+  `tools/capture.gd`'s shots 394 to 422.
+- Tests: `tests/world/new_story_test.gd` (the guide, the people, the trust, the eggs, the lamps,
+  the words), `tests/core/quests/found_condition_test.gd`, `tests/core/time/lamp_relit_test.gd`,
+  `tests/autoload/new_story_save_test.gd` (the fixture `v7_before_the_new_story.json`).
+
+## 37. Sound, help and balance
+The wasteland pivot's N11 (2026-12-23; `docs/progress/N11-plan.md`). Every choice is a working choice.
+- **Seven tunes of the wasteland's own:** `title`, `village`, `homestead`, `homestead_night`,
+  `countryside`, `ploughlands` (a new id in `Audio.MUSIC`; `ploughlands.tscn`'s `music`) and `night`.
+  Their notes are in `tools/audio/make_audio.gd` and `Synth.loop_song()` makes them: a song's tracks may
+  be a plucked string (`PLUCK`: `pluck()`, with `ring` and `soft`) or a soft reed (`REED`: `reed()`),
+  may play chords (`"D3+F3+A3:8"`), and drum tracks may use `T` (a low thud), `C` (a cloth brush) and
+  `I` (knocked iron). `"wind"` and `"swells"`, `"echo"` and `"level"` are the whole song's. What rings
+  past the end is added to the beginning, so each loops without a seam; `rounded()` eases hard strokes
+  under the peak. To change a tune, edit the tool, bake it (`-- village`) and import.
+- **`"plays": "baked"`** on a line of `data/rules/music.json` is what puts a baked tune before the
+  pack's; `MusicTracks.problems()` refuses any other word there.
+- **How to play is ten topics** (`data/help/`): `first_days` (2nd) and `searching` (5th) are new.
+  **The tips are nineteen** (`data/tips/tips.json`): `wrong_way`, `the_gleaners`, `scrap_blade` and
+  `the_spring_bow` are new. The ids already there stay, since a save remembers the tips it has shown.
+  A save from before N11 may be shown the four new ones.
+- **The title and the thread that reads the village:** a plain `load()` of another scene while a
+  thread is still reading one can wait for ever, as the two share scripts. `TitleScreen._finish_reading()`
+  takes the thread's read before any such load (it froze the title beside a save it couldn't read).
+- **No cell is a trap** (`tests/world/no_way_back_test.gd`): in every area, from every cell he can
+  walk or hop to he can come back to where he entered. The archers' cells on the quarry's floor 6 had been
+  baked as holes in their shelves; a sketch's letter `G` is a raised floor with an archer's place on it.
+- **The numbers settled** on `docs/progress/wasteland-balance-report.md`: `thirst.json`'s `per_hour` is 4
+  (was 2.5); `tilda.json`'s `buys` ends with Scrap at 1; a fall costs what `GameState.fall()` says
+  (the coins of a collapse, but no day ends and no energy is lost).
+- **`tools/play_days.gd`** plays the wasteland's first ten days: `from=<dawn_N.json>` starts from a kept
+  dawn, `blades=` tries the blades alone. Each run wants an `APPDATA` of its own to run beside another.
+- `tools/capture.gd`'s shots 423 to 438.

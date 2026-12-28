@@ -15,6 +15,11 @@ extends RefCounted
 ## A thing that gives light shows "<frame>_lit"
 ## while it burns (a lamp post), and a sapling its stage's picture (Placement.frame_of). "hand"
 ## is the build bar's first slot.
+## A wall (the wasteland pivot, N7) fills its cell, so its joins are painted over its block, not
+## under it: "<frame>_over_e" toward an east neighbour (mirrored for a west one) and
+## "<frame>_over_n" toward a north one, each drawn after the block; its "<frame>_s" paints its
+## face over with the wall's top where a wall stands south, so a run going north and south is
+## one strip of wall top that ends in a face.
 
 const SHEET: Texture2D = preload("res://gameplay/art/placed.png")
 const SIZE: Vector2i = Vector2i(16, 16)
@@ -27,6 +32,10 @@ const FRAMES: Dictionary = {
 	&"lamp_post": 19, &"flower_bed_yellow": 20, &"flower_bed_blue": 21,
 	&"cherry_sapling": 22, &"cherry_sapling_1": 23, &"cherry_sapling_2": 24,
 	&"fence_vn": 25, &"fence_vs": 26, &"fence_corner": 27, &"gate_ns": 28,
+	&"clay_wall": 29, &"clay_wall_over_e": 30, &"clay_wall_over_n": 31, &"clay_wall_s": 32,
+	&"plate_wall": 33, &"plate_wall_over_e": 34, &"plate_wall_over_n": 35, &"plate_wall_s": 36,
+	&"plank_door": 37, &"plank_door_over_e": 38, &"plank_door_ns": 39,
+	&"field_chest": 40, &"watch_fire": 41,
 }
 ## The neighbours a thing joins, as bits: north, east, south, west.
 const NORTH: int = 1
@@ -82,6 +91,14 @@ static func pieces(item: Dictionary, age: int = 0, joined: int = 0, lit: bool = 
 	if joined & EAST and FRAMES.has(StringName("%s_e" % frame)):
 		out.append([StringName("%s_e" % frame), false])
 	out.append([post, false])
+	# What is painted over the block (a wall's joins).
+	var over_east: StringName = StringName("%s_over_e" % frame)
+	if joined & WEST and FRAMES.has(over_east):
+		out.append([over_east, true])
+	if joined & EAST and FRAMES.has(over_east):
+		out.append([over_east, false])
+	if joined & NORTH and FRAMES.has(StringName("%s_over_n" % frame)):
+		out.append([StringName("%s_over_n" % frame), false])
 	if joined & SOUTH and south != &"":
 		out.append([south, false])
 	return out

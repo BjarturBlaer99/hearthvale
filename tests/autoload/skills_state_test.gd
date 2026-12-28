@@ -136,7 +136,9 @@ func test_the_practise_effect_is_the_deed() -> void:
 	var items: Dictionary = {}
 	for item: Dictionary in DataRegistry.entries(&"items"):
 		items[str(item["id"])] = item
-	var hearth: Dictionary = Cooking.dialogue(DataRegistry.entries(&"recipes"), items)
+	# Every dish: boiling water (a plain recipe, N4) is no practice, and thirst_state_test.gd holds that.
+	var dishes: Array = DataRegistry.entries(&"recipes").filter(func(recipe: Dictionary) -> bool: return not Cooking.is_plain(recipe))
+	var hearth: Dictionary = Cooking.dialogue(dishes, items)
 	var cooking: int = 0
 	for answer: Dictionary in hearth["nodes"][Cooking.ASK]["options"]:
 		var gives: Array = (answer.get("effects", []) as Array).filter(func(effect: Dictionary) -> bool: return effect["type"] == "give_item")
@@ -144,7 +146,7 @@ func test_the_practise_effect_is_the_deed() -> void:
 			continue
 		cooking += 1
 		assert_dict((answer["effects"] as Array).back()).override_failure_message(str(answer["text"])).is_equal({"type": "practise", "skill": "cooking", "deed": "dish"})
-	assert_int(cooking).override_failure_message("every recipe").is_equal(DataRegistry.entries(&"recipes").size())
+	assert_int(cooking).override_failure_message("every dish").is_equal(dishes.size())
 
 
 func test_skill_points_go_through_a_save() -> void:
@@ -154,7 +156,7 @@ func test_skill_points_go_through_a_save() -> void:
 	assert_int(SaveSystem.save_to_slot(TEST_SLOT)).is_equal(OK)
 	var on_disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.slot_path(TEST_SLOT)))
 	assert_dict(on_disk["skills"]).is_equal({"combat": 31.0, "farming": 12.0})
-	assert_int(int(on_disk["version"])).override_failure_message("skills have had their place since version 4; 5 came with the mine, 6 with the Homestead").is_equal(6)
+	assert_int(int(on_disk["version"])).override_failure_message("skills have had their place since version 4; 5 came with the mine, 6 with the Homestead, 7 with thirst").is_equal(7)
 	GameState.clear()
 	assert_int(GameState.skill_level(Skills.COMBAT)).override_failure_message("cleared").is_equal(1)
 	assert_int(SaveSystem.load_from_slot(TEST_SLOT)).is_equal(OK)

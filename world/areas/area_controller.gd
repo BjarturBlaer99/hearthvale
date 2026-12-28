@@ -31,9 +31,17 @@ const DAY_FLASH: float = 1.4
 ## What is said on waking: after a night in bed, after staying up until the day ran out, and
 ## after collapsing; and what is added when coins were lost on the way.
 const SLEPT_WORDS: String = "You wake rested. The game is saved."
+## What a night on an empty stomach is told with (the wasteland pivot, N4).
+const SLEPT_HUNGRY_WORDS: String = "You went to bed hungry, and wake less than rested. The game is saved."
+## What he is asked at water (N4).
+const WELL_PROMPT: String = "Drink"
+const WELL_FLASK_PROMPT: String = "Drink and fill the flask"
+const DITCH_PROMPT: String = "Fill the flask"
+## How many cells off a thing may be and still be "near" for a tip.
+const NEAR_CELLS: int = 3
 const WOKE_LATE_WORDS: String = "You stayed up too late, and woke in your own bed."
 const COLLAPSED_WORDS: String = "You collapsed, and woke in your own bed."
-const COINS_LOST_WORDS: String = " You lost %d coins on the way."
+const COINS_LOST_WORDS: String = " You lost %d chits on the way."
 ## The bar's number keys, in the order of its slots.
 const SLOT_ACTIONS: Array[StringName] = [&"slot_1", &"slot_2", &"slot_3", &"slot_4", &"slot_5", &"slot_6", &"slot_7", &"slot_8", &"slot_9"]
 ## The prompts for a crop the hero faces, and what is said when he has picked one, cleared a
@@ -48,6 +56,8 @@ const NO_ROOM_FOR_WORDS: String = "You have no room for the %s."
 ## The sprinkler as an item, and what facing one on the plot offers.
 const SPRINKLER_ITEM: StringName = &"sprinkler"
 const SPRINKLER_PROMPT: String = "Take up the sprinkler"
+## What he is asked at a thing he has set down that has a use (N7), by its use.
+const PLACED_PROMPTS: Dictionary = {Placement.USE_STORE: "Open the chest", Placement.USE_BOIL: "Use the fire"}
 ## Said the first time the lift can reach the floor he has come to.
 const LIFT_OPEN_WORDS: String = "The lift can reach this floor now."
 ## What a fall says: here, and when it carries him to another area (the mine's hall).
@@ -118,6 +128,10 @@ const NIGHT_POOL: float = 0.78
 ## area (the mine's floors: its entrance hall). Empty: at this area's own entrance.
 @export var fall_area: StringName
 @export var fall_entry: StringName
+## The map's zone (the wasteland pivot, N6): a row of text for each row of cells, Zone.IN for a
+## cell where the ground can be changed. Written by the map baker from the map's sketch
+## (tools/greybox/build_maps.gd, "zone"); empty on a map with no zone.
+@export var zone_rows: PackedStringArray = []
 
 var grid: HeightGrid
 var terrain: TerrainQuery
@@ -142,6 +156,8 @@ var lighting: AreaLighting
 var screen_effects: ScreenEffects
 ## The glows of the tiles that give light (lamp posts, hearths, candles): they never move.
 var tile_glows: Array = []
+## How many lamp posts of this area stand dead (N5: Ambience.darken_lamps).
+var dead_lamps: int = 0
 ## The trees, standing up from the ground and sorted by depth with everyone else (P1c).
 var scenery: Scenery
 ## Walls with a front face and a top (P1d), or null in an area with no such walls.
@@ -156,6 +172,10 @@ var plot: FarmPlot
 ## stands, and the mode he sets it down in. Null anywhere else.
 var placed: PlacedThings
 var build: BuildMode
+## The cells of this map where the ground can be changed (N6): empty on a map with no zone.
+var zone: Zone = Zone.new()
+## The earth he has dug here, drawn over the ground (N6). Null on a map with no zone.
+var dug: DugEarth
 ## The buildings of the hero's land (the Homestead, phase 3): null anywhere else.
 var buildings: PlacedBuildings
 ## The animals here (the Homestead, phase 4): on his land those out in their pastures, in a
@@ -198,6 +218,8 @@ var _collapsing: bool = false
 var _collapse_left: float = 0.0
 ## The hero's energy at the last change, to tell when he crosses into being tired.
 var _energy_was: float = 0.0
+## The thirst bar as it last was, to tell him when he crosses a line (N4).
+var _thirst_was: float = 0.0
 var _hours: Hours
 ## The shop a conversation asked for ({ "shop": id, "mode": Shop.BUY or Shop.SELL }): its list
 ## opens when the conversation closes.
@@ -265,11 +287,15 @@ func _ready() -> void:
 	terrain = TerrainQuery.new(grid)
 	for pit: Vector2i in HeightGridBuilder.pit_cells(height_layer):
 		terrain.set_pit(pit)
+	zone = Zone.from_rows(zone_rows)
 	spawn_markers()
 	roll_rocks()
 	for child: Node in interactables.get_children():
 		if child.has_method(&"set_dungeon"):
 			child.call(&"set_dungeon", flag_scope())
+		# A thing to search keeps what it gave by its place: the area and its cell (N4).
+		if child.has_method(&"set_area"):
+			child.call(&"set_area", area_id)
 		if child.has_method(&"set_terrain"):
 			child.call(&"set_terrain", terrain, rng)
 		if child is Breakable:
@@ -317,6 +343,7 @@ func _ready() -> void:
 	update_room(true)
 	_add_ambience()
 	_add_building()
+	_add_dug_earth()
 	_add_ground_detail()
 	_add_animals()
 	_add_shadow_batch()
@@ -369,6 +396,11 @@ func _ready() -> void:
 	hud.show_energy(true)
 	hud.set_energy(GameState.energy, GameState.max_energy(), GameState.energy_rules().low_below)
 	_energy_was = GameState.energy
+	# Thirst (N4): the short bar under the energy, told when it moves a whole point.
+	EventBus.thirst_changed.connect(_on_thirst_changed)
+	hud.show_thirst(true)
+	hud.set_thirst(GameState.thirst, GameState.max_thirst(), GameState.thirst_rules().thirsty_below)
+	_thirst_was = GameState.thirst
 	# Arriving with something to be told (he woke here after the day ran out): say it once.
 	if not GameState.arrival_notice.is_empty():
 		EventBus.sound.emit(&"morning")
@@ -513,7 +545,7 @@ func roll_rocks() -> int:
 	var standing: Array[Rock] = rocks()
 	if standing.is_empty():
 		return 0
-	if GameState.homestead_rules().is_land(area_id):
+	if GameState.rock_rules(area_id) != null:
 		return _stand_land_rocks(standing)
 	var cells: Array[Vector2i] = []
 	for rock: Rock in standing:
@@ -548,10 +580,11 @@ func _open_rock_cells(cells: Array[Vector2i]) -> Array[Vector2i]:
 	return MineRolls.open_cells(grid, cells, PlayerMotor.cell_of(marker.position))
 
 
-## The rocks of the hero's land (the Homestead): each is the kind its marker said, with that
-## kind's blows, and one cleared on any day before is gone for good. Returns how many stand.
+## The rocks of the hero's land (the Homestead) and of a map with a zone (N6: rubble): each is
+## the kind its marker said, with that kind's blows, and one cleared on any day before is gone
+## for good. Returns how many stand.
 func _stand_land_rocks(standing: Array[Rock]) -> int:
-	var rules: HomesteadRules = GameState.homestead_rules()
+	var rules: HomesteadRules = GameState.rock_rules(area_id)
 	var whole: int = 0
 	for rock: Rock in standing:
 		var kind: StringName = rules.rock_kind(rock.kind)
@@ -563,11 +596,12 @@ func _stand_land_rocks(standing: Array[Rock]) -> int:
 	return whole
 
 
-## What stands on the hero's land to be cleared (the Homestead): its whole weeds, bushes,
-## logs, stumps, rocks and boulders. Nothing, anywhere else.
+## What stands on the hero's land to be cleared for good (the Homestead): its whole weeds,
+## bushes, logs, stumps, rocks and boulders; and on a map with a zone (N6) its dead scrub, thorn
+## and rubble. Nothing, anywhere else.
 func debris() -> Array[Node2D]:
 	var out: Array[Node2D] = []
-	if not GameState.homestead_rules().is_land(area_id):
+	if not GameState.has_land(area_id):
 		return out
 	for child: Node in interactables.get_children():
 		if child is Rock and not (child as Rock).broken:
@@ -588,8 +622,8 @@ func debris_at(cell: Vector2i) -> Node2D:
 ## Whether `rock` wants a better pickaxe than `pick`: a boulder of the hero's land, or a rock
 ## of the mine that wants one (Ember Ore, the lava cavern plan's L9).
 func _is_too_hard(rock: Rock, pick: Dictionary) -> bool:
-	var rules: HomesteadRules = GameState.homestead_rules()
-	if rules.is_land(area_id):
+	var rules: HomesteadRules = GameState.rock_rules(area_id)
+	if rules != null:
 		return rules.is_too_hard(rock.kind, pick, DataRegistry.get_item(rules.wants(rock.kind)))
 	var mine: MineRules = GameState.mine_rules()
 	return mine.is_too_hard(rock.kind, pick, DataRegistry.get_item(mine.wants(rock.kind)))
@@ -684,7 +718,7 @@ func _on_knocked() -> void:
 ## It leaves what it held lying in its cell, and a rock of ore may leave one more (the chance
 ## his Mining gives, rolled by `roll_extra_ore`).
 func _on_rock_broken(rock: Rock) -> void:
-	if GameState.homestead_rules().is_land(area_id):
+	if GameState.rock_rules(area_id) != null:
 		_on_land_rock_broken(rock)
 		return
 	var rules: MineRules = GameState.mine_rules()
@@ -696,10 +730,11 @@ func _on_rock_broken(rock: Rock) -> void:
 	_leave_lying(rules.gives(rock.kind), 2 if extra else 1, rock.position)
 
 
-## A rock of the hero's land gave way (the Homestead): it is gone for good, and what its kind
-## leaves lies in its cell. Plain stone is no more practice at mining here than in the quarry.
+## A rock of the hero's land gave way (the Homestead), or rubble on a map with a zone (N6): it is
+## gone for good, and what its kind leaves lies in its cell. Plain stone is no more practice at
+## mining here than in the quarry.
 func _on_land_rock_broken(rock: Rock) -> void:
-	var rules: HomesteadRules = GameState.homestead_rules()
+	var rules: HomesteadRules = GameState.rock_rules(area_id)
 	GameState.clear_debris(area_id, rock.cell())
 	GameState.practise(Skills.MINING, Skills.ROCK)
 	at_the_blow(func() -> void: EventBus.sound.emit(&"rock_break"))
@@ -787,6 +822,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		used = open_pause_menu()
 	elif event.is_action_pressed(&"build"):
 		used = open_build()
+	elif event.is_action_pressed(&"drink"):
+		used = drink()
 	elif event.is_action_pressed(&"slot_next"):
 		used = step_hand(1)
 	elif event.is_action_pressed(&"slot_previous"):
@@ -867,6 +904,8 @@ func interact() -> bool:
 	if animal != null:
 		_pet(animal)
 		return true
+	if use_placed():
+		return true
 	var usable: Node2D = usable_in_front()
 	if usable != null:
 		var hay: int = GameState.item_count(&"hay")
@@ -880,15 +919,70 @@ func interact() -> bool:
 			# A chest that opened (not one too full to empty): what was in it is held up.
 			if usable is Chest and (usable as Chest).opened():
 				player.hold_up(ItemIcons.name_for((usable as Chest).item_id))
+			# A search that found something (N4): the first of it is held up.
+			if usable is Searchable and not (usable as Searchable).last_found.is_empty():
+				player.hold_up(ItemIcons.name_for(StringName(str((usable as Searchable).last_found[0]["item"]))))
+				(usable as Searchable).last_found = []
 			return true
 	if _take_up_sprinkler():
 		return true
 	if _tend_crop():
 		return true
+	if use_water():
+		return true
 	if shut_door_in_front() != null:
 		_say_shut(shut_door_in_front())
 		return true
 	return false
+
+
+## The water the hero faces (N4): ThirstRules.CLEAN at a well (the village's, or his own once
+## built), FOUL at any other water (a pond, a stream, the marsh), &"" at none. Lava is no water.
+func water_in_front() -> StringName:
+	var front: Vector2i = player.front_cell()
+	if not is_water_source(front):
+		return &""
+	return ThirstRules.FOUL if ground_at(front) == "water" else ThirstRules.CLEAN
+
+
+## What he is asked at the water he faces: nothing where a right click would do nothing new.
+func water_prompt() -> String:
+	var kind: StringName = water_in_front()
+	if kind == ThirstRules.CLEAN:
+		return WELL_FLASK_PROMPT if GameState.has_flask() else WELL_PROMPT
+	if kind == ThirstRules.FOUL and GameState.has_flask() \
+			and GameState.thirst_rules().room(GameState.item_count(GameState.SWEET_WATER), GameState.item_count(GameState.DITCH_WATER)) > 0:
+		return DITCH_PROMPT
+	return ""
+
+
+## Interact at water (N4): at a well he drinks his fill and fills the flask; at other water the
+## flask takes Ditch Water, to boil at the hearth. Returns whether he faced water.
+func use_water() -> bool:
+	var kind: StringName = water_in_front()
+	if kind == &"":
+		return false
+	var done: Dictionary = GameState.use_water(kind)
+	hud.show_message(str(done["words"]))
+	if bool(done["done"]):
+		EventBus.sound.emit(&"drink" if kind == ThirstRules.CLEAN else &"fill")
+		player.reach()
+		Burst.spawn(interactables, GridBody.cell_center(player.front_cell()), &"drops")
+	else:
+		EventBus.sound.emit(&"nope")
+	return true
+
+
+## The drink key (N4): one Sweet Water from the flask. Not while talking, in a menu or down.
+## Returns whether he drank.
+func drink() -> bool:
+	if _busy():
+		return false
+	var words: String = GameState.drink()
+	var drank: bool = words == ThirstRules.DRANK_WORDS
+	EventBus.sound.emit(&"drink" if drank else &"nope")
+	hud.show_message(words)
+	return drank
 
 
 ## Pets `animal` (the Homestead, phase 4) and shows it (tool polish, D7 and D8): what it had
@@ -904,9 +998,48 @@ func _pet(animal: Animal) -> void:
 		HeartPop.spawn(animal, Vector2(0, float(Animal.HEAD_TOP.get(animal.kind_id, -14)) - 2.0))
 
 
+## What a right click does with the thing he has set down in the cell he faces (N7):
+## Placement.USE_STORE at a chest, USE_BOIL at a fire, &"" at anything else or nothing.
+func placed_use_in_front() -> StringName:
+	var land: Land = GameState.land_of(area_id) if placed != null else null
+	if land == null:
+		return &""
+	return Placement.use_of(DataRegistry.get_item(land.standing_at(player.front_cell())))
+
+
+## Uses the thing he has set down in the cell he faces (N7): a chest opens its two lists, kept
+## by this map and that cell; a fire opens the hearth's conversation with the plain recipes
+## only (it boils water, and cooks no dish). Returns whether there was such a thing.
+func use_placed() -> bool:
+	match placed_use_in_front():
+		Placement.USE_STORE:
+			return open_store(GameState.chest_key(area_id, player.front_cell()))
+		Placement.USE_BOIL:
+			var items: Dictionary = {}
+			for item: Dictionary in DataRegistry.entries(&"items"):
+				items[str(item["id"])] = item
+			return _open_conversation(Cooking.dialogue(Cooking.plain(GameState.known_recipes()), items,
+				Cooking.FIRE_ASK_WORDS, Cooking.FIRE_NOTHING_WORDS), "the fire's")
+	return false
+
+
 ## The animal the hero faces (the Homestead, phase 4), or null.
 func animal_in_front() -> Animal:
 	return animals.animal_at(player.front_cell()) if animals != null else null
+
+
+## The kinds of thing within NEAR_CELLS of the hero that a tip may speak of (Tips' `near`):
+## "searchable" while something not yet searched is close by.
+func things_near() -> Array[String]:
+	var out: Array[String] = []
+	var here: Vector2i = player.motor.cell
+	for child: Node in interactables.get_children():
+		if child is Searchable and not (child as Searchable).is_searched():
+			var away: Vector2i = ((child as Searchable).cell() - here).abs()
+			if maxi(away.x, away.y) <= NEAR_CELLS:
+				out.append("searchable")
+				break
+	return out
 
 
 ## The door or chest in the cell the hero faces (anything with use() and prompt()), or null.
@@ -1183,6 +1316,9 @@ func use_item() -> bool:
 			return _shoot(item, StringName(ammo))
 		"bomb":
 			return _set_bomb(item)
+		Inventory.MELEE_TYPE:
+			# A scavenged blade on the item button (N9) is swung, as the sword is.
+			return player.swing()
 	return false
 
 
@@ -1199,7 +1335,7 @@ func use_hand() -> bool:
 	var item: Dictionary = DataRegistry.get_item(GameState.equipped)
 	if item.is_empty():
 		return player.swing()
-	var armed: bool = not PlayerController.best_sword().is_empty()
+	var armed: bool = not PlayerController.blade().is_empty()
 	if ToolUse.kind_of(item).is_empty():
 		return player.swing() if armed and GameState.is_out_of_ammo(GameState.equipped) else use_item()
 	if faces_work(item) or not armed:
@@ -1208,12 +1344,14 @@ func use_hand() -> bool:
 
 
 ## Whether the hero faces what the tool or seed `item` is for: a rock for the pickaxe, wood
-## for the axe, his plot or water for the rest.
+## for the axe, ground that can be dug for the shovel, his plot or water for the rest.
 func faces_work(item: Dictionary) -> bool:
 	if ToolUse.kind_of(item) == ToolUse.PICK:
 		return rock_in_front() != null
 	if ToolUse.kind_of(item) == ToolUse.CHOP:
 		return wood_in_front() != null
+	if ToolUse.kind_of(item) == ToolUse.DIG:
+		return dig_use(player.front_cell())["does"] == Digging.DIG
 	return faces_farm_work()
 
 
@@ -1247,9 +1385,9 @@ func is_building() -> bool:
 	return build != null and build.is_open()
 
 
-## Opens build mode (B; the Homestead, phase 2): only on his own land, and only when he is
-## free to act. He stands still while it is open, and the clock with him. Anywhere else he is
-## told why not. Returns whether anything came of the key.
+## Opens build mode (B; the Homestead, phase 2): on his own land and, since N7, on a map with a
+## zone, and only when he is free to act. He stands still while it is open, and the clock with
+## him. Anywhere else he is told why not. Returns whether anything came of the key.
 func open_build() -> bool:
 	if _busy() or not player.controls_enabled:
 		return false
@@ -1263,10 +1401,11 @@ func open_build() -> bool:
 	return true
 
 
-## On the hero's land: what he has set down there is shown, lying and standing, and his
-## buildings, and build mode is ready. (Any other area has none of them.)
+## On the hero's land, and since N7 on a map with a zone: what he has set down there is shown,
+## lying and standing, and build mode is ready; on his own land his buildings too. (Any other
+## area has none of them.)
 func _add_building() -> void:
-	if not GameState.homestead_rules().is_land(area_id):
+	if not GameState.has_land(area_id) or (zone.is_empty() and not GameState.homestead_rules().is_land(area_id)):
 		return
 	_clear_grass_under_things()
 	placed = PlacedThings.new()
@@ -1274,17 +1413,31 @@ func _add_building() -> void:
 	# Just over the ground and its shading, under everyone who walks on it.
 	move_child(placed, _shading.get_index() + 1)
 	placed.setup(self)
-	buildings = PlacedBuildings.new()
-	add_child(buildings)
-	# Over what lies on the ground (a path under a building is covered), under everyone.
-	move_child(buildings, placed.get_index() + 1)
-	buildings.setup(self)
+	if GameState.homestead_rules().is_land(area_id):
+		buildings = PlacedBuildings.new()
+		add_child(buildings)
+		# Over what lies on the ground (a path under a building is covered), under everyone.
+		move_child(buildings, placed.get_index() + 1)
+		buildings.setup(self)
+	_step_out_of_what_is_built()
 	build = BuildMode.new()
 	add_child(build)
 	# Before the HUD, so the ghost is drawn under it.
 	move_child(build, hud.get_index())
 	build.setup(self)
 	build.closed.connect(_on_item_menu_closed)
+
+
+## On a map with a zone (N6): the earth he has dug there is drawn, just over the ground and its
+## shading, under everyone who walks on it. (Any other area has none.)
+func _add_dug_earth() -> void:
+	if zone.is_empty() or not GameState.zone_rules().has_zone(area_id):
+		return
+	dug = DugEarth.new()
+	dug.name = "DugEarth"
+	add_child(dug)
+	move_child(dug, _shading.get_index() + 1)
+	dug.setup(self)
 
 
 ## The shadows of the grass, the pots, the overgrowth and the rocks, drawn together by one node
@@ -1318,16 +1471,43 @@ func _add_animals() -> void:
 ## The meadow's tall grass doesn't grow where something is set down or a building stands (the
 ## Homestead, phase 3; a save from phase 2 may have something on a tuft's cell): such a tuft is
 ## taken away as the land loads, its cell left to what stands there. Taken up again, the tuft
-## is back on the next visit.
+## is back on the next visit. Since N7 the same holds on a map with a zone for everything that
+## comes back (a branch, a stump, old timber, grass, a pot): it never comes back onto what he
+## built, and is there again on the first visit after the cell is free.
 func _clear_grass_under_things() -> void:
-	var home: Homestead = GameState.homestead()
+	var home: Land = GameState.land_of(area_id)
 	for child: Node in interactables.get_children():
-		if not (child is Breakable and (child as Breakable).is_daily()):
+		if not (child is Breakable and not (child as Breakable).is_for_good()):
 			continue
 		var cell: Vector2i = (child as Breakable).cell()
 		if home.lying_at(cell) != &"" or home.standing_at(cell) != &"" or GameState.building_covering(area_id, cell) != &"":
 			terrain.set_occupied(cell, false)
 			child.free()
+
+
+## A last lock (N7): build mode never stands a thing where he is, but should the area load with
+## something built in his cell (a save from elsewhere), he is put on the nearest cell he can
+## stand on. Returns whether he was moved.
+func _step_out_of_what_is_built() -> bool:
+	var here: Vector2i = player.motor.cell
+	if not terrain.is_occupied(here) or placed == null or not placed.blocks_at(here):
+		return false
+	var seen: Dictionary[Vector2i, bool] = {here: true}
+	var queue: Array[Vector2i] = [here]
+	while not queue.is_empty():
+		var at: Vector2i = queue.pop_front()
+		if at != here and not grid.is_solid(at) and not terrain.is_occupied(at) and not terrain.is_pit(at) and not grid.is_ramp(at):
+			player.motor.place(at)
+			player.sync_from_motor()
+			_entrance_cell = at
+			_safe_cell = at
+			return true
+		for way: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+			var next: Vector2i = at + way
+			if grid.in_bounds(next) and not seen.has(next):
+				seen[next] = true
+				queue.append(next)
+	return false
 
 
 ## A morning came while he is here: what it finished on his land is said.
@@ -1422,6 +1602,8 @@ func _shoot(bow: Dictionary, ammo: StringName) -> bool:
 	if not player.motor.attack(direction, BowShot.time_of(stats), BowShot.loose_at(stats), BowShot.KIND):
 		return false
 	_blow_waits = true
+	# Which bow is in his paws, for its picture over him (BowOverlay: N9).
+	player.shot_with = StringName(str(bow.get("id", "")))
 	at_the_blow(func() -> void: _loose(stats, ammo, direction))
 	player.sync_from_motor()
 	return true
@@ -1441,6 +1623,7 @@ func _loose(stats: Dictionary, ammo: StringName, direction: Vector2i) -> void:
 	var arrow: Arrow = Arrow.new()
 	arrow.setup(terrain, Vector2(direction), int(stats.get("damage", 2)), float(stats.get("speed", 180.0)),
 		&"hero", float(stats.get("knockback", 20.0)))
+	arrow.ammo = ammo
 	arrow.position = player.motor.position + Vector2(direction) * 8.0
 	interactables.add_child(arrow)
 	last_projectile = arrow
@@ -1455,6 +1638,8 @@ func _use_tool(item: Dictionary) -> bool:
 		return _swing_pick(item)
 	if ToolUse.kind_of(item) == ToolUse.CHOP:
 		return _swing_axe(item)
+	if ToolUse.kind_of(item) == ToolUse.DIG:
+		return _dig(item)
 	var front: Vector2i = player.front_cell()
 	var holds: Dictionary = DataRegistry.get_item(StringName(Inventory.ammo_for(item)))
 	var held: StringName = StringName(str(holds.get("id", "")))
@@ -1524,6 +1709,76 @@ func _use_tool(item: Dictionary) -> bool:
 				Burst.spawn(interactables, GridBody.cell_center(front), &"dust", 0.6)
 				EventBus.sound.emit(&"plant"))
 	_show_stroke(item, ToolStroke.of_use(use["does"]), Vector2(front) * GridBody.TILE)
+	player.sync_from_motor()
+	return true
+
+
+## What `cell` is to the shovel (N6): Digging.SOLID for what is no ground to stand on (water, a
+## wall, a ledge, stairs, off the map) and for a cell something fills that can't be cleared (a
+## sign, a chest, a heap, a person); Digging.ROAD for a road or a path; else Digging.GROUND.
+func dig_ground(cell: Vector2i) -> StringName:
+	if not grid.in_bounds(cell) or grid.is_solid(cell) or grid.is_ramp(cell) or terrain.is_pit(cell):
+		return Digging.SOLID
+	if terrain.is_occupied(cell) and not _clearable_at(cell):
+		return Digging.SOLID
+	if height_layer.get_cell_atlas_coords(cell).y == GreyboxTiles.ROW_PATH:
+		return Digging.ROAD
+	return Digging.GROUND
+
+
+## What a use of the shovel on `cell` would do (Digging.decide): { "does", "says" }.
+func dig_use(cell: Vector2i) -> Dictionary:
+	return Digging.decide(_clearable_at(cell) or _built_at(cell), not zone.is_empty(), dig_ground(cell), zone.has(cell), GameState.is_dug(area_id, cell))
+
+
+## Whether something he has set down lies or stands in `cell` (N7): the ground under it isn't
+## dug until it is taken up.
+func _built_at(cell: Vector2i) -> bool:
+	var land: Land = GameState.land_of(area_id)
+	return land != null and (land.lying_at(cell) != &"" or land.standing_at(cell) != &"")
+
+
+## Whether something that a blow clears stands whole in `cell`: a breakable or a rock.
+func _clearable_at(cell: Vector2i) -> bool:
+	for child: Node in interactables.get_children():
+		if child is Rock and not (child as Rock).broken and (child as Rock).cell() == cell:
+			return true
+		if child is Breakable and (child as Breakable).occupies() and (child as Breakable).cell() == cell:
+			return true
+	return false
+
+
+## Digs with the shovel on the item button (the wasteland pivot, N6): the top comes off the cell
+## the hero faces, if it is a cell of this map's zone with nothing on it. It is dug for good
+## (GameState.dig), stays flat ground, and can't be dug again. A use costs energy; what the
+## cell gives (GameState.dig_find: the same in this save whenever it is dug) lies there as an
+## ItemDrop, to be walked onto, so a full pack loses nothing. Says why and costs nothing where
+## it can't be done. No skill rises. Returns whether he dug.
+func _dig(item: Dictionary) -> bool:
+	var front: Vector2i = player.front_cell()
+	var use: Dictionary = dig_use(front)
+	if use["does"] == Digging.NOTHING:
+		EventBus.sound.emit(&"nope")
+		hud.show_message(str(use["says"]))
+		return false
+	if not player.motor.attack(player.facing_direction(), ToolUse.time_of(item), ToolStroke.BLOW):
+		return false
+	_blow_waits = true
+	GameState.spend_energy(GameState.energy_cost(EnergyRules.DIG))
+	# Dug now, shown when the shovel comes down.
+	if dug != null:
+		dug.hold(front)
+	GameState.dig(area_id, front)
+	var found: Dictionary = GameState.dig_find(area_id, front)
+	if not found.is_empty():
+		_leave_lying(StringName(str(found["item"])), int(found["count"]), Vector2(front) * GridBody.TILE)
+		hud.show_message(Digging.FOUND_WORDS % GameState.found_words([found]))
+	at_the_blow(func() -> void:
+		if dug != null:
+			dug.let_go()
+		Burst.spawn(interactables, GridBody.cell_center(front), &"clods")
+		EventBus.sound.emit(&"hoe"))
+	_show_stroke(item, ToolStroke.HOE, Vector2(front) * GridBody.TILE)
 	player.sync_from_motor()
 	return true
 
@@ -1794,15 +2049,29 @@ func _on_energy_changed(current: float, maximum: float) -> void:
 	_energy_was = current
 
 
+## The thirst bar moved (N4): the HUD shows it, and he is told as he crosses a line.
+func _on_thirst_changed(current: float, maximum: float) -> void:
+	var rules: ThirstRules = GameState.thirst_rules()
+	hud.set_thirst(current, maximum, rules.thirsty_below)
+	if not rules.is_parched(_thirst_was) and rules.is_parched(current):
+		hud.show_message(ThirstRules.PARCHED_WORDS)
+	elif not rules.is_thirsty(_thirst_was) and rules.is_thirsty(current) and not rules.is_parched(current):
+		hud.show_message(ThirstRules.THIRSTY_WORDS)
+	if floori(current) != floori(_thirst_was):
+		_tips_due = true
+	_thirst_was = current
+
+
 ## The hero slept in his bed (GameState.sleep, from the bed's conversation): the morning comes
-## up out of the dark, and the game is saved.
+## up out of the dark, and the game is saved. One who ate nothing the day before is told why he
+## is only part rested (N4).
 func _on_slept(_day: int) -> void:
 	keep_what_lies()
 	GameState.update_player(area_id, player.motor.cell)
 	SaveSystem.save_game()
 	EventBus.sound.emit(&"morning")
 	hud.flash(DAY_FLASH)
-	hud.show_message(SLEPT_WORDS)
+	hud.show_message(SLEPT_HUNGRY_WORDS if GameState.slept_hungry else SLEPT_WORDS)
 
 
 ## Whether it is night out of doors here and now: monsters are tougher, and the night tune
@@ -1837,6 +2106,14 @@ func holding_lights() -> Array:
 		for point: Vector2 in _lantern_points:
 			out.append(LightRules.light(point, Ambience.LANTERN_HOLD))
 	return out
+
+
+## Whether this area's lamp posts still burn from dusk to dawn (LampRules, data/rules/lamps.json:
+## the wasteland pivot's N5). Where they don't, each is shown dead and gives no light. Some burn
+## again once a flag of the story is set (N10: the roads near Hearthvale, after the ending).
+func lamps_burn_here() -> bool:
+	var rules: LampRules = LampRules.new(DataRegistry.get_rules(DataRegistry.RULES_LAMPS))
+	return rules.burn_in(area_id, rules.relit_flag != &"" and GameState.get_flag(rules.relit_flag) == true)
 
 
 ## Whether this area's marsh lanterns have been lit (its `lanterns_flag` is set).
@@ -2103,6 +2380,10 @@ func _add_ambience() -> void:
 		if child is FarmPlot:
 			plot = child as FarmPlot
 			plot.clear_ground(decor)
+	# Lamp posts are dead wherever the lamps' rule doesn't name the area (N5): their dark picture,
+	# and no light. For show only.
+	if not lamps_burn_here():
+		dead_lamps = Ambience.darken_lamps(decor)
 	# Lantern posts whose flag is set burn (Willowmere, once Henrik has his embers).
 	if lanterns_are_lit():
 		Ambience.light_lanterns(decor)
@@ -2374,8 +2655,7 @@ func respawn() -> void:
 		_dying = false
 		_travelling = true
 		player.controls_enabled = false
-		GameState.set_health(GameState.max_health())
-		GameState.arrival_notice = FELL_WORDS
+		GameState.arrival_notice = _fell_words(GameState.fall())
 		GameState.go_to(fall_area, fall_entry)
 		travel.call(WorldPaths.scene_for(fall_area))
 		return
@@ -2383,13 +2663,18 @@ func respawn() -> void:
 	_pit_left = 0.0
 	_end_pit_fall()
 	_safe_cell = _entrance_cell
-	GameState.set_health(GameState.max_health())
+	var words: String = _fell_words(GameState.fall())
 	player.motor.place(_entrance_cell)
 	player.face(_entrance_facing)
 	update_room()
 	player.controls_enabled = not is_talking()
 	hud.flash()
-	hud.show_message(FELL_WORDS)
+	hud.show_message(words)
+
+
+## What he is told as he wakes from a fall that cost him `lost` coins.
+func _fell_words(lost: int) -> String:
+	return FELL_WORDS + (COINS_LOST_WORDS % lost if lost > 0 else "")
 
 
 ## Leaves through `exit`: records where the hero is going in GameState, then changes scene.
@@ -2596,7 +2881,7 @@ func save_and_leave(then: Callable) -> void:
 
 
 ## Writes the save with the hero where he stands. One lying fallen is saved as he would wake,
-## at the entrance and whole; one down a pit, on the ground he fell from; one on his way through
+## at the entrance and whole, his fall paid for; one down a pit, on the ground he fell from; one on his way through
 ## a door, on his way.
 func save_here() -> Error:
 	keep_what_lies()
@@ -2605,7 +2890,7 @@ func save_here() -> Error:
 		# changed: whoever asked for the save is leaving anyway.)
 		_dying = false
 		_travelling = true
-		GameState.set_health(GameState.max_health())
+		GameState.fall()
 		GameState.go_to(fall_area, fall_entry)
 	elif _dying:
 		respawn()
@@ -2631,11 +2916,15 @@ func _say_leaving(words: String) -> void:
 func _on_item_chosen(item_id: StringName) -> void:
 	var item: Dictionary = DataRegistry.get_item(item_id)
 	if GameState.eat(item_id):
-		EventBus.sound.emit(&"eat")
+		EventBus.sound.emit(&"drink" if Food.is_drink(item) else &"eat")
 		hud.show_message(ATE_WORDS % [str(item.get("name", item_id)), Food.gives_text(item, GameState.food_energy(item_id))])
 	else:
 		EventBus.sound.emit(&"nope")
-		hud.show_message(NOT_HUNGRY_WORDS)
+		# Water (N4): foul water wants boiling, and clean water wants a thirst.
+		if Food.is_foul(item):
+			hud.show_message(ThirstRules.FOUL_WORDS)
+		else:
+			hud.show_message(ThirstRules.NOT_THIRSTY_WORDS if Food.is_drink(item) else NOT_HUNGRY_WORDS)
 
 
 ## Drops the whole stack of `item_id` at the hero's feet (the Tab menu's Pack, after a yes):
@@ -2778,6 +3067,8 @@ func tip_context() -> Dictionary:
 		"holding": entries[in_hand] if in_hand >= 0 and in_hand < entries.size() else {},
 		"carrying": held_items(),
 		"energy": GameState.energy,
+		"thirst": GameState.thirst,
+		"near": things_near(),
 		"minute": GameState.minute,
 		"day_starts": GameState.day_clock().starts,
 		"outdoors": has_daylight(),
@@ -2824,10 +3115,16 @@ func _follow_hud() -> void:
 	if animal != null:
 		hud.set_prompt(MenuInput.prompt(animal.prompt()))
 		return
+	var placed_use: StringName = placed_use_in_front()
+	if placed_use != &"":
+		hud.set_prompt(MenuInput.prompt(str(PLACED_PROMPTS[placed_use])))
+		return
 	var usable: Node2D = usable_in_front()
 	var text: String = str(usable.call(&"prompt")) if usable != null else ""
 	if text.is_empty() and sprinkler_in_front() != Vector2i(-1, -1):
 		text = SPRINKLER_PROMPT
 	if text.is_empty():
 		text = crop_prompt()
+	if text.is_empty():
+		text = water_prompt()
 	hud.set_prompt(MenuInput.prompt(text) if not text.is_empty() else "")

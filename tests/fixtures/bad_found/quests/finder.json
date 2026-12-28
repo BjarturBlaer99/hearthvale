@@ -1,0 +1,36 @@
+{
+  "id": "finder",
+  "title": "Quest that asks whether things were found, badly",
+  "start_stage": "begin",
+  "stages": {
+    "begin": {
+      "journal": "Asks for a thing nobody defined, and for nothing at all.",
+      "objectives": [
+        {
+          "id": "nothing",
+          "text": "Find nothing in particular",
+          "complete_when": {
+            "type": "found"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "when": {
+            "type": "found",
+            "item": "unobtainium"
+          },
+          "to": "end"
+        }
+      ]
+    },
+    "end": {
+      "journal": "Done.",
+      "on_enter": [
+        {
+          "type": "complete_quest"
+        }
+      ]
+    }
+  }
+}

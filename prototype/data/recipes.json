@@ -1,0 +1,178 @@
+{
+ "cook": [
+  {
+   "makes": "water",
+   "n": 2,
+   "needs": {
+    "ditch_water": 2
+   },
+   "about": "Boil the ditch out of it."
+  },
+  {
+   "makes": "roast_turnip",
+   "needs": {
+    "turnip": 1
+   }
+  },
+  {
+   "makes": "soup",
+   "needs": {
+    "mushroom": 2,
+    "water": 1
+   }
+  },
+  {
+   "makes": "omelette",
+   "needs": {
+    "egg": 2
+   }
+  },
+  {
+   "makes": "stew",
+   "needs": {
+    "turnip": 1,
+    "carrot": 1,
+    "water": 1
+   }
+  },
+  {
+   "makes": "bread",
+   "needs": {
+    "fibre": 4,
+    "egg": 1
+   },
+   "known": "flag:learn_bread"
+  },
+  {
+   "makes": "pie",
+   "needs": {
+    "pumpkin": 1,
+    "egg": 1
+   },
+   "known": "flag:learn_pie"
+  }
+ ],
+ "smelt": [
+  {
+   "makes": "copper_bar",
+   "needs": {
+    "copper_ore": 3,
+    "coal": 1
+   }
+  },
+  {
+   "makes": "iron_bar",
+   "needs": {
+    "iron_ore": 3,
+    "coal": 1
+   }
+  }
+ ],
+ "make": [
+  {
+   "makes": "arrow",
+   "n": 8,
+   "needs": {
+    "wood": 2,
+    "scrap": 1
+   }
+  },
+  {
+   "makes": "bomb",
+   "n": 2,
+   "needs": {
+    "coal": 2,
+    "scrap": 2,
+    "fibre": 1
+   }
+  },
+  {
+   "makes": "shovel",
+   "needs": {
+    "wood": 3,
+    "scrap": 4
+   }
+  },
+  {
+   "makes": "pickaxe",
+   "needs": {
+    "wood": 3,
+    "scrap": 5
+   }
+  },
+  {
+   "makes": "bow",
+   "needs": {
+    "wood": 4,
+    "wire": 3
+   }
+  },
+  {
+   "makes": "lantern",
+   "needs": {
+    "glass": 2,
+    "copper_bar": 1
+   }
+  },
+  {
+   "makes": "iron_sword",
+   "needs": {
+    "iron_bar": 3,
+    "wood": 2
+   },
+   "known": "flag:plans"
+  }
+ ],
+ "place": [
+  {
+   "makes": "path",
+   "n": 4,
+   "needs": {
+    "stone": 2
+   }
+  },
+  {
+   "makes": "fence",
+   "n": 2,
+   "needs": {
+    "wood": 2
+   }
+  },
+  {
+   "makes": "plate_wall",
+   "needs": {
+    "scrap": 3,
+    "clay": 1
+   }
+  },
+  {
+   "makes": "bench",
+   "needs": {
+    "wood": 4,
+    "scrap": 1
+   }
+  },
+  {
+   "makes": "lamp_post",
+   "needs": {
+    "scrap": 3,
+    "glass": 1,
+    "wire": 1
+   }
+  },
+  {
+   "makes": "watch_fire",
+   "needs": {
+    "scrap": 4,
+    "coal": 3
+   }
+  },
+  {
+   "makes": "chest",
+   "needs": {
+    "wood": 6,
+    "scrap": 2
+   }
+  }
+ ]
+}

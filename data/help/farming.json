@@ -1,6 +1,6 @@
 {
 	"id": "farming",
-	"title": "Farming",
-	"order": 3,
-	"text": "Your field lies south of your farmhouse. Clear the weeds, rocks and logs first, with the sword, the pickaxe and the axe.\nTill the soil with the hoe and sow seeds in it: with either in hand, face the soil and use {use_hand}. Water it with the can each day; fill the can at water or at a Well.\nA crop grows a stage each morning after a watering, and withers after two dry days. Pick it with {interact} when it is ripe. Tilda sells seeds and buys what you grow."
+	"title": "Your field",
+	"order": 7,
+	"text": "Your field lies south of the farmhouse, across the road. Clear scrub with a blade, timber with the axe and rock with the pickaxe.\nTill the soil with the hoe and sow seeds in it: with either in hand, face the soil and use {use_hand}. Water it with the can each day; ditch water does for crops.\nA crop grows a stage each morning after a watering, and withers after two dry days. Pick it with {interact} when it is ripe. Tilda sells seeds and buys what you grow."
 }

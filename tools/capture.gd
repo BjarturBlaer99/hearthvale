@@ -136,7 +136,35 @@ const FILMS: Array = [
 	["hero_stand_down", Vector2i(34, 12), Vector2.DOWN, "shield", "stand", 1],
 	["hero_stand_up", Vector2i(34, 12), Vector2.UP, "shield", "stand", 1],
 	["hero_stand_side", Vector2i(34, 12), Vector2.LEFT, "shield", "stand", 1],
+	# The scavenged weapons (the wasteland pivot, N9). Each blade in his paws each way he faces
+	# ("facings": a slash down, up, left and right, a row of the grid each), then each of the
+	# sword's attacks with it where the sword's own films are; the Spring Bow each way, then a
+	# shot to the side, down and up (LONG_FILMS: its shot is longer than the Bow's).
+	["plough_blade_each_way", Vector2i(34, 12), Vector2.DOWN, "plough", "facings", 1],
+	["plough_blade_slash_down", Vector2i(28, 16), Vector2.DOWN, "plough", "swing", 1],
+	["plough_blade_slash_side", Vector2i(26, 18), Vector2.RIGHT, "plough", "swing", 1],
+	["plough_blade_slash_up", Vector2i(34, 13), Vector2.UP, "plough", "swing", 1],
+	["plough_blade_heavy_side", Vector2i(26, 18), Vector2.RIGHT, "plough", "heavy", 1],
+	["plough_blade_spin", Vector2i(36, 8), Vector2.DOWN, "plough", "spin", 1],
+	["plough_blade_lunge_side", Vector2i(32, 12), Vector2.RIGHT, "plough", "lunge", 1],
+	["harrow_pike_each_way", Vector2i(34, 12), Vector2.DOWN, "pike", "facings", 1],
+	["harrow_pike_slash_down", Vector2i(28, 16), Vector2.DOWN, "pike", "swing", 1],
+	["harrow_pike_slash_side", Vector2i(26, 18), Vector2.RIGHT, "pike", "swing", 1],
+	["harrow_pike_slash_up", Vector2i(34, 13), Vector2.UP, "pike", "swing", 1],
+	["harrow_pike_heavy_side", Vector2i(26, 18), Vector2.RIGHT, "pike", "heavy", 1],
+	["harrow_pike_spin", Vector2i(36, 8), Vector2.DOWN, "pike", "spin", 1],
+	["harrow_pike_lunge_side", Vector2i(32, 12), Vector2.RIGHT, "pike", "lunge", 1],
+	["spring_bow_each_way", Vector2i(34, 12), Vector2.DOWN, "spring", "facings", 1],
+	["spring_bow_side", Vector2i(33, 12), Vector2.RIGHT, "spring", "use", 1],
+	["spring_bow_down", Vector2i(34, 10), Vector2.DOWN, "spring", "use", 1],
+	["spring_bow_up", Vector2i(34, 13), Vector2.UP, "spring", "use", 1],
 ]
+## How many pictures a film of what he carries takes, where FILM_PICTURES is too few (N9: the
+## Spring Bow's shot is 0.6 s).
+const LONG_FILMS: Dictionary = {"spring": 18}
+## A "facings" film (N9): the seconds between its pictures, by what he carries, so that the six
+## pictures of a facing run from the stroke's start to its end.
+const FACING_EVERY: Dictionary = {"plough": 0.06, "pike": 0.055, "spring": 0.09}
 ## The hero's own films (the backpack plan): how many pictures each takes, and how far apart. A
 ## walk and a run hold the key of the way he faces (a run with sprint); standing holds none, its
 ## pictures far enough apart to catch a breath and a blink.
@@ -504,7 +532,7 @@ const SHOTS: Array = [
 	# Tips the first time (the UI plan's step 4, 2026-12-06): each of the ten tips in the box at the
 	# bottom left, at its moment ("tip:<id>", set up by TIP_MOMENTS), with every other tip seen. Every
 	# other shot is taken with every tip seen, so no tip covers it.
-	["262_tip_your_farm_lies_west", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tip:farm_lies_west"],
+	["262_tip_your_steading_lies_west", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tip:farm_lies_west"],
 	["263_tip_in_the_farmhouse", &"home", Vector2i(5, 6), Vector2.UP, 0, "tip:in_the_farmhouse"],
 	["264_tip_the_hoe", &"homestead", Vector2i(22, 16), Vector2.DOWN, 0, "tip:the_hoe"],
 	["265_tip_seeds", &"homestead", Vector2i(22, 19), Vector2.UP, 0, "tip:seeds"],
@@ -533,6 +561,254 @@ const SHOTS: Array = [
 	["282_screen_the_ember_hollow", &"quarry_10", Vector2i(10, 6), Vector2.LEFT, 0, ""],
 	["283_screen_the_crypt_by_its_torches", &"crypt", Vector2i(22, 38), Vector2.UP, 0, ""],
 	["284_screen_wisps_by_the_lantern", &"quarry_8", Vector2i(8, 4), Vector2.LEFT, 0, "lantern"],
+	# Thirst and scarcity (the wasteland pivot, N4; "n4:<what>", set up by _set_up_n4 and played by
+	# _act_on_n4). The thirst bar under the energy bar, at the village's well with the flask; a
+	# drink there; thirsty; the flask where it lies in the farmhouse; pond water for the flask;
+	# boiling it at the hearth; the Tab menu's Food list with both waters.
+	["285_the_thirst_bar_at_the_well", &"village", Vector2i(17, 19), Vector2.RIGHT, 0, "n4:bar"],
+	["286_a_drink_at_the_well", &"village", Vector2i(17, 19), Vector2.RIGHT, 0, "n4:well"],
+	["287_thirsty", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n4:thirsty"],
+	["288_the_flask_in_the_farmhouse", &"home", Vector2i(4, 6), Vector2.DOWN, 0, "n4:flask"],
+	["289_pond_water_for_the_flask", &"village", Vector2i(27, 27), Vector2.RIGHT, 0, "n4:pond"],
+	["290_boiling_it_at_the_hearth", &"home", Vector2i(5, 2), Vector2.UP, 0, "n4:boil"],
+	["291_water_in_the_food_list", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n4:food"],
+	# Searching: the old trunk in the locked cottage's yard, faced and then searched; its scrap
+	# heap; a husk in the South Field; the fallen hut in Willowmere; the trunk in the ruin's cellar.
+	["292_a_trunk_to_search", &"village", Vector2i(4, 13), Vector2.RIGHT, 0, "n4:prompt"],
+	["293_the_trunk_searched", &"village", Vector2i(4, 13), Vector2.RIGHT, 0, "n4:search"],
+	["294_the_scrap_heap_by_the_cottage", &"village", Vector2i(12, 11), Vector2.DOWN, 0, "n4:prompt"],
+	["295_a_husk_in_the_south_field", &"south_field", Vector2i(18, 8), Vector2.LEFT, 0, "n4:prompt"],
+	["296_the_fallen_hut_in_willowmere", &"willowmere", Vector2i(17, 13), Vector2.UP, 0, "n4:prompt"],
+	["297_a_trunk_in_the_ruins_cellar", &"ruin_cellar", Vector2i(2, 23), Vector2.LEFT, 0, "n4:prompt"],
+	# Lean shops: Tilda's list with what is left today, the bread sold out. The morning after a
+	# day without food. The title with a save of the new game. The help page and the three tips.
+	["298_tildas_shelves_sold_out", &"shop", Vector2i(5, 4), Vector2.UP, 0, "n4:sold_out"],
+	["299_a_morning_after_no_food", &"home", Vector2i(2, 3), Vector2.LEFT, 0, "n4:hungry"],
+	["300_the_title_with_a_new_save", &"title", Vector2i.ZERO, Vector2.DOWN, 0, "saved"],
+	["301_help_water_food_and_searching", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:water"],
+	["302_tip_the_flask", &"home", Vector2i(4, 6), Vector2.DOWN, 0, "tip:the_flask"],
+	["303_tip_thirsty", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "tip:thirsty"],
+	["304_tip_searching", &"village", Vector2i(6, 15), Vector2.UP, 0, "tip:searching"],
+	# The wasteland pivot's N5: the eight people re-dressed, the seven monsters redrawn under their
+	# new names, the three countryside maps by night with the night's own monsters, and the lamp
+	# posts dead outside the holdout.
+	["305_bram_in_the_holdouts_clothes", &"elder_house", Vector2i(6, 5), Vector2.UP, 0, ""],
+	["306_tilda_at_her_counter", &"shop", Vector2i(7, 4), Vector2.LEFT, 0, ""],
+	["307_wenna_at_her_loom", &"weaver_house", Vector2i(5, 4), Vector2.RIGHT, 0, ""],
+	["308_pip_in_the_village", &"village", Vector2i(29, 25), Vector2.LEFT, 0, ""],
+	["309_guard_rolf_on_the_north_rise", &"village", Vector2i(35, 6), Vector2.UP, 0, ""],
+	["310_farmer_oda_by_the_stall", &"village", Vector2i(15, 32), Vector2.UP, 0, ""],
+	["311_shepherd_edda_in_the_fields", &"north_fields", Vector2i(25, 22), Vector2.UP, 0, ""],
+	["312_old_henrik_on_the_boards", &"willowmere", Vector2i(18, 14), Vector2.UP, 0, ""],
+	["313_tampers_in_the_south_field", &"south_field", Vector2i(15, 12), Vector2.LEFT, 0, ""],
+	["314_lampmoths_by_the_ruin", &"south_field", Vector2i(24, 22), Vector2.RIGHT, 0, ""],
+	["315_a_breaker_on_the_plateau", &"south_field", Vector2i(31, 13), Vector2.UP, 0, ""],
+	["316_straylights_by_the_lantern", &"quarry_8", Vector2i(8, 4), Vector2.LEFT, 0, "lantern"],
+	["317_a_ram_engine_winding_up", &"quarry_5", Vector2i(12, 6), Vector2.RIGHT, 0, "charger:windup:0.35"],
+	["318_a_ram_engine_rushing", &"quarry_5", Vector2i(12, 6), Vector2.RIGHT, 0, "charger:windup:0.86"],
+	["319_a_ram_engine_dazed_against_a_rock", &"quarry_5", Vector2i(7, 6), Vector2.RIGHT, 0, "charger:wall:1.4"],
+	["320_the_iron_vigil_wakes", &"keep", Vector2i(22, 20), Vector2.UP, 0, ""],
+	["321_the_iron_vigils_lamp_lit", &"keep", Vector2i(22, 20), Vector2.UP, 0, "gaze"],
+	["322_the_crypt_pall_haunts", &"crypt", Vector2i(22, 19), Vector2.UP, 0, "haunt"],
+	["323_the_crypt_pall_bound", &"crypt", Vector2i(22, 19), Vector2.UP, 0, "braziers"],
+	["324_the_south_field_by_night", &"south_field", Vector2i(23, 13), Vector2.UP, 0, "time:22:00"],
+	["325_the_north_fields_by_night", &"north_fields", Vector2i(20, 21), Vector2.LEFT, 0, "time:22:00"],
+	["326_the_old_wood_by_night", &"old_wood", Vector2i(18, 12), Vector2.UP, 0, "time:22:00"],
+	["327_a_dead_lamp_post_by_day", &"south_field", Vector2i(23, 10), Vector2.LEFT, 0, ""],
+	["328_hearthvales_lamps_still_burn", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "time:22:00"],
+	# The wasteland pivot's N6: zones, part one. The three countryside maps with dead scrub, thorn
+	# and rubble standing on their zones, a scrap heap and old timber, the shovel in his hands,
+	# dug earth, what a dug cell gave, two refusals, the workbench's line, the tip and the help
+	# ("n6:<what>", set up by _set_up_n6 and played by _act_on_n6). The zone itself is never
+	# shown on the screen: tools/zone_picture.gd tints it for the documents.
+	["329_the_south_field_scrub_and_rubble", &"south_field", Vector2i(5, 15), Vector2.DOWN, 0, ""],
+	["330_the_north_fields_heap_and_thorn", &"north_fields", Vector2i(27, 5), Vector2.UP, 0, ""],
+	["331_the_old_wood_rubble_and_scrub", &"old_wood", Vector2i(20, 18), Vector2.UP, 0, ""],
+	["332_a_scrap_heap_and_old_timber", &"south_field", Vector2i(18, 25), Vector2.RIGHT, 0, ""],
+	["333_the_shovel_in_his_hands", &"south_field", Vector2i(12, 8), Vector2.UP, 0, "n6:stroke"],
+	["334_dug_earth_by_day", &"south_field", Vector2i(14, 8), Vector2.LEFT, 0, "n6:dug"],
+	["335_what_a_dug_cell_gave", &"south_field", Vector2i(13, 7), Vector2.UP, 0, "n6:found"],
+	["336_the_road_is_not_dug", &"south_field", Vector2i(17, 5), Vector2.RIGHT, 0, "n6:refuse"],
+	["337_ground_kept_clear", &"south_field", Vector2i(16, 5), Vector2.RIGHT, 0, "n6:refuse"],
+	["338_clear_this_first", &"south_field", Vector2i(10, 5), Vector2.RIGHT, 0, "n6:refuse"],
+	["339_the_workbench_makes_a_shovel", &"home", Vector2i(9, 4), Vector2.UP, 0, "n6:craft"],
+	["340_tip_the_shovel", &"south_field", Vector2i(6, 3), Vector2.DOWN, 0, "tip:the_shovel"],
+	["341_help_your_land_and_the_shovel", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:building"],
+	["342_dug_earth_at_dusk", &"south_field", Vector2i(14, 8), Vector2.LEFT, 0, "n6:dusk"],
+	# The wasteland pivot's N7: zones, part two. Build mode out in the wilds with a green ghost
+	# and a red one and the reason in words, a walled camp with a door, the field chest open,
+	# the watch fire by night and its boiling, a camp on dug earth, the Old Wood with all a map
+	# holds and the words for it, a kit refused off his own land, the village still refused,
+	# the workbench's "Place" tab, the tip, the help's line, and walled into one cell with the
+	# hand on a wall ("n7:<what>", set up by _set_up_n7 and played by _act_on_n7).
+	["343_build_mode_in_the_wilds_a_green_ghost", &"south_field", Vector2i(12, 7), Vector2.DOWN, 0, "n7:ghost"],
+	["344_a_red_ghost_on_ground_kept_clear", &"south_field", Vector2i(12, 7), Vector2.DOWN, 0, "n7:red"],
+	["345_a_walled_camp_with_a_door", &"south_field", Vector2i(12, 11), Vector2.UP, 0, "n7:camp"],
+	["346_the_field_chest_open", &"south_field", Vector2i(11, 7), Vector2.UP, 0, "n7:chest"],
+	["347_the_watch_fire_by_night", &"south_field", Vector2i(12, 7), Vector2.RIGHT, 0, "n7:night"],
+	["348_the_fire_boils_ditch_water", &"south_field", Vector2i(12, 7), Vector2.RIGHT, 0, "n7:boil"],
+	["349_a_camp_on_dug_earth", &"south_field", Vector2i(12, 11), Vector2.UP, 0, "n7:dug"],
+	["350_all_a_map_holds_in_the_old_wood", &"old_wood", Vector2i(19, 7), Vector2.DOWN, 0, "n7:crowd"],
+	["351_the_old_wood_holds_all_it_can", &"old_wood", Vector2i(19, 7), Vector2.DOWN, 0, "n7:limit"],
+	["352_a_building_wants_his_own_land", &"south_field", Vector2i(12, 7), Vector2.DOWN, 0, "n7:kit"],
+	["353_the_village_is_not_built_on", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n7:village"],
+	["354_the_workbench_place_tab_with_the_camp", &"home", Vector2i(9, 4), Vector2.UP, 0, "n7:bench"],
+	["355_tip_the_camp", &"south_field", Vector2i(6, 3), Vector2.DOWN, 0, "tip:the_camp"],
+	["356_help_building_in_the_wilds", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:building"],
+	["357_walled_in_the_hand_on_a_wall", &"south_field", Vector2i(12, 7), Vector2.DOWN, 0, "n7:walled"],
+	["358_the_camp_at_dusk", &"south_field", Vector2i(12, 11), Vector2.UP, 0, "n7:dusk"],
+	# The wasteland pivot's N8: the Ploughlands, one wide map east of the village. The way in
+	# from both sides (the village's new road east and its sign, the road's end, the west gate
+	# and its sign), the map's landmarks by day, the old road and the Great Plough by night, a
+	# hulk searched, its zone dug and built on, and the words when it holds all it can
+	# ("n8:<what>", set up by _set_up_n8 and played by _act_on_n8).
+	["359_the_villages_road_east_and_its_sign", &"village", Vector2i(28, 32), Vector2.UP, 0, ""],
+	["360_the_roads_end_in_the_village", &"village", Vector2i(45, 32), Vector2.RIGHT, 0, ""],
+	["361_the_ploughlands_west_gate", &"ploughlands", Vector2i(2, 21), Vector2.RIGHT, 0, ""],
+	["362_the_sign_at_the_gate", &"ploughlands", Vector2i(3, 21), Vector2.UP, 0, "n8:sign"],
+	["363_the_lamp_line_on_the_old_road", &"ploughlands", Vector2i(12, 21), Vector2.RIGHT, 0, ""],
+	["364_the_waystation", &"ploughlands", Vector2i(18, 18), Vector2.UP, 0, ""],
+	["365_the_far_steading", &"ploughlands", Vector2i(8, 6), Vector2.UP, 0, ""],
+	["366_the_cut", &"ploughlands", Vector2i(34, 5), Vector2.UP, 0, ""],
+	["367_on_the_lookout", &"ploughlands", Vector2i(43, 12), Vector2.DOWN, 0, ""],
+	["368_the_watch_line", &"ploughlands", Vector2i(75, 28), Vector2.RIGHT, 0, ""],
+	["369_the_great_plough", &"ploughlands", Vector2i(66, 24), Vector2.UP, 0, ""],
+	["370_searching_the_great_plough", &"ploughlands", Vector2i(62, 22), Vector2.RIGHT, 0, "n8:search"],
+	["371_the_breaking_yard", &"ploughlands", Vector2i(40, 39), Vector2.UP, 0, ""],
+	["372_the_dry_tower", &"ploughlands", Vector2i(69, 38), Vector2.UP, 0, ""],
+	["373_the_sump", &"ploughlands", Vector2i(5, 35), Vector2.RIGHT, 0, ""],
+	["374_the_old_road_by_night", &"ploughlands", Vector2i(33, 27), Vector2.RIGHT, 0, "time:22:00"],
+	["375_the_great_plough_by_night", &"ploughlands", Vector2i(66, 24), Vector2.UP, 0, "time:22:00"],
+	["376_digging_the_ploughlands", &"ploughlands", Vector2i(11, 26), Vector2.RIGHT, 0, "n8:dug"],
+	["377_a_camp_on_the_ploughlands", &"ploughlands", Vector2i(8, 29), Vector2.UP, 0, "n8:camp"],
+	["378_the_camp_by_night", &"ploughlands", Vector2i(8, 29), Vector2.UP, 0, "n8:night"],
+	["379_build_mode_on_the_ploughlands", &"ploughlands", Vector2i(8, 26), Vector2.DOWN, 0, "n8:ghost"],
+	["380_the_ploughlands_hold_all_they_can", &"ploughlands", Vector2i(3, 21), Vector2.DOWN, 0, "n8:limit"],
+	# The wasteland pivot's N9: the scavenged weapons ("n9:<what>", set up by _set_up_n9 and
+	# played by _act_on_n9). In the village's training yard: the Plough Blade and the Harrow
+	# Pike struck at the dummy, the Spring Bow at full draw and its Shard Arrow in flight, the
+	# item bar with a slot for each. At home: the workbench's four lines, with all each needs
+	# and short of some. The Pack's list. In the Ploughlands: where each lies, and one taken.
+	["381_the_plough_blade_struck_at_the_dummy", &"village", Vector2i(9, 29), Vector2.RIGHT, 0, "n9:plough"],
+	["382_the_harrow_pike_struck_from_two_cells_off", &"village", Vector2i(8, 29), Vector2.RIGHT, 0, "n9:pike"],
+	["383_the_spring_bow_at_full_draw", &"village", Vector2i(6, 29), Vector2.RIGHT, 0, "n9:bow"],
+	["384_a_shard_arrow_in_flight", &"village", Vector2i(6, 29), Vector2.RIGHT, 0, "n9:arrow"],
+	["385_the_item_bar_with_a_slot_for_each", &"village", Vector2i(7, 29), Vector2.DOWN, 0, "n9:bar"],
+	["386_the_workbench_lists_the_four", &"home", Vector2i(8, 3), Vector2.RIGHT, 0, "n9:bench"],
+	["387_the_workbench_short_of_wire_for_the_pike", &"home", Vector2i(8, 3), Vector2.RIGHT, 0, "n9:short"],
+	["388_the_weapons_in_the_pack", &"village", Vector2i(7, 29), Vector2.DOWN, 0, "n9:pack"],
+	["389_the_plough_blade_by_the_great_plough", &"ploughlands", Vector2i(61, 20), Vector2.RIGHT, 0, "n9:lie"],
+	["390_the_harrow_pike_in_the_breaking_yard", &"ploughlands", Vector2i(41, 37), Vector2.RIGHT, 0, "n9:lie"],
+	["391_the_spring_bow_and_its_arrows_on_the_lookout", &"ploughlands", Vector2i(41, 11), Vector2.UP, 0, "n9:lie"],
+	["392_the_plough_blade_taken", &"ploughlands", Vector2i(62, 20), Vector2.DOWN, 0, "n9:take"],
+	["393_the_pike_in_hand_on_the_ploughlands", &"ploughlands", Vector2i(41, 37), Vector2.RIGHT, 0, "n9:pike"],
+	# The wasteland pivot's N10: settlements and the new story ("n10:<what>", set up by
+	# _set_up_n10 and played by _act_on_n10). The main quest in the quest log and on the screen
+	# at its first step and at three of the guide's; the gleaners in the waystation, the first
+	# meeting, who they are, what two marks with each of them and with both open; Liftkeeper
+	# Hod by his lift; Elder Bram's new words; Oda's eggs and where they go; a plaque in each
+	# old work; the ending; the lamps on a road before and after it; eleven friends; the land's
+	# new name; and the favours under their new names.
+	["394_the_new_story_in_the_quest_log", &"home", Vector2i(5, 5), Vector2.DOWN, 0, "n10:log"],
+	["395_the_first_step_on_the_screen", &"home", Vector2i(5, 5), Vector2.DOWN, 0, "n10:plain"],
+	["396_the_guide_sends_him_to_the_well", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n10:stage:water"],
+	["397_the_guide_at_the_shovel_in_the_quest_log", &"south_field", Vector2i(12, 11), Vector2.DOWN, 0, "n10:log:dig"],
+	["398_the_guide_sends_him_east", &"village", Vector2i(28, 32), Vector2.UP, 0, "n10:stage:road"],
+	["399_the_gleaners_in_the_waystation", &"ploughlands", Vector2i(18, 19), Vector2.UP, 0, "n10:plain@road"],
+	["400_meeting_gleaner_maud", &"ploughlands", Vector2i(17, 18), Vector2.UP, 0, "n10:meet@road"],
+	["401_who_the_gleaners_are", &"ploughlands", Vector2i(17, 18), Vector2.UP, 0, "n10:who@bram"],
+	["402_nell_tells_of_the_spring_bow", &"ploughlands", Vector2i(20, 18), Vector2.UP, 0, "n10:nell@bram"],
+	["403_the_camps_trust", &"ploughlands", Vector2i(17, 18), Vector2.UP, 0, "n10:trust@bram"],
+	["404_maud_takes_odas_eggs", &"ploughlands", Vector2i(17, 18), Vector2.UP, 0, "n10:basket@bram"],
+	["405_liftkeeper_hod_by_the_lift", &"quarry", Vector2i(10, 4), Vector2.UP, 0, "n10:plain@keep"],
+	["406_talking_to_hod", &"quarry", Vector2i(11, 4), Vector2.UP, 0, "n10:talk@keep"],
+	["407_hod_tells_of_the_ram_engine", &"quarry", Vector2i(11, 4), Vector2.UP, 0, "n10:hod@keep"],
+	["408_bram_speaks_of_the_lamp", &"elder_house", Vector2i(5, 4), Vector2.UP, 0, "n10:bram@bram"],
+	["409_bram_asks_him_to_go", &"elder_house", Vector2i(5, 4), Vector2.UP, 0, "n10:engine@bram"],
+	["410_oda_sends_eggs_to_the_waystation", &"village", Vector2i(15, 32), Vector2.UP, 0, "n10:eggs@search"],
+	["411_the_chapel_plaque", &"village", Vector2i(21, 7), Vector2.UP, 0, "n10:talk@keep"],
+	["412_the_watch_engines_round", &"keep", Vector2i(34, 17), Vector2.UP, 0, "n10:talk@keep"],
+	["413_the_vigils_plaque", &"keep", Vector2i(20, 42), Vector2.UP, 0, "n10:talk@keep"],
+	["414_the_narthex_inscription", &"crypt", Vector2i(24, 41), Vector2.DOWN, 0, "n10:lantern@crypt"],
+	["415_the_wrights_epitaph", &"crypt", Vector2i(36, 6), Vector2.UP, 0, "n10:lantern@crypt"],
+	["416_the_endings_last_words", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n10:last@crypt"],
+	["417_the_ending", &"ending", Vector2i.ZERO, Vector2.DOWN, 0, ""],
+	["418_a_dead_lamp_on_the_north_road", &"north_fields", Vector2i(20, 24), Vector2.UP, 0, "n10:dark@crypt"],
+	["419_the_same_lamp_after_the_ending", &"north_fields", Vector2i(20, 24), Vector2.UP, 0, "n10:lit@done"],
+	["420_eleven_friends", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n10:friends"],
+	["421_your_steading", &"homestead", Vector2i(30, 13), Vector2.DOWN, 0, "n10:plain"],
+	["422_the_favours_under_their_new_names", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "n10:favours"],
+	# The wasteland pivot's N11: How to play page by page, and the four tips it added.
+	["423_how_to_play_controls", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:controls"],
+	["424_how_to_play_first_days", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:first_days"],
+	["425_how_to_play_water", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:water"],
+	["426_how_to_play_your_day", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:your_day"],
+	["427_how_to_play_searching", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:searching"],
+	["428_how_to_play_building", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:building"],
+	["429_how_to_play_farming", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:farming"],
+	["430_how_to_play_carrying", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:carrying"],
+	["431_how_to_play_fighting", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:fighting"],
+	["432_how_to_play_friends", &"village", Vector2i(23, 20), Vector2.DOWN, 0, "help:friends"],
+	["433_tip_wrong_way", &"willowmere", Vector2i(3, 14), Vector2.RIGHT, 0, "tip:wrong_way"],
+	["434_tip_the_gleaners", &"ploughlands", Vector2i(4, 22), Vector2.RIGHT, 0, "tip:the_gleaners"],
+	["435_tip_scrap_blade", &"ploughlands", Vector2i(18, 22), Vector2.DOWN, 0, "tip:scrap_blade"],
+	["436_tip_the_spring_bow", &"ploughlands", Vector2i(18, 22), Vector2.DOWN, 0, "tip:the_spring_bow"],
+	# ...and what the ten days settled: Tilda buys scrap, and a fall costs a tenth of his chits.
+	["437_tilda_buys_scrap", &"shop", Vector2i(5, 4), Vector2.UP, 0, "n11:scrap"],
+	["438_what_a_fall_costs", &"quarry", Vector2i(11, 6), Vector2.DOWN, 0, "n11:fell"],
+]
+## What the hero of an "n9:" shot carries: the three scavenged weapons beside the old ones.
+const N9_ARMS: Array = [[&"wooden_sword", 1], [&"bow", 1], [&"arrow", 12], [&"plough_blade", 1], [&"harrow_pike", 1],
+	[&"spring_bow", 1], [&"shard_arrow", 24]]
+## What the workbench's shots are made with: all the four lines need ("bench"), and too little
+## wire and iron for the pike ("short").
+const N9_STOCK: Dictionary = {
+	"bench": [[&"scrap", 15], [&"wire", 7], [&"wood", 9], [&"iron_bar", 3], [&"glass", 2]],
+	"short": [[&"scrap", 6], [&"wire", 1], [&"wood", 5], [&"glass", 3]],
+}
+## The camp of the "n8:" shots, on the Ploughlands' zone south of the old road by the west gate
+## (columns 6 to 10, rows 24 to 27): clay walls north, west and south with a plank door in the
+## south wall, plate walls east; inside a field chest and a watch fire, and a dirt path through
+## the door.
+const N8_CAMP: Array = [
+	[&"clay_wall", [Vector2i(6, 24), Vector2i(7, 24), Vector2i(8, 24), Vector2i(9, 24), Vector2i(10, 24), Vector2i(6, 25), Vector2i(6, 26),
+		Vector2i(6, 27), Vector2i(7, 27), Vector2i(9, 27)]],
+	[&"plate_wall", [Vector2i(10, 25), Vector2i(10, 26), Vector2i(10, 27)]],
+	[&"plank_door", [Vector2i(8, 27)]],
+	[&"field_chest", [Vector2i(7, 25)]],
+	[&"watch_fire", [Vector2i(9, 25)]],
+	[&"dirt_path", [Vector2i(8, 26), Vector2i(8, 27), Vector2i(8, 28)]],
+]
+## The cells dug before the "n8:dug" shot's area loads.
+const N8_DUG: Array[Vector2i] = [Vector2i(12, 25), Vector2i(13, 25), Vector2i(13, 26), Vector2i(12, 27)]
+## The camp of the "n7:" shots, on the south field's zone (columns 10 to 14, rows 5 to 9):
+## [item, the cells it is set down in]. Clay walls north, west and south with a plank door in
+## the south wall, plate walls east; inside a field chest and a watch fire, and a dirt path
+## through the door.
+const N7_CAMP: Array = [
+	[&"clay_wall", [Vector2i(10, 5), Vector2i(11, 5), Vector2i(12, 5), Vector2i(13, 5), Vector2i(14, 5), Vector2i(10, 6), Vector2i(10, 7),
+		Vector2i(10, 8), Vector2i(10, 9), Vector2i(11, 9), Vector2i(13, 9)]],
+	[&"plate_wall", [Vector2i(14, 6), Vector2i(14, 7), Vector2i(14, 8), Vector2i(14, 9)]],
+	[&"plank_door", [Vector2i(12, 9)]],
+	[&"field_chest", [Vector2i(11, 6)]],
+	[&"watch_fire", [Vector2i(13, 7)]],
+	[&"dirt_path", [Vector2i(12, 8), Vector2i(12, 9), Vector2i(12, 10)]],
+]
+## The same camp half built, for the ghost's shots: the south wall is still to do.
+const N7_HALF: Array = [
+	[&"clay_wall", [Vector2i(10, 5), Vector2i(11, 5), Vector2i(12, 5), Vector2i(13, 5), Vector2i(14, 5), Vector2i(10, 6), Vector2i(10, 7),
+		Vector2i(10, 8), Vector2i(10, 9), Vector2i(11, 9)]],
+	[&"plate_wall", [Vector2i(14, 6), Vector2i(14, 7), Vector2i(14, 8)]],
+	[&"plank_door", [Vector2i(12, 9)]],
+]
+## What lies in the camp's chest for its shot.
+const N7_CHEST: Array = [[&"scrap", 14], [&"clay", 22], [&"wood", 30], [&"stone", 18], [&"sweet_water", 4], [&"bread", 3], [&"wire", 5]]
+## What fills a zone with things (the same helper the measure and the playtest use).
+const CAMP_FILL: String = "res://tools/camp_fill.gd"
+## The cells dug before the "n6:dug" shot's area loads: a patch in the south field's zone.
+const N6_DUG: Array[Vector2i] = [
+	Vector2i(10, 6), Vector2i(11, 6), Vector2i(12, 6), Vector2i(13, 6), Vector2i(15, 6), Vector2i(10, 7), Vector2i(11, 7),
+	Vector2i(12, 7), Vector2i(13, 7), Vector2i(11, 8), Vector2i(12, 8), Vector2i(13, 8), Vector2i(12, 9), Vector2i(13, 10),
 ]
 ## What a tip's shot (262 to 271) sets up for its moment: the hour, his energy, what he carries
 ## before the area loads, and what he takes once it has (the first thing for the hand goes in it).
@@ -544,6 +820,19 @@ const TIP_MOMENTS: Dictionary = {
 	"seeds": {"after": [[&"turnip_seeds", 5]]},
 	"the_can": {"after": [[&"watering_can", 1], [&"water", 4]]},
 	"the_sword": {"after": [[&"wooden_sword", 1]]},
+	# N4's three: the flask just taken (the farmhouse's own tip is seen by then), thirsty, and
+	# within three cells of the old trunk in the cottage's yard.
+	"the_flask": {"after": [[&"flask", 1]], "seen": [&"in_the_farmhouse"]},
+	"thirsty": {"thirst": 28.0},
+	"searching": {},
+	"the_shovel": {"after": [[&"shovel", 1]]},
+	"the_camp": {"before": [[&"clay_wall", 6], [&"watch_fire", 1]], "seen": [&"the_shovel"]},
+	# N11's: on a road that isn't the steading's, on the Ploughlands before the camp is met, and
+	# with a scavenged blade or the Spring Bow taken in hand.
+	"wrong_way": {},
+	"the_gleaners": {},
+	"scrap_blade": {"after": [[&"plough_blade", 1]]},
+	"the_spring_bow": {"after": [[&"spring_bow", 1], [&"shard_arrow", 6]]},
 }
 ## What the Tab menu's shots carry (210 to 213): a few things, a full pack, and no food.
 const PACK_STOCK: Dictionary = {
@@ -656,6 +945,10 @@ func _capture() -> void:
 				game_state.call(&"set_time", float(clock.call(&"in_day", str(moment["time"]))))
 			if moment.has("energy"):
 				game_state.call(&"set_energy", float(moment["energy"]))
+			if moment.has("thirst"):
+				game_state.call(&"set_thirst", float(moment["thirst"]))
+			for other: StringName in moment.get("seen", []):
+				tips_seen.append(other)
 			for item: Array in moment.get("before", []):
 				game_state.call(&"add_item", item[0], item[1])
 		if shot[5] == "sunk":
@@ -712,13 +1005,21 @@ func _capture() -> void:
 				game_state.call(&"update_player", &"village", Vector2i(23, 20))
 				game_state.call(&"set_flag", &"game_finished", true)
 				saves.call(&"save_game")
+			if shot[5] == "saved":
+				# A save of the new game (N4), three days in: the title offers it, and only it.
+				saves.set(&"current_slot", CAPTURE_SLOT)
+				for day: int in 2:
+					game_state.call(&"start_next_day")
+				game_state.call(&"add_play_time", 1930.0)
+				game_state.call(&"update_player", &"homestead", Vector2i(28, 12))
+				saves.call(&"save_game")
 			var title: Node = (load("res://ui/title_screen.tscn") as PackedScene).instantiate()
 			root.add_child(title)
 			await _frames(30)
 			_save(out_dir, shot[0])
 			title.queue_free()
 			await _frames(2)
-			if shot[5] == "finished" or shot[5] == "fresh":
+			if shot[5] in ["finished", "fresh", "saved"]:
 				saves.call(&"erase_slot", CAPTURE_SLOT)
 				saves.set(&"current_slot", own_slot)
 			continue
@@ -728,6 +1029,18 @@ func _capture() -> void:
 			_set_up_animals(game_state, str(shot[5]))
 		if str(shot[5]).begins_with("f:"):
 			_set_up_favour(game_state, str(shot[5]))
+		if str(shot[5]).begins_with("n4:"):
+			_set_up_n4(game_state, str(shot[5]).trim_prefix("n4:"))
+		if str(shot[5]).begins_with("n6:"):
+			_set_up_n6(game_state, str(shot[5]).trim_prefix("n6:"))
+		if str(shot[5]).begins_with("n7:"):
+			_set_up_n7(game_state, str(shot[5]).trim_prefix("n7:"))
+		if str(shot[5]).begins_with("n8:"):
+			_set_up_n8(game_state, str(shot[5]).trim_prefix("n8:"))
+		if str(shot[5]).begins_with("n9:"):
+			_set_up_n9(game_state, str(shot[5]).trim_prefix("n9:"))
+		if str(shot[5]).begins_with("n10:"):
+			_set_up_n10(game_state, str(shot[5]).trim_prefix("n10:"))
 		var scene: Node = (load(WorldPaths.scene_for(shot[1])) as PackedScene).instantiate()
 		root.add_child(scene)
 		var player: Node = scene.get(&"player")
@@ -751,6 +1064,14 @@ func _capture() -> void:
 			game_state.call(&"equip", &"bomb" if shot[5] == "bomb" else &"bow")
 		if shot[5] == "cook":
 			game_state.call(&"add_item", &"cherry_blossom", 4)
+		if shot[5] == "n11:scrap":
+			for item: Array in [[&"coin", 34], [&"turnip", 4], [&"copper_ore", 6], [&"scrap", 64], [&"wire", 12]]:
+				game_state.call(&"add_item", item[0], item[1])
+		if shot[5] == "n11:fell":
+			game_state.call(&"add_item", &"coin", 87)
+			game_state.call(&"damage", 99)
+			# The words the hall says as a hero who fell on a floor below wakes in it.
+			game_state.set(&"arrival_notice", "You wake up back at the entrance. You lost %d chits on the way." % int(game_state.call(&"fall")))
 		if shot[5] in ["shop_buy", "shop_sell", "meals"]:
 			# A purse and a harvest: enough to buy seeds, to sell, and to cook every dish.
 			for item: Array in [[&"coin", 34], [&"turnip", 4], [&"carrot", 2], [&"wheat", 6], [&"potato", 2], [&"pumpkin", 1], [&"mushroom", 3]]:
@@ -973,6 +1294,12 @@ func _capture() -> void:
 				scene.get(&"hud").get(&"dialogue").call(&"confirm")
 		if str(shot[5]).begins_with("energy:"):
 			game_state.call(&"set_energy", float(str(shot[5]).trim_prefix("energy:")))
+		if str(shot[5]).begins_with("n10:lantern"):
+			# The crypt's inscriptions: its moths would knock him about before the words show.
+			for child: Node in (scene.get(&"interactables") as Node).get_children():
+				var script: Script = child.get_script()
+				if script != null and script.resource_path.ends_with("/enemy.gd"):
+					child.queue_free()
 		await _frames(30)
 		if shot[5] == "collapse":
 			# Caught as he lies: the way home is stopped before he can take it.
@@ -1011,7 +1338,7 @@ func _capture() -> void:
 			await create_timer(0.5).timeout
 		elif shot[5] == "band_news":
 			var news_hud: Node = scene.get(&"hud")
-			news_hud.call(&"show_notice", "Quest updated: A Place of Your Own")
+			news_hud.call(&"show_notice", "Quest updated: One Hearth More")
 			news_hud.call(&"show_notice", "Farming rose to level 2.")
 			news_hud.call(&"show_message", "The cottage stands empty, and its door is locked.")
 			await _frames(2)
@@ -1033,6 +1360,10 @@ func _capture() -> void:
 			# One deal made, so the line that says so shows; and the cursor moved down the list.
 			counter.call(&"move_cursor", 3 if shot[5] == "shop_buy" else 1)
 			counter.call(&"confirm")
+			await _frames(2)
+		elif shot[5] == "n11:scrap":
+			scene.call(&"open_shop", &"tilda", &"sell")
+			scene.get(&"hud").get(&"shop_menu").call(&"move_cursor", 2)
 			await _frames(2)
 		elif shot[5] == "shop_ore":
 			scene.call(&"open_shop", &"tilda", &"sell")
@@ -1281,12 +1612,527 @@ func _capture() -> void:
 		elif tip_id != "":
 			# The area's look for the moment, and the box laid out.
 			await _frames(4)
+		elif str(shot[5]).begins_with("n4:"):
+			await _act_on_n4(scene, game_state, str(shot[5]).trim_prefix("n4:"))
+		elif str(shot[5]).begins_with("n6:"):
+			await _act_on_n6(scene, game_state, str(shot[5]).trim_prefix("n6:"))
+		elif str(shot[5]).begins_with("n7:"):
+			await _act_on_n7(scene, game_state, str(shot[5]).trim_prefix("n7:"))
+		elif str(shot[5]).begins_with("n8:"):
+			await _act_on_n8(scene, game_state, str(shot[5]).trim_prefix("n8:"))
+		elif str(shot[5]).begins_with("n9:"):
+			await _act_on_n9(scene, game_state, str(shot[5]).trim_prefix("n9:"))
+		elif str(shot[5]).begins_with("n10:"):
+			await _act_on_n10(scene, game_state, str(shot[5]).trim_prefix("n10:"))
 		if shot[5] != "walk":
 			_save(out_dir, shot[0])
 		paused = false
 		scene.queue_free()
 		await _frames(2)
 	quit()
+
+
+## What an "n4:" shot (thirst and scarcity, the wasteland pivot's N4) needs before its area
+## loads: the flask and what is in it, how thirsty he is, and what else he carries.
+func _set_up_n4(game_state: Node, what: String) -> void:
+	if what != "flask":
+		game_state.call(&"add_item", &"flask", 1)
+		game_state.call(&"set_flag", &"took_flask", true)
+	match what:
+		"bar", "well":
+			game_state.call(&"add_item", &"sweet_water", 1)
+			game_state.call(&"set_thirst", 58.0)
+		"thirsty":
+			game_state.call(&"add_item", &"sweet_water", 1)
+			game_state.call(&"set_thirst", 31.0)
+		"pond":
+			game_state.call(&"set_thirst", 72.0)
+		"boil":
+			game_state.call(&"add_item", &"ditch_water", 3)
+			game_state.call(&"add_item", &"sweet_water", 1)
+			game_state.call(&"set_thirst", 44.0)
+		"food":
+			for item: Array in [[&"sweet_water", 2], [&"ditch_water", 2], [&"bread", 2], [&"wild_berries", 3], [&"vegetable_stew", 1]]:
+				game_state.call(&"add_item", item[0], item[1])
+			game_state.call(&"set_thirst", 52.0)
+			game_state.call(&"set_energy", 140.0)
+		"sold_out":
+			game_state.call(&"add_item", &"coin", 60)
+		"hungry":
+			game_state.call(&"set_energy", 40.0)
+			game_state.call(&"set_thirst", 66.0)
+			game_state.call(&"set_time", float((game_state.call(&"day_clock") as RefCounted).call(&"in_day", "22:00")))
+
+
+## What an "n4:" shot does once its area has stood a moment.
+func _act_on_n4(scene: Node, game_state: Node, what: String) -> void:
+	match what:
+		"well", "pond":
+			scene.call(&"interact")
+			await _frames(6)
+		"thirsty":
+			# Crossing the line: the bar turns, and he is told.
+			game_state.call(&"set_thirst", 24.0)
+			await _frames(4)
+		"boil":
+			scene.call(&"interact")
+			scene.get(&"hud").get(&"dialogue").call(&"move_cursor", 1)
+			await _frames(2)
+		"food":
+			scene.call(&"open_item_menu")
+			await _frames(2)
+		"search":
+			scene.call(&"interact")
+			await _frames(8)
+		"sold_out":
+			scene.call(&"open_shop", &"tilda", &"buy")
+			var counter: Node = scene.get(&"hud").get(&"shop_menu")
+			counter.call(&"confirm")
+			counter.call(&"move_cursor", 2)
+			counter.call(&"confirm")
+			counter.call(&"confirm")
+			counter.call(&"confirm")
+			await _frames(2)
+		"hungry":
+			# A night in bed with nothing eaten, on a slot of its own, caught at the morning's words.
+			var saves: Node = root.get_node("SaveSystem")
+			var own_slot: int = saves.get(&"current_slot")
+			saves.set(&"current_slot", CAPTURE_SLOT)
+			game_state.call(&"sleep")
+			saves.call(&"erase_slot", CAPTURE_SLOT)
+			saves.set(&"current_slot", own_slot)
+			await _frames(110)
+		_:
+			await _frames(2)
+
+
+## What an "n6:" shot (zones, part one: gather and dig) needs before its area loads: the shovel
+## in hand, and for some a patch of dug earth or the makings of a shovel.
+func _set_up_n6(game_state: Node, what: String) -> void:
+	if what == "craft":
+		for item: Array in [[&"scrap", 6], [&"wood", 9], [&"stone", 4]]:
+			game_state.call(&"add_item", item[0], item[1])
+		return
+	game_state.call(&"add_item", &"shovel", 1)
+	game_state.call(&"equip", &"shovel")
+	if what == "dug" or what == "dusk":
+		for cell: Vector2i in N6_DUG:
+			game_state.call(&"dig", &"south_field", cell)
+	if what == "dusk":
+		game_state.call(&"set_time", float((game_state.call(&"day_clock") as RefCounted).call(&"in_day", "18:45")))
+
+
+## What an "n6:" shot does once its area has stood a moment.
+func _act_on_n6(scene: Node, game_state: Node, what: String) -> void:
+	match what:
+		"stroke":
+			# The shovel raised over the cell he faces.
+			scene.call(&"use_item")
+			await _frames(7)
+		"refuse":
+			scene.call(&"use_item")
+			await _frames(6)
+		"found":
+			# The first cell of the zone near him that holds clay, dug from the cell to its right
+			# (from below, his head would hide it).
+			var zone: RefCounted = scene.get(&"zone")
+			var terrain: RefCounted = scene.get(&"terrain")
+			var player: Node = scene.get(&"player")
+			var here: Vector2i = player.get(&"motor").get(&"cell")
+			for cell: Vector2i in zone.call(&"cells"):
+				var found: Dictionary = game_state.call(&"dig_find", &"south_field", cell)
+				if found.is_empty() or str(found["item"]) != "clay" or absi(cell.x - here.x) > 3 or absi(cell.y - here.y) > 3:
+					continue
+				if terrain.call(&"is_occupied", cell) or terrain.call(&"is_occupied", cell + Vector2i.RIGHT) or not zone.call(&"has", cell + Vector2i.RIGHT):
+					continue
+				player.get(&"motor").call(&"place", cell + Vector2i.RIGHT)
+				player.call(&"face", Vector2.LEFT)
+				player.call(&"sync_from_motor")
+				await _frames(2)
+				scene.call(&"use_item")
+				break
+			# By the clock, not frames (a fast screen draws many more a second): the stroke done,
+			# the earth dug and what came up lying on it.
+			await create_timer(0.8).timeout
+		"craft":
+			scene.call(&"open_craft")
+			var bench: Node = scene.get(&"hud").get(&"craft_menu")
+			for line: int in (bench.call(&"entries") as Array).size() - 1:
+				bench.call(&"move_cursor", 1)
+			await _frames(3)
+		_:
+			await _frames(3)
+
+
+## What an "n7:" shot (zones, part two: build) needs before its area loads: the camp, whole or
+## half built, things to build with, and for some the hour or the makings of the camp's five.
+func _set_up_n7(game_state: Node, what: String) -> void:
+	var clock: RefCounted = game_state.call(&"day_clock")
+	match what:
+		"village":
+			game_state.call(&"add_item", &"clay_wall", 4)
+			return
+		"bench":
+			for item: Array in [[&"clay", 8], [&"stone", 12], [&"wood", 16], [&"scrap", 6], [&"fibre", 4]]:
+				game_state.call(&"add_item", item[0], item[1])
+			return
+		"crowd", "limit":
+			game_state.call(&"add_item", &"clay_wall", 6)
+			return
+	# The rubble that stands on the camp's ground is cleared first, as he would.
+	game_state.call(&"clear_debris", &"south_field", Vector2i(11, 5))
+	if what == "dug":
+		for cell: Vector2i in N6_DUG:
+			game_state.call(&"dig", &"south_field", cell)
+	if what == "walled":
+		for cell: Vector2i in [Vector2i(12, 6), Vector2i(11, 7), Vector2i(13, 7), Vector2i(12, 8), Vector2i(11, 6), Vector2i(13, 6), Vector2i(11, 8), Vector2i(13, 8)]:
+			game_state.call(&"add_item", &"clay_wall", 1)
+			game_state.call(&"set_down", &"south_field", cell, &"clay_wall")
+		return
+	for row: Array in (N7_HALF if what in ["ghost", "red", "kit"] else N7_CAMP):
+		for cell: Vector2i in row[1]:
+			game_state.call(&"add_item", row[0], 1)
+			game_state.call(&"set_down", &"south_field", cell, row[0])
+	for item: Array in [[&"clay_wall", 9], [&"plate_wall", 4], [&"plank_door", 1], [&"field_chest", 1], [&"watch_fire", 1], [&"dirt_path", 6]]:
+		game_state.call(&"add_item", item[0], item[1])
+	match what:
+		"kit":
+			game_state.call(&"add_item", &"coop_kit", 1)
+		"chest":
+			var key: StringName = game_state.call(&"chest_key", &"south_field", Vector2i(11, 6))
+			for item: Array in N7_CHEST:
+				game_state.call(&"add_item", item[0], item[1])
+				game_state.call(&"store_put", item[0], key)
+			for item: Array in [[&"scrap", 3], [&"ditch_water", 2]]:
+				game_state.call(&"add_item", item[0], item[1])
+		"boil":
+			game_state.call(&"add_item", &"ditch_water", 3)
+		"night":
+			game_state.call(&"set_time", float(clock.call(&"in_day", "22:00")))
+		"dusk":
+			game_state.call(&"set_time", float(clock.call(&"in_day", "18:45")))
+
+
+## What an "n7:" shot does once its area has stood a moment.
+func _act_on_n7(scene: Node, game_state: Node, what: String) -> void:
+	var build: Node = scene.get(&"build")
+	match what:
+		"ghost", "red", "kit", "walled":
+			scene.call(&"open_build")
+			var want: StringName = {"ghost": &"clay_wall", "red": &"clay_wall", "kit": &"coop_kit", "walled": &"hand"}[what]
+			for tries: int in 40:
+				if build.get(&"chosen") == want:
+					break
+				build.call(&"step", 1)
+			# Green in the gap of the south wall; red on open ground the zone leaves out; a kit
+			# anywhere; the hand on the wall south of him.
+			build.call(&"point_at", {"ghost": Vector2i(13, 9), "red": Vector2i(8, 7), "kit": Vector2i(12, 7), "walled": Vector2i(12, 8)}[what])
+			await _frames(4)
+		"chest", "boil":
+			scene.call(&"interact")
+			await _frames(4)
+		"village":
+			scene.call(&"open_build")
+			await _frames(4)
+		"bench":
+			scene.call(&"open_craft")
+			var bench: Node = scene.get(&"hud").get(&"craft_menu")
+			bench.call(&"show_tab", "place")
+			for line: int in (bench.call(&"entries") as Array).size() - 1:
+				bench.call(&"move_cursor", 1)
+			await _frames(3)
+		"crowd", "limit":
+			# One short of all the map holds, then the last: each set down as play sets it.
+			var most: int = int(game_state.call(&"most_things", &"old_wood"))
+			var filled: int = (load(CAMP_FILL) as GDScript).call(&"fill", game_state, scene, most)
+			print("tools/capture: %d things set down in the Old Wood (it holds %d)." % [filled, most])
+			await _frames(4)
+			if what == "limit":
+				# Stood by a cell whose only fault is that the map is full: the zone's nearest
+				# such cell with open ground two cells south of it.
+				var wall: Dictionary = root.get_node("DataRegistry").call(&"get_item", &"clay_wall")
+				var grid: RefCounted = scene.get(&"grid")
+				var size: Vector2i = grid.get(&"size")
+				var from: Vector2i = scene.get(&"player").get(&"motor").get(&"cell")
+				var best: Vector2i = from
+				var nearest: int = 9999
+				for y: int in size.y - 2:
+					for x: int in size.x:
+						var at: Vector2i = Vector2i(x, y)
+						var stand: Vector2i = at + Vector2i(0, 2)
+						var far: int = absi(x - from.x) + absi(y - from.y)
+						if far < nearest and Placement.why_not(wall, build.call(&"site_at", at)) == Placement.FULL_WORDS \
+								and not grid.call(&"is_solid", stand) and not scene.get(&"terrain").call(&"is_occupied", stand):
+							best = at
+							nearest = far
+				var player: Node2D = scene.get(&"player")
+				player.get(&"motor").call(&"place", best + Vector2i(0, 2))
+				player.call(&"sync_from_motor")
+				player.call(&"face", Vector2.UP)
+				await _frames(6)
+				scene.call(&"open_build")
+				for tries: int in 40:
+					if build.get(&"chosen") == &"clay_wall":
+						break
+					build.call(&"step", 1)
+				build.call(&"point_at", best)
+				print("tools/capture: the full map's words at %s: %s" % [best, build.call(&"why_not")])
+				await _frames(4)
+		_:
+			await _frames(3)
+
+
+## What an "n9:" shot (the scavenged weapons) needs before its area loads: the weapons and
+## which is in hand, or only the Wooden Sword where they still lie, or the workbench's makings.
+func _set_up_n9(game_state: Node, what: String) -> void:
+	game_state.call(&"set_flag", &"took_wooden_sword", true)
+	if what in ["lie", "take"]:
+		game_state.call(&"add_item", &"wooden_sword", 1)
+		return
+	if N9_STOCK.has(what):
+		game_state.call(&"add_item", &"wooden_sword", 1)
+		for item: Array in N9_STOCK[what]:
+			game_state.call(&"add_item", item[0], item[1])
+		return
+	for item: Array in N9_ARMS:
+		game_state.call(&"add_item", item[0], item[1])
+	var in_hand: Dictionary = {"plough": &"plough_blade", "pike": &"harrow_pike", "bow": &"spring_bow", "arrow": &"spring_bow",
+		"bar": &"harrow_pike", "pack": &"plough_blade"}
+	game_state.call(&"equip", in_hand.get(what, &""))
+
+
+## What an "n10:" shot (settlements and the new story, the wasteland pivot's N10) needs before
+## its area loads: the main quest's stage ("stage:<id>" and "log:<id>"), friendship with the new
+## people, Oda's favour begun, the hour, or the flag the ending sets.
+func _set_up_n10(game_state: Node, what: String) -> void:
+	var clock: RefCounted = game_state.call(&"day_clock")
+	var quests: Node = root.get_node("Quests")
+	# "<what>@<stage>": the main quest stands at that stage, so the tracker shows where the
+	# story would be when the shot's moment comes.
+	var stage: String = what.get_slice("@", 1) if what.contains("@") else ""
+	what = what.get_slice("@", 0)
+	if what.begins_with("stage:") or what.begins_with("log:"):
+		stage = what.get_slice(":", 1)
+	if stage != "":
+		game_state.call(&"add_item", &"flask", 1)
+		for flag: StringName in [&"took_flask", &"took_hoe", &"took_watering_can", &"took_first_seeds", &"planted_first_crop"]:
+			game_state.call(&"set_flag", flag, true)
+		if stage in ["keep", "rest", "crypt", "done"]:
+			game_state.call(&"set_flag", &"keep_gate_open", true)
+		if stage in ["rest", "crypt", "done"]:
+			game_state.call(&"set_flag", &"keep_warden_beaten", true)
+		game_state.call(&"set_quest_stage", &"a_place_of_your_own", StringName(stage))
+		quests.call(&"refresh")
+	if what.begins_with("stage:") or what.begins_with("log:"):
+		return
+	match what:
+		"who":
+			game_state.call(&"set_flag", &"met_gleaners", true)
+		"nell":
+			game_state.call(&"set_flag", &"met_gleaners", true)
+			game_state.call(&"add_friendship", &"nell", 8)
+		"trust":
+			game_state.call(&"set_flag", &"met_gleaners", true)
+			game_state.call(&"add_friendship", &"gleaner_maud", 8)
+			game_state.call(&"add_friendship", &"nell", 8)
+		"basket", "eggs":
+			game_state.call(&"set_flag", &"met_gleaners", true)
+			if what == "basket":
+				(quests.get(&"runner") as RefCounted).call(&"start", &"eggs_for_tilda")
+				quests.call(&"refresh")
+		"hod":
+			game_state.call(&"add_friendship", &"liftkeeper_hod", 8)
+		"bram", "engine":
+			game_state.call(&"set_flag", &"planted_first_crop", true)
+		"lantern":
+			game_state.call(&"add_item", &"lantern", 1)
+		"dark", "lit":
+			game_state.call(&"set_time", float(clock.call(&"in_day", "22:00")))
+			if what == "lit":
+				game_state.call(&"set_flag", &"crypt_shade_beaten", true)
+		"friends":
+			for friend: Array in [[&"gleaner_maud", 9], [&"nell", 13], [&"liftkeeper_hod", 5], [&"elder_bram", 12], [&"wenna", 20], [&"pip", 14]]:
+				game_state.call(&"add_friendship", friend[0], friend[1])
+		"favours":
+			var runner: RefCounted = quests.get(&"runner")
+			for quest_id: StringName in [&"eggs_for_tilda", &"market_day", &"lost_shuttle", &"slime_bounty"]:
+				runner.call(&"start", quest_id)
+			quests.call(&"refresh")
+
+
+## What an "n10:" shot does once its area has stood a moment: nothing ("plain"), the quest log
+## opened at the main quest, a right click on who or what he faces, and the answer that leads
+## to the words the shot is of.
+func _act_on_n10(scene: Node, _game_state: Node, what: String) -> void:
+	var hud: Node = scene.get(&"hud")
+	what = what.get_slice("@", 0)
+	if what == "log" or what.begins_with("log:") or what == "favours":
+		scene.call(&"open_pause_menu")
+		hud.get(&"pause_menu").call(&"choose", &"quests")
+		if what == "favours":
+			hud.get(&"pause_menu").get(&"quest_log").call(&"move_cursor", 1)
+		await _frames(2)
+		return
+	if what == "friends":
+		scene.call(&"open_pause_menu")
+		hud.get(&"pause_menu").call(&"choose", &"friends")
+		await _frames(2)
+		return
+	if what == "last":
+		# The crypt's closing words, at their second line (the first says the Pall is gone).
+		scene.set(&"travel", func(_path: String) -> void: pass)
+		scene.call(&"open_dialogue", &"ending_crypt")
+		hud.get(&"dialogue").call(&"confirm")
+		await _frames(4)
+		return
+	if what in ["plain", "dark", "lit"] or what.begins_with("stage:"):
+		await _frames(4)
+		return
+	scene.call(&"interact")
+	var answers: Dictionary = {"who": "Who are the gleaners?", "basket": "Eggs from Farmer Oda.", "engine": "What lamp?",
+		"eggs": "Need a hand with anything?"}
+	if answers.has(what):
+		_answer_n10(hud.get(&"dialogue"), answers[what])
+	await _frames(4)
+
+
+## Picks the answer that reads `text` in the conversation showing (says so if it is not there).
+func _answer_n10(box: Node, text: String) -> void:
+	var options: PackedStringArray = box.call(&"shown_options")
+	var index: int = options.find(text)
+	if index < 0:
+		push_error("tools/capture: no answer '%s' among %s" % [text, options])
+		return
+	box.call(&"move_cursor", index - int(box.get(&"selected")))
+	box.call(&"confirm")
+
+
+## What an "n9:" shot does once its area has stood a moment: a blade caught as it strikes, the
+## Spring Bow at full draw (its loose is 0.25 s in) or its arrow in the air, the workbench's
+## list at a line, the Pack, or the blade taken from where it lies.
+func _act_on_n9(scene: Node, _game_state: Node, what: String) -> void:
+	var player: Node = scene.get(&"player")
+	match what:
+		"plough", "pike":
+			await _frames(4)
+			player.call(&"swing")
+			await create_timer(0.17).timeout
+		"bow":
+			await _frames(4)
+			scene.call(&"use_item")
+			await create_timer(0.2).timeout
+		"arrow":
+			await _frames(4)
+			scene.call(&"use_item")
+			await create_timer(0.42).timeout
+		"bench", "short":
+			scene.call(&"open_craft")
+			var bench: Node = scene.get(&"hud").get(&"craft_menu")
+			# The list shows six lines: at its last, the Shard Arrows, the four new ones are in sight.
+			var wanted: String = "shard_arrows" if what == "bench" else "harrow_pike"
+			var lines: Array = bench.call(&"entries")
+			for line: int in lines.size():
+				if str((lines[line] as Dictionary).get("id", "")) == wanted:
+					bench.call(&"move_cursor", line)
+					break
+			await _frames(4)
+		"pack":
+			scene.call(&"open_item_menu")
+			var pack: Node = scene.get(&"hud").get(&"item_menu")
+			if str(pack.get(&"list")) != "pack":
+				pack.call(&"switch_list")
+			await _frames(4)
+		"take":
+			await _frames(4)
+			scene.call(&"interact")
+			await _frames(20)
+		_:
+			await _frames(6)
+
+
+## What an "n8:" shot (the Ploughlands) needs before its area loads: the shovel and dug earth,
+## or the camp, whole or wanting one wall, and for one the hour.
+func _set_up_n8(game_state: Node, what: String) -> void:
+	var clock: RefCounted = game_state.call(&"day_clock")
+	match what:
+		"sign", "search":
+			return
+		"limit":
+			game_state.call(&"add_item", &"clay_wall", 6)
+			return
+		"dug":
+			game_state.call(&"add_item", &"shovel", 1)
+			game_state.call(&"equip", &"shovel")
+			for cell: Vector2i in N8_DUG:
+				game_state.call(&"dig", &"ploughlands", cell)
+			return
+	for row: Array in N8_CAMP:
+		for cell: Vector2i in row[1]:
+			if what == "ghost" and cell == Vector2i(9, 27):
+				continue
+			game_state.call(&"add_item", row[0], 1)
+			game_state.call(&"set_down", &"ploughlands", cell, row[0])
+	for item: Array in [[&"clay_wall", 9], [&"plate_wall", 4], [&"plank_door", 1], [&"dirt_path", 6]]:
+		game_state.call(&"add_item", item[0], item[1])
+	if what == "night":
+		game_state.call(&"set_time", float(clock.call(&"in_day", "22:00")))
+
+
+## What an "n8:" shot does once its area has stood a moment.
+func _act_on_n8(scene: Node, game_state: Node, what: String) -> void:
+	var build: Node = scene.get(&"build")
+	match what:
+		"sign", "search":
+			scene.call(&"interact")
+			await _frames(4)
+		"dug":
+			scene.call(&"use_item")
+			await create_timer(0.8).timeout
+		"ghost":
+			scene.call(&"open_build")
+			for tries: int in 40:
+				if build.get(&"chosen") == &"clay_wall":
+					break
+				build.call(&"step", 1)
+			build.call(&"point_at", Vector2i(9, 27))
+			await _frames(4)
+		"limit":
+			# All the map holds, each set down as play sets it; then build mode at a cell whose
+			# only fault is that the map is full.
+			var most: int = int(game_state.call(&"most_things", &"ploughlands"))
+			var filled: int = (load(CAMP_FILL) as GDScript).call(&"fill", game_state, scene, most)
+			print("tools/capture: %d things set down on the Ploughlands (they hold %d)." % [filled, most])
+			await _frames(4)
+			var wall: Dictionary = root.get_node("DataRegistry").call(&"get_item", &"clay_wall")
+			var grid: RefCounted = scene.get(&"grid")
+			var size: Vector2i = grid.get(&"size")
+			var from: Vector2i = scene.get(&"player").get(&"motor").get(&"cell")
+			var best: Vector2i = from
+			var nearest: int = 9999
+			for y: int in size.y - 2:
+				for x: int in size.x:
+					var at: Vector2i = Vector2i(x, y)
+					var stand: Vector2i = at + Vector2i(0, 2)
+					var far: int = absi(x - from.x) + absi(y - from.y)
+					if far < nearest and Placement.why_not(wall, build.call(&"site_at", at)) == Placement.FULL_WORDS \
+							and not grid.call(&"is_solid", stand) and not scene.get(&"terrain").call(&"is_occupied", stand):
+						best = at
+						nearest = far
+			var player: Node2D = scene.get(&"player")
+			player.get(&"motor").call(&"place", best + Vector2i(0, 2))
+			player.call(&"sync_from_motor")
+			player.call(&"face", Vector2.UP)
+			await _frames(6)
+			scene.call(&"open_build")
+			for tries: int in 40:
+				if build.get(&"chosen") == &"clay_wall":
+					break
+				build.call(&"step", 1)
+			build.call(&"point_at", best)
+			print("tools/capture: the full map's words at %s: %s" % [best, build.call(&"why_not")])
+			await _frames(4)
+		_:
+			await _frames(3)
 
 
 ## What a "b:" shot needs before its area loads: ground cleared, materials, the buildings set
@@ -1577,6 +2423,9 @@ func _film(out_dir: String, names: PackedStringArray) -> void:
 			if ATTACK_FILMS.has(str(film[4])):
 				pictures.append_array(await _attack_film(player, str(film[4]), film[2]))
 				continue
+			if str(film[4]) == "facings":
+				pictures.append_array(await _facings_film(scene, player, str(film[3])))
+				continue
 			match str(film[4]):
 				"use":
 					scene.call(&"use_item")
@@ -1584,7 +2433,7 @@ func _film(out_dir: String, names: PackedStringArray) -> void:
 					player.call(&"swing")
 				"interact":
 					scene.call(&"interact")
-			for i: int in FILM_PICTURES:
+			for i: int in int(LONG_FILMS.get(str(film[3]), FILM_PICTURES)):
 				await create_timer(FILM_EVERY).timeout
 				pictures.append(_film_picture(player))
 			await create_timer(0.15).timeout
@@ -1755,6 +2604,25 @@ func _attack_film(player: Node2D, what: String, facing: Vector2) -> Array[Image]
 	return pictures
 
 
+## A blade or a bow in his paws each way he faces (N9): a slash, or a shot, down, up, left and
+## right, FILM_COLUMNS pictures of each FACING_EVERY[what] apart, so a row of the grid is a
+## facing from the stroke's start to its end.
+func _facings_film(scene: Node, player: Node2D, what: String) -> Array[Image]:
+	var pictures: Array[Image] = []
+	for facing: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+		player.call(&"face", facing)
+		await _frames(6)
+		if what == "spring":
+			scene.call(&"use_item")
+		else:
+			player.call(&"swing")
+		for i: int in FILM_COLUMNS:
+			await create_timer(float(FACING_EVERY[what])).timeout
+			pictures.append(_film_picture(player))
+		await create_timer(0.6).timeout
+	return pictures
+
+
 ## The hero walking, running or standing the way he faces (MOVE_FILMS[what]).
 func _move_film(player: Node2D, what: String, facing: Vector2) -> Array[Image]:
 	var pictures: Array[Image] = []
@@ -1801,6 +2669,17 @@ func _set_up_film(game_state: Node, what: String) -> void:
 			game_state.call(&"add_item", &"bow", 1)
 			game_state.call(&"add_item", &"arrow", 10)
 			game_state.call(&"equip", &"bow")
+		"plough", "pike":
+			# A scavenged blade in hand (N9), the Wooden Sword in his pack as in play.
+			var blade: StringName = &"plough_blade" if what == "plough" else &"harrow_pike"
+			game_state.call(&"add_item", &"wooden_sword", 1)
+			game_state.call(&"set_flag", &"took_wooden_sword", true)
+			game_state.call(&"add_item", blade, 1)
+			game_state.call(&"equip", blade)
+		"spring":
+			game_state.call(&"add_item", &"spring_bow", 1)
+			game_state.call(&"add_item", &"shard_arrow", 20)
+			game_state.call(&"equip", &"spring_bow")
 		_:
 			for item: Array in [[&"hoe", 1], [&"watering_can", 1], [&"turnip_seeds", 3], [&"sprinkler", 1]]:
 				game_state.call(&"add_item", item[0], item[1])

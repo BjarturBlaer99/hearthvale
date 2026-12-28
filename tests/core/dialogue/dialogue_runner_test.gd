@@ -162,7 +162,7 @@ func test_a_conversation_begins_at_the_first_opening_whose_conditions_are_met() 
 	# Both of the second opening's conditions are needed.
 	_state.set_flag(&"promised", true)
 	runner = DialogueRunner.new(talk, _state)
-	assert_str(str(runner.opening())).override_failure_message("promised, but no coin").is_equal("greet")
+	assert_str(str(runner.opening())).override_failure_message("promised, but no chit").is_equal("greet")
 	_state.add_item(&"coin", 1)
 	runner = DialogueRunner.new(talk, _state)
 	runner.start()

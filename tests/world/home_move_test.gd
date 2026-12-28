@@ -134,6 +134,7 @@ func test_sleeping_in_the_farmhouse_wakes_him_there_and_the_save_opens_there() -
 	var by_bed: Vector2i = bed.cell() + Vector2i.RIGHT
 	home.player.motor.place(by_bed)
 	home.player.face(Vector2.LEFT)
+	GameState.ate_today = true
 	GameState.set_time(float(GameState.day_clock().in_day("21:00")))
 	assert_bool(home.interact()).is_true()
 	home.hud.dialogue.confirm()
@@ -302,7 +303,7 @@ func test_a_new_games_first_day_on_the_farm() -> void:
 	farm.player.motor.place(DOORSTEP)
 	assert_str(Steps.walk_until_travel(farm, Vector2.UP)).is_equal(HOME)
 	var home: AreaController = _load(HOME)
-	for found: String in ["Hoe", "WateringCan", "TurnipSeeds"]:
+	for found: String in ["Flask", "Hoe", "WateringCan", "TurnipSeeds"]:
 		home.player.motor.place((home.interactables.get_node(NodePath(found)) as ItemPickup).cell())
 		assert_bool(home.interact()).override_failure_message("taking the %s" % found).is_true()
 	assert_that(Quests.runner.stage(&"a_place_of_your_own")).is_equal(&"plant")
@@ -318,7 +319,7 @@ func test_a_new_games_first_day_on_the_farm() -> void:
 	GameState.equip(&"turnip_seeds")
 	assert_bool(farm.use_hand()).override_failure_message("planting").is_true()
 	_rest(farm)
-	assert_that(Quests.runner.stage(&"a_place_of_your_own")).override_failure_message("the first seed is in the ground").is_equal(&"bram")
+	assert_that(Quests.runner.stage(&"a_place_of_your_own")).override_failure_message("the first seed is in the ground: the guide begins").is_equal(&"water")
 	# The can fills at the pond, and waters the seed.
 	GameState.equip(&"watering_can")
 	assert_int(GameState.item_count(&"water")).is_equal(0)

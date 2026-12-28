@@ -11,7 +11,9 @@ extends Node2D
 
 const SHEET: Texture2D = preload("res://gameplay/art/soil.png")
 ## Frames in the order the tool paints them (a test checks).
-const FRAMES: Dictionary = {&"bare": 0, &"bare_b": 1, &"tilled": 2, &"watered": 3}
+## The last two are dug earth (the wasteland pivot, N6), which DugEarth draws on the maps with
+## a zone: no cell of the plot shows them.
+const FRAMES: Dictionary = {&"bare": 0, &"bare_b": 1, &"tilled": 2, &"watered": 3, &"dug": 4, &"dug_b": 5}
 const CELL: Vector2i = Vector2i(16, 16)
 ## What grows (gameplay/art/crops.png), in the order the tool paints the frames (a test
 ## checks): three pictures every crop shares, then each crop growing and ripe.
@@ -25,7 +27,7 @@ const CROP_FRAMES: Dictionary = {
 ## The bed's rim: a dark shade of the soil (PixelLab's furrow brown, the tilled soil's darkest
 ## and the watered soil's middle: the PixelLab art plan, phase C), a pixel wide, so it reads as
 ## dug and not as a path.
-const RIM: Color = Color("7b5033")
+const RIM: Color = Color("7f5733")
 
 ## The cells (the plot's own) drawn as they were, each { "soil", "crop", "phase", "sprinkler" }.
 var _held: Dictionary = {}

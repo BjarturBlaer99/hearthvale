@@ -1,0 +1,11 @@
+{
+  "id": "sign_ploughlands",
+  "start": "read",
+  "nodes": {
+    "read": {
+      "speaker": "",
+      "text": "THE PLOUGHLANDS. The great ploughs stopped in their furrows.\nEast: the road's end.   West: Hearthvale.",
+      "options": []
+    }
+  }
+}

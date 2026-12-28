@@ -39,7 +39,7 @@
   "nodes": {
     "hello": {
       "speaker": "pip",
-      "text": "You can smash pots, you know. Mum says not to. Tilda's always got coins in hers, though.",
+      "text": "I climbed the dead watch engine by the road! Mum says they used to turn their heads. And you can smash pots, you know. Tilda's always got chits in hers.",
       "options": [
         {
           "text": "Here's your pie.",
@@ -102,7 +102,7 @@
     },
     "present": {
       "speaker": "pip",
-      "text": "I've been saving these for someone nice. Ten whole coins! Don't tell Mum.",
+      "text": "I've been saving these for someone nice. Ten whole chits! Don't tell Mum.",
       "on_enter": [
         {
           "type": "give_item",
@@ -124,7 +124,7 @@
     },
     "favour": {
       "speaker": "pip",
-      "text": "You're nice. I know a secret about the Old Wood, and I'll trade it for a pumpkin pie. A whole one!",
+      "text": "You're nice. I know a secret about the Old Wood, and I'll trade it for a pumpkin pie. I've never had a whole one to myself!",
       "options": [
         {
           "text": "I'll bake you one.",

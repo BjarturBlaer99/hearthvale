@@ -222,7 +222,7 @@ func _refresh() -> void:
 	var icons: Array[StringName] = []
 	for i: int in range(top, mini(top + ROWS, list.size())):
 		icons.append(icon_of(list[i]))
-		var words: String = Shop.offer_line(list[i], _name_of(list[i])) if mode == Shop.SELL else Shop.ware_line(list[i], _name_of(list[i]))
+		var words: String = Shop.offer_line(list[i], _name_of(list[i])) if mode == Shop.SELL else Shop.ware_line(list[i], _name_of(list[i]), GameState.left_today(list[i]))
 		lines.append((CURSOR if i == selected else "  ") + words)
 	if list.is_empty():
 		lines.append(NOTHING_TO_SELL if mode == Shop.SELL else NOTHING_TO_BUY)

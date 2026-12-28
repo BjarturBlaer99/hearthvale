@@ -54,7 +54,7 @@
   "nodes": {
     "hello": {
       "speaker": "edda",
-      "text": "Lost a lamb up on that plateau once. Found it in the long grass in the far corner, by a bright red something.",
+      "text": "It's the last flock in the valley, so I count it twice. Lost a lamb up on that plateau once. Found it in the long grass in the far corner, by a bright red something.",
       "options": [
         {
           "text": "Two iron bars, Edda.",
@@ -117,7 +117,7 @@
     },
     "present": {
       "speaker": "edda",
-      "text": "I've no coin to give, but I've seed wheat from the top field. Four pinches, the best I have.",
+      "text": "I've no chit to give, but I've seed wheat from the top field. Four pinches, the best I have.",
       "on_enter": [
         {
           "type": "give_item",
@@ -155,7 +155,7 @@
     },
     "favour": {
       "speaker": "edda",
-      "text": "My shears are worn to nothing, and shearing won't wait. With two bars of iron I could have new ones made. Could you bring them?",
+      "text": "My shears are worn to nothing, and they're the last pair in the valley. With two bars of iron I could have new ones made. Could you bring them?",
       "options": [
         {
           "text": "I'll bring them.",
@@ -196,7 +196,7 @@
     },
     "favour_done": {
       "speaker": "edda",
-      "text": "Good iron, this. The flock will thank you. Here: fifty coins, and a pie from my own oven.",
+      "text": "Good iron, this. The flock will thank you. Here: fifty chits, and a pie from my own oven.",
       "options": [
         {
           "text": "Goodbye.",

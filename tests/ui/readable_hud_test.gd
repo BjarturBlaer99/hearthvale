@@ -102,7 +102,7 @@ func test_the_controls_hint_is_two_true_lines_in_a_box_that_fits_them() -> void:
 	var village: AreaController = await _load(VILLAGE)
 	var hud: AreaHud = village.hud
 	var lines: PackedStringArray = hud.hint_text().split("\n")
-	assert_array(Array(lines)).is_equal(["WASD: move   Shift: sprint   Tab: food and pack", "Left click: use   Right click: talk / take   Esc: menu"])
+	assert_array(Array(lines)).is_equal(["WASD: move   Shift: sprint   Tab: food and pack   R: drink", "Left click: use   Right click: talk / take   Esc: menu"])
 	var hint: Label = hud.get_node(^"Hint")
 	var box: Rect2 = hud.hint_rect()
 	var screen: Vector2 = village.get_viewport_rect().size

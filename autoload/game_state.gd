@@ -5,7 +5,13 @@ extends Node
 ## methods, which emit the matching EventBus signal. `to_dict()` / `from_dict()` use the
 ## save format from TECH_DESIGN §9; SaveSystem handles files and version migration.
 
-const SAVE_VERSION: int = 6
+const SAVE_VERSION: int = 7
+## The mark of this game's saves (the wasteland pivot, N4): the cosy game's have none.
+const GAME_MARK: String = SaveFiles.GAME_MARK
+## The flask, and the two waters it holds (N4).
+const FLASK: StringName = &"flask"
+const SWEET_WATER: StringName = &"sweet_water"
+const DITCH_WATER: StringName = &"ditch_water"
 const HALVES_PER_HEART: int = 2
 const START_HEARTS: int = 3
 const MAX_HEARTS: int = 20
@@ -15,6 +21,10 @@ const PIECES_PER_HEART: int = 4
 const COIN: StringName = &"coin"
 ## What the tally counts: every crop picked from the plot.
 const CROPS_PICKED: StringName = &"crops_picked"
+## How the key of a chest that stands on the land begins (N7: chest_key): "land/<area>/<x>,<y>".
+const LAND_CHEST: String = "land/"
+## What a chest's lists are headed when it has no name of its own.
+const STORAGE_CHEST_NAME: String = "Storage Chest"
 
 ## Heart containers the hero has (0 until a game starts).
 var hearts_max: int = 0
@@ -62,6 +72,20 @@ var minute: float = 360.0
 ## The hero's energy, 0..max_energy() (0 until a game starts). Apart from hearts: energy never
 ## costs a heart (GDD §5).
 var energy: float = 0.0
+## The hero's thirst, 0..max_thirst() (N4): full when he has drunk, empty when he is parched.
+## Apart from hearts: thirst never costs a heart and never kills. It makes work cost more.
+var thirst: float = 100.0
+## Whether he has eaten today (N4): a night's sleep gives one who hasn't only part of a bar.
+## A drink is not food. Saved as "ate".
+var ate_today: bool = false
+## Whether the night just slept was a hungry one, for the area to say so. Not saved.
+var slept_hungry: bool = false
+## What has been searched (N4): Scavenge.place() -> the day it was searched. Saved.
+var searched: Dictionary[String, int] = {}
+## What was bought today of the wares with a daily limit (N4): shop id -> { item id -> deals },
+## and the day they were made on (another day's are forgotten). Saved as "shops".
+var shop_bought: Dictionary = {}
+var shop_day: int = 0
 
 ## Words for the area the hero arrives in to say once (he woke at home after staying up too
 ## late). Not part of a save: it is gone once said.
@@ -69,6 +93,7 @@ var arrival_notice: String = ""
 
 var _day_clock: DayClock
 var _energy_rules: EnergyRules
+var _thirst_rules: ThirstRules
 var _attack_rules: AttackRules
 var _block_rules: BlockRules
 var _screen_look: ScreenLook
@@ -94,6 +119,11 @@ var _store: Store
 ## His homestead (2026-11-17): what he has cleared from the land for good. Saved.
 var _homestead: Homestead
 var _homestead_rules: HomesteadRules
+## What he has done to the ground of each map with a zone (the wasteland pivot, N6): what he
+## has cleared for good, and what he has dug. Made when first asked for. Saved, each under
+## "land": { "<area>": ... }, once something has been done there.
+var _lands: Dictionary[StringName, Land] = {}
+var _zone_rules: ZoneRules
 ## The land as it is before he does anything to it (LandSurvey), read once a run.
 var _land_map: LandMap
 ## What the morning has to say (the Homestead: a building finished), until an area says it.
@@ -110,6 +140,7 @@ func new_game() -> void:
 	hearts_max = START_HEARTS
 	health = max_health()
 	energy = max_energy()
+	thirst = max_thirst()
 	# Every game's mine rolls its own way.
 	_mine = MineState.new(randi())
 
@@ -190,28 +221,34 @@ func set_energy(value: float) -> void:
 
 
 ## What `action` (one of EnergyRules' costs) costs the hero now: the rules' cost, less what
-## his skill at that work takes off it (P4b).
+## his skill at that work takes off it (P4b), and more when he is thirsty (N4).
 func energy_cost(action: String) -> float:
-	return energy_rules().cost(action) * skills().cost_factor(action, skill_points)
+	return energy_rules().cost(action) * skills().cost_factor(action, skill_points) * thirst_factor()
 
 
 ## Spends `amount` of energy (what a swing costs, or a moment's running). It never goes under
-## nothing.
+## nothing. Work dries him out too (N4): the thirst bar goes down with what was spent.
 func spend_energy(amount: float) -> void:
-	set_energy(energy_rules().after(energy, maxf(amount, 0.0)))
+	var spent: float = maxf(amount, 0.0)
+	set_energy(energy_rules().after(energy, spent))
+	set_thirst(thirst_rules().after_work(thirst, spent))
 
 
-## Eats one `item_id` (GDD §6): its energy, and the hearts a meal mends. Returns false, and
-## uses nothing, if he has none, it isn't food, or it would do him no good (a full bar and
-## nothing to mend).
+## Eats or drinks one `item_id` (GDD §6): its energy, the hearts a meal mends, and the thirst
+## it quenches (N4). Returns false, and uses nothing, if he has none, it isn't food or drink,
+## it is foul water, or it would do him no good (full bars and nothing to mend). Food eaten
+## counts as having eaten today; a drink doesn't.
 func eat(item_id: StringName) -> bool:
 	var item: Dictionary = DataRegistry.get_item(item_id)
-	if item_count(item_id) <= 0 or not Food.would_help(item, energy, max_energy(), health, max_health()):
+	if item_count(item_id) <= 0 or not Food.would_help(item, energy, max_energy(), health, max_health(), thirst, max_thirst()):
 		return false
 	var gives: float = food_energy(item_id)
 	add_item(item_id, -1)
 	set_energy(energy + gives)
 	heal(Food.halves_of(item))
+	set_thirst(thirst_rules().after_drink(thirst, Food.thirst_of(item)))
+	if not Food.is_drink(item):
+		ate_today = true
 	return true
 
 
@@ -235,10 +272,166 @@ func is_exhausted() -> bool:
 func collapse() -> int:
 	start_next_day()
 	set_energy(energy_rules().wake_energy())
+	return _lose_coins()
+
+
+## The hero fell in a fight, or lost his last half heart in a pit (the wasteland pivot's decision
+## 7b, settled by N11): he wakes whole, today still, and some of his coins are gone, as many as a
+## collapse takes. Where he wakes is the area's to say. Returns how many coins he lost.
+func fall() -> int:
+	set_health(max_health())
+	return _lose_coins()
+
+
+## Takes the coins a collapse or a fall costs him, and returns how many they were.
+func _lose_coins() -> int:
 	var lost: int = energy_rules().coins_lost(item_count(COIN))
 	if lost > 0:
 		add_item(COIN, -lost)
 	return lost
+
+
+# --- Thirst (the wasteland pivot, N4) ----------------------------------------
+
+## The rules of the hero's thirst, from data (data/rules/thirst.json).
+func thirst_rules() -> ThirstRules:
+	if _thirst_rules == null:
+		_thirst_rules = ThirstRules.new(DataRegistry.get_rules(DataRegistry.RULES_THIRST))
+	return _thirst_rules
+
+
+## A full thirst bar: he has drunk.
+func max_thirst() -> float:
+	return thirst_rules().maximum
+
+
+## Sets the thirst bar (kept between nothing and full). It says so when the bar moves by a
+## whole point or reaches either end, not at every drop of a running clock.
+func set_thirst(value: float) -> void:
+	var kept: float = thirst_rules().kept(value)
+	if kept == thirst:
+		return
+	var shown: int = ceili(thirst)
+	thirst = kept
+	if ceili(thirst) != shown:
+		EventBus.thirst_changed.emit(thirst, max_thirst())
+
+
+## What everything that costs energy is multiplied by now: 1 when he has drunk.
+func thirst_factor() -> float:
+	return thirst_rules().cost_factor(thirst)
+
+
+## Whether he carries the flask.
+func has_flask() -> bool:
+	return item_count(FLASK) > 0
+
+
+## Drinks one Sweet Water from the flask (the drink key). Returns what is said of it.
+func drink() -> String:
+	if not thirst_rules().wants_drink(thirst):
+		return ThirstRules.NOT_THIRSTY_WORDS
+	if item_count(SWEET_WATER) <= 0:
+		return ThirstRules.FOUL_WORDS if item_count(DITCH_WATER) > 0 else ThirstRules.NO_WATER_WORDS
+	return ThirstRules.DRANK_WORDS if eat(SWEET_WATER) else ThirstRules.NOT_THIRSTY_WORDS
+
+
+## He stoops to water of `kind` (ThirstRules.CLEAN: a well; FOUL: a pond, a stream, the marsh).
+## At a well he drinks his fill and his flask is filled with Sweet Water (what Ditch Water it
+## held is poured out); at other water the flask's room is filled with Ditch Water, to boil.
+## Returns { "words": what is said, "done": whether anything changed }.
+func use_water(kind: StringName) -> Dictionary:
+	var rules: ThirstRules = thirst_rules()
+	var sweet: int = item_count(SWEET_WATER)
+	var ditch: int = item_count(DITCH_WATER)
+	if kind == ThirstRules.CLEAN:
+		var drank: bool = rules.wants_drink(thirst)
+		if drank:
+			set_thirst(rules.maximum)
+		var poured: bool = false
+		if has_flask():
+			var after: Dictionary = rules.filled(kind, sweet, ditch)
+			poured = int(after["added"]) > 0 or int(after["poured"]) > 0
+			add_item(DITCH_WATER, int(after["ditch"]) - ditch)
+			add_item(SWEET_WATER, int(after["sweet"]) - sweet)
+		if drank and poured:
+			return {"words": ThirstRules.WELL_BOTH_WORDS, "done": true}
+		if drank:
+			return {"words": ThirstRules.WELL_DRANK_WORDS, "done": true}
+		if poured:
+			return {"words": ThirstRules.WELL_FILLED_WORDS, "done": true}
+		return {"words": ThirstRules.WELL_NOTHING_WORDS if has_flask() else ThirstRules.WELL_NO_THIRST_WORDS, "done": false}
+	if not has_flask():
+		return {"words": ThirstRules.DITCH_NO_FLASK_WORDS, "done": false}
+	var filled: Dictionary = rules.filled(kind, sweet, ditch)
+	if int(filled["added"]) <= 0:
+		return {"words": ThirstRules.DITCH_FULL_WORDS, "done": false}
+	add_item(DITCH_WATER, int(filled["ditch"]) - ditch)
+	return {"words": ThirstRules.DITCH_FILLED_WORDS, "done": true}
+
+
+# --- Searching (the wasteland pivot, N4) -------------------------------------
+
+## Whether the thing of `kind_id` in `cell` of `area` has nothing to give today: searched, and
+## not yet back.
+func is_searched(area: StringName, cell: Vector2i, kind_id: StringName) -> bool:
+	return Scavenge.is_searched(DataRegistry.get_searchable(kind_id), int(searched.get(Scavenge.place(area, cell), 0)), day)
+
+
+## Searches the thing of `kind_id` in `cell` of `area`: what its table gives today, in this
+## save, is handed to him (give_item: what a full pack can't take lies at his feet, so a search
+## never loses anything). Returns what was found, [{ "item", "count" }]: nothing if it has been
+## searched.
+func search(area: StringName, cell: Vector2i, kind_id: StringName) -> Array[Dictionary]:
+	var found_here: Array[Dictionary] = []
+	if is_searched(area, cell, kind_id):
+		return found_here
+	var place: String = Scavenge.place(area, cell)
+	found_here = Scavenge.roll(mine().number, day, place, DataRegistry.get_searchable(kind_id))
+	searched[place] = day
+	for one: Dictionary in found_here:
+		give_item(StringName(str(one["item"])), int(one["count"]))
+	EventBus.place_searched.emit(place)
+	return found_here
+
+
+## What a search found, in words ("Bread, Scrap x2, 5 chits").
+func found_words(found_here: Array) -> String:
+	var parts: PackedStringArray = []
+	for one: Dictionary in found_here:
+		var id: StringName = StringName(str(one["item"]))
+		if id == COIN:
+			parts.append(Shop.coins_text(int(one["count"])))
+		else:
+			parts.append(Scavenge.found_text([one], {String(id): str(DataRegistry.get_item(id).get("name", id))}))
+	return ", ".join(parts)
+
+
+# --- Lean shops (the wasteland pivot, N4) ------------------------------------
+
+## How many deals of `ware` (Shop.wares) he has made today.
+func bought_today(ware: Dictionary) -> int:
+	if shop_day != day:
+		return 0
+	return int(_dictionary(shop_bought.get(str(ware.get("shop", "")))).get(str(ware.get("item", "")), 0))
+
+
+## How many more deals of `ware` can be made today: Shop.ENDLESS for one with no limit.
+func left_today(ware: Dictionary) -> int:
+	return Shop.left_today(ware, bought_today(ware))
+
+
+## Counts a deal of a ware with a daily limit. Yesterday's count is forgotten first.
+func _count_deal(ware: Dictionary) -> void:
+	if int(ware.get("daily", Shop.NO_LIMIT)) <= Shop.NO_LIMIT:
+		return
+	if shop_day != day:
+		shop_bought.clear()
+		shop_day = day
+	var shop_id: String = str(ware.get("shop", ""))
+	if not shop_bought.has(shop_id):
+		shop_bought[shop_id] = {}
+	shop_bought[shop_id][str(ware.get("item", ""))] = bought_today(ware) + 1
 
 
 # --- Recipes ---------------------------------------------------------------
@@ -420,8 +613,12 @@ func day_clock() -> DayClock:
 
 ## Lets `seconds` of real time pass on the day's clock, which stops at the day's end. Says so
 ## once for each minute of the day that goes by.
+## The day dries him out as it passes (N4): the thirst bar goes down with the clock.
 func advance_time(seconds: float) -> void:
+	var before: float = minute
 	set_time(day_clock().advance(minute, seconds))
+	if minute > before:
+		set_thirst(thirst_rules().after_time(thirst, minute - before))
 
 
 ## Puts the clock at `to_minute` of this day (kept within the day).
@@ -566,7 +763,7 @@ func need_names() -> Dictionary:
 	var names: Dictionary = {}
 	for item: Dictionary in DataRegistry.entries(&"items"):
 		names[str(item["id"])] = str(item.get("name", item["id"]))
-	names[String(COIN)] = "Coins"
+	names[String(COIN)] = "Chits"
 	return names
 
 
@@ -660,11 +857,34 @@ func furnace_dialogue(key: StringName = &"") -> Dictionary:
 func store(key: StringName = &"") -> Store:
 	if key != &"":
 		if not _room_stores.has(key):
-			_room_stores[key] = Store.new(int(crafting_rules().get("chest_slots", 24)))
+			_room_stores[key] = Store.new(_slots_of_chest(key))
 		return _room_stores[key]
 	if _store == null:
 		_store = Store.new(int(crafting_rules().get("chest_slots", 24)))
 	return _store
+
+
+## What the chest of `key` is called over its lists: a chest that stands on the land (N7,
+## chest_key) by its item's name, any other "Storage Chest".
+func chest_name(key: StringName) -> String:
+	var parts: PackedStringArray = String(key).split("/")
+	var land: Land = land_of(StringName(parts[1])) if String(key).begins_with(LAND_CHEST) and parts.size() == 3 else null
+	var item: Dictionary = DataRegistry.get_item(land.standing_at(Farm.cell_of(parts[2]))) if land != null else {}
+	return str(item.get("name", STORAGE_CHEST_NAME))
+
+
+## How many stacks the chest of `key` holds: a chest that stands on the land (N7, chest_key) as
+## many as its item says (Placement.slots_of), any other the crafting rules' "chest_slots".
+func _slots_of_chest(key: StringName) -> int:
+	var usual: int = int(crafting_rules().get("chest_slots", 24))
+	var parts: PackedStringArray = String(key).split("/")
+	if not String(key).begins_with(LAND_CHEST) or parts.size() != 3:
+		return usual
+	var land: Land = land_of(StringName(parts[1]))
+	if land == null:
+		return usual
+	var slots: int = Placement.slots_of(DataRegistry.get_item(land.standing_at(Farm.cell_of(parts[2]))))
+	return slots if slots > 0 else usual
 
 
 ## What he carries that the chest keeps, in the pack's order: [{ "id", "count" }]. What a
@@ -725,44 +945,169 @@ func homestead_rules() -> HomesteadRules:
 	return _homestead_rules
 
 
-## Whether what stood at `cell` of `area` has been cleared for good. Only his land keeps such
-## a thing: anywhere else nothing is ever cleared for good.
+## The zones' rules (data/rules/zones.json; N6): which maps have a zone, their rocks, and what
+## a dug cell may give.
+func zone_rules() -> ZoneRules:
+	if _zone_rules == null:
+		_zone_rules = ZoneRules.new(DataRegistry.get_rules(DataRegistry.RULES_ZONES))
+	return _zone_rules
+
+
+## Whether `area` is a map whose ground he can change for good: his own land, or a map with a
+## zone (N6). "Is this his own land?" is still homestead_rules().is_land(area): buildings,
+## animals and, until N7, everything that is set down belong there alone.
+func has_land(area: StringName) -> bool:
+	return homestead_rules().is_land(area) or zone_rules().has_zone(area)
+
+
+## What he has done to the ground of `area`: his own land's (the homestead's), a zone map's, or
+## null for a map that keeps nothing (the village, the marsh, the quarry, a dungeon).
+func land_of(area: StringName) -> Land:
+	if homestead_rules().is_land(area):
+		return homestead().land
+	if not zone_rules().has_zone(area):
+		return null
+	if not _lands.has(area):
+		_lands[area] = Land.new()
+	return _lands[area]
+
+
+## The rules of the rocks that stand on the ground of `area` and are gone for good once broken:
+## the homestead's on his own land, the zones' on a zone map, or null (the mine's rocks are
+## rolled each day: MineRules).
+func rock_rules(area: StringName) -> HomesteadRules:
+	if homestead_rules().is_land(area):
+		return homestead_rules()
+	return zone_rules().rocks if zone_rules().has_zone(area) else null
+
+
+## Whether what stood at `cell` of `area` has been cleared for good. Only his land and the
+## maps with a zone keep such a thing: anywhere else nothing is ever cleared for good.
 func is_debris_cleared(area: StringName, cell: Vector2i) -> bool:
-	return homestead_rules().is_land(area) and homestead().is_cleared(cell)
+	var land: Land = land_of(area)
+	return land != null and land.is_cleared(cell)
 
 
-## What stood at `cell` of `area` (weeds, a bush, a log, a stump, a rock, a boulder) is
-## cleared, for good: no morning brings it back. Returns whether that is news; it never is
-## off his land, or for a cell cleared already.
+## What stood at `cell` of `area` (weeds, a bush, a log, a stump, a rock, a boulder; on a zone
+## map dead scrub, thorn, rubble) is cleared, for good: no morning brings it back. Returns
+## whether that is news; it never is on a map that keeps no land, or for a cell cleared
+## already. His own land tells EventBus.homestead_changed, a zone map EventBus.land_changed.
 func clear_debris(area: StringName, cell: Vector2i) -> bool:
-	if not homestead_rules().is_land(area) or not homestead().clear(cell):
+	var land: Land = land_of(area)
+	if land == null or not land.clear(cell):
 		return false
-	EventBus.homestead_changed.emit()
+	_land_changed(area)
 	return true
+
+
+## Whether `cell` of `area` has been dug with the shovel (N6).
+func is_dug(area: StringName, cell: Vector2i) -> bool:
+	var land: Land = land_of(area)
+	return land != null and land.is_dug(cell)
+
+
+## `cell` of `area` is dug with the shovel, for good (N6): it stays flat ground, and it can't be
+## dug again. Whether the cell is in the map's zone is the area's to ask first (Digging.decide);
+## here it is refused only off the zone maps, and for a cell dug already. Returns whether it
+## was dug.
+func dig(area: StringName, cell: Vector2i) -> bool:
+	if not zone_rules().has_zone(area) or not land_of(area).dig(cell):
+		return false
+	_land_changed(area)
+	return true
+
+
+## What digging `cell` of `area` brings up in this save: { "item", "count" }, or {} for earth
+## and nothing else. Rolled from the save's own number and the place (Digging.roll), so it is
+## the same whenever it is asked.
+func dig_find(area: StringName, cell: Vector2i) -> Dictionary:
+	return Digging.roll(mine().number, Digging.place(area, cell), zone_rules().dig_table())
+
+
+func _land_changed(area: StringName) -> void:
+	if homestead_rules().is_land(area):
+		EventBus.homestead_changed.emit()
+	else:
+		EventBus.land_changed.emit(area)
+
+
+## What the save keeps under "land": his own land's cells always, and a zone map's once
+## something has been done there (so a save with nothing done on the zones reads as it did
+## before N6).
+func _lands_saved() -> Dictionary:
+	var out: Dictionary = {String(homestead_rules().area): homestead().land.to_dict()}
+	for area: StringName in zone_rules().areas():
+		if _lands.has(area) and not _lands[area].is_untouched():
+			out[String(area)] = _lands[area].to_dict()
+	# The chests that stand on the land (N7), by map and cell, each written only when it holds
+	# something: "chests": { "x,y": [stacks] }.
+	for key: StringName in _room_stores:
+		var parts: PackedStringArray = String(key).split("/")
+		if not String(key).begins_with(LAND_CHEST) or parts.size() != 3 or _room_stores[key].used_slots() <= 0 or not out.has(parts[1]):
+			continue
+		if not (out[parts[1]] as Dictionary).has("chests"):
+			out[parts[1]]["chests"] = {}
+		out[parts[1]]["chests"][parts[2]] = _room_stores[key].to_list()
+	return out
 
 
 ## Sets one `item_id` (a placeable he carries) down in `cell` of `area`: it leaves the pack
-## and lies or stands there, as its data says (Placement). Whether it fits the ground is the
-## area's to ask first (Placement.why_not: build mode does); here it is refused only off his
-## land, for what he hasn't got or can't be set down, and where a thing of its layer is
-## already. Returns whether it was set down.
+## and lies or stands there, as its data says (Placement). Since N7 `area` may be his own land
+## or a map with a zone. Whether it fits the ground (and, on a zone map, whether the cell is in
+## the zone) is the area's to ask first (Placement.why_not: build mode does); here it is refused
+## only on a map that keeps no land, for what he hasn't got or can't be set down, where a thing
+## of its layer is already, and on a map that holds all it can (most_things). Returns whether it
+## was set down.
 func set_down(area: StringName, cell: Vector2i, item_id: StringName) -> bool:
 	var layer: StringName = Placement.layer_of(DataRegistry.get_item(item_id))
-	if not homestead_rules().is_land(area) or layer == &"" or item_count(item_id) <= 0:
+	var land: Land = land_of(area)
+	if land == null or layer == &"" or item_count(item_id) <= 0 or is_land_full(area):
 		return false
-	if not homestead().set_down(cell, layer, item_id):
+	if not land.set_down(cell, layer, item_id):
 		return false
 	add_item(item_id, -1)
-	EventBus.homestead_changed.emit()
+	_land_changed(area)
 	return true
 
 
+## The most things that may be set down on `area`, lying and standing together (N7): a zone
+## map's limit (data/rules/zones.json: "most_things", or the map's own number in "most_by_area",
+## N8), or 0 for no limit (his own land, as ever).
+func most_things(area: StringName) -> int:
+	return zone_rules().most_things(area) if zone_rules().has_zone(area) and not homestead_rules().is_land(area) else 0
+
+
+## Whether `area` holds all the things it may (most_things): nothing more can be set down there
+## until something is taken up. Never, on his own land.
+func is_land_full(area: StringName) -> bool:
+	var most: int = most_things(area)
+	var land: Land = land_of(area)
+	return most > 0 and land != null and land.placed_count() >= most
+
+
+## The key of the chest that stands in `cell` of `area` (N7: a Field Chest keeps its things
+## where it stands), for store(), store_put(), store_take() and StoreMenu.open().
+static func chest_key(area: StringName, cell: Vector2i) -> StringName:
+	return StringName("%s%s/%s" % [LAND_CHEST, area, Farm.key(cell)])
+
+
+## Whether a chest stands in `cell` of `area` with something in it (N7): it can't be taken up
+## or lifted until it is emptied.
+func chest_holds(area: StringName, cell: Vector2i) -> bool:
+	var key: StringName = chest_key(area, cell)
+	return _room_stores.has(key) and _room_stores[key].used_slots() > 0
+
+
 ## Why what is on `layer` (Placement.LYING or STANDING) in `cell` of `area` can't be taken up,
-## in Placement's words: nothing is there, or the pack has no room for it. "" if it can.
+## in Placement's words: nothing is there, it is a chest with things in it, or the pack has no
+## room for it. "" if it can.
 func why_not_take_up(area: StringName, cell: Vector2i, layer: StringName) -> String:
-	var item_id: StringName = homestead().thing_at(cell, layer) if homestead_rules().is_land(area) else &""
+	var land: Land = land_of(area)
+	var item_id: StringName = land.thing_at(cell, layer) if land != null else &""
 	if item_id == &"":
 		return Placement.NOTHING_WORDS
+	if layer == Placement.STANDING and chest_holds(area, cell):
+		return Placement.CHEST_HOLDS_WORDS
 	if not has_room_for(item_id):
 		return Placement.NO_ROOM_WORDS % str(DataRegistry.get_item(item_id).get("name", item_id))
 	return ""
@@ -770,25 +1115,27 @@ func why_not_take_up(area: StringName, cell: Vector2i, layer: StringName) -> Str
 
 ## Takes up what is on `layer` in `cell` of `area` and puts its item back in the pack (a grown
 ## tree gives back its sapling: it is the sapling's item that stands there). A full pack
-## refuses, and the thing stays where it is. Returns the item taken up, or &"" if none was.
+## refuses, and so does a chest with things in it: the thing stays where it is. Returns the
+## item taken up, or &"" if none was.
 func take_up(area: StringName, cell: Vector2i, layer: StringName) -> StringName:
 	if not why_not_take_up(area, cell, layer).is_empty():
 		return &""
-	var item_id: StringName = homestead().take_up(cell, layer)
+	var item_id: StringName = land_of(area).take_up(cell, layer)
 	add_item(item_id, 1)
-	EventBus.homestead_changed.emit()
+	_land_changed(area)
 	return item_id
 
 
 ## Moves what is on `layer` in cell `from` of `area` to cell `to`, as it is (the hand of build
 ## mode: a sapling keeps its mornings, and a grown tree stays a tree). Nothing goes through
 ## the pack, so a full one is no hindrance. Whether it fits the ground at `to` is the area's to
-## ask first (Placement.why_not). Returns whether it moved: never off his land, with nothing
-## to move, or onto a thing of its layer.
+## ask first (Placement.why_not). Returns whether it moved: never on a map that keeps no land,
+## with nothing to move, onto a thing of its layer, or a chest with things in it (N7).
 func move_placed(area: StringName, from: Vector2i, to: Vector2i, layer: StringName) -> bool:
-	if not homestead_rules().is_land(area) or not homestead().move(from, to, layer):
+	var land: Land = land_of(area)
+	if land == null or (layer == Placement.STANDING and chest_holds(area, from)) or not land.move(from, to, layer):
 		return false
-	EventBus.homestead_changed.emit()
+	_land_changed(area)
 	return true
 
 
@@ -1185,11 +1532,21 @@ func mine_roll(area: StringName, cells: Array[Vector2i], open: Array[Vector2i] =
 func start_next_day() -> void:
 	day += 1
 	minute = float(day_clock().starts)
+	# A night dries him out a little, nobody has eaten yet today, and the shops' shelves are
+	# stocked again (N4).
+	set_thirst(thirst_rules().after_night(thirst))
+	ate_today = false
+	shop_bought.clear()
+	shop_day = day
 	farm().new_day(Crops.days_by_id(DataRegistry.entries(&"crops")))
 	EventBus.farm_changed.emit()
 	# A sapling on his land is a morning older (the Homestead): no water needed. A site set
 	# down yesterday stands this morning, and an upgrade bought yesterday is finished.
 	var grew: bool = homestead().grow(growing_things())
+	# ...and on a map with a zone, where he may plant one since N7.
+	for zone_area: StringName in _lands:
+		if _lands[zone_area].grow(growing_things()):
+			EventBus.land_changed.emit(zone_area)
 	# The herd is fed (pasture, then hay) and comes nearer its eggs, fleeces and pails.
 	_herd_morning()
 	var finished: Array[Dictionary] = homestead().finished_on(day)
@@ -1205,10 +1562,13 @@ func start_next_day() -> void:
 
 
 ## The hero sleeps in his bed (GDD §6): the next day begins, and he wakes with full hearts and
-## full energy. Whoever runs the area saves the game.
+## full energy; if he ate nothing the day before, with only the rules' share of his energy
+## (N4: slept_hungry says so). Whoever runs the area saves the game.
 func sleep() -> void:
+	var ate: bool = ate_today
 	start_next_day()
-	set_energy(max_energy())
+	slept_hungry = not ate
+	set_energy(energy_rules().slept_energy(ate))
 	set_health(max_health())
 	EventBus.slept.emit(day)
 
@@ -1367,10 +1727,11 @@ func buy(ware: Dictionary) -> String:
 	if Shop.is_animal(ware):
 		return buy_animal(StringName(str(ware["animal"])), int(ware.get("price", 0)))
 	var item_id: StringName = StringName(str(ware.get("item", "")))
-	var why_not: String = Shop.why_not_buy(ware, item_count(COIN), item_count(item_id), DataRegistry.get_item(item_id))
+	var why_not: String = Shop.why_not_buy(ware, item_count(COIN), item_count(item_id), DataRegistry.get_item(item_id), bought_today(ware))
 	if why_not.is_empty():
 		add_item(COIN, -int(ware.get("price", 0)))
 		add_item(item_id, int(ware.get("count", 1)))
+		_count_deal(ware)
 	return why_not
 
 
@@ -1501,6 +1862,9 @@ func drop_item(item_id: StringName, area: StringName, cell: Vector2i) -> int:
 	if count <= 0 or not PackList.why_not_drop(item).is_empty():
 		return 0
 	add_item(item_id, -count)
+	# Water is poured out, not set down (N4): nothing lies where he stood.
+	if PackList.is_poured(item):
+		return count
 	var holds: String = PackList.holds(item)
 	if not holds.is_empty() and not _carries_a_tool_holding(holds):
 		add_item(StringName(holds), -item_count(StringName(holds)))
@@ -1548,6 +1912,12 @@ func clear() -> void:
 	day = 1
 	minute = float(day_clock().starts)
 	energy = 0.0
+	thirst = max_thirst()
+	ate_today = false
+	slept_hungry = false
+	searched.clear()
+	shop_bought.clear()
+	shop_day = 0
 	arrival_notice = ""
 	_farm = null
 	_mine = null
@@ -1556,6 +1926,7 @@ func clear() -> void:
 	_room_furnaces.clear()
 	_room_stores.clear()
 	_homestead = null
+	_lands.clear()
 	morning_news.clear()
 	found.clear()
 	flags.clear()
@@ -1579,6 +1950,7 @@ func to_dict() -> Dictionary:
 		stacks.append({"id": String(stack["id"]), "count": int(stack["count"])})
 	return {
 		"version": SAVE_VERSION,
+		"game": GAME_MARK,
 		"hearts_max": hearts_max,
 		"health": health,
 		"heart_pieces": heart_pieces,
@@ -1586,6 +1958,10 @@ func to_dict() -> Dictionary:
 		"day": day,
 		"minute": snappedf(minute, 0.01),
 		"energy": snappedf(energy, 0.01),
+		"thirst": snappedf(thirst, 0.01),
+		"ate": ate_today,
+		"searched": _json_safe(searched),
+		"shops": {"day": shop_day, "bought": shop_bought.duplicate(true)},
 		"flags": _json_safe(flags),
 		"flag_days": _json_safe(flag_days),
 		"quests": _json_safe(quests),
@@ -1598,6 +1974,7 @@ func to_dict() -> Dictionary:
 		"farm": farm().to_dict(),
 		"mine": mine().to_dict(),
 		"home": {"furnace": furnace().to_dict(), "chest": store().to_list()},
+		"land": _lands_saved(),
 		"homestead": _homestead_saved(),
 		"found": _found_list(),
 		"skills": _json_safe(skill_points),
@@ -1622,6 +1999,7 @@ func condition_state() -> Dictionary:
 		"quests": _json_safe(quests),
 		"inventory": stacks,
 		"friends": _json_safe(friends),
+		"found": _found_list(),
 	}
 
 
@@ -1636,6 +2014,25 @@ func from_dict(data: Dictionary) -> void:
 	day = maxi(int(data.get("day", 1)), 1)
 	minute = clampf(float(data.get("minute", day_clock().starts)), float(day_clock().starts), float(day_clock().ends))
 	energy = clampf(float(data.get("energy", max_energy())), 0.0, max_energy())
+	# Thirst, the day's eating, what was searched and what the shops sold today (N4), each read
+	# with a default: a save without them has drunk, eaten, searched nothing and bought nothing.
+	thirst = thirst_rules().kept(float(data["thirst"])) if _is_number(data.get("thirst")) else max_thirst()
+	ate_today = bool(data["ate"]) if typeof(data.get("ate")) == TYPE_BOOL else true
+	var src_searched: Dictionary = _dictionary(data.get("searched"))
+	for key: Variant in src_searched:
+		if _is_number(src_searched[key]) and int(src_searched[key]) >= 1:
+			searched[str(key)] = int(src_searched[key])
+	var src_shops: Dictionary = _dictionary(data.get("shops"))
+	shop_day = int(src_shops["day"]) if _is_number(src_shops.get("day")) else 0
+	var src_bought: Dictionary = _dictionary(src_shops.get("bought"))
+	for shop_id: Variant in src_bought:
+		var deals: Dictionary = {}
+		var src_deals: Dictionary = _dictionary(src_bought[shop_id])
+		for item_id: Variant in src_deals:
+			if _is_number(src_deals[item_id]) and int(src_deals[item_id]) >= 1:
+				deals[str(item_id)] = int(src_deals[item_id])
+		if not deals.is_empty():
+			shop_bought[str(shop_id)] = deals
 	# Every section is read as what it should be: one of the wrong shape (a save that is JSON but
 	# damaged) is taken as empty, never as a script error halfway through a load.
 	var src_flags: Dictionary = _dictionary(data.get("flags"))
@@ -1696,10 +2093,24 @@ func from_dict(data: Dictionary) -> void:
 	_furnace.load_saved(home.get("furnace"))
 	_store = null
 	store().load_saved(home.get("chest"), func(item_id: String) -> int: return Inventory.capacity(DataRegistry.get_item(StringName(item_id))))
-	homestead().load_saved(data.get("homestead"), func(item_id: String) -> StringName: return Placement.layer_of(DataRegistry.get_item(StringName(item_id))),
+	# The land's cells (what he cleared, what lies and stands) are the section `land`, by area
+	# (N4); the homestead's own things are still `homestead`. Homestead takes both as one.
+	var saved_home: Dictionary = _dictionary(data.get("homestead")).duplicate()
+	var saved_land: Dictionary = _dictionary(_dictionary(data.get("land")).get(String(homestead_rules().area)))
+	for layer: String in ["cleared", "lying", "standing"]:
+		if saved_land.has(layer):
+			saved_home[layer] = saved_land[layer]
+	homestead().load_saved(saved_home, func(item_id: String) -> StringName: return Placement.layer_of(DataRegistry.get_item(StringName(item_id))),
 		func(building: String) -> bool: return DataRegistry.has_entry(&"buildings", StringName(building)),
 		func(kind: String) -> bool: return DataRegistry.has_entry(&"animals", StringName(kind)))
+	# The zone maps' lands (N6): each read where the save has one; a save from before them has
+	# done nothing there.
+	for area: StringName in zone_rules().areas():
+		var saved_zone: Variant = _dictionary(data.get("land")).get(String(area))
+		if typeof(saved_zone) == TYPE_DICTIONARY and not homestead_rules().is_land(area):
+			land_of(area).load_saved(saved_zone, func(item_id: String) -> StringName: return Placement.layer_of(DataRegistry.get_item(StringName(item_id))))
 	_load_rooms(_dictionary(data.get("homestead")))
+	_load_land_chests(_dictionary(data.get("land")))
 	# The silo holds so much hay and no more, whatever a save says.
 	homestead().hay = mini(homestead().hay, _most_hay())
 	# A save from before phase 5 has its buildings and none of their flags.
@@ -1755,11 +2166,12 @@ func _most_hay() -> int:
 	return most
 
 
-## The save's section `homestead`: what Homestead keeps, and (the Homestead, phase 3) the
-## furnaces and chests of buildings' rooms, by key: "furnaces": { "shed": {...} }, "chests": {
-## "shed_a": [...] }, each written only when one holds something.
+## The save's section `homestead`: what Homestead keeps of its own (its buildings, hay and
+## animals; the cells he cleared and what he set down are the section `land` since N4), and
+## (the Homestead, phase 3) the furnaces and chests of buildings' rooms, by key: "furnaces": {
+## "shed": {...} }, "chests": { "shed_a": [...] }, each written only when one holds something.
 func _homestead_saved() -> Dictionary:
-	var out: Dictionary = homestead().to_dict()
+	var out: Dictionary = homestead().own_dict()
 	var furnaces: Dictionary = {}
 	for key: StringName in _room_furnaces:
 		if not _room_furnaces[key].is_empty():
@@ -1768,7 +2180,8 @@ func _homestead_saved() -> Dictionary:
 		out["furnaces"] = furnaces
 	var chests: Dictionary = {}
 	for key: StringName in _room_stores:
-		if _room_stores[key].used_slots() > 0:
+		# A chest that stands on the land (N7) is kept with its land, not here.
+		if _room_stores[key].used_slots() > 0 and not String(key).begins_with(LAND_CHEST):
 			chests[String(key)] = _room_stores[key].to_list()
 	if not chests.is_empty():
 		out["chests"] = chests
@@ -1786,6 +2199,23 @@ func _load_rooms(saved: Dictionary) -> void:
 		store(StringName(str(key))).load_saved(chests[key], func(item_id: String) -> int: return Inventory.capacity(DataRegistry.get_item(StringName(item_id))))
 
 
+## Takes up the chests that stand on the land from a saved `land` section (N7; none in a save
+## from before them): each area's "chests" by cell. One in a cell where no chest stands (no
+## standing thing whose use is to store) is left out.
+func _load_land_chests(saved: Dictionary) -> void:
+	for area_key: Variant in saved:
+		var area: StringName = StringName(str(area_key))
+		var land: Land = land_of(area)
+		var chests: Dictionary = _dictionary(_dictionary(saved[area_key]).get("chests"))
+		if land == null:
+			continue
+		for cell_key: Variant in chests:
+			var cell: Vector2i = Farm.cell_of(str(cell_key))
+			if Placement.use_of(DataRegistry.get_item(land.standing_at(cell))) != Placement.USE_STORE:
+				continue
+			store(chest_key(area, cell)).load_saved(chests[cell_key], func(item_id: String) -> int: return Inventory.capacity(DataRegistry.get_item(StringName(item_id))))
+
+
 ## The ids of what he has found, in order, for a save.
 func _found_list() -> Array:
 	var out: Array = []
@@ -1793,6 +2223,10 @@ func _found_list() -> Array:
 		out.append(String(id))
 	out.sort()
 	return out
+
+
+static func _is_number(value: Variant) -> bool:
+	return typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT
 
 
 ## `value` if it is a Dictionary, else an empty one (a section missing from a save).

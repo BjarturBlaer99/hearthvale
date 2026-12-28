@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## The Homestead's two favours (phase 5, step 5a), both at three marks: Tilda asks for six eggs
-## ("Market Day"; 50 coins and 2 Carrot Cakes) and Farmer Oda for a coop standing on the farm
+## ("Trade Day"; 50 coins and 2 Carrot Cakes) and Farmer Oda for a coop standing on the farm
 ## ("A Roof for the Flock"; 60 coins and 5 hay). Tilda still teaches her carrot cake at two
 ## marks, and Oda still asks for his seed wheat at two: each of those comes first. Both favours
 ## are data (a quest and an opening and four nodes in the conversation); the coop's is asked of
@@ -38,7 +38,7 @@ func after_test() -> void:
 	GameState.clear()
 
 
-# --- Tilda: "Market Day" ----------------------------------------------------------------
+# --- Tilda: "Trade Day" ----------------------------------------------------------------
 
 func test_at_three_marks_tilda_asks_for_six_eggs_and_the_favour_can_be_put_off_taken_and_finished() -> void:
 	var start_text: String = _start_text(&"tilda")
@@ -70,8 +70,8 @@ func test_at_three_marks_tilda_asks_for_six_eggs_and_the_favour_can_be_put_off_t
 	_say(shop, "I'll bring them.")
 	assert_that(Quests.runner.status(&"market_day")).is_equal(QuestState.ACTIVE)
 	assert_that(Quests.runner.stage(&"market_day")).is_equal(&"bring")
-	assert_str(Quests.runner.title(&"market_day")).is_equal("Market Day")
-	assert_array(Array(shop.hud.notice_lines())).contains(["New quest: Market Day"])
+	assert_str(Quests.runner.title(&"market_day")).is_equal("Trade Day")
+	assert_array(Array(shop.hud.notice_lines())).contains(["New quest: Trade Day"])
 	assert_array(_done(&"market_day")).is_equal([false, false])
 	_end(shop)
 	# Five eggs: only the reminder.
@@ -91,7 +91,7 @@ func test_at_three_marks_tilda_asks_for_six_eggs_and_the_favour_can_be_put_off_t
 	_say(shop, "Six eggs, Tilda.")
 	assert_int(GameState.item_count(&"egg")).is_equal(1)
 	assert_that(Quests.runner.status(&"market_day")).is_equal(QuestState.COMPLETE)
-	assert_array(Array(shop.hud.notice_lines())).contains(["Quest complete: Market Day"])
+	assert_array(Array(shop.hud.notice_lines())).contains(["Quest complete: Trade Day"])
 	assert_int(GameState.item_count(&"coin")).is_equal(50)
 	assert_int(GameState.item_count(&"carrot_cake")).is_equal(2)
 	_end(shop)
@@ -330,7 +330,7 @@ func test_a_full_pack_loses_nothing_of_either_reward() -> void:
 func test_both_are_quests_of_the_favours_shape_and_the_game_has_thirteen() -> void:
 	assert_int(DataRegistry.ids(&"quests").size()).is_equal(13)
 	var plan: Dictionary = {
-		&"market_day": ["Market Day", "tilda", "bring", {&"coin": 50, &"carrot_cake": 2}],
+		&"market_day": ["Trade Day", "tilda", "bring", {&"coin": 50, &"carrot_cake": 2}],
 		&"a_roof_for_the_flock": ["A Roof for the Flock", "farmer_oda", "build", {&"coin": 60, &"hay": 5}],
 	}
 	for quest_id: StringName in plan:

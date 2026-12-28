@@ -1,6 +1,6 @@
 {
   "id": "bat",
-  "name": "Bat",
+  "name": "Lampmoth",
   "behaviour": "flier",
   "health": 1,
   "speed": 60,

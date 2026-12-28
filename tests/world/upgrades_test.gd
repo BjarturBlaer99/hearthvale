@@ -63,11 +63,13 @@ func test_every_upgrade_is_made_from_the_tool_before_it() -> void:
 	assert_dict(DataRegistry.get_crafting(&"miners_lantern")["unlock"]).is_equal({"found": "crystal"})
 	# The whole list, in the workbench's order (cloth and the wool blanket since the Homestead's
 	# phase 4: tests/world/animal_products_test.gd; the axes since the icons-axe-bar plan's A2;
-	# the Ember tools since the lava cavern plan's step 2: tests/world/ember_ore_test.gd).
+	# the Ember tools since the lava cavern plan's step 2: tests/world/ember_ore_test.gd; the
+	# shovel since the wasteland pivot's N6: tests/world/digging_test.gd; the scavenged weapons and
+	# their arrows since N9: tests/world/scavenged_weapons_test.gd).
 	var all: Array = Crafting.of_tab(Crafting.of_station(DataRegistry.entries(&"crafting"), Crafting.WORKBENCH), Crafting.TAB_MAKE).map(func(recipe: Dictionary) -> String: return str(recipe["id"]))
 	assert_array(all).is_equal(["furnace", "chest", "bombs", "sprinkler", "copper_hoe", "copper_watering_can", "copper_pickaxe",
 		"iron_hoe", "iron_watering_can", "iron_pickaxe", "miners_lantern", "rug", "lamp", "cloth", "wool_blanket", "copper_axe", "iron_axe",
-		"ember_hoe", "ember_watering_can", "ember_pickaxe"])
+		"ember_hoe", "ember_watering_can", "ember_pickaxe", "shovel", "plough_blade", "harrow_pike", "spring_bow", "shard_arrows"])
 	assert_array(Array(DataRegistry.errors)).is_empty()
 
 

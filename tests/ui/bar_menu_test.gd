@@ -193,7 +193,7 @@ func test_leaving_keeps_the_arrangement_the_bar_shows_it_and_the_save_keeps_it()
 	assert_that(GameState.equipped).override_failure_message("round from the end to the bombs").is_equal(&"bomb")
 	# Saved and loaded, still version 6.
 	assert_int(SaveSystem.save_game()).is_equal(OK)
-	assert_int(int(GameState.to_dict()["version"])).is_equal(6)
+	assert_int(int(GameState.to_dict()["version"])).is_equal(7)
 	GameState.clear()
 	assert_int(SaveSystem.load_game()).is_equal(OK)
 	assert_array(GameState.bar).is_equal(["bomb", "", "watering_can", HandBar.SWORD, "", "hoe"])

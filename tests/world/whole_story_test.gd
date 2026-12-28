@@ -63,11 +63,11 @@ func test_a_new_game_runs_through_every_gate_to_the_endings_lines() -> void:
 	assert_str(Steps.walk_until_travel(wood, Vector2.UP, 90)).override_failure_message("the keep's gate is chained").is_equal("")
 	var house: AreaController = _load(ELDER_HOUSE)
 	_talk(house, "Bram")
-	assert_str(house.hud.dialogue.shown_text()).contains("Welcome to Hearthvale")
+	assert_str(house.hud.dialogue.shown_text()).contains("the empty steading")
 	_end(house)
 	# The farmhouse: what lies inside the door.
 	var home: AreaController = _load(HOME)
-	for found: String in ["Hoe", "WateringCan", "TurnipSeeds"]:
+	for found: String in ["Flask", "Hoe", "WateringCan", "TurnipSeeds"]:
 		home.player.motor.place((home.interactables.get_node(NodePath(found)) as ItemPickup).cell())
 		assert_bool(home.interact()).is_true()
 	assert_that(Quests.runner.stage(QUEST)).is_equal(&"plant")
@@ -84,13 +84,17 @@ func test_a_new_game_runs_through_every_gate_to_the_endings_lines() -> void:
 		GameState.equip(&"turnip_seeds")
 		assert_bool(farm.use_hand()).is_true()
 		_rest(farm)
-	assert_that(Quests.runner.stage(QUEST)).override_failure_message("the first seed is in").is_equal(&"bram")
+	assert_that(Quests.runner.stage(QUEST)).override_failure_message("the first seed is in: the guide begins").is_equal(&"water")
 	_water_the_plot()
+	# The guide's five steps (N10; walked one by one in tests/world/new_story_test.gd): sweet
+	# water, scrap, clay, a watch fire and the gleaners' camp.
+	Steps.past_the_guide()
+	assert_that(Quests.runner.stage(QUEST)).is_equal(&"bram")
 	# Elder Bram speaks of the keep now, and his promise unchains its gate.
 	house = _load(ELDER_HOUSE)
 	_talk(house, "Bram")
-	_say(house, "What lights?")
-	_say(house, "I'll keep watch.")
+	_say(house, "What lamp?")
+	_say(house, "I'll go.")
 	_end(house)
 	assert_that(Quests.runner.stage(QUEST)).is_equal(&"keep")
 	GameState.go_to(&"old_wood", &"keep_gate")
@@ -188,7 +192,7 @@ func test_a_new_game_runs_through_every_gate_to_the_endings_lines() -> void:
 	assert_that(Quests.runner.status(QUEST)).is_equal(QuestState.COMPLETE)
 	GameState.set_flag(EndingSummary.FINISHED_FLAG, true)
 	assert_array(Array(EndingScreen.summary_lines()).slice(1)).is_equal([
-		"Hearts   3", "Quests finished   2 of 13", "Days   6", "Crops grown   5", "Friends   1 of 8",
+		"Hearts   3", "Quests finished   2 of 13", "Days   6", "Crops grown   5", "Friends   1 of 11",
 	])
 	# What was said on the way, each once.
 	assert_array(_notices).is_equal([

@@ -4,9 +4,10 @@ extends RefCounted
 ## tools and the area scripts so atlas coordinates live in one place.
 ##
 ## Atlas rows (16 px tiles, 8 columns):
-##   0 ground by height 0-7: grass that turns to rock as it rises
+##   0 ground by height 0-7: dry earth that turns to rock as it rises (it was grass until the
+##     wasteland pivot's N2, 2026-12-16; the code and the data still call this ground "grass")
 ##   1 stairs by height 0-7: stone steps (a ramp: walk up or down one level)
-##   2 dirt path by height 0-7
+##   2 the old road by height 0-7 (a dirt path until N2): packed grey-brown earth and flat stones
 ##   3 solid things outdoors: tree, rock, wall, red roof, blue roof, water, fence, stone
 ##   4 walkable floors at height 0: door (in a house wall), wooden floor, rug, doormat, dungeon
 ##     floor, stairway (down into a dungeon, or up out of it), and a pit (plain, and with the
@@ -16,7 +17,7 @@ extends RefCounted
 ##     yellow, blue), a grass tuft, pebbles, mushrooms, a vegetable patch, lily pads
 ##   7 details of solid things, chosen by build_maps.gd: roof ridge and eaves (red and blue),
 ##     a wall with a window
-##   8 solid ground by height 0-7: looks like grass, can't be entered; trees, rocks, fences and
+##   8 solid ground by height 0-7: looks like row 0, can't be entered; trees, rocks, fences and
 ##     the well stand on it
 ##   9 props for the Decor layer (see-through): tree, rock, fence, and the well's four quarters
 ##  10 raised dungeon floor ("ledge") by height 0-7: flagstones for platforms and walkways
@@ -226,14 +227,15 @@ const PROP_DECOR_KINDS: Array[String] = ["bucket", "laundry"]
 const MARKER_KINDS: Array[String] = ["grass", "pot", "chicken", "butterfly", "firefly", "rock", "branch", "stump"]
 ## The markers of what stands on the hero's land to be cleared (the Homestead), in atlas order
 ## on a row of their own: the first row of markers is full.
-const LAND_MARKER_KINDS: Array[String] = ["weeds", "bush", "log", "farm_stump", "boulder", "great_boulder", "meadow_grass"]
+## The row's last cell is the old timber of the maps with a zone (the wasteland pivot, N6).
+const LAND_MARKER_KINDS: Array[String] = ["weeds", "bush", "log", "farm_stump", "boulder", "great_boulder", "meadow_grass", "timber"]
 ## The marker a rock of the quarry grows from (the area makes a Rock of it), and a plain rock
 ## of the hero's land.
 const ROCK_MARKER: String = "rock"
 ## Every marker the area makes a Rock of: the land's boulders say their kind by their marker.
 const ROCK_MARKERS: Array[String] = ["rock", "boulder", "great_boulder"]
 ## Markers that become breakables (the rest become critters).
-const BREAKABLE_MARKERS: Array[String] = ["grass", "pot", "branch", "stump", "weeds", "bush", "log", "farm_stump", "meadow_grass"]
+const BREAKABLE_MARKERS: Array[String] = ["grass", "pot", "branch", "stump", "weeds", "bush", "log", "farm_stump", "meadow_grass", "timber"]
 ## Water's animation: frames, and how long each shows (seconds).
 const WATER_FRAMES: int = 4
 const WATER_FRAME_TIME: float = 0.4
@@ -286,7 +288,11 @@ const DETAIL_KINDS: Array[String] = ["roof_top", "roof_eave", "roof_blue_top", "
 const DETAIL_HEIGHTS: Array[int] = [3, 3, 3, 3, 3]
 
 ## Props drawn on the Decor layer over solid ground (so they sit on grass of any height).
-const PROP_KINDS: Array[String] = ["prop_tree", "prop_rock", "prop_fence", "well_nw", "well_ne", "well_sw", "well_se"]
+## The last is a lamp post that no longer burns (N5): the area puts it in the place of a map's
+## "prop_lamp" wherever the lamps are dead (LampRules, Ambience.darken_lamps).
+const PROP_KINDS: Array[String] = ["prop_tree", "prop_rock", "prop_fence", "well_nw", "well_ne", "well_sw", "well_se", "prop_lamp_dead"]
+const LAMP_LIT: String = "prop_lamp"
+const LAMP_DEAD: String = "prop_lamp_dead"
 ## Map kinds that become solid ground plus a prop: block kind -> prop (or the "well" 2x2).
 const PROP_BLOCKS: Dictionary = {
 	"tree": "prop_tree", "cherry": "prop_cherry", "rock": "prop_rock", "fence": "prop_fence", "well": "well",
@@ -302,22 +308,22 @@ const DATA_RAMP: String = "ramp"
 const DATA_SOLID: String = "solid"
 
 ## The ground's colour at each height: the plain colour of its tile, which is most of it (the
-## PixelLab art plan, phase D: PixelLab's quiet grass, its tufts left to the ground details). Its
-## green in the meadow, a little lighter on each rise; above them, where no map goes, it turns
-## olive, then sand and pale stone. Each height's tile is the meadow's with every colour brought
+## PixelLab art plan, phase D: a quiet grain, the tufts left to the ground details). Since the
+## wasteland pivot's N2 (2026-12-16) it is dry earth: sandy in the valley, a little paler on each
+## rise; above them, where no map goes, it turns to sand and pale stone. Each height's tile is the meadow's with every colour brought
 ## by the same ratio, which GroundDetail.tint_of() gives the details on a rise.
 const GROUND_COLORS: Array[Color] = [
-	Color("8bc74c"),
-	Color("9cd54e"),
-	Color("afe056"),
-	Color("cad45f"),
-	Color("dec47b"),
-	Color("ebcc90"),
-	Color("f6d7a6"),
-	Color("fde4b9"),
+	Color("dbae76"),
+	Color("e4b77f"),
+	Color("eec087"),
+	Color("ebc69a"),
+	Color("dec58f"),
+	Color("e8cea1"),
+	Color("f2d9b5"),
+	Color("f9e6c7"),
 ]
-const STAIRS_COLOR: Color = Color("9f9183")
-const PATH_COLOR: Color = Color("dea05e")
+const STAIRS_COLOR: Color = Color("a9937a")
+const PATH_COLOR: Color = Color("9c8468")
 
 
 ## Atlas coordinates for a kind of tile: "ground", "stairs" or "path" at `height`, or a

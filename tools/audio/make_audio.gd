@@ -4,10 +4,11 @@ extends SceneTree
 ##   godot --headless --path . -s res://tools/audio/make_audio.gd [-- <id> ...]
 ##   godot --headless --path . --import
 ## Effects go to audio/sfx/<id>.wav, songs to audio/music/<id>.wav (22050 Hz, mono, 16-bit).
-## The songs are original: short loops, one per kind of place plus the boss. Since the music
-## plan (2026-12-01) the game plays xDeviruchi's pack where its files are here (Audio,
-## data/rules/music.json), and these songs where they aren't. This tool writes only the files
-## named here, never in the pack's folder.
+## The songs are original: loops, one per kind of place plus the boss. Seven of them are the
+## wasteland's own (N11: "loops": true, made by Synth.loop_song()) and are what the game plays;
+## for the others it plays xDeviruchi's pack where its files are here (Audio,
+## data/rules/music.json), and these where they aren't. This tool writes only the files named
+## here, never in the pack's folder.
 
 const SFX_DIR: String = "res://audio/sfx"
 const MUSIC_DIR: String = "res://audio/music"
@@ -24,45 +25,200 @@ const SFX: Array[String] = [
 	"set_down", "take_up", "built",
 	"cluck", "bleat", "low",
 	"charger_paw", "charger_rush", "charger_crash",
+	"drink", "search",
 ]
 
-## Each song: tempo, bars (4/4; every track must last bars x 8 eighths), and its tracks.
+## Each song: tempo, bars (4/4; every track must last bars x 8 eighths), and its tracks. One
+## that "loops" may also have "wind", "swells", "echo" and "level" (Synth.loop_song()).
 const SONGS: Dictionary = {
-	# Warm and easy, F major: | F | C | Dm | Bb | F | C | Bb C | F |
-	"village": {"bpm": 100, "bars": 8, "tracks": [
-		{"wave": "square", "duty": 0.25, "volume": 0.20, "notes":
-			"A4:2 C5:2 F5:3 E5:1 D5:2 C5:2 G4:4 A4:2 D5:2 F5:3 E5:1 D5:4 R:2 C5:2 " +
-			"A4:2 C5:2 F5:2 A5:2 G5:3 F5:1 E5:2 C5:2 D5:2 F5:2 E5:2 G5:2 F5:6 R:2"},
-		{"wave": "triangle", "volume": 0.32, "notes":
-			"F2:4 C3:4 C2:4 G2:4 D2:4 A2:4 A#1:4 F2:4 F2:4 C3:4 C2:4 G2:4 A#1:4 C2:4 F2:4 F2:4"},
-		{"wave": "square", "duty": 0.5, "volume": 0.07, "notes":
-			"F4:1 A4:1 C5:1 A4:1 F4:1 A4:1 C5:1 A4:1 E4:1 G4:1 C5:1 G4:1 E4:1 G4:1 C5:1 G4:1 " +
-			"D4:1 F4:1 A4:1 F4:1 D4:1 F4:1 A4:1 F4:1 D4:1 F4:1 A#4:1 F4:1 D4:1 F4:1 A#4:1 F4:1 " +
-			"F4:1 A4:1 C5:1 A4:1 F4:1 A4:1 C5:1 A4:1 E4:1 G4:1 C5:1 G4:1 E4:1 G4:1 C5:1 G4:1 " +
-			"D4:1 F4:1 A#4:1 F4:1 E4:1 G4:1 C5:1 G4:1 F4:1 A4:1 C5:1 A4:1 F4:4"},
+	# The title: weary, and then hopeful. D minor with a lifted sixth, ending on D major. The
+	# hearth phrase (four notes rising, and a step back) is the first thing heard; it opens the
+	# village's tune and the steading's too, and lies in pieces over the Ploughlands.
+	"title": {"bpm": 76, "bars": 16, "loops": true, "wind": 0.05, "swells": 2, "echo": 0.3, "level": 0.2, "tracks": [
+		{"wave": "pluck", "ring": 2.6, "soft": 0.3, "volume": 0.57, "notes":
+			"D4:2 F4:2 A4:2 B4:2 A4:6 R:2 D5:3 C5:1 A#4:4 E4:2 G4:2 A4:4 " +
+			"F4:2 A#4:2 D5:3 C5:1 A4:6 R:2 G4:2 E4:2 G4:2 C5:2 A4:6 R:2 " +
+			"D4:2 F4:2 A4:2 B4:2 D5:6 B4:2 A#4:2 D5:2 F5:3 E5:1 E5:2 C5:2 G4:4 " +
+			"F4:2 A4:2 C5:2 D5:2 C5:6 A4:2 A#4:2 D5:2 C#5:2 E5:2 D5:4 F#4:2 R:2"},
+		{"wave": "reed", "volume": 0.07, "notes":
+			"F3+A3+D4:8 F3+A3+D4:8 F3+A#3+D4:8 E3+A3+C4:8 " +
+			"F3+A#3+D4:8 F3+A3+C4:8 E3+G3+C4:8 F3+A3+D4:8 " +
+			"F3+A3+D4:8 G3+B3+D4:8 F3+A#3+D4:8 E3+G3+C4:8 " +
+			"F3+A3+C4:8 F3+A3+C4:8 G3+A#3+D4:4 E3+A3+C#4:4 F#3+A3+D4:8"},
+		{"wave": "pluck", "ring": 3.0, "soft": 0.5, "volume": 0.34, "notes":
+			"D2:5 A2:3 D2:5 A2:3 A#1:5 F2:3 A1:5 E2:3 " +
+			"A#1:5 F2:3 F2:5 C3:3 C2:5 G2:3 D2:5 A2:3 " +
+			"D2:5 A2:3 G2:5 D3:3 A#1:5 F2:3 C2:5 G2:3 " +
+			"F2:5 C3:3 F2:5 C3:3 G2:4 A1:4 D2:5 A2:3"},
+		{"wave": "pluck", "ring": 1.8, "soft": 0.45, "volume": 0.12, "notes":
+			"A3:1 R:1 D4:1 R:1 F4:1 R:1 D4:1 R:1 A3:1 R:1 D4:1 R:1 F4:1 R:1 D4:1 R:1 A#3:1 R:1 D4:1 R:1 F4:1 R:1 D4:1 " +
+			"R:1 A3:1 R:1 C4:1 R:1 E4:1 R:1 C4:1 R:1 " +
+			"A#3:1 R:1 D4:1 R:1 F4:1 R:1 D4:1 R:1 A3:1 R:1 C4:1 R:1 F4:1 R:1 C4:1 R:1 C4:1 R:1 E4:1 R:1 G4:1 R:1 E4:1 " +
+			"R:1 A3:1 R:1 D4:1 R:1 F4:1 R:1 D4:1 R:1 " +
+			"A3:1 R:1 D4:1 R:1 F4:1 R:1 D4:1 R:1 B3:1 R:1 D4:1 R:1 G4:1 R:1 D4:1 R:1 A#3:1 R:1 D4:1 R:1 F4:1 R:1 D4:1 " +
+			"R:1 C4:1 R:1 E4:1 R:1 G4:1 R:1 E4:1 R:1 " +
+			"A3:1 R:1 C4:1 R:1 F4:1 R:1 C4:1 R:1 A3:1 R:1 C4:1 R:1 F4:1 R:1 C4:1 R:1 A#3:1 R:1 D4:1 R:1 A3:1 R:1 C#4:1 " +
+			"R:1 A3:1 R:1 D4:1 R:1 F#4:1 R:1 D4:1 R:1"},
+		{"wave": "drums", "volume": 0.16, "notes":
+			"I:8 R:8 R:8 R:8 " +
+			"I:8 R:8 R:8 R:8 " +
+			"I:8 R:8 R:8 R:8 " +
+			"I:8 R:8 R:8 R:8"},
 	]},
-	# Brisk and out on the road, G major, with drums: | G | D | Em | C | G | D | C D | G |
-	"countryside": {"bpm": 132, "bars": 8, "tracks": [
-		{"wave": "square", "duty": 0.25, "volume": 0.19, "notes":
-			"G4:1 B4:1 D5:2 D5:1 E5:1 D5:2 A4:2 D5:2 F#5:3 E5:1 E5:2 G5:2 B5:2 G5:2 E5:3 D5:1 C5:2 E5:2 " +
-			"D5:1 B4:1 G4:2 B4:1 D5:1 G5:2 F#5:2 E5:2 D5:2 A4:2 C5:2 E5:2 D5:2 F#5:2 G5:4 D5:2 B4:2"},
-		{"wave": "triangle", "volume": 0.32, "notes":
-			"G2:2 G2:2 G2:2 D2:2 D2:2 D2:2 D2:2 A1:2 E2:2 E2:2 E2:2 B1:2 C2:2 C2:2 C2:2 G1:2 " +
-			"G2:2 G2:2 G2:2 D2:2 D2:2 D2:2 D2:2 A1:2 C2:2 C2:2 D2:2 D2:2 G2:2 D2:2 G2:4"},
-		{"wave": "drums", "volume": 0.22, "notes":
-			"K:2 H:2 S:2 H:2 K:2 H:2 S:2 H:2 K:2 H:2 S:2 H:2 K:2 K:1 H:1 S:2 H:2 " +
-			"K:2 H:2 S:2 H:2 K:2 H:2 S:2 H:2 K:2 H:2 S:2 H:2 K:2 S:2 S:2 S:2"},
+	# The last village with its hearths lit: G major, plucked strings at an easy walk, a soft
+	# thud and brush for a beat, and iron being mended somewhere in the lanes.
+	"village": {"bpm": 96, "bars": 16, "loops": true, "echo": 0.22, "level": 0.225, "tracks": [
+		{"wave": "pluck", "ring": 1.9, "soft": 0.28, "volume": 0.54, "notes":
+			"G4:2 B4:2 D5:2 E5:2 D5:4 B4:2 G4:2 E5:3 D5:1 C5:2 E5:2 D5:2 A4:2 F#4:2 A4:2 " +
+			"G4:2 B4:2 E5:3 D5:1 C5:2 E5:2 G4:4 F#4:2 A4:2 D5:2 C5:2 B4:6 R:2 " +
+			"E5:2 G5:2 E5:2 C5:2 D5:4 B4:4 C5:2 E5:2 C5:2 A4:2 A4:2 F#4:2 A4:4 " +
+			"G4:2 B4:2 D5:2 E5:2 D5:2 G5:3 F#5:1 D5:2 E5:2 C5:2 A4:2 F#4:2 G4:6 R:2"},
+		{"wave": "reed", "volume": 0.05, "notes":
+			"G3+B3+D4:8 G3+B3+D4:8 E3+G3+C4:8 F#3+A3+D4:8 " +
+			"E3+G3+B3:8 E3+G3+C4:8 F#3+A3+D4:8 G3+B3+D4:8 " +
+			"E3+G3+C4:8 G3+B3+D4:8 E3+A3+C4:8 F#3+A3+D4:8 " +
+			"G3+B3+D4:8 G3+B3+D4:8 E3+A3+C4:4 F#3+A3+D4:4 G3+B3+D4:8"},
+		{"wave": "pluck", "ring": 2.2, "soft": 0.5, "volume": 0.34, "notes":
+			"G2:5 D3:3 G2:5 D3:3 C2:5 G2:3 D2:5 A2:3 " +
+			"E2:5 B2:3 C2:5 G2:3 D2:5 A2:3 G2:5 D3:3 " +
+			"C2:5 G2:3 G2:5 D3:3 A1:5 E2:3 D2:5 A2:3 " +
+			"G2:5 D3:3 G2:5 D3:3 A1:4 D2:4 G2:5 D3:3"},
+		{"wave": "pluck", "ring": 1.2, "soft": 0.42, "volume": 0.15, "notes":
+			"B3:1 D4:1 G4:1 D4:1 B4:1 D4:1 G4:1 D4:1 B3:1 D4:1 G4:1 D4:1 B4:1 D4:1 G4:1 D4:1 C4:1 E4:1 G4:1 E4:1 C5:1 " +
+			"E4:1 G4:1 E4:1 A3:1 D4:1 F#4:1 D4:1 A4:1 D4:1 F#4:1 D4:1 " +
+			"B3:1 E4:1 G4:1 E4:1 B4:1 E4:1 G4:1 E4:1 C4:1 E4:1 G4:1 E4:1 C5:1 E4:1 G4:1 E4:1 A3:1 D4:1 F#4:1 D4:1 A4:1 " +
+			"D4:1 F#4:1 D4:1 B3:1 D4:1 G4:1 D4:1 B4:1 D4:1 G4:1 D4:1 " +
+			"C4:1 E4:1 G4:1 E4:1 C5:1 E4:1 G4:1 E4:1 B3:1 D4:1 G4:1 D4:1 B4:1 D4:1 G4:1 D4:1 A3:1 C4:1 E4:1 C4:1 A4:1 " +
+			"C4:1 E4:1 C4:1 A3:1 D4:1 F#4:1 D4:1 A4:1 D4:1 F#4:1 D4:1 " +
+			"B3:1 D4:1 G4:1 D4:1 B4:1 D4:1 G4:1 D4:1 B3:1 D4:1 G4:1 D4:1 B4:1 D4:1 G4:1 D4:1 A3:1 C4:1 E4:1 C4:1 A3:1 " +
+			"D4:1 F#4:1 D4:1 B3:1 D4:1 G4:1 D4:1 B4:1 D4:1 G4:1 D4:1"},
+		{"wave": "drums", "volume": 0.15, "notes":
+			"T:4 C:4 T:3 T:1 C:4 T:4 C:4 T:3 T:1 C:4 " +
+			"T:4 C:4 T:3 T:1 C:4 T:4 C:4 T:3 T:1 C:4 " +
+			"T:4 C:4 T:3 T:1 C:4 T:4 C:4 T:3 T:1 C:4 " +
+			"T:4 C:4 T:3 T:1 C:4 T:4 C:4 T:2 I:2 I:4"},
 	]},
-	# Still and slow, A minor, for the open air after dark: | Am | F | C | G | Am | Dm | F G | Am |
-	"night": {"bpm": 72, "bars": 8, "tracks": [
-		{"wave": "triangle", "volume": 0.22, "notes":
-			"A4:4 C5:2 E5:2 D5:6 R:2 C5:4 A4:2 G4:2 A4:6 R:2 " +
-			"E5:4 D5:2 C5:2 D5:4 A4:4 G4:2 A4:2 C5:2 D5:2 A4:6 R:2"},
-		{"wave": "triangle", "volume": 0.26, "notes":
-			"A2:8 F2:8 C3:8 G2:8 A2:8 D2:8 F2:4 G2:4 A2:8"},
-		{"wave": "square", "duty": 0.125, "volume": 0.04, "notes":
-			"R:4 E6:1 R:3 R:4 A5:1 R:3 R:4 G5:1 R:3 R:4 D6:1 R:3 " +
-			"R:4 E6:1 R:3 R:4 F5:1 R:3 R:4 C6:1 R:3 R:4 E5:1 R:3"},
+	# The hero's own land by day: D major, unhurried, the hearth phrase over a slow bass and a
+	# broken chord, with no drums.
+	"homestead": {"bpm": 84, "bars": 16, "loops": true, "echo": 0.25, "level": 0.205, "tracks": [
+		{"wave": "pluck", "ring": 2.4, "soft": 0.36, "volume": 0.54, "notes":
+			"D4:2 F#4:2 A4:2 B4:2 A4:6 R:2 B4:3 A4:1 G4:2 B4:2 A4:4 F#4:2 R:2 " +
+			"F#4:2 B4:2 D5:3 C#5:1 B4:4 G4:4 E4:2 A4:2 C#5:2 B4:2 A4:6 R:2 " +
+			"D5:3 C#5:1 A4:2 F#4:2 B4:4 F#4:4 G4:2 B4:2 D5:2 E5:2 D5:6 R:2 " +
+			"E5:2 B4:2 G4:4 C#5:2 A4:2 E4:4 D4:2 F#4:2 A4:3 F#4:1 D4:6 R:2"},
+		{"wave": "reed", "volume": 0.055, "notes":
+			"F#3+A3+D4:8 F#3+A3+D4:8 G3+B3+D4:8 F#3+A3+D4:8 " +
+			"F#3+B3+D4:8 G3+B3+D4:8 E3+A3+C#4:8 E3+A3+C#4:8 " +
+			"F#3+A3+D4:8 F#3+B3+D4:8 G3+B3+D4:8 G3+B3+D4:8 " +
+			"E3+G3+B3:8 E3+A3+C#4:8 F#3+A3+D4:8 F#3+A3+D4:8"},
+		{"wave": "pluck", "ring": 3.2, "soft": 0.5, "volume": 0.32, "notes":
+			"D2:8 D2:8 G2:8 D2:8 " +
+			"B1:8 G2:8 A1:8 A1:8 " +
+			"D2:8 B1:8 G2:8 G2:8 " +
+			"E2:8 A1:8 D2:8 D2:8"},
+		{"wave": "pluck", "ring": 1.6, "soft": 0.45, "volume": 0.13, "notes":
+			"A3:1 R:1 D4:1 F#4:1 R:1 D4:1 R:1 F#4:1 A3:1 R:1 D4:1 F#4:1 R:1 D4:1 R:1 F#4:1 B3:1 R:1 D4:1 G4:1 R:1 D4:1 " +
+			"R:1 G4:1 A3:1 R:1 D4:1 F#4:1 R:1 D4:1 R:1 F#4:1 " +
+			"B3:1 R:1 D4:1 F#4:1 R:1 D4:1 R:1 F#4:1 B3:1 R:1 D4:1 G4:1 R:1 D4:1 R:1 G4:1 A3:1 R:1 C#4:1 E4:1 R:1 C#4:1 " +
+			"R:1 E4:1 A3:1 R:1 C#4:1 E4:1 R:1 C#4:1 R:1 E4:1 " +
+			"A3:1 R:1 D4:1 F#4:1 R:1 D4:1 R:1 F#4:1 B3:1 R:1 D4:1 F#4:1 R:1 D4:1 R:1 F#4:1 B3:1 R:1 D4:1 G4:1 R:1 D4:1 " +
+			"R:1 G4:1 B3:1 R:1 D4:1 G4:1 R:1 D4:1 R:1 G4:1 " +
+			"B3:1 R:1 E4:1 G4:1 R:1 E4:1 R:1 G4:1 A3:1 R:1 C#4:1 E4:1 R:1 C#4:1 R:1 E4:1 A3:1 R:1 D4:1 F#4:1 R:1 D4:1 " +
+			"R:1 F#4:1 A3:1 R:1 D4:1 F#4:1 R:1 D4:1 R:1 F#4:1"},
+	]},
+	# The same land after dark: the day's tune in long notes, the quietest of them all.
+	"homestead_night": {"bpm": 60, "bars": 12, "loops": true, "wind": 0.02, "swells": 2, "echo": 0.3, "level": 0.12, "tracks": [
+		{"wave": "pluck", "ring": 3.4, "soft": 0.45, "volume": 0.35, "notes":
+			"D4:4 F#4:4 A4:8 B4:6 G4:2 A4:6 R:2 " +
+			"B4:4 F#4:4 G4:6 R:2 E4:4 A4:4 C#5:4 A4:2 R:2 " +
+			"B4:4 G4:4 A4:4 E4:4 F#4:6 E4:2 D4:6 R:2"},
+		{"wave": "reed", "volume": 0.05, "notes":
+			"D3+F#3+A3:8 D3+F#3+A3:8 D3+G3+B3:8 D3+F#3+A3:8 " +
+			"D3+F#3+B3:8 D3+G3+B3:8 E3+A3+C#4:8 E3+A3+C#4:8 " +
+			"E3+G3+B3:8 E3+A3+C#4:8 D3+F#3+A3:8 D3+F#3+A3:8"},
+		{"wave": "pluck", "ring": 4.0, "soft": 0.5, "volume": 0.2, "notes":
+			"D2:8 D2:8 G2:8 D2:8 " +
+			"B1:8 G2:8 A1:8 A1:8 " +
+			"E2:8 A1:8 D2:8 D2:8"},
+		{"wave": "pluck", "ring": 2.4, "soft": 0.4, "volume": 0.12, "notes":
+			"R:4 A5:1 R:2 F#5:1 R:4 A5:1 R:2 F#5:1 R:4 B5:1 R:2 G5:1 R:4 A5:1 R:2 F#5:1 " +
+			"R:4 B5:1 R:2 F#5:1 R:4 B5:1 R:2 G5:1 R:4 A5:1 R:2 E5:1 R:4 A5:1 R:2 E5:1 " +
+			"R:4 B5:1 R:2 G5:1 R:4 A5:1 R:2 E5:1 R:4 A5:1 R:2 F#5:1 R:4 A5:1 R:2 F#5:1"},
+	]},
+	# Out on the dry roads: E minor with a lifted sixth, a walking beat of thud and brush.
+	"countryside": {"bpm": 108, "bars": 16, "loops": true, "wind": 0.03, "swells": 3, "echo": 0.2, "level": 0.215, "tracks": [
+		{"wave": "pluck", "ring": 1.6, "soft": 0.25, "volume": 0.54, "notes":
+			"E4:3 G4:1 B4:2 A4:2 B4:6 R:2 A4:3 B4:1 A4:2 F#4:2 E4:2 C#5:2 A4:4 " +
+			"E4:3 G4:1 B4:2 D5:2 D5:3 B4:1 G4:4 F#4:2 A4:2 D5:2 A4:2 B4:2 G4:2 E4:2 R:2 " +
+			"D5:3 B4:1 G4:2 B4:2 D5:2 A4:2 F#4:4 C5:3 B4:1 A4:2 E4:2 G4:2 B4:2 E5:4 " +
+			"E5:2 G4:2 C5:2 E5:2 D5:2 A4:2 F#4:2 A4:2 B4:3 D5:1 F#4:4 E4:6 R:2"},
+		{"wave": "reed", "volume": 0.045, "notes":
+			"E3+G3+B3:8 E3+G3+B3:8 F#3+A3+D4:8 E3+A3+C#4:8 " +
+			"E3+G3+B3:8 G3+B3+D4:8 F#3+A3+D4:8 E3+G3+B3:8 " +
+			"G3+B3+D4:8 F#3+A3+D4:8 E3+A3+C4:8 E3+G3+B3:8 " +
+			"E3+G3+C4:8 F#3+A3+D4:8 F#3+B3+D4:8 E3+G3+B3:8"},
+		{"wave": "pluck", "ring": 1.8, "soft": 0.5, "volume": 0.29, "notes":
+			"E2:3 E2:1 B2:4 E2:3 E2:1 B2:4 D2:3 D2:1 A2:4 A1:3 A1:1 E2:4 " +
+			"E2:3 E2:1 B2:4 G2:3 G2:1 D3:4 D2:3 D2:1 A2:4 E2:3 E2:1 B2:4 " +
+			"G2:3 G2:1 D3:4 D2:3 D2:1 A2:4 A1:3 A1:1 E2:4 E2:3 E2:1 B2:4 " +
+			"C2:3 C2:1 G2:4 D2:3 D2:1 A2:4 B1:3 B1:1 F#2:4 E2:3 E2:1 B2:4"},
+		{"wave": "pluck", "ring": 0.9, "soft": 0.42, "volume": 0.13, "notes":
+			"R:2 E4:1 G4:1 R:2 E4:1 G4:1 R:2 E4:1 G4:1 R:2 E4:1 G4:1 R:2 D4:1 F#4:1 R:2 D4:1 F#4:1 R:2 C#4:1 E4:1 R:2 " +
+			"C#4:1 E4:1 " +
+			"R:2 E4:1 G4:1 R:2 E4:1 G4:1 R:2 D4:1 G4:1 R:2 D4:1 G4:1 R:2 D4:1 F#4:1 R:2 D4:1 F#4:1 R:2 E4:1 G4:1 R:2 E4:1 " +
+			"G4:1 " +
+			"R:2 D4:1 G4:1 R:2 D4:1 G4:1 R:2 D4:1 F#4:1 R:2 D4:1 F#4:1 R:2 C4:1 E4:1 R:2 C4:1 E4:1 R:2 E4:1 G4:1 R:2 E4:1 " +
+			"G4:1 " +
+			"R:2 E4:1 G4:1 R:2 E4:1 G4:1 R:2 D4:1 F#4:1 R:2 D4:1 F#4:1 R:2 D4:1 F#4:1 R:2 D4:1 F#4:1 R:2 E4:1 G4:1 R:2 " +
+			"E4:1 G4:1"},
+		{"wave": "drums", "volume": 0.18, "notes":
+			"T:3 C:1 T:2 C:2 T:3 C:1 T:2 C:1 C:1 T:3 C:1 T:2 C:2 T:3 C:1 T:2 C:1 C:1 " +
+			"T:3 C:1 T:2 C:2 T:3 C:1 T:2 C:1 C:1 T:3 C:1 T:2 C:2 T:3 C:1 T:2 C:1 C:1 " +
+			"T:3 C:1 T:2 C:2 T:3 C:1 T:2 C:1 C:1 T:3 C:1 T:2 C:2 T:3 C:1 T:2 C:1 C:1 " +
+			"T:3 C:1 T:2 C:2 T:3 C:1 T:2 C:1 C:1 T:3 C:1 T:2 C:2 T:3 C:1 T:2 C:1 C:1"},
+	]},
+	# The Ploughlands, wide and empty: A minor, the hearth phrase in pieces with gaps between,
+	# wind over everything, and a far engine's iron ticking as it cools.
+	"ploughlands": {"bpm": 66, "bars": 12, "loops": true, "wind": 0.13, "swells": 4, "echo": 0.36, "level": 0.18, "tracks": [
+		{"wave": "pluck", "ring": 3.2, "soft": 0.32, "volume": 0.51, "notes":
+			"A4:4 C5:4 E5:6 R:2 R:4 F5:4 E5:6 R:2 " +
+			"A4:3 G4:1 F4:4 R:2 D4:2 G4:4 E4:4 G4:2 C5:2 B4:6 R:2 " +
+			"R:2 D5:2 F5:2 A4:2 C5:4 A4:4 B4:2 G4:2 E4:4 A4:4 R:4"},
+		{"wave": "reed", "volume": 0.075, "notes":
+			"A2+C3+E3:8 A2+C3+E3:8 A2+D3+F3:8 A2+C3+E3:8 " +
+			"A2+C3+F3:8 B2+D3+G3:8 C3+E3+G3:8 B2+E3+G3:8 " +
+			"A2+D3+F3:8 A2+C3+F3:8 B2+E3+G3:8 A2+C3+E3:8"},
+		{"wave": "pluck", "ring": 4.0, "soft": 0.5, "volume": 0.31, "notes":
+			"A1:8 A1:8 D2:8 A1:8 " +
+			"F2:8 G2:8 C2:8 E2:8 " +
+			"D2:8 F2:8 E2:8 A1:8"},
+		{"wave": "drums", "volume": 0.17, "notes":
+			"I:8 R:8 R:6 I:2 I:8 " +
+			"R:8 R:8 I:8 R:6 I:2 " +
+			"R:8 I:8 R:4 I:4 R:8"},
+	]},
+	# Out of doors after dark: A minor, low and slow, a high string now and then like something
+	# glinting, and one iron knock where something still walks.
+	"night": {"bpm": 63, "bars": 12, "loops": true, "wind": 0.08, "swells": 3, "echo": 0.34, "level": 0.16, "tracks": [
+		{"wave": "pluck", "ring": 3.0, "soft": 0.42, "volume": 0.46, "notes":
+			"E4:4 A4:4 B4:6 R:2 A4:2 C5:2 F4:4 G4:6 R:2 " +
+			"F4:2 A4:2 D5:4 C5:4 A4:2 R:2 B4:3 G4:1 E4:4 R:8 " +
+			"F4:4 C5:4 B4:4 D5:2 R:2 A4:3 F4:1 D4:4 E4:6 R:2"},
+		{"wave": "reed", "volume": 0.075, "notes":
+			"A2+C3+E3:8 B2+E3+G3:8 A2+C3+F3:8 C3+E3+G3:8 " +
+			"A2+D3+F3:8 A2+C3+E3:8 B2+E3+G3:8 B2+E3+G3:8 " +
+			"A2+C3+F3:8 B2+D3+G3:8 A2+D3+F3:8 A2+C3+E3:8"},
+		{"wave": "pluck", "ring": 4.0, "soft": 0.5, "volume": 0.29, "notes":
+			"A1:8 E2:8 F2:8 C2:8 " +
+			"D2:8 A1:8 E2:8 E2:8 " +
+			"F2:8 G2:8 D2:8 A1:8"},
+		{"wave": "pluck", "ring": 2.0, "soft": 0.3, "volume": 0.16, "notes":
+			"R:3 C6:1 R:7 E6:1 R:7 C6:1 R:7 C6:1 R:7 D6:1 R:7 C6:1 R:7 E6:1 R:7 E6:1 R:7 C6:1 R:7 D6:1 R:7 D6:1 R:7 C6:1 " +
+			"R:4"},
+		{"wave": "drums", "volume": 0.13, "notes":
+			"R:8 R:8 R:8 R:6 I:2 " +
+			"R:8 R:8 R:8 I:8 " +
+			"R:8 R:8 R:6 I:2 R:8"},
 	]},
 	# Slow and misty, D minor, for Willowmere: | Dm | Dm | Bb | F | Gm | Dm | A | Dm |
 	# A soft tune in long notes over a low drone, with a far-off chime off the beat.
@@ -87,33 +243,6 @@ const SONGS: Dictionary = {
 		{"wave": "square", "duty": 0.125, "volume": 0.03, "notes":
 			"R:2 B5:1 R:5 R:6 E6:1 R:1 R:2 G5:1 R:5 R:6 A5:1 R:1 " +
 			"R:2 B5:1 R:5 R:6 D6:1 R:1 R:2 E5:1 R:5 R:6 B5:1 R:1"},
-	]},
-	# The hero's own land (the Homestead), by day: unhurried and at ease, D major:
-	# | D | A | Bm | G | D | G | A | D |. A plain tune over a walking bass and a soft
-	# broken chord, with no drums: slower than the village's and a step lower in the voice.
-	"homestead": {"bpm": 92, "bars": 8, "tracks": [
-		{"wave": "square", "duty": 0.25, "volume": 0.17, "notes":
-			"F#4:2 A4:2 D5:3 E5:1 C#5:2 A4:2 E5:4 D5:2 F#5:2 B4:3 D5:1 B4:2 G4:2 D5:2 R:2 " +
-			"F#4:2 A4:2 D5:2 F#5:2 G5:3 F#5:1 E5:2 D5:2 E5:2 C#5:2 A4:2 E5:2 D5:6 R:2"},
-		{"wave": "triangle", "volume": 0.30, "notes":
-			"D2:4 A2:4 A1:4 E2:4 B1:4 F#2:4 G1:4 D2:4 D2:4 A2:4 G1:4 D2:4 A1:4 E2:4 D2:4 D2:4"},
-		{"wave": "square", "duty": 0.5, "volume": 0.055, "notes":
-			"D4:1 F#4:1 A4:1 F#4:1 D4:1 F#4:1 A4:1 F#4:1 C#4:1 E4:1 A4:1 E4:1 C#4:1 E4:1 A4:1 E4:1 " +
-			"B3:1 D4:1 F#4:1 D4:1 B3:1 D4:1 F#4:1 D4:1 B3:1 D4:1 G4:1 D4:1 B3:1 D4:1 G4:1 D4:1 " +
-			"D4:1 F#4:1 A4:1 F#4:1 D4:1 F#4:1 A4:1 F#4:1 B3:1 D4:1 G4:1 D4:1 B3:1 D4:1 G4:1 D4:1 " +
-			"C#4:1 E4:1 A4:1 E4:1 C#4:1 E4:1 A4:1 E4:1 D4:1 F#4:1 A4:1 F#4:1 D4:4"},
-	]},
-	# The same land after dark: the day's tune in long notes, quieter than the game's own
-	# night tune (every voice is lower in volume), D major: | D | Bm | G | A | D | G | Em A | D |.
-	"homestead_night": {"bpm": 66, "bars": 8, "tracks": [
-		{"wave": "triangle", "volume": 0.16, "notes":
-			"F#4:4 A4:4 D5:6 R:2 B4:4 G4:4 A4:6 R:2 " +
-			"F#4:4 D5:4 B4:6 R:2 G4:4 E4:4 D4:6 R:2"},
-		{"wave": "triangle", "volume": 0.20, "notes":
-			"D2:8 B1:8 G1:8 A1:8 D2:8 G1:8 E2:4 A1:4 D2:8"},
-		{"wave": "square", "duty": 0.125, "volume": 0.025, "notes":
-			"R:5 A5:1 R:2 R:3 F#5:1 R:4 R:5 D6:1 R:2 R:3 E5:1 R:4 " +
-			"R:5 A5:1 R:2 R:3 B5:1 R:4 R:5 G5:1 R:2 R:3 D5:1 R:4"},
 	]},
 	# Sparse and watchful, A minor: | Am | F | G | Em | Am | F | Dm E | Am |
 	"dungeon": {"bpm": 84, "bars": 8, "tracks": [
@@ -160,8 +289,16 @@ func _initialize() -> void:
 			if length != int(song["bars"]) * 8:
 				push_error("tools/audio: song '%s' has a %s track of %d eighths, not %d" % [id, track["wave"], length, int(song["bars"]) * 8])
 				failed = true
-		failed = _save(MUSIC_DIR.path_join(id + ".wav"), Synth.song(song["tracks"], float(song["bpm"]))) != OK or failed
+		failed = _save(MUSIC_DIR.path_join(id + ".wav"), samples_of(song)) != OK or failed
 	quit(1 if failed else 0)
+
+
+## The samples of `song`: one of the wasteland's tunes rings on past its end into its beginning
+## ("loops"); the older ones are cut to their length.
+static func samples_of(song: Dictionary) -> PackedFloat32Array:
+	if bool(song.get("loops", false)):
+		return Synth.loop_song(song)
+	return Synth.song(song["tracks"], float(song["bpm"]))
 
 
 ## The samples for sound effect `id`.
@@ -366,6 +503,21 @@ static func effect(id: String) -> PackedFloat32Array:
 				Synth.tone(&"sine", 280, 480, 0.08, 0.22, 0.01, 0.04), Synth.silence(0.03),
 				Synth.tone(&"sine", 340, 600, 0.08, 0.22, 0.01, 0.04), Synth.silence(0.03),
 				Synth.tone(&"sine", 420, 760, 0.11, 0.22, 0.01, 0.07),
+			])
+		"drink":
+			# A drink of water (the wasteland pivot, N4): two falling swallows and a small breath.
+			return Synth.join([
+				Synth.tone(&"sine", 520, 330, 0.08, 0.22, 0.008, 0.04), Synth.silence(0.06),
+				Synth.tone(&"sine", 480, 300, 0.09, 0.22, 0.008, 0.05), Synth.silence(0.07),
+				Synth.tone(&"noise", 1500, 2400, 0.10, 0.07, 0.03, 0.06, 0.5, 91),
+			])
+		"search":
+			# Something searched (N4): a rummage among old things, a lid's knock and a small find.
+			return Synth.join([
+				Synth.tone(&"noise", 900, 1800, 0.07, 0.17, 0.004, 0.04, 0.5, 92), Synth.silence(0.03),
+				Synth.tone(&"noise", 1500, 700, 0.08, 0.17, 0.004, 0.05, 0.5, 93), Synth.silence(0.03),
+				Synth.mix(Synth.tone(&"square", 210, 150, 0.05, 0.20, 0.001, 0.04, 0.5), Synth.tone(&"noise", 1100, 500, 0.05, 0.14, 0.001, 0.04, 0.5, 94)), Synth.silence(0.04),
+				Synth.tone(&"sine", 988, 1319, 0.14, 0.16, 0.004, 0.11),
 			])
 		"plant":
 			# A seed pressed into the soil: two soft pats.

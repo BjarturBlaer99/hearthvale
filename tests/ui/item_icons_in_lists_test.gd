@@ -88,7 +88,7 @@ func test_odas_stall_shows_the_hen_the_sheep_and_the_cow() -> void:
 	var village: AreaController = _load(VILLAGE)
 	assert_bool(village.open_shop(&"oda", Shop.BUY)).is_true()
 	var counter: ShopMenu = village.hud.shop_menu
-	assert_array(Array(counter.shown_lines())).is_equal(["> Chicken: 60 coins", "  Sheep: 180 coins", "  Cow: 240 coins"])
+	assert_array(Array(counter.shown_lines())).is_equal(["> Chicken: 60 chits", "  Sheep: 180 chits", "  Cow: 240 chits"])
 	assert_array(counter.shown_icons()).is_equal([&"hen", &"sheep", &"cow"])
 
 

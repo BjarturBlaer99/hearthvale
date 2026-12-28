@@ -108,7 +108,7 @@ func test_the_pause_menu_and_its_pages_follow_the_pointer() -> void:
 	var log: QuestLog = menu.quest_log
 	assert_bool(log.is_open()).is_true()
 	var quests: Label = log.get_node(^"Panel/List")
-	assert_array(Array(log.all_lines())).is_equal(["> A Place of Your Own", "  Back"])
+	assert_array(Array(log.all_lines())).is_equal(["> One Hearth More", "  Back"])
 	log._unhandled_input(_move(quests, 1))
 	assert_that(log.cursor.selected_id()).is_equal(QuestLog.BACK)
 	log._unhandled_input(_click(quests, 0))
@@ -192,7 +192,7 @@ func test_tildas_lists_follow_the_pointer_and_a_click_on_a_name_turns_to_that_li
 	var tabs: Label = counter.get_node(^"Panel/Tabs")
 	counter._unhandled_input(_move(list, 2))
 	assert_int(counter.selected).is_equal(2)
-	assert_str(counter.shown_lines()[2]).is_equal("> Bread: 6 coins")
+	assert_str(counter.shown_lines()[2]).is_equal("> Bread: 6 chits (2 left)")
 	# A click on a line buys that ware.
 	counter._unhandled_input(_click(list, 0))
 	assert_int(GameState.item_count(&"arrow")).is_equal(10)
@@ -281,7 +281,7 @@ func test_a_long_list_of_answers_is_scrolled_by_the_wheel() -> void:
 	await await_idle_frame()
 	var answers: Label = box.get_node(^"Panel/Lines/Options")
 	var count: int = box.shown_options().size()
-	assert_int(count).override_failure_message("ten dishes known from the start (Marsh Stew since Willowmere, the three of eggs and milk since the Homestead's phase 4), and leaving").is_equal(11)
+	assert_int(count).override_failure_message("ten dishes known from the start (Marsh Stew since Willowmere, the three of eggs and milk since the Homestead's phase 4), boiling water (N4), and leaving").is_equal(12)
 	for notch: int in 5:
 		box._unhandled_input(_wheel(MOUSE_BUTTON_WHEEL_DOWN))
 	assert_int(box.selected).is_equal(5)

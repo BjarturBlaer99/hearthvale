@@ -531,7 +531,7 @@ func test_the_crypt_can_be_finished_start_to_end() -> void:
 	assert_int(crypt.collect_pickups()).is_equal(1)
 	assert_int(GameState.hearts_max).is_equal(hearts + 1)
 	assert_bool(crypt.is_talking()).override_failure_message("and the closing words").is_true()
-	assert_str(crypt.hud.dialogue.runner.text()).contains("Shade is gone")
+	assert_str(crypt.hud.dialogue.runner.text()).contains("Pall is gone")
 
 
 func test_the_shade_starts_over_when_the_hero_leaves_and_stays_beaten() -> void:

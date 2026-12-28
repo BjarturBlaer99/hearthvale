@@ -1,5 +1,96 @@
 # Tabbyhollow — Game Design Document
 
+**Part 1 is the main game**, the one in `prototype/`, since the user's word of 2026-12-28 ("Yes, make it
+main"). **Part 2 is the big game**, kept as it stands; its text is unchanged.
+
+# Part 1: the main game
+
+## What it is
+A world of cats, in the very distant future; there are no humans. A nuclear war, the Bright War, burned the
+world above. A grey tabby cat in a blue cape got into the bunker Tabbyhollow with a few others, and the round
+door held. Outside are savage cats who lived through the war, monsters and strange beings. He goes out for what
+the bunker needs, grows food under it, makes friends of his crew, and brings back the light of the garden.
+**The goal is to restore society, beginning inside the bunker:** to turn a shelter for four cats into a home for
+nine. A small game, finished and polished. Weary but
+hopeful.
+
+The story is the user's (2026-12-28; their words are in `docs/progress/cat-world-plan.md`); its names and
+details are working choices. **It is built in four steps, and this part describes what is in the game now, after
+step 2 and the first two of step 3's three pieces.** Still to come, each on the user's word: the last of the works that
+turn the bunker into a home for nine, with a feast for an ending (`docs/progress/society-plan.md`); new places for
+missions.
+
+**It looks like the user's three pictures** (`art/pixellab/old-city/concepts/`): one for each zone. Every
+picture is drawn by hand, by script; no PixelLab.
+
+## The three zones
+- **The bunker**, his home: the workshop (stove, the food pot, workbench, furnace), the bunk room (his bunk, the rain
+  barrel, a chest, the box the crew fill), the room of the great round door, with Tilda's shelves and the plan table, and,
+  once the rubble is cleared, the closed room with beds and a sick bed. The crew
+  live here. A battery crate pushed onto a plate opens the stairs
+  to the garden.
+- **The garden**, down the green stairs: a cherry tree under a machine sun that has gone out, 14 beds, a nest
+  for two hens.
+- **The street**, outside the great door: old brick houses with signs of light, a fallen hover tram, supply pods,
+  lamps, empty shops, and dead towers behind the roofs. At the west end his door; at the east end a fallen
+  house to mine and the great heap. Over the road a bare lot, the one place he can dig and build.
+
+## The loop
+Choose a work at the plan table, go out with one of the crew for what it needs, bring it home and build it. The bunker
+changes, somebody new may move in, and he can do something he could not do before. The works come in
+parts, and a part opens when the one before it stands:
+- **A roof that holds:** the table itself, water in the pipes (the garden waters itself), and the kitchen (Hazel moves in
+  and cooks a hot dish each morning).
+- **Light and fire:** the star forge (bars at once; Soot, who was a stray, comes to its light and carries things in), the
+  closed room (one more heart, beds, and Fern, who mends whoever is hurt), and the garden's sun, which is open from the
+  start (crops are ripe a day sooner).
+- **A home:** not built yet.
+
+**The food pot** (the user: "With the food pot") gives the days their need: each cat eats one portion a night, himself
+among them. If there isn't enough, nobody works until he has filled it; nobody starves. Tins, crops and dishes fill it,
+cooked food more than raw; raw berries and mushrooms don't.
+
+## A day
+Six in the morning to two at night, in 14 minutes; the clock waits while a list or a conversation is open.
+Lamps from half past six in the evening; from eight it is night, and more walks the street. Sleep ends the day and
+saves. Awake at two, or with no energy or no hearts left, he wakes at home the next morning with half his
+energy and a tenth of his chits gone (30 at the most).
+
+- **Energy** (300): work, blows and running spend it; food and sleep give it back.
+- **Water** (100): 4 an hour and 10 a night; work costs a thirsty cat more. The flask fills at the barrel.
+- **Hearts** (4 to begin with, two more to earn and one with the closed room): lost only to enemies and shock charges; food
+  gives them back, and so does Fern.
+
+## What he does
+- **Fights:** an arc blade with a slash, a heavy blow, a spin and a lunge; a force shield; a pulse caster that
+  shoots light; shock charges. The **stray**, a savage cat, crouches before it leaps, and when beaten drops what
+  it carries and runs: it is a cat, so it is not killed. The **shimmer** dives by night. The **shardback**, a
+  beast with glass on its back, is open only when it has run into something. **The Tall One**, the boss, has to
+  sit down: strike then. What he has hurt on it stays hurt.
+- **Grows:** clear, till, sow, water, pick: turnips, carrots, pumpkins. Two dry mornings wither a crop.
+- **Finds:** heaps, supply pods and bins to search, beams to cut, ore to mine, the lot to dig, things to gather.
+- **Makes:** 7 dishes, 7 things at the workbench, 2 kinds of bar, and 7 things to set down on the lot.
+- **Has a crew:** Old Bram, who kept the trams flying; Tilda, who keeps the stores; Pip, who is young and
+  found the hens; Hazel, who comes when there is a kitchen, and cooks; Soot, who was a stray; and Fern, who mends the hurt. The
+  last three don't come along outside. A talk and a present a day make friends, and friends teach him dishes. They work by day, sit
+  together in the evening and sleep at night. The first three each do one of two kinds of work, as he asks, and what they made
+  lies in a box by his bunk in the morning.
+- **Doesn't go alone:** one of the crew comes along when asked, and does no work that day. Tilda hits hard, Old
+  Bram shoots from afar, Pip is quick and picks things up. Strays go for whoever is nearer. One who has had enough
+  sits down a while and gets up again.
+- **Learns:** Four skills make work cheaper: fighting, gardening, scavenging, cooking.
+
+## The story
+"The Sun Below": take up the blade, open the garden, grow something, speak to Old Bram, go out, drive off three wild things for Old
+Bram, stop the Tall One, which swallowed the core of the garden's sun, and carry the core down. The machine sun
+comes up under the stone and the cherry tree fills with blossom. Then play goes on. Six errands beside it: a roof that holds, not going alone, Tilda's turnips, Pip's hens, Old Bram's stew, and the strongbox under the
+great heap.
+
+**The numbers are in `prototype/data/`.** None of them is settled by the user yet.
+
+# Part 2: the big game
+
+
 *Called Hearthvale until 2026-12-04; the village in it keeps that name.*
 
 **The pivot (2026-11-12).** The game began as a short top-down action-adventure. It is becoming a story-driven
@@ -7,24 +98,43 @@ RPG with survival and farming, in a modern pixel-art look of its own. Parts mark
 for that phase of the pivot (`docs/ROADMAP.md`) and are not in the game yet; everything unmarked is built.
 Numbers for energy, time, food and crops are starting values, kept in data so they can be tuned.
 
+**The wasteland pivot (2026-12-16).** The user changed the game's direction: a **post-apocalyptic survival
+RPG with sandbox digging and building**, top-down, reworked from the cosy game, which is kept on the branch
+`cosy-version`. The plan and the user's decisions are `docs/progress/wasteland-pivot-plan.md`. §1, §2, §12,
+§13 and §16 below are written for the new direction, and §11 for its story. **All eleven phases are built
+(2026-12-24)**; a part marked *(N1)* to *(N11)* names the phase that built it. The other sections were
+written for the cosy game: their rules still hold where §11 and §16 say nothing else, and some still use
+its names for monsters and things.
+
 ## 1. Pitch
-A **cosy 2D story RPG with farming and survival**, seen from above. You settle in **Hearthvale**, a small
-medieval village: you keep a plot, cook, sleep, and make friends. The days pass, and the old trouble under the
-village does not go away: something has stirred in the keep to the north, and the hero is the one who can go.
+A **post-apocalyptic survival RPG with sandbox digging and building**, seen from above. Long ago the
+valley's people built great engines that dug, ploughed and kept watch. One year the engines stopped. Some
+still walk, and nobody remembers how to mend them. **Hearthvale** is the last village that held. You are a
+grey tabby cat with a pack on his back and a ruined farm to his name: you find water, search the ruins for
+what is left, keep a plot, dig and build in the wastes, make friends of the few who stayed, and go where the
+old works still stir. *(The setting on the screen: N1 to N5; the sandbox: N6 to N8; the story: N10; all
+built by 2026-12-23. The help, the tips, the tunes and the numbers: N11, built 2026-12-24.)*
 
 It is Tabbyhollow's own game. It takes the mechanics of its genre, not any one game's art, interface or
 characters.
 
 ## 2. Design pillars
-1. **A day is a budget.** Energy and daylight are what you spend: on the plot, on the road, in a fight. Food and
-   sleep give them back. *(P2)*
-2. **The village is home.** A bed, a hearth, a plot, neighbours with hours and likes of their own. *(P2–P4)*
+1. **A day is a budget.** Energy, water and daylight are what you spend: on the plot, on the road, in a fight.
+   Food, drink and sleep give them back, and supplies are scarce, so what you find matters. *(Thirst and
+   scarcity: N4.)*
+2. **The holdout is home.** Hearthvale held when the rest did not, and his own land is a small place to make
+   good again: a bed, a hearth, a plot, neighbours with hours and likes of their own. Weary but hopeful, never
+   grim for its own sake.
 3. **Curiosity pays.** Side paths, secrets and hidden heart pieces reward looking off the road.
 4. **Every dungeon is a puzzle box built around its item.** You find the item inside, learn it on its puzzles,
    then need it to beat the boss.
 5. **Readable fights.** Few enemy types, each with a clear tell; damage is measured in hearts, not numbers.
 6. **Visible growth.** New tools, weapons, recipes and heart containers change how you play, not just your
    stats.
+7. **The land can be changed.** Beyond his own land, wide stretches of the wastes can be searched, dug and
+   built on, on maps made by hand. *(N6 to N8.)*
+8. **Its own end of the world.** Nothing of another game's: no war from the sky, no shelters, no gadgets,
+   creatures, money or screens of theirs.
 
 ## 3. Core loop
 Morning at home (water the plot, eat) → the day's errand (the village, the countryside, a dungeon) → back before
@@ -72,7 +182,8 @@ dark (cook, sleep). Dungeons keep their own loop: keys, puzzles, the dungeon ite
   Hold **Shift / B** to sprint. **Esc / Start** pauses: save, quests, settings, quit to the title.
 - **Life: hearts**, for combat only. Start with **3**. Most hits cost **half a heart**. A **heart container**
   (from a boss) adds a heart and refills you; four **heart pieces** make a container. Hearts drop from enemies,
-  grass and pots. At zero hearts you return to the area's entrance with full hearts.
+  grass and pots. At zero hearts you return to the area's entrance with full hearts, a
+  tenth of your chits gone, 30 at the most *(N11)*.
 - **Energy**: a bar of 300 (100 until 2026-12-01, then 150, then doubled on 2026-12-03, each at the user's word; every cost and threshold kept), apart from hearts. It never costs hearts. Sleep refills it; so will food *(2d)*.
 
 | Action | Energy |
@@ -347,11 +458,14 @@ Enemies sometimes drop hearts or coins.
 | Pip | A Pie for Pip: 1 pumpkin pie | 15 coins, and a secret about the Old Wood's shrine |
 | Guard Rolf | Rations for the Watch: 3 bread | 10 arrows and 20 coins |
 | Farmer Oda | Seed Stock: 5 wheat | 3 pumpkin seeds |
-| Elder Bram | The Elder's Supper: 1 vegetable stew | 30 coins, and more of Sir Aldric's tale |
+| Elder Bram | The Elder's Supper: 1 vegetable stew | 30 coins, and more of Aldric the wright's tale |
 | Wenna | teaches berry jam | |
 | Tilda | teaches carrot cake | |
 | Shepherd Edda | teaches shepherd's pie | |
 | Old Henrik | Lights on the Marsh: 3 wisp embers | the marsh lanterns lit, and ember tea |
+| Nell *(N10)* | tells where a sprung bow lies (the Spring Bow, on the Lookout) | |
+| Liftkeeper Hod *(N10)* | tells how a Ram Engine is beaten | |
+| Gleaner Maud *(N10)* | with two marks with Nell as well: tells where a blade was left (the Plough Blade) | |
 
   - **At three marks** the two who taught a recipe at two ask a favour that wants something from the
     quarry *(2026-11-17)*:
@@ -363,7 +477,7 @@ Enemies sometimes drop hearts or coins.
 
   - **At four marks** each gives a present, once: Elder Bram 40 coins, Wenna 25 coins, Tilda 3 potato seeds,
     Farmer Oda 3 carrot seeds, Pip 10 coins, Guard Rolf 30 coins, Shepherd Edda 4 wheat seeds, Old Henrik
-    3 bog mushrooms. No hearts.
+    3 bog mushrooms, Gleaner Maud 3 Engine Wire, Nell 2 Lamp Glass, Liftkeeper Hod 3 coal. No hearts.
   - A favour can be put off and is asked again at the next talk.
 
 | Villager | Likes |
@@ -376,39 +490,91 @@ Enemies sometimes drop hearts or coins.
 | Old Henrik | Marsh stew, bread |
 | Guard Rolf | Bread, mushroom soup |
 | Shepherd Edda | Mushroom soup, carrots |
+| Gleaner Maud *(N10)* | Bread, fried egg |
+| Nell *(N10)* | Berry jam, wild berries |
+| Liftkeeper Hod *(N10)* | Mushroom soup, roast turnip |
 
 ## 11. Story
-Something has stirred in the old keep north of Hearthvale, and Elder Bram asks the hero to quiet it.
+*Built 2026-12-23 (N10; `docs/progress/N10-plan.md`, "As built"). Every name, word and choice is a working
+choice, not the user's approval, and theirs to change. The user played its start by hand, as far as the
+farmhouse's tools ("looks good and feels good"); the rest was seen in tests and capture shots only. The cosy
+game's story (Sir Aldric the knight, "A Place of Your Own") is on the branch `cosy-version`.*
 
-Long ago a knight, Sir Aldric, drove a Shade into the crypt under the village chapel and bound it with light. He
-set the Iron Warden in the keep to watch: when the dark below stirs, the Warden wakes and bars the crypt. That is
-what has happened. But the Warden is old and strikes at anyone, and beating it lifts the bars. The hero has
-broken the lock, and has to finish what Aldric began: down into the dark with a light and Aldric's own sword.
+**What happened.** The valley was worked by engines its **wrights** built: ploughs as long as a barn, digging
+wheels, watch engines by every road and a lamp line along each. One autumn they all stopped in a day. The
+harvests failed, most people walked out, and Hearthvale is the one hearth that never went out. What only the
+last wright knew is that something came out of the engines that day, a hanging black soot that puts out any lamp
+it touches: **the Pall**. **Aldric the wright** drew it down under Hearthvale's chapel, bound it there with four
+flames, set the one watch engine that still answered him, **the Iron Vigil**, in the old keep, and died. Now the
+flames burn low and the Vigil has woken: Hearthvale sees a lamp burning where no lamp should.
 
-It's told in a few lines: Elder Bram before and after the keep, inscriptions in the keep, by the chapel door and
-in the crypt, and the closing words of each dungeon. The main story ends when the Shade does.
-
-**Over days (P4a).** The story is spread over the days of the game, and a main quest, "A Place of Your Own",
-is in the quest log from the first morning. Its words say where to go at each stage:
-1. Follow the lane west out of Hearthvale to the old farmstead that was left to him, and take what lies
-   inside the farmhouse door: the hoe, the watering can, a pouch of seeds.
+**The main quest, "One Hearth More"** (its id is still `a_place_of_your_own`), is in the quest log from the first
+morning and is the new player's guide:
+1. Follow the lane west to the empty steading Elder Bram has given him, and take the flask, the hoe, the
+   watering can and the seeds.
 2. Till a patch of the field's clear corner and plant a seed.
-3. See Elder Bram. Before the first crop he only welcomes the hero and sends him to settle in. After it he
-   speaks of the lights over the keep and asks for the promise.
-4. Quiet the Old Keep. Its gate in the Old Wood is chained until Bram gives his word.
-5. Rest. The chapel's bars lift at dawn on the day after the Warden falls.
-6. Go down into the crypt.
+3. Fill the flask with sweet water at Hearthvale's well.
+4. Search what the old days left lying, and find some Scrap.
+5. Make a Shovel and dig up some Clay.
+6. Make a Watch Fire for a night out in the fields.
+7. Take the road east and find the gleaners' camp in the Ploughlands.
+8. Hear Elder Bram out: he speaks of the lamp in the keep and asks for the promise.
+9. Quiet the Old Keep. Its gate in the Old Wood is chained until Bram gives his word.
+10. Rest. The chapel's bars lift at dawn on the day after the Vigil falls.
+11. Go down into the crypt and end the Pall.
+12. Done; play goes on.
 
-The aim is the main story in six to eight in-game days. Whether it runs to that is for a playtest.
+Steps 3 to 7 teach and never stand in the way: Bram speaks of the keep as soon as a first seed is planted,
+whatever the journal says, and if the Vigil falls early the journal moves straight to step 10. A step is done
+once he has ever held the thing it asks for.
 
-**The ending** *(P4d)* says how long the game took, the hearts won and the quests finished, and then the days
-it took, the crops grown, and how many of the seven villagers are friends (three marks or more).
+**The two old works** keep their rooms, puzzles, monsters and numbers. The Old Keep is the wrights' house of
+watch engines; the Chapel Crypt is where Aldric bound the Pall, and he lies there beside the lamplighters. It is
+told in a few lines: Bram before and after the keep, the plaques, and the closing words of each dungeon.
 
-**More of Sir Aldric** *(P4d)*: for his supper Elder Bram tells that Aldric was a farmer of the valley before
-he took up the sword, and that the hero's farm was his.
+**The ending.** The engines do not start again. What he wins back is small and can be seen: the lamps on the
+South Field, the North Fields and the Old Wood burn from dusk to dawn (for show: the night's monsters still
+come), and a second hearth is lit in the valley, his own. The ending's screen says how long the game took, the
+hearts won and the quests finished, and then the days it took, the crops grown, and how many of the eleven
+people are friends (three marks or more). Play goes on after it.
+
+**Settlements, not sides.** Hearthvale is the holdout. A second small settlement, **the gleaners**, takes the
+dead ploughs apart in the Ploughlands and walks the scrap in to trade for food: **Gleaner Maud**, who leads them,
+and **Nell**, who studies the engines and would like to make one lamp light. Both stand in the roofless waystation
+by day and are away from 20:00 to 06:00. **Liftkeeper Hod** stands by the lift in the Old Quarry's hall at every
+hour. Each is befriended as the others are (§10). A settlement's trust is its people's friendship: with two marks
+with both Maud and Nell, Maud calls him one of the camp's own and tells him where a blade was left. There is no
+reputation screen, no number shown and no side to choose. Nothing is sold or asked for at the waystation.
+
+**The twelve favours** are the same twelve, retold for the holdout, with the same needs and rewards but one:
+Oda's basket of eggs ("Eggs for the Waystation") goes to Gleaner Maud, not to Tilda. "Market Day" is "Trade
+Day", the day the gleaners walk in to trade.
 
 ## 12. Tone & look
-Warm and cosy: a storybook countryside in modern pixel art. Green meadows, cherry blossom, half-timbered houses
+**Weary but hopeful.** The world ended a long time ago, and this is about making a small place good again. Not
+grim for its own sake, and not jokes in the ruins.
+
+**The ground and the sky (N2, built 2026-12-16; a working choice, not yet picked by the user's eye):** the
+valley floor is dry tan earth, the roads packed grey-brown earth, the water low and grey-green; the tended
+field and what he plants are the only rich green. The day is hazy and warm, dusk eased, the night a little
+less blue.
+
+**Ruins (N3, built 2026-12-22; a working choice, seen in capture shots, not played by hand):** the holdout
+is patched, not fallen: people live in it. Its roofs are worn, with a rusted plate and a nailed board, its
+stone cracked, its windows half boarded and still lit at night, its doors banded. The rooms are poor and
+scavenged: worn boards, sacking, rough furniture. Out of doors a patched well, an iron cask, rags on the line
+and the market stall under a tarpaulin. **The standing stones are dead watch engines** (a dark lamp drum on a
+braced iron tripod, the setting's first engine), and small bits of rusted iron lie in the ground. The
+homestead's overgrowth is dead scrub, thorn, old timber and pale rubble. The title shows dusk over the dry
+valley, a great dead engine half sunk, the keep, and one small tree in blossom, with the line "The engines
+stopped. One hearth still burns." The homestead is shown as "Your steading" since N10.
+
+**The look *(N6 and later)*:** the valley after the engines stopped, in the same modern pixel art. The
+people and the monsters are the wasteland's since N5, and dead lamp posts stand by the countryside's roads;
+great hulks and more scrap heaps on the maps come with N6 and N8; most item icons are still the cosy game's;
+the dungeons became old works in N10, by their words only. What
+follows is the older description, true only where those phases have not yet repainted:
+a storybook countryside. Half-timbered houses
 under thatch, red clay tiles or blue slate, with smoking chimneys, and a stone chapel; darker, colder dungeons.
 - Many shades per material and soft saturation; shadows lean violet and lights lean warm.
 - Outlines only where a shape needs one, in a dark shade of the thing itself *(P1; today everything is outlined)*.
@@ -421,8 +587,12 @@ under thatch, red clay tiles or blue slate, with smoking chimneys, and a stone c
   on his back, and his hood worn down so his hair shows *(P1; today the hood is up)*.
 
 ## 13. Out of scope (unless asked)
-Multiplayer, procedural generation, 3D, voice acting, swimming, climbing, seasons, weather, crafting beyond cooking, the workbench and the furnace (§14), placing furniture by hand indoors (out of doors on the homestead things are set down by hand: §15), fishing, an inventory limit, an open world, new areas
-beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user asked for it on 2026-11-17).
+A generated world, a side-on view, 3D, digging down through layers or changing the ground's height,
+multiplayer, firearms, vehicles, companions, monsters that break what he builds or raid his camp, roofed
+buildings off his own land, weather, seasons, heat and cold, wear on gear, a carrying limit, new kinds of
+monster behaviour, new dungeons, a reputation screen or sides to choose, perks or a skill tree, voices, new
+clothes for the hero, more than one new map (N8's, on the user's word), fishing, placing furniture by hand
+indoors, swimming and climbing (still never). And nothing of any other game's own, at any time.
 
 ## 14. Mining and crafting *(2026-11-17)*
 **Mining**
@@ -444,7 +614,8 @@ beyond the hero's homestead (§15: the farm and the farmhouse's inside; the user
 - **Each morning** every rock is back in its own place, and which of them hold ore and which place is the
   ladder's is rolled anew.
 - **The clock runs** in the quarry, unlike in the keep and the crypt: a day spent mining is a day gone.
-- **A fall** in the quarry ends in the entrance hall, whole, with what he carries.
+- **A fall** in the quarry ends in the entrance hall, whole, with what he carries but a tenth of his
+  chits, 30 at the most *(N11)*.
 - **A heart piece** is walled in by rocks on the last floor.
 - **Mining** is a fourth skill: a point for a rock of ore or coal, none for a plain rock. Each level takes a tenth
   off the energy of a blow, and adds a twentieth to the chance that a rock of ore leaves one more.
@@ -641,3 +812,160 @@ animals. Phase 5, the balance, is planned and not built.)*
   - **The workbench has two tabs:** "Make", its list as it was, and "Place", the nine made there.
     **Tilda sells** the hedge, the flower beds and the saplings, and fibre five at a time for 6 coins.
   - **It is all kept in the save,** and there after a night.
+
+## 16. The wasteland *(2026-12-16; `docs/progress/wasteland-pivot-plan.md`)*
+What the pivot added, each part with the phase that built it. Every number is a working choice, the user's
+to change.
+
+**The setting: the engines stopped.** The valley's people once built great engines that dug, ploughed and
+kept watch: the Iron Warden is one, the quarry's lift another. One year they stopped. Some still walk, and
+nobody remembers how to mend them. What is left to find is scrap, wire, glass and parts; the dangers are the
+engines that still walk and the people who strip what is left. Weapons are blades, bows, crossbows, things
+thrown and bombs: no firearms. Names for the engines, the money and the places come with the phases that
+show them, each checked against the rule that nothing is another game's.
+
+*The four parts below are built (N4, 2026-12-22); every number in them is a working choice, not yet
+settled by the user, and none has been played by hand.*
+
+**Thirst (N4, built).** A flask (it lies in the farmhouse, and holds four drinks) and a short blue bar under
+the energy bar that runs down with the day (4 an hour since N11, 2.5 before), with work and a little in a
+night. Under 30 of 100 he is thirsty
+and everything that costs energy costs a quarter more; empty, half more. Thirst never costs hearts, never
+ends a day and never kills. A well gives Sweet Water, drunk at the well or from the flask (R); a pond, a
+stream or the marsh gives Ditch Water, which is never drunk until the hearth boils it, one for one. Milk,
+the teas, the soup and the stews quench a little.
+
+**Food that is needed (N4, built).** One rule: after a day with nothing eaten, sleep gives back three
+quarters of his energy. A drink is not food.
+
+**Scarce supplies (N4, built).** Tilda has only so much of each ware a day ("2 left", "sold out"), full again
+each morning; no price changed. The one kind of money is the **chit**, a stamped brass token the engine
+yards paid a day's work with. No barter. Since N11 she buys Scrap, 1 chit each.
+
+**Searching ruins (N4, built).** Eighteen things on seven maps (old trunks, scrap heaps, engine husks and
+Willowmere's fallen hut) searched with a right click, each giving a roll from its own table, known from the
+save's number, the day and the place. A heap is worth another look after three mornings; the rest are
+searched once. They give Scrap, Engine Wire and Lamp Glass (which nothing uses until N6, N7 and N9) beside
+food, arrows and chits.
+
+**Harsher nights (N5, built 2026-12-22; every name and number a working choice, the user's to change).**
+More appears only at night in the wastes, so being out after dark is a choice: from 20:00 until morning two
+Lampmoths and one Breaker of the night are out on each of the South Field, the North Fields and the Old Wood
+(never in the village or on the homestead), no stronger than the night already makes the day's kinds, back
+each night, and no part of the bounty. Two lamp posts by the road on each of those maps are dead at every
+hour; only Hearthvale's burn (`data/rules/lamps.json`). The eight people are the same eight in patched,
+darker, layered clothes. The seven monsters are redrawn on their own frames and shown under new names, with
+no id, number or behaviour changed: the slime is the **Tamper** (a dented iron pot on one sprung foot), the
+bat the **Lampmoth** (a soot-grey moth), the goblin archer the **Breaker** (a hooded figure with a wrapped
+face and a short bow), the Bogwisp the **Straylight** (a thin blue-white flame; its ember is the Stray
+Ember), the Cragboar the **Ram Engine** (a low riveted engine with a ram plate and a lamp), the Iron Warden
+the **Iron Vigil** (the dead watch engines' lamp drum, on struts), and the Crypt Shade the **Crypt Pall** (a
+hanging clot of soot with two pale lights). Where this document still says the old names below, the screen
+shows the new ones. The tale's words are the new game's since N10 (§11).
+
+**Zones (gathering and digging: N6; building there: N7; both built 2026-12-22).** Wide stretches of the three
+countryside maps where he can gather, dig and build (walls, a door, a chest, a fire) in build mode,
+as on his own land. Nothing built may lock him in or out. Dug earth and what he clears never come back; old
+timber does after some days. **As built in N6, every number and place a working choice, the user's to
+change:** the South Field, the North Fields and the Old Wood each have a zone (295, 243 and 430 cells of open
+waste ground, never shown on the screen), kept off the roads, the ways in and out, water, walls, people,
+chests, signs, the things to search, the dead lamp posts, the vegetable patch and the quarry's rails; a test
+holds for each map that the whole zone walled up cuts off no cell outside it. On each map stand six dead
+scrub and three thorn (the sword clears them, for good), four pale rubble (two blows of any pickaxe, 2 stone,
+for good), three old timber (three blows of the axe, 3 wood, back after four mornings) and three scrap heaps
+to search (one from N4, two more). **The Shovel** is made at the workbench from 4 Scrap and 2 Wood once Scrap
+has been found, and is held on the item bar: a left click takes the top off the zone cell he faces for 3
+energy and leaves **dug earth**, flat, dark, walked on, kept for good and never dug twice. What comes up is
+rolled once for that cell from the save's own number and lies there to be walked onto: nothing a little under
+half the time, else Clay (for N7's walls), stone, scrap, fibre, a few chits, and now and
+then wire, glass, copper ore or coal; never seeds. Where he may not dig he is told why in a few words ("That
+is the road.", "This ground is kept clear.", "This ground is dug already.", "Clear this first.") and nothing
+is spent. No pits, mounds, heights or layers. His own land, the village, the marsh, the quarry and the
+dungeons have no zone, and the shovel does nothing there.
+
+**Building in the zones (N7, built 2026-12-22; `docs/progress/N7-plan.md`, "As built"; every number and
+name a working choice, the user's to change).** B opens build mode on the South Field, the North Fields and
+the Old Wood as on his own land; a thing is set down only on a cell of the zone (elsewhere on those maps the
+ghost is red: "This ground is kept clear."), and anywhere else B says "You can only build on your own land or
+out in the wilds." Everything the farm's build bar had (paths, floors, flower beds, fences, gates, hedges,
+benches, lamp posts, saplings) can be set down there; **buildings, their kits, the animals and their pastures
+stay on his own land** ("A building wants your own land."). Five new things are made at the workbench's
+"Place" tab and can be set down on his own land too:
+
+| Thing | Made from | Makes | Known | What it does |
+|---|---|---|---|---|
+| Watch Fire | 4 Stone, 3 Wood, 2 Fibre | 1 | from the first day | burns at every hour with a steady, breathing light and nothing rising; a right click boils Ditch Water into Sweet Water; it cooks no dish |
+| Clay Wall | 2 Clay, 1 Stone | 2 | once Clay is found | fills its cell at once; joins walls and doors, never fences |
+| Plank Door | 3 Wood, 1 Scrap | 1 | once Clay is found | stands in a run of wall and never blocks anyone |
+| Plate Wall | 2 Scrap, 1 Wood | 2 | once Scrap is found | as the Clay Wall, in another look |
+| Field Chest | 6 Wood, 2 Scrap | 1 | once Scrap is found | keeps 12 stacks where it stands, through leaving the map and a save; taken up or moved only when empty |
+
+No roofs, nothing stacked, no bed: he can't sleep in a camp, and 02:00 still takes him home. Dug earth is
+built on, and the shovel does not dig under what is set down. Nothing is set down where scrub, rubble or
+timber stands, where a thing lies or someone stands, or on the map's own things; what comes back never comes
+back onto what he built. **Nothing locks him in:** walled into one cell he opens build mode where he stands
+and takes a wall up (or moves it with the hand when his pack is full), no way onto a map is a zone cell, and
+a save that stood him inside something built steps him out as it loads. Monsters that walk are stopped by
+walls and may be walled in or out; what flies, an arrow and a sword's blow pass over a wall as over a fence;
+a door lets walking monsters through; no monster breaks or raids. **A zone map holds 500 things** ("This
+ground holds all it can. Take something up first."); his own land has no limit. With 500 things set down the
+Old Wood draws and loads about as the empty map does by day (128 draw calls against 101); by night it loads
+in 140 ms, a little over the polish plan's line. The save is still version 7. Not played by hand.
+
+**One wide map (N8, built 2026-12-22 on the user's "finish all milestones"; `docs/progress/N8-plan.md`, "As
+built"; every name, number and place a working choice, the user's to change).** **The Ploughlands**, a stretch
+of the wastes four screens big (80 by 45 cells), where the great ploughing engines stopped. A new road leaves
+Hearthvale's south road by the pond and runs east to the village's edge, with a sign where it turns off; the
+Ploughlands lie at its end, and it is the only way in. The old road comes in by the west gate, bends round the
+middle of the map and ends before **the Great Plough**, a dead engine eight cells long. Tracks lead to a far
+steading with two fallen huts, a roofless waystation, a rise with a dead watch engine on it, a breaking yard
+of dead ironwork, a dry water tower and a pond; a long ditch lies along the north, and five dead watch engines
+stand in a line down the east edge. Its eight lamp posts are dead. **Half the map is zone** (1,847 cells,
+nearly twice the three old maps together; the plan's "almost all zone" is not met, since the road, the yards,
+the water and the rise take the rest), and digging, clearing and building work there as on the old maps; **it
+holds 1,000 things** where an old map holds 500. **Twenty-two things to search:** five trunks, four husks,
+six scrap heaps, two fallen huts and **five great hulks**, a new kind searched once and never again, each
+giving four finds of scrap, wire, glass, coal and ore. The ditch and the pond fill the can and the flask with
+Ditch Water; there is no well. By day six Tampers, three Lampmoths and two Breakers stand at places of their
+own, none by the way in; by night four night moths and two night breakers more. Nobody lives there, nothing
+grows to gather. Since N10 the main quest sends him there, to the gleaners in the waystation (§11). It loads in about a fifth of a second and a thing set
+down costs about 6.5 ms, both twice an old map's. The save is still version 7. Not played by hand.
+
+**Scavenged weapons (N9, built 2026-12-23; `docs/progress/N9-plan.md`, "As built"; every name and
+number a working choice, not the user's approval, and theirs to change).** Two melee and one ranged,
+found and made from scrap at the workbench. No firearm, and nothing powered.
+
+| | What it is | Beside the old |
+|---|---|---|
+| **Plough Blade** | a short, broad blade ground from a dead plough's share | hits 4 (the Iron Sword 3) and pushes hardest; 18 px long (a sword 20); a slash takes 0.38 s (0.30); every attack costs twice the energy |
+| **Harrow Pike** | a harrow's tine bound to a pole with Engine Wire | hits 3; 28 px long, so it strikes two cells off to the left and right (up two and down one, as a sword); a slash takes 0.36 s; half as much energy again |
+| **Spring Bow** | an engine's leaf spring strung with wire | hits 3 (the Bow 2), its arrow flies at 220 (180); the arrow leaves 0.25 s in (0.15) and the shot takes 0.60 s (0.45); shoots only **Shard Arrows**, headed with Lamp Glass, and the Bow only Arrows |
+
+- **Made** on the workbench's "Make" tab, four lines after the Shovel: the Plough Blade (6 Scrap, 2 Iron
+  Bars, 1 Wood; known once Scrap is found), the Harrow Pike (4 Scrap, 3 Engine Wire, 4 Wood, 1 Iron
+  Bar; once Engine Wire is found), the Spring Bow (5 Scrap, 4 Engine Wire, 2 Wood; once Engine Wire is
+  found) and Shard Arrows, six at a time (1 Lamp Glass, 1 Wood; once Lamp Glass is found).
+- **Found:** one of each lies in the Ploughlands, taken once: the Plough Blade by the Great Plough, the
+  Harrow Pike in the breaking yard, the Spring Bow and twelve Shard Arrows on the Lookout. He carries
+  one of a weapon. Nothing is sold or bought. Since N10 Nell and Maud tell a friend where two of them lie.
+- **In hand:** each blade has a slot of its own on the item bar; the sword's slot stays his best sword.
+  With a blade in hand the left click, Space and the item's key swing it, with all four attacks and
+  the charge; with anything else in hand Space swings the sword. A weapon's length is its reach in
+  every attack, and its effort multiplies each attack's energy. Out of shard arrows, the left click
+  swings his blade, as it does for the Bow.
+- No old weapon's, attack's, monster's or energy cost's number changed, and the save is still version 7.
+
+**Settlements and the story (N10, built 2026-12-23).** See §11.
+
+**Sound, help and balance (N11, built 2026-12-24; `docs/progress/N11-plan.md`, "As built"; every tune, word
+and number a working choice, not the user's approval, and theirs to change).** Seven tunes made in code play
+on the title, in Hearthvale, on the steading by day and by night, in the countryside, in the Ploughlands and
+out of doors after dark; the music pack still plays in the marsh, the quarry, the dungeons, both boss fights
+and the ending. How to play has ten pages, in a new player's order, and there are nineteen tips, one of them
+for a player who walks away from the steading with nothing taken. Ten days were played by a script
+(`docs/progress/wasteland-balance-report.md`), and three numbers changed on what it showed: thirst, Scrap at
+Tilda's, and what a fall in a fight costs. Thirst is still gentle, and wire, Lamp Glass and clay pile up for
+a player who makes no weapons and builds little. Nobody has heard the tunes or played these numbers by hand.
+
+**Saves.** The new game starts new and keeps its saves in a place of its own from N4 (save version 7); the
+cosy game's save is never written by it, and still plays from the branch `cosy-version`.

@@ -6,6 +6,9 @@ extends RefCounted
 
 ## Item types that can sit on the item button.
 const EQUIPPABLE_TYPES: Array[String] = ["weapon_ranged", "bomb", "tool", "seed", "sprinkler"]
+## The item type of a melee weapon, and what its stats' "slot" says when it keeps a slot of its own.
+const MELEE_TYPE: String = "weapon_melee"
+const OWN_SLOT: String = "own"
 ## No data means no limit (tests and items not in data yet).
 const UNLIMITED: int = 1 << 30
 
@@ -30,8 +33,19 @@ static func fits(held: int, item: Dictionary, count: int) -> bool:
 	return room_for(held, item) >= count
 
 
+## Whether `item` sits on the item button: one of EQUIPPABLE_TYPES, or a blade with a slot of its
+## own (has_own_slot: the wasteland pivot's scavenged blades, N9).
 static func is_equippable(item: Dictionary) -> bool:
-	return EQUIPPABLE_TYPES.has(str(item.get("type", "")))
+	return EQUIPPABLE_TYPES.has(str(item.get("type", ""))) or has_own_slot(item)
+
+
+## Whether `item` is a melee weapon that keeps a slot of its own on the item bar (its stats say
+## "slot": "own"): it is chosen there like the bow, and is no sword for the sword's slot.
+static func has_own_slot(item: Dictionary) -> bool:
+	if str(item.get("type", "")) != MELEE_TYPE:
+		return false
+	var stats: Variant = item.get("stats", {})
+	return typeof(stats) == TYPE_DICTIONARY and str((stats as Dictionary).get("slot", "")) == OWN_SLOT
 
 
 ## The item using up something when used: a ranged weapon's ammo, a bomb or a seed itself,

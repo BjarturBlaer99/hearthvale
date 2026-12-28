@@ -191,6 +191,9 @@ func test_monsters_met_outdoors_at_night_are_tougher() -> void:
 	_at("22:00")
 	for enemy: Enemy in field.enemies():
 		var by_day: Dictionary = DataRegistry.get_enemy(enemy.enemy_id)
+		# The night's own (N5) lie low by day and are never strengthened: wasteland_nights_test.gd.
+		if NightRules.is_of_the_night(by_day):
+			continue
 		assert_bool(enemy.night).override_failure_message("%s was met by day" % enemy.name).is_false()
 		assert_int(enemy.brain.max_health).is_equal(int(by_day["health"]))
 		assert_float(enemy.brain.speed).is_equal(float(by_day["speed"]))
@@ -202,6 +205,10 @@ func test_monsters_met_outdoors_at_night_are_tougher() -> void:
 	for enemy: Enemy in field.enemies():
 		var by_day: Dictionary = DataRegistry.get_enemy(enemy.enemy_id)
 		assert_bool(enemy.night).override_failure_message("%s is met at night" % enemy.name).is_true()
+		assert_that(enemy.modulate).is_equal(Enemy.NIGHT_TINT)
+		if NightRules.is_of_the_night(by_day):
+			assert_int(enemy.brain.max_health).override_failure_message("%s: the night's own are as their data says" % enemy.name).is_equal(int(by_day["health"]))
+			continue
 		assert_int(enemy.brain.max_health).override_failure_message("%s's health" % enemy.name).is_equal(ceili(float(by_day["health"]) * 1.5))
 		assert_int(enemy.brain.health).is_equal(enemy.brain.max_health)
 		assert_float(enemy.brain.speed).is_equal_approx(float(by_day["speed"]) * 1.15, 0.001)
@@ -211,7 +218,7 @@ func test_monsters_met_outdoors_at_night_are_tougher() -> void:
 		assert_int((enemy.material as CanvasItemMaterial).light_mode).override_failure_message("drawn whatever the hour's light").is_equal(CanvasItemMaterial.LIGHT_MODE_UNSHADED)
 	var slime: Enemy = field.enemies()[0]
 	assert_that(slime.enemy_id).is_equal(&"slime")
-	assert_float(float(slime.data["drops"][1]["weight"])).override_failure_message("coins twice as likely").is_equal(4.0)
+	assert_float(float(slime.data["drops"][1]["weight"])).override_failure_message("chits twice as likely").is_equal(4.0)
 	assert_float(float(DataRegistry.get_enemy(&"slime")["drops"][1]["weight"])).override_failure_message("the data is left alone").is_equal(2.0)
 	# They stay as they were met until he leaves.
 	GameState.start_next_day()

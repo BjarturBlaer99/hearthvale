@@ -16,7 +16,7 @@ const BANK_REACH: int = 6
 const RIM_REACH: int = 4
 ## The bank's colours (the polish plan's D1, cut again from PixelLab's own bank, D2): its dark rim
 ## against the land, two earth browns and the foam, on the master palette as it stands.
-const BANK_COLOURS: Array[String] = ["702d1f", "a1572c", "7b5033", "efeada"]
+const BANK_COLOURS: Array[String] = ["6f3a1f", "9d6236", "7f5733", "f1eadc"]
 ## The most colours a fringe piece has: the grass's plain colour and grain, and its edge's marks.
 const FRINGE_COLOURS: int = 5
 

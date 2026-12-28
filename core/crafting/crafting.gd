@@ -201,7 +201,7 @@ static func short_words(recipe: Dictionary, held: Callable, names: Dictionary) -
 	for short: Dictionary in missing(recipe, held):
 		var words: String = str(names.get(short["item"], short["item"]))
 		if int(short["count"]) == 1 and str(short["item"]) == "coin":
-			words = "Coin"
+			words = "Chit"
 		parts.append(SHORT_PART % [int(short["count"]), words])
 	if parts.is_empty():
 		return ""

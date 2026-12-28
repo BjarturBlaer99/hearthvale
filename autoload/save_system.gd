@@ -12,7 +12,15 @@ extends Node
 ## game's scene is asked to save and say so (`save_and_leave(then)`: an area, the ending screen),
 ## and the game quits a moment later. A scene with nothing to save (the title) quits at once.
 
-const SAVE_DIR: String = "user://saves"
+## The save folder as the cosy game left it (until the wasteland pivot, N4): its save is
+## `slot_1.json` there, with a backup beside it. Nothing here ever writes, moves or removes a
+## file that lies directly in it (_kept_apart).
+const COSY_DIR: String = "user://saves"
+## Where the new game's saves are: a folder of their own inside the save folder (N4). Every
+## slot is here: the game's, the playtests' (900, 901), the tools' (956, 957) and the tests'.
+const SAVE_DIR: String = "user://saves/wasteland"
+## What is said for a write that would touch the cosy game's save.
+const KEPT_APART_WORDS: String = "SaveSystem: %s is the cosy game's and is never touched"
 ## The slot the title screen and the pause menu use (the slice has one).
 const GAME_SLOT: int = 1
 ## How often a file is tried again when the system won't let go of it (a file just written
@@ -27,6 +35,10 @@ const LEAVE_DELAY: float = 0.5
 
 ## The slot save_game() and load_game() use. Tests point it elsewhere.
 var current_slot: int = GAME_SLOT
+## The folder the slots are in, and the folder kept apart. A test points both at folders of its
+## own, never at the real ones.
+var save_dir: String = SAVE_DIR
+var cosy_dir: String = COSY_DIR
 ## Writes `text` to the file at `path` and returns what went wrong, if anything. Tests replace
 ## it to cut a save short.
 var write_file: Callable = _write_text
@@ -68,7 +80,7 @@ func after_notice(then: Callable) -> void:
 
 
 func slot_path(slot: int) -> String:
-	return SAVE_DIR.path_join("slot_%d.json" % slot)
+	return save_dir.path_join("slot_%d.json" % slot)
 
 
 func backup_path(slot: int) -> String:
@@ -123,11 +135,15 @@ func backup_summary() -> Dictionary:
 ## only a whole one is put in the save's place. The save that was there becomes the backup.
 ## Anything that goes wrong before the new save is in place leaves the old one as it was.
 func save_to_slot(slot: int) -> Error:
-	var dir_error: Error = DirAccess.make_dir_recursive_absolute(SAVE_DIR)
-	if dir_error != OK:
-		push_error("SaveSystem: cannot create %s (%s)" % [SAVE_DIR, error_string(dir_error)])
-		return dir_error
 	var path: String = slot_path(slot)
+	# Never the cosy game's save, whatever the folder in use has been set to.
+	if _kept_apart(path):
+		push_error(KEPT_APART_WORDS % path)
+		return ERR_FILE_NO_PERMISSION
+	var dir_error: Error = DirAccess.make_dir_recursive_absolute(save_dir)
+	if dir_error != OK:
+		push_error("SaveSystem: cannot create %s (%s)" % [save_dir, error_string(dir_error)])
+		return dir_error
 	var temp: String = SaveFiles.temp_path(path)
 	var text: String = JSON.stringify(GameState.to_dict(), "\t")
 	var error: Error = write_file.call(temp, text)
@@ -167,6 +183,8 @@ func migrate(data: Dictionary, from_version: int) -> Dictionary:
 		migrated = _v4_to_v5(migrated)
 	if from_version < 6:
 		migrated = _v5_to_v6(migrated)
+	if from_version < 7:
+		migrated = _v6_to_v7(migrated)
 	migrated["version"] = GameState.SAVE_VERSION
 	return migrated
 
@@ -226,6 +244,33 @@ func _v5_to_v6(data: Dictionary) -> Dictionary:
 	return data
 
 
+## Version 7 (2026-12-22) is the wasteland pivot's one change of format (N4): the save says
+## which game it is; the hero has a thirst bar, and whether he ate today is kept; what he has
+## searched and what he bought today are kept; and what he has done to the ground of a map is
+## kept by map, under `land`. A save from before it is marked, drinks its fill, has eaten (its
+## first night is no hungry one), has searched and bought nothing, and its homestead's three
+## cell layers (cleared, lying, standing) move under `land.homestead` as they are; `homestead`
+## keeps what only it has (buildings, hay, animals, the rooms' furnaces and chests). Thirst is
+## left out, so it loads as a full bar whatever the rules say a full bar is.
+func _v6_to_v7(data: Dictionary) -> Dictionary:
+	data["game"] = SaveFiles.GAME_MARK
+	data["ate"] = true
+	data["searched"] = {}
+	data["shops"] = {}
+	var old: Variant = data.get("homestead")
+	var own: Dictionary = (old as Dictionary).duplicate(true) if typeof(old) == TYPE_DICTIONARY else {}
+	var ground: Dictionary = {}
+	for layer: String in ["cleared", "lying", "standing"]:
+		if own.has(layer):
+			ground[layer] = own[layer]
+			own.erase(layer)
+	if not ground.has("cleared"):
+		ground["cleared"] = []
+	data["land"] = {"homestead": ground}
+	data["homestead"] = own
+	return data
+
+
 func _load(path: String) -> Error:
 	if not FileAccess.file_exists(path):
 		return ERR_FILE_NOT_FOUND
@@ -256,6 +301,9 @@ func _summary(path: String) -> Dictionary:
 
 
 func _write_text(path: String, text: String) -> Error:
+	if _kept_apart(path):
+		push_error(KEPT_APART_WORDS % path)
+		return ERR_FILE_NO_PERMISSION
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
@@ -268,6 +316,9 @@ func _write_text(path: String, text: String) -> Error:
 ## Moves the whole new save at `temp` to `path`. Where a move won't take the place of a file,
 ## the old one goes first, but only if it is `kept` in the backup.
 func _put_in_place(temp: String, path: String, kept: bool) -> Error:
+	if _kept_apart(temp) or _kept_apart(path):
+		push_error(KEPT_APART_WORDS % path)
+		return ERR_FILE_NO_PERMISSION
 	var error: Error = _try(func() -> Error: return DirAccess.rename_absolute(temp, path))
 	if error != OK and kept and FileAccess.file_exists(path):
 		_remove(path)
@@ -287,5 +338,15 @@ func _try(action: Callable) -> Error:
 
 
 func _remove(path: String) -> void:
+	if _kept_apart(path):
+		push_error(KEPT_APART_WORDS % path)
+		return
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
+
+
+## Whether `path` is one of the cosy game's files (its save, its backup, a save half written):
+## a file lying directly in the folder kept apart. Nothing is ever written, moved or removed
+## there. Compared as the system names the two, so "user://saves" and its full path are one.
+func _kept_apart(path: String) -> bool:
+	return SaveFiles.is_kept_apart(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(cosy_dir))

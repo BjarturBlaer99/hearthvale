@@ -1,0 +1,938 @@
+{
+ "tilda": {
+  "name": "Tilda",
+  "likes": [
+   "blossom",
+   "pie",
+   "egg"
+  ],
+  "thanks": [
+   "For me? Well. Look at that.",
+   "That's kind. I'll put it by."
+  ],
+  "start": [
+   [
+    "!flag:met_tilda",
+    "hello"
+   ],
+   [
+    "quest:tilda:bring&has:turnip:3",
+    "fed"
+   ],
+   [
+    "friend:tilda:2&!flag:learn_bread",
+    "bread"
+   ],
+   [
+    "mate:tilda",
+    "along"
+   ],
+   [
+    "hungry",
+    "hungry"
+   ],
+   [
+    "at:tilda:stove",
+    "late"
+   ],
+   [
+    "at:tilda:tree",
+    "late"
+   ],
+   [
+    "",
+    "idle"
+   ]
+  ],
+  "nodes": {
+   "hello": {
+    "say": [
+     "So you're awake, small one. Good.",
+     "I keep the stores, what there is of them. What you bring home I buy, what I have I sell. Chits only, crew or not: what isn't counted gets eaten."
+    ],
+    "do": [
+     "flag:met_tilda"
+    ],
+    "ask": [
+     [
+      "Show me what you have.",
+      "shop"
+     ],
+     [
+      "Do you need anything?",
+      "need"
+     ],
+     [
+      "Just looking.",
+      ""
+     ]
+    ]
+   },
+   "idle": {
+    "say": [
+     "What'll it be?"
+    ],
+    "ask": [
+     [
+      "Let me buy.",
+      "shop"
+     ],
+     [
+      "I have things to sell.",
+      "sell"
+     ],
+     [
+      "Do you need anything?",
+      "need",
+      "!flag:tilda_fed&!quest:tilda:bring"
+     ],
+     [
+      "Goodbye.",
+      ""
+     ]
+    ]
+   },
+   "late": {
+    "say": [
+     "Supper's over and I'm still counting tins. What is it?"
+    ],
+    "ask": [
+     [
+      "Let me buy.",
+      "shop"
+     ],
+     [
+      "I have things to sell.",
+      "sell"
+     ],
+     [
+      "Goodnight.",
+      ""
+     ]
+    ]
+   },
+   "need": {
+    "say": [
+     "Fish tins, fish tins, fish tins. I'd give good money for something green that grew this year.",
+     "Bring me 3 turnips and I'll make it worth the dirt."
+    ],
+    "do": [
+     "quest:tilda"
+    ]
+   },
+   "fed": {
+    "say": [
+     "Are those... they're real. They've got soil on them.",
+     "Here, take it. And tell the others. Tell everybody you meet. It still grows."
+    ],
+    "do": [
+     "take:turnip:3",
+     "flag:tilda_fed"
+    ]
+   },
+   "bread": {
+    "say": [
+     "You've been good to me. I'll tell you how I make the bread, then. Fibre, an egg, and never let it see you worry."
+    ],
+    "do": [
+     "flag:learn_bread",
+     "say:You learned to bake Bread."
+    ]
+   },
+   "shop": {
+    "do": [
+     "ui:buy"
+    ]
+   },
+   "sell": {
+    "do": [
+     "ui:sell"
+    ]
+   },
+   "along": {
+    "one": true,
+    "say": [
+     "Go on. I'm behind you, and so is the hook.",
+     "Watch their feet, not their teeth. The feet move first.",
+     "If I sit down, let me sit. I get up again. I always have."
+    ],
+    "ask": [
+     [
+      "Let me buy.",
+      "shop"
+     ],
+     [
+      "I have things to sell.",
+      "sell"
+     ],
+     [
+      "You go on home.",
+      "home"
+     ],
+     [
+      "Let's go on.",
+      ""
+     ]
+    ]
+   },
+   "come": {
+    "say": [
+     "Out there? Hm. The shelves won't run away.",
+     "Give me a moment. Coat. Hook. Done. After you."
+    ],
+    "do": [
+     "mate:tilda"
+    ]
+   },
+   "home": {
+    "say": [
+     "Then I'll put the kettle on. Mind your whiskers."
+    ],
+    "do": [
+     "mate:home"
+    ]
+   },
+   "work": {
+    "plain": true,
+    "say": [
+     "There's always something behind something, if I go through the stores. Or I can bake. Which is it to be?"
+    ],
+    "ask": [
+     [
+      "Go through the stores.",
+      "to_stores",
+      "!job:tilda:stores"
+     ],
+     [
+      "Bake us some bread.",
+      "to_bake",
+      "!job:tilda:bake"
+     ],
+     [
+      "Go on as you are.",
+      ""
+     ]
+    ]
+   },
+   "to_stores": {
+    "say": [
+     "Right. Whatever turns up, you'll find in the box by your bunk."
+    ],
+    "do": [
+     "job:tilda:stores"
+    ]
+   },
+   "to_bake": {
+    "say": [
+     "A loaf a night, then. It'll be in the box by your bunk, if Pip doesn't get there first."
+    ],
+    "do": [
+     "job:tilda:bake"
+    ]
+   },
+   "hungry": {
+    "say": [
+     "The pot's empty, small one. Nobody lifts a paw till there's something in it. Me neither."
+    ],
+    "ask": [
+     [
+      "Let me buy.",
+      "shop"
+     ],
+     [
+      "I have things to sell.",
+      "sell"
+     ],
+     [
+      "I'll find something.",
+      ""
+     ]
+    ]
+   }
+  },
+  "also": [
+   [
+    "Come with me.",
+    "come",
+    "!mate:tilda&flag:took_blade&flag:met_bram"
+   ],
+   [
+    "About your work.",
+    "work",
+    "!mate:tilda"
+   ]
+  ]
+ },
+ "bram": {
+  "name": "Old Bram",
+  "likes": [
+   "stew",
+   "soup",
+   "blossom"
+  ],
+  "thanks": [
+   "You shouldn't. But I'm glad you did.",
+   "Thank you, little one."
+  ],
+  "start": [
+   [
+    "!flag:took_blade",
+    "early"
+   ],
+   [
+    "!flag:met_bram",
+    "hello"
+   ],
+   [
+    "quest:main:tell",
+    "told"
+   ],
+   [
+    "quest:bram:stew&has:stew:1",
+    "fed"
+   ],
+   [
+    "mate:bram",
+    "along"
+   ],
+   [
+    "hungry",
+    "hungry"
+   ],
+   [
+    "friend:bram:2&!quest:bram:stew&!done:bram",
+    "supper"
+   ],
+   [
+    "done:main",
+    "after"
+   ],
+   [
+    "quest:main:clock",
+    "clock"
+   ],
+   [
+    "",
+    "idle"
+   ]
+  ],
+  "nodes": {
+   "hello": {
+    "say": [
+     "So you mean to go out there. I thought you might, one of these days.",
+     "I kept the trams flying, before. The 14 up in the street was mine. Then came the Bright War, one night with no dark in it. We got you in through that door, and a few more. Not enough.",
+     "The cats it left outside went wild. Strays, we call them. They were like us once, so don't be cruel: hit them till they drop what they stole and run. Hold up this shield and let them break their teeth on it.",
+     "Drive off three of whatever walks up there, and Tilda can fetch water without a spear. And don't go alone. Ask any of us, and we'll come."
+    ],
+    "do": [
+     "give:shield:1",
+     "flag:met_bram",
+     "quest:crew"
+    ]
+   },
+   "idle": {
+    "say": [
+     "Strays crouch before they leap. That's when you step aside.",
+     "If a shardback lowers its head, get something solid behind you, and then don't be there."
+    ],
+    "one": true
+   },
+   "told": {
+    "say": [
+     "Three. I heard them go, right down through the roof.",
+     "Then you'd better hear the rest. After the war something came walking on legs like lamp posts. The Tall One. It reached down through our roof and swallowed the core out of the garden's sun.",
+     "It walks after eight at night, and it calls the strays to it. But that light is heavy to carry. When it sits down and its eye goes dim, hit it then.",
+     "Take these. My eyes are no good for a caster now, but I can still wire a charge."
+    ],
+    "do": [
+     "give:bomb:3",
+     "flag:clock_told"
+    ],
+    "plain": true,
+    "ask": [
+     [
+      "And when we have a sun?",
+      "plan"
+     ]
+    ]
+   },
+   "clock": {
+    "say": [
+     "By the fallen house, east end, after eight. When it sits down and its eye goes dim, that's your moment. What you break on it stays broken.",
+     "Eat first. Nobody ever won anything hungry.",
+     "Have 2 copper bars and 4 glow wire by for when you bring that core home. The cradle it sat in is burned through."
+    ],
+    "one": true
+   },
+   "supper": {
+    "say": [
+     "Do you know what I miss? Not the tram. Stew. Turnip, carrot, a pot that isn't a helmet."
+    ],
+    "do": [
+     "quest:bram"
+    ]
+   },
+   "fed": {
+    "say": [
+     "...",
+     "That's it. That's the one. Twelve winters under a door, and you've put me back at my own table.",
+     "Here. I've carried this a long time. You've more use for it."
+    ],
+    "do": [
+     "take:stew:1",
+     "flag:bram_fed"
+    ]
+   },
+   "after": {
+    "say": [
+     "I sat under the tree an hour. Fell asleep in the sun. I didn't dream about the war.",
+     "With a sun we can feed a good many more. There must be others out there who aren't wild. We'll find them, you and I."
+    ],
+    "one": true
+   },
+   "early": {
+    "plain": true,
+    "say": [
+     "Morning, little one. There's an old blade on the workbench. It was mine. It had better be yours now."
+    ]
+   },
+   "along": {
+    "one": true,
+    "say": [
+     "I'll keep a little behind you. That's where the view is.",
+     "This rod used to stop trams. A stray is a good deal smaller than a tram.",
+     "Slowly, little one. The street isn't going anywhere."
+    ],
+    "ask": [
+     [
+      "You go on home.",
+      "home"
+     ],
+     [
+      "Let's go on.",
+      ""
+     ]
+    ]
+   },
+   "come": {
+    "say": [
+     "Me? With these knees?",
+     "...Hand me the signal rod. I'll stand behind you and light them up."
+    ],
+    "do": [
+     "mate:bram"
+    ]
+   },
+   "home": {
+    "say": [
+     "I won't say no to a chair. Come home before two."
+    ],
+    "do": [
+     "mate:home"
+    ]
+   },
+   "work": {
+    "plain": true,
+    "say": [
+     "There are three dead machines down here to every live one. I can take them apart for what's in them, or sit and wind darts for that caster of yours."
+    ],
+    "ask": [
+     [
+      "Take machines apart.",
+      "to_strip",
+      "!job:bram:strip"
+     ],
+     [
+      "Wind some darts.",
+      "to_darts",
+      "!job:bram:darts"
+     ],
+     [
+      "Go on as you are.",
+      ""
+     ]
+    ]
+   },
+   "to_strip": {
+    "say": [
+     "Good. I like to see how they were made. You'll have the chips in the morning."
+    ],
+    "do": [
+     "job:bram:strip"
+    ]
+   },
+   "to_darts": {
+    "say": [
+     "Five a day. More than that and my eyes start to water. They'll be in the box by your bunk."
+    ],
+    "do": [
+     "job:bram:darts"
+    ]
+   },
+   "plan": {
+    "say": [
+     "Then we build. This place was made for more than four, little one. I'd like to see it full before I'm done.",
+     "The plan table by the great door has the whole bunker drawn in it. It went dark the winter before last. 6 scrap, 2 glow wire and a logic chip, and I think it would wake.",
+     "Then we'd know where to begin. Water, I'd say. And a kitchen that deserves the name."
+    ],
+    "do": [
+     "quest:home",
+     "plan:table"
+    ]
+   },
+   "hungry": {
+    "say": [
+     "I can't see straight on an empty belly. The screws keep moving.",
+     "I've been hungry before. It isn't the worst thing. But nothing gets done."
+    ],
+    "one": true
+   }
+  },
+  "also": [
+   [
+    "Come with me.",
+    "come",
+    "!mate:bram&flag:took_blade&flag:met_bram"
+   ],
+   [
+    "About your work.",
+    "work",
+    "!mate:bram"
+   ]
+  ]
+ },
+ "pip": {
+  "name": "Pip",
+  "likes": [
+   "berries",
+   "egg",
+   "blossom",
+   "pumpkin"
+  ],
+  "thanks": [
+   "For ME? Can I keep it? I'm keeping it.",
+   "Wow. Thanks!"
+  ],
+  "start": [
+   [
+    "!flag:met_pip",
+    "hello"
+   ],
+   [
+    "quest:pip:nest&has:wood:4&has:fibre:6",
+    "nest"
+   ],
+   [
+    "quest:pip:nest",
+    "wait"
+   ],
+   [
+    "hungry",
+    "hungry"
+   ],
+   [
+    "done:pip&!quest:box:open&!done:box",
+    "box"
+   ],
+   [
+    "friend:pip:2&!flag:learn_pie",
+    "pie"
+   ],
+   [
+    "mate:pip",
+    "along"
+   ],
+   [
+    "",
+    "idle"
+   ]
+  ],
+  "nodes": {
+   "hello": {
+    "say": [
+     "You're UP! Tilda said you'd sleep all day.",
+     "Look, I've got two hens! They were in a crate on the tram. They're called Tick and Tock. They live under my bunk and they don't like it.",
+     "If I built them a nest down by the tree... I'd need wood and some of that stringy stuff. 4 and 6."
+    ],
+    "do": [
+     "flag:met_pip",
+     "quest:pip"
+    ]
+   },
+   "wait": {
+    "say": [
+     "4 wood, 6 fibre. The stringy stuff grows all over the lot."
+    ],
+    "one": true
+   },
+   "nest": {
+    "say": [
+     "Yes yes yes. Hold this. No, THIS.",
+     "There. I'll run them down to the garden. Stroke them every day or they sulk, and a hen that sulks doesn't lay."
+    ],
+    "do": [
+     "take:wood:4",
+     "take:fibre:6",
+     "flag:hens"
+    ]
+   },
+   "box": {
+    "say": [
+     "Want to know a secret? The house that fell down fell on a strongbox. I heard it go clang.",
+     "It's under the big heap at the end. You'd need a shock charge. And the key plate, but a shardback ate the key plate. I saw it."
+    ],
+    "do": [
+     "quest:box"
+    ]
+   },
+   "pie": {
+    "say": [
+     "I found this in a cookbook! It's the only page. PUMPKIN PIE. You need an egg.",
+     "If you make one I'm not saying you have to share."
+    ],
+    "do": [
+     "flag:learn_pie",
+     "say:You learned to bake Pumpkin Pie."
+    ]
+   },
+   "idle": {
+    "say": [
+     "The shimmers only come out at night. They like lamps. So do I.",
+     "If you hold the button down you go all the way round! Do it again!"
+    ],
+    "one": true
+   },
+   "along": {
+    "one": true,
+    "say": [
+     "I'm RIGHT behind you. What's that? Can I have it?",
+     "You hit them and I hit them and then I pick everything up. That's the plan.",
+     "I'm not scared. My tail always does this."
+    ],
+    "ask": [
+     [
+      "You go on home.",
+      "home"
+     ],
+     [
+      "Let's go on.",
+      ""
+     ]
+    ]
+   },
+   "come": {
+    "say": [
+     "REALLY? Really really?",
+     "I'm coming. I'm already coming. Look at me, I'm coming!"
+    ],
+    "do": [
+     "mate:pip"
+    ]
+   },
+   "home": {
+    "say": [
+     "Awww. All right. But tell me EVERYTHING after."
+    ],
+    "do": [
+     "mate:home"
+    ]
+   },
+   "work": {
+    "plain": true,
+    "say": [
+     "My drone fits in the air vent! It brings things back. Or I could do the garden. The hens like me best."
+    ],
+    "ask": [
+     [
+      "Send the drone up.",
+      "to_scout",
+      "!job:pip:scout"
+     ],
+     [
+      "Mind the garden.",
+      "to_garden",
+      "!job:pip:garden"
+     ],
+     [
+      "Go on as you are.",
+      ""
+     ]
+    ]
+   },
+   "to_scout": {
+    "say": [
+     "Go, go, go! ...It's stuck. No it isn't! Whatever it finds goes in the box by your bunk."
+    ],
+    "do": [
+     "job:pip:scout"
+    ]
+   },
+   "to_garden": {
+    "say": [
+     "Water, hens, water, hens. Easy. You just sow things and I'll do the rest."
+    ],
+    "do": [
+     "job:pip:garden"
+    ]
+   },
+   "hungry": {
+    "say": [
+     "I'm not hungry. My tummy's just TALKING.",
+     "Is there anything in the pot? I looked. There isn't. I looked again."
+    ],
+    "one": true
+   }
+  },
+  "also": [
+   [
+    "Come with me.",
+    "come",
+    "!mate:pip&flag:took_blade&flag:met_bram"
+   ],
+   [
+    "About your work.",
+    "work",
+    "!mate:pip"
+   ]
+  ]
+ },
+ "hazel": {
+  "name": "Hazel",
+  "likes": [
+   "mushroom",
+   "pumpkin",
+   "blossom"
+  ],
+  "thanks": [
+   "Oh, that's lovely, that is. That goes in something.",
+   "Bless you. I'll find a use for it."
+  ],
+  "start": [
+   [
+    "!flag:met_hazel",
+    "hello"
+   ],
+   [
+    "hungry",
+    "hungry"
+   ],
+   [
+    "at:hazel:stove",
+    "late"
+   ],
+   [
+    "at:hazel:tree",
+    "late"
+   ],
+   [
+    "",
+    "idle"
+   ]
+  ],
+  "nodes": {
+   "hello": {
+    "say": [
+     "I'm not here to steal. I want that said first.",
+     "Two winters I've lived in a wall and eaten out of cold tins. Then last night I smelled turnips. Hot ones. Somebody in this city was cooking.",
+     "I had the kitchen on the night trams, before the war. Forty plates between two stops. Let me stay, and I'll see to yours.",
+     "Here. Eat that before you say no."
+    ],
+    "do": [
+     "flag:met_hazel",
+     "give:hotpot:1"
+    ]
+   },
+   "idle": {
+    "say": [
+     "There'll be something hot in the box by your bunk every morning. You eat that before you go out, not after.",
+     "A turnip's a turnip. Put it in a stew and it feeds five.",
+     "You keep that pot filled and I'll keep this lot on their feet."
+    ],
+    "one": true
+   },
+   "hungry": {
+    "say": [
+     "I can cook with nearly nothing. I can't cook with nothing.",
+     "An empty pot. I came in out of the cold for this? Go on, love. Anything. A tin."
+    ],
+    "one": true
+   },
+   "late": {
+    "say": [
+     "Sit down a minute. The street will still be there.",
+     "It's the noise I missed. Spoons, and everybody talking at once."
+    ],
+    "one": true
+   }
+  }
+ },
+ "soot": {
+  "name": "Soot",
+  "likes": [
+   "tin",
+   "stew",
+   "egg"
+  ],
+  "thanks": [
+   "For me? ...What do you want for it?",
+   "I'll carry that. That's what I do."
+  ],
+  "start": [
+   [
+    "!flag:met_soot",
+    "hello"
+   ],
+   [
+    "hungry",
+    "hungry"
+   ],
+   [
+    "flag:built_room&!flag:soot_bed",
+    "bed"
+   ],
+   [
+    "at:soot:stove",
+    "late"
+   ],
+   [
+    "at:soot:tree",
+    "late"
+   ],
+   [
+    "",
+    "idle"
+   ]
+  ],
+  "nodes": {
+   "hello": {
+    "say": [
+     "Don't. I'm not running this time.",
+     "You know me. By the trams. You had that blade out, and you stood and waited till I was gone. You didn't come after me. Nobody does that.",
+     "I came back to take something. Then I saw the light, and somebody down here laughed. I'd forgotten that was a thing cats do.",
+     "I can carry. More than you can. I don't need a bed. Here, this was never mine."
+    ],
+    "do": [
+     "flag:met_soot",
+     "give:coin:25"
+    ]
+   },
+   "bed": {
+    "say": [
+     "There's a bed in there with a blanket on it. The same colour as my coat.",
+     "...Somebody did that on purpose."
+    ],
+    "do": [
+     "flag:soot_bed",
+     "friend:soot:10"
+    ]
+   },
+   "idle": {
+    "say": [
+     "From the door to the workshop, and back to the door. Nobody has bitten me all day.",
+     "I go up before it's light and drag in what I can. Some of it's in the box by your bunk.",
+     "The old one showed me how the forge works. He didn't even count his tools after."
+    ],
+    "one": true
+   },
+   "hungry": {
+    "say": [
+     "I know this. This is how it starts.",
+     "I could go up and take something from somebody. ...No. You put something in that pot."
+    ],
+    "one": true
+   },
+   "late": {
+    "say": [
+     "They keep a place for me. I look behind me every time, to see who it's for.",
+     "Is it always this loud? Don't tell them to stop."
+    ],
+    "one": true
+   }
+  }
+ },
+ "fern": {
+  "name": "Fern",
+  "likes": [
+   "blossom",
+   "carrot",
+   "berries"
+  ],
+  "thanks": [
+   "How kind. Now sit down, you look worn out.",
+   "Thank you. I'll find somebody who needs it."
+  ],
+  "start": [
+   [
+    "!flag:met_fern",
+    "hello"
+   ],
+   [
+    "hurt",
+    "mend"
+   ],
+   [
+    "hungry",
+    "hungry"
+   ],
+   [
+    "at:fern:stove",
+    "late"
+   ],
+   [
+    "at:fern:tree",
+    "late"
+   ],
+   [
+    "",
+    "idle"
+   ]
+  ],
+  "nodes": {
+   "hello": {
+    "say": [
+     "Who's hurt? I heard three bangs in the night, right across the city. Where there are bangs there is somebody to sew up.",
+     "...Nobody? You blew a hole in your own house, for beds?",
+     "I was at the house on the hill until the lamps went. I've mended strays. I mended a shardback once. I never had a roof to do it under.",
+     "Then I'm staying. Come to me while you're bleeding, not the day after."
+    ],
+    "do": [
+     "flag:met_fern",
+     "heal"
+    ]
+   },
+   "mend": {
+    "say": [
+     "Hold still. ...There. Now go and do it again, if you must.",
+     "That's a bite. They only bite when they're frightened. So do I.",
+     "You'll live. Drink something, and sit down for as long as it takes to say thank you."
+    ],
+    "one": true,
+    "do": [
+     "heal"
+    ]
+   },
+   "idle": {
+    "say": [
+     "Nobody bleeding? Good. Then I'll roll bandages.",
+     "If one of yours sits down out there, help them up and give them water. They're on their feet in half the time, now that they know there's a bed.",
+     "The leaf? It's mint. It's good for the nerves. Mine."
+    ],
+    "one": true
+   },
+   "hungry": {
+    "say": [
+     "I can mend a bite. I can't mend an empty pot.",
+     "They'll sleep badly on that. Fill it, and I'll say no more about it."
+    ],
+    "one": true
+   },
+   "late": {
+    "say": [
+     "Look at them. Not one with a hole in. I could get used to it.",
+     "When the lamps went we used to sing, so that everybody could find the beds. I haven't sung since. Give me time."
+    ],
+    "one": true
+   }
+  }
+ }
+}

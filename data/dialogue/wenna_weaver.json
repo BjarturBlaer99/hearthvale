@@ -54,7 +54,7 @@
   "nodes": {
     "greet": {
       "speaker": "wenna",
-      "text": "Mind the loom! This cloth is for the chapel.",
+      "text": "Mind the loom! Every coat in Hearthvale is more patch than coat, and I am the patch.",
       "options": [
         {
           "text": "Five lumps of coal, Wenna.",
@@ -96,7 +96,7 @@
           "next": "favour_hint"
         },
         {
-          "text": "Bram asked me to keep watch.",
+          "text": "Bram is sending me to the keep.",
           "conditions": [
             {
               "type": "flag",
@@ -154,7 +154,7 @@
     },
     "shuttle": {
       "speaker": "wenna",
-      "text": "My best shuttle is gone. I was washing wool at the stream in the North Fields, on the far bank, and it must have slipped from my apron.",
+      "text": "My best shuttle is gone. I was rinsing cloth at the stream in the North Fields, on the far bank, and it must have slipped from my apron. Without it I can't mend a thing.",
       "options": [
         {
           "text": "I'll look for it.",
@@ -213,7 +213,7 @@
     },
     "shuttle_done": {
       "speaker": "wenna",
-      "text": "That's it! Oh, bless you. Here, for your trouble.",
+      "text": "That's it! Oh, bless you. Half of Hearthvale would have gone cold without it. Here, for your trouble.",
       "options": [
         {
           "text": "Goodbye.",
@@ -223,7 +223,7 @@
     },
     "watch": {
       "speaker": "wenna",
-      "text": "Did he now? Then take care on the north road. My brother saw lights there too.",
+      "text": "Is he now? Then take care on the north road. My brother saw that lamp too, and would not go out after dark for a month.",
       "options": [
         {
           "text": "Goodbye.",
@@ -233,7 +233,7 @@
     },
     "present": {
       "speaker": "wenna",
-      "text": "This is for you: a little put by from the chapel cloth. Twenty-five coins. No, take it.",
+      "text": "This is for you: a little put by from the mending. Twenty-five chits. No, take it.",
       "on_enter": [
         {
           "type": "give_item",
@@ -271,7 +271,7 @@
     },
     "favour": {
       "speaker": "wenna",
-      "text": "The chapel wants its cloth edged in black, and a good black dye starts with coal. Could you bring me five lumps from the Old Quarry?",
+      "text": "The chapel's cloth has been edged in black since the engines stopped. I mean to weave it once more, and then put the black away. Could you bring me five lumps of coal from the Old Quarry?",
       "options": [
         {
           "text": "I'll bring it.",
@@ -312,7 +312,7 @@
     },
     "favour_done": {
       "speaker": "wenna",
-      "text": "Black as a crow's wing, it'll be. Here: thirty coins, and two cups of my blossom tea.",
+      "text": "Black as a crow's wing, it'll be, and the last of it. Here: thirty chits, and two cups of my blossom tea.",
       "options": [
         {
           "text": "Goodbye.",

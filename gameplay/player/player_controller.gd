@@ -61,6 +61,10 @@ var _work_item: StringName = &""
 var _held: HeldTool
 ## The sword's picture in his paw (the sword plan, step 1), beside the Sword HitBox.
 var _sword_sprite: SwordSprite
+## A scavenged bow's picture over his own bow while he shoots with it (N9), on his sprite.
+var _bow: BowOverlay
+## The ranged weapon the shot under way is made with (the area sets it as the shot starts).
+var shot_with: StringName = &""
 ## Seconds left of the shield shown jolted.
 var _block_hit_left: float = 0.0
 ## Tells the engine's physics interpolation when the motor was put somewhere (arriving, a
@@ -79,6 +83,8 @@ func _ready() -> void:
 	add_child(_held)
 	_sword_sprite = SwordSprite.new()
 	add_child(_sword_sprite)
+	_bow = BowOverlay.new()
+	_sprite.add_child(_bow)
 	hurt_box.hit_taken.connect(_on_hit_taken)
 	EventBus.shake.connect(shake)
 
@@ -127,20 +133,27 @@ func pushing_toward() -> Vector2i:
 	return held
 
 
-## The strongest sword the hero holds (an item entry from data), or empty.
+## The strongest sword the hero holds (an item entry from data), or empty: the sword's slot.
 static func best_sword() -> Dictionary:
 	return CombatRules.best_melee_weapon(GameState.inventory, DataRegistry.entries(&"items"))
 
 
+## The blade he swings now (N9): the melee weapon in hand, if one is (a scavenged blade chosen on
+## the item bar), else his best sword, else the strongest blade he carries. Empty with none.
+static func blade() -> Dictionary:
+	return CombatRules.blade_in_hand(GameState.inventory, DataRegistry.entries(&"items"), GameState.equipped)
+
+
 ## The sword's button is pressed (Space, or the left click with the sword in hand): one of the
-## sword's attacks with the best sword the hero has, the way he faces (AttackInput chooses: a
+## sword's attacks with the blade he swings now (blade(): a scavenged blade in hand, else his
+## best sword), the way he faces (AttackInput chooses: a
 ## slash; a heavy blow pressed again as a slash follows through or just after; a lunge while
 ## sprinting; the spin comes of holding, in _physics_process). Needs a sword and free hands.
 ## Returns whether an attack started, or a heavy blow now waits for the slash to end.
 func swing() -> bool:
 	if not controls_enabled or motor == null:
 		return false
-	if best_sword().is_empty():
+	if blade().is_empty():
 		return false
 	var progress: float = (motor.state as PlayerAttackState).progress() if motor.is_attacking() else 0.0
 	var running: bool = motor.sprinting and motor.held != Vector2.ZERO
@@ -152,10 +165,10 @@ func swing() -> bool:
 	return _start_attack(choice)
 
 
-## Starts `attack` (AttackRules) with the best sword held: its time (longer when tired), its
+## Starts `attack` (AttackRules) with the blade he swings now: its time (longer when tired), its
 ## energy, and the blade's arc and reach. Returns whether it started.
 func _start_attack(attack: StringName) -> bool:
-	var weapon: Dictionary = best_sword()
+	var weapon: Dictionary = blade()
 	if weapon.is_empty():
 		return false
 	var stats: Dictionary = GameState.attack_rules().stats(attack, CombatRules.weapon_stats(weapon))
@@ -166,7 +179,8 @@ func _start_attack(attack: StringName) -> bool:
 	if not motor.attack(direction, time, -1.0, attack, float(stats["lunge"]), float(stats["lunge_share"])):
 		return false
 	_work_stroke = &""
-	GameState.spend_energy(GameState.energy_cost(str(stats["cost"])))
+	# A heavy blade is more work to swing: the weapon's `effort` times the attack's cost (N9).
+	GameState.spend_energy(GameState.energy_cost(str(stats["cost"])) * float(stats.get("effort", 1.0)))
 	sword.swing(Vector2(direction), stats, ItemIcons.name_for(StringName(str(weapon.get("id", "")))), attack)
 	EventBus.sound.emit(&"sword")
 	sync_from_motor()
@@ -214,7 +228,7 @@ func _follow_attacks(delta: float) -> void:
 	var action: StringName = _attacks.step(delta, _stroke_now(), _attack_button_held())
 	match action:
 		AttackInput.CHARGE:
-			if best_sword().is_empty() or not motor.charge():
+			if blade().is_empty() or not motor.charge():
 				_attacks.reset()
 		AttackInput.CANCEL:
 			motor.end_charge()
@@ -247,6 +261,11 @@ func held_tool() -> HeldTool:
 ## The sword's picture in his paw (shown while he swings or charges).
 func sword_sprite() -> SwordSprite:
 	return _sword_sprite
+
+
+## A scavenged bow's picture over him (shown while he shoots with one that has a picture: N9).
+func bow_overlay() -> BowOverlay:
+	return _bow
 
 
 ## Moves the node to the motor's position and redraws (after anything outside the
@@ -285,7 +304,8 @@ func _physics_process(delta: float) -> void:
 	_follow_attacks(delta)
 	_block_hit_left = maxf(0.0, _block_hit_left - delta)
 	if motor.sprinting and motor.position != before and motor.state_name == PlayerMotor.GROUND:
-		GameState.spend_energy(energy.cost(EnergyRules.SPRINT) * delta)
+		# Thirsty, a run costs more, as all work does (the wasteland pivot, N4).
+		GameState.spend_energy(energy.cost(EnergyRules.SPRINT) * GameState.thirst_factor() * delta)
 	_kick_up_dust(motor.position != before, delta)
 	var was_in_the_air: bool = _hop_left > 0.0
 	_hop_left = maxf(0.0, _hop_left - delta)
@@ -476,7 +496,7 @@ func _update_sword() -> void:
 		# The slash that began it is over: its arc hits nothing more.
 		if sword.active:
 			sword.end_swing()
-		sword.show_charge(motor.facing, ItemIcons.name_for(StringName(str(best_sword().get("id", "")))), _attacks.is_charged())
+		sword.show_charge(motor.facing, ItemIcons.name_for(StringName(str(blade().get("id", "")))), _attacks.is_charged())
 		_put_sword_behind(sword.points_up())
 		_show_sword_sprite()
 		return
@@ -553,6 +573,19 @@ func _update_visuals() -> void:
 	var blinking: bool = motor.is_invincible() and motor.state_name != PlayerMotor.DEAD
 	_sprite.visible = not blinking or fmod(motor.invincible_left, BLINK_PERIOD) < BLINK_PERIOD / 2.0
 	_update_held()
+	_update_bow()
+
+
+## A scavenged bow over his own (N9): shown through a shot made with a ranged weapon whose stats
+## name a picture (HeldBows), in the pose the animator shows. The plain Bow shows none.
+func _update_bow() -> void:
+	if _bow == null:
+		return
+	var frame: int = -1
+	if motor.is_attacking() and _work_stroke == &"" and motor.attack_kind() == BowShot.KIND and not _falling:
+		var shot: PlayerAttackState = motor.state as PlayerAttackState
+		frame = HeldBows.frame_of(HeldBows.held_of(DataRegistry.get_item(shot_with)), _animator.row(), BowShot.pose(shot.progress(), shot.blow))
+	_bow.show_frame(frame, _animator.shows_flipped())
 
 
 ## The tool in his hands: shown while a stroke of work lasts, in the pose ToolStroke gives, under

@@ -34,6 +34,8 @@ func is_met(condition: Dictionary) -> bool:
 			return _same(_section("flags").get(str(condition["flag"]), false), condition["value"])
 		"has_item":
 			return item_count(str(condition["item"])) >= int(condition["count"])
+		"found":
+			return has_found(str(condition["item"]))
 		"quest_stage":
 			return str(_section("quests").get(str(condition["quest"]), "")) == str(condition["stage"])
 		"quest_status":
@@ -86,6 +88,15 @@ func friend_marks(villager: String) -> int:
 	if _friendship == null or typeof(friend) != TYPE_DICTIONARY:
 		return 0
 	return _friendship.marks_at(int((friend as Dictionary).get("points", 0)))
+
+
+## Whether he has ever held `item_id` (the snapshot's "found", and whatever he carries now): it
+## stays true when the last of it is used up, set down or given away.
+func has_found(item_id: String) -> bool:
+	var held: Variant = _state.get("found", [])
+	if typeof(held) == TYPE_ARRAY and (held as Array).has(item_id):
+		return true
+	return item_count(item_id) > 0
 
 
 func item_count(item_id: String) -> int:

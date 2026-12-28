@@ -15,7 +15,16 @@ extends RefCounted
 ## - `blocks` (standing things; true unless said): whether it fills its cell. A gate says false:
 ##   the hero walks through it, and it still counts as fence to whatever a fence keeps in.
 ## - `joins`: it runs on to its neighbours that join too (a fence's rails, a gate's posts).
+##   Since N7 it may name a group instead of `true` ("joins": "wall"): a thing runs on only to
+##   neighbours of its own group, so a wall joins walls and doors and never a fence. `true` is
+##   the fences' group (FENCES).
 ## - `light`: { "at": [x, y], "radius", "strength" }: it shines from dusk to dawn, steadily.
+##   Since N7 a light may say `"always": true` (it shines at every hour: a fire), `"flickers":
+##   true` (its light breathes as the game's torches do; left out, it is steady) and `"fire":
+##   true` (a flame's colour, not a lamp's).
+## - `use` (N7): what a right click in play does with it, facing it: "store" opens it as a
+##   chest (with `slots`, the stacks it holds) and "boil" opens the plain recipes of the hearth
+##   (a fire boils water). It is still set down and taken up only in build mode.
 ## - `grows`: { "mornings", "tree" }: a sapling, a tree of that kind (a SceneryAtlas picture)
 ##   after so many mornings. Until then it shows STAGES pictures: its icon's frame, then
 ##   "<icon>_1" and "<icon>_2".
@@ -30,13 +39,23 @@ const STANDING: StringName = &"standing"
 const LAYERS: Array[StringName] = [LYING, STANDING]
 ## How many pictures a sapling shows before it is a tree.
 const STAGES: int = 3
+## The group of a thing whose "joins" is `true`: the fences and gates.
+const FENCES: StringName = &"fence"
+## What a thing's "use" may say (N7).
+const USE_STORE: StringName = &"store"
+const USE_BOIL: StringName = &"boil"
+const USES: Array[StringName] = [USE_STORE, USE_BOIL]
 
 ## Why a thing can't be set down (the plan's table).
-const NOT_LAND_WORDS: String = "You can only build on your own land."
+const NOT_LAND_WORDS: String = "You can only build on your own land or out in the wilds."
 const NO_GROUND_WORDS: String = "Nothing can stand there."
 const ROAD_WORDS: String = "That is the road."
 const DOORSTEP_WORDS: String = "That is a doorstep."
 const FIELD_WORDS: String = "That is your field."
+## Open ground of a map with a zone that the zone leaves out (N7; the shovel's words for it).
+const KEPT_CLEAR_WORDS: String = Digging.KEPT_WORDS
+## The map holds all the things it may (N7: ZoneRules.most_things).
+const FULL_WORDS: String = "This ground holds all it can. Take something up first."
 const CLEAR_FIRST_WORDS: String = ToolUse.CLEAR_FIRST
 const TAKEN_WORDS: String = "Something is there already."
 const SOMEONE_WORDS: String = "Someone is standing there."
@@ -45,6 +64,8 @@ const NOT_PLACEABLE_WORDS: String = "That can't be set down."
 ## Why a thing can't be taken up: there is none, or (its name) the pack has no room for it.
 const NOTHING_WORDS: String = "There is nothing here to take up."
 const NO_ROOM_WORDS: String = "You have no room for the %s."
+## ...or it is a chest with things in it (N7): it is neither taken up nor lifted.
+const CHEST_HOLDS_WORDS: String = "The chest still holds things. Empty it first."
 
 
 static func is_placeable(item: Dictionary) -> bool:
@@ -75,20 +96,75 @@ static func fills(item: Dictionary) -> bool:
 	return layer_of(item) == LYING and bool(_stats(item).get("fills", false))
 
 
-## Whether `item` runs on to its neighbours (a fence, a gate).
+## Whether `item` runs on to its neighbours (a fence, a gate; a wall, a door).
 static func joins(item: Dictionary) -> bool:
-	return layer_of(item) == STANDING and bool(_stats(item).get("joins", false))
+	return join_group(item) != &""
 
 
-## The light `item` gives from dusk to dawn: { "at": Vector2 (px in its cell), "radius",
-## "strength" }, or {} if it gives none.
+## The group `item` joins with (N7): FENCES for `"joins": true`, the name its "joins" gives, or
+## &"" for a thing that joins nothing.
+static func join_group(item: Dictionary) -> StringName:
+	if layer_of(item) != STANDING:
+		return &""
+	var said: Variant = _stats(item).get("joins", false)
+	if typeof(said) == TYPE_BOOL:
+		return FENCES if said else &""
+	return StringName(str(said)) if typeof(said) == TYPE_STRING else &""
+
+
+## Whether `item` and `other` run on to each other: both join, in the same group.
+static func joins_with(item: Dictionary, other: Dictionary) -> bool:
+	var group: StringName = join_group(item)
+	return group != &"" and group == join_group(other)
+
+
+## What a right click in play does with `item` where it stands (N7): USE_STORE, USE_BOIL, or
+## &"" for a thing with no use.
+static func use_of(item: Dictionary) -> StringName:
+	if layer_of(item) != STANDING:
+		return &""
+	var use: StringName = StringName(str(_stats(item).get("use", "")))
+	return use if USES.has(use) else &""
+
+
+## How many stacks `item` holds as a chest (its "slots"), or 0 for what is no chest.
+static func slots_of(item: Dictionary) -> int:
+	if use_of(item) != USE_STORE:
+		return 0
+	var slots: Variant = _stats(item).get("slots", 0)
+	return maxi(int(slots), 0) if _is_number(slots) else 0
+
+
+## The light `item` gives: { "at": Vector2 (px in its cell), "radius", "strength", "always"
+## (it shines at every hour, not only from dusk to dawn: a fire), "flickers" (it breathes as a
+## torch does), "fire" (its colour is a flame's, not a lamp's) }, or {} if it gives none.
 static func light_of(item: Dictionary) -> Dictionary:
 	var light: Variant = _stats(item).get("light")
 	if typeof(light) != TYPE_DICTIONARY:
 		return {}
 	var at: Variant = (light as Dictionary).get("at", [8, 8])
 	var point: Vector2 = Vector2(float(at[0]), float(at[1])) if typeof(at) == TYPE_ARRAY and (at as Array).size() == 2 else Vector2(8, 8)
-	return {"at": point, "radius": float((light as Dictionary).get("radius", 0.0)), "strength": float((light as Dictionary).get("strength", 0.3))}
+	return {"at": point, "radius": float((light as Dictionary).get("radius", 0.0)), "strength": float((light as Dictionary).get("strength", 0.3)),
+		"always": _flag(light, "always"), "flickers": _flag(light, "flickers"), "fire": _flag(light, "fire")}
+
+
+## Whether `item` shines when the lamps are lit (`lamps_lit`) or not: a lamp post from dusk to
+## dawn, a fire always, and what gives no light never.
+static func shines(item: Dictionary, lamps_lit: bool) -> bool:
+	var light: Dictionary = light_of(item)
+	return not light.is_empty() and (lamps_lit or bool(light["always"]))
+
+
+## Whether `item` is a plain standing thing (N7): one that gives no light, doesn't grow and has
+## no use, so that nothing about it changes but where it stands. Such things are drawn together,
+## a row of the map at a time (PlacedThings); the others keep a node each.
+static func is_plain(item: Dictionary) -> bool:
+	return layer_of(item) == STANDING and light_of(item).is_empty() and not is_sapling(item) and use_of(item) == &""
+
+
+static func _flag(from: Variant, key: String) -> bool:
+	var said: Variant = (from as Dictionary).get(key, false)
+	return typeof(said) == TYPE_BOOL and said
 
 
 ## How many mornings `item` takes to become a tree, or 0 for what doesn't grow.
@@ -142,7 +218,10 @@ static func growing(items: Array) -> Dictionary:
 
 ## What the area knows of a cell, for why_not(). Every part has the answer that lets a thing
 ## be set down, so a caller (and a test) says only what is in the way:
-## - `land`: the map is the hero's land;
+## - `land`: the map is one he may build on: his own land, or (N7) a map with a zone;
+## - `zone` (N7): the cell is his to build on: any cell of his own land, a cell of the zone on a
+##   map with one;
+## - `full` (N7): the map holds all the things it may;
 ## - `ground`: the cell is on the map and can be walked: no tree, water, wall or edge;
 ## - `road`: it is the road, the path to the door, or the way out;
 ## - `doorstep`: it is the cell before a door;
@@ -152,9 +231,10 @@ static func growing(items: Array) -> Dictionary:
 ## - `someone`: the hero (or an animal) is in the cell;
 ## - `left`: something lies there to be picked up.
 static func site(land: bool = true, ground: bool = true, road: bool = false, doorstep: bool = false, field: bool = false,
-		debris: bool = false, lying: StringName = &"", standing: StringName = &"", someone: bool = false, left: bool = false) -> Dictionary:
+		debris: bool = false, lying: StringName = &"", standing: StringName = &"", someone: bool = false, left: bool = false,
+		zone: bool = true, full: bool = false) -> Dictionary:
 	return {"land": land, "ground": ground, "road": road, "doorstep": doorstep, "field": field, "debris": debris,
-		"lying": lying, "standing": standing, "someone": someone, "left": left}
+		"lying": lying, "standing": standing, "someone": someone, "left": left, "zone": zone, "full": full}
 
 
 ## Why `item` can't be set down at `at` (a site()), in words; "" if it can. The plan's table,
@@ -173,6 +253,9 @@ static func why_not(item: Dictionary, at: Dictionary) -> String:
 		return DOORSTEP_WORDS
 	if bool(at.get("field", false)):
 		return FIELD_WORDS
+	# Open ground the zone leaves out (N7), whatever stands on it.
+	if not bool(at.get("zone", true)):
+		return KEPT_CLEAR_WORDS
 	if bool(at.get("debris", false)):
 		return CLEAR_FIRST_WORDS
 	if StringName(str(at.get(String(layer), ""))) != &"":
@@ -183,6 +266,9 @@ static func why_not(item: Dictionary, at: Dictionary) -> String:
 			return TAKEN_WORDS
 		if bool(at.get("someone", false)):
 			return SOMEONE_WORDS
+	# The cell would take it, but the map holds all it may (N7).
+	if bool(at.get("full", false)):
+		return FULL_WORDS
 	return ""
 
 
@@ -200,23 +286,38 @@ static func problems(item: Dictionary, trees: Array) -> PackedStringArray:
 	if str(item.get("icon", "")).is_empty():
 		out.append("a placeable needs an 'icon': it is its picture on the ground too.")
 	if StringName(layer) == LYING:
-		for standing_only: String in ["blocks", "joins", "light", "grows"]:
+		for standing_only: String in ["blocks", "joins", "light", "grows", "use", "slots"]:
 			if stats.has(standing_only):
-				out.append("'%s' is for a standing thing: a lying one never blocks, joins, shines or grows." % standing_only)
+				out.append("'%s' is for a standing thing: a lying one never blocks, joins, shines, grows or is used." % standing_only)
 		if stats.has("fills") and typeof(stats["fills"]) != TYPE_BOOL:
 			out.append("'fills' must be true or false.")
 		return out
 	if stats.has("fills"):
 		out.append("'fills' is for a lying thing: a path or a floor that covers its cell.")
-	for flag: String in ["blocks", "joins"]:
-		if stats.has(flag) and typeof(stats[flag]) != TYPE_BOOL:
-			out.append("'%s' must be true or false." % flag)
+	if stats.has("blocks") and typeof(stats["blocks"]) != TYPE_BOOL:
+		out.append("'blocks' must be true or false.")
+	if stats.has("joins") and typeof(stats["joins"]) != TYPE_BOOL and (typeof(stats["joins"]) != TYPE_STRING or str(stats["joins"]).is_empty()):
+		out.append("'joins' must be true or false, or the name of the group it joins (\"wall\").")
+	if stats.has("use") and not USES.has(StringName(str(stats["use"]))):
+		out.append("'use' must be \"store\" (a chest) or \"boil\" (a fire).")
+	if str(stats.get("use", "")) == String(USE_STORE):
+		var slots: Variant = stats.get("slots")
+		if not _is_number(slots) or float(slots) != floorf(float(slots)) or int(slots) < 1:
+			out.append("a thing whose 'use' is \"store\" needs 'slots', a whole number of 1 or more.")
+	elif stats.has("slots"):
+		out.append("'slots' is for a thing whose 'use' is \"store\".")
+	if stats.has("use") and (stats.has("grows") or (typeof(stats.get("blocks")) == TYPE_BOOL and not stats["blocks"])):
+		out.append("a thing with a 'use' fills its cell and doesn't grow: he faces it to use it.")
 	if stats.has("light"):
 		var light: Variant = stats["light"]
 		if typeof(light) != TYPE_DICTIONARY or not _is_number((light as Dictionary).get("radius")) or float(light["radius"]) <= 0.0:
 			out.append("'light' needs a 'radius' above 0.")
 		elif (light as Dictionary).has("at") and (typeof(light["at"]) != TYPE_ARRAY or (light["at"] as Array).size() != 2):
 			out.append("'light' 'at' must be [x, y], a point in its cell.")
+		else:
+			for flag: String in ["always", "flickers", "fire"]:
+				if (light as Dictionary).has(flag) and typeof(light[flag]) != TYPE_BOOL:
+					out.append("'light' '%s' must be true or false." % flag)
 	if stats.has("grows"):
 		var grows: Variant = stats["grows"]
 		if typeof(grows) != TYPE_DICTIONARY:

@@ -94,7 +94,7 @@ func test_a_save_keeps_the_bar_with_its_empty_slots() -> void:
 	GameState.add_item(&"bomb", -1)
 	var saved: Dictionary = GameState.to_dict()
 	assert_array(saved["bar"]).is_equal([HandBar.SWORD, "bomb", "hoe", "carrot_seeds"])
-	assert_int(int(saved["version"])).override_failure_message("the save stays version 6").is_equal(6)
+	assert_int(int(saved["version"])).override_failure_message("version 7 since the wasteland pivot (N4)").is_equal(7)
 	assert_int(SaveSystem.save_game()).is_equal(OK)
 	GameState.clear()
 	assert_array(GameState.bar).is_empty()
@@ -136,7 +136,8 @@ func test_every_old_save_loads_with_the_bar_it_had() -> void:
 	var files: PackedStringArray = dir.get_files()
 	var loaded: int = 0
 	for file: String in files:
-		if not file.ends_with(".json"):
+		# (A version 7 fixture was written long after the bar's columns: it is not one of these.)
+		if not file.ends_with(".json") or file.begins_with("v7"):
 			continue
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(OLD_SAVES.path_join(file)))
 		assert_bool((data as Dictionary).has("bar")).override_failure_message(file + " was written before the bar's columns").is_false()

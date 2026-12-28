@@ -1,0 +1,23 @@
+{
+	"id": "plate_wall",
+	"station": "workbench",
+	"tab": "place",
+	"order": 13,
+	"needs": [
+		{
+			"item": "scrap",
+			"count": 2
+		},
+		{
+			"item": "wood",
+			"count": 1
+		}
+	],
+	"makes": {
+		"item": "plate_wall",
+		"count": 2
+	},
+	"unlock": {
+		"found": "scrap"
+	}
+}

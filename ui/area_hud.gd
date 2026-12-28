@@ -29,7 +29,7 @@ const BUILD_FITS: Color = Color(0.62, 1.0, 0.66)
 const BUILD_REFUSED: Color = Color(1.0, 0.52, 0.45)
 const BUILD_HINT: String = "Build mode   Mouse or WASD: point   B or Tab: leave\nLeft click: set down   Right click: take up\nWheel or 1-9: choose what to set down"
 ## What the controls hint says in play (the UI plan's U2): two lines, and true ones.
-const PLAY_HINT: String = "WASD: move   Shift: sprint   Tab: food and pack\nLeft click: use   Right click: talk / take   Esc: menu"
+const PLAY_HINT: String = "WASD: move   Shift: sprint   Tab: food and pack   R: drink\nLeft click: use   Right click: talk / take   Esc: menu"
 ## The controls hint's box reaches this far past its words on the left and the right (px), and
 ## this far above and below them.
 const HINT_PAD: float = 5.0
@@ -70,6 +70,8 @@ var _hand_name: Label
 @onready var hearts: HeartsBar = $Panel/Box/Hearts
 ## The hero's energy, under the hearts. Hidden until the energy rules exist (P2).
 @onready var energy: EnergyBar = $Panel/Box/Energy
+## The hero's thirst, a shorter bar under the energy (the wasteland pivot, N4).
+@onready var thirst: ThirstBar = $Panel/Box/Thirst
 @onready var _panel: ColorRect = $Panel
 @onready var _box: VBoxContainer = $Panel/Box
 @onready var dialogue: DialogueBox = $DialogueBox
@@ -213,6 +215,16 @@ func show_energy(shown: bool) -> void:
 
 func set_energy(current: float, maximum: float, low: float = -1.0) -> void:
 	energy.set_energy(current, maximum, low)
+
+
+## Shows or hides the thirst bar (N4); the box fits itself.
+func show_thirst(shown: bool) -> void:
+	thirst.visible = shown
+	_fit_panel()
+
+
+func set_thirst(current: float, maximum: float, low: float = -1.0) -> void:
+	thirst.set_thirst(current, maximum, low)
 
 
 func message_text() -> String:

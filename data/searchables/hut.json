@@ -1,0 +1,15 @@
+{
+	"id": "hut",
+	"name": "fallen hut",
+	"picks": 3,
+	"returns": 0,
+	"look": "",
+	"table": [
+		{ "item": "cattail_root", "count": [1, 2], "weight": 2 },
+		{ "item": "fibre", "count": [2, 4], "weight": 3 },
+		{ "item": "wood", "count": [1, 3], "weight": 3 },
+		{ "item": "glass", "count": 1, "weight": 2 },
+		{ "item": "scrap", "count": [1, 2], "weight": 3 },
+		{ "item": "coin", "count": [4, 10], "weight": 2 }
+	]
+}

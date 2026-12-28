@@ -5,7 +5,7 @@
   "start_stage": "find",
   "stages": {
     "find": {
-      "journal": "Wenna the weaver lost her shuttle at the stream in the North Fields, on the far bank.",
+      "journal": "Wenna the weaver lost her shuttle at the stream in the North Fields, on the far bank. Without it she cannot mend.",
       "objectives": [
         {
           "id": "find_shuttle",
@@ -53,7 +53,7 @@
       ]
     },
     "done": {
-      "journal": "Wenna has her shuttle back, and paid you 30 coins.",
+      "journal": "Wenna has her shuttle back, and paid you 30 chits.",
       "on_enter": [
         {
           "type": "take_item",

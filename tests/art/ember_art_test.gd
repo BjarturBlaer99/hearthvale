@@ -17,7 +17,8 @@ const TOOLS: Dictionary = {&"ember_pickaxe": "pickaxe", &"ember_hoe": "hoe", &"e
 func test_the_icons_are_the_five_after_the_shield_in_their_order() -> void:
 	var frames: Array = ArtSheets.frames("items")
 	var first: int = frames.find("wooden_shield") + 1
-	assert_array(frames.slice(first)).is_equal(ICONS)
+	# (The wasteland pivot's N4 added six icons after them.)
+	assert_array(frames.slice(first, first + ICONS.size())).is_equal(ICONS)
 	for index: int in ICONS.size():
 		assert_int(int(ItemIcons.FRAMES[StringName(ICONS[index])])).is_equal(first + index)
 
@@ -29,6 +30,12 @@ func test_the_rock_is_the_last_after_the_great_boulder() -> void:
 	assert_int(int(Rock.FRAMES[&"ember_ore"])).is_equal(frames.size() - 1)
 
 
+## The Ember tools' eighteen frames were the sheet's last until the wasteland pivot's N6 laid
+## the shovel's six after them.
+func _first_held(names: Array[String]) -> int:
+	return names.find("ember_hoe_down_raise")
+
+
 func test_the_held_frames_are_the_last_eighteen_in_their_order() -> void:
 	var names: Array[String] = HeldTools.frame_names()
 	var expected: Array = []
@@ -37,7 +44,9 @@ func test_the_held_frames_are_the_last_eighteen_in_their_order() -> void:
 		for facing: String in HeldTools.FACINGS:
 			for pose: String in poses:
 				expected.append("ember_%s_%s_%s" % [tool, facing, pose])
-	assert_array(names.slice(names.size() - 18)).is_equal(expected)
+	assert_array(names.slice(_first_held(names), _first_held(names) + 18)).is_equal(expected)
+	assert_array(names.slice(_first_held(names) + 18)).override_failure_message("then the shovel's six (N6)").is_equal(
+			["shovel_down_raise", "shovel_down_strike", "shovel_up_raise", "shovel_up_strike", "shovel_side_raise", "shovel_side_strike"])
 	assert_array(ArtSheets.frames("held_tools")).is_equal(names)
 	for item: StringName in TOOLS:
 		assert_bool(HeldTools.has_item(item)).is_true()
@@ -53,7 +62,7 @@ func test_the_pictures_are_in_the_master_palette() -> void:
 	_assert_in(_sheet("rocks"), Rect2i(int(Rock.FRAMES[&"ember_ore"]) * ICON, 0, ICON, ICON), master, "the rock", 60)
 	var held: Image = _sheet("held_tools")
 	var names: Array[String] = HeldTools.frame_names()
-	for index: int in range(names.size() - 18, names.size()):
+	for index: int in range(_first_held(names), _first_held(names) + 18):
 		_assert_in(held, Rect2i(index * HeldTools.SIZE.x, 0, HeldTools.SIZE.x, HeldTools.SIZE.y), master, names[index], 10)
 
 
@@ -63,7 +72,7 @@ func test_the_tools_are_the_plain_ones_with_their_iron_in_the_ember_metal() -> v
 		_assert_recoloured(items, int(ItemIcons.FRAMES[StringName(TOOLS[item])]) * ICON, int(ItemIcons.FRAMES[item]) * ICON, Vector2i(ICON, ICON), String(item), 5)
 	var held: Image = _sheet("held_tools")
 	var names: Array[String] = HeldTools.frame_names()
-	for index: int in range(names.size() - 18, names.size()):
+	for index: int in range(_first_held(names), _first_held(names) + 18):
 		var plain: int = names.find(names[index].trim_prefix("ember_"))
 		_assert_recoloured(held, plain * HeldTools.SIZE.x, index * HeldTools.SIZE.x, HeldTools.SIZE, names[index], 2)
 
@@ -78,7 +87,7 @@ func _assert_recoloured(image: Image, plain: int, tier: int, size: Vector2i, wha
 			if was.a <= 0.5 or now.is_equal_approx(was):
 				continue
 			changed += 1
-			assert_float(was.s).override_failure_message("%s (%d, %d): only the plain one's grey iron changes" % [what, x, y]).is_less(0.3)
+			assert_float(was.s).override_failure_message("%s (%d, %d): only the plain one's iron changes (a warm grey since the dust look)" % [what, x, y]).is_less(0.5)
 			assert_float(now.r).override_failure_message("%s (%d, %d): the ember metal is red to orange" % [what, x, y]).is_greater(now.b)
 	assert_int(changed).override_failure_message("%s: its iron is in the ember metal" % what).is_greater(least)
 

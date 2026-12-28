@@ -49,8 +49,15 @@ static func line(item: Dictionary, count: int, holds_name: String = "", holds_co
 
 ## The item types that are never dropped: a quest's thing, a key, coins, and a building's kit (one
 ## of each, and a plan is refused while its kit is carried or set down).
-const KEPT_TYPES: Array[String] = ["quest", "key", "currency", "kit"]
+const KEPT_TYPES: Array[String] = ["quest", "key", "currency", "kit", "flask"]
 const CANT_DROP: String = "You can't drop that."
+## Water is poured out, not set down (N4): nothing lies where he stood.
+const POURED_TYPE: String = "drink"
+
+
+## Whether dropping `item` pours it away (water) rather than laying it at his feet.
+static func is_poured(item: Dictionary) -> bool:
+	return str(item.get("type", "")) == POURED_TYPE
 
 
 ## "" if `item` can be dropped, else why not.
@@ -61,12 +68,12 @@ static func why_not_drop(item: Dictionary) -> String:
 ## What is asked before `count` of `item` are dropped, in the Pack's own words: "Drop Turnip
 ## x23?", or "Drop the Pickaxe?" for one.
 static func drop_question(item: Dictionary, count: int) -> String:
-	return "Drop %s?" % _what(item, count)
+	return ("Pour out %s?" if is_poured(item) else "Drop %s?") % _what(item, count)
 
 
 ## What he is told once they are down: "You set down Turnip x23.", "You set down the Pickaxe."
 static func dropped_words(item: Dictionary, count: int) -> String:
-	return "You set down %s." % _what(item, count)
+	return ("You pour out %s." if is_poured(item) else "You set down %s.") % _what(item, count)
 
 
 static func _what(item: Dictionary, count: int) -> String:

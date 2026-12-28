@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://ui/store_menu.tscn" id="m2_store"]
 [ext_resource type="Script" path="res://ui/panel_frame.gd" id="90_frame"]
 [ext_resource type="Script" path="res://ui/energy_bar.gd" id="91_energy"]
+[ext_resource type="Script" path="res://ui/thirst_bar.gd" id="n4_thirst"]
 [ext_resource type="Script" path="res://ui/item_bar.gd" id="92_bar"]
 [ext_resource type="Script" path="res://ui/build_bar_view.gd" id="93_build"]
 
@@ -45,6 +46,12 @@ visible = false
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("91_energy")
+
+[node name="Thirst" type="Control" parent="Panel/Box"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("n4_thirst")
 
 [node name="Clock" type="Label" parent="Panel/Box"]
 layout_mode = 2

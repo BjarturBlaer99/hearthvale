@@ -42,6 +42,8 @@ extends SceneTree
 ## The Homestead (2026-11-17, tests/world/homestead_test.gd): the hero's farm west of the village,
 ## at the end of the lane: the road in, the farmhouse and the path to its door, a pond, and the
 ## land's overgrowth as markers.
+## The Ploughlands (the wasteland pivot's N8, 2026-12-22, tests/world/ploughlands_test.gd): one
+## wide map east of the village (80 by 45), its road in from Hearthvale's south-east corner.
 
 ## Each area: scene, size in cells, blocks, and optionally the base kind (default grass).
 ## Block = [x, y, width, height, terrain height, kind]; kind is "ground", "stairs", "path" (at
@@ -57,13 +59,17 @@ extends SceneTree
 ## "solid_ground"; the marsh's is "marsh_solid").
 ## A map may be drawn as a "sketch" (the Old Quarry's are): rows of characters, a cell each,
 ## laid before its blocks. "#" is the map's base (cave wall), "~" water, "^" raised floor (a
-## ledge at height 1), "S" stairs up to it, "T" a timber prop, "o" floor with a rock marker on
-## it, "=" floor with rails on it, and anything else floor: the letters only mark where the
-## scene's own nodes stand (the way in, monsters, the lift). A cave wall with floor to its
-## south shows its face.
+## ledge at height 1), "G" the same with an archer's place on it, "S" stairs up to it, "T" a
+## timber prop, "o" floor with a rock marker on it, "=" floor with rails on it, and anything
+## else floor: the letters only mark where the scene's own nodes stand (the way in, monsters,
+## the lift). A cave wall with floor to its south shows its face.
 ## A sketch may have a "legend" of its own (the Homestead's has): each character it names lays
 ## [kind, height] in its cell, and every other character leaves the map's base showing. Its
 ## "marks" then say which characters are spawn markers (character -> marker kind).
+## A map may have a "zone" (the wasteland pivot, N6: the three countryside maps): the characters
+## of its sketch that are cells of its zone, where the ground can be changed. The baker writes
+## them into the scene as the area's `zone_rows` (Zone reads them); such a sketch has an empty
+## "legend", so it lays no tile and only marks cells. Nothing is scattered on a marked cell.
 ## A map may name its "wall" and "face" (the Ember Hollow's basalt): the wall kind that shows
 ## its face where floor lies south of it, and that face (default the quarry's cave wall).
 ## Optional looks, on the Decor layer (never read for movement):
@@ -152,6 +158,10 @@ const MAPS: Dictionary = {
 			# sells hens, sheep and cows. The plan's one more small re-bake of the village
 			# (tests/world/homestead_test.gd holds its six cells).
 			[16, 30, 3, 2, 0, "stall"],
+			# The road east to the Ploughlands (the wasteland pivot, N8): off the south road and
+			# along rows 32 and 33 to the map's edge, over open ground south of the pond and of
+			# the east meadow's stairs (tests/world/ploughlands_test.gd holds its cells).
+			[26, 32, 22, 2, 0, "path"],
 		],
 		"spawns": [
 			# Tall grass (three tufts round the heart piece in the west edge's corner hide it: with the
@@ -645,6 +655,10 @@ const MAPS: Dictionary = {
 			[3, 26, 1, 1, 0, "logs"],
 			[24, 9, 1, 1, 0, "standing_stone"],
 			[30, 23, 1, 1, 0, "stump"],
+			# N5: two lamp posts of the old road. The valley's lamps are dead out here (LampRules):
+			# the area shows them dark and gives them no light.
+			[19, 23, 1, 1, 0, "lamp"],
+			[13, 8, 1, 1, 0, "lamp"],
 			# The Old Quarry (2026-11-17): an outcrop of rock on the east edge (it stood in the tree
 			# line until the vibrant plan's V2), with the mine's mouth cut through it.
 			[38, 5, 2, 3, 0, "quarry_rock"],
@@ -682,6 +696,47 @@ const MAPS: Dictionary = {
 			[34, 6, 4, 1, "rails"],
 		],
 		"scatter": {"seed": 13, "kinds": [["tuft", 8], ["flowers_red", 1], ["flowers_yellow", 2], ["flowers_blue", 1], ["pebbles", 1]]},
+		# N6, the zone (docs/progress/N6-plan.md): a sketch that lays no tile ("legend" is empty).
+		# "#" is a cell of the zone, where the ground can be dug; "w" dead scrub, "b" thorn and "r"
+		# rubble stand on zone cells and are cleared for good; "t" is old timber, outside the zone,
+		# back after its days. "." is kept clear: roads and their verges, the ways in, everything
+		# that stands and the cells round it, and the ways between them (tests/world/zones_test.gd
+		# holds that the zone, walled up, cuts off nothing).
+		"legend": {},
+		"marks": {"w": "weeds", "b": "bush", "r": "rock", "t": "timber"},
+		"zone": "#wbr",
+		"sketch": [
+			"........................................",
+			".###.####...####......####...#####b.....",
+			".###.#r##.t.####......##w#...######.....",
+			".###...##...#........#####...######.....",
+			".###...#####r........#####...######.....",
+			".###...######........########w#####.....",
+			".#######w##..........###...######b......",
+			".w#########........#####...###..........",
+			".########..........####.................",
+			"........................................",
+			"........................................",
+			"........................................",
+			"................................t.......",
+			"...........##...........................",
+			"...........##...........................",
+			"...........##...........................",
+			"...........##...........................",
+			"........................................",
+			"........................................",
+			"........................................",
+			"........................................",
+			".##............#w.......................",
+			".##...........###.......................",
+			".##...........###...................###.",
+			".##.............##..................###.",
+			".#..............#r..................###.",
+			".#......................#######.........",
+			".#...#####r###..........###w###b###.t...",
+			".#############..........###########.....",
+			"........................................",
+		],
 	},
 	"old_wood": {
 		"scene": "res://world/areas/old_wood/old_wood.tscn",
@@ -716,6 +771,9 @@ const MAPS: Dictionary = {
 			[22, 24, 1, 1, 0, "stump"],
 			[30, 24, 1, 1, 0, "logs"],
 			[26, 11, 1, 1, 0, "standing_stone"],
+			# N5: two dead lamp posts on the road to the keep (LampRules).
+			[17, 9, 1, 1, 0, "lamp"],
+			[12, 18, 1, 1, 0, "lamp"],
 		],
 		"spawns": [
 			# Wood (2026-11-17): three fallen branches and an old stump on the forecourt.
@@ -740,6 +798,47 @@ const MAPS: Dictionary = {
 			[35, 15, 1, 1, "flowers_blue"],
 		],
 		"scatter": {"seed": 17, "kinds": [["tuft", 10], ["mushroom", 4], ["pebbles", 2], ["flowers_blue", 1]]},
+		# N6, the zone (docs/progress/N6-plan.md): a sketch that lays no tile ("legend" is empty).
+		# "#" is a cell of the zone, where the ground can be dug; "w" dead scrub, "b" thorn and "r"
+		# rubble stand on zone cells and are cleared for good; "t" is old timber, outside the zone,
+		# back after its days. "." is kept clear: roads and their verges, the ways in, everything
+		# that stands and the cells round it, and the ways between them (tests/world/zones_test.gd
+		# holds that the zone, walled up, cuts off nothing).
+		"legend": {},
+		"marks": {"w": "weeds", "b": "bush", "r": "rock", "t": "timber"},
+		"zone": "#wbr",
+		"sketch": [
+			"........................................",
+			".w###.###......................########.",
+			".####.###......................######b#.",
+			".##...###......................########.",
+			".##.t.###.......................#######.",
+			".##...###.......................#w#####.",
+			".#########......................##...##.",
+			".#########..................######.t.##.",
+			".#########..................######...##.",
+			".#b##...#######.........................",
+			".####...#######.........................",
+			".####...................................",
+			".########...............................",
+			".########............###................",
+			".#...###.............###...##...........",
+			".#...........##r#############...........",
+			".#...........##############r#...........",
+			".##...........#######w#######...........",
+			".#w............#####....####...##...###.",
+			".##............#####....####...##...###.",
+			".##............#####......##...##...###.",
+			".######...................#######...###.",
+			".########.....................#########.",
+			".######w#.......................#######.",
+			".##b#####.......................#######.",
+			".##...##########........#####...#######.",
+			".##...##########......###...###########.",
+			".##...##########......##r.t.###########.",
+			".##...##w#######......###...#######r###.",
+			"........................................",
+		],
 	},
 	# Willowmere (2026-11-17, tests/world/willowmere_test.gd): a marsh east of Hearthvale, the
 	# size of the North Fields. Water is the base and blocks, and so do the deep reeds; the
@@ -938,6 +1037,9 @@ const MAPS: Dictionary = {
 			[36, 24, 1, 1, 0, "stump"],
 			[16, 8, 1, 1, 0, "standing_stone"],
 			[12, 13, 1, 1, 0, "standing_stone"],
+			# N5: two dead lamp posts by the road to the ruin (LampRules).
+			[22, 10, 1, 1, 0, "lamp"],
+			[25, 16, 1, 1, 0, "lamp"],
 		],
 		"spawns": [
 			# Wood (2026-11-17): three fallen branches and two old stumps about the field.
@@ -960,6 +1062,191 @@ const MAPS: Dictionary = {
 			[9, 19, 1, 1, "lily"],
 		],
 		"scatter": {"seed": 11, "kinds": [["tuft", 9], ["flowers_red", 1], ["flowers_yellow", 1], ["flowers_blue", 1], ["mushroom", 1], ["pebbles", 2]]},
+		# N6, the zone (docs/progress/N6-plan.md): a sketch that lays no tile ("legend" is empty).
+		# "#" is a cell of the zone, where the ground can be dug; "w" dead scrub, "b" thorn and "r"
+		# rubble stand on zone cells and are cleared for good; "t" is old timber, outside the zone,
+		# back after its days. "." is kept clear: roads and their verges, the ways in, everything
+		# that stands and the cells round it, and the ways between them (tests/world/zones_test.gd
+		# holds that the zone, walled up, cuts off nothing).
+		"legend": {},
+		"marks": {"w": "weeds", "b": "bush", "r": "rock", "t": "timber"},
+		"zone": "#wbr",
+		"sketch": [
+			"........................................",
+			".###w#######............................",
+			".#####...###............................",
+			".#####...###.t.##.......................",
+			".#####...###...##.......................",
+			".##......##w#####.......................",
+			".##.......#######.......................",
+			".##.......#####.........................",
+			".######...#####.........................",
+			".....##...#####.........................",
+			".....##.....#####.......................",
+			".....####......##.......................",
+			".######w#......##.......................",
+			".r...###.......##................###....",
+			".#...######....##................#r#....",
+			".#...######....##................###....",
+			".###...........##................##.....",
+			".###........###########.................",
+			".##b........####...####.................",
+			".###........b###...w######...........##.",
+			".#.................#######...........w#.",
+			".#..............###...##w#...........##.",
+			".#..............###...####...........##.",
+			".#r.............###...........###.....#.",
+			".######.........######.......#####....#.",
+			".##########.t.###b####.....###...##...#.",
+			".##########...########.....#r#.t.######.",
+			"........................................",
+		],
+	},
+	# The Ploughlands (the wasteland pivot, N8; docs/progress/N8-plan.md, tests/world/ploughlands_test.gd):
+	# one wide map east of the village, where the great ploughing engines stopped. Its road comes in
+	# from Hearthvale on the west edge and ends before the Great Plough; tracks leave it for the far
+	# steading, the Sump, the Lookout, the breaking yard and the dry tower. Half of it is zone.
+	"ploughlands": {
+		"scene": "res://world/areas/ploughlands/ploughlands.tscn",
+		"size": Vector2i(80, 45),
+		"blocks": [
+			# The old road, two cells wide: in from the west, south, east along the low ground, north
+			# again and east to its end before the Great Plough.
+			[0, 21, 30, 2, 0, "path"],
+			[28, 21, 2, 8, 0, "path"],
+			[28, 27, 26, 2, 0, "path"],
+			[52, 21, 2, 8, 0, "path"],
+			[52, 21, 10, 2, 0, "path"],
+			# Tracks, one cell wide: to the far steading, the Lookout, the Sump, the breaking yard and
+			# the dry tower.
+			[8, 8, 1, 13, 0, "path"],
+			[43, 15, 1, 12, 0, "path"],
+			[16, 23, 1, 13, 0, "path"],
+			[14, 35, 3, 1, 0, "path"],
+			[40, 29, 1, 5, 0, "path"],
+			[60, 23, 1, 14, 0, "path"],
+			[60, 36, 7, 1, 0, "path"],
+			# The Cut, a long ditch in two reaches, and the Sump, a pond.
+			[24, 2, 20, 2, 0, "water"],
+			[42, 3, 18, 2, 0, "water"],
+			[6, 33, 8, 6, 0, "water"],
+			[8, 32, 4, 1, 0, "water"],
+			[7, 39, 5, 1, 0, "water"],
+			# The Lookout: one step up, stairs on its south side.
+			[39, 8, 9, 6, 1, "ground"],
+			[43, 14, 2, 1, 1, "stairs"],
+			# The waystation (roofless stone, open to the south, a stub of an inner wall) and the far
+			# steading (two fallen huts and what is left of its fence).
+			[14, 13, 9, 1, 0, "stone"],
+			[14, 13, 1, 7, 0, "stone"],
+			[22, 13, 1, 7, 0, "stone"],
+			[18, 14, 1, 2, 0, "stone"],
+			[3, 3, 4, 3, 0, "ruin"],
+			[10, 2, 4, 3, 0, "ruin"],
+			[10, 7, 4, 1, 0, "fence"],
+			[14, 5, 1, 3, 0, "fence"],
+			[2, 8, 4, 1, 0, "fence"],
+			# Dead lamp posts along the road (LampRules: only the village's burn); the Watch Line, five
+			# dead watch engines down the east edge, and one on the Lookout; crates, casks and timber.
+			[4, 20, 1, 1, 0, "lamp"],
+			[12, 20, 1, 1, 0, "lamp"],
+			[25, 20, 1, 1, 0, "lamp"],
+			[30, 25, 1, 1, 0, "lamp"],
+			[38, 26, 1, 1, 0, "lamp"],
+			[48, 26, 1, 1, 0, "lamp"],
+			[51, 24, 1, 1, 0, "lamp"],
+			[58, 20, 1, 1, 0, "lamp"],
+			[77, 5, 1, 1, 0, "standing_stone"],
+			[77, 14, 1, 1, 0, "standing_stone"],
+			[77, 23, 1, 1, 0, "standing_stone"],
+			[77, 32, 1, 1, 0, "standing_stone"],
+			[77, 41, 1, 1, 0, "standing_stone"],
+			[41, 9, 1, 1, 1, "standing_stone"],
+			[7, 4, 1, 1, 0, "crate"],
+			[14, 4, 1, 1, 0, "keg"],
+			[3, 7, 1, 1, 0, "logs"],
+			[46, 41, 1, 1, 0, "crate"],
+			[34, 34, 1, 1, 0, "keg"],
+			[72, 35, 1, 1, 0, "crate"],
+			# The ground under the great hulks (HulkArt.FOOTPRINT; the scene's Hulk nodes draw them): the
+			# Great Plough, the digging wheel, the great gear, the split boiler, the crane, the water
+			# tower, the tank and the boiler by the steading track.
+			[63, 21, 8, 2, 0, "solid_ground"],
+			[36, 37, 3, 1, 0, "solid_ground"],
+			[43, 36, 2, 1, 0, "solid_ground"],
+			[41, 40, 2, 1, 0, "solid_ground"],
+			[35, 40, 2, 1, 0, "solid_ground"],
+			[68, 36, 2, 1, 0, "solid_ground"],
+			[71, 38, 2, 1, 0, "solid_ground"],
+			[10, 15, 2, 1, 0, "solid_ground"],
+		],
+		"spawns": [
+			# Two cracked pots in the waystation.
+			[15, 18, 1, 1, "pot"],
+			[21, 18, 1, 1, "pot"],
+		],
+		"decor": [
+			# Holes in the fallen huts' roofs.
+			[5, 3, 1, 1, "ruin_hole"],
+			[12, 2, 1, 1, "ruin_hole"],
+		],
+		"scatter": {"seed": 53, "kinds": [["tuft", 5], ["pebbles", 2], ["mushroom", 1]]},
+		# The zone, as N6's maps have it: "#" a cell of the zone; "w" dead scrub, "b" thorn and "r"
+		# rubble stand on zone cells and are cleared for good; "t" is old timber, outside the zone,
+		# back after its days. "." is kept clear: the road, the tracks and their verges, the way in,
+		# the yards, the water's banks, the Lookout, everything that stands and the cells round it.
+		# The sketch was laid out with a one-off script that checks N6's rules and the promise
+		# (the zone walled up cuts off nothing); it is fixed text now, changed by hand like any map.
+		"legend": {},
+		"marks": {"w": "weeds", "b": "bush", "r": "rock", "t": "timber"},
+		"zone": "#wbr",
+		"sketch": [
+			"................................................................................",
+			"................#######..........t...........................####.t.###########.",
+			"................#b#####......................................####...###########.",
+			"................#######......................................#################w.",
+			"................#######........................................########b####....",
+			"................#########################......................#############....",
+			"................############b############........####b######...#############....",
+			"................######################...........##############################.",
+			"................######################...........###############r##############.",
+			"................#####w################...........############################...",
+			"...####....###########################...........############################.t.",
+			"...####....###########################...........##########b#################...",
+			".t.####....##...........##############...........############################...",
+			"...####....#r...........##############...........###########################....",
+			".######.................b#############...........###########################....",
+			".######.................##################....##############################....",
+			".######.................##################...#w################################.",
+			".######.................##########r#######...####################r#############.",
+			".######.................##################...####...###...###...........r######.",
+			"...........................###############...####...###.................#######.",
+			"...............................###########...####.......................#######.",
+			"...............................###########...#####w.....................#######.",
+			"...............................###########...######.....................####....",
+			"...............................####r######...#####......................####....",
+			"....##########r...###...........##########...#####............##############....",
+			"....###########...#######.......#####...##...##........####...######r##########.",
+			"....###########...#########............................####....##############w#.",
+			"....###########...#########............................#w##....##############...",
+			".########b#####...#########............................####....##############...",
+			".##############...w########............................####...##########w####...",
+			"...############...######b##############........#####w######...###############...",
+			".t.####......##...###############w#####....################...##############....",
+			"...#b.............#####################....################...######r#######....",
+			".####.............###############...###.......#############...##############....",
+			".####.............###############..............############...###.........#####.",
+			".####.............###############..............############...............#####.",
+			".####.............#########r######.............############...............##w...",
+			".####............#################.............############...............###.t.",
+			".####............#################.............#r################.........###...",
+			".##w#..........###################.............##################.........###...",
+			".#####.......#####################..............################w.........##....",
+			".##########..#####################..............######w##############...####....",
+			".##########...###############...#############...######...###################....",
+			".##########.t.####r######w###.t.##w#######w##...######.t.###########w#######....",
+			"................................................................................",
+		],
 	},
 	# The Old Quarry's entrance hall: the way out, the lift, the first ladder down, two rocks to try a pickaxe on.
 	"quarry": {
@@ -1105,7 +1392,7 @@ const MAPS: Dictionary = {
 		"prop_ground": "cave_solid",
 		"sketch": [
 			"####################",
-			"#^^^^^g^^^####^^g^^#",
+			"#^^^^^G^^^####^^G^^#",
 			"#^^^^^^^^^####^^^^^#",
 			"##--S-----####--S--#",
 			"#<....o........o...#",
@@ -1302,6 +1589,8 @@ func _bake(map: Dictionary) -> Error:
 	if decor_error != OK:
 		root.free()
 		return decor_error
+	if map.has("zone"):
+		root.set(&"zone_rows", _zone_rows(map))
 	var out: PackedScene = PackedScene.new()
 	var error: Error = out.pack(root)
 	if error == OK:
@@ -1312,7 +1601,7 @@ func _bake(map: Dictionary) -> Error:
 
 
 ## What a sketch's characters lay on the Height layer: [kind, height]. Anything else is floor.
-const SKETCH_KINDS: Dictionary = {"~": ["water", 0], "^": ["ledge", 1], "S": ["stairs", 1], "T": ["timber", 0]}
+const SKETCH_KINDS: Dictionary = {"~": ["water", 0], "^": ["ledge", 1], "G": ["ledge", 1], "S": ["stairs", 1], "T": ["timber", 0]}
 const SKETCH_BASE: String = "#"
 const SKETCH_FLOOR: String = "cave_floor"
 const SKETCH_ROCK: String = "o"
@@ -1338,6 +1627,19 @@ func _sketch_blocks(map: Dictionary) -> Array:
 				continue
 			var laid: Array = SKETCH_KINDS.get(row[x], [SKETCH_FLOOR, 0])
 			out.append([x, y, 1, 1, laid[1], laid[0]])
+	return out
+
+
+## The rows a map's "zone" stands for (N6): a row of text for each row of its sketch, Zone.IN
+## for each character its "zone" names and Zone.OUT for any other (Zone.from_rows reads them).
+func _zone_rows(map: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var zone: String = str(map.get("zone", ""))
+	for row: String in (map.get("sketch", []) as Array):
+		var line: String = ""
+		for x: int in row.length():
+			line += Zone.IN if zone.contains(row[x]) else Zone.OUT
+		out.append(line)
 	return out
 
 
@@ -1468,6 +1770,9 @@ func _decorate(root: Node, height_layer: TileMapLayer, map: Dictionary, props: D
 	if scatter.is_empty():
 		return OK
 	var avoid: Dictionary = _busy_cells(root)
+	# Nothing is scattered where a sketch's mark will stand (N6: scrub, thorn, rubble, timber).
+	for block: Array in _sketch_spawns(map):
+		avoid[Vector2i(block[0], block[1])] = true
 	var seed_value: int = int(scatter.get("seed", 1))
 	for cell: Vector2i in height_layer.get_used_cells():
 		var under: Vector2i = height_layer.get_cell_atlas_coords(cell)

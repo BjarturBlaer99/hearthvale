@@ -1,0 +1,24 @@
+{
+	"id": "watch_fire",
+	"station": "workbench",
+	"tab": "place",
+	"order": 10,
+	"needs": [
+		{
+			"item": "stone",
+			"count": 4
+		},
+		{
+			"item": "wood",
+			"count": 3
+		},
+		{
+			"item": "fibre",
+			"count": 2
+		}
+	],
+	"makes": {
+		"item": "watch_fire",
+		"count": 1
+	}
+}

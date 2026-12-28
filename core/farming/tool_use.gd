@@ -9,6 +9,8 @@ extends RefCounted
 ## The axe (icons-axe-bar plan, step A2) is a tool of the kind "chop": it strikes the wood he
 ## faces, a branch, a stump or a log (decide_chop), and a better axe's `fewer_blows` makes each
 ## blow count for more.
+## The shovel (the wasteland pivot, N6) is a tool of the kind "dig": it takes the top off the
+## cell he faces, on a map with a zone. What a use of it does is Digging.decide().
 
 const TYPE: String = "tool"
 const HOE: String = "hoe"
@@ -16,10 +18,11 @@ const CAN: String = "water"
 const SEED: String = "seed"
 const PICK: String = "pick"
 const CHOP: String = "chop"
+const DIG: String = "dig"
 ## A sprinkler (an item of type "sprinkler"): set on tilled soil of the plot like a seed.
 const SPRINKLER: String = "sprinkler"
 ## The tools an item of type "tool" can be.
-const KINDS: Array[String] = [HOE, CAN, PICK, CHOP]
+const KINDS: Array[String] = [HOE, CAN, PICK, CHOP, DIG]
 ## What a use can do.
 const TILL: StringName = &"till"
 const WATER: StringName = &"water"

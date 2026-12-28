@@ -1,0 +1,23 @@
+{
+	"id": "clay_wall",
+	"station": "workbench",
+	"tab": "place",
+	"order": 11,
+	"needs": [
+		{
+			"item": "clay",
+			"count": 2
+		},
+		{
+			"item": "stone",
+			"count": 1
+		}
+	],
+	"makes": {
+		"item": "clay_wall",
+		"count": 2
+	},
+	"unlock": {
+		"found": "clay"
+	}
+}

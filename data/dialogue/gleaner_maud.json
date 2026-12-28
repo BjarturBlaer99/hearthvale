@@ -1,0 +1,307 @@
+{
+  "id": "gleaner_maud",
+  "start": "hello",
+  "openings": [
+    {
+      "conditions": [
+        {
+          "type": "flag",
+          "flag": "met_gleaners",
+          "value": false
+        }
+      ],
+      "node": "meet"
+    },
+    {
+      "conditions": [
+        {
+          "type": "friendship",
+          "villager": "gleaner_maud",
+          "marks": 4
+        },
+        {
+          "type": "flag",
+          "flag": "present/gleaner_maud",
+          "value": false
+        }
+      ],
+      "node": "present"
+    },
+    {
+      "conditions": [
+        {
+          "type": "friendship",
+          "villager": "gleaner_maud",
+          "marks": 2
+        },
+        {
+          "type": "friendship",
+          "villager": "nell",
+          "marks": 2
+        },
+        {
+          "type": "flag",
+          "flag": "gleaners_trust",
+          "value": false
+        }
+      ],
+      "node": "trust"
+    }
+  ],
+  "speakers": {
+    "maud": "Gleaner Maud"
+  },
+  "nodes": {
+    "meet": {
+      "speaker": "maud",
+      "text": "You walked out from Hearthvale? Not many do. I'm Maud. We are gleaners: we take the dead ploughs apart a plate at a time, and walk the scrap in to trade for bread.",
+      "on_enter": [
+        {
+          "type": "set_flag",
+          "flag": "met_gleaners",
+          "value": true
+        }
+      ],
+      "options": [
+        {
+          "text": "Eggs from Farmer Oda.",
+          "conditions": [
+            {
+              "type": "quest_stage",
+              "quest": "eggs_for_tilda",
+              "stage": "deliver"
+            },
+            {
+              "type": "has_item",
+              "item": "egg_basket",
+              "count": 1
+            }
+          ],
+          "effects": [
+            {
+              "type": "take_item",
+              "item": "egg_basket",
+              "count": 1
+            },
+            {
+              "type": "set_flag",
+              "flag": "eggs_delivered",
+              "value": true
+            }
+          ],
+          "next": "eggs"
+        },
+        {
+          "text": "Who are the gleaners?",
+          "next": "gleaners"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hello": {
+      "speaker": "maud",
+      "text": "Back again? Good. Out here a face you know is worth a day's scrap.",
+      "options": [
+        {
+          "text": "Eggs from Farmer Oda.",
+          "conditions": [
+            {
+              "type": "quest_stage",
+              "quest": "eggs_for_tilda",
+              "stage": "deliver"
+            },
+            {
+              "type": "has_item",
+              "item": "egg_basket",
+              "count": 1
+            }
+          ],
+          "effects": [
+            {
+              "type": "take_item",
+              "item": "egg_basket",
+              "count": 1
+            },
+            {
+              "type": "set_flag",
+              "flag": "eggs_delivered",
+              "value": true
+            }
+          ],
+          "next": "eggs"
+        },
+        {
+          "text": "Who are the gleaners?",
+          "next": "gleaners"
+        },
+        {
+          "text": "Those two trunks...",
+          "next": "trunks"
+        },
+        {
+          "text": "Why are the lamps dead out here?",
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "crypt_shade_beaten",
+              "value": false
+            }
+          ],
+          "next": "lamps"
+        },
+        {
+          "text": "The lamps burn near Hearthvale.",
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "crypt_shade_beaten",
+              "value": true
+            }
+          ],
+          "next": "lamps_lit"
+        },
+        {
+          "text": "Where was that blade again?",
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "gleaners_trust",
+              "value": true
+            }
+          ],
+          "next": "trust_again"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "eggs": {
+      "speaker": "maud",
+      "text": "Eggs? From Oda? We would never have asked. Tell him the gleaners don't forget a kindness, and that the next good plate we lift is his.",
+      "options": [
+        {
+          "text": "Something else.",
+          "next": "hello"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "gleaners": {
+      "speaker": "maud",
+      "text": "When the ploughs stopped, the harvest rotted where it stood. A gleaner picks over what a harvest leaves. There is forty years of iron out here, and it is all the harvest this ground will give.",
+      "options": [
+        {
+          "text": "Something else.",
+          "next": "hello"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "trunks": {
+      "speaker": "maud",
+      "text": "They came with the walls. We never got the lids up, and I'll not break a good trunk to see inside it. If you have the knack, what is in them is yours.",
+      "options": [
+        {
+          "text": "Something else.",
+          "next": "hello"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "lamps": {
+      "speaker": "maud",
+      "text": "The lamp line runs the whole road, and not one post will hold a flame. Oil, tallow, a dry wick: it gutters out as if something sat on it. So we walk in to Hearthvale before dark.",
+      "options": [
+        {
+          "text": "Something else.",
+          "next": "hello"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "lamps_lit": {
+      "speaker": "maud",
+      "text": "So Nell says, and she ran all the way back to say it. Ours are dead yet: we are further from your hearth. But a lamp that holds on one road will hold on another, some year.",
+      "options": [
+        {
+          "text": "Something else.",
+          "next": "hello"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "present": {
+      "speaker": "maud",
+      "text": "You have carried more out here than you have carried off. Take this: three good lengths of wire, pulled from the Great Plough's own belly. It is the best we have.",
+      "on_enter": [
+        {
+          "type": "give_item",
+          "item": "wire",
+          "count": 3
+        },
+        {
+          "type": "set_flag",
+          "flag": "present/gleaner_maud",
+          "value": true
+        }
+      ],
+      "options": [
+        {
+          "text": "Thank you, Maud.",
+          "next": null
+        }
+      ]
+    },
+    "trust": {
+      "speaker": "maud",
+      "text": "Nell says you listen, and I have seen you share. That makes you one of the camp's own. So: we left a blade by the Great Plough's nose, too heavy to carry home. If it lies there yet, it is yours.",
+      "on_enter": [
+        {
+          "type": "set_flag",
+          "flag": "gleaners_trust",
+          "value": true
+        }
+      ],
+      "options": [
+        {
+          "text": "Thank you, Maud.",
+          "next": null
+        }
+      ]
+    },
+    "trust_again": {
+      "speaker": "maud",
+      "text": "By the Great Plough's nose, at the far end of the road, on its north side. A blade beaten out of a ploughshare. Too heavy for us; maybe not for you.",
+      "options": [
+        {
+          "text": "Something else.",
+          "next": "hello"
+        },
+        {
+          "text": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

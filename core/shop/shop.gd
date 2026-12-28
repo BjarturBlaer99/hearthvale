@@ -13,34 +13,58 @@ extends RefCounted
 ## Homestead's phase 4): { "animal": "chicken", "price": 60 } is a kind of data/animals, which
 ## goes to its building, not into the pack (Herd says why one can't be bought). This says what
 ## is on each list, what a deal costs and gives, and why one can't be made; GameState makes it.
+##
+## Lean shops (the wasteland pivot, N4): a ware may say `"daily"`, how many deals of it can be
+## made a day, and a shop `"seeds_daily"`, the same for each of its seeds. A ware that says
+## nothing is never sold out. GameState counts what was bought today and forgets at each morning.
 
 ## The two lists.
 const BUY: StringName = &"buy"
 const SELL: StringName = &"sell"
 const MODES: Array[StringName] = [BUY, SELL]
 ## Why a deal can't be made.
-const NO_COINS: String = "You haven't the coins for that."
+const NO_COINS: String = "You haven't the chits for that."
 const NO_ROOM: String = "You have no room to carry more of that."
-const FULL_PURSE: String = "Your purse can hold no more coins."
+const FULL_PURSE: String = "Your purse can hold no more chits."
 const NONE_LEFT: String = "You have none of that left."
+const SOLD_OUT: String = "Sold out until tomorrow."
+## What a ware's "daily" is when it has no limit, and what left_today() says for one.
+const NO_LIMIT: int = 0
+const ENDLESS: int = -1
 
 
 ## What the shop sells: its own wares in their order, then a seed of every crop, cheapest
-## first. Each is { "item": id, "count": how many a deal gives, "price": coins }; an animal is
-## { "item": "", "animal": its kind, "count": 1, "price": coins }.
+## first. Each is { "shop": the shop's id, "item": id, "count": how many a deal gives, "price":
+## coins, "daily": how many deals a day (NO_LIMIT for any number) }; an animal is { "shop",
+## "item": "", "animal": its kind, "count": 1, "price": coins, "daily": NO_LIMIT }.
 static func wares(shop: Dictionary, crops: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var shop_id: String = str(shop.get("id", ""))
 	for ware: Variant in shop.get("sells", []):
 		if typeof(ware) != TYPE_DICTIONARY:
 			continue
 		if (ware as Dictionary).has("animal"):
-			out.append({"item": "", "animal": str(ware["animal"]), "count": 1, "price": maxi(int(ware.get("price", 0)), 0)})
+			out.append({"shop": shop_id, "item": "", "animal": str(ware["animal"]), "count": 1, "price": maxi(int(ware.get("price", 0)), 0), "daily": NO_LIMIT})
 		else:
-			out.append({"item": str(ware.get("item", "")), "count": maxi(int(ware.get("count", 1)), 1), "price": maxi(int(ware.get("price", 0)), 0)})
+			out.append({"shop": shop_id, "item": str(ware.get("item", "")), "count": maxi(int(ware.get("count", 1)), 1), "price": maxi(int(ware.get("price", 0)), 0),
+				"daily": maxi(int((ware as Dictionary).get("daily", NO_LIMIT)), NO_LIMIT)})
 	if bool(shop.get("sells_seeds", false)):
 		for crop: Dictionary in _by_seed_price(crops):
-			out.append({"item": str(crop.get("seed", "")), "count": 1, "price": maxi(int(crop.get("seed_price", 0)), 0)})
+			out.append({"shop": shop_id, "item": str(crop.get("seed", "")), "count": 1, "price": maxi(int(crop.get("seed_price", 0)), 0),
+				"daily": maxi(int(shop.get("seeds_daily", NO_LIMIT)), NO_LIMIT)})
 	return out
+
+
+## How many more deals of `ware` can be made today, with `bought` made already: ENDLESS for a
+## ware with no limit.
+static func left_today(ware: Dictionary, bought: int) -> int:
+	var daily: int = int(ware.get("daily", NO_LIMIT))
+	return ENDLESS if daily <= NO_LIMIT else maxi(daily - maxi(bought, 0), 0)
+
+
+## Whether `ware` is sold out for the day.
+static func is_sold_out(ware: Dictionary, bought: int) -> bool:
+	return left_today(ware, bought) == 0
 
 
 ## What the shop would buy of what `stacks` hold (GameState.inventory's shape): the harvest of
@@ -87,8 +111,11 @@ static func is_animal(ware: Dictionary) -> bool:
 
 
 ## Why `ware` can't be bought with `coins` in the purse and `held` of it carried already (of
-## an item whose data entry is `item`): NO_COINS, NO_ROOM, or "" if it can.
-static func why_not_buy(ware: Dictionary, coins: int, held: int, item: Dictionary) -> String:
+## an item whose data entry is `item`), `bought` deals of it made today: SOLD_OUT, NO_COINS,
+## NO_ROOM, or "" if it can.
+static func why_not_buy(ware: Dictionary, coins: int, held: int, item: Dictionary, bought: int = 0) -> String:
+	if is_sold_out(ware, bought):
+		return SOLD_OUT
 	if coins < int(ware.get("price", 0)):
 		return NO_COINS
 	if Inventory.room_for(held, item) < int(ware.get("count", 1)):
@@ -106,13 +133,17 @@ static func why_not_sell(offer: Dictionary, coins: int, purse: int) -> String:
 
 ## "5 coins", "1 coin".
 static func coins_text(coins: int) -> String:
-	return "%d coin%s" % [coins, "" if coins == 1 else "s"]
+	return "%d chit%s" % [coins, "" if coins == 1 else "s"]
 
 
-## A ware as the list shows it: "Arrows x10: 5 coins", "Bread: 6 coins".
-static func ware_line(ware: Dictionary, item_name: String) -> String:
+## A ware as the list shows it: "Arrows x10: 5 coins", "Bread: 6 coins". With `left` deals of
+## it to be made today (left_today()) it says so: "Bread: 6 coins (2 left)", "Bread: sold out".
+static func ware_line(ware: Dictionary, item_name: String, left: int = ENDLESS) -> String:
 	var many: String = " x%d" % int(ware["count"]) if int(ware["count"]) > 1 else ""
-	return "%s%s: %s" % [item_name, many, coins_text(int(ware["price"]))]
+	if left == 0:
+		return "%s%s: sold out" % [item_name, many]
+	var line: String = "%s%s: %s" % [item_name, many, coins_text(int(ware["price"]))]
+	return line if left < 0 else "%s (%d left)" % [line, left]
 
 
 ## An offer as the list shows it: "Turnip x4: 12 coins each".
@@ -149,6 +180,10 @@ static func problems(shop: Dictionary, item_of: Callable, animal_of: Callable = 
 			out.append("the price of '%s' must be a whole number of coins, 0 or more." % ware["item"])
 		if not _is_whole((ware as Dictionary).get("count", 1), 1):
 			out.append("the 'count' of '%s' must be a whole number of 1 or more." % ware["item"])
+		if (ware as Dictionary).has("daily") and not _is_whole(ware["daily"], 1):
+			out.append("the 'daily' of '%s' must be a whole number of deals, 1 or more (leave it out for no limit)." % ware["item"])
+	if shop.has("seeds_daily") and not _is_whole(shop["seeds_daily"], 1):
+		out.append("'seeds_daily' must be a whole number of deals, 1 or more (leave it out for no limit).")
 	if not shop.has("buys"):
 		return out
 	var buys: Variant = shop["buys"]

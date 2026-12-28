@@ -1,0 +1,200 @@
+{
+	"ate": false,
+	"bar": [
+		"@sword",
+		"hoe",
+		"watering_can",
+		"turnip_seeds",
+		"axe",
+		"pumpkin_seeds"
+	],
+	"day": 4,
+	"energy": 231.0,
+	"equipped": "hoe",
+	"farm": {
+		"cells": {}
+	},
+	"flag_days": {
+		"planted_first_crop": 1,
+		"quest/seed_stock/complete": 1,
+		"recipe/berry_jam": 1,
+		"seed_wheat_given": 1,
+		"south_field_slimes_beaten": 1,
+		"took_axe": 1,
+		"took_first_seeds": 1,
+		"took_flask": 1,
+		"took_hoe": 1,
+		"took_watering_can": 1,
+		"took_wooden_sword": 1
+	},
+	"flags": {
+		"planted_first_crop": true,
+		"quest/a_place_of_your_own/entered": "bram",
+		"quest/eggs_for_tilda/entered": "deliver",
+		"quest/lost_shuttle/entered": "find",
+		"quest/seed_stock/complete": true,
+		"quest/seed_stock/entered": "done",
+		"quest/slime_bounty/entered": "report",
+		"recipe/berry_jam": true,
+		"seed_wheat_given": true,
+		"south_field_slimes_beaten": true,
+		"took_axe": true,
+		"took_first_seeds": true,
+		"took_flask": true,
+		"took_hoe": true,
+		"took_watering_can": true,
+		"took_wooden_sword": true
+	},
+	"found": [
+		"axe",
+		"bread",
+		"coin",
+		"egg_basket",
+		"fibre",
+		"flask",
+		"hoe",
+		"pumpkin_seeds",
+		"scrap",
+		"stone",
+		"sweet_water",
+		"turnip_seeds",
+		"watering_can",
+		"wheat",
+		"wild_berries",
+		"wood",
+		"wooden_sword"
+	],
+	"friends": {
+		"elder_bram": {
+			"gift": 0,
+			"points": 5,
+			"talked": 0
+		},
+		"farmer_oda": {
+			"gift": 0,
+			"points": 9,
+			"talked": 0
+		},
+		"wenna": {
+			"gift": 0,
+			"points": 8,
+			"talked": 0
+		}
+	},
+	"game": "wasteland",
+	"health": 6,
+	"heart_pieces": 0,
+	"hearts_max": 3,
+	"home": {
+		"chest": [],
+		"furnace": {}
+	},
+	"homestead": {},
+	"inventory": [
+		{
+			"count": 1,
+			"id": "flask"
+		},
+		{
+			"count": 1,
+			"id": "hoe"
+		},
+		{
+			"count": 1,
+			"id": "watering_can"
+		},
+		{
+			"count": 2,
+			"id": "turnip_seeds"
+		},
+		{
+			"count": 1,
+			"id": "axe"
+		},
+		{
+			"count": 1,
+			"id": "wooden_sword"
+		},
+		{
+			"count": 2,
+			"id": "sweet_water"
+		},
+		{
+			"count": 57,
+			"id": "coin"
+		},
+		{
+			"count": 3,
+			"id": "scrap"
+		},
+		{
+			"count": 1,
+			"id": "bread"
+		},
+		{
+			"count": 2,
+			"id": "wheat"
+		},
+		{
+			"count": 6,
+			"id": "wood"
+		},
+		{
+			"count": 4,
+			"id": "stone"
+		},
+		{
+			"count": 5,
+			"id": "fibre"
+		},
+		{
+			"count": 3,
+			"id": "wild_berries"
+		},
+		{
+			"count": 1,
+			"id": "egg_basket"
+		},
+		{
+			"count": 3,
+			"id": "pumpkin_seeds"
+		}
+	],
+	"land": {
+		"homestead": {
+			"cleared": []
+		}
+	},
+	"mine": {
+		"broken": {},
+		"day": 4,
+		"number": 101010
+	},
+	"minute": 680.0,
+	"play_time": 0.0,
+	"player": {
+		"area": "village",
+		"cell": [
+			22,
+			20
+		]
+	},
+	"quests": {
+		"a_place_of_your_own": "bram",
+		"eggs_for_tilda": "deliver",
+		"lost_shuttle": "find",
+		"seed_stock": "done",
+		"slime_bounty": "report"
+	},
+	"searched": {},
+	"shops": {
+		"bought": {},
+		"day": 4
+	},
+	"skills": {},
+	"tally": {},
+	"thirst": 58.0,
+	"tips_seen": [],
+	"tracked": "",
+	"version": 7
+}

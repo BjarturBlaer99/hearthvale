@@ -37,7 +37,7 @@ func after_test() -> void:
 
 func test_the_bogwisp_is_data_and_always_leaves_an_ember() -> void:
 	var data: Dictionary = DataRegistry.get_enemy(&"bogwisp")
-	assert_str(str(data["name"])).is_equal("Bogwisp")
+	assert_str(str(data["name"])).is_equal("Straylight")
 	assert_str(str(data["behaviour"])).is_equal("wisp")
 	assert_str(str(data["appears"])).is_equal("night")
 	assert_int(int(data["health"])).override_failure_message("two blows of either sword: 2 + 2, or 3 + 3").is_equal(4)
