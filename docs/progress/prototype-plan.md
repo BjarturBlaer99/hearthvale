@@ -46,8 +46,10 @@ the two typefaces are the big game's own, made by its code.
   went on the next day.
 - A frame takes at most 2.6 ms on this machine (60 frames a second allow 16.7).
 - The big game ignores the folder: Godot says so on import, and none of its classes are taken in.
-- **Not done:** nobody has played it by hand, and nobody has listened to it. How hard the fights are was
-  settled by the script's hands, not a person's.
+- **Played by the user (2026-12-28), into day 2:** all three zones seen, the three people met, the stairs to
+  the garden opened. No script errors. Their words: "it looks so good!" That is about the look; they have
+  said nothing yet of how hard the fights are or of the sound.
+- **Not done:** no person has met the Night Clock or reached the ending. Those were played by the script.
 
 ## Found and put right while playing it by script
 
