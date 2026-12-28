@@ -2137,6 +2137,15 @@ func _light_the_lanterns() -> void:
 	_update_light()
 
 
+## Whether this area is the inside of a building of the hero's land (the coop, the barn, the shed):
+## its back wall is the farm's plaster, where a house's is papered (the old city). For show only.
+func _is_a_buildings_room() -> bool:
+	for id: StringName in DataRegistry.ids(&"buildings"):
+		if Buildings.room_of(DataRegistry.get_building(id)) == area_id:
+			return true
+	return false
+
+
 ## The glows of every light-giving tile (Ambience.tile_glows), and the lava's (the Ember Hollow:
 ## one light for each block of three by three cells that holds lava, LavaGlow).
 func _glowing_tiles(decor: TileMapLayer) -> Array:
@@ -2395,7 +2404,7 @@ func _add_ambience() -> void:
 	scenery.build(decor)
 	# Buildings (P1d): walls with a face and a top, pillars that stand, roofs with a ridge.
 	scenery.build_stone(height_layer)
-	relief = WallRelief.make(height_layer, grid.size, room_size)
+	relief = WallRelief.make(height_layer, grid.size, room_size, _is_a_buildings_room())
 	if relief != null:
 		add_child(relief)
 		move_child(relief, height_layer.get_index() + 1)

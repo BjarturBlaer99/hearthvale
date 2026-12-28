@@ -86,7 +86,7 @@ func test_a_standing_coops_window_glows_from_dusk_to_dawn_and_a_site_has_none() 
 	farm._update_light()
 	var glass: Array[Rect2] = farm.buildings.window_glass()
 	# The Coop's wall is four cells wide: its window is the second cell of its bottom row.
-	var window: Rect2i = WindowGlow.BUILDING_GLASS["wall_window"]
+	var window: Rect2i = WindowGlow.BUILDING_GLASS["farm_wall_window"]
 	assert_array(glass).is_equal([Rect2(Vector2((COOP_AT + Vector2i(1, 2)) * GreyboxTiles.TILE_SIZE + window.position), Vector2(window.size))])
 	assert_array(farm.buildings.glow.windows).is_equal(glass)
 	assert_bool(farm.buildings.glow.lit).override_failure_message("lit at 22:00").is_true()

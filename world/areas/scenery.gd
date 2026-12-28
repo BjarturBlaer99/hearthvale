@@ -30,6 +30,10 @@ const ROOF_TILES: Array[String] = [
 	"roof_shingle_eave", "roof_shingle_eave_l", "roof_shingle_eave_r",
 	"roof_green", "roof_green_l", "roof_green_r", "roof_green_top", "roof_green_top_l", "roof_green_top_r",
 	"roof_green_eave", "roof_green_eave_l", "roof_green_eave_r",
+	"roof_clay", "roof_clay_l", "roof_clay_r", "roof_clay_top", "roof_clay_top_l", "roof_clay_top_r",
+	"roof_clay_eave", "roof_clay_eave_l", "roof_clay_eave_r",
+	"roof_slate", "roof_slate_l", "roof_slate_r", "roof_slate_top", "roof_slate_top_l", "roof_slate_top_r",
+	"roof_slate_eave", "roof_slate_eave_l", "roof_slate_eave_r",
 ]
 
 ## Atlas place -> roof kind (ROOF_TILES), and atlas place -> tree kind (SceneryAtlas.FROM_DECOR):

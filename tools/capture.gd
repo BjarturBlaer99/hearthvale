@@ -756,6 +756,13 @@ const SHOTS: Array = [
 	# ...and what the ten days settled: Tilda buys scrap, and a fall costs a tenth of his chits.
 	["437_tilda_buys_scrap", &"shop", Vector2i(5, 4), Vector2.UP, 0, "n11:scrap"],
 	["438_what_a_fall_costs", &"quarry", Vector2i(11, 6), Vector2.DOWN, 0, "n11:fell"],
+	# The old city (step 1): Hearthvale's brick street by day and by night, the chapel and the road,
+	# a flat's room, and the brick farmhouse among the farm's own buildings.
+	["439_the_old_citys_street", &"village", Vector2i(16, 18), Vector2.DOWN, 0, ""],
+	["440_the_street_at_night", &"village", Vector2i(16, 18), Vector2.DOWN, 0, "time:22:30"],
+	["441_the_soot_dark_chapel_at_dusk", &"village", Vector2i(24, 9), Vector2.UP, 0, "time:19:15"],
+	["442_a_flat_papered_and_tiled", &"weaver_house", Vector2i(5, 6), Vector2.UP, 0, ""],
+	["443_the_farmhouse_and_the_farms_own_buildings", &"homestead", Vector2i(28, 13), Vector2.DOWN, 0, "b:farm"],
 ]
 ## What the hero of an "n9:" shot carries: the three scavenged weapons beside the old ones.
 const N9_ARMS: Array = [[&"wooden_sword", 1], [&"bow", 1], [&"arrow", 12], [&"plough_blade", 1], [&"harrow_pike", 1],

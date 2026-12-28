@@ -10,14 +10,14 @@
 		"name": "Big Coop",
 		"animals": 8,
 		"look": [
-			[0, 0, 4, 2, "roof"],
-			[0, 2, 4, 1, "wall"],
-			[2, 2, 1, 1, "door"]
+			[0, 0, 4, 2, "roof_clay"],
+			[0, 2, 4, 1, "farm_wall"],
+			[2, 2, 1, 1, "farm_door"]
 		]
 	},
 	"look": [
 		[0, 0, 4, 2, "roof_shingle"],
-		[0, 2, 4, 1, "wall"],
-		[2, 2, 1, 1, "door"]
+		[0, 2, 4, 1, "farm_wall"],
+		[2, 2, 1, 1, "farm_door"]
 	]
 }

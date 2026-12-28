@@ -82,13 +82,18 @@ extends RefCounted
 ##  39 more of the Ember Hollow (EMBER_B_KINDS): cooled crust (walkable ground) and a ladder up
 ##     a basalt wall (a way out) on the Height layer; ash and an ember seam in a wall, for the
 ##     Decor layer (walkable looks)
+##  40-43 the farm's own (the old city, step 1, 2026-12-28), never on a map: when Hearthvale's
+##     houses were repainted as an old city's in their places, what the hero sets down on his land
+##     kept its looks in copies of the tiles as they were: the house wall, its window and door, a
+##     stone chimney and the well's four quarters (FARM_KINDS), then the clay and slate roofs
+##     (FARM_ROOF_KINDS, laid as ROOF_B_KINDS are)
 
 const TEXTURE_PATH: String = "res://world/tiles/greybox_tiles.png"
 const TILESET_PATH: String = "res://world/tiles/greybox_tiles.tres"
 const SOURCE_ID: int = 0
 const TILE_SIZE: int = 16
 const COLUMNS: int = 8
-const ROWS: int = 40
+const ROWS: int = 44
 
 const ROW_GROUND: int = 0
 const ROW_STAIRS: int = 1
@@ -124,6 +129,8 @@ const ROW_HOUSE_DECOR_B: int = 35
 const ROW_FENCES: int = 36
 const ROW_LAVA: int = 38
 const ROW_LAVA_DECOR: int = 39
+const ROW_FARM: int = 40
+const ROW_FARM_ROOFS: int = 41
 ## The buildings' own tiles (rows 28 and 29), in atlas order. Never on a Height layer.
 const BUILDING_KINDS: Array[String] = ["site", "site_timber", "barn_wall", "barn_loft", "barn_door"]
 const SILO_KINDS: Array[String] = ["silo_nw", "silo_ne", "silo_sw", "silo_se"]
@@ -137,6 +144,17 @@ const ROOF_B_KINDS: Array[String] = [
 	"roof_green", "roof_green_l", "roof_green_r", "roof_green_top", "roof_green_top_l", "roof_green_top_r",
 	"roof_green_eave", "roof_green_eave_l", "roof_green_eave_r",
 ]
+## The farm's own copies of the house tiles as they were before the old city (rows 40 to 43): the
+## coop's, the barn's, the shed's and the well's looks. Never on a Height layer.
+const FARM_KINDS: Array[String] = ["farm_wall", "farm_wall_window", "farm_door", "farm_chimney", "farm_well_nw", "farm_well_ne", "farm_well_sw", "farm_well_se"]
+const FARM_ROOF_STYLES: Array[String] = ["roof_clay", "roof_slate"]
+const FARM_ROOF_KINDS: Array[String] = [
+	"roof_clay", "roof_clay_l", "roof_clay_r", "roof_clay_top", "roof_clay_top_l", "roof_clay_top_r",
+	"roof_clay_eave", "roof_clay_eave_l", "roof_clay_eave_r",
+	"roof_slate", "roof_slate_l", "roof_slate_r", "roof_slate_top", "roof_slate_top_l", "roof_slate_top_r",
+	"roof_slate_eave", "roof_slate_eave_l", "roof_slate_eave_r",
+]
+const FARM_CHIMNEY: String = "farm_chimney"
 ## More solid indoor furniture (the shed's), with shading heights like FURNITURE_HEIGHTS: a
 ## rack of tools on the wall and sacks on a crate, as tall as the shelves they replaced. Then
 ## the coop's (polish step E), each as tall as the shelf or barrel whose cell it took.
@@ -403,6 +421,12 @@ static func coords(kind: String, height: int = 0) -> Vector2i:
 		return Vector2i(EMBER_COLUMN + EMBER_KINDS.find(kind), ROW_LAVA)
 	if EMBER_B_KINDS.has(kind):
 		return Vector2i(EMBER_B_KINDS.find(kind), ROW_LAVA_DECOR)
+	if FARM_KINDS.has(kind):
+		return Vector2i(FARM_KINDS.find(kind), ROW_FARM)
+	if FARM_ROOF_KINDS.has(kind):
+		var slot: int = FARM_ROOF_KINDS.find(kind)
+		@warning_ignore("integer_division")
+		return Vector2i(slot % COLUMNS, ROW_FARM_ROOFS + slot / COLUMNS)
 	return Vector2i(0, ROW_GROUND)
 
 
@@ -436,12 +460,12 @@ static func is_known_kind(kind: String) -> bool:
 		or QUARRY_KINDS.has(kind) or QUARRY_DECOR_KINDS.has(kind) or BUILDING_KINDS.has(kind) or SILO_KINDS.has(kind) \
 		or ROOF_B_KINDS.has(kind) or FURNITURE_C_KINDS.has(kind) or FURNITURE_D_KINDS.has(kind) or kind == STRAW \
 		or HOUSE_DECOR_B_KINDS.has(kind) or CANOPY_KINDS.has(kind) or FENCE_KINDS.has(kind) \
-		or kind == LAVA or EMBER_KINDS.has(kind) or EMBER_B_KINDS.has(kind)
+		or kind == LAVA or EMBER_KINDS.has(kind) or EMBER_B_KINDS.has(kind) or FARM_KINDS.has(kind) or FARM_ROOF_KINDS.has(kind)
 
 
 static func is_decor(kind: String) -> bool:
 	return DECOR_KINDS.has(kind) or PROP_DECOR_KINDS.has(kind) or HOUSE_DECOR_KINDS.has(kind) or kind == "smoke" \
-		or HOUSE_DECOR_B_KINDS.has(kind) or EMBER_DECOR_KINDS.has(kind) \
+		or HOUSE_DECOR_B_KINDS.has(kind) or EMBER_DECOR_KINDS.has(kind) or kind == FARM_CHIMNEY \
 		or (MARSH_DECOR_KINDS.has(kind) and not MARSH_PROP_KINDS.has(kind)) \
 		or (QUARRY_DECOR_KINDS.has(kind) and not QUARRY_PROP_KINDS.has(kind))
 
@@ -454,8 +478,12 @@ static func is_prop(kind: String) -> bool:
 
 ## The chimney that stands on a roof of `roof_kind` (any tile of it: "roof_thatch_top_l", ...):
 ## brick on clay tiles ("roof"), stone on thatch, slate and the farm's roofs (polish step E, G8).
+## Since the old city (2026-12-28) both are brick stacks with their pots, and the farm's own clay
+## and slate carry the stone chimney as it was.
 static func chimney_on(roof_kind: String) -> String:
 	var style: String = roof_kind.trim_suffix("_l").trim_suffix("_r").trim_suffix("_top").trim_suffix("_eave")
+	if FARM_ROOF_STYLES.has(style):
+		return FARM_CHIMNEY
 	return "chimney_brick" if style == "roof" else "chimney_stone"
 
 

@@ -21,7 +21,7 @@ extends RefCounted
 ##   its animals and its look.
 ## - `look`: how it is drawn, as the map baker lays a house: blocks [x, y, width, height, kind]
 ##   of the greybox tiles (a roof's top row gets its ridge and its bottom row its eaves; a wall
-##   a window every third cell; "well" and "silo" are 2 by 2 pictures), later blocks over
+##   a window every third cell; "well", "farm_well" and "silo" are 2 by 2 pictures), later blocks over
 ##   earlier ones; a house decoration (a chimney) is laid over what is under it. `shadow`
 ##   (true unless said) is the shadow a tall thing casts east and south.
 ## The kit that sets it down is an item of type "kit" whose stats name it ({"building": "coop"}),
@@ -37,10 +37,14 @@ const STANDING_THING: Dictionary = {"type": Placement.TYPE, "stats": {"layer": "
 ## The 2 by 2 pictures of a look: their kind, and the tile kinds of their quarters.
 const QUARTERS: Dictionary = {
 	"well": ["well_nw", "well_ne", "well_sw", "well_se"],
+	"farm_well": ["farm_well_nw", "farm_well_ne", "farm_well_sw", "farm_well_se"],
 	"silo": ["silo_nw", "silo_ne", "silo_sw", "silo_se"],
 }
 ## A building site's look: dug ground in every cell, and a stack of timber in the middle one.
 const SITE_TILE: String = "site"
+## The kinds of a look that are laid piece by piece (detail()): the roofs' styles and the walls.
+const ROOF_STYLES: Array[String] = ["roof", "roof_blue", "roof_thatch", "roof_shingle", "roof_green", "roof_clay", "roof_slate"]
+const LAID_WALLS: Array[String] = ["wall", "farm_wall", "wall_upper"]
 const SITE_TIMBER: String = "site_timber"
 ## The words of a building (its name and the like).
 const STANDS_WORDS: String = "The %s stands on your steading."
@@ -278,7 +282,7 @@ static func detail(kind: String, dx: int, dy: int, width: int, height: int) -> S
 	if QUARTERS.has(kind):
 		return QUARTERS[kind][(dy % 2) * 2 + (dx % 2)]
 	match kind:
-		"roof", "roof_blue", "roof_thatch", "roof_shingle", "roof_green":
+		"roof", "roof_blue", "roof_thatch", "roof_shingle", "roof_green", "roof_clay", "roof_slate":
 			var part: String = ""
 			if height >= 2 and dy == 0:
 				part = "_top"
@@ -293,6 +297,9 @@ static func detail(kind: String, dx: int, dy: int, width: int, height: int) -> S
 		"wall":
 			if width >= 4 and dx % 3 == 1 and dx < width - 1:
 				return "wall_window"
+		"farm_wall":
+			if width >= 4 and dx % 3 == 1 and dx < width - 1:
+				return "farm_wall_window"
 		"wall_upper":
 			if width >= 4 and dx % 3 == 1 and dx < width - 1:
 				return "wall_upper_window"
@@ -382,7 +389,7 @@ static func _look_problems(blocks: Array, size: Vector2i, is_tile: Callable, wha
 		if QUARTERS.has(kind):
 			if rect.size.x % 2 != 0 or rect.size.y % 2 != 0:
 				out.append("'%s' is a 2 by 2 picture: its block must be whole pictures." % kind)
-		elif not ["roof", "roof_blue", "roof_thatch", "roof_shingle", "roof_green", "wall", "wall_upper"].has(kind) and not bool(is_tile.call(kind)):
+		elif not ROOF_STYLES.has(kind) and not LAID_WALLS.has(kind) and not bool(is_tile.call(kind)):
 			out.append("'%s' names an unknown tile '%s'." % [what, kind])
 	return out
 

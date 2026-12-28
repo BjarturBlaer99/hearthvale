@@ -15,6 +15,7 @@ const GLASS: Dictionary = {
 const BUILDING_GLASS: Dictionary = {
 	"wall_window": Rect2i(5, 5, 6, 4),
 	"wall_upper_window": Rect2i(5, 4, 6, 7),
+	"farm_wall_window": Rect2i(5, 5, 6, 4),
 	"barn_loft": Rect2i(5, 5, 6, 5),
 }
 const LIGHT: Color = Color(1.0, 0.80, 0.42, 0.88)

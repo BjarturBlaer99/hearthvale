@@ -314,10 +314,10 @@
 			"path": "res://world/tiles/greybox_tiles.png",
 			"what": "the tile atlas",
 			"kind": "atlas",
-			"size": [128, 640],
+			"size": [128, 704],
 			"frame": [16, 16],
 			"columns": 8,
-			"rows": 40,
+			"rows": 44,
 			"pivot": [0, 0],
 			"pivot_is": "the cell's top-left; every tile's place is data (GreyboxTiles): repaint in place, add at the end",
 			"names": "GreyboxTiles"
@@ -379,7 +379,7 @@
 			"path": "res://world/tiles/relief.png",
 			"what": "wall faces and tops, the pillar, roof ridges",
 			"kind": "atlas",
-			"size": [96, 136],
+			"size": [96, 192],
 			"pivot": [0, 0],
 			"pivot_is": "as ReliefAtlas places them",
 			"names": "ReliefAtlas"

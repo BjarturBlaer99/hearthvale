@@ -5,6 +5,6 @@
 	"fills_can": true,
 	"shadow": false,
 	"look": [
-		[0, 0, 2, 2, "well"]
+		[0, 0, 2, 2, "farm_well"]
 	]
 }

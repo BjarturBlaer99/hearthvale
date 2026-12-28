@@ -492,3 +492,15 @@ The files are as they came; the loop and the gain are set as the game plays them
 |---|---|
 | gdUnit4 (`addons/gdUnit4/`, tests only, not shipped) | MIT |
 | Godot Engine | MIT |
+
+## The old city (step 1, 2026-12-28; `docs/progress/old-city-plan.md`)
+Every picture from **PixelLab** (`art/pixellab/old-city/T1`, `O1`, `O2`; the calls and which piece became
+what: `art/pixellab/prompts.md`, "The old city"), fitted by script onto the palette, which gained 15
+colours (`# old city:`, 293 in all).
+- **`world/tiles/greybox_tiles.png`**, now 128 by 704: the houses' roofs, walls, windows, doors and
+  chimneys, the chapel, the road, the well, the lamps, the fences, the crate, keg, bale, logs and bucket,
+  the rooms' floor, rug and most of their furniture, each in its place. **Rows 40 to 43 are new:** the
+  house wall, window, door, chimney, well, clay roof and slate roof as they were before, for the coop,
+  the barn, the shed and the well on the farm.
+- **`world/tiles/relief.png`**, now 96 by 192: the back parapet's coping for the three flat roofs and the
+  papered back wall; below them the plaster back wall and the clay's and the slate's ridges as they were.

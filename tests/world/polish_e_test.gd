@@ -17,7 +17,7 @@ func test_a_chimney_is_brick_on_clay_and_stone_on_every_other_roof() -> void:
 		assert_bool(GreyboxTiles.is_decor(kind)).override_failure_message("%s never blocks" % kind).is_true()
 	# The shed's chimney stands on slate.
 	var shed: Dictionary = DataRegistry.get_building(&"shed")
-	assert_array(Buildings.decor_of(Buildings.look_of(shed)).values()).is_equal(["chimney_stone"])
+	assert_array(Buildings.decor_of(Buildings.look_of(shed)).values()).is_equal([GreyboxTiles.FARM_CHIMNEY])
 
 
 func test_the_canopy_is_four_tiles_laid_by_a_fixed_rule() -> void:
@@ -62,7 +62,10 @@ func test_the_maps_fences_are_the_placed_fence_joined_to_their_neighbours() -> v
 	assert_that(village.get_cell_atlas_coords(Vector2i(7, 27))).override_failure_message("the gap's west end").is_equal(GreyboxTiles.coords("prop_fence_8"))
 
 
-func test_a_maps_fence_tile_is_drawn_as_the_placed_fence_is_put_together() -> void:
+func test_a_maps_railing_joins_on_the_same_sides_as_the_placed_fence() -> void:
+	# Until the old city (2026-12-28) a map's fence was the placed fence's own pieces; now the maps'
+	# are iron railings and what he sets down is timber still. Each joins the neighbours in its bits:
+	# painted out to that side of its cell, and to no other.
 	var atlas: Image = _atlas()
 	var placed: Image = (load("res://gameplay/art/placed.png") as Texture2D).get_image()
 	placed.convert(Image.FORMAT_RGBA8)
@@ -75,13 +78,19 @@ func test_a_maps_fence_tile_is_drawn_as_the_placed_fence_is_put_together() -> vo
 				frame.flip_x()
 			made.blend_rect(frame, Rect2i(0, 0, 16, 16), Vector2i.ZERO)
 		var tile: Image = atlas.get_region(Rect2i(GreyboxTiles.coords(GreyboxTiles.fence_kind(bits)) * 16, Vector2i(16, 16)))
+		for side: Array in [[2, 15], [8, 0]]:
+			for picture: Image in [made, tile]:
+				var reaches: bool = range(16).any(func(y: int) -> bool: return picture.get_pixel(side[1], y).a > 0.0)
+				assert_bool(reaches).override_failure_message("%s, bits %d, column %d" % ["placed" if picture == made else "railing", bits, side[1]]).is_equal(bits & int(side[0]) != 0)
+		if bits & 4:
+			assert_bool(range(16).any(func(x: int) -> bool: return tile.get_pixel(x, 15).a > 0.0)).override_failure_message("bits %d runs south" % bits).is_true()
+		# Iron, not timber: no warm brown in it.
 		for y: int in 16:
 			for x: int in 16:
-				var want: Color = made.get_pixel(x, y)
 				var got: Color = tile.get_pixel(x, y)
-				if want.a == 0.0 and got.a == 0.0:
-					continue
-				assert_bool(want.is_equal_approx(got)).override_failure_message("bits %d (%d, %d): %s, not %s" % [bits, x, y, got, want]).is_true()
+				if got.a > 0.0 and got.r - got.b > 0.2:
+					assert_bool(false).override_failure_message("bits %d (%d, %d) is timber: %s" % [bits, x, y, got.to_html(false)]).is_true()
+					return
 
 
 func test_the_coop_and_the_barn_are_furnished_for_their_animals_and_nothing_moved() -> void:

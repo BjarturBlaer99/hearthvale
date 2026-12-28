@@ -3016,3 +3016,13 @@ is a working choice, not their approval, and theirs to change.**
 - **The four dungeons keep their ids, rooms, puzzles, monsters, numbers and saves;** their pictures, shown
   names and words change.
 - **One new area is proposed (the Tabby Hollow) and waits for the user's word.**
+- **Step 1, as built (2026-12-28), each a working choice:**
+  - **The farm's own buildings keep their looks in copies.** The coop, barn, shed and well were laid of
+    the same tiles as the village's houses. The plan leaves them as they are, so the old pictures are kept
+    in four new rows at the end of the atlas (and two ridges and a back wall in `relief.png`), and their
+    data names those. No map uses them.
+  - **His farmhouse is a brick tenement too,** and its room a flat: it is laid on the map of the village's
+    own tiles, and a second style of house would have wanted the map baked again.
+  - **The setts, the railings and the props are on every outdoor map,** not only in Hearthvale: they share
+    the tiles. The old road is read as the city's paved road running out.
+  - **Three things kept as they were:** the washing line, the market stall and the loom.

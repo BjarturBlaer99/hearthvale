@@ -28,6 +28,8 @@ const EDGE_DARK: Color = Color(0.0, 0.0, 0.0, 0.30)
 
 ## What each wall cell is built of ("stone", "timber", "ruin").
 var materials: Dictionary[Vector2i, String] = {}
+## Whether a room's back wall is the farm's plain plaster, not a flat's paper (the old city).
+var plain: bool = false
 ## The relief, put together: one picture the size of the map.
 var picture: ImageTexture
 
@@ -85,8 +87,8 @@ static func walls_of(layer: TileMapLayer) -> Dictionary[Vector2i, String]:
 
 
 ## A relief for the walls of `layer`, a map of `size` cells in rooms of `room_size` cells (zero:
-## one room); null if it has no such walls.
-static func make(layer: TileMapLayer, size: Vector2i, room_size: Vector2i = Vector2i.ZERO) -> WallRelief:
+## one room); null if it has no such walls. `plain`: its back wall is the farm's plaster.
+static func make(layer: TileMapLayer, size: Vector2i, room_size: Vector2i = Vector2i.ZERO, is_plain: bool = false) -> WallRelief:
 	var walls: Dictionary[Vector2i, String] = walls_of(layer)
 	if walls.is_empty():
 		return null
@@ -95,6 +97,7 @@ static func make(layer: TileMapLayer, size: Vector2i, room_size: Vector2i = Vect
 	relief.materials = walls
 	relief._size = size
 	relief._room_size = room_size
+	relief.plain = is_plain
 	relief.picture = ImageTexture.create_from_image(relief._compose())
 	return relief
 
@@ -140,8 +143,8 @@ func _put_face(out: Image, atlas: Image, cell: Vector2i) -> void:
 	if rises(materials, _room_size, cell) and materials[cell] == "timber":
 		# A room's back wall: plaster or a window, and its posts.
 		var top_left: Vector2i = corner - Vector2i(0, ReliefAtlas.FACE_RISE)
-		out.blit_rect(atlas, Rect2i(ReliefAtlas.back_wall(back_wall_part(cell.x))), top_left)
-		var post: Rect2i = Rect2i(ReliefAtlas.back_wall("post"))
+		out.blit_rect(atlas, Rect2i(ReliefAtlas.back_wall(back_wall_part(cell.x), plain)), top_left)
+		var post: Rect2i = Rect2i(ReliefAtlas.back_wall("post", plain))
 		if has_post(cell.x, _is_back_wall(cell + Vector2i.LEFT)):
 			out.blend_rect(atlas, post, top_left)
 		if not _is_back_wall(cell + Vector2i.RIGHT):

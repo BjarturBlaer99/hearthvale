@@ -45,7 +45,7 @@
     "look": {
       "type": "array",
       "minItems": 1,
-      "description": "How it is drawn, flat on the ground as the farmhouse's tiles are: blocks [x, y, width, height, kind] from its top-left, later blocks over earlier ones, as the map baker lays a house (tools/greybox/build_maps.gd). 'roof', 'roof_blue' and 'roof_thatch' get their ridge (a strip that rises over the top row), eaves and gable ends; 'wall' a window every third cell; 'wall_upper' its braces; 'well' and 'silo' are 2 by 2 pictures. Any other kind is a tile of the atlas (GreyboxTiles): 'door', 'barn_wall', 'barn_loft', 'barn_door', and a house decoration ('chimney') is laid over what is under it.",
+      "description": "How it is drawn, flat on the ground as the farmhouse's tiles are: blocks [x, y, width, height, kind] from its top-left, later blocks over earlier ones, as the map baker lays a house (tools/greybox/build_maps.gd). 'roof', 'roof_blue' and 'roof_thatch' get their ridge (a strip that rises over the top row), eaves and gable ends; 'wall' a window every third cell; 'wall_upper' its braces; 'well', 'farm_well' and 'silo' are 2 by 2 pictures; the 'farm_' kinds, 'roof_clay' and 'roof_slate' are the farm's own copies of the houses' tiles as they were before the old city (2026-12-28). Any other kind is a tile of the atlas (GreyboxTiles): 'door', 'barn_wall', 'barn_loft', 'barn_door', and a house decoration ('chimney') is laid over what is under it.",
       "items": {
         "type": "array", "minItems": 5, "maxItems": 5,
         "prefixItems": [
