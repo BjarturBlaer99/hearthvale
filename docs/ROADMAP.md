@@ -13,7 +13,9 @@ The main game since the user's word of 2026-12-28: "Yes, make it main".
 asks for it:
 - **Settle the feel:** the user plays on to the Night Clock and the ending, and says what is too hard, too easy
   or too slow, and how it sounds.
-- **A game that opens with a double click,** without Godot, to keep on the desktop or give to a friend.
+- **A game that runs without Godot,** to give to a friend. (On the user's own computer "Play Tabbyhollow", a
+  shortcut in the project folder, opens it with a double click since 2026-12-28. It is not in git, and it
+  names one version of Godot: make it again after Godot is upgraded.)
 - **More in the three zones:** more people, errands, engines, dishes, things to build.
 - **A fourth zone,** only on their word: they asked for "just ... these three zones".
 
